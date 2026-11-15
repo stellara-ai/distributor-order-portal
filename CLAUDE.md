@@ -1,0 +1,64 @@
+# Distributor Order Portal
+
+Multi-tenant ordering, invoicing and delivery-confirmation app for wholesale distributors. First business: LAMO Distributor (Miami). Built to be resold to other distributors.
+
+## Read these first
+
+1. `docs/roadmap.md` is the single source for build order and phase gates.
+2. `docs/build-spec.md` is the feature and data spec.
+3. `docs/ai-first-design.md` holds the AI design principles and guardrails.
+4. `docs/build-plan.md` is the task list for the current phase.
+5. `.claude/skills/production-app-blueprint/SKILL.md` is the engineering baseline and Definition of Done.
+
+If the docs disagree, the roadmap wins on scope and order, the spec wins on behavior. Raise the conflict instead of guessing.
+
+## Working rules
+
+- **Work only on the current phase.** The current phase and task are recorded at the top of `docs/build-plan.md`. Do not build anything from a later phase, even if it looks easy.
+- **New ideas go to the Parked list** in `docs/roadmap.md` with a proposed phase. They are not added to the current phase.
+- **A task is done only when its check passes** and you have actually run it. Report each check as pass, fail, or not applicable with the reason. Never report a check as passing without running it.
+- **Before writing code against any library or service, fetch its current documentation** (Context7 if connected, otherwise the official docs). Do not rely on memory for Supabase, React tooling, the AI provider SDKs, PrintNode or Intuit APIs.
+- **Ask before** adding a dependency, changing the database schema outside a migration, or changing anything in `docs/`.
+- Keep `docs/decisions.md` updated: one dated line per decision, with the reason.
+
+## Stack
+
+- TypeScript everywhere, strict mode
+- Web app: React, installable on phones, static build
+- Backend: Supabase (Postgres, Auth, Storage, Edge Functions)
+- Database changes: versioned SQL migrations only
+- Hosting for the web app: to be confirmed in phase 0 (Cloudflare Pages or Votel)
+- Package versions and project tooling are chosen in phase 1 task 1 from current documentation, not assumed here
+
+## Architecture (see the blueprint skill for detail)
+
+Four layers, dependencies point downward only:
+
+1. **Presentation:** screens and components. No business rules, no secrets, no direct database writes.
+2. **Application:** one use-case function per business action (`submitOrder`, `confirmOrder`, `createInvoice`). Validates input, checks permission, runs the transaction. Screens, the order assistant, the admin chat and background jobs all call these same functions.
+3. **Domain:** types and pure business rules (pricing, totals, status transitions). No I/O, no imports from other layers.
+4. **Infrastructure:** database access per entity, and adapters behind interfaces the app owns (speech-to-text, AI model, email, print, accounting, CRM).
+
+Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its own layers and a public index.
+
+## Rules that must never be broken
+
+- **Tenant isolation.** Every table has `business_id`. Row-level security is on for every table. Client users see only their own locations.
+- **AI proposes, code commits.** Model output is untrusted input. Prices, totals, invoice numbers, roles and tenant IDs always come from the database and code, never from a model or from the client.
+- **Secrets.** Only Supabase's publishable key may appear in browser code. Everything else lives in Supabase secrets. Nothing secret in the repository.
+- **Idempotency.** Order submission, invoice creation, print jobs and outbound messages must be safe to retry.
+- **Invoices are locked once issued.** Corrections create a revision.
+- **No hardcoded screen text.** Every string comes from the English and Spanish translation files. A missing translation fails the build.
+- **Invoices never show a discount line, field or wording unless a discount was applied.**
+- **No real customer data in tests, fixtures or the repository.**
+
+## Quality bar
+
+- No placeholder functions, dead code, commented-out blocks, or fake data in production paths.
+- No swallowed errors. One shared error shape. Users get a clear message in their language.
+- Tests for domain rules, each use case with its permission checks, tenant isolation, and one end-to-end test per critical flow.
+- Run lint, type check and tests before saying a task is complete.
+
+## Commands
+
+To be filled in during phase 1 task 1, once the tooling is chosen: install, dev, test, lint, type check, build, migrate, deploy.

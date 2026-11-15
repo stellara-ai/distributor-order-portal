@@ -1,0 +1,102 @@
+# Build Plan
+
+**Current phase:** 0 (before building)
+**Current task:** 0.1
+
+Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
+
+Each task has a check. A task is done when the check has been run and passes.
+
+## Phase 0: Before building
+
+| # | Task | Owner | Check |
+|---|---|---|---|
+| 0.1 | Collect from LAMO: sample invoice, product list with units, price list, clients and locations with who orders | Kerwin | Files are in `inputs/` (kept out of git) |
+| 0.2 | Collect past order sheets, text orders and Olga's product nicknames | Kerwin | Files are in `inputs/` |
+| 0.3 | Collect 20 to 30 recordings of real spoken orders from actual users | Kerwin | Audio files in `inputs/recordings/`, each with the correct order written down |
+| 0.4 | Voice test: run the recordings through two or three speech services with the product list as hints; count correct lines | Claude Code | A results table in `docs/decisions.md`, and a decision: which service, or voice deferred |
+| 0.5 | Agree the voice accuracy threshold for phase 1 | Kerwin | Recorded in `docs/decisions.md` |
+| 0.6 | Choose the app domain (one domain owned by Stellara, businesses on subdomains) | Kerwin | Recorded in `docs/decisions.md` |
+| 0.7 | Hosting test: deploy a trivial static React build to Cloudflare Pages, and to Votel hosting if wanted; confirm page routing and a custom subdomain work | Claude Code | Both URLs load on a phone; choice recorded |
+| 0.8 | Create the Supabase project (Pro), a staging project, and note the regions | Kerwin | Project references recorded in `.env` files, not in git |
+| 0.9 | Answer the open items in spec section 3 that block phase 1: invoice number sequence, cutoff time, document language | Kerwin | Recorded in `docs/decisions.md` |
+
+Phase 0 closes when every row passes or is explicitly deferred with a reason.
+
+## Phase 1: Core ordering and invoicing
+
+Build in this order. Each group ends with something that can be shown.
+
+### A. Foundation
+
+| # | Task | Check |
+|---|---|---|
+| 1.1 | Choose tooling from current docs (build tool, router, test runner, lint, translation library, validation library, PDF library that runs in Edge Functions). Scaffold the repo. Fill in the Commands section of `CLAUDE.md`. | App runs locally; lint, type check and an empty test run pass |
+| 1.2 | Write the architecture note required by the blueprint skill | `docs/architecture.md` exists and is confirmed |
+| 1.3 | CI pipeline: lint, type check, tests, build on every push | A failing test blocks the pipeline |
+| 1.4 | Environments: local, staging, production, with validated environment variables | Missing variable fails at startup |
+| 1.5 | Error tracking and structured logging with a request ID | A test error appears in the tracker |
+| 1.6 | Translation setup: English and Spanish files, language switch, build check for missing keys | Removing a Spanish key fails the build |
+
+### B. Tenancy, roles and login
+
+| # | Task | Check |
+|---|---|---|
+| 1.7 | Migrations: businesses, clients, locations, users and memberships, audit log | Migrations apply cleanly to an empty database |
+| 1.8 | Row-level security policies for every table | Automated test: business A cannot read or write business B; a client user cannot see another location |
+| 1.9 | Invite-only login by emailed code, long session, sign out | An uninvited email cannot sign in |
+| 1.10 | Role-based landing: client user, admin, platform owner | Each role lands on its own screen and cannot open the others |
+| 1.11 | Admin screens: clients, locations, users, invite and remove | Removing a user ends their access immediately |
+
+### C. Catalog, pricing and aliases
+
+| # | Task | Check |
+|---|---|---|
+| 1.12 | Migrations: products (both language names), price lists and items, product aliases | Applies cleanly |
+| 1.13 | Import script for LAMO's products and price list | Imported counts match the source files |
+| 1.14 | Domain pricing function: lines in, priced lines plus adjustments out | Unit tests, including location override and a missing price |
+| 1.15 | Admin screens: catalog, price lists | A price change affects new orders only |
+| 1.16 | Seed aliases from LAMO's history; admin alias screen | Admin can add, edit and remove an alias |
+
+### D. Ordering
+
+| # | Task | Check |
+|---|---|---|
+| 1.17 | Migrations: orders, order items, order adjustments, intake messages, AI runs | Applies cleanly |
+| 1.18 | Use cases: create draft, change draft, submit order, with duplicate-submit guard | Submitting twice creates one order |
+| 1.19 | Client screens: tap ordering, search, reorder my usual, review, confirmation, history | A phone user completes an order in both languages |
+| 1.20 | Adapters behind interfaces: AI model, speech-to-text | Swapping the provider touches one file |
+| 1.21 | Order assistant, typed: alias match, AI for the rest (catalog-limited, structured output, validated), one clarifying question, follow-up changes | Test set of typed Spanish and English orders produces correct drafts |
+| 1.22 | Learning: corrections saved as client aliases; flagged lines go to the admin | A corrected phrase matches by itself on the next order |
+| 1.23 | Order assistant, spoken (only if phase 0 passed voice) | Recordings test meets the agreed threshold |
+| 1.24 | AI run logging and a replayable test set | Replaying the set prints an accuracy figure |
+
+### E. Invoicing and printing
+
+| # | Task | Check |
+|---|---|---|
+| 1.25 | Migrations: invoices, print jobs. Invoice number sequence per business, assigned atomically | Parallel confirmations never produce a duplicate or skipped number |
+| 1.26 | Use cases: confirm order, create invoice, revise invoice | An issued invoice cannot be edited, only revised |
+| 1.27 | Invoice PDF in LAMO's layout, in the client's document language, with the conditional discount line | Side-by-side match with the sample invoice; no discount wording when none applied |
+| 1.28 | Admin screens: orders inbox with flagged lines, order detail, print queue with Print and Reprint | A revised order prints marked REVISED |
+| 1.29 | Accounting connector interface, tables and the "none" adapter | Confirming an order with the connector off creates no queue rows and no errors |
+
+### F. Admin chat (read-only)
+
+| # | Task | Check |
+|---|---|---|
+| 1.30 | Read-only tools over the use-case layer: orders, invoices and locations by date, status and client | Each tool enforces the caller's permissions |
+| 1.31 | Admin chat screen | Fixed question set answered correctly; an attempt to change data is refused |
+
+### G. Hardening and pilot
+
+| # | Task | Check |
+|---|---|---|
+| 1.32 | Security pass: secrets scan of the bundle and repository, rate limits on login and AI endpoints, security review of pending changes | No findings left open |
+| 1.33 | Backups on; restore drill; runbook (deploy, roll back, restore, rotate a key) | Restore performed once; `docs/runbook.md` exists |
+| 1.34 | Price accuracy test against real past orders | All invoice totals match |
+| 1.35 | Spanish review by a native speaker | Corrections applied |
+| 1.36 | Blueprint Definition of Done | Every line pass or not applicable with reason |
+| 1.37 | Pilot: one real location orders through the portal for a week alongside the current process | No invoice errors; issues logged and fixed |
+
+Phase 1 closes when every exit check in `roadmap.md` passes.

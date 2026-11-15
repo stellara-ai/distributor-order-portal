@@ -1,0 +1,106 @@
+# Distributor Order Portal: Roadmap and Phase Gates (v2)
+
+15 Nov 2026. This is the single source for build order. Feature detail is in `build-spec.md`. Task lists are in `build-plan.md`.
+
+## How phases work
+
+- Phases are gated by completion, not by date. A phase starts only when every exit check of the previous phase passes.
+- Each exit check is something that can be run or shown.
+- Anything not listed in a phase is out of scope for that phase. New ideas go to the Parked list and are assigned to a later phase.
+- A phase's scope can be cut to finish sooner. It is not extended.
+
+## Phase 0: Before building
+
+- LAMO's data received (see spec section 13)
+- Voice test: 20 to 30 real recordings run through two or three speech services, with line accuracy counted. The result picks the service or defers voice.
+- App domain chosen
+- Web app hosting tested (Cloudflare Pages or Votel)
+
+## Phase 1: Core ordering and invoicing
+
+**Scope**
+
+1. Foundation: businesses, clients, locations, roles, invite-only login by emailed code, row-level security, deploy pipeline, error tracking, backups on
+2. Tool layer: every business action is one validated, permission-checked function
+3. Spanish and English interface from translation files; user language setting; client document language
+4. Catalog with both language names, price lists, loaded from LAMO's data
+5. Alias table seeded from LAMO's history, with the admin alias screen
+6. Ordering by tapping, with "reorder my usual"
+7. Order assistant, typed: alias match first, AI for the rest, one clarifying question per unmatched phrase, learning from corrections
+8. Order assistant, spoken: only if the phase 0 voice test passed
+9. Single pricing function and the adjustments table (empty)
+10. Invoice PDF in LAMO's layout, continuing her number sequence
+11. Orders inbox and print queue (admin clicks Print)
+12. Admin chat, read-only
+13. AI run logging
+14. Accounting connector interface, tables and "none" adapter
+
+**Exit checks**
+
+- A client user places one order by tapping and one by typing in Spanish, and both produce a correct invoice PDF
+- If voice is in: line accuracy on the real recordings meets the threshold agreed after phase 0. If voice is out: it is recorded on the Parked list with a phase, and this check is skipped
+- A phrase corrected on one order matches by itself on the next
+- Every screen displays fully in both languages with no missing text
+- Invoice prices match the client's price list on a test set of real past orders
+- Submitting the same order twice creates one order and one invoice
+- A test proves a user of one business cannot read or write another business's data, and a client user cannot see another location's orders
+- No secret key is present in the web app bundle or the repository
+- The admin chat answers a fixed set of test questions correctly and cannot change data
+- A backup restore has been done once and the steps are written down
+- The production-app-blueprint Definition of Done passes
+- One real location has placed real orders through the portal for at least a week, alongside the existing process, with no invoice errors
+
+## Phase 2: Existing channels
+
+**Scope:** emailed spreadsheets and text-message orders feed the same intake pipeline; sender-to-location matching; duplicate protection across channels.
+
+**Exit checks**
+
+- A real emailed order sheet becomes a correct draft order without manual entry
+- A text-message order from the texting customer becomes a correct draft order
+- The same order sent by email and entered in the portal is flagged, not invoiced twice
+- Unmatched or unclear items land in review, never on an invoice
+
+## Phase 3: Delivery
+
+**Scope:** driver screens, combined pick list, photo of signed paper copy, electronic signature toggle, shortage handling, confirmation emails, offline capture.
+
+**Exit checks**
+
+- The driver completes a real delivery in paper mode with the signed-copy photo attached to the invoice
+- An electronic-signature delivery on the demo client locks the record and emails the signed PDF to both sides
+- A recorded shortage flags the invoice for adjustment
+- A signature captured with no signal uploads once the phone reconnects
+
+## Phase 4: Exceptions and autonomy
+
+**Scope:** exception inbox, suggested orders from history, anomaly checks before sending, autonomy levels 2 and 3, auto-print.
+
+**Exit checks**
+
+- Measured match accuracy on real orders meets the threshold agreed with LAMO before level 2 is turned on
+- A clean order confirms and prints with no one touching it
+- An unusual quantity is stopped for review
+- Printer-offline alert reaches the admin
+
+## Phase 5: Second business
+
+**Scope:** Votel sync, AI-assisted onboarding from uploaded files, per-business branding, QuickBooks Online adapter tested in an Intuit sandbox, product billing.
+
+**Exit checks**
+
+- A second business is onboarded from its own files without code changes
+- Votel receives contacts and order events for one business and none from another
+- An invoice pushed to a QuickBooks sandbox company matches the app's invoice, and a retry does not duplicate it
+
+## Phase 6: Extended AI and access
+
+**Scope:** admin chat that proposes changes with approval, MCP access, promotions and upsell, passkeys, PIN login for shared tablets, QuickBooks Desktop export.
+
+Exit checks to be written when phase 5 closes.
+
+## Parked
+
+New requests are recorded here with the phase they are assigned to. Nothing here is being built.
+
+- (empty)
