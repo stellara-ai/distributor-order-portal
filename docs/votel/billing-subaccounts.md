@@ -25,7 +25,13 @@ Which Votel account each part of this product belongs in, and what is known abou
 
 Preferred way to give a client its own address: attach the client's domain to the one shared site as a custom domain. Copying the app into each sub-account creates one deployment per client and is avoided unless the hosting test rules out the shared approach.
 
+## Observed cost
+
+- First import, build and publish of the Vue test app as a Web App: about 1 agent credit in total, as read by the owner on 2026-11-15.
+
 ## UNVERIFIED
+
+- The dollar value of one agent credit.
 
 - A hosted Web App's recurring fee is reported as $0.00 a month, with agent credits charged per build or update. Not confirmed against billing.
 - The $9 a month website hosting figure mentioned by the owner. Not checked.

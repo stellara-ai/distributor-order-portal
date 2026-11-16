@@ -67,7 +67,7 @@ Checks:
 - [x] Refreshing `/city/miami` works (2026-11-15)
 - [x] A Public environment variable with a `VITE_` name reaches the build after a rebuild (2026-11-15)
 - [ ] A second subdomain attached to the same app loads
-- [ ] Credits charged for one build, read from Settings, Billing, Usage
+- [x] Credits charged: about 1 agent credit for the first import, build and publish across several prompts, as read by the owner (2026-11-15). The dollar value of a credit has not been checked.
 
 ## Rules for this project
 
@@ -89,6 +89,6 @@ Checks:
 - Whether a Website and a Web App are served from the same CDN setup.
 - The assistant's claim that it can publish already-built files to a Website unchanged with the cache purged automatically.
 - Whether a GitHub Action can upload to a Website's storage with the publishing credentials.
-- Cost in credits per build or update.
+- Cost in credits of a later update (re-pull and rebuild), and the dollar value of one credit.
 
 Last checked: 2026-11-15
