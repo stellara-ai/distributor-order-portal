@@ -17,14 +17,14 @@ If the docs disagree, the roadmap wins on scope and order, the spec wins on beha
 - **Work only on the current phase.** The current phase and task are recorded at the top of `docs/build-plan.md`. Do not build anything from a later phase, even if it looks easy.
 - **New ideas go to the Parked list** in `docs/roadmap.md` with a proposed phase. They are not added to the current phase.
 - **A task is done only when its check passes** and you have actually run it. Report each check as pass, fail, or not applicable with the reason. Never report a check as passing without running it.
-- **Before writing code against any library or service, fetch its current documentation** (Context7 if connected, otherwise the official docs). Do not rely on memory for Supabase, React tooling, the AI provider SDKs, PrintNode or Intuit APIs.
+- **Before writing code against any library or service, fetch its current documentation** (Context7 if connected, otherwise the official docs). Do not rely on memory for Supabase, Vue tooling, the AI provider SDKs, PrintNode or Intuit APIs.
 - **Ask before** adding a dependency, changing the database schema outside a migration, or changing anything in `docs/`.
 - Keep `docs/decisions.md` updated: one dated line per decision, with the reason.
 
 ## Stack
 
 - TypeScript everywhere, strict mode
-- Web app: React, installable on phones, static build
+- Web app: Vue 3 with Vue Router and Pinia, Tailwind CSS, installable on phones, static build
 - Backend: Supabase (Postgres, Auth, Storage, Edge Functions)
 - Database changes: versioned SQL migrations only
 - Hosting for the web app: to be confirmed in phase 0 (Cloudflare Pages or Votel)

@@ -13,7 +13,7 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 ## 2. Decisions made
 
 - **Separate app, own database.** The app does not live inside Votel. Supabase is the single source of truth for orders, invoices and signatures.
-- **TypeScript throughout.** Web app in React; backend logic in Supabase Edge Functions; database rules in SQL.
+- **TypeScript throughout.** Web app in Vue 3 (Vue Router, Pinia, Tailwind CSS); backend logic in Supabase Edge Functions; database rules in SQL.
 - **Hosting.** Supabase hosts database, logins, file storage and backend functions. The web app is hosted separately (Cloudflare Pages, or Votel hosting if a test shows it works).
 - **One app domain owned by Stellara,** each business on a subdomain. Chosen before the first user enrolls.
 - **Login is invite-only by emailed code,** with a long sign-in period. PIN for shared tablets and passkeys come later.

@@ -20,3 +20,8 @@ One dated line per decision, with the reason. Newest at the bottom.
 | 2026-11-15 | Promotions deferred; pricing function and adjustments table built now | Leave room without building the feature |
 | 2026-11-15 | Invoices never show discount lines or wording unless a discount applied | Client requirement |
 | 2026-11-15 | Phases gated by exit checks, not dates | Owner's preference; guards against scope creep |
+| 2026-11-15 | Front end in Vue 3 (Vue Router, Pinia, Tailwind CSS) instead of React | Owner is experienced in Vue and can review the code; no handoff to outside developers planned |
+| 2026-11-15 | In Votel, the app is hosted as a Website (static files), not a Votel Web App | Supabase is the backend; a Votel Web App would add a second backend and database |
+| 2026-11-15 | Testing uses subdomains of stellarasystems.com (first one: weather-test.stellarasystems.com), hosted as a new Votel Website in the agency account | Domain is already connected in Votel with verified SSL; a new subdomain cannot disturb the live sites |
+| 2026-11-15 | Test sign-in email is sent from support@stellarasystems.com through Votel's send API, with the sender set explicitly on the template | The agency account's default sender is a stellaralegal.com address, which would put the wrong brand on sign-in codes |
+| 2026-11-15 | OPEN: production app domain. Owner now intends each client to use its own domain later. This conflicts with the earlier decision of one Stellara-owned app domain with businesses on subdomains. Resolve in task 0.6 before any user enrolls | Client-owned domains affect passkeys, Supabase redirect settings and what happens if a client leaves |
