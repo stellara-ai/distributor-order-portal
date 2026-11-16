@@ -89,7 +89,7 @@ Checks:
 - Whether a Website and a Web App are served from the same CDN setup.
 - The assistant's claim that it can publish already-built files to a Website unchanged with the cache purged automatically.
 - Whether a GitHub Action can upload to a Website's storage with the publishing credentials.
-- Why the credits were billed at $0.00 (plan allowance, agency pricing or something else), and what a credit costs once any allowance is used.
+- Whether client sub-accounts share the agency's prepaid credits. (The $0.00 billing is explained by a prepaid credits plan; listed overage is $0.25 per credit. See `billing-subaccounts.md`.)
 - Cost of a re-pull and rebuild after new commits; the one observed rebuild (a variable change) took 2.4 credits.
 
 Last checked: 2026-11-15

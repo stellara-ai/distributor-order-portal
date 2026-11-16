@@ -35,7 +35,7 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Static hosting on Votel | Vue build served on a custom subdomain over HTTPS | Proven | Test app live on a subdomain, 2026-11-15 |
 | Deep links | History-mode routes opened directly and refreshed | Proven | `/city/<name>` on the test app loaded directly and after refresh on a phone, 2026-11-15 |
 | What is deployed | Only the `dist` build output; source stays in GitHub | Proven | Test app was built from the repo and served as static files |
-| Votel Web App import | Assistant clones, builds and publishes a repo | Proven | Worked for the test app; the whole test session used 11.6 agent credits, billed at $0.00 on the agency account, with one rebuild at 2.4 credits; needs repo access through the GitHub connection or a public repo |
+| Votel Web App import | Assistant clones, builds and publishes a repo | Proven | Worked for the test app; the whole test session used 11.6 agent credits and one rebuild 2.4, drawn from prepaid credits (about $2.90 and $0.60 at the listed $0.25 overage rate); needs repo access through the GitHub connection or a public repo |
 | Votel Website upload | Upload already-built files, purge cache | Documented | Described in Votel docs; preferred for products, not yet run |
 | Votel GitHub sync on a product repo | Platform commits the workspace to the repo | Rejected | Automatic commits would bypass tests and review |
 | Public build-time variables on Votel | "Public" environment variable with a `VITE_` name, then rebuild | Proven | Footer label appeared on the test app after the variable was set as Public and the app rebuilt, 2026-11-15. Set as "Secret" it did not appear: secrets are server only |
