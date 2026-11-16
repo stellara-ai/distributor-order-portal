@@ -104,3 +104,4 @@ Exit checks to be written when phase 5 closes.
 New requests are recorded here with the phase they are assigned to. Nothing here is being built.
 
 - Per-client go-live checklist (domain and DNS, Supabase allowed sign-in addresses, sender domain for email, branding, first admin user, Votel sub-account link). Proposed phase: 5, drafted when the first client is ready to go live.
+- Extract the general lessons from `docs/platform-notes.md`, `docs/votel/` and `docs/hosting-test.md` into a reusable starting point for future apps (a template repository, a skill, or both), so the same tests are not repeated. Proposed phase: after phase 1 closes, when the lessons have been proven on the real app.
