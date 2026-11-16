@@ -56,7 +56,7 @@ Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its
 
 ## Reusable lessons
 
-This repository is also where lessons are collected for future apps. What is learned here about hosting, Votel, Supabase, login, email and deployment will later be extracted into a reusable starting point, so the next similar app does not repeat these tests.
+This repository is also where lessons are collected for future apps. What is learned here about hosting, Votel, Supabase, login, email and deployment will later be extracted into a reusable starting point in the `stellara-ai/stellara-skills` repository, so the next similar app does not repeat these tests.
 
 - When a test settles a question, record the result in `docs/platform-notes.md` or `docs/votel/` with the source and date, and mark it verified.
 - Write those notes in general terms. State what works and what does not for any app on this stack, and keep details specific to this product or its clients out of them.

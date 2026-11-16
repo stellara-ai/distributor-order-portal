@@ -31,3 +31,4 @@ One dated line per decision, with the reason. Newest at the bottom.
 | 2026-11-15 | Sign-in email goes through Supabase's Send Email hook to Votel, behind an EmailSender interface | Supabase's built-in email only reaches team members; the interface lets the sender be swapped if Votel fails the speed or unsubscribe checks |
 | 2026-11-15 | Hosting test runs first as a Votel Web App import of the test repo; the Website upload route remains the preferred way to deploy the product | The import was quick to try and is served as static files; the Website route keeps what is live identical to what passed the tests |
 | 2026-11-15 | Lessons from this build are written generically and will be extracted into a reusable starting point for future apps | Avoid repeating the hosting, login and email tests on the next similar app |
+| 2026-11-15 | The extracted lessons will live in the `stellara-ai/stellara-skills` repository | Owner's existing home for reusable skills |
