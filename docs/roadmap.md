@@ -103,4 +103,4 @@ Exit checks to be written when phase 5 closes.
 
 New requests are recorded here with the phase they are assigned to. Nothing here is being built.
 
-- (empty)
+- Per-client go-live checklist (domain and DNS, Supabase allowed sign-in addresses, sender domain for email, branding, first admin user, Votel sub-account link). Proposed phase: 5, drafted when the first client is ready to go live.
