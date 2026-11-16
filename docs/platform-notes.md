@@ -1,0 +1,63 @@
+# Platform notes
+
+Facts checked against vendor documentation on 2026-11-15. Re-check before relying on any of them; vendors change limits and prices. Votel notes are in `docs/votel/`.
+
+## Supabase
+
+**What it hosts**
+
+- Database, logins, file storage and backend code (Edge Functions).
+- It does not host the web app. Edge Functions are for APIs; HTML responses are rewritten to plain text unless a custom domain is used, and Supabase says it does not intend to be a website host.
+
+**Keys**
+
+- Publishable key (legacy name: anon key): safe in the browser when row-level security is on.
+- Secret key (legacy name: service_role key): bypasses row-level security. Edge Functions and servers only. Never in a browser, a shipped app or source control.
+- Third-party secrets for Edge Functions are set as Supabase secrets.
+
+**Sign-in email**
+
+- The built-in email service only delivers to addresses of the Supabase organization's team members, with a low hourly cap. Real users cannot sign in until custom sending is set up.
+- Two ways to send properly: custom SMTP, or the Send Email auth hook, which hands the one-time code to an Edge Function to send through any provider.
+- This app uses the hook with Votel behind an `EmailSender` interface.
+
+**Passkeys**
+
+- Supported but labeled experimental; the API may change. Requires explicit opt-in in the client.
+- A passkey is bound to the domain it was registered on. Changing that domain invalidates every existing passkey.
+- Registering a passkey requires an existing confirmed user, so emailed-code sign-in stays as the first step and the fallback.
+
+**Edge Function limits**
+
+- TypeScript on Deno. Meant for short requests.
+- Libraries that need multithreading (for example image processing with `sharp`) are not supported. PDF generation needs a pure-JavaScript library; test early.
+- Outgoing connections on ports 25 and 587 are blocked.
+
+**Pricing**
+
+- Free: 500 MB database, 1 GB files; project paused after one week of inactivity; no backups.
+- Pro: $25 a month. 8 GB database disk, 100 GB files, 100,000 monthly active users, 2 million function invocations, daily backups kept 7 days.
+- Point-in-time recovery: $100 a month add-on. Not taken at the start.
+
+## QuickBooks Online (Intuit)
+
+- OAuth 2.0. Access tokens last one hour. Refresh tokens have a rolling 100-day expiry; unused for 100 days means the business must reconnect.
+- Intuit App Partner Program, Builder tier: free. Calls that create or update records are unmetered. Read calls are capped at 500,000 a month and blocked beyond that.
+- Not yet checked: whether Intuit requires an app review before production use.
+
+## Front-end hosting
+
+- Cloudflare Pages free tier allows commercial use; reported limits include 500 builds a month.
+- Vercel's free plan does not allow commercial use.
+- Votel hosting is being tested; see `docs/votel/websites-apps.md`.
+
+## Other services
+
+- Speech-to-text (OpenAI): about $0.003 to $0.006 per minute of audio for file transcription. The current transcription model accepts keyword hints and more than one language hint.
+- PrintNode: Essential plan $9 a month for 5,000 prints and three computers; an integrator plan at $60 a month covers 20 sub-accounts. Figures from third-party listings.
+
+## Front-end deployment basics
+
+- The build produces a `dist` folder of static files. That, not the source, is what a host serves.
+- Values with a `VITE_` prefix are copied into the built files and are public. Anything that would cause harm in a stranger's hands must never have a `VITE_` name.
+- History-mode routing needs the host to answer unknown paths with `index.html`. Without that, opening or refreshing a deep link returns not-found.

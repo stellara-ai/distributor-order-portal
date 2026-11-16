@@ -9,6 +9,9 @@ Multi-tenant ordering, invoicing and delivery-confirmation app for wholesale dis
 3. `docs/ai-first-design.md` holds the AI design principles and guardrails.
 4. `docs/build-plan.md` is the task list for the current phase.
 5. `.claude/skills/production-app-blueprint/SKILL.md` is the engineering baseline and Definition of Done.
+6. `docs/platform-notes.md` holds facts checked against Supabase, Intuit and hosting documentation.
+7. `docs/votel/README.md` is the entry point for anything involving Votel.
+8. `docs/hosting-test.md` describes the phase 0 test app and its checks.
 
 If the docs disagree, the roadmap wins on scope and order, the spec wins on behavior. Raise the conflict instead of guessing.
 
@@ -27,7 +30,7 @@ If the docs disagree, the roadmap wins on scope and order, the spec wins on beha
 - Web app: Vue 3 with Vue Router and Pinia, Tailwind CSS, installable on phones, static build
 - Backend: Supabase (Postgres, Auth, Storage, Edge Functions)
 - Database changes: versioned SQL migrations only
-- Hosting for the web app: to be confirmed in phase 0 (Cloudflare Pages or Votel)
+- Hosting for the web app: to be confirmed in phase 0 by the hosting test (Votel or Cloudflare Pages). Only the built `dist` output is deployed
 - Package versions and project tooling are chosen in phase 1 task 1 from current documentation, not assumed here
 
 ## Architecture (see the blueprint skill for detail)
@@ -40,6 +43,16 @@ Four layers, dependencies point downward only:
 4. **Infrastructure:** database access per entity, and adapters behind interfaces the app owns (speech-to-text, AI model, email, print, accounting, CRM).
 
 Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its own layers and a public index.
+
+## Votel
+
+- Votel is used for hosting (if the test passes), sending email, and later CRM sync and campaigns. It is never the database or the backend.
+- Before any Votel work, read `docs/votel/README.md`, then only the one file for the task.
+- Each Votel connection acts in one account. Run `whoami` and state the account before any write.
+- Code flows one way, GitHub to Votel. Never connect Votel's GitHub sync to this repository, and never let Votel's assistant edit this codebase.
+- App secrets stay in Supabase. Votel "Public" variables may hold browser-safe values only.
+- Publishing, sending email or SMS, and deleting in Votel need the owner's explicit approval.
+- When a Votel behavior is verified or an UNVERIFIED item is settled, update the matching file in `docs/votel/` with the source and date.
 
 ## Rules that must never be broken
 
