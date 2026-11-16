@@ -67,7 +67,7 @@ Checks:
 - [x] Refreshing `/city/miami` works (2026-11-15)
 - [x] A Public environment variable with a `VITE_` name reaches the build after a rebuild (2026-11-15)
 - [ ] A second subdomain attached to the same app loads
-- [x] Credits charged: about 1 agent credit for the first import, build and publish across several prompts, as read by the owner (2026-11-15). The dollar value of a credit has not been checked.
+- [x] Credits used: 11.6 agent credits over 15 assistant runs for the whole test session (questions, import, build, publish, fixes and one rebuild), as reported by the assistant from the usage ledger (2026-11-15). The publish-and-fix sequence took 5.7 credits; the rebuild after changing a variable took 2.4. All rows were billed at $0.00 on this account.
 
 ## Rules for this project
 
@@ -89,6 +89,7 @@ Checks:
 - Whether a Website and a Web App are served from the same CDN setup.
 - The assistant's claim that it can publish already-built files to a Website unchanged with the cache purged automatically.
 - Whether a GitHub Action can upload to a Website's storage with the publishing credentials.
-- Cost in credits of a later update (re-pull and rebuild), and the dollar value of one credit.
+- Why the credits were billed at $0.00 (plan allowance, agency pricing or something else), and what a credit costs once any allowance is used.
+- Cost of a re-pull and rebuild after new commits; the one observed rebuild (a variable change) took 2.4 credits.
 
 Last checked: 2026-11-15
