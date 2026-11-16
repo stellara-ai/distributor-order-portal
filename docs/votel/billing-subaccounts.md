@@ -23,7 +23,15 @@ Which Votel account each part of this product belongs in, and what is known abou
 | Contacts and order events synced from the app | That distributor's sub-account | Keeps each client's CRM data separate |
 | Test sites and test apps | Agency account | No client involved |
 
-Preferred way to give a client its own address: attach the client's domain to the one shared site as a custom domain. Copying the app into each sub-account creates one deployment per client and is avoided unless the hosting test rules out the shared approach.
+Owner's direction (2026-11-15): each client gets its own hosted copy in its sub-account, built from the one product repository, with the client's domain attached there. A main copy stays in the agency account for staging and demos. The alternative, one shared site with every client's domain attached, keeps a single deployment but puts all clients' hosting in the agency account.
+
+What per-client copies require:
+
+- Every copy is built from the same tagged release of the one repository. Nothing is edited inside Votel.
+- Sub-accounts need read-only access to the repository, so no copy can commit back.
+- Each copy shows its version, so a copy left behind on an old release is visible.
+- A release checklist names every client copy.
+- Per-copy Public variables can carry that client's settings, such as its business identifier and branding.
 
 ## Observed cost
 
@@ -34,6 +42,7 @@ Preferred way to give a client its own address: attach the client's domain to th
 ## UNVERIFIED
 
 - Whether a client sub-account draws from the agency's prepaid credits or is billed separately.
+- Whether a sub-account can connect to the agency's GitHub organization, and whether that access can be read-only.
 - The overage rate and plan figures come from the assistant's reading of billing; confirm on the Billing screen before quoting them.
 
 - A hosted Web App's recurring fee is reported as $0.00 a month, with agent credits charged per build or update. Not confirmed against billing.
