@@ -38,7 +38,7 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Votel Web App import | Assistant clones, builds and publishes a repo | Proven | Worked for the test app; needs repo access through the GitHub connection or a public repo |
 | Votel Website upload | Upload already-built files, purge cache | Documented | Described in Votel docs; preferred for products, not yet run |
 | Votel GitHub sync on a product repo | Platform commits the workspace to the repo | Rejected | Automatic commits would bypass tests and review |
-| Public build-time variables on Votel | "Public" environment variable with a `VITE_` name | Open | Rebuild in progress; a "Secret" variable is server only and cannot reach the browser build |
+| Public build-time variables on Votel | "Public" environment variable with a `VITE_` name, then rebuild | Proven | Footer label appeared on the test app after the variable was set as Public and the app rebuilt, 2026-11-15. Set as "Secret" it did not appear: secrets are server only |
 | Several domains on one site or app | Each tenant on its own subdomain or domain | Open | Second subdomain not yet tested |
 | Automated deploy | GitHub Action uploads `dist` on push | Open | Not attempted |
 | Alternative host | Cloudflare Pages free tier | Documented | Allows commercial use; fallback if Votel fails a check |

@@ -58,13 +58,14 @@ This app is a web app in the ordinary sense, but its backend is Supabase. On Vot
 
 - The assistant built the Vue test app with `npm ci` and `npm run build` and published it as a Web App.
 - It reports the output is served as static files from a CDN, with no running process, and no recurring monthly fee for the app.
-- `weather-test.stellarasystems.com` is attached and waiting for its CNAME record.
+- `weather-test.stellarasystems.com` is attached and live over HTTPS.
 
-Still to run:
+Checks:
 
-- [ ] Home page loads on a phone at the custom subdomain
-- [ ] Opening `/city/miami` directly works
-- [ ] Refreshing `/city/miami` works
+- [x] Home page loads on a phone at the custom subdomain (2026-11-15)
+- [x] Opening `/city/miami` directly works (2026-11-15)
+- [x] Refreshing `/city/miami` works (2026-11-15)
+- [x] A Public environment variable with a `VITE_` name reaches the build after a rebuild (2026-11-15)
 - [ ] A second subdomain attached to the same app loads
 - [ ] Credits charged for one build, read from Settings, Billing, Usage
 
@@ -82,7 +83,7 @@ Still to run:
 
 ## UNVERIFIED
 
-- Whether unknown paths fall back to `index.html` on a Website or a Web App.
+- Whether unknown paths fall back to `index.html` on a Website. (Confirmed for a Web App, 2026-11-15.)
 - Any limit on custom domains per site or app; wildcard subdomain support.
 - How the GitHub sync chooses a branch, and exactly what it commits.
 - Whether a Website and a Web App are served from the same CDN setup.

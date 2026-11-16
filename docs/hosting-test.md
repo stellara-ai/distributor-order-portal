@@ -12,14 +12,14 @@ A weather lookup with three routes (`/`, `/saved`, `/city/:name`), a Pinia store
 
 Checks:
 
-- [ ] Home page loads on a phone at the custom subdomain
-- [ ] Opening `/city/miami` directly works
-- [ ] Refreshing `/city/miami` works
-- [ ] The build-time label shows in the footer
-- [ ] The custom subdomain works over HTTPS
+- [x] Home page loads on a phone at the custom subdomain
+- [x] Opening `/city/miami` directly works
+- [x] Refreshing `/city/miami` works
+- [x] The build-time label shows in the footer
+- [x] The custom subdomain works over HTTPS
 - [ ] A second subdomain pointing at the same site or app works
 
-Status on 2026-11-15: built and published by Votel's assistant as a Web App; domain attached, waiting for the CNAME record. No check has been run yet.
+Status on 2026-11-15: built and published by Votel's assistant as a Web App. Five of six checks passed, as reported by the owner on a phone. The build-time label needed the variable set as a Public environment variable in Votel, followed by a rebuild. The second-subdomain check has not been run.
 
 ## Stage two: Supabase login, secrets, data security and email
 
