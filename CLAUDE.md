@@ -12,6 +12,7 @@ Multi-tenant ordering, invoicing and delivery-confirmation app for wholesale dis
 6. `docs/platform-notes.md` holds facts checked against Supabase, Intuit and hosting documentation.
 7. `docs/votel/README.md` is the entry point for anything involving Votel.
 8. `docs/hosting-test.md` describes the phase 0 test app and its checks.
+9. `docs/proven-options.md` lists each stack choice and how far it has been proven. It is the reference for starting future apps.
 
 If the docs disagree, the roadmap wins on scope and order, the spec wins on behavior. Raise the conflict instead of guessing.
 
@@ -59,6 +60,7 @@ Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its
 This repository is also where lessons are collected for future apps. What is learned here about hosting, Votel, Supabase, login, email and deployment will later be extracted into a reusable starting point in the `stellara-ai/stellara-skills` repository, so the next similar app does not repeat these tests.
 
 - When a test settles a question, record the result in `docs/platform-notes.md` or `docs/votel/` with the source and date, and mark it verified.
+- Then update the matching row in `docs/proven-options.md`. Promote a row to Proven only when a real test produced the result, and name the evidence. A vendor's or an assistant's claim is not evidence.
 - Write those notes in general terms. State what works and what does not for any app on this stack, and keep details specific to this product or its clients out of them.
 - Keep product-specific material in `docs/build-spec.md`, `docs/roadmap.md` and `docs/build-plan.md`.
 - Record failures as well as successes. A route that was tried and rejected is a lesson too.

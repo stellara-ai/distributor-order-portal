@@ -16,6 +16,7 @@ Status: planning complete, no application code yet. Start with `docs/build-plan.
 | `docs/decisions.md` | Dated decision log |
 | `docs/platform-notes.md` | Facts checked against Supabase, Intuit and hosting docs |
 | `docs/hosting-test.md` | The phase 0 test app and its checks |
+| `docs/proven-options.md` | Stack choices and how far each is proven; the reference for future apps |
 | `docs/votel/` | How Votel behaves: hosting, email, accounts |
 | `.claude/skills/production-app-blueprint/` | Engineering baseline and Definition of Done |
 | `inputs/` | Client files and recordings. Ignored by git. Never commit. |
