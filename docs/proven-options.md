@@ -39,7 +39,8 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Votel Website upload | Upload already-built files, purge cache | Documented | Described in Votel docs; preferred for products, not yet run |
 | Votel GitHub sync on a product repo | Platform commits the workspace to the repo | Rejected | Automatic commits would bypass tests and review |
 | Public build-time variables on Votel | "Public" environment variable with a `VITE_` name, then rebuild | Proven | Footer label appeared on the test app after the variable was set as Public and the app rebuilt, 2026-11-15. Set as "Secret" it did not appear: secrets are server only |
-| Several domains on one site or app | Each tenant on its own subdomain or domain | Open | Second subdomain not yet tested |
+| Several domains on one site or app | A second subdomain on the same site | Proven | Two subdomains served the same build over HTTPS with sign-in working on both, 2026-11-15 and 2026-11-16 |
+| Custom root domain on a Votel Website | Root domain plus `www`, moved from another host | Proven | A business's root domain moved from another site builder to a Votel Website: A record for `@`, CNAME for `www`, old `www` A record removed; certificate issued automatically, `www` and `http` redirect to the root over HTTPS, 2026-11-19 |
 | Automated deploy | GitHub Action uploads `dist` on push | Open | Not attempted |
 | Alternative host | Cloudflare Pages free tier | Documented | Allows commercial use; fallback if Votel fails a check |
 
@@ -47,20 +48,38 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 
 | Area | Option | Status | Evidence or reason |
 |---|---|---|---|
-| Sign-in | Invite-only, emailed one-time code, long session | Chosen | Simple for non-technical users; no passwords to reset |
+| Sign-in | Invite-only, emailed one-time code | Proven | Sign-ups off plus `shouldCreateUser: false`: an uninvited address gets no account and no code, and the form gives the same answer for any address; refresh keeps the session, 2026-11-16 |
 | Passkeys | Supabase passkeys | Documented | Experimental per Supabase; bound to one domain |
 | Browser key | Supabase publishable key only | Documented | Safe with row-level security on |
-| Secrets | Supabase secrets, read only by Edge Functions | Documented | Stage two of the test will prove it |
+| Secrets | Supabase secrets, read only by Edge Functions | Proven | An Edge Function reported a secret as set without revealing it, refused signed-out callers, and the value was absent from the build output, 2026-11-16 |
 | Secrets in the hosting platform | Votel "Secret" variables | Rejected for apps with a Supabase backend | Splits the backend across two platforms |
-| Tenant isolation | Tenant ID on every table plus row-level security | Chosen | Stage two tests a single-user version of this |
+| Tenant isolation | Tenant ID on every table plus row-level security against a memberships table | Proven | Two businesses and a user with no membership: each saw only its own rows, files, stored PDFs and signatures, also through an MCP server; signed-out callers refused, 2026-11-17 and 2026-11-19 |
+| Private files per tenant | Storage folders named by tenant id, policies on membership | Proven | Logos, PDFs and signatures readable only by members; users may add signature files to their own tenant's folder and never replace or delete them, 2026-11-17 and 2026-11-19 |
+| Session length | Supabase defaults: one-hour token renewed automatically | Documented | Time limits and inactivity timeouts need the Pro plan |
 
 ## Email
 
 | Area | Option | Status | Evidence or reason |
 |---|---|---|---|
-| Sign-in email | Supabase Send Email hook to an Edge Function | Documented | Required because built-in email reaches team members only |
-| Sender | Votel `POST /api/emails/send` behind an `EmailSender` interface | Documented | Endpoint and fields confirmed in the API reference |
-| Votel for sign-in codes | Speed, and delivery to unsubscribed contacts | Open | Stage two measures both |
+| Sign-in email | Supabase Send Email hook to an Edge Function | Proven | Hook signature verified, unsigned requests rejected, codes delivered to people outside the Supabase team, 2026-11-15 |
+| Sender | Votel `POST /api/emails/send` with a template | Rejected | Template variables did not render on this route, 2026-11-15 |
+| Sender | Votel `POST /api/emails/test` with the whole email as raw content, behind an `EmailSender` interface | Proven, production support Open | Codes arrived, including for contacts who unsubscribed from marketing, 2026-11-15 and 2026-11-16. Named a test endpoint; Votel support asked whether it is supported for production; sends leave no trace in Votel's log |
+| Email attachments through Votel | `attachments` field on the send endpoint | Open | The field exists; its format is not documented. To test |
+
+## Documents, AI and devices
+
+| Area | Option | Status | Evidence or reason |
+|---|---|---|---|
+| Server-built PDF | Pure-JavaScript PDF library in an Edge Function | Proven | Branded, multi-page, two labelled copies: 0.08-0.19 s of processing against a 2 s limit, 16-20 MB of 256 MB, 2026-11-17 |
+| PDF library import | `@pdfme/pdf-lib` from esm.sh | Proven | The same library from `npm:` failed to boot on the Edge Runtime (a CommonJS dependency's exports not detected); esm.sh fixed it, 2026-11-17 |
+| AI agents acting as a user | MCP server in an Edge Function, sign-in through Supabase Auth's OAuth 2.1 server with dynamic client registration and an approval page in the app | Proven | An outside AI app signed in as three different users and saw only each user's data; unsigned callers got the sign-in discovery header, 2026-11-17 |
+| Tool list for AI | One tool catalog in code; the MCP tool list generated from it | Proven | The AI app saw exactly the catalog's tools, 2026-11-17 |
+| Approval page address for outside apps | One shared address (Supabase has one Site URL per project) | Chosen | Per-business approval addresses are not possible on one project |
+| Signatures on a phone | Canvas signature pad in the web app, uploaded by the user's device under access rules | Proven | Signed on an iPhone over the local network, uploaded, saved and printed on the PDF, 2026-11-19. Plain `http` pages lack `crypto.randomUUID()`; use `crypto.getRandomValues()` |
+| Multi-step saves | One `security definer` database function that checks membership itself and writes everything in one transaction | Proven | Delivery, lines, optional credit and alerts saved together; signed-out callers refused, 2026-11-19 |
+| Printing | Email the PDF to the printer's own email address (Epson Connect, Brother) | Proven | Both printers printed the invoice PDF emailed from two accounts, 2026-11-17 and 2026-11-18. Automated sending through Votel waits on the attachment format |
+| Printing | Print service app on a computer beside the printer | Documented | For printers without email print |
+| Supabase plan for production | Pro | Chosen | Free projects pause after about a week of low activity; Pro adds backups and session controls. Quotas are not the constraint at a small distributor's volume |
 
 ## Process
 
@@ -79,4 +98,4 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 3. Read the Rejected rows before proposing an alternative.
 4. Resolve the Open rows that matter to the new app first.
 
-Last updated: 2026-11-15
+Last updated: 2026-11-19 (evidence from the proof of concept: Proof of concept (`stellara-ai/hosting-test-weather`, tag `poc-complete`))

@@ -13,8 +13,18 @@ Multi-tenant ordering, invoicing and delivery-confirmation app for wholesale dis
 7. `docs/votel/README.md` is the entry point for anything involving Votel.
 8. `docs/hosting-test.md` describes the phase 0 test app and its checks.
 9. `docs/proven-options.md` lists each stack choice and how far it has been proven. It is the reference for starting future apps.
+10. `docs/poc-reference.md` maps each feature to the proof-of-concept file that already solved it, and lists the differences still to settle. Read it before building any feature it names.
+11. `docs/poc-spec-input.md` and `docs/poc-stack-notes.md` are the proof of concept's product decisions and lab notes. They are inputs, not the spec of record.
 
 If the docs disagree, the roadmap wins on scope and order, the spec wins on behavior. Raise the conflict instead of guessing.
+
+## Proof of concept
+
+A throwaway test app proved this stack before the product was built: `stellara-ai/hosting-test-weather`, frozen at the tag `poc-complete` (2026-11-19). It covered Votel hosting, invite-only sign-in by emailed code through Votel, secrets, tenant isolation, branding, a server-built invoice PDF, an MCP server that outside AI apps sign in to as a user, signatures on a phone, and printing by email.
+
+- **Reuse, don't rebuild.** For any feature listed in `docs/poc-reference.md`, start from the proof-of-concept file it names and adapt it to this repository's layers, `business_id` naming and translation files.
+- **Settle first.** `docs/poc-reference.md`, "Differences to settle", lists where the proof of concept and these docs disagree. Do not merge `docs/poc-spec-input.md` into `docs/build-spec.md` until the owner has decided each one in `docs/decisions.md`.
+- **Read it, never build on it.** Do not add code to the proof-of-concept repository.
 
 ## Working rules
 
