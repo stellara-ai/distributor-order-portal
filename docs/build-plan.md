@@ -1,7 +1,7 @@
 # Build Plan
 
 **Current phase:** 1A (core ordering and invoicing, the client's request)
-**Current task:** 1.1
+**Current task:** 1.2
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 
@@ -29,7 +29,17 @@ Phase 0 closes when every row passes or is explicitly deferred with a reason.
 
 Build in this order. Each group ends with something that can be shown.
 
-**Phase 1A** (build first): groups A, B, C, D-lite, E, H and G. **Phase 1B** (after 1A's exit checks pass): the rest of D, then F and I.
+**Phase 1A** (build first) is built as three slices. Each ends with something a real user can try. Task numbers and checks are unchanged; the tables below stay grouped by subject.
+
+| Slice | Ends with | Tasks, in order |
+|---|---|---|
+| 1. Order on a phone | A chef signs in on a phone, orders from the priced list and sends; the order appears in the office inbox, on staging | 1.2, 1.3, 1.4, 1.7, 1.8, 1.9, 1.10, 1.12, 1.13, 1.14, 1.17, 1.18, 1.19, then 1.5, 1.6 (switch and setting), 1.11, 1.15 |
+| 2. Order to paper | The office confirms an order, swaps a product, and prints a correct invoice; corrects one each way; downloads the month's invoices | 1.25, 1.26, 1.38, 1.27, 1.28, 1.39 |
+| 3. Direct it by AI, then harden | From Claude Code: reports, and changes that stop at the confirm step; then the pilot week | 1.30, 1.40, 1.41, 1.42, then 1.16 (seed only), 1.32 to 1.37 |
+
+Before the pilot (task 1.37): the owner decides which system issues the pilot location's real invoices (see `decisions.md`, 2026-11-20).
+
+**Phase 1B** (after 1A's exit checks pass): the rest of D, then F and I.
 
 - D-lite is tasks 1.17 to 1.19: ordering by tapping. Tasks 1.20 to 1.24 (typed assistant) are 1B.
 - In group C, task 1.16 seeds aliases from the reconciliation files in `inputs/`; its screen is 1B.
@@ -39,8 +49,8 @@ Build in this order. Each group ends with something that can be shown.
 
 | # | Task | Check |
 |---|---|---|
-| 1.1 | Choose tooling from current docs (build tool, router, test runner, lint, translation library, validation library, PDF library that runs in Edge Functions). Scaffold the repo. Fill in the Commands section of `CLAUDE.md`. | App runs locally; lint, type check and an empty test run pass |
-| 1.2 | Write the architecture note required by the blueprint skill | `docs/architecture.md` exists and is confirmed |
+| 1.1 | Choose tooling from current docs (build tool, router, test runner, lint, translation library, validation library, PDF library that runs in Edge Functions). Scaffold the repo. Fill in the Commands section of `CLAUDE.md`. | App runs locally; lint, type check and an empty test run pass. **Done 2026-11-20** |
+| 1.2 | Write the architecture note required by the blueprint skill, from the approved architecture review. Includes proving that an Edge Function can import a rule from `core/` | `docs/architecture.md` exists and is confirmed; a test shows the same `core/` rule running in the browser build and in an Edge Function |
 | 1.3 | CI pipeline: lint, type check, tests, build on every push | A failing test blocks the pipeline |
 | 1.4 | Environments: local, staging, production, with validated environment variables | Missing variable fails at startup |
 | 1.5 | Error tracking and structured logging with a request ID | A test error appears in the tracker |
@@ -83,7 +93,7 @@ Build in this order. Each group ends with something that can be shown.
 
 | # | Task | Check |
 |---|---|---|
-| 1.25 | Migrations: invoices (status draft / issued / void, void fields, replaces invoice, revision number), invoice revisions, credit memos and their lines (tables only; issuing comes in phase 3), print jobs, the `billable_invoices` view (latest revision, amount owed after applied credit memos). Invoice numbering from a starting number, shared or per client with the client's prefix; credit memo sequence per business; both assigned atomically | Parallel confirmations never produce a duplicate or skipped number, in shared and in per-client mode; a test credit memo row reduces the amount owed on the invoice it is applied to |
+| 1.25 | Migrations: invoices (status draft / issued / void, void fields, replaces invoice, revision number), invoice items, invoice revisions, credit memos and their lines (tables only; issuing comes in phase 3), print jobs, the `billable_invoices` view (latest revision, amount owed after applied credit memos). Invoice numbering from a starting number, shared or per client with the client's prefix; credit memo sequence per business; both assigned atomically | Parallel confirmations never produce a duplicate or skipped number, in shared and in per-client mode; a test credit memo row reduces the amount owed on the invoice it is applied to |
 | 1.26 | Use cases: confirm order, create invoice, correct invoice by the business's method (void and replace, or revise under the same number) | An issued invoice cannot be changed without keeping the original. Void and replace: the voided invoice totals zero and is absent from `billable_invoices` and the balance, its replacement is present, the original remains in the PDF and audit log. Revise: only the latest revision counts and every earlier one is viewable |
 | 1.27 | Invoice PDF in LAMO's layout, in the client's document language (English by default), with the conditional discount line and the copy labels setting | Side-by-side match with the sample invoices in `inputs/sample-invoices/`; a 47-line invoice fits on one page and a 48-line invoice continues onto a second page with the Total and signature on the last; no discount wording when none applied; copy labels show or hide per the setting |
 | 1.28 | Admin screens: orders inbox with flagged lines and late orders, order detail, invoices list filterable by status with "Correct invoice", print queue with Print and Reprint, settings for numbering, correction method, cutoff and delivery days, copy labels and contacts | Void and replace: the new invoice prints marked "Replaces invoice N" and the voided one shows VOID and "Replaced by N". Revise: the invoice prints under the same number marked REVISED |
@@ -97,7 +107,7 @@ Build in this order. Each group ends with something that can be shown.
 |---|---|---|
 | 1.30 | Tool catalog: every 1A action, setting and report declared once as a tool (read or write, permissions, input schema), reusing the proof of concept's catalog shape | Each tool enforces the caller's permissions; a test lists the catalog and fails if a use case has no tool |
 | 1.40 | MCP server generated from the tool catalog, signing outside AI apps in as a user through Supabase OAuth 2.1, with the consent page at the shared address (reuse the proof of concept's `mcp` function and consent view) | Claude Code connects, signs in as a LAMO admin and lists the tools; a signed-out call gets 401; a user of another business sees none of LAMO's data |
-| 1.41 | Two-step changes over MCP: every write tool has prepare (returns a plain summary and a confirmation id that expires) and confirm; code re-checks the role at confirm; every call is in the audit log with who, what and through which app | Voiding an invoice and changing a setting from Claude Code each stop at the summary until confirmed; a confirm with a wrong, used or expired id is refused; a client user is offered no write tool |
+| 1.41 | Two-step changes over MCP (table `tool_confirmations`): every write tool has prepare (returns a plain summary and a confirmation id that expires) and confirm; code re-checks the role at confirm; every call is in the audit log with who, what and through which app | Voiding an invoice and changing a setting from Claude Code each stop at the summary until confirmed; a confirm with a wrong, used or expired id is refused; a client user is offered no write tool |
 | 1.42 | Read tools for reports: invoices by date range, location, status and product ordered; amount owed; the month's invoices; current settings | A fixed set of report questions asked from Claude Code returns the same numbers as the screens |
 
 ### F. Admin chat (1B)

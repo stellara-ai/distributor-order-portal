@@ -2,7 +2,7 @@
 
 Ordering, invoicing and delivery confirmation for wholesale distributors. Customers order by tapping, typing or speaking in English or Spanish; invoices are created automatically; deliveries are confirmed against the invoice.
 
-Status: planning complete, no application code yet. Start with `docs/build-plan.md`, phase 0.
+Status: phase 1A in progress. The current task is at the top of `docs/build-plan.md`.
 
 ## Layout
 
@@ -25,4 +25,4 @@ Status: planning complete, no application code yet. Start with `docs/build-plan.
 
 1. Open the folder in VS Code with Claude Code.
 2. Ask Claude Code to read `CLAUDE.md` and `docs/build-plan.md` and report the current phase and task.
-3. Work through phase 0. Application code starts at phase 1 task 1.1.
+3. Run `npm install`, then `npm run dev`. The commands are listed in `CLAUDE.md`.

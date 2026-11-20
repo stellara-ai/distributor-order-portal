@@ -39,10 +39,12 @@ A throwaway test app proved this stack before the product was built: `stellara-a
 
 - TypeScript everywhere, strict mode
 - Web app: Vue 3 with Vue Router and Pinia, Tailwind CSS, installable on phones, static build
+- UI: Tailwind 4 layout utilities and `@theme` tokens for layout, spacing and brand colours. Nuxt UI 4 for interactive and complex components (dialogs, drawers, menus, forms, tables, date pickers, toasts). The client's ordering screen and the signature pad are hand-built on Tailwind. Do not add another UI component library without asking
+- Server data in the browser: TanStack Vue Query. Device-only state (signed-in user, draft order, language): Pinia
 - Backend: Supabase (Postgres, Auth, Storage, Edge Functions)
 - Database changes: versioned SQL migrations only
 - Hosting for the web app: to be confirmed in phase 0 by the hosting test (Votel or Cloudflare Pages). Only the built `dist` output is deployed
-- Package versions and project tooling are chosen in phase 1 task 1 from current documentation, not assumed here
+- Tooling (chosen in task 1.1, 2026-11-20): Vite 8, Vitest 4, ESLint 10, vue-tsc, vue-i18n 11 with its lint plugin. To add at first use: zod 4 (validation), vite-plugin-pwa 2 (installable), Playwright (end-to-end), supabase-js 2 and the Supabase CLI, Pinia
 
 ## Architecture (see the blueprint skill for detail)
 
@@ -54,6 +56,8 @@ Four layers, dependencies point downward only:
 4. **Infrastructure:** database access per entity, and adapters behind interfaces the app owns (speech-to-text, AI model, email, print, accounting, CRM).
 
 Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its own layers and a public index.
+
+**Every change to data runs on the server.** Use cases live in `supabase/functions/_shared` and are called by the screens, the MCP server and the chat alike. The browser reads through row-level security and writes only by calling a use case; it never holds a business rule that the server does not also enforce. Pure rules and schemas shared by browser and server live in `core/`. Where each layer lives: presentation in `src/features/<feature>/presentation`, application in `supabase/functions/_shared`, domain in `core/`, infrastructure in each feature's `data/` module and the adapters.
 
 ## Votel
 
@@ -94,6 +98,32 @@ This repository is also where lessons are collected for future apps. What is lea
 - Tests for domain rules, each use case with its permission checks, tenant isolation, and one end-to-end test per critical flow.
 - Run lint, type check and tests before saying a task is complete.
 
+## Skills
+
+Skills shape how the work is done. They never override this file or the blueprint skill.
+
+| When | Skill | Use it for |
+|---|---|---|
+| Always | `production-app-blueprint` | What the app must contain, and the Definition of Done |
+| Designing a module or its interface; business rules; debugging | `mattpocock/skills` (`codebase-design`, `tdd`, `domain-modeling`, `diagnosing-bugs`) | How each module is shaped and tested. Test first for pricing, numbering, invoice and permission rules |
+| Before the first screens, and to audit finished ones | Impeccable | The design system (colours as brand variables, type, spacing, components), layout, wording, accessibility |
+| One pass at the end of a phase, once the screens work | `emilkowalski/skills` (animation) | Small animations that confirm an action |
+
+- **One decision log.** Decisions go in `docs/decisions.md`, not in a second set of architecture records. The glossary of product terms (business, client, location, contact) is welcome.
+- **Premium means fast and obvious** for kitchen staff on a phone: large tap targets, readable prices, few steps to send an order, and layouts that work equally well in Spanish. The design takes each business's own colours.
+- **Animation is last and small.** It confirms an action, never makes anyone wait, and switches off when the device asks for reduced motion.
+- **Read a third-party skill before using it.**
+
 ## Commands
 
-To be filled in during phase 1 task 1, once the tooling is chosen: install, dev, test, lint, type check, build, migrate, deploy.
+| Task | Command |
+|---|---|
+| Install | `npm install` |
+| Run locally | `npm run dev` |
+| Tests | `npm test` |
+| Lint (includes hardcoded-text and missing-translation checks) | `npm run lint` |
+| Type check (fails if Spanish lacks an English key) | `npm run type-check` |
+| Build to `dist` | `npm run build` |
+| Preview the build | `npm run preview` |
+
+Migrate and deploy commands are added in the tasks that create them (1.7 and 1.3).

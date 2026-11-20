@@ -1,4 +1,4 @@
-# Distributor Order Portal: Build Spec (v0.7)
+# Distributor Order Portal: Build Spec (v0.8)
 
 Updated 19 Nov 2026. LAMO Distributor is the first business on the platform. The app is multi-tenant from day one so it can be sold to other distributors as a turnkey product.
 
@@ -84,7 +84,8 @@ Every table carries the business ID. Database security rules restrict every quer
 - **orders:** business, location, placed by, status, source (tap / typed / voice), requested delivery date, placed after cutoff, late approval (approved by, when)
 - **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged, substitutes (the line it replaces), written-in description (for a substitute or request that is not in the catalog, unpriced until the office prices it)
 - **order_adjustments:** order, optional item, type, label, amount. Empty until promotions exist.
-- **invoices:** order, invoice number, totals, status (draft / issued / void), current revision number, payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.
+- **invoices:** order, location, invoice number, totals, status (draft / issued / void), current revision number, payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.
+- **invoice_items:** invoice, product, description as printed, quantity, unit price, amount, the order line it came from (if any), the line it substitutes (if any). An invoice has its own lines, copied from the order at confirmation: a substitution makes them differ from the order, a void zeroes them, a revision replaces them.
 - **invoice_revisions:** invoice, revision number, copy of the lines and totals, PDF file, reason, who, when. Every issued version is kept; only the latest counts.
 - **credit_memos:** business, invoice it credits, credit memo number (own sequence per business), status (draft / issued / void), memo, totals, PDF file, applied to (the credited invoice, or the client's next invoice), issued by, source (office / driver / client request / assistant)
 - **credit_memo_items:** credit memo, invoice line, quantity, unit price copied from the invoice line, reason (short / damaged / refused / price)
@@ -93,6 +94,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **deliveries** and **delivery_items**
 - **print_jobs**
 - **audit_log**
+- **tool_confirmations:** business, user, tool, the validated input, the summary shown, the app it came through, expires at, confirmed at. Holds the prepared half of a two-step change until it is confirmed or expires; a confirmation can be used once.
 - **sync_log** (Votel)
 - **accounting_connections, external_refs, accounting_sync_queue**
 

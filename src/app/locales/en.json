@@ -1,0 +1,10 @@
+{
+  "app": {
+    "name": "Order Portal",
+    "tagline": "Ordering and invoicing for distributors"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "back": "Back to the start"
+  }
+}
