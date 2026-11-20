@@ -128,3 +128,17 @@ Skills shape how the work is done. They never override this file or the blueprin
 | Preview the build | `npm run preview` |
 
 Migrate and deploy commands are added in the tasks that create them (1.7 and 1.3).
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `stellara-ai/distributor-order-portal`, through the `gh` CLI. `docs/build-plan.md` remains the task list for the current phase. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context. Terms are in `docs/architecture.md`, "Words used in the code"; decisions are in `docs/decisions.md`. See `docs/agents/domain.md`.
