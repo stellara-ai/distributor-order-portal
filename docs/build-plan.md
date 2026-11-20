@@ -1,7 +1,7 @@
 # Build Plan
 
 **Current phase:** 1A (core ordering and invoicing, the client's request)
-**Current task:** 1.2
+**Current task:** 1.4 (1.2 is drafted and waits for the owner's confirmation)
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 
@@ -51,7 +51,7 @@ Before the pilot (task 1.37): the owner decides which system issues the pilot lo
 |---|---|---|
 | 1.1 | Choose tooling from current docs (build tool, router, test runner, lint, translation library, validation library, PDF library that runs in Edge Functions). Scaffold the repo. Fill in the Commands section of `CLAUDE.md`. | App runs locally; lint, type check and an empty test run pass. **Done 2026-11-20** |
 | 1.2 | Write the architecture note required by the blueprint skill, from the approved architecture review. Includes proving that an Edge Function can import a rule from `core/` | `docs/architecture.md` exists and is confirmed; a test shows the same `core/` rule running in the browser build and in an Edge Function. **2026-11-20:** note drafted, awaiting confirmation; the rule (`money.ts`) is imported by the browser through the `@core` alias and its tests pass; shared files running in deployed Edge Functions was already proven in the proof of concept |
-| 1.3 | CI pipeline: lint, type check, tests, build on every push | A failing test blocks the pipeline |
+| 1.3 | CI pipeline: lint, type check, tests, build on every push | A failing test blocks the pipeline. **Done 2026-11-20:** a branch with a failing test stopped at the test step and did not build; the same workflow passed on `main` |
 | 1.4 | Environments: local, staging, production, with validated environment variables | Missing variable fails at startup |
 | 1.5 | Error tracking and structured logging with a request ID | A test error appears in the tracker |
 | 1.6 | Translation setup: English and Spanish files, language switch, build check for missing keys | Removing a Spanish key fails the build |
