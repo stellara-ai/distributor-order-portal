@@ -254,6 +254,30 @@ Further rules:
 
 A driver or other business user can ask the assistant, typed or spoken, "apply a credit of two cases for the bananas on order 1002". The assistant turns it into a proposed `issue_credit_memo` call (order, lines, quantities, reason; prices and totals from the invoice, never the model), shows a plain summary ("Credit 2 cases of Bananas, $49.00, on order 1002"), and one tap confirms it. Code then checks the user's role and the business's credit setting, issues the credit memo, and records who asked, by voice or text, and who confirmed. Confirm-every-change is the default. Client users never get this tool; a client's `request_credit` creates a request for the office, not a credit.
 
+**Invoice PDF layout (phase 1; proven in the proof of concept, reuse `invoicePdf.ts` as is)**
+
+- Top left: logo, then business name, address, email, phone.
+- Top right: "Invoice", and a box with Date, Ship Date, Invoice #.
+- Bill To and Ship To boxes, each with name and address.
+- Table: Quantity, Item Code, Description, Price Each, Amount.
+- Bottom row: delivery signature on the left, Total on the right.
+- Two labelled copies in one PDF.
+
+*Auto-fit by line count (automatic, no setting):*
+
+- Up to 31 lines: normal size (9 pt text, 12 pt rows).
+- 32 to 47 lines: still one page. The Bill To and Ship To boxes shorten and the rows tighten, down to 7 pt text on 8.4 pt rows, matching LAMO's own long invoices. 47 is the longest invoice in LAMO's August 2026 samples.
+- More than 47 lines: pages continue at the tightest size, each repeating the header and address boxes, with "Continued on next page"; the last page carries the Total and signature. "Page 1 of 2" per copy. Capped at 10 pages per copy.
+
+*Settings per business (stored and applied in phase 1; the settings screen comes later):*
+
+- On or off: business name, address, email, phone, Date, Ship Date, copy labels, page numbers.
+- Columns and their order, from Quantity, Item Code, Description, Unit, Price Each, Amount. Description is always shown and takes the remaining width.
+- Table lines: between columns (default), full grid, or none.
+- Colour or black and white.
+- To add later: line item font size; optional Subtotal, Tax (rate), Shipping charge; optional header fields P.O. Number, Terms, Rep, Via, F.O.B., Project, as on LAMO's current invoices. A Discount row is never a layout setting: it follows the invoice layout rule below.
+- Invalid or missing settings fall back to the defaults; a typo never breaks an invoice.
+
 **Invoice layout rule**
 
 - A discount line appears only when an adjustment exists on that order.

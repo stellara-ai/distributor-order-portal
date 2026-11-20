@@ -124,6 +124,8 @@ QuickBooks, the Votel contact sync, passkeys. Each can be added later.
 
 ### Invoices
 
+> **Partly merged 2026-11-19** into `build-spec.md`, section 8, "Invoice PDF layout": layout, auto-fit and settings per business. "Layouts per tenant and per customer" and "Manual entry, override and preview" below are not merged yet.
+
 **Layout** (proven in the test; *CLAUDE.md, "Part C: PDF spike"*)
 
 - Top left: logo, then business name, address, email, phone.
