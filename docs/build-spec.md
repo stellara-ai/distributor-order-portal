@@ -158,7 +158,9 @@ Prices are copied onto the order line when the order is placed.
 2. Spoken input is transcribed first, with the client's product names and aliases supplied as hints.
 3. Each phrase is checked against the alias table for that client, then the business. Only unmatched phrases go to the AI model, which is limited to that client's catalog.
 4. The draft appears on the review screen. Uncertain lines are highlighted with the closest choices.
-5. For an unmatched phrase the assistant asks one short question with choices ("Did you mean A or B?"). The user taps one.
+   - A phrase that fits more than one listed product ("tomatoes", "½ pint milk") is never guessed silently. The draft uses the product that location usually orders, highlighted, with the other choices one tap away. With no history for that location, the assistant asks.
+   - A quantity in a unit the product is not sold in ("3 bags of tostadas") is highlighted for the user to confirm.
+5. For an unmatched phrase the assistant asks one short question with choices ("Did you mean A or B?"). The user taps one. A phrase that matches nothing is not an error: the user picks from the list, or adds a "not listed" request, which goes to the office as a note and is never priced automatically.
 6. The user can keep adding or changing lines in the same thread ("add two more", "remove the bread").
 7. Nothing is submitted until the user taps Send.
 

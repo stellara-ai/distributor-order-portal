@@ -18,6 +18,8 @@
 
 ## Phase 1: Core ordering and invoicing
 
+**Client target (recorded 19 Nov 2026).** LAMO's main hospital client group has formally asked for an electronic ordering portal by the beginning of 2027: all locations order electronically, see current prices for every product before submitting, and orders match invoices at delivery. Phase 1 covers this. The date is a target, not a gate: if time runs short, the scope to protect is items 1, 3, 4, 6, 9, 10 and 11 below (login, both languages, catalog with prices, tap ordering, pricing, invoice PDF, inbox and printing); the assistant, admin chat and connector tables can follow.
+
 **Scope**
 
 1. Foundation: businesses, clients, locations, roles, invite-only login by emailed code, row-level security, deploy pipeline, error tracking, backups on
