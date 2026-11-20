@@ -28,4 +28,8 @@ jobs:
       - run: npm run lint
       - run: npm run type-check
       - run: npm test
+      # Placeholder public values: CI proves the app builds, it does not deploy.
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://your-project-ref.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_your_key

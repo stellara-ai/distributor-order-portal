@@ -120,11 +120,12 @@ Skills shape how the work is done. They never override this file or the blueprin
 | Task | Command |
 |---|---|
 | Install | `npm install` |
-| Run locally | `npm run dev` |
+| Run locally (reads `.env.development.local`; copy `.env.example`) | `npm run dev` |
 | Tests | `npm test` |
 | Lint (includes hardcoded-text and missing-translation checks) | `npm run lint` |
 | Type check (fails if Spanish lacks an English key) | `npm run type-check` |
-| Build to `dist` | `npm run build` |
+| Build to `dist` for production (reads `.env.production.local`) | `npm run build` |
+| Build to `dist` for staging (reads `.env.staging.local`) | `npm run build:staging` |
 | Preview the build | `npm run preview` |
 
 Migrate and deploy commands are added in the tasks that create them (1.7 and 1.3).
