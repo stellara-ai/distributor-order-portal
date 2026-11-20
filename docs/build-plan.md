@@ -19,7 +19,7 @@ Each task has a check. A task is done when the check has been run and passes.
 | 0.6 | Choose the production app domain model: one Stellara-owned domain with businesses on subdomains, or each client on its own domain. Testing uses subdomains of stellarasystems.com | Kerwin | Recorded in `docs/decisions.md`; spec section 2 updated to match. **Done 2026-11-19:** each business on its own domain; shared address on a stellarasystems.com subdomain |
 | 0.7 | Hosting test: deploy a small Vue test app (separate test repo) to a Votel Website, and to Cloudflare Pages for comparison if wanted; confirm deep links, a custom subdomain and a second subdomain work | Claude Code | URLs load on a phone, a deep link survives refresh; choice recorded. **Done 2026-11-19 by the proof of concept:** Votel static hosting on a custom subdomain, a deep link loaded and refreshed on a phone, two subdomains on one build (`proven-options.md`, "Hosting and deployment", evidence dated 2026-11-15 and 2026-11-16). Cloudflare Pages not tried; Votel chosen |
 | 0.8 | Create the Supabase project (Pro), a staging project, and note the regions | Kerwin | Project references recorded in `.env` files, not in git |
-| 0.9 | Answer the open items in spec section 3 that block phase 1: invoice number sequence, cutoff time, document language | Kerwin | Recorded in `docs/decisions.md` |
+| 0.9 | Answer the open items in spec section 3 that block phase 1: invoice number sequence, cutoff time, document language | Kerwin | Recorded in `docs/decisions.md`. 2026-11-19: document language settled (English); numbering and cutoff are now settings, so what remains is LAMO's starting number, shared or per-client sequence, cutoff time and delivery days |
 
 Phase 0 closes when every row passes or is explicitly deferred with a reason.
 
@@ -42,7 +42,7 @@ Build in this order. Each group ends with something that can be shown.
 
 | # | Task | Check |
 |---|---|---|
-| 1.7 | Migrations: businesses, business domains, clients, locations, users and memberships, audit log | Migrations apply cleanly to an empty database |
+| 1.7 | Migrations: businesses (with the settings in spec section 5), business domains, clients (billing contacts, invoice prefix), locations, users and memberships, audit log | Migrations apply cleanly to an empty database |
 | 1.8 | Row-level security policies for every table | Automated test: business A cannot read or write business B; a client user cannot see another location |
 | 1.9 | Invite-only login by emailed code, long session, sign out | An uninvited email cannot sign in |
 | 1.10 | Role-based landing: client user, admin, platform owner | Each role lands on its own screen and cannot open the others |
@@ -63,7 +63,7 @@ Build in this order. Each group ends with something that can be shown.
 | # | Task | Check |
 |---|---|---|
 | 1.17 | Migrations: orders, order items, order adjustments, intake messages, AI runs | Applies cleanly |
-| 1.18 | Use cases: create draft, change draft, submit order, with duplicate-submit guard | Submitting twice creates one order |
+| 1.18 | Use cases: create draft, change draft, submit order, with duplicate-submit guard; requested delivery date from the cutoff time and delivery days; late orders to the admin to approve or leave | Submitting twice creates one order; an order before the cutoff defaults to the next delivery day and one after it to the day after; a late order for the earlier day waits for the admin, and approval is recorded |
 | 1.19 | Client screens: tap ordering, search, reorder my usual, review, confirmation, history | A phone user completes an order in both languages |
 | 1.20 | Adapters behind interfaces: AI model, speech-to-text | Swapping the provider touches one file |
 | 1.21 | Order assistant, typed: alias match, AI for the rest (catalog-limited, structured output, validated), one clarifying question, follow-up changes | Test set of typed Spanish and English orders produces correct drafts |
@@ -75,17 +75,17 @@ Build in this order. Each group ends with something that can be shown.
 
 | # | Task | Check |
 |---|---|---|
-| 1.25 | Migrations: invoices (status draft / issued / void, void fields, replaces invoice), credit memos and their lines (tables only; issuing comes in phase 3), print jobs, the `billable_invoices` view with the amount owed after credit memos. Invoice and credit memo number sequences per business, assigned atomically | Parallel confirmations never produce a duplicate or skipped number; a test credit memo row reduces the amount owed in `billable_invoices` |
-| 1.26 | Use cases: confirm order, create invoice, void invoice, correct invoice (void plus copy to a new draft) | An issued invoice cannot be edited. After a correction, the voided invoice totals zero, is absent from `billable_invoices` and the client's balance, its replacement is present, and the original remains in the saved PDF and the audit log |
-| 1.27 | Invoice PDF in LAMO's layout, in the client's document language, with the conditional discount line | Side-by-side match with the sample invoices in `inputs/sample-invoices/`; a 47-line invoice fits on one page and a 48-line invoice continues onto a second page with the Total and signature on the last; no discount wording when none applied |
-| 1.28 | Admin screens: orders inbox with flagged lines, order detail, invoices list filterable by status with "Correct invoice", print queue with Print and Reprint | A corrected invoice prints under its new number marked "Replaces invoice N"; the voided one shows VOID and "Replaced by N" |
+| 1.25 | Migrations: invoices (status draft / issued / void, void fields, replaces invoice, revision number), invoice revisions, credit memos and their lines (tables only; issuing comes in phase 3), print jobs, the `billable_invoices` view (latest revision, amount owed after applied credit memos). Invoice numbering from a starting number, shared or per client with the client's prefix; credit memo sequence per business; both assigned atomically | Parallel confirmations never produce a duplicate or skipped number, in shared and in per-client mode; a test credit memo row reduces the amount owed on the invoice it is applied to |
+| 1.26 | Use cases: confirm order, create invoice, correct invoice by the business's method (void and replace, or revise under the same number) | An issued invoice cannot be changed without keeping the original. Void and replace: the voided invoice totals zero and is absent from `billable_invoices` and the balance, its replacement is present, the original remains in the PDF and audit log. Revise: only the latest revision counts and every earlier one is viewable |
+| 1.27 | Invoice PDF in LAMO's layout, in the client's document language (English by default), with the conditional discount line and the copy labels setting | Side-by-side match with the sample invoices in `inputs/sample-invoices/`; a 47-line invoice fits on one page and a 48-line invoice continues onto a second page with the Total and signature on the last; no discount wording when none applied; copy labels show or hide per the setting |
+| 1.28 | Admin screens: orders inbox with flagged lines and late orders, order detail, invoices list filterable by status with "Correct invoice", print queue with Print and Reprint, settings for numbering, correction method, cutoff and delivery days, copy labels and contacts | Void and replace: the new invoice prints marked "Replaces invoice N" and the voided one shows VOID and "Replaced by N". Revise: the invoice prints under the same number marked REVISED |
 | 1.29 | Accounting connector interface, tables and the "none" adapter | Confirming an order with the connector off creates no queue rows and no errors |
 
 ### F. Admin chat (read-only)
 
 | # | Task | Check |
 |---|---|---|
-| 1.30 | Read-only tools over the use-case layer: orders, invoices and locations by date, status and client | Each tool enforces the caller's permissions |
+| 1.30 | Tool catalog: every phase 1 action, setting and report declared once as a tool (read or write, permissions, input schema). Read tools over the use-case layer include invoices by date range, client, location, status and product ordered; amount owed per client; current settings. Write tools are declared but not exposed to chat | Each tool enforces the caller's permissions; every phase 1 setting and report has a tool; a test lists the catalog and fails if a use case has no tool |
 | 1.31 | Admin chat screen | Fixed question set answered correctly; an attempt to change data is refused |
 
 ### G. Hardening and pilot

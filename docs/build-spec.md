@@ -1,4 +1,4 @@
-# Distributor Order Portal: Build Spec (v0.5)
+# Distributor Order Portal: Build Spec (v0.6)
 
 Updated 19 Nov 2026. LAMO Distributor is the first business on the platform. The app is multi-tenant from day one so it can be sold to other distributors as a turnkey product.
 
@@ -21,7 +21,11 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 - **Login is invite-only by emailed code,** with a long sign-in period. Supabase's own passkey sign-in is not used (one passkey domain per project). Passkeys come later as a step-up check built by the app, per business domain, for driver mode and approving orders, with a PIN fallback; to be proven in a spike before the phase that needs them. PIN for shared tablets comes later.
 - **Spanish and English from the first screen.** No text is typed directly into a screen.
 - **Invoicing happens in the app.** The app always issues the invoice and its number. Accounting software is an optional downstream copy through a connector.
-- **Issued invoices are never edited.** A wrong invoice is voided and replaced under a new number ("Correct invoice"); partial corrections use credit memos. See section 8, "Correcting an issued invoice".
+- **Issued invoices are never changed without keeping the original.** Each business chooses its correction method: void and replace under a new number (default), or revise under the same number with every earlier version kept. Partial corrections use credit memos. See section 8, "Correcting an issued invoice".
+- **Invoice numbering is set per business.** The admin sets the starting number at go-live, and chooses one sequence for all clients or one per client. A per-client sequence always carries the client's prefix (for example HIA-1001), so no two invoices of a business share a number.
+- **Every action, setting and report is a tool.** Each is declared once in the tool catalog and used by the screens, the assistant (typed or spoken) and outside AI apps over MCP, with the caller's permissions. Read tools reach outside apps over MCP in phase 2; changes by chat, voice or MCP come with confirmation in phase 6.
+- **Monthly statements are sent by a workflow outside the app.** The app builds each client's monthly statement from its own billing data; an n8n workflow, signed in over MCP with read access, fetches it and sends it to the business's accountant and the client's billing contacts.
+- **Each distributor is its own business.** Cecilio's business has the same model as LAMO's and is onboarded as a separate business with its own clients.
 - **Pricing by client, with location override.** The five hospital locations share one price list; other clients can have their own.
 - **Paper stays the official delivery record for now.** Electronic signature is a per-client setting, off by default, with a per-location override.
 - **Signature is built into the app,** not DocuSign or Votel.
@@ -34,15 +38,13 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 
 ## 3. Still to confirm
 
-- Does Olga record payments or send statements in QuickBooks?
+- Does Olga record payments in QuickBooks Desktop?
 - Does her accountant need the invoices in QuickBooks at year-end?
-- Current invoice number sequence and a sample invoice.
-- Printer model and how the yellow copy is produced.
-- Daily order cutoff time and rules for changes after cutoff.
+- LAMO's starting invoice number at go-live, and whether it uses one sequence or one per client.
+- Printer model.
+- LAMO's cutoff time and delivery days (there is no cutoff today; orders are delivered the next day).
 - How substitutions and unavailable items are handled today.
-- What Cecilio's business does, to check it fits the same model.
-- Whether Votel hosting can serve this kind of app.
-- Document language per client (assumed English for the hospitals).
+- Names and email addresses of LAMO's accountant and of each hospital's billing contact, for monthly statements.
 - Whether speech recognition handles the users' Cuban-accented Spanish. To be tested on 20 to 30 real recordings before voice is built.
 - Whether Intuit requires an app review before production use of the QuickBooks Online API.
 
@@ -50,8 +52,8 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 
 **Tenancy**
 
-- **Business** (tenant): LAMO, later others. Own app domain, logo, invoice layout, invoice number sequence, settings.
-- **Client:** a customer of the business. Holds a price list, delivery mode and document language.
+- **Business** (tenant): LAMO, Cecilio's business, later others. Own app domain, logo, invoice layout, invoice numbering, accountant contact, settings.
+- **Client:** a customer of the business. Holds a price list, delivery mode, document language (English by default), billing contacts and, with per-client numbering, an invoice prefix.
 - **Location:** belongs to a client. Delivery address, users, email recipients, optional overrides.
 - **User:** belongs to a business (staff) or to a client location (customer). Has a language setting.
 
@@ -62,15 +64,15 @@ Every table carries the business ID. Database security rules restrict every quer
 | Role | Can do |
 |---|---|
 | Business admin (Olga) | Catalog, price lists, aliases, clients, locations, users, orders, invoices, reprints, settings, admin chat |
-| Driver (Cecilio) | Today's deliveries, pick list, photo of signed paper copy, on-screen signature capture |
-| Client user (chef) | Order for own location, view own orders and invoices |
+| Driver | Today's deliveries, pick list, photo of signed paper copy, on-screen signature capture; credits at the door when the business allows it |
+| Client user (chef) | Order for own location, view own orders and invoices. Never sees credit tools or pending credit decisions, only issued documents |
 | Platform owner (Stellara) | Create and manage businesses |
 
 ## 5. Tables
 
 - **business_domains:** business, host name (one or more per business; a host name belongs to one business). Used to pick the business from the address the app is loaded on.
-- **businesses:** name, branding, invoice settings, next invoice number, next credit memo number, cutoff time, autonomy level, accounting connector setting
-- **clients:** business, name, price list, delivery mode, document language
+- **businesses:** name, branding, invoice settings, invoice numbering (starting number, shared or per client), next invoice number (shared mode), next credit memo number, correction method (void and replace / revise), cutoff time, delivery days, credit settings, accountant contact, default document language, autonomy level, accounting connector setting
+- **clients:** business, name, price list, delivery mode, document language, billing contacts, invoice prefix and next invoice number (per-client mode)
 - **locations:** client, name, address, notification emails, optional price list and delivery-mode override
 - **users / memberships:** user, business, role, location, language
 - **products:** business, English name, Spanish name, unit, category, active
@@ -78,13 +80,15 @@ Every table carries the business ID. Database security rules restrict every quer
 - **price_lists** and **price_list_items**
 - **intake_messages:** raw input (text, audio, later image or file), channel, sender, linked draft order
 - **ai_runs:** task, input reference, output, confidence, model, cost, outcome (accepted / corrected)
-- **orders:** business, location, placed by, status, source (tap / typed / voice), requested delivery date
+- **orders:** business, location, placed by, status, source (tap / typed / voice), requested delivery date, placed after cutoff, late approval (approved by, when)
 - **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged
 - **order_adjustments:** order, optional item, type, label, amount. Empty until promotions exist.
-- **invoices:** order, invoice number, totals, status (draft / issued / void), payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.
-- **credit_memos:** business, invoice, credit memo number (own sequence per business), status (draft / issued / void), reason, totals, PDF file, requested by, approved by, source (office / driver / client request / assistant)
+- **invoices:** order, invoice number, totals, status (draft / issued / void), current revision number, payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.
+- **invoice_revisions:** invoice, revision number, copy of the lines and totals, PDF file, reason, who, when. Every issued version is kept; only the latest counts.
+- **credit_memos:** business, invoice it credits, credit memo number (own sequence per business), status (draft / issued / void), memo, totals, PDF file, applied to (the credited invoice, or the client's next invoice), issued by, source (office / driver / client request / assistant)
 - **credit_memo_items:** credit memo, invoice line, quantity, unit price copied from the invoice line, reason (short / damaged / refused / price)
-- **billable_invoices** (view): issued invoices only, excluding draft and void, with each invoice's issued credit memos and the amount still owed (invoice total minus issued credit memos). Every balance, report, monthly list and admin chat answer reads from it.
+- **billable_invoices** (view): issued invoices only, excluding draft and void, at their latest revision, with the credit memos applied to each and the amount still owed (invoice total minus applied credit memos). Every balance, report, statement and admin chat answer reads from it.
+- **monthly_statements:** business, client, month, invoices included, credit memos included, total owed, PDF file, built at. Rebuilt on request; never edited by hand.
 - **deliveries** and **delivery_items**
 - **print_jobs**
 - **audit_log**
@@ -110,7 +114,7 @@ Prices are copied onto the order line when the order is placed.
 **Settings**
 
 - Each user picks a language once; first visit follows the device language.
-- Invoices, delivery documents and confirmation emails use the client's document language, not the reader's.
+- Invoices, credit memos, statements, delivery documents and confirmation emails use the client's document language, not the reader's. The default is English; a business can change it per client.
 - The order assistant and voice accept Spanish, English or a mix regardless of the screen language.
 
 **Quality:** Spanish text is reviewed by a native speaker familiar with local kitchen vocabulary before go-live. A third language later needs one more translation file and one more name per product.
@@ -135,7 +139,8 @@ Prices are copied onto the order line when the order is placed.
 6. Clients, locations and users
 7. Invoices list, filterable by status, with "Correct invoice" on issued invoices
 8. Admin chat, read-only: questions about orders, invoices and locations
-9. Settings: cutoff time, delivery mode, languages, branding, accounting connection
+9. Late orders: approve for the earlier delivery day, or leave for the next one
+10. Settings: invoice numbering, correction method, cutoff time and delivery days, delivery mode, credit settings, copy labels, languages, branding, accountant and billing contacts, accounting connection
 
 **Driver**
 
@@ -143,6 +148,7 @@ Prices are copied onto the order line when the order is placed.
 2. Delivery screen with check-off and received quantity
 3. Paper mode: photo of the signed copy
 4. Electronic mode: typed name plus signature box, then lock
+5. Driver mode (phase 3, if the business allows the driver to credit): the credit screen, reached by a quick unlock of the driver's own account; never shown in customer view
 
 ## 8. Key flows
 
@@ -167,7 +173,9 @@ Scope limit: the assistant builds and changes the user's draft order and answers
 
 **Order to invoice**
 
-1. Client user submits an order. A duplicate-submit guard stops the same order going in twice.
+1. Client user submits an order. A duplicate-submit guard stops the same order going in twice. The requested delivery date defaults to the next delivery day if the order is placed before the business's cutoff time, and to the delivery day after that if it is placed after; the user can choose a later date.
+   - An order placed after the cutoff that asks for the earlier day goes to the admin as a late order. The admin approves it for that day or leaves it for the next one. Who approved and when is recorded.
+   - Cutoff time and delivery days are business settings. A business with no cutoff sets none, and every order defaults to the next delivery day.
 2. The order appears in the admin inbox and is confirmed by the admin or automatically, per the autonomy setting.
 3. On confirmation, the app assigns the next invoice number, creates the PDF and adds a print job.
 4. The driver's pick list updates.
@@ -175,23 +183,38 @@ Scope limit: the assistant builds and changes the user's draft order and answers
 
 **Correcting an issued invoice**
 
-1. An issued invoice is never edited. Drafts can be edited freely.
-2. For an invoice that is wrong as a whole, the admin taps "Correct invoice" and gives a short reason.
-3. The app voids the invoice: it keeps its number, its status becomes Void, and the reason, who and when are recorded. Its lines and total are set to zero, and it shows a VOID stamp and "Replaced by N".
-4. The original is kept twice: the issued PDF stays saved and is never replaced ("View original as issued"), and the audit log entry for the void holds a copy of the original lines and total.
-5. The app copies the lines into a new editable draft, which is issued under the next invoice number and prints "Replaces invoice N".
-6. A voided invoice counts as zero everywhere: balances, reports and monthly lists read only from `billable_invoices`. A test voids an invoice and checks it is absent and its replacement present.
-7. With an accounting connector on, the void is sent as that system's own void (`voidInvoice`) and the replacement as a new invoice (`pushInvoice`). Both are safe to retry.
-8. Shortages, damage, returns and single-line overcharges after issue use a credit memo linked to the invoice, not a void (see "Credits and credit memos"). Until credit memos can be issued (phase 3), the office uses "Correct invoice" for these too.
+Drafts can be edited freely. An issued invoice is never changed without keeping the original. For an invoice that is wrong as a whole, the admin taps "Correct invoice" and gives a short reason; what happens next depends on the business's correction method setting.
+
+*Void and replace (default):*
+
+1. The app voids the invoice: it keeps its number, its status becomes Void, and the reason, who and when are recorded. Its lines and total are set to zero, and it shows a VOID stamp and "Replaced by N".
+2. The original is kept twice: the issued PDF stays saved and is never replaced ("View original as issued"), and the audit log entry for the void holds a copy of the original lines and total.
+3. The app copies the lines into a new editable draft, which is issued under the next number in the same sequence (shared or the client's own) and prints "Replaces invoice N".
+4. A voided invoice counts as zero everywhere: balances, reports and monthly lists read only from `billable_invoices`. A test voids an invoice and checks it is absent and its replacement present.
+5. With an accounting connector on, the void is sent as that system's own void (`voidInvoice`) and the replacement as a new invoice (`pushInvoice`). Both are safe to retry.
+
+*Revise under the same number:*
+
+1. The current version is kept unchanged in `invoice_revisions`, with its PDF.
+2. The app opens an editable copy. When issued, it becomes the next revision of the same invoice number (1042, revision 2) and prints marked REVISED.
+3. Only the latest revision counts in `billable_invoices`; earlier ones stay viewable ("View revision 1").
+4. With an accounting connector on, the revision is sent as an update of the same invoice (`updateInvoice`); safe to retry.
+
+*Either method:* shortages, damage, returns and single-line overcharges after issue use a credit memo, not a correction (see "Credits and credit memos"). Until credit memos can be issued (phase 3), the office uses "Correct invoice" for these too.
 
 **Credits and credit memos**
 
 *Core rules (tables and balance in phase 1; issuing in phase 3)*
 
-- An issued invoice is never edited. A partial reduction after issue (short, damaged or refused lines, an overcharged line) is a credit memo linked to the invoice; a whole-invoice error is a void and replace.
-- The client owes the invoice total minus its issued credit memos. `billable_invoices` computes this; nothing else does.
-- A credit memo is never automatic. Problems are always recorded; the credit is a separate decision.
-- The business decides money, never the client. Only business users issue credit memos, within the business's settings. A client can request a credit; it cannot issue one, unless the business turns on self-credit (off by default).
+- A partial reduction after issue (short, damaged or refused lines, an overcharged line) is a credit memo linked to the invoice; a whole-invoice error is a correction (void and replace, or revise).
+- A credit memo is never automatic. Problems are always recorded; the credit is a separate decision, with a memo explaining it.
+- For each problem the business user chooses one of three outcomes:
+  - **Credit memo now,** applied to the invoice it credits.
+  - **Credit on the next invoice:** the credit memo is applied to the client's next invoice, which shows a credit line naming the credit memo and the earlier invoice, with a link to it.
+  - **No credit:** the problem stays recorded with its memo, and nothing changes hands.
+- Whether a credit memo is printed or shown to the receiver at the door is a business setting.
+- The client owes each invoice's total minus the credit memos applied to it. `billable_invoices` computes this; nothing else does.
+- The business decides money, never the client. Only business users issue credit memos: the owner, the driver at the door, or both, as the business sets it (LAMO: both). Clients never see or reach the credit screens or pending credit decisions; they see only issued documents. A client can request a credit if the business turns that on; it cannot issue one.
 - Credit memos have their own number sequence per business, separate from invoice numbers, assigned atomically when issued.
 - Credit memo prices come from the invoice line, never from a person or a model. A credit memo cannot exceed what is left on the line.
 - Issued credit memos are locked like invoices: a wrong one is voided (kept, with a reason) and a new one issued.
@@ -210,7 +233,7 @@ Principles:
 | 1 | Clean delivery | Client confirms everything and signs (own phone or driver's). Invoice: Delivered. |
 | 2 | Client checks items on their own phone while the driver unloads | Driver taps Deliver; the client's approved signers get a notice and open the checklist in the PWA; the driver's screen updates live; client signs. |
 | 3 | Short-loaded, known before the truck leaves | Warehouse marks the lines short at loading; the client sees the expected quantities, so nothing is a surprise at the door. Remaining items go on a backorder. |
-| 4 | Short or damaged at the door, client accepts the rest | Client marks the lines and signs for what arrived. Business choice per setting: driver issues a credit now, the office decides later (default), or the missing items are redelivered on the same invoice. |
+| 4 | Short or damaged at the door, client accepts the rest | Client marks the lines and signs for what arrived. Business choice per setting: an authorized driver or the owner credits now, on the next invoice, or not at all; the office decides later; or the missing items are redelivered on the same invoice. |
 | 5 | Wrong item; driver offers a substitute | Client accepts or refuses the substitute line. A substitute at a different price needs the business's approval before it is final. |
 | 6 | Client refuses the whole delivery (quality, temperature, late) | Driver records the refusal with reason and photo; goods return. Invoice: Refused, then the office voids and replaces it or reschedules. |
 | 7 | Client refuses to sign at all (dispute, or no authorised person) | Driver records "unsigned" with proof (time, photo, location) and a note. Invoice stays open as Awaiting signature; the client can still sign later from the PWA within the signing window, or the office follows up. |
@@ -232,10 +255,11 @@ Settings per business, overridable per client:
 | Client signs later from the PWA | Off · on, within N hours | On, 24 hours |
 | Ad hoc signers (not on the approved list) | Block · allow and alert office | Allow and alert |
 | Line checking | Optional · required (for example hospitals) | Optional; required per client |
-| Credit at delivery | Never at the door (office decides) · driver/member may issue · admin only | Driver may issue; default off |
+| Who may credit | No credits · owner/admin only · driver at the door · both | Both (current practice) |
+| Credit outcomes offered | Any of: credit memo now · credit on the next invoice · no credit | All three |
+| Credit memo shown or printed at the door | Off · on | To confirm with LAMO |
 | Credit draft for the office | None · draft credit created for approval | Draft for approval |
 | Client may request a credit | Off · on, within claim window N hours | On, 24 hours |
-| Client may self-credit | Off · on up to $X per delivery | Off |
 | Unsigned delivery | Not allowed · allowed with photo and location | Allowed with proof |
 | Auto-accept if client does not respond | Off · after N hours | Off |
 | Partial delivery | Keep open lines to redeliver · credit them · office decides | Office decides |
@@ -248,7 +272,7 @@ Further rules:
 - **One-time links for client signers.** When the driver taps Deliver, the client's approved signers get a one-time text link that opens the delivery in the PWA, with no password. Full client accounts stay optional, since dock staff change often.
 - **Open invoices have a time limit.** An invoice awaiting signature or delivery raises an alert after a set number of days; the office then redelivers, credits or closes it.
 - **The driver's device is always a fallback.** No signal at the dock, or a receiver without the app, never stops a delivery.
-- **Customer view by default; driver mode on demand.** The delivery screen opens in customer view, even on the driver's phone: check items, choose who signs, sign; no money decisions, no prices beyond the delivery's totals, no other orders. Driver mode (issue a credit, record a refusal or an unsigned delivery, change the signer list, reprint) needs an unlock the receiver cannot pass: a passkey step-up on the business's domain, or a short personal PIN. It locks again after a short idle time and whenever the delivery screen is left. Still to decide (owner): exactly which actions need driver mode, and the idle time.
+- **Customer view by default; driver mode on demand.** The delivery screen opens in customer view, even on the driver's phone: check items, choose who signs, sign; no money decisions, no prices beyond the delivery's totals, no other orders. Driver mode (issue a credit, record a refusal or an unsigned delivery, change the signer list, reprint) needs a quick unlock the receiver cannot pass: a passkey step-up (Face ID or fingerprint) on the business's domain, or a short personal PIN. It is not a second login: the driver stays on his own account, and driver mode offers only what his role and the business's settings already allow. It locks again after a short idle time and whenever the delivery screen is left. Still to decide (owner): exactly which actions need driver mode, and the idle time.
 
 *AI credits in the field (phase 6, with the other assistant write actions)*
 
@@ -261,7 +285,7 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - Bill To and Ship To boxes, each with name and address.
 - Table: Quantity, Item Code, Description, Price Each, Amount.
 - Bottom row: delivery signature on the left, Total on the right.
-- Two labelled copies in one PDF.
+- Two copies in one PDF, printed as the same document twice. The copy labels ("Customer copy", "Merchant copy") can be turned on or off and their wording changed per business; the print order and paper colour decide who keeps which.
 
 *Auto-fit by line count (automatic, no setting):*
 
@@ -283,12 +307,13 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - A discount line appears only when an adjustment exists on that order.
 - With no adjustment, the layout closes up: no blank row, no empty field, no wording that hints discounts are possible.
 - The same rule applies to order history and confirmation emails.
+- A credit line on a later invoice ("Credit memo CM-12 for invoice 1042") is not a discount and is allowed; it appears only when a credit was applied to that invoice.
 
 **Print rules (starting point)**
 
 - Print only confirmed orders
-- Orders after cutoff queue for the next business day
-- A corrected invoice prints under its new number, marked "Replaces invoice N"
+- Orders print for their delivery day; late orders wait for the admin's decision
+- A corrected invoice prints under its new number, marked "Replaces invoice N" (void and replace), or under the same number marked REVISED (revise)
 - One print per invoice unless an admin reprints
 - Alert the admin if the printer is offline
 
@@ -303,6 +328,19 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 
 - The admin's question goes to a backend function; the AI model chooses from read-only tools; code checks permissions and returns the answer.
 - It cannot change data in its first version.
+
+**Tools for every action, setting and report**
+
+- Every business action, every setting and every report is a tool in the tool catalog, declared once with its input, its permissions and whether it reads or writes. Screens, the assistant (typed or spoken), the admin chat and outside AI apps over MCP all call the same tools, as the signed-in user.
+- Reports include, at least: invoices by date range, by client, by location, by status, and by product ordered; amount owed per client; credit memos by date and client; a client's monthly statement. More are added as tools, not as one-off queries.
+- Settings include every business setting in this spec (numbering, correction method, cutoff and delivery days, credit settings, copy labels, languages, contacts), so a request like "don't allow any credits" or "void invoice 1042" maps to one tool.
+- Phase 1: the tools exist, and read tools serve the admin chat. Phase 2: read tools are exposed to outside AI apps over MCP (sign-in as a user, as proven in the proof of concept). Phase 6: write tools by chat, voice and MCP, each confirmed before it runs (AI proposes, code commits).
+
+**Monthly statement**
+
+1. For each client and month, the app builds a statement from `billable_invoices`: issued invoices at their latest revision, the credit memos applied, and the total owed. Voided invoices are left out, with a note listing any that were voided and what replaced them. Built in the client's document language (English by default).
+2. An n8n workflow, signed in over MCP as a business user with read access, runs on a schedule, fetches each client's statement and its invoice PDFs, and emails them to the business's accountant and the client's billing contacts (for LAMO: the accountant and the hospital staff who pay).
+3. The workflow only schedules and sends; the numbers come from the app. Sending is recorded so a rerun does not send twice.
 
 ## 9. Votel sync (one-way, optional per business)
 
@@ -331,9 +369,9 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 |---|---|
 | None | Default, built first |
 | QuickBooks Online | Built and tested in an Intuit sandbox in a later phase. Not offered before then. |
-| QuickBooks Desktop export | Later. Import file on demand. |
+| QuickBooks Desktop export | Later. A file of invoices (and credit memos) that the business imports into QuickBooks Desktop, on demand. LAMO uses QuickBooks Desktop. |
 
-**How it works:** one-way push of customers, products and invoices; payment status is the only read-back; background queue with retries and a duplicate guard; mapping table to external records; the app's invoice number and unit prices are sent as-is; discounts sent only when present. Issued invoices are not updated in place: a corrected invoice is sent as a void of the old one plus a new invoice. In QuickBooks Online a void keeps the invoice and zeroes its amounts and quantities (Intuit API reference, checked 19 Nov 2026); QuickBooks Desktop to be checked when that adapter is built.
+**How it works:** one-way push of customers, products and invoices; payment status is the only read-back; background queue with retries and a duplicate guard; mapping table to external records; the app's invoice number and unit prices are sent as-is; discounts sent only when present. A corrected invoice is sent as a void of the old one plus a new invoice (void and replace), or as an update of the same invoice (revise). In QuickBooks Online a void keeps the invoice and zeroes its amounts and quantities (Intuit API reference, checked 19 Nov 2026); QuickBooks Desktop to be checked when that adapter is built.
 
 **QuickBooks Online (checked against Intuit docs 15 Nov 2026)**
 

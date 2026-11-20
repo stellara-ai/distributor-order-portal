@@ -21,7 +21,7 @@
 **Scope**
 
 1. Foundation: businesses, clients, locations, roles, invite-only login by emailed code, row-level security, deploy pipeline, error tracking, backups on
-2. Tool layer: every business action is one validated, permission-checked function
+2. Tool layer: every business action, setting and report is one validated, permission-checked function, declared once in the tool catalog
 3. Spanish and English interface from translation files; user language setting; client document language
 4. Catalog with both language names, price lists, loaded from LAMO's data
 5. Alias table seeded from LAMO's history, with the admin alias screen
@@ -29,8 +29,8 @@
 7. Order assistant, typed: alias match first, AI for the rest, one clarifying question per unmatched phrase, learning from corrections
 8. Order assistant, spoken: only if the phase 0 voice test passed
 9. Single pricing function and the adjustments table (empty)
-10. Invoice PDF in LAMO's layout, continuing her number sequence
-11. Orders inbox and print queue (admin clicks Print)
+10. Invoice PDF in LAMO's layout, numbering from a configurable starting number (shared or per client with a prefix), correction by void and replace or by revision as the business chooses
+11. Orders inbox with cutoff and late-order approval, and print queue (admin clicks Print)
 12. Admin chat, read-only
 13. AI run logging
 14. Accounting connector interface, tables and "none" adapter
@@ -52,7 +52,7 @@
 
 ## Phase 2: Existing channels
 
-**Scope:** emailed spreadsheets and text-message orders feed the same intake pipeline; sender-to-location matching; duplicate protection across channels.
+**Scope:** emailed spreadsheets and text-message orders feed the same intake pipeline; sender-to-location matching; duplicate protection across channels. MCP server with read tools only, for outside AI apps and n8n signed in as a user. Monthly statement built by the app and sent by an n8n workflow to the business's accountant and each client's billing contacts.
 
 **Exit checks**
 
@@ -60,16 +60,18 @@
 - A text-message order from the texting customer becomes a correct draft order
 - The same order sent by email and entered in the portal is flagged, not invoiced twice
 - Unmatched or unclear items land in review, never on an invoice
+- An outside AI app signed in over MCP as a LAMO user answers report questions (invoices by date, by client, by product) and sees nothing of another business; no write tool is offered
+- The n8n workflow sends one client's monthly statement to the accountant and the client's billing contacts; voided invoices are left out, the totals match `billable_invoices`, and a rerun does not send twice
 
 ## Phase 3: Delivery
 
-**Scope:** driver screens, combined pick list, photo of signed paper copy, electronic signature toggle, shortage handling, confirmation emails, offline capture.
+**Scope:** driver screens, combined pick list, photo of signed paper copy, electronic signature toggle, shortage handling with credits (credit memo now, credit on the next invoice, or no credit) by the owner or an authorized driver in driver mode, confirmation emails, offline capture.
 
 **Exit checks**
 
 - The driver completes a real delivery in paper mode with the signed-copy photo attached to the invoice
 - An electronic-signature delivery on the demo client locks the record and emails the signed PDF to both sides
-- A recorded shortage flags the invoice for adjustment
+- A recorded shortage leaves a credit decision pending; an authorized driver in driver mode issues a credit memo at the door, a credit on the next invoice shows a line linked to the earlier invoice, and the client's view never shows the credit screen
 - A signature captured with no signal uploads once the phone reconnects
 
 ## Phase 4: Exceptions and autonomy
@@ -95,7 +97,7 @@
 
 ## Phase 6: Extended AI and access
 
-**Scope:** admin chat that proposes changes with approval, MCP access, promotions and upsell, passkeys, PIN login for shared tablets, QuickBooks Desktop export.
+**Scope:** changes by admin chat, voice and MCP (every write tool, including settings such as "no credits" and actions such as voiding an invoice), each confirmed before it runs; promotions and upsell, passkeys, PIN login for shared tablets, QuickBooks Desktop export.
 
 Exit checks to be written when phase 5 closes.
 
@@ -105,6 +107,4 @@ New requests are recorded here with the phase they are assigned to. Nothing here
 
 - Per-client go-live checklist (domain and DNS, Supabase allowed sign-in addresses, sender domain for email, branding, first admin user, Votel sub-account link). Proposed phase: 5, drafted when the first client is ready to go live.
 - Extract the general lessons from `docs/proven-options.md`, `docs/platform-notes.md`, `docs/votel/` and `docs/hosting-test.md` into a reusable starting point for future apps, to live in the `stellara-ai/stellara-skills` repository (as a skill, a template, or both), so the same tests are not repeated. Proposed phase: after phase 1 closes, when the lessons have been proven on the real app.
-- Named app configurations, to live in `stellara-ai/stellara-skills` as one skill with a chooser and one file per configuration. Draft names: Portal (web app with a Supabase backend; this app is its first example and `docs/proven-options.md` its evidence), Storefront (website with a Shopify backend), Site (marketing website on Votel with forms, funnels and CRM). Each holds: when to use it and when not, the stack with each choice's status, a starter scaffold, running cost and limits, a setup checklist, and the apps built on it. A configuration is called hardened only after a real app has shipped on it; until then it is labeled a draft. Proposed phase: after phase 1 closes, together with the lessons extraction.
-- Monthly send of a client's invoices (or a statement) for a chosen month: issued invoices only, read from `billable_invoices`, with an optional note listing voided invoices and their replacements. Proposed phase: 2, once LAMO confirms whether statements are sent today (spec section 3).
-- Passkey step-up spike: app-built WebAuthn per business domain, verified in an Edge Function, for unlocking driver mode and approving orders, with a PIN fallback (Supabase's built-in passkeys serve one domain per project). Proposed phase: before phase 3.
+- Named app configurations, to live in `stellara-ai/stellara-skills` as one skill with a chooser and one file per configuration. Draft names: Portal (web app with a Supabase backend; this app is its first example and `docs/proven-options.md` its evidence), Storefront (website with a Shopify backend), Site (marketing website on Votel with forms, funnels and CRM). Each holds: when to use it and when not, the stack with each choice's status, a starter scaffold, running cost and limits, a setup checklist, and the apps built on it. A configuration is called hardened only after a real app has shipped on it; until then it is labeled a draft. Proposed phase: after phase 1 closes, together with the lessons extraction.- Passkey step-up spike: app-built WebAuthn per business domain, verified in an Edge Function, for unlocking driver mode and approving orders, with a PIN fallback (Supabase's built-in passkeys serve one domain per project). Proposed phase: before phase 3.
