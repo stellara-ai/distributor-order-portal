@@ -10,6 +10,8 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
+      // Pure rules shared with the Edge Functions, which import the same files by relative path.
+      '@core': fileURLToPath(new URL('./supabase/functions/_shared/core', import.meta.url)),
     },
   },
 })

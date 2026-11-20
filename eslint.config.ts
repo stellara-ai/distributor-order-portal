@@ -33,6 +33,26 @@ export default defineConfigWithVueTs(
     },
   },
 
+  // The shared rules stay pure: no framework, no database client, nothing from the app.
+  {
+    name: 'app/core-is-pure',
+    files: ['supabase/functions/_shared/core/**/*.ts'],
+    ignores: ['**/__tests__/*'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/*', 'vue', 'vue-*', 'pinia', '@supabase/*', '@tanstack/*', 'npm:*', 'jsr:*'],
+              message: 'core holds pure rules only: no I/O and no imports from other layers.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*', 'supabase/functions/**/__tests__/*'],

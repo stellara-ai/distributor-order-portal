@@ -12,9 +12,10 @@ Multi-tenant ordering, invoicing and delivery-confirmation app for wholesale dis
 6. `docs/platform-notes.md` holds facts checked against Supabase, Intuit and hosting documentation.
 7. `docs/votel/README.md` is the entry point for anything involving Votel.
 8. `docs/hosting-test.md` describes the phase 0 test app and its checks.
-9. `docs/proven-options.md` lists each stack choice and how far it has been proven. It is the reference for starting future apps.
-10. `docs/poc-reference.md` maps each feature to the proof-of-concept file that already solved it, and lists the differences still to settle. Read it before building any feature it names.
-11. `docs/poc-spec-input.md` and `docs/poc-stack-notes.md` are the proof of concept's product decisions and lab notes. They are inputs, not the spec of record.
+9. `docs/architecture.md` is the one-page architecture note: layers, isolation, outside services, sensitive data, deferred decisions, and the words used in the code.
+10. `docs/proven-options.md` lists each stack choice and how far it has been proven. It is the reference for starting future apps.
+11. `docs/poc-reference.md` maps each feature to the proof-of-concept file that already solved it, and lists the differences still to settle. Read it before building any feature it names.
+12. `docs/poc-spec-input.md` and `docs/poc-stack-notes.md` are the proof of concept's product decisions and lab notes. They are inputs, not the spec of record.
 
 If the docs disagree, the roadmap wins on scope and order, the spec wins on behavior. Raise the conflict instead of guessing.
 
@@ -57,7 +58,7 @@ Four layers, dependencies point downward only:
 
 Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its own layers and a public index.
 
-**Every change to data runs on the server.** Use cases live in `supabase/functions/_shared` and are called by the screens, the MCP server and the chat alike. The browser reads through row-level security and writes only by calling a use case; it never holds a business rule that the server does not also enforce. Pure rules and schemas shared by browser and server live in `core/`. Where each layer lives: presentation in `src/features/<feature>/presentation`, application in `supabase/functions/_shared`, domain in `core/`, infrastructure in each feature's `data/` module and the adapters.
+**Every change to data runs on the server.** Use cases live in `supabase/functions/_shared` and are called by the screens, the MCP server and the chat alike. The browser reads through row-level security and writes only by calling a use case; it never holds a business rule that the server does not also enforce. Pure rules and schemas shared by browser and server live in `supabase/functions/_shared/core`, which the browser imports as `@core`. Where each layer lives: presentation in `src/features/<feature>/presentation`, application in `supabase/functions/_shared/use-cases`, domain in `supabase/functions/_shared/core`, infrastructure in each feature's `data/` module, the adapters and the migrations. See `docs/architecture.md`.
 
 ## Votel
 
