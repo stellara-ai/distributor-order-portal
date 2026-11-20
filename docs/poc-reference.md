@@ -90,9 +90,13 @@ needs the owner's decision, recorded in `decisions.md`.
    invoices). The proof of concept decided (2026-11-19): void the invoice (it keeps its number
    and a reason) and use "Copy invoice" to make a new draft that is issued as a new invoice.
    Both lock the issued invoice; they differ in whether the correction keeps the same number.
+   **Settled 2026-11-19:** void and replace under a new number ("Correct invoice"); the voided
+   invoice is zeroed, the original kept in its PDF and the audit log. See `decisions.md`.
 2. **Credits at delivery.** The proof of concept decided that a credit memo is never automatic
    and only the business issues one (off by default, the office decides), with per-business
    settings and an AI credit in the field. `build-spec.md` does not yet describe credit memos.
+   **Settled 2026-11-19:** merged into `build-spec.md` section 8, "Credits and credit memos"
+   (core rules now, scenarios and settings phase 3, AI credits phase 6); own number sequence.
 3. **Per-client hosted copies.** The latest entry in `decisions.md` (owner's direction: each
    client gets its own hosted copy in its Votel sub-account) came after the proof of concept's
    design. Effects:
@@ -103,9 +107,14 @@ needs the owner's decision, recorded in `decisions.md`.
      also gets its own Supabase project.
    - **To confirm:** whether all copies share one Supabase project (the proof of concept
      assumed one database for all businesses).
+   **Settled 2026-11-19:** one shared Supabase project for every client copy; a dedicated
+   project per client stays possible later.
 4. **Passkeys and domains.** The proof of concept proposes passkeys for driver mode and for
    approving orders (2026-11-19). Passkeys are tied to a domain, so they depend on task 0.6
    (the production domain model).
+   **Settled 2026-11-19:** each business on its own domain, shared address on a
+   `stellarasystems.com` subdomain; passkeys later as an app-built step-up per domain, since
+   Supabase passkeys serve one domain per project.
 5. **Translations.** This repository requires English and Spanish from the first screen. The
    proof-of-concept screens are English only; reused screens need the translation files.
 6. **Electronic signature per client.** `decisions.md` (2026-11-15) makes electronic signature
@@ -117,7 +126,7 @@ needs the owner's decision, recorded in `decisions.md`.
 
 - **0.7 Hosting test:** done in the proof of concept (Votel, deep links, two subdomains,
   public variables), plus sign-in, email, data security, PDF, MCP, signatures and email
-  printing. See `proven-options.md`.
+  printing. See `proven-options.md`. Closed in `build-plan.md` on 2026-11-19.
 - **0.8 Supabase Pro project:** recommended, with the reasons, in `poc-stack-notes.md`,
   "Supabase plan and limits". Still to create.
 

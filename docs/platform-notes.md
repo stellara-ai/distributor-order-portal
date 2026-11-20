@@ -26,6 +26,7 @@ Facts checked against vendor documentation on 2026-11-15. Re-check before relyin
 - Supported but labeled experimental; the API may change. Requires explicit opt-in in the client.
 - A passkey is bound to the domain it was registered on. Changing that domain invalidates every existing passkey.
 - Registering a passkey requires an existing confirmed user, so emailed-code sign-in stays as the first step and the fallback.
+- One passkey domain per project: Supabase Auth takes a single relying-party ID (`RP_ID`) for passkeys, plus a list of allowed origins. A multi-tenant app whose tenants each use their own registrable domain cannot use Supabase's built-in passkey sign-in for all of them from one project. Options: keep every tenant under one domain family, give a tenant its own project, or build passkeys as an app-level step-up check per domain. (Source: Supabase Auth source, `WebAuthnConfiguration` and `PasskeyConfiguration` in `configuration.go`, read 2026-11-19. Documented, not tested.)
 
 **Edge Function limits**
 

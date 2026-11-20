@@ -227,6 +227,8 @@ not a replacement for paper.
 
 ### Delivery scenarios and business settings (owner, 2026-11-19; proposed with Claude)
 
+> **Merged 2026-11-19** into `build-spec.md`, section 8, "Credits and credit memos" (core rules, phase 3 scenarios and settings, phase 6 AI credits). The spec is now the record; this section is kept as the original input.
+
 **Principles**
 
 - **The business decides money, never the client.** The client records what arrived and

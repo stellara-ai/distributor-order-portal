@@ -16,8 +16,8 @@ Each task has a check. A task is done when the check has been run and passes.
 | 0.3 | Collect 20 to 30 recordings of real spoken orders from actual users | Kerwin | Audio files in `inputs/recordings/`, each with the correct order written down |
 | 0.4 | Voice test: run the recordings through two or three speech services with the product list as hints; count correct lines | Claude Code | A results table in `docs/decisions.md`, and a decision: which service, or voice deferred |
 | 0.5 | Agree the voice accuracy threshold for phase 1 | Kerwin | Recorded in `docs/decisions.md` |
-| 0.6 | Choose the production app domain model: one Stellara-owned domain with businesses on subdomains, or each client on its own domain. Testing uses subdomains of stellarasystems.com | Kerwin | Recorded in `docs/decisions.md`; spec section 2 updated to match |
-| 0.7 | Hosting test: deploy a small Vue test app (separate test repo) to a Votel Website, and to Cloudflare Pages for comparison if wanted; confirm deep links, a custom subdomain and a second subdomain work | Claude Code | URLs load on a phone, a deep link survives refresh; choice recorded |
+| 0.6 | Choose the production app domain model: one Stellara-owned domain with businesses on subdomains, or each client on its own domain. Testing uses subdomains of stellarasystems.com | Kerwin | Recorded in `docs/decisions.md`; spec section 2 updated to match. **Done 2026-11-19:** each business on its own domain; shared address on a stellarasystems.com subdomain |
+| 0.7 | Hosting test: deploy a small Vue test app (separate test repo) to a Votel Website, and to Cloudflare Pages for comparison if wanted; confirm deep links, a custom subdomain and a second subdomain work | Claude Code | URLs load on a phone, a deep link survives refresh; choice recorded. **Done 2026-11-19 by the proof of concept:** Votel static hosting on a custom subdomain, a deep link loaded and refreshed on a phone, two subdomains on one build (`proven-options.md`, "Hosting and deployment", evidence dated 2026-11-15 and 2026-11-16). Cloudflare Pages not tried; Votel chosen |
 | 0.8 | Create the Supabase project (Pro), a staging project, and note the regions | Kerwin | Project references recorded in `.env` files, not in git |
 | 0.9 | Answer the open items in spec section 3 that block phase 1: invoice number sequence, cutoff time, document language | Kerwin | Recorded in `docs/decisions.md` |
 
@@ -42,7 +42,7 @@ Build in this order. Each group ends with something that can be shown.
 
 | # | Task | Check |
 |---|---|---|
-| 1.7 | Migrations: businesses, clients, locations, users and memberships, audit log | Migrations apply cleanly to an empty database |
+| 1.7 | Migrations: businesses, business domains, clients, locations, users and memberships, audit log | Migrations apply cleanly to an empty database |
 | 1.8 | Row-level security policies for every table | Automated test: business A cannot read or write business B; a client user cannot see another location |
 | 1.9 | Invite-only login by emailed code, long session, sign out | An uninvited email cannot sign in |
 | 1.10 | Role-based landing: client user, admin, platform owner | Each role lands on its own screen and cannot open the others |
@@ -75,10 +75,10 @@ Build in this order. Each group ends with something that can be shown.
 
 | # | Task | Check |
 |---|---|---|
-| 1.25 | Migrations: invoices, print jobs. Invoice number sequence per business, assigned atomically | Parallel confirmations never produce a duplicate or skipped number |
-| 1.26 | Use cases: confirm order, create invoice, revise invoice | An issued invoice cannot be edited, only revised |
+| 1.25 | Migrations: invoices (status draft / issued / void, void fields, replaces invoice), credit memos and their lines (tables only; issuing comes in phase 3), print jobs, the `billable_invoices` view with the amount owed after credit memos. Invoice and credit memo number sequences per business, assigned atomically | Parallel confirmations never produce a duplicate or skipped number; a test credit memo row reduces the amount owed in `billable_invoices` |
+| 1.26 | Use cases: confirm order, create invoice, void invoice, correct invoice (void plus copy to a new draft) | An issued invoice cannot be edited. After a correction, the voided invoice totals zero, is absent from `billable_invoices` and the client's balance, its replacement is present, and the original remains in the saved PDF and the audit log |
 | 1.27 | Invoice PDF in LAMO's layout, in the client's document language, with the conditional discount line | Side-by-side match with the sample invoice; no discount wording when none applied |
-| 1.28 | Admin screens: orders inbox with flagged lines, order detail, print queue with Print and Reprint | A revised order prints marked REVISED |
+| 1.28 | Admin screens: orders inbox with flagged lines, order detail, invoices list filterable by status with "Correct invoice", print queue with Print and Reprint | A corrected invoice prints under its new number marked "Replaces invoice N"; the voided one shows VOID and "Replaced by N" |
 | 1.29 | Accounting connector interface, tables and the "none" adapter | Confirming an order with the connector off creates no queue rows and no errors |
 
 ### F. Admin chat (read-only)

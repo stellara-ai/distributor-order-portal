@@ -82,7 +82,7 @@ This repository is also where lessons are collected for future apps. What is lea
 - **AI proposes, code commits.** Model output is untrusted input. Prices, totals, invoice numbers, roles and tenant IDs always come from the database and code, never from a model or from the client.
 - **Secrets.** Only Supabase's publishable key may appear in browser code. Everything else lives in Supabase secrets. Nothing secret in the repository.
 - **Idempotency.** Order submission, invoice creation, print jobs and outbound messages must be safe to retry.
-- **Invoices are locked once issued.** Corrections create a revision.
+- **Invoices are locked once issued.** A wrong invoice is voided and replaced under a new number; partial corrections use credit memos.
 - **No hardcoded screen text.** Every string comes from the English and Spanish translation files. A missing translation fails the build.
 - **Invoices never show a discount line, field or wording unless a discount was applied.**
 - **No real customer data in tests, fixtures or the repository.**
