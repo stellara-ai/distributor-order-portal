@@ -1,4 +1,4 @@
-# Distributor Order Portal: Build Spec (v0.6)
+# Distributor Order Portal: Build Spec (v0.7)
 
 Updated 19 Nov 2026. LAMO Distributor is the first business on the platform. The app is multi-tenant from day one so it can be sold to other distributors as a turnkey product.
 
@@ -23,7 +23,7 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 - **Invoicing happens in the app.** The app always issues the invoice and its number. Accounting software is an optional downstream copy through a connector.
 - **Issued invoices are never changed without keeping the original.** Each business chooses its correction method: void and replace under a new number (default), or revise under the same number with every earlier version kept. Partial corrections use credit memos. See section 8, "Correcting an issued invoice".
 - **Invoice numbering is set per business.** The admin sets the starting number at go-live, and chooses one sequence for all clients or one per client. A per-client sequence always carries the client's prefix (for example HIA-1001), so no two invoices of a business share a number.
-- **Every action, setting and report is a tool.** Each is declared once in the tool catalog and used by the screens, the assistant (typed or spoken) and outside AI apps over MCP, with the caller's permissions. Read tools reach outside apps over MCP in phase 2; changes by chat, voice or MCP come with confirmation in phase 6.
+- **Every action, setting and report is a tool, and MCP is first class.** Each is declared once in the tool catalog and used by the screens, the assistant, the admin chat and outside AI apps over MCP, with the caller's permissions. From phase 1A a business user can direct the app from an AI app such as Claude Code; every change is prepared, then confirmed.
 - **Monthly statements are sent by a workflow outside the app.** The app builds each client's monthly statement from its own billing data; an n8n workflow, signed in over MCP with read access, fetches it and sends it to the business's accountant and the client's billing contacts.
 - **Each distributor is its own business.** Cecilio's business has the same model as LAMO's and is onboarded as a separate business with its own clients.
 - **Pricing by client, with location override.** The five hospital locations share one price list; other clients can have their own.
@@ -53,8 +53,8 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 **Tenancy**
 
 - **Business** (tenant): LAMO, Cecilio's business, later others. Own app domain, logo, invoice layout, invoice numbering, accountant contact, settings.
-- **Client:** a customer of the business. Holds a price list, delivery mode, document language (English by default), billing contacts and, with per-client numbering, an invoice prefix.
-- **Location:** belongs to a client. Delivery address, users, email recipients, optional overrides.
+- **Client:** a customer of the business. Holds a price list, delivery mode, document language (English by default), billing contacts and, with per-client numbering, an invoice prefix. A client can be one organization with many locations: LAMO's hospital group is one client with five locations.
+- **Location:** belongs to a client. Own name, delivery address, users, email recipients, contacts (the people the business deals with there), approved signers, optional overrides.
 - **User:** belongs to a business (staff) or to a client location (customer). Has a language setting.
 
 Every table carries the business ID. Database security rules restrict every query to the user's own business, and customer users to their own locations.
@@ -74,6 +74,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **businesses:** name, branding, invoice settings, invoice numbering (starting number, shared or per client), next invoice number (shared mode), next credit memo number, correction method (void and replace / revise), cutoff time, delivery days, credit settings, accountant contact, default document language, autonomy level, accounting connector setting
 - **clients:** business, name, price list, delivery mode, document language, billing contacts, invoice prefix and next invoice number (per-client mode)
 - **locations:** client, name, address, notification emails, optional price list and delivery-mode override
+- **location_contacts:** location, name, role (orders / receives / billing), email, phone, approved signer (yes or no), added at delivery (yes or no)
 - **users / memberships:** user, business, role, location, language
 - **products:** business, English name, Spanish name, unit, category, active
 - **product_aliases:** business, optional client, phrase, language, product, source (seeded / chef correction / admin), times confirmed
@@ -81,7 +82,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **intake_messages:** raw input (text, audio, later image or file), channel, sender, linked draft order
 - **ai_runs:** task, input reference, output, confidence, model, cost, outcome (accepted / corrected)
 - **orders:** business, location, placed by, status, source (tap / typed / voice), requested delivery date, placed after cutoff, late approval (approved by, when)
-- **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged
+- **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged, substitutes (the line it replaces), written-in description (for a substitute or request that is not in the catalog, unpriced until the office prices it)
 - **order_adjustments:** order, optional item, type, label, amount. Empty until promotions exist.
 - **invoices:** order, invoice number, totals, status (draft / issued / void), current revision number, payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.
 - **invoice_revisions:** invoice, revision number, copy of the lines and totals, PDF file, reason, who, when. Every issued version is kept; only the latest counts.
@@ -113,7 +114,7 @@ Prices are copied onto the order line when the order is placed.
 
 **Settings**
 
-- Each user picks a language once; first visit follows the device language.
+- Each user picks a language once; first visit follows the device language. LAMO's users start in English; Spanish is one tap away.
 - Invoices, credit memos, statements, delivery documents and confirmation emails use the client's document language, not the reader's. The default is English; a business can change it per client.
 - The order assistant and voice accept Spanish, English or a mix regardless of the screen language.
 
@@ -179,6 +180,7 @@ Scope limit: the assistant builds and changes the user's draft order and answers
    - An order placed after the cutoff that asks for the earlier day goes to the admin as a late order. The admin approves it for that day or leaves it for the next one. Who approved and when is recorded.
    - Cutoff time and delivery days are business settings. A business with no cutoff sets none, and every order defaults to the next delivery day.
 2. The order appears in the admin inbox and is confirmed by the admin or automatically, per the autonomy setting.
+   - **Substitution before invoicing.** The admin can replace a line with another product from the catalog, or with a written-in item. The order keeps what was asked for; the substitute line records what it replaces and takes its own catalog price. A written-in item has no price until the admin gives it one, and the order cannot be invoiced before that.
 3. On confirmation, the app assigns the next invoice number, creates the PDF and adds a print job.
 4. The driver's pick list updates.
 5. If an accounting connector is on, the invoice joins the sync queue. Printing and delivery never wait on it.
@@ -324,6 +326,8 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - Paper mode: receiver signs paper; driver photographs the signed copy; photo attaches to the invoice.
 - Electronic mode: receiver checks items, enters shortages, types name, signs. The record locks and a signed PDF is emailed to both sides.
 - Any shortage is recorded on the delivery and leaves a credit decision pending; a credit memo is never automatic (see "Credits and credit memos").
+- Unchecking a line asks why: short, damaged, refused, or substitution. For a substitution the user picks the substitute from the catalog or writes it in. A listed substitute is priced by the app from the catalog; a written-in one goes to the office and is never priced automatically. The money side follows the business's settings like any other problem (credit for the original line, charge for the substitute).
+- Until the delivery screens exist, the office records a door substitution by correcting the invoice.
 - Works without signal and uploads on reconnect.
 
 **Admin chat**
@@ -336,12 +340,14 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - Every business action, every setting and every report is a tool in the tool catalog, declared once with its input, its permissions and whether it reads or writes. Screens, the assistant (typed or spoken), the admin chat and outside AI apps over MCP all call the same tools, as the signed-in user.
 - Reports include, at least: invoices by date range, by client, by location, by status, and by product ordered; amount owed per client; credit memos by date and client; a client's monthly statement. More are added as tools, not as one-off queries.
 - Settings include every business setting in this spec (numbering, correction method, cutoff and delivery days, credit settings, copy labels, languages, contacts), so a request like "don't allow any credits" or "void invoice 1042" maps to one tool.
-- Phase 1: the tools exist, and read tools serve the admin chat. Phase 2: read tools are exposed to outside AI apps over MCP (sign-in as a user, as proven in the proof of concept). Phase 6: write tools by chat, voice and MCP, each confirmed before it runs (AI proposes, code commits).
+- Phase 1A: the tools exist and the MCP server exposes them to outside AI apps signed in as a business user (Claude Code first), reading and changing. Phase 1B: the in-app admin chat and the voice pilot use the same tools. Later: tools for client users.
+- **Changes are always two steps.** A write tool called by an AI app, the chat or voice first prepares: it validates the request, checks the role and returns a plain summary ("Void invoice 303120, $412.50, Coral Gables") with a confirmation id that expires. Nothing changes until confirm is called with that id; the role is checked again and the audit log records who, what, and through which app. Money-affecting changes need this at every autonomy level.
+- **Voice** is an input to the same tools. It is built switched off per user, piloted with the business's own users for reports and invoices, and is not offered to client users until spoken ordering has been tested on real recordings.
 
 **Monthly statement**
 
 1. For each client and month, the app builds a statement from `billable_invoices`: issued invoices at their latest revision, the credit memos applied, and the total owed. Voided invoices are left out, with a note listing any that were voided and what replaced them. Built in the client's document language (English by default).
-2. An n8n workflow, signed in over MCP as a business user with read access, runs on a schedule, fetches each client's statement and its invoice PDFs, and emails them to the business's accountant and the client's billing contacts (for LAMO: the accountant and the hospital staff who pay).
+2. In phase 1A the office downloads this as one file (a cover list plus every invoice PDF) and sends it. In phase 1B an n8n workflow, signed in over MCP as a business user with read access, runs on a schedule, fetches each client's statement and its invoice PDFs, and emails them to the business's accountant and the client's billing contacts (for LAMO: the accountant and the hospital staff who pay).
 3. The workflow only schedules and sends; the numbers come from the app. Sending is recorded so a rerun does not send twice.
 
 ## 9. Votel sync (one-way, optional per business)

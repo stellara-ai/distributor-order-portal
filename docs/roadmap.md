@@ -18,7 +18,9 @@
 
 ## Phase 1: Core ordering and invoicing
 
-**Client target (recorded 19 Nov 2026).** LAMO's main hospital client group has formally asked for an electronic ordering portal by the beginning of 2027: all locations order electronically, see current prices for every product before submitting, and orders match invoices at delivery. Phase 1 covers this. The date is a target, not a gate: if time runs short, the scope to protect is items 1, 3, 4, 6, 9, 10 and 11 below (login, both languages, catalog with prices, tap ordering, pricing, invoice PDF, inbox and printing); the assistant, admin chat and connector tables can follow.
+**Client target (recorded 19 Nov 2026).** LAMO's main hospital client group has formally asked for an electronic ordering portal by the beginning of 2027: all locations order electronically, see current prices for every product before submitting, and orders match invoices at delivery. Phase 1 covers this. The date is a target, not a gate. Phase 1 is therefore built in two parts, each with its own exit checks.
+
+**Phase 1A (the client's request):** items 1 to 6, 9 to 11, 13a and 15 to 17 below. **Phase 1B (right after):** items 7, 8, 12, 13b, 14 and 18.
 
 **Scope**
 
@@ -29,32 +31,44 @@
 5. Alias table seeded from LAMO's history, with the admin alias screen
 6. Ordering by tapping, with "reorder my usual"
 7. Order assistant, typed: alias match first, AI for the rest, one clarifying question per unmatched phrase, learning from corrections
-8. Order assistant, spoken: only if the phase 0 voice test passed
+8. Voice pilot for the business's own users (reports and invoices), built switched off, then turned on for the owner and driver. Spoken client ordering is parked
 9. Single pricing function and the adjustments table (empty)
 10. Invoice PDF in LAMO's layout, numbering from a configurable starting number (shared or per client with a prefix), correction by void and replace or by revision as the business chooses
 11. Orders inbox with cutoff and late-order approval, and print queue (admin clicks Print)
-12. Admin chat, read-only
-13. AI run logging
+12. Admin chat screen
+13. Audit log of every tool call (13a); AI run logging for the assistant (13b)
 14. Accounting connector interface, tables and "none" adapter
+15. MCP server, first class: an outside AI app (Claude Code first) signs in as a business user and reads and acts through the same tools; every change is prepared, then confirmed
+16. Substitution: the office swaps a product before invoicing; a door substitution is recorded by correcting the invoice
+17. The month's invoices for a client in one file, for the office to send
+18. Monthly send automated by an n8n workflow over MCP
 
-**Exit checks**
+**Exit checks, phase 1A**
 
-- A client user places one order by tapping and one by typing in Spanish, and both produce a correct invoice PDF
-- If voice is in: line accuracy on the real recordings meets the threshold agreed after phase 0. If voice is out: it is recorded on the Parked list with a phase, and this check is skipped
-- A phrase corrected on one order matches by itself on the next
+- A client user places an order by tapping, in English and in Spanish, and it produces a correct invoice PDF
+- The office swaps a product on an order and the invoice shows the substitute at its own price
+- An issued invoice is corrected by each method (void and replace; revise) and the balance is right after each
+- The month's invoices for the client come out as one file whose total matches `billable_invoices`
+- From Claude Code, signed in over MCP as a LAMO admin: a report question is answered, an invoice is voided only after the confirm step, and a setting is changed only after the confirm step; signed in as a user of another business, nothing of LAMO is visible
 - Every screen displays fully in both languages with no missing text
 - Invoice prices match the client's price list on a test set of real past orders
 - Submitting the same order twice creates one order and one invoice
 - A test proves a user of one business cannot read or write another business's data, and a client user cannot see another location's orders
 - No secret key is present in the web app bundle or the repository
-- The admin chat answers a fixed set of test questions correctly and cannot change data
 - A backup restore has been done once and the steps are written down
 - The production-app-blueprint Definition of Done passes
 - One real location has placed real orders through the portal for at least a week, alongside the existing process, with no invoice errors
 
+**Exit checks, phase 1B**
+
+- A client user places an order by typing in Spanish and it produces a correct draft; a phrase corrected on one order matches by itself on the next
+- The admin chat answers a fixed set of test questions correctly, and changes data only through the confirm step
+- With voice switched on for the owner, a spoken request for a report returns the right report, and a spoken request to create an invoice stops at the confirm step
+- The n8n workflow sends one client's monthly invoices to the accountant and the client's billing contacts; totals match `billable_invoices`, and a rerun does not send twice
+
 ## Phase 2: Existing channels
 
-**Scope:** emailed spreadsheets and text-message orders feed the same intake pipeline; sender-to-location matching; duplicate protection across channels. MCP server with read tools only, for outside AI apps and n8n signed in as a user. Monthly statement built by the app and sent by an n8n workflow to the business's accountant and each client's billing contacts.
+**Scope:** emailed spreadsheets and text-message orders feed the same intake pipeline; sender-to-location matching; duplicate protection across channels.
 
 **Exit checks**
 
@@ -62,12 +76,10 @@
 - A text-message order from the texting customer becomes a correct draft order
 - The same order sent by email and entered in the portal is flagged, not invoiced twice
 - Unmatched or unclear items land in review, never on an invoice
-- An outside AI app signed in over MCP as a LAMO user answers report questions (invoices by date, by client, by product) and sees nothing of another business; no write tool is offered
-- The n8n workflow sends one client's monthly statement to the accountant and the client's billing contacts; voided invoices are left out, the totals match `billable_invoices`, and a rerun does not send twice
 
 ## Phase 3: Delivery
 
-**Scope:** driver screens, combined pick list, photo of signed paper copy, electronic signature toggle, shortage handling with credits (credit memo now, credit on the next invoice, or no credit) by the owner or an authorized driver in driver mode, confirmation emails, offline capture.
+**Scope:** driver screens, combined pick list, photo of signed paper copy, electronic signature toggle, shortage and substitution handling at the door, with credits (credit memo now, credit on the next invoice, or no credit) by the owner or an authorized driver in driver mode, confirmation emails, offline capture.
 
 **Exit checks**
 
@@ -99,13 +111,15 @@
 
 ## Phase 6: Extended AI and access
 
-**Scope:** changes by admin chat, voice and MCP (every write tool, including settings such as "no credits" and actions such as voiding an invoice), each confirmed before it runs; promotions and upsell, passkeys, PIN login for shared tablets, QuickBooks Desktop export.
+**Scope:** MCP tools for client users; lower-friction confirmation for trusted actions; promotions and upsell, passkeys, PIN login for shared tablets, QuickBooks Desktop export.
 
 Exit checks to be written when phase 5 closes.
 
 ## Parked
 
 New requests are recorded here with the phase they are assigned to. Nothing here is being built.
+
+- Spoken ordering for client users, with the test on 20 to 30 real recordings (former tasks 0.3 to 0.5). Proposed phase: after the voice pilot in 1B shows how well speech works for the business's own users.
 
 - Per-client go-live checklist (domain and DNS, Supabase allowed sign-in addresses, sender domain for email, branding, first admin user, Votel sub-account link). Proposed phase: 5, drafted when the first client is ready to go live.
 - Extract the general lessons from `docs/proven-options.md`, `docs/platform-notes.md`, `docs/votel/` and `docs/hosting-test.md` into a reusable starting point for future apps, to live in the `stellara-ai/stellara-skills` repository (as a skill, a template, or both), so the same tests are not repeated. Proposed phase: after phase 1 closes, when the lessons have been proven on the real app.

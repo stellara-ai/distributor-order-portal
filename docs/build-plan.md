@@ -1,7 +1,7 @@
 # Build Plan
 
-**Current phase:** 0 (before building)
-**Current task:** 0.1
+**Current phase:** 1A (core ordering and invoicing, the client's request)
+**Current task:** 1.1
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 
@@ -23,9 +23,17 @@ Each task has a check. A task is done when the check has been run and passes.
 
 Phase 0 closes when every row passes or is explicitly deferred with a reason.
 
+**Closed 2026-11-19.** Done: 0.1 and 0.2 (purchase order, three months of invoices, order sheets, emailed orders; text-message orders dropped), 0.6, 0.7, 0.9 (one sequence, no cutoff, seven delivery days, English documents; the starting number is set at go-live). Deferred: 0.3 to 0.5, with spoken client ordering, to the Parked list. Carried forward: 0.8, needed before task 1.7.
+
 ## Phase 1: Core ordering and invoicing
 
 Build in this order. Each group ends with something that can be shown.
+
+**Phase 1A** (build first): groups A, B, C, D-lite, E, H and G. **Phase 1B** (after 1A's exit checks pass): the rest of D, then F and I.
+
+- D-lite is tasks 1.17 to 1.19: ordering by tapping. Tasks 1.20 to 1.24 (typed assistant) are 1B.
+- In group C, task 1.16 seeds aliases from the reconciliation files in `inputs/`; its screen is 1B.
+- Task 1.23 (spoken client ordering) is parked.
 
 ### A. Foundation
 
@@ -42,7 +50,7 @@ Build in this order. Each group ends with something that can be shown.
 
 | # | Task | Check |
 |---|---|---|
-| 1.7 | Migrations: businesses (with the settings in spec section 5), business domains, clients (billing contacts, invoice prefix), locations, users and memberships, audit log | Migrations apply cleanly to an empty database |
+| 1.7 | Prerequisite: the Supabase Pro project and a staging project exist (former task 0.8, owner). Migrations: businesses (with the settings in spec section 5), business domains, clients (billing contacts, invoice prefix), locations with their contacts and approved signers, users and memberships, audit log | Migrations apply cleanly to an empty database |
 | 1.8 | Row-level security policies for every table | Automated test: business A cannot read or write business B; a client user cannot see another location |
 | 1.9 | Invite-only login by emailed code, long session, sign out | An uninvited email cannot sign in |
 | 1.10 | Role-based landing: client user, admin, platform owner | Each role lands on its own screen and cannot open the others |
@@ -79,14 +87,31 @@ Build in this order. Each group ends with something that can be shown.
 | 1.26 | Use cases: confirm order, create invoice, correct invoice by the business's method (void and replace, or revise under the same number) | An issued invoice cannot be changed without keeping the original. Void and replace: the voided invoice totals zero and is absent from `billable_invoices` and the balance, its replacement is present, the original remains in the PDF and audit log. Revise: only the latest revision counts and every earlier one is viewable |
 | 1.27 | Invoice PDF in LAMO's layout, in the client's document language (English by default), with the conditional discount line and the copy labels setting | Side-by-side match with the sample invoices in `inputs/sample-invoices/`; a 47-line invoice fits on one page and a 48-line invoice continues onto a second page with the Total and signature on the last; no discount wording when none applied; copy labels show or hide per the setting |
 | 1.28 | Admin screens: orders inbox with flagged lines and late orders, order detail, invoices list filterable by status with "Correct invoice", print queue with Print and Reprint, settings for numbering, correction method, cutoff and delivery days, copy labels and contacts | Void and replace: the new invoice prints marked "Replaces invoice N" and the voided one shows VOID and "Replaced by N". Revise: the invoice prints under the same number marked REVISED |
-| 1.29 | Accounting connector interface, tables and the "none" adapter | Confirming an order with the connector off creates no queue rows and no errors |
+| 1.29 | Accounting connector interface, tables and the "none" adapter (1B) | Confirming an order with the connector off creates no queue rows and no errors |
+| 1.38 | Substitution before invoicing: on a submitted order the office replaces a product with another from the catalog, or a written-in one; the line records what it replaces | The invoice shows the substitute at its own catalog price and the order keeps what was originally asked for; a written-in substitute cannot be invoiced until the office gives it a price |
+| 1.39 | Month's invoices for a client: one file with a cover list (invoice, date, location, amount owed) and every invoice PDF, built from `billable_invoices` | The file's total equals the client's amount owed for that month; voided invoices are absent and listed as voided |
 
-### F. Admin chat (read-only)
+### H. Tools and MCP (1A)
 
 | # | Task | Check |
 |---|---|---|
-| 1.30 | Tool catalog: every phase 1 action, setting and report declared once as a tool (read or write, permissions, input schema). Read tools over the use-case layer include invoices by date range, client, location, status and product ordered; amount owed per client; current settings. Write tools are declared but not exposed to chat | Each tool enforces the caller's permissions; every phase 1 setting and report has a tool; a test lists the catalog and fails if a use case has no tool |
-| 1.31 | Admin chat screen | Fixed question set answered correctly; an attempt to change data is refused |
+| 1.30 | Tool catalog: every 1A action, setting and report declared once as a tool (read or write, permissions, input schema), reusing the proof of concept's catalog shape | Each tool enforces the caller's permissions; a test lists the catalog and fails if a use case has no tool |
+| 1.40 | MCP server generated from the tool catalog, signing outside AI apps in as a user through Supabase OAuth 2.1, with the consent page at the shared address (reuse the proof of concept's `mcp` function and consent view) | Claude Code connects, signs in as a LAMO admin and lists the tools; a signed-out call gets 401; a user of another business sees none of LAMO's data |
+| 1.41 | Two-step changes over MCP: every write tool has prepare (returns a plain summary and a confirmation id that expires) and confirm; code re-checks the role at confirm; every call is in the audit log with who, what and through which app | Voiding an invoice and changing a setting from Claude Code each stop at the summary until confirmed; a confirm with a wrong, used or expired id is refused; a client user is offered no write tool |
+| 1.42 | Read tools for reports: invoices by date range, location, status and product ordered; amount owed; the month's invoices; current settings | A fixed set of report questions asked from Claude Code returns the same numbers as the screens |
+
+### F. Admin chat (1B)
+
+| # | Task | Check |
+|---|---|---|
+| 1.31 | Admin chat screen over the same tools | Fixed question set answered correctly; a change happens only through the confirm step |
+
+### I. Voice pilot and automated monthly send (1B)
+
+| # | Task | Check |
+|---|---|---|
+| 1.43 | Speech-to-text adapter behind the interface from task 1.20, a per-user voice switch (off by default), and the microphone on the admin chat | With the switch off there is no microphone; with it on for the owner, a spoken report request returns the right report and a spoken "create invoice" stops at the confirm step |
+| 1.44 | n8n workflow that signs in over MCP, fetches the month's invoices file per client and emails it to the accountant and the client's billing contacts, recording each send | A rerun for the same month does not send twice |
 
 ### G. Hardening and pilot
 
