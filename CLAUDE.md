@@ -108,13 +108,17 @@ Skills shape how the work is done. They never override this file or the blueprin
 | Always | `production-app-blueprint` | What the app must contain, and the Definition of Done |
 | Designing a module or its interface; business rules; debugging | `mattpocock/skills` (`codebase-design`, `tdd`, `domain-modeling`, `diagnosing-bugs`) | How each module is shaped and tested. Test first for pricing, numbering, invoice and permission rules |
 | Before the first screens, and to audit finished ones | Impeccable | The design system (colours as brand variables, type, spacing, components), layout, wording, accessibility |
-| One pass at the end of a phase, once the screens work | `emilkowalski/skills` (animation) | Small animations that confirm an action |
+| While building every screen | `mobile-native` (`emilkowalski/skills`) | What makes a web app feel installed on a phone and right under a thumb |
+| As each screen is finished | `emil-design-eng` (`emilkowalski/skills`) | Press feedback and the small details that make a screen feel responsive |
+| Before a screen counts as done | `break-ui` (`emilkowalski/skills`) | Worst-case data: long Spanish names, huge quantities, an empty list, a missing price |
+| One pass at the end of a phase, once the screens work | `emilkowalski/skills` (the animation skills) | Small animations that confirm an action |
 
 - **One decision log.** Decisions go in `docs/decisions.md`, not in a second set of architecture records. The glossary of product terms (business, client, location, contact) is welcome.
 - **Mobile first, every screen.** Design and build each screen for a phone first, the office's screens included. The layout then adapts to tablet and desktop widths with Tailwind's responsive utilities, using the extra width instead of stretching the phone layout. Check every screen at phone and desktop widths.
 - **Touch first where orders are placed and invoices delivered.** The client's ordering screens, the delivery and signature screens, and the invoice shown at the door are built for touch: anything pressable is at least 44 by 44 points with space between neighbours, nothing depends on hover, and the main action sits within reach of the thumb. The office's other screens (catalog, price lists, settings, reports) stay mobile first and usable by touch, but may be denser and suited to a mouse and keyboard.
 - **Premium means fast and obvious** for kitchen staff on a phone: large tap targets, readable prices, few steps to send an order, and layouts that work equally well in Spanish. The design takes each business's own colours.
 - **Animation is last and small.** It confirms an action, never makes anyone wait, and switches off when the device asks for reduced motion.
+- **Four UI skills are always used for design and prototyping:** Impeccable, `mobile-native`, `emil-design-eng` and `break-ui`. The others (`gestures`, the animation skills) are used only when a screen calls for them.
 - **Read a third-party skill before using it.**
 
 ## Commands
