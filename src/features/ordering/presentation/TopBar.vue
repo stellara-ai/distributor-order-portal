@@ -11,8 +11,9 @@ import LocationSwitch from './LocationSwitch.vue'
 import { useOrder } from './useOrder'
 
 /**
- * The ordering screens' bar. On a phone: the back arrow when there is one, the logo
- * on the main screen only, the location, settings and orders. On a desk the logo
+ * The ordering screens' bar. On a phone it is one row: the back arrow when there is
+ * one, the logo on the main screen only, the location, settings and orders; the
+ * screen's title is for screen readers only. On a desk the logo
  * leads the bar on every screen, and the way back sits on the title line as a path:
  * "Your usual › Your orders".
  */
@@ -37,7 +38,7 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
 <template>
   <header
     class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0"
-    :class="titleHidden ? 'pb-1' : 'pb-3'"
+    :class="titleHidden ? 'pb-1' : 'pb-1 lg:pb-3'"
   >
     <div class="mx-auto flex max-w-6xl items-center gap-1 lg:px-6">
       <!-- A desk shows the way back on the title line instead, when it has a name. -->
@@ -76,7 +77,8 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       </RouterLink>
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
-    <div v-else class="mx-auto mt-1 flex max-w-6xl items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold lg:px-6">
+    <!-- A phone's bar is one row: the title is read aloud there but not shown. -->
+    <div v-else class="mx-auto mt-1 flex max-w-6xl items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold max-lg:sr-only lg:px-6">
       <template v-if="back && backLabel">
         <RouterLink
           :to="back"
