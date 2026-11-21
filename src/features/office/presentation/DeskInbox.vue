@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { computed, nextTick, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+
+import type { AppLocale } from '@/app/i18n'
+import InboxFilters from './InboxFilters.vue'
+import { filterOrders, type InboxFilter, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
+import OfficeLayout from './OfficeLayout.vue'
+import OfficeStatusChip from './OfficeStatusChip.vue'
+import OrderDetail from './OrderDetail.vue'
+import OrderTable from './OrderTable.vue'
+import { useOffice } from './useOffice'
+
+/**
+ * The desk: the order table beside the open order. Opens sorted by the order of
+ * work (soonest delivery, new first). Confirming moves to the next unconfirmed row.
+ * Up and down arrows move the selection; Enter on the open order confirms it.
+ */
+const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const office = useOffice()
+
+const filter = ref<InboxFilter>('toConfirm')
+const sort = ref<Sort>({ key: 'work', direction: 'asc' })
+
+const view = computed(() =>
+  sortOrders(filterOrders(office.all.value, filter.value), sort.value, locale.value as AppLocale, office.today.value),
+)
+
+const selectedReference = computed(() => {
+  const wanted = typeof route.query.order === 'string' ? route.query.order : undefined
+  if (wanted && office.all.value.some((order) => order.reference === wanted)) return wanted
+  return view.value[0]?.reference
+})
+const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
+
+function select(reference: string) {
+  router.replace({ query: { ...route.query, order: reference } })
+}
+
+function toggleSort(key: SortKey) {
+  sort.value =
+    sort.value.key === key
+      ? { key, direction: sort.value.direction === 'asc' ? 'desc' : 'asc' }
+      : { key, direction: key === 'total' || key === 'products' ? 'desc' : 'asc' }
+}
+
+async function confirm(reference: string) {
+  // Worked out before the list refreshes, so "next" is next in the list as it was shown.
+  const next = nextToConfirm(view.value, reference)
+  const ok = await office.confirmOne(reference)
+  if (ok && reference === selectedReference.value && next) select(next.reference)
+}
+
+const tableArea = ref<HTMLElement>()
+
+async function focusRow(reference: string) {
+  await nextTick()
+  tableArea.value?.querySelector<HTMLElement>(`[data-reference="${reference}"]`)?.focus()
+}
+
+function onKey(event: KeyboardEvent) {
+  const target = event.target as HTMLElement
+  if (!target.classList.contains('olist-row-open')) return
+  const index = view.value.findIndex((order) => order.reference === target.dataset.reference)
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const next = view.value[index + (event.key === 'ArrowDown' ? 1 : -1)]
+    if (next) {
+      select(next.reference)
+      focusRow(next.reference)
+    }
+    event.preventDefault()
+  } else if (event.key === 'Enter' && target.dataset.reference === selectedReference.value && selected.value?.status === 'sent') {
+    confirm(selected.value.reference)
+    event.preventDefault()
+  }
+}
+</script>
+
+<template>
+  <OfficeLayout :title="t('office.title')">
+    <div class="mx-auto grid h-full max-w-[90rem] grid-cols-[minmax(0,1fr)_30rem]">
+      <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
+          <InboxFilters v-model="filter" :orders="office.all.value" />
+          <p class="text-xs text-muted">{{ t('office.keyboardHint') }}</p>
+        </div>
+
+        <div ref="tableArea" class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6" @keydown="onKey">
+          <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+          <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
+            <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+            <button
+              type="button"
+              class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+              @click="office.retry"
+            >
+              {{ t('order.retry') }}
+            </button>
+          </div>
+          <p v-else-if="view.length === 0" class="py-10 text-center text-muted">
+            {{ filter === 'toConfirm' ? t('office.allCaughtUp') : t('office.emptyFilter') }}
+          </p>
+          <OrderTable
+            v-else
+            :orders="view"
+            :selected="selectedReference"
+            :sort="sort"
+            :confirming="office.confirming.value"
+            :delivery-label="(date) => office.deliveryLabel(date)"
+            @select="select"
+            @sort="toggleSort"
+            @confirm="confirm"
+          />
+        </div>
+      </section>
+
+      <aside class="flex min-h-0 flex-col border-l border-line" :aria-label="t('office.openOrder')">
+        <div v-if="selected" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
+          <OrderDetail :order="selected" :delivery-label="office.deliveryLabel(selected.deliveryDate, 'long')" />
+        </div>
+        <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
+
+        <div v-if="selected" class="border-t border-line-strong px-6 py-4">
+          <p
+            v-if="office.confirmFailed.value === selected.reference"
+            class="mb-2 text-sm font-semibold text-problem"
+            role="alert"
+          >
+            {{ t('office.confirmFailed') }}
+          </p>
+          <button
+            v-if="selected.status === 'sent'"
+            type="button"
+            class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+            :disabled="office.confirming.value === selected.reference || !office.online.value"
+            @click="confirm(selected.reference)"
+          >
+            {{ office.confirming.value === selected.reference ? t('office.confirming') : t('office.confirm') }}
+          </button>
+          <p v-else class="flex min-h-13 items-center justify-center gap-2">
+            <OfficeStatusChip :status="selected.status" />
+          </p>
+        </div>
+      </aside>
+    </div>
+  </OfficeLayout>
+</template>

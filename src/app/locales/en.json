@@ -7,28 +7,28 @@
     "title": "Page not found",
     "back": "Back to the start"
   },
+  "settings": {
+    "title": "Settings",
+    "language": "Language · Idioma",
+    "appearance": "Appearance",
+    "appearanceAuto": "Automatic",
+    "appearanceLight": "Light",
+    "appearanceDark": "Dark",
+    "appearanceContrast": "High contrast",
+    "appearanceHint": "Automatic follows your phone. High contrast is easiest to read in bright sun.",
+    "textSize": "Text size",
+    "textStandard": "Standard",
+    "textLarge": "Large",
+    "textLargest": "Largest",
+    "openOn": "Open on",
+    "openOnHint": "The list you see first when you open the app. You can switch at the top at any time."
+  },
   "order": {
     "usualTitle": "Your usual",
     "addedHeading": "Added from the full list",
     "browseAll": "Browse all products",
     "catalogTitle": "All products",
     "views": "Lists",
-    "settings": {
-      "title": "Settings",
-      "language": "Language · Idioma",
-      "appearance": "Appearance",
-      "appearanceAuto": "Automatic",
-      "appearanceLight": "Light",
-      "appearanceDark": "Dark",
-      "appearanceContrast": "High contrast",
-      "appearanceHint": "Automatic follows your phone. High contrast is easiest to read in bright sun.",
-      "textSize": "Text size",
-      "textStandard": "Standard",
-      "textLarge": "Large",
-      "textLargest": "Largest",
-      "openOn": "Open on",
-      "openOnHint": "The list you see first when you open the app. You can switch at the top at any time."
-    },
     "firstOrderTitle": "Your first order",
     "firstOrderHint": "Pick from the full list. Next time, what you order here shows up first.",
     "reviewTitle": "Review order",
@@ -123,6 +123,70 @@
     "replaceConfirm": "Replace",
     "keepCurrent": "Keep my order"
   },
+  "office": {
+    "title": "Orders",
+    "filters": {
+      "label": "Show",
+      "toConfirm": "To confirm",
+      "needsLook": "Needs a look",
+      "confirmed": "Confirmed",
+      "all": "All"
+    },
+    "columns": {
+      "location": "Location",
+      "delivers": "Delivers",
+      "products": "Products",
+      "total": "Total",
+      "notes": "Notes",
+      "status": "Status"
+    },
+    "sortBy": "Sort by {column}",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "notes": {
+      "requests": "{n} request | {n} requests",
+      "unpriced": "{n} without price | {n} without price"
+    },
+    "orderRef": "Order {reference}",
+    "sent": "Sent {time}",
+    "delivers": "Delivers",
+    "productsLabel": "Products",
+    "lines": {
+      "quantity": "Qty",
+      "product": "Product",
+      "unit": "Unit",
+      "price": "Price",
+      "amount": "Amount"
+    },
+    "requestsNote": "Requests to the office: not in the catalog. Set their price before invoicing.",
+    "unpricedNote": "{n} product has no price yet. Price it before invoicing. | {n} products have no price yet. Price them before invoicing.",
+    "confirm": "Confirm order",
+    "confirmShort": "Confirm",
+    "confirmNext": "Confirm and next",
+    "confirming": "Confirming…",
+    "skip": "Skip",
+    "confirmFailed": "Not confirmed. Try again: confirming twice is safe.",
+    "confirmedDone": "Confirmed",
+    "openToConfirm": "Open to confirm",
+    "nextToConfirm": "Next to confirm",
+    "progress": "{confirmed} of {total} confirmed",
+    "allOrders": "All orders",
+    "allCaughtUp": "No orders waiting to be confirmed.",
+    "emptyFilter": "No orders here.",
+    "choose": "Choose an order to see it here.",
+    "back": "Back",
+    "keyboardHint": "Up and down arrows move between orders; Enter confirms the open one.",
+    "offline": "No connection. The list may be out of date, and orders can be confirmed once you are back online.",
+    "status": {
+      "sent": "New",
+      "confirmed": "Confirmed",
+      "delivered": "Delivered"
+    },
+    "loading": "Loading orders…",
+    "openOrder": "Open order",
+    "notFound": "This order is not in the list.",
+    "allShort": "All"
+  },
   "prototype": {
     "title": "Prototype",
     "hide": "Hide",
@@ -143,6 +207,11 @@
       "online": "Online",
       "offline": "Offline"
     },
-    "note": "Invented products and prices. Not in production builds."
+    "note": "Invented products and prices. Not in production builds.",
+    "screensLabel": "Screens",
+    "screens": {
+      "chef": "Chef",
+      "office": "Office"
+    }
   }
 }

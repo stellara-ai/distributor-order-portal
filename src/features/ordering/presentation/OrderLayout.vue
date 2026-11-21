@@ -5,7 +5,7 @@ import type { RouteLocationRaw } from 'vue-router'
 
 import { applyBrand } from '@/app/brand'
 import AppIcon from '@/shared/AppIcon.vue'
-import { useConnection } from './connection'
+import { useConnection } from '@/shared/connection'
 import OrderBar from './OrderBar.vue'
 import OrderSummaryPanel from './OrderSummaryPanel.vue'
 import TopBar from './TopBar.vue'

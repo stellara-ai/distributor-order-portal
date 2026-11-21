@@ -1,0 +1,63 @@
+<script setup lang="ts">
+import { computed, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+
+import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
+import OfficeLayout from './OfficeLayout.vue'
+import OfficeStatusChip from './OfficeStatusChip.vue'
+import OrderDetail from './OrderDetail.vue'
+import { useOffice } from './useOffice'
+
+/** One order on a phone, opened from All orders, with Confirm under the thumb. A desk opens it beside the table. */
+const props = defineProps<{ reference: string }>()
+
+const { t } = useI18n()
+const router = useRouter()
+const office = useOffice()
+const desk = useMediaQuery(deskQuery)
+
+watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { order: props.reference } }), {
+  immediate: true,
+})
+
+const order = computed(() => office.all.value.find((item) => item.reference === props.reference))
+</script>
+
+<template>
+  <OfficeLayout :title="t('office.orderRef', { reference })" :back="{ name: 'office-all' }">
+    <div class="px-4 py-4">
+      <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+      <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
+        <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+        <button
+          type="button"
+          class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+          @click="office.retry"
+        >
+          {{ t('order.retry') }}
+        </button>
+      </div>
+      <OrderDetail v-else-if="order" :order="order" :delivery-label="office.deliveryLabel(order.deliveryDate, 'long')" />
+      <p v-else class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
+    </div>
+
+    <template v-if="order" #bar>
+      <p v-if="office.confirmFailed.value === order.reference" class="mb-2 text-sm font-semibold text-problem" role="alert">
+        {{ t('office.confirmFailed') }}
+      </p>
+      <button
+        v-if="order.status === 'sent'"
+        type="button"
+        class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        :disabled="office.confirming.value === order.reference || !office.online.value"
+        @click="office.confirmOne(order.reference)"
+      >
+        {{ office.confirming.value === order.reference ? t('office.confirming') : t('office.confirm') }}
+      </button>
+      <p v-else class="flex min-h-13 items-center justify-center">
+        <OfficeStatusChip :status="order.status" />
+      </p>
+    </template>
+  </OfficeLayout>
+</template>

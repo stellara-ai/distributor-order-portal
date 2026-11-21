@@ -10,6 +10,9 @@ import AppIcon from '@/shared/AppIcon.vue'
 /** The person's own choices: the screen language and the list ordering opens on. */
 const { t } = useI18n()
 const preferences = usePreferencesStore()
+/** "Open on" only matters to people who order, so the office's sheet leaves it out. */
+defineProps<{ showStartView?: boolean }>()
+
 const dialog = ref<HTMLDialogElement>()
 
 function open() {
@@ -31,17 +34,17 @@ const notChosen = 'bg-ground text-ink border border-line active:bg-well'
 
 const appearanceChoices: Appearance[] = ['auto', 'light', 'dark', 'contrast']
 function appearanceLabel(choice: Appearance): string {
-  if (choice === 'auto') return t('order.settings.appearanceAuto')
-  if (choice === 'light') return t('order.settings.appearanceLight')
-  if (choice === 'dark') return t('order.settings.appearanceDark')
-  return t('order.settings.appearanceContrast')
+  if (choice === 'auto') return t('settings.appearanceAuto')
+  if (choice === 'light') return t('settings.appearanceLight')
+  if (choice === 'dark') return t('settings.appearanceDark')
+  return t('settings.appearanceContrast')
 }
 
 const textSizeChoices: TextSize[] = ['standard', 'large', 'largest']
 function textSizeLabel(size: TextSize): string {
-  if (size === 'standard') return t('order.settings.textStandard')
-  if (size === 'large') return t('order.settings.textLarge')
-  return t('order.settings.textLargest')
+  if (size === 'standard') return t('settings.textStandard')
+  if (size === 'large') return t('settings.textLarge')
+  return t('settings.textLargest')
 }
 
 function startViewLabel(view: StartView): string {
@@ -57,7 +60,7 @@ function startViewLabel(view: StartView): string {
     @click.self="dialog?.close()"
   >
     <div class="flex items-center justify-between border-b border-line px-4 py-2">
-      <h2 id="settings-title" class="text-lg font-bold">{{ t('order.settings.title') }}</h2>
+      <h2 id="settings-title" class="text-lg font-bold">{{ t('settings.title') }}</h2>
       <button
         type="button"
         class="pressable -mr-2 flex size-11 items-center justify-center rounded-lg active:bg-well"
@@ -69,7 +72,7 @@ function startViewLabel(view: StartView): string {
     </div>
     <div class="space-y-6 px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <fieldset>
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.settings.language') }}</legend>
+        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.language') }}</legend>
         <div class="mt-2 flex gap-2">
           <button
             v-for="language in languages"
@@ -85,7 +88,7 @@ function startViewLabel(view: StartView): string {
         </div>
       </fieldset>
       <fieldset>
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.settings.appearance') }}</legend>
+        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.appearance') }}</legend>
         <div class="mt-2 grid grid-cols-2 gap-2">
           <button
             v-for="choice in appearanceChoices"
@@ -98,10 +101,10 @@ function startViewLabel(view: StartView): string {
             {{ appearanceLabel(choice) }}
           </button>
         </div>
-        <p class="mt-2 text-sm text-muted">{{ t('order.settings.appearanceHint') }}</p>
+        <p class="mt-2 text-sm text-muted">{{ t('settings.appearanceHint') }}</p>
       </fieldset>
       <fieldset>
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.settings.textSize') }}</legend>
+        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.textSize') }}</legend>
         <div class="mt-2 flex gap-2">
           <button
             v-for="(size, index) in textSizeChoices"
@@ -116,8 +119,8 @@ function startViewLabel(view: StartView): string {
           </button>
         </div>
       </fieldset>
-      <fieldset>
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.settings.openOn') }}</legend>
+      <fieldset v-if="showStartView">
+        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.openOn') }}</legend>
         <div class="mt-2 flex gap-2">
           <button
             v-for="view in (['usual', 'all'] as const)"
@@ -130,7 +133,7 @@ function startViewLabel(view: StartView): string {
             {{ startViewLabel(view) }}
           </button>
         </div>
-        <p class="mt-2 text-sm text-muted">{{ t('order.settings.openOnHint') }}</p>
+        <p class="mt-2 text-sm text-muted">{{ t('settings.openOnHint') }}</p>
       </fieldset>
     </div>
   </dialog>

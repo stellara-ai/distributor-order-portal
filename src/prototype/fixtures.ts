@@ -233,12 +233,13 @@ function worst(today: IsoDate): Dataset {
     deliveryWeekdays: [1, 3, 5],
     catalog: { categories: worstCategories, products: worstProducts },
     history: Object.fromEntries(
-      worstLocations.map((location) => [
+      // Each location's orders get their own numbers, as real order numbers are unique.
+      worstLocations.map((location, index) => [
         location.id,
         [
-          pastOrder('100045', location.id, today, 2, 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts),
-          pastOrder('100044', location.id, today, 4, 'delivered', [['w-ice', 1]], worstProducts),
-          pastOrder('100031', location.id, today, 9, 'delivered', [['w-milk-half', 1], ['w-cups', 1], ...products.slice(0, 6).map((item): [string, number] => [`w-${item.id}`, 3])], worstProducts),
+          pastOrder(`100045${index}`, location.id, today, 2, 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts),
+          pastOrder(`100044${index}`, location.id, today, 4, 'delivered', [['w-ice', 1]], worstProducts),
+          pastOrder(`100031${index}`, location.id, today, 9, 'delivered', [['w-milk-half', 1], ['w-cups', 1], ...products.slice(0, 6).map((item): [string, number] => [`w-${item.id}`, 3])], worstProducts),
         ],
       ]),
     ),

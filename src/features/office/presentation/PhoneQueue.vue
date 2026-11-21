@@ -1,0 +1,144 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import type { AppLocale } from '@/app/i18n'
+import AppIcon from '@/shared/AppIcon.vue'
+import { filterOrders, progress, sortOrders } from './inbox'
+import OfficeLayout from './OfficeLayout.vue'
+import OrderDetail from './OrderDetail.vue'
+import { useOffice } from './useOffice'
+
+/**
+ * The phone: "Confirm and next". The next order to confirm fills the screen, in
+ * the same order of work as the desk table; Confirm and next sits under the thumb.
+ * Skip moves an order to the back of today's queue; All orders is one tap away.
+ */
+const { t, locale } = useI18n()
+const office = useOffice()
+
+const queue = computed(() =>
+  sortOrders(
+    filterOrders(office.all.value, 'toConfirm'),
+    { key: 'work', direction: 'asc' },
+    locale.value as AppLocale,
+    office.today.value,
+  ),
+)
+
+const skipped = ref<string[]>([])
+const current = computed(
+  () => queue.value.find((order) => !skipped.value.includes(order.reference)) ?? queue.value[0],
+)
+
+const day = computed(() => (office.today.value ? progress(office.all.value, office.today.value) : undefined))
+const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
+
+function skip() {
+  if (!current.value) return
+  const reference = current.value.reference
+  // Once every order has been skipped, the queue starts over from the top.
+  const everyOtherSkipped = queue.value.every((order) => order.reference === reference || skipped.value.includes(order.reference))
+  skipped.value = everyOtherSkipped ? [] : [...skipped.value, reference]
+  window.scrollTo({ top: 0 })
+}
+
+async function confirmNext() {
+  if (!current.value) return
+  const ok = await office.confirmOne(current.value.reference)
+  if (ok) window.scrollTo({ top: 0 })
+}
+</script>
+
+<template>
+  <OfficeLayout :title="t('office.title')">
+    <template #actions>
+      <RouterLink
+        :to="{ name: 'office-all' }"
+        class="pressable flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold active:bg-bar-press"
+        :aria-label="t('office.allOrders')"
+      >
+        {{ t('office.allShort') }}
+      </RouterLink>
+    </template>
+
+    <div class="px-4 py-4">
+      <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+      <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
+        <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+        <button
+          type="button"
+          class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+          @click="office.retry"
+        >
+          {{ t('order.retry') }}
+        </button>
+      </div>
+      <template v-else>
+        <div v-if="day && day.total > 0" class="mb-5">
+          <p class="tabular text-sm font-semibold text-muted">
+            {{ t('office.progress', { confirmed: day.confirmed, total: day.total }) }}
+          </p>
+          <div
+            class="mt-1.5 h-2 overflow-hidden rounded-full bg-well"
+            role="progressbar"
+            :aria-valuenow="day.confirmed"
+            aria-valuemin="0"
+            :aria-valuemax="day.total"
+            :aria-label="t('office.progress', { confirmed: day.confirmed, total: day.total })"
+          >
+            <div class="h-full rounded-full bg-brand" :style="{ width: `${percent}%` }" />
+          </div>
+        </div>
+
+        <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>
+        <OrderDetail
+          v-if="current"
+          :key="current.reference"
+          :order="current"
+          :delivery-label="office.deliveryLabel(current.deliveryDate, 'long')"
+        />
+        <div v-else class="py-12 text-center">
+          <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-ok-tint text-ok">
+            <AppIcon name="check" :size="30" />
+          </span>
+          <p class="mt-4 text-lg font-semibold">{{ t('office.allCaughtUp') }}</p>
+          <RouterLink
+            :to="{ name: 'office-all' }"
+            class="pressable mt-5 inline-flex min-h-12 items-center rounded-xl border border-line-strong px-5 font-semibold active:bg-well"
+          >
+            {{ t('office.allOrders') }}
+          </RouterLink>
+        </div>
+      </template>
+    </div>
+
+    <template v-if="current" #bar>
+      <p
+        v-if="office.confirmFailed.value === current.reference"
+        class="mb-2 text-sm font-semibold text-problem"
+        role="alert"
+      >
+        {{ t('office.confirmFailed') }}
+      </p>
+      <div class="flex gap-3">
+        <button
+          v-if="queue.length > 1"
+          type="button"
+          class="pressable min-h-13 rounded-xl border border-line-strong px-5 font-semibold active:bg-well"
+          @click="skip"
+        >
+          {{ t('office.skip') }}
+        </button>
+        <button
+          type="button"
+          class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+          :disabled="office.confirming.value === current.reference || !office.online.value"
+          @click="confirmNext"
+        >
+          {{ office.confirming.value === current.reference ? t('office.confirming') : t('office.confirmNext') }}
+        </button>
+      </div>
+    </template>
+  </OfficeLayout>
+</template>

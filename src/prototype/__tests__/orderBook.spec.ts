@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PastOrder } from '@/features/ordering/model'
+import { datasetIds } from '../fixtures'
 import { createOrderBook } from '../orderBook'
 
 function memoryStorage() {
@@ -68,5 +69,15 @@ describe('the prototype order book shared by the chef and office screens', () =>
   it('refuses to confirm an order that does not exist', () => {
     const book = createOrderBook('demo', today, memoryStorage())
     expect(() => book.confirm('no-such-order')).toThrow()
+  })
+})
+
+describe('the invented data', () => {
+  it('gives every order its own number, in every data set', () => {
+    for (const id of datasetIds) {
+      const references = createOrderBook(id, today, memoryStorage()).allOrders().map((order) => order.reference)
+      const repeated = references.filter((reference, index) => references.indexOf(reference) !== index)
+      expect({ dataset: id, repeated }).toEqual({ dataset: id, repeated: [] })
+    }
   })
 })

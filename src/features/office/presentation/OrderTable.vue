@@ -1,0 +1,135 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+import { summarizeOrder } from '@core/ordering'
+
+import type { IsoDate } from '@core/ordering'
+
+import { useFormat } from '@/app/format'
+import AppIcon from '@/shared/AppIcon.vue'
+import type { OfficeOrder } from '../model'
+import { needsALook, orderNotes, type Sort, type SortKey } from './inbox'
+import OfficeStatusChip from './OfficeStatusChip.vue'
+
+/**
+ * The desk's order table: one row per order, sortable by any column. A new order
+ * with no notes can be confirmed from its row; one needing a look must be opened.
+ */
+const props = defineProps<{
+  orders: OfficeOrder[]
+  selected: string | undefined
+  sort: Sort
+  confirming: string | undefined
+  deliveryLabel: (date: IsoDate) => string
+}>()
+
+const emit = defineEmits<{ select: [reference: string]; sort: [key: SortKey]; confirm: [reference: string] }>()
+
+const { t } = useI18n()
+const format = useFormat()
+
+const columns: { key: SortKey; label: () => string; align?: 'right' }[] = [
+  { key: 'location', label: () => t('office.columns.location') },
+  { key: 'delivery', label: () => t('office.columns.delivers') },
+  { key: 'products', label: () => t('office.columns.products'), align: 'right' },
+  { key: 'total', label: () => t('office.columns.total'), align: 'right' },
+]
+
+function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
+  if (props.sort.key !== key) return 'none'
+  return props.sort.direction === 'asc' ? 'ascending' : 'descending'
+}
+
+function notesText(order: OfficeOrder): string {
+  const notes = orderNotes(order)
+  const parts: string[] = []
+  if (notes.requests > 0) parts.push(t('office.notes.requests', notes.requests))
+  if (notes.unpriced > 0) parts.push(t('office.notes.unpriced', notes.unpriced))
+  return parts.join(' · ')
+}
+
+const sortButton =
+  'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase active:bg-well'
+</script>
+
+<template>
+  <table class="w-full border-collapse text-[0.9375rem]">
+    <thead class="sticky top-0 z-10 bg-ground">
+      <tr class="border-b border-line-strong">
+        <th
+          v-for="column in columns"
+          :key="column.key"
+          scope="col"
+          class="px-2 font-normal"
+          :class="column.align === 'right' ? 'text-right' : 'text-left'"
+          :aria-sort="ariaSort(column.key)"
+        >
+          <button
+            type="button"
+            :class="sortButton"
+            :aria-label="t('office.sortBy', { column: column.label() })"
+            @click="emit('sort', column.key)"
+          >
+            <span>{{ column.label() }}</span>
+            <AppIcon v-if="sort.key === column.key" :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" :size="14" class="text-ink" />
+          </button>
+        </th>
+        <th scope="col" class="px-2 text-left text-xs font-bold tracking-wide text-muted uppercase">
+          {{ t('office.columns.notes') }}
+        </th>
+        <th scope="col" class="px-2 text-right" :aria-sort="ariaSort('status')">
+          <button
+            type="button"
+            :class="sortButton"
+            :aria-label="t('office.sortBy', { column: t('office.columns.status') })"
+            @click="emit('sort', 'status')"
+          >
+            <span>{{ t('office.columns.status') }}</span>
+            <AppIcon v-if="sort.key === 'status'" :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" :size="14" class="text-ink" />
+          </button>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr
+        v-for="order in orders"
+        :key="order.reference"
+        class="cursor-pointer border-b border-line"
+        :class="order.reference === selected ? 'bg-brand-tint' : ''"
+        :aria-selected="order.reference === selected"
+        @click="emit('select', order.reference)"
+      >
+        <td class="px-2 py-2">
+          <button
+            type="button"
+            class="olist-row-open block min-h-11 w-full text-left"
+            :data-reference="order.reference"
+            @click.stop="emit('select', order.reference)"
+          >
+            <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'">
+              {{ order.location.name }}
+            </span>
+            <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
+          </button>
+        </td>
+        <td class="px-2 py-2 whitespace-nowrap">{{ deliveryLabel(order.deliveryDate) }}</td>
+        <td class="tabular px-2 py-2 text-right">{{ summarizeOrder(order.lines).productCount }}</td>
+        <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">{{ format.money(summarizeOrder(order.lines).total) }}</td>
+        <td class="px-2 py-2 text-sm font-semibold text-waiting">{{ notesText(order) }}</td>
+        <td class="px-2 py-2 text-right">
+          <button
+            v-if="order.status === 'sent' && !needsALook(order)"
+            type="button"
+            class="pressable min-h-11 rounded-lg border border-brand px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
+            :disabled="confirming === order.reference"
+            :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
+            @click.stop="emit('confirm', order.reference)"
+          >
+            {{ confirming === order.reference ? t('office.confirming') : t('office.confirmShort') }}
+          </button>
+          <OfficeStatusChip v-else :status="order.status" />
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</template>

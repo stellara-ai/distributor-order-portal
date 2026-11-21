@@ -7,28 +7,28 @@
     "title": "Página no encontrada",
     "back": "Volver al inicio"
   },
+  "settings": {
+    "title": "Ajustes",
+    "language": "Idioma · Language",
+    "appearance": "Apariencia",
+    "appearanceAuto": "Automática",
+    "appearanceLight": "Clara",
+    "appearanceDark": "Oscura",
+    "appearanceContrast": "Alto contraste",
+    "appearanceHint": "Automática sigue a su teléfono. Alto contraste se lee mejor bajo el sol.",
+    "textSize": "Tamaño del texto",
+    "textStandard": "Normal",
+    "textLarge": "Grande",
+    "textLargest": "Máximo",
+    "openOn": "Abrir en",
+    "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
+  },
   "order": {
     "usualTitle": "Lo de siempre",
     "addedHeading": "Agregado del catálogo",
     "browseAll": "Ver el catálogo",
     "catalogTitle": "Catálogo",
     "views": "Listas",
-    "settings": {
-      "title": "Ajustes",
-      "language": "Idioma · Language",
-      "appearance": "Apariencia",
-      "appearanceAuto": "Automática",
-      "appearanceLight": "Clara",
-      "appearanceDark": "Oscura",
-      "appearanceContrast": "Alto contraste",
-      "appearanceHint": "Automática sigue a su teléfono. Alto contraste se lee mejor bajo el sol.",
-      "textSize": "Tamaño del texto",
-      "textStandard": "Normal",
-      "textLarge": "Grande",
-      "textLargest": "Máximo",
-      "openOn": "Abrir en",
-      "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
-    },
     "firstOrderTitle": "Su primer pedido",
     "firstOrderHint": "Elija de la lista completa. La próxima vez, lo que pida aquí aparece primero.",
     "reviewTitle": "Revisar pedido",
@@ -123,6 +123,70 @@
     "replaceConfirm": "Reemplazar",
     "keepCurrent": "Mantener mi pedido"
   },
+  "office": {
+    "title": "Pedidos",
+    "filters": {
+      "label": "Mostrar",
+      "toConfirm": "Por confirmar",
+      "needsLook": "Revisar",
+      "confirmed": "Confirmados",
+      "all": "Todos"
+    },
+    "columns": {
+      "location": "Local",
+      "delivers": "Entrega",
+      "products": "Prod.",
+      "total": "Total",
+      "notes": "Notas",
+      "status": "Estado"
+    },
+    "sortBy": "Ordenar por {column}",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "notes": {
+      "requests": "{n} solicitud | {n} solicitudes",
+      "unpriced": "{n} sin precio | {n} sin precio"
+    },
+    "orderRef": "Pedido {reference}",
+    "sent": "Enviado {time}",
+    "delivers": "Entrega",
+    "productsLabel": "Productos",
+    "lines": {
+      "quantity": "Cant.",
+      "product": "Producto",
+      "unit": "Unidad",
+      "price": "Precio",
+      "amount": "Importe"
+    },
+    "requestsNote": "Solicitudes a la oficina: no están en el catálogo. Ponga su precio antes de facturar.",
+    "unpricedNote": "{n} producto sin precio. Póngalo antes de facturar. | {n} productos sin precio. Póngalos antes de facturar.",
+    "confirm": "Confirmar pedido",
+    "confirmShort": "Confirmar",
+    "confirmNext": "Confirmar y seguir",
+    "confirming": "Confirmando…",
+    "skip": "Saltar",
+    "confirmFailed": "No se confirmó. Reintente: confirmar dos veces no causa problemas.",
+    "confirmedDone": "Confirmado",
+    "openToConfirm": "Abrir para confirmar",
+    "nextToConfirm": "Siguiente por confirmar",
+    "progress": "{confirmed} de {total} confirmados",
+    "allOrders": "Todos los pedidos",
+    "allCaughtUp": "No hay pedidos por confirmar.",
+    "emptyFilter": "No hay pedidos aquí.",
+    "choose": "Elija un pedido para verlo aquí.",
+    "back": "Atrás",
+    "keyboardHint": "Las flechas arriba y abajo cambian de pedido; Enter confirma el abierto.",
+    "offline": "Sin conexión. La lista puede no estar al día; podrá confirmar al volver la conexión.",
+    "status": {
+      "sent": "Nuevo",
+      "confirmed": "Confirmado",
+      "delivered": "Entregado"
+    },
+    "loading": "Cargando pedidos…",
+    "openOrder": "Pedido abierto",
+    "notFound": "Este pedido no está en la lista.",
+    "allShort": "Todos"
+  },
   "prototype": {
     "title": "Prototipo",
     "hide": "Ocultar",
@@ -143,6 +207,11 @@
       "online": "En línea",
       "offline": "Sin conexión"
     },
-    "note": "Productos y precios inventados. No está en las versiones de producción."
+    "note": "Productos y precios inventados. No está en las versiones de producción.",
+    "screensLabel": "Pantallas",
+    "screens": {
+      "chef": "Cocina",
+      "office": "Oficina"
+    }
   }
 }

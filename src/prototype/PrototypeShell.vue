@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import * as z from 'zod'
 
 import { readStored, writeStored } from '@/shared/deviceStorage'
-import { browserConnection, connectionKey } from '../presentation/connection'
-import { type DatasetId, datasetIds } from '@/prototype/fixtures'
-import PrototypeSource from './PrototypeSource.vue'
+import { browserConnection, connectionKey } from '@/shared/connection'
+import { type DatasetId, datasetIds } from './fixtures'
+import PrototypeSources from './PrototypeSources.vue'
 
 /**
  * The prototype's frame: invented data in place of the business's, and a small
@@ -51,6 +51,22 @@ provide(connectionKey, online)
 
 const panelOpen = ref(false)
 
+// The strip sits above the app, so a screen sized to the window (the office's desk)
+// subtracts its height, read from --prototype-strip. The real app has no strip.
+const strip = ref<HTMLElement>()
+let observer: ResizeObserver | undefined
+onMounted(() => {
+  observer = new ResizeObserver(([entry]) =>
+    document.documentElement.style.setProperty('--prototype-strip', `${entry?.borderBoxSize[0]?.blockSize ?? 0}px`),
+  )
+  if (strip.value) observer.observe(strip.value)
+})
+onBeforeUnmount(() => {
+  observer?.disconnect()
+  document.documentElement.style.removeProperty('--prototype-strip')
+})
+const onOffice = computed(() => route.path.startsWith('/office'))
+
 const datasetLabels = computed<Record<DatasetId, string>>(() => ({
   demo: t('prototype.data.demo'),
   worst: t('prototype.data.worst'),
@@ -58,14 +74,14 @@ const datasetLabels = computed<Record<DatasetId, string>>(() => ({
   one: t('prototype.data.one'),
 }))
 
-const segment = 'h-9 rounded-md px-2.5 text-[13px] font-medium'
+const segment = 'flex h-9 items-center rounded-md px-2.5 text-[13px] font-medium'
 const activeSegment = 'bg-white text-neutral-900 shadow-sm'
 const idleSegment = 'text-neutral-600'
 </script>
 
 <template>
   <!-- Above the app, out of the design under test: plain, neutral, obviously not part of it. -->
-  <div class="border-b border-neutral-300 bg-neutral-100 px-2 pt-[env(safe-area-inset-top,0px)] font-sans text-neutral-800">
+  <div ref="strip" class="border-b border-neutral-300 bg-neutral-100 px-2 pt-[env(safe-area-inset-top,0px)] font-sans text-neutral-800">
     <button
       type="button"
       class="flex h-8 items-center gap-1 px-2 text-[13px] font-medium text-neutral-600"
@@ -106,16 +122,25 @@ const idleSegment = 'text-neutral-600'
           {{ t('prototype.connection.offline') }}
         </button>
       </div>
+      <p class="mt-3 text-xs font-semibold text-neutral-500 uppercase">{{ t('prototype.screensLabel') }}</p>
+      <div class="mt-1 flex gap-1 rounded-lg bg-neutral-200 p-1">
+        <RouterLink :to="{ name: 'order-usual' }" :class="[segment, onOffice ? idleSegment : activeSegment]">
+          {{ t('prototype.screens.chef') }}
+        </RouterLink>
+        <RouterLink :to="{ name: 'office-inbox' }" :class="[segment, onOffice ? activeSegment : idleSegment]">
+          {{ t('prototype.screens.office') }}
+        </RouterLink>
+      </div>
       <p class="mt-3 text-xs text-neutral-500">{{ t('prototype.note') }}</p>
     </div>
   </div>
-  <PrototypeSource
+  <PrototypeSources
     :key="`${dataset}-${failFirstSend}`"
     :dataset="dataset"
     :fail-first-send="failFirstSend"
     :is-offline="() => !online"
   >
     <RouterView />
-  </PrototypeSource>
+  </PrototypeSources>
 
 </template>

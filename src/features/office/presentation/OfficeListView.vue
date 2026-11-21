@@ -1,0 +1,95 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+
+import { summarizeOrder } from '@core/ordering'
+
+import { useFormat } from '@/app/format'
+import type { AppLocale } from '@/app/i18n'
+import AppIcon from '@/shared/AppIcon.vue'
+import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
+import InboxFilters from './InboxFilters.vue'
+import { filterOrders, type InboxFilter, orderNotes, sortOrders } from './inbox'
+import OfficeLayout from './OfficeLayout.vue'
+import OfficeStatusChip from './OfficeStatusChip.vue'
+import { useOffice } from './useOffice'
+
+/**
+ * All orders on a phone: the desk table folded into rows, with the same filters
+ * and the same order of work. Tapping a row opens the order. A desk shows the table.
+ */
+const { t, locale } = useI18n()
+const router = useRouter()
+const format = useFormat()
+const office = useOffice()
+const desk = useMediaQuery(deskQuery)
+
+watch(desk, (wide) => wide && router.replace({ name: 'office-inbox' }), { immediate: true })
+
+const filter = ref<InboxFilter>('all')
+const view = computed(() =>
+  sortOrders(
+    filterOrders(office.all.value, filter.value),
+    { key: 'work', direction: 'asc' },
+    locale.value as AppLocale,
+    office.today.value,
+  ),
+)
+
+function notesText(reference: string): string {
+  const order = office.all.value.find((item) => item.reference === reference)
+  if (!order) return ''
+  const notes = orderNotes(order)
+  const parts: string[] = []
+  if (notes.requests > 0) parts.push(t('office.notes.requests', notes.requests))
+  if (notes.unpriced > 0) parts.push(t('office.notes.unpriced', notes.unpriced))
+  return parts.join(' · ')
+}
+</script>
+
+<template>
+  <OfficeLayout :title="t('office.allOrders')" :back="{ name: 'office-inbox' }">
+    <div class="px-4 pt-4 pb-2">
+      <InboxFilters v-model="filter" :orders="office.all.value" />
+    </div>
+    <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+    <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
+      <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+      <button
+        type="button"
+        class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+        @click="office.retry"
+      >
+        {{ t('order.retry') }}
+      </button>
+    </div>
+    <p v-else-if="view.length === 0" class="px-4 py-10 text-center text-muted">{{ t('office.emptyFilter') }}</p>
+    <ul v-else>
+      <li v-for="order in view" :key="order.reference" class="border-b border-line">
+        <RouterLink
+          :to="{ name: 'office-order', params: { reference: order.reference } }"
+          class="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-3 active:bg-well"
+        >
+          <span class="min-w-0">
+            <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'">
+              {{ order.location.name }}
+            </span>
+            <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
+            <span class="tabular mt-0.5 block text-sm">
+              {{ office.deliveryLabel(order.deliveryDate) }}{{ t('order.summary.separator') }}{{ t('order.summary.products', summarizeOrder(order.lines).productCount) }}
+            </span>
+            <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">
+              {{ notesText(order.reference) }}
+            </span>
+          </span>
+          <span class="flex flex-col items-end gap-1">
+            <span class="tabular font-semibold">{{ format.money(summarizeOrder(order.lines).total) }}</span>
+            <OfficeStatusChip :status="order.status" />
+          </span>
+          <AppIcon name="chevron-right" :size="20" class="text-muted" />
+        </RouterLink>
+      </li>
+    </ul>
+  </OfficeLayout>
+</template>

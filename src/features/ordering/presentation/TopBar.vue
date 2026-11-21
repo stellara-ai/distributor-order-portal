@@ -3,10 +3,10 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import { usePreferencesStore } from '@/app/preferences'
+import BrandLogo from '@/app/BrandLogo.vue'
+import SettingsDialog from '@/app/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import LocationDialog from './LocationDialog.vue'
-import SettingsDialog from './SettingsDialog.vue'
 import { useOrder } from './useOrder'
 
 defineProps<{
@@ -24,20 +24,6 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
 
 const canSwitch = computed(() => order.locations.value.length > 1)
 
-// A missing or broken logo leaves the bar as it is, never a broken-image icon.
-const logoFailed = ref(false)
-const preferences = usePreferencesStore()
-const brandLogo = computed(() => order.session.data.value?.brand?.logo)
-// Dark appearance uses the business's logo for dark backgrounds, when it has one.
-const logo = computed(() => {
-  const source = brandLogo.value
-  if (logoFailed.value || !source) return undefined
-  const dark = preferences.theme === 'dark'
-  return {
-    symbol: (dark && source.symbolDark) || source.symbol,
-    wordmark: (dark && source.wordmarkDark) || source.wordmark,
-  }
-})
 </script>
 
 <template>
@@ -54,24 +40,7 @@ const logo = computed(() => {
       >
         <AppIcon name="chevron-left" />
       </RouterLink>
-      <template v-if="logo">
-        <img
-          :src="logo.symbol"
-          alt=""
-          width="36"
-          height="36"
-          class="ml-1 size-9 shrink-0 object-contain md:hidden"
-          @error="logoFailed = true"
-        />
-        <img
-          :src="logo.wordmark"
-          alt=""
-          width="132"
-          height="45"
-          class="ml-1 hidden h-10 w-auto shrink-0 object-contain md:block lg:ml-0"
-          @error="logoFailed = true"
-        />
-      </template>
+      <BrandLogo :logo="order.session.data.value?.brand?.logo" />
       <button
         v-if="canSwitch"
         type="button"
@@ -88,7 +57,7 @@ const logo = computed(() => {
       <button
         type="button"
         class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
-        :aria-label="t('order.settings.title')"
+        :aria-label="t('settings.title')"
         @click="settings?.open()"
       >
         <AppIcon name="settings" />
@@ -103,7 +72,7 @@ const logo = computed(() => {
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
     <h1 v-else class="mx-auto mt-1 max-w-6xl px-2 text-[1.375rem] leading-tight font-bold lg:px-6">{{ title }}</h1>
-    <SettingsDialog ref="settings" />
+    <SettingsDialog ref="settings" show-start-view />
     <LocationDialog
       ref="dialog"
       :locations="order.locations.value"

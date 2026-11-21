@@ -1,0 +1,101 @@
+/**
+ * How the office's inbox orders, filters and moves through orders. Shared by the
+ * desk table and the phone's "Confirm and next", so both follow the same order of
+ * work: soonest delivery first, then new before confirmed, then the oldest sent.
+ */
+
+import { summarizeOrder } from '@core/ordering'
+import type { IsoDate } from '@core/ordering'
+
+import type { AppLocale } from '@/app/i18n'
+import type { OfficeOrder } from '../model'
+
+export interface OrderNotes {
+  /** Requests to the office: things not in the catalog, priced by the office. */
+  requests: number
+  /** Products ordered without a price. */
+  unpriced: number
+}
+
+export function orderNotes(order: OfficeOrder): OrderNotes {
+  return {
+    requests: order.requests.filter((request) => request.quantity > 0).length,
+    unpriced: summarizeOrder(order.lines).unpricedCount,
+  }
+}
+
+/** A new order the office should open before confirming, rather than confirm from the list. */
+export function needsALook(order: OfficeOrder): boolean {
+  if (order.status !== 'sent') return false
+  const notes = orderNotes(order)
+  return notes.requests > 0 || notes.unpriced > 0
+}
+
+export const inboxFilters = ['toConfirm', 'needsLook', 'confirmed', 'all'] as const
+export type InboxFilter = (typeof inboxFilters)[number]
+
+export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter): OfficeOrder[] {
+  if (filter === 'toConfirm') return orders.filter((order) => order.status === 'sent')
+  if (filter === 'needsLook') return orders.filter(needsALook)
+  if (filter === 'confirmed') return orders.filter((order) => order.status === 'confirmed')
+  return [...orders]
+}
+
+export type SortKey = 'work' | 'location' | 'delivery' | 'products' | 'total' | 'status'
+export interface Sort {
+  key: SortKey
+  direction: 'asc' | 'desc'
+}
+
+const statusRank: Record<OfficeOrder['status'], number> = { sent: 0, confirmed: 1, delivered: 2 }
+
+/**
+ * Upcoming deliveries first, soonest first; then past ones, most recent first.
+ * Within a day, new before confirmed, then the oldest sent.
+ */
+function byWork(today: IsoDate | undefined) {
+  return (a: OfficeOrder, b: OfficeOrder): number => {
+    const aPast = today !== undefined && a.deliveryDate < today
+    const bPast = today !== undefined && b.deliveryDate < today
+    if (aPast !== bPast) return aPast ? 1 : -1
+    const byDay = aPast ? b.deliveryDate.localeCompare(a.deliveryDate) : a.deliveryDate.localeCompare(b.deliveryDate)
+    return byDay || statusRank[a.status] - statusRank[b.status] || a.sentAt.localeCompare(b.sentAt)
+  }
+}
+
+/** Sorts by a column; ties keep the order of work. Without today, every delivery counts as upcoming. */
+export function sortOrders(
+  orders: readonly OfficeOrder[],
+  sort: Sort,
+  locale: AppLocale,
+  today?: IsoDate,
+): OfficeOrder[] {
+  const collator = new Intl.Collator(locale, { sensitivity: 'base', numeric: true })
+  const compare: Record<SortKey, (a: OfficeOrder, b: OfficeOrder) => number> = {
+    work: () => 0,
+    location: (a, b) => collator.compare(a.location.name, b.location.name) || collator.compare(a.location.clientName, b.location.clientName),
+    delivery: (a, b) => a.deliveryDate.localeCompare(b.deliveryDate),
+    products: (a, b) => summarizeOrder(a.lines).productCount - summarizeOrder(b.lines).productCount,
+    total: (a, b) => summarizeOrder(a.lines).total - summarizeOrder(b.lines).total,
+    status: (a, b) => statusRank[a.status] - statusRank[b.status],
+  }
+  const sign = sort.direction === 'asc' ? 1 : -1
+  const work = byWork(today)
+  return [...orders].sort((a, b) => sign * compare[sort.key](a, b) || work(a, b))
+}
+
+/**
+ * The order to open after confirming one: the next unconfirmed order further down
+ * the list as shown, or else the first unconfirmed one above it.
+ */
+export function nextToConfirm(view: readonly OfficeOrder[], afterReference: string): OfficeOrder | undefined {
+  const index = view.findIndex((order) => order.reference === afterReference)
+  const waiting = (order: OfficeOrder) => order.status === 'sent' && order.reference !== afterReference
+  return view.slice(index + 1).find(waiting) ?? view.slice(0, Math.max(index, 0)).find(waiting)
+}
+
+/** The orders still to be delivered, and how many of them the office has confirmed. */
+export function progress(orders: readonly OfficeOrder[], today: IsoDate): { confirmed: number; total: number } {
+  const ahead = orders.filter((order) => order.status !== 'delivered' && order.deliveryDate >= today)
+  return { confirmed: ahead.filter((order) => order.status === 'confirmed').length, total: ahead.length }
+}
