@@ -11,7 +11,7 @@ Measured from two months of one business's invoices (2026-11-20): a location ord
 ## The flow: five screens
 
 1. **Order, the first screen: "Your usual".** The products this location orders, grouped by category, always in the same order, so a walking chef learns where things are and a desk chef goes straight down the list. Each row shows the name, the unit, the price and the quantity ordered last time. Each row has a minus and a plus; tapping the number opens a number pad, because large quantities are common.
-2. **Search and the full catalog.** One tap from the first screen. Finds a product in English or Spanish. Something not in the catalog becomes a note to the office and is never priced.
+2. **Search and the full catalog.** One tap from the first screen. Finds a product in English or Spanish. The full list keeps its categories, sorts the products A to Z within each by their name in the screen language, and has a row of shortcuts that jump to a category. Something not in the catalog becomes a note to the office and is never priced.
 3. **Review.** The lines, the delivery date (defaulting to the next delivery day), a note to the office, the total, and Send.
 4. **Confirmation.** What was sent, for which location, for which day.
 5. **History.** Past orders with their status, and "order this again".
@@ -32,10 +32,11 @@ A bar fixed at the bottom, under the thumb, showing the number of products, the 
 The count sheet the kitchen already fills in, made live. Chosen by the owner from Impeccable's round of directions; the first-screen sketch is `.impeccable/mocks/decision/model-pick.html` (kept on the builder's machine, not committed).
 
 - **The signature:** last time's quantity is shown in grey; a quantity entered this time turns the business's colour, so a glance down the column shows what is filled.
-- **First screen, top to bottom:** the brand top bar (location, tap to switch; "Your usual"; the delivery day), search, a column header that stays in place while scrolling (Product · Price · Last · Qty), category bands, then dense rows of about 60 points, so about seven products show above the bottom bar on a phone.
+- **First screen, top to bottom:** the brand top bar (location, tap to switch; "Your usual"; the delivery day), search, a column header that stays in place while scrolling, category bands in the business's fixed order, then the product rows.
+- **Rows on a phone:** the header is Product · Last · Qty, and the product cell always stacks name, unit and price, in that order, so every row reads the same way; about five to six products show above the bottom bar. From tablet width up the price has its own column (Product · Price · Last · Qty), and from desktop width the unit does too.
 - **The number pad opens inside the row:** tapping a quantity grows that row to show the pad; the rest of the list stays in place and the product stays in view.
-- **Long names and Spanish:** a product name wraps to two lines and is never cut off.
-- **On a desktop:** the extra width goes to the columns (the unit becomes its own column), with the summary pinned on the right.
+- **Long names and Spanish:** a product name wraps and is never cut off. On a phone a long Spanish name can take three or four lines; the office is asked to keep catalog names short.
+- **On a desktop:** the extra width goes to the columns, with the summary pinned on the right.
 
 ## States to design, not leave over
 
