@@ -12,6 +12,7 @@ import ListStatus from './ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from './ProductRow.vue'
 import RequestRow from './RequestRow.vue'
+import ViewSwitch from './ViewSwitch.vue'
 import { groupByCategory } from './search'
 import { useOrder } from './useOrder'
 
@@ -78,9 +79,10 @@ function retry() {
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
-    <div class="px-4 py-3 lg:px-0">
+    <div class="space-y-3 px-4 py-3 lg:px-0">
+      <ViewSwitch current="usual" />
       <RouterLink
-        :to="{ name: 'order-catalog' }"
+        :to="{ name: 'order-catalog', query: { search: '1' } }"
         class="pressable flex h-12 items-center gap-2 rounded-xl border border-line-strong px-3 text-base text-muted active:bg-well"
       >
         <AppIcon name="search" :size="20" />

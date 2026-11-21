@@ -32,11 +32,12 @@ A bar fixed at the bottom, under the thumb, showing the number of products, the 
 The count sheet the kitchen already fills in, made live. Chosen by the owner from Impeccable's round of directions; the first-screen sketch is `.impeccable/mocks/decision/model-pick.html` (kept on the builder's machine, not committed).
 
 - **The signature:** last time's quantity is shown in grey; a quantity entered this time turns the business's colour, so a glance down the column shows what is filled.
-- **First screen, top to bottom:** the brand top bar (location, tap to switch; "Your usual"; the delivery day), search, a column header that stays in place while scrolling, category bands in the business's fixed order, then the product rows.
+- **First screen, top to bottom:** the brand top bar (location, tap to switch; "Your usual"; the delivery day; settings; past orders), a two-part switch between "Your usual" and "All products", search, a column header that stays in place while scrolling, category bands in the business's fixed order, then the product rows.
 - **Rows on a phone:** the header is Product · Last · Qty, and the product cell always stacks name, unit and price, in that order, so every row reads the same way; about five to six products show above the bottom bar. From tablet width up the price has its own column (Product · Price · Last · Qty), and from desktop width the unit does too.
 - **The number pad opens inside the row:** tapping a quantity grows that row to show the pad; the rest of the list stays in place and the product stays in view.
 - **Long names and Spanish:** a product name wraps and is never cut off. On a phone a long Spanish name can take three or four lines; the office is asked to keep catalog names short.
 - **On a desktop:** the extra width goes to the columns, with the summary pinned on the right.
+- **Settings:** a sheet from the top bar holds the person's own choices: the screen language (each language named in itself) and "Open on", the list the app opens on ("Your usual" by default, or "All products"). The preference applies only when the app opens; the switch always reaches either list. A location with no usual list opens on all products whatever the preference.
 - **Product photos:** optional, added by the business. On tablets and desktops, once any product has a photo, every row keeps a small square slot so names line up; a product without one shows an empty tile. Phones show no photos.
 
 ## States to design, not leave over

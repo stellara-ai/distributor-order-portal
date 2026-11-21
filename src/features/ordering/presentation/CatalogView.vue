@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useFormat } from '@/app/format'
 import type { AppLocale } from '@/app/i18n'
@@ -11,10 +11,12 @@ import ColumnHeader from './ColumnHeader.vue'
 import ListStatus from './ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from './ProductRow.vue'
+import ViewSwitch from './ViewSwitch.vue'
 import { groupByCategory, matchesSearch } from './search'
 import { useOrder } from './useOrder'
 
 const { t, locale } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const format = useFormat()
 const order = useOrder()
@@ -62,19 +64,23 @@ function retry() {
   order.catalog.refetch()
 }
 
-onMounted(() => input.value?.focus())
+// The cursor goes to search only when the person came here by tapping search,
+// not when the app opens here or they used the switch: a keyboard would cover the list.
+onMounted(() => {
+  if (route.query.search === '1') input.value?.focus()
+})
 </script>
 
 <template>
   <OrderLayout
     :title="hasUsual ? t('order.catalogTitle') : t('order.firstOrderTitle')"
     :detail="detail"
-    :back="hasUsual ? { name: 'order-usual' } : undefined"
     :action-label="t('order.review')"
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
     <div class="px-4 py-3 lg:px-0">
+      <ViewSwitch v-if="hasUsual" current="all" class="mb-3" />
       <label class="relative block">
         <span class="sr-only">{{ t('order.searchLabel') }}</span>
         <AppIcon name="search" :size="20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />

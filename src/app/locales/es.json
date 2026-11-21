@@ -12,6 +12,13 @@
     "addedHeading": "Agregado de la lista completa",
     "browseAll": "Ver todos los productos",
     "catalogTitle": "Todos los productos",
+    "views": "Listas",
+    "settings": {
+      "title": "Ajustes",
+      "language": "Idioma · Language",
+      "openOn": "Abrir en",
+      "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
+    },
     "firstOrderTitle": "Su primer pedido",
     "firstOrderHint": "Elija de la lista completa. La próxima vez, lo que pida aquí aparece primero.",
     "reviewTitle": "Revisar pedido",
@@ -36,7 +43,6 @@
     "sentAt": "Pedido {reference} · enviado {time}",
     "back": "Atrás",
     "close": "Cerrar",
-    "otherLanguage": "English",
     "location": {
       "choose": "¿Para qué local es el pedido?",
       "switch": "Pidiendo para {location}. Cambiar de local"

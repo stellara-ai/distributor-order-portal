@@ -3,9 +3,9 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import { usePreferencesStore } from '@/app/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
 import LocationDialog from './LocationDialog.vue'
+import SettingsDialog from './SettingsDialog.vue'
 import { useOrder } from './useOrder'
 
 defineProps<{
@@ -17,16 +17,11 @@ defineProps<{
 }>()
 
 const { t } = useI18n()
-const preferences = usePreferencesStore()
 const order = useOrder()
 const dialog = ref<InstanceType<typeof LocationDialog>>()
+const settings = ref<InstanceType<typeof SettingsDialog>>()
 
 const canSwitch = computed(() => order.locations.value.length > 1)
-const otherLanguage = computed(() => (preferences.locale === 'en' ? 'es' : 'en'))
-
-function switchLanguage() {
-  preferences.locale = otherLanguage.value
-}
 </script>
 
 <template>
@@ -55,11 +50,11 @@ function switchLanguage() {
       </p>
       <button
         type="button"
-        class="pressable flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold active:bg-brand-press"
-        :lang="otherLanguage"
-        @click="switchLanguage"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-brand-press"
+        :aria-label="t('order.settings.title')"
+        @click="settings?.open()"
       >
-        {{ t('order.otherLanguage') }}
+        <AppIcon name="settings" />
       </button>
       <RouterLink
         :to="{ name: 'order-history' }"
@@ -73,6 +68,7 @@ function switchLanguage() {
       <h1 class="text-[22px] leading-tight font-bold">{{ title }}</h1>
       <p v-if="detail" class="text-[15px] font-semibold">{{ detail }}</p>
     </div>
+    <SettingsDialog ref="settings" />
     <LocationDialog
       ref="dialog"
       :locations="order.locations.value"

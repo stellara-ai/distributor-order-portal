@@ -12,6 +12,13 @@
     "addedHeading": "Added from the full list",
     "browseAll": "Browse all products",
     "catalogTitle": "All products",
+    "views": "Lists",
+    "settings": {
+      "title": "Settings",
+      "language": "Language · Idioma",
+      "openOn": "Open on",
+      "openOnHint": "The list you see first when you open the app. You can switch at the top at any time."
+    },
     "firstOrderTitle": "Your first order",
     "firstOrderHint": "Pick from the full list. Next time, what you order here shows up first.",
     "reviewTitle": "Review order",
@@ -36,7 +43,6 @@
     "sentAt": "Order {reference} · sent {time}",
     "back": "Back",
     "close": "Close",
-    "otherLanguage": "Español",
     "location": {
       "choose": "Order for which location?",
       "switch": "Ordering for {location}. Change location"
