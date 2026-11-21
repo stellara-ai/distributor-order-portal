@@ -1,0 +1,58 @@
+<script setup lang="ts">
+/**
+ * The app's icons: one stroke weight, drawn on a 24-point grid. Decorative by
+ * default; the control around an icon carries the label for screen readers.
+ */
+export type IconName =
+  | 'chevron-down'
+  | 'chevron-left'
+  | 'chevron-right'
+  | 'search'
+  | 'history'
+  | 'minus'
+  | 'plus'
+  | 'backspace'
+  | 'check'
+  | 'offline'
+  | 'alert'
+  | 'close'
+  | 'note'
+  | 'repeat'
+
+defineProps<{ name: IconName; size?: number }>()
+
+const paths: Record<IconName, string[]> = {
+  'chevron-down': ['M6 9l6 6 6-6'],
+  'chevron-left': ['M15 6l-6 6 6 6'],
+  'chevron-right': ['M9 6l6 6-6 6'],
+  search: ['M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z', 'M15.5 15.5L20 20'],
+  history: ['M4 12a8 8 0 1 0 2.4-5.7', 'M4 4v4h4', 'M12 8v4.5l3 1.8'],
+  minus: ['M5 12h14'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  backspace: ['M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z', 'M12 9.5l5 5', 'M17 9.5l-5 5'],
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+  offline: ['M3 3l18 18', 'M8.5 16.5a5 5 0 0 1 7 0', 'M5 12.9a10 10 0 0 1 4.2-2.4', 'M19 12.9a10 10 0 0 0-2.5-1.7', 'M2 9a15 15 0 0 1 4.4-2.8', 'M12 20h.01'],
+  alert: ['M12 4l9 16H3z', 'M12 10v4', 'M12 17h.01'],
+  close: ['M6 6l12 12', 'M18 6L6 18'],
+  note: ['M5 4h14v12l-4 4H5z', 'M15 20v-4h4', 'M8 9h8', 'M8 13h5'],
+  repeat: ['M4 11V9a3 3 0 0 1 3-3h12', 'M16 3l3 3-3 3', 'M20 13v2a3 3 0 0 1-3 3H5', 'M8 21l-3-3 3-3'],
+}
+</script>
+
+<template>
+  <svg
+    :width="size ?? 24"
+    :height="size ?? 24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+    class="shrink-0"
+  >
+    <path v-for="d in paths[name]" :key="d" :d="d" />
+  </svg>
+</template>

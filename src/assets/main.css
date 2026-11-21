@@ -4,13 +4,107 @@
  * Brand colours. These are the defaults; a signed-in user's business overrides
  * the two --brand-* variables at runtime. `inline` makes the utilities emit
  * var(--brand-*) directly, so an override set on any ancestor element takes effect.
+ * Everything tinted by the brand is mixed from these two, so one change restyles it all.
  */
 :root {
   --brand-primary: #0369a1;
   --brand-accent: #0369a1;
+  /* Text and icons drawn on the brand colour. */
+  --brand-contrast: #ffffff;
 }
 
 @theme inline {
   --color-brand: var(--brand-primary);
   --color-accent: var(--brand-accent);
+  --color-on-brand: var(--brand-contrast);
+  --color-brand-tint: color-mix(in oklab, var(--brand-primary) 9%, white);
+  --color-brand-press: color-mix(in oklab, var(--brand-primary) 82%, black);
+}
+
+/*
+ * The ordering world: a light ground read at arm's length in a bright kitchen.
+ * Neutral everywhere except the brand bar, the main action and entered quantities;
+ * fixed colours carry states only.
+ */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --color-ink: #17191c;
+  --color-muted: #586170;
+  --color-faint: #6b7280;
+  --color-line: #e3e6ea;
+  --color-line-strong: #17191c;
+  --color-ground: #ffffff;
+  --color-well: #f3f5f7;
+
+  --color-waiting: #8a4b00;
+  --color-waiting-tint: #fff3d6;
+  --color-ok: #17663a;
+  --color-ok-tint: #dff5e6;
+  --color-problem: #b42318;
+  --color-problem-tint: #fde8e6;
+
+  --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* The platform floor for a phone (mobile-native): no tap flash, no zoom on inputs, no page bounce. */
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overscroll-behavior: none;
+    color-scheme: light;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    caret-color: var(--brand-primary);
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--brand-primary) 22%, white);
+    color: var(--color-ink);
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
+
+/* Press feedback that lands with the finger, not on release (emil-design-eng). */
+@utility pressable {
+  transition: transform 120ms var(--ease-out-quick), background-color 120ms var(--ease-out-quick);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }

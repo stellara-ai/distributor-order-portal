@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import type { RouteLocationRaw } from 'vue-router'
+
+import AppIcon from '@/shared/AppIcon.vue'
+import { useConnection } from './connection'
+import OrderBar from './OrderBar.vue'
+import OrderSummaryPanel from './OrderSummaryPanel.vue'
+import TopBar from './TopBar.vue'
+import { useOrder } from './useOrder'
+
+/**
+ * The frame of every ordering screen: the brand bar, the connection notice,
+ * the list, and the order's next step (a bar on a phone, a panel on a desktop).
+ */
+withDefaults(
+  defineProps<{
+    title: string
+    detail?: string
+    back?: RouteLocationRaw
+    /** The next step. No bar or panel when absent, as on the confirmation. */
+    actionLabel?: string
+    actionDisabled?: boolean
+    actionBusy?: boolean
+    actionHint?: string
+  }>(),
+  { detail: undefined, back: undefined, actionLabel: undefined, actionHint: undefined },
+)
+const emit = defineEmits<{ action: [] }>()
+
+const { t } = useI18n()
+const online = useConnection()
+const order = useOrder()
+</script>
+
+<template>
+  <div class="min-h-dvh bg-ground text-ink">
+    <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
+    <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-brand" aria-hidden="true" />
+    <TopBar :title="title" :detail="detail" :back="back" />
+
+    <p
+      v-if="!online"
+      class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting"
+      role="status"
+    >
+      <AppIcon name="offline" :size="20" />
+      <span>{{ t('order.offline') }}</span>
+    </p>
+    <p
+      v-else-if="!order.drafts.saved"
+      class="flex items-center gap-2 bg-problem-tint px-4 py-2.5 text-sm font-semibold text-problem"
+      role="alert"
+    >
+      <AppIcon name="alert" :size="20" />
+      <span>{{ t('order.notSaved') }}</span>
+    </p>
+
+    <div
+      class="mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:px-6 lg:pt-4"
+      :class="actionLabel ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-12' : 'pb-12'"
+    >
+      <main class="min-w-0">
+        <slot />
+      </main>
+      <aside v-if="actionLabel" class="hidden lg:block">
+        <div class="sticky top-4">
+          <OrderSummaryPanel
+            :action-label="actionLabel"
+            :disabled="actionDisabled"
+            :busy="actionBusy"
+            :hint="actionHint"
+            @action="emit('action')"
+          />
+        </div>
+      </aside>
+    </div>
+
+    <OrderBar
+      v-if="actionLabel"
+      :action-label="actionLabel"
+      :disabled="actionDisabled"
+      :busy="actionBusy"
+      :hint="actionHint"
+      @action="emit('action')"
+    />
+  </div>
+</template>

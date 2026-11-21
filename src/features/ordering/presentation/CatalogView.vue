@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
+
+import { useFormat } from '@/app/format'
+import type { AppLocale } from '@/app/i18n'
+import AppIcon from '@/shared/AppIcon.vue'
+import CategoryBand from './CategoryBand.vue'
+import ColumnHeader from './ColumnHeader.vue'
+import ListStatus from './ListStatus.vue'
+import OrderLayout from './OrderLayout.vue'
+import ProductRow from './ProductRow.vue'
+import { groupByCategory, matchesSearch } from './search'
+import { useOrder } from './useOrder'
+
+const { t, locale } = useI18n()
+const router = useRouter()
+const format = useFormat()
+const order = useOrder()
+
+const query = ref('')
+const editing = ref<string>()
+const requested = ref<string>()
+const input = ref<HTMLInputElement>()
+
+const trimmed = computed(() => query.value.trim())
+
+const groups = computed(() => {
+  const catalog = order.catalog.data.value
+  if (!catalog) return []
+  const found = catalog.products.filter((product) => matchesSearch(product, query.value))
+  return groupByCategory(found, catalog.categories)
+})
+
+const noMatches = computed(() => trimmed.value !== '' && groups.value.length === 0)
+const loading = computed(() => order.session.isPending.value || order.catalog.isPending.value)
+const failed = computed(() => order.session.isError.value || order.catalog.isError.value)
+const hasUsual = computed(() => (order.usual.data.value?.length ?? 0) > 0)
+
+const detail = computed(() =>
+  order.deliveryDate.value ? t('order.delivers', { day: format.day(order.deliveryDate.value) }) : undefined,
+)
+
+/** Something not in the catalog goes to the office as a note; it is never priced here. */
+function askOffice() {
+  if (!order.locationId.value || trimmed.value === '') return
+  order.drafts.addRequest(order.locationId.value, trimmed.value)
+  requested.value = trimmed.value
+  query.value = ''
+  input.value?.focus()
+}
+
+function retry() {
+  order.session.refetch()
+  order.catalog.refetch()
+}
+
+onMounted(() => input.value?.focus())
+</script>
+
+<template>
+  <OrderLayout
+    :title="hasUsual ? t('order.catalogTitle') : t('order.firstOrderTitle')"
+    :detail="detail"
+    :back="hasUsual ? { name: 'order-usual' } : undefined"
+    :action-label="t('order.review')"
+    :action-disabled="order.isEmpty.value"
+    @action="router.push({ name: 'order-review' })"
+  >
+    <div class="px-4 py-3 lg:px-0">
+      <label class="relative block">
+        <span class="sr-only">{{ t('order.searchLabel') }}</span>
+        <AppIcon name="search" :size="20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+        <input
+          ref="input"
+          v-model="query"
+          type="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          autocorrect="off"
+          :placeholder="t('order.searchAll')"
+          class="h-12 w-full rounded-xl border border-line-strong bg-ground pr-3 pl-10 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand"
+        />
+      </label>
+      <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
+      <p v-if="requested" class="mt-3 flex items-start gap-2 rounded-lg bg-ok-tint px-3 py-2 text-sm font-semibold text-ok" role="status">
+        <AppIcon name="check" :size="20" />
+        <span>{{ t('order.request.added', { text: requested }) }}</span>
+      </p>
+    </div>
+    <ColumnHeader v-if="loading || failed || groups.length > 0" />
+    <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
+    <template v-else>
+      <section v-for="group in groups" :key="group.category.id">
+        <CategoryBand :name="group.category.name[locale as AppLocale]" />
+        <ul>
+          <ProductRow
+            v-for="product in group.products"
+            :key="product.id"
+            :product="product"
+            :quantity="order.quantityOf(product.id)"
+            :last-quantity="order.lastQuantities.value.get(product.id)"
+            :editing="editing === product.id"
+            @change="order.setQuantity(product.id, $event)"
+            @edit="editing = product.id"
+            @close="editing = undefined"
+          />
+        </ul>
+      </section>
+      <div v-if="trimmed !== ''" class="px-4 py-5 lg:px-0">
+        <p v-if="noMatches" class="font-semibold">{{ t('order.noMatches', { query: trimmed }) }}</p>
+        <p class="text-sm text-muted" :class="noMatches ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
+        <button
+          type="button"
+          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong px-4 py-2 text-left font-semibold active:bg-well sm:w-auto"
+          @click="askOffice"
+        >
+          <AppIcon name="note" :size="20" />
+          <span class="[overflow-wrap:anywhere]">{{ t('order.request.ask', { text: trimmed }) }}</span>
+        </button>
+      </div>
+    </template>
+  </OrderLayout>
+</template>

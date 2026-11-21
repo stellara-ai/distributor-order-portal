@@ -1,0 +1,66 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+import type { Thousandths } from '@core/money'
+
+import { useFormat } from '@/app/format'
+import AppIcon from '@/shared/AppIcon.vue'
+
+const props = defineProps<{
+  quantity: Thousandths
+  /** What is being counted, for screen readers: a product or a request. */
+  label: string
+  editing?: boolean
+}>()
+
+const emit = defineEmits<{ change: [quantity: Thousandths]; type: [] }>()
+
+const { t } = useI18n()
+const format = useFormat()
+
+const step = 1000
+
+function decrease() {
+  emit('change', Math.max(0, props.quantity - step))
+}
+
+function increase() {
+  emit('change', props.quantity + step)
+}
+</script>
+
+<template>
+  <div class="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-1">
+    <button
+      type="button"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-line text-ink active:bg-well disabled:text-line"
+      :aria-label="t('order.decrease', { product: label })"
+      :disabled="quantity === 0"
+      @click="decrease"
+    >
+      <AppIcon name="minus" :size="22" />
+    </button>
+    <button
+      type="button"
+      class="pressable tabular flex h-11 items-center justify-center rounded-lg"
+      :class="[
+        quantity >= 1_000_000 ? 'text-base' : 'text-xl',
+        quantity > 0 ? 'font-bold text-brand' : 'font-medium text-faint',
+        editing ? 'bg-ground ring-2 ring-brand' : 'active:bg-well',
+      ]"
+      :aria-label="t('order.typeQuantity', { product: label, quantity: format.quantity(quantity) })"
+      :aria-expanded="editing"
+      @click="emit('type')"
+    >
+      {{ format.quantity(quantity) }}
+    </button>
+    <button
+      type="button"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-line text-ink active:bg-well"
+      :aria-label="t('order.increase', { product: label })"
+      @click="increase"
+    >
+      <AppIcon name="plus" :size="22" />
+    </button>
+  </div>
+</template>

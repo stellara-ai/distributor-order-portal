@@ -2,7 +2,12 @@
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { usePreferencesStore } from './app/preferences'
+
 const { t, locale } = useI18n()
+
+// Applies the language saved on this device before the first screen draws.
+usePreferencesStore()
 
 // The page title and language follow the chosen language.
 watchEffect(() => {
@@ -12,9 +17,5 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-slate-50 text-slate-900">
-    <main class="mx-auto w-full max-w-xl flex-1 px-4 py-6">
-      <RouterView />
-    </main>
-  </div>
+  <RouterView />
 </template>

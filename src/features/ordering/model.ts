@@ -1,0 +1,88 @@
+import type { Cents, Thousandths } from '@core/money'
+import type { IsoDate, Weekday } from '@core/ordering'
+
+/** Text the business enters in both languages: product, unit and category names. */
+export interface LocalizedText {
+  en: string
+  es: string
+}
+
+export interface Category {
+  id: string
+  name: LocalizedText
+}
+
+export interface Product {
+  id: string
+  name: LocalizedText
+  /** How it is sold, such as "Case · 24 ct". */
+  unit: LocalizedText
+  categoryId: string
+  /** This client's price. Null when the business has not priced it yet. */
+  unitPrice: Cents | null
+}
+
+export interface Location {
+  id: string
+  name: string
+  clientName: string
+}
+
+/** What the signed-in user may order for, and the business's delivery settings. */
+export interface OrderingSession {
+  locations: Location[]
+  deliveryWeekdays: Weekday[]
+  /** Today in the business's time zone. */
+  today: IsoDate
+}
+
+export interface Catalog {
+  /** In the order the business lists them. */
+  categories: Category[]
+  products: Product[]
+}
+
+/** A product this location orders, with the quantity of its most recent order. */
+export interface UsualLine {
+  productId: string
+  lastQuantity: Thousandths
+}
+
+export type OrderStatus = 'sent' | 'confirmed' | 'delivered'
+
+export interface PastOrderLine {
+  productId: string
+  name: LocalizedText
+  unit: LocalizedText
+  unitPrice: Cents | null
+  quantity: Thousandths
+}
+
+/** Something asked for that is not in the catalog: a note to the office, never priced here. */
+export interface OfficeRequest {
+  id: string
+  text: string
+  quantity: Thousandths
+}
+
+export interface PastOrder {
+  reference: string
+  locationId: string
+  /** When it was sent, as an ISO timestamp. */
+  sentAt: string
+  deliveryDate: IsoDate
+  status: OrderStatus
+  lines: PastOrderLine[]
+  requests: OfficeRequest[]
+  note: string
+}
+
+export interface OrderSubmission {
+  /** The same key on every attempt to send one draft, so a retry never makes a second order. */
+  submitKey: string
+  locationId: string
+  deliveryDate: IsoDate
+  note: string
+  lines: { productId: string; quantity: Thousandths }[]
+  requests: OfficeRequest[]
+}

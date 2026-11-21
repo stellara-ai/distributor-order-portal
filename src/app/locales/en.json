@@ -6,5 +6,119 @@
   "notFound": {
     "title": "Page not found",
     "back": "Back to the start"
+  },
+  "order": {
+    "usualTitle": "Your usual",
+    "catalogTitle": "All products",
+    "firstOrderTitle": "Your first order",
+    "firstOrderHint": "Pick from the full list. Next time, what you order here shows up first.",
+    "reviewTitle": "Review order",
+    "historyTitle": "Your orders",
+    "sentTitle": "Order sent",
+    "sentHeading": "The office has your order",
+    "sentFor": "{location}, for {day}",
+    "sentPricing": "Products without a price and requests are priced by the office before the invoice.",
+    "sentMissing": "This order is not in the list yet. Check your orders in a moment.",
+    "reference": "Order",
+    "seeOrders": "See your orders",
+    "backToUsual": "Back to your usual",
+    "delivers": "Delivers {day}",
+    "deliveryFor": "Delivery to {location}",
+    "deliveryDay": "Delivery day",
+    "forDay": "For {day}",
+    "sentAt": "Order {reference} · sent {time}",
+    "back": "Back",
+    "close": "Close",
+    "otherLanguage": "Español",
+    "location": {
+      "choose": "Order for which location?",
+      "switch": "Ordering for {location}. Change location"
+    },
+    "searchAll": "Search all products",
+    "searchLabel": "Search products by English or Spanish name",
+    "noMatches": "Nothing in the list matches “{query}”.",
+    "columns": {
+      "product": "Product",
+      "unit": "Unit",
+      "price": "Price",
+      "last": "Last",
+      "quantity": "Qty"
+    },
+    "noPrice": "No price yet",
+    "decrease": "One less: {product}",
+    "increase": "One more: {product}",
+    "typeQuantity": "{product}: {quantity}. Type a quantity",
+    "pad": {
+      "label": "Number pad",
+      "delete": "Delete",
+      "done": "Done"
+    },
+    "review": "Review",
+    "send": "Send order",
+    "sending": "Sending…",
+    "retry": "Try again",
+    "sendOffline": "No connection",
+    "sendFailed": "Not sent",
+    "sendFailedLong": "We could not confirm that the office got your order. Try again: it will not be sent twice.",
+    "offline": "No connection. Your order is saved on this phone.",
+    "notSaved": "This phone could not save your order. Keep this screen open until you send it.",
+    "loadFailed": "The list did not load.",
+    "summary": {
+      "title": "Your order",
+      "empty": "Nothing added yet.",
+      "products": "No products | {n} product | {n} products",
+      "productsLabel": "Products",
+      "total": "Total",
+      "withoutPrice": "{n} without a price | {n} without a price",
+      "requests": "{n} request | {n} requests",
+      "separator": " · ",
+      "unpricedNote": "{n} product has no price yet. The office prices it before the invoice; it is not in the total. | {n} products have no price yet. The office prices them before the invoice; they are not in the total."
+    },
+    "request": {
+      "short": "Request",
+      "added": "“{text}” is in your order as a request to the office.",
+      "explain": "Not in the list? Send it as a request: the office checks it and sets the price.",
+      "ask": "Ask the office for “{text}”",
+      "heading": "Requests to the office",
+      "notPriced": "The office sets the price"
+    },
+    "reviewEmpty": "Your order is empty.",
+    "noteLabel": "Note to the office",
+    "notePlaceholder": "Delivery instructions, substitutions you accept…",
+    "status": {
+      "sent": "Sent",
+      "confirmed": "Confirmed",
+      "delivered": "Delivered"
+    },
+    "orderAgain": "Order this again",
+    "showProducts": "Products",
+    "hideProducts": "Hide products",
+    "historyEmpty": "No orders yet for this location.",
+    "replaceTitle": "Replace your current order?",
+    "replaceBody": "Your order has no products. | Your order has {n} product. It is replaced by this order's products. | Your order has {n} products. They are replaced by this order's products.",
+    "replaceConfirm": "Replace",
+    "keepCurrent": "Keep my order"
+  },
+  "prototype": {
+    "title": "Prototype",
+    "hide": "Hide",
+    "dataLabel": "Data",
+    "data": {
+      "demo": "Demo",
+      "worst": "Worst case",
+      "new": "New location",
+      "one": "One of each"
+    },
+    "sendLabel": "Sending",
+    "send": {
+      "works": "Works",
+      "failsOnce": "Fails once"
+    },
+    "connectionLabel": "Connection",
+    "connection": {
+      "online": "Online",
+      "offline": "Offline"
+    },
+    "note": "Invented products and prices. Not in production builds."
   }
 }

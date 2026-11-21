@@ -1,0 +1,52 @@
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { type Cents, formatCents, type Thousandths } from '@core/money'
+import type { IsoDate } from '@core/ordering'
+
+import type { AppLocale } from './i18n'
+
+/** Businesses on the platform are in the United States: dollars, and US number style in both languages. */
+export function intlLocale(locale: AppLocale): string {
+  return `${locale}-US`
+}
+
+/** Numbers, money and dates written the way the screen's language writes them. */
+export function useFormat() {
+  const { locale } = useI18n()
+  const tag = computed(() => intlLocale(locale.value as AppLocale))
+
+  function money(amount: Cents): string {
+    return formatCents(amount, tag.value)
+  }
+
+  function quantity(amount: Thousandths): string {
+    return new Intl.NumberFormat(tag.value, { maximumFractionDigits: 3 }).format(amount / 1000)
+  }
+
+  // A calendar day is formatted at noon UTC so no time zone can move it to another day.
+  function day(date: IsoDate, style: 'short' | 'long' = 'short'): string {
+    return new Intl.DateTimeFormat(tag.value, {
+      weekday: style,
+      day: 'numeric',
+      month: style === 'short' ? 'short' : 'long',
+      timeZone: 'UTC',
+    }).format(new Date(`${date}T12:00:00Z`))
+  }
+
+  function weekday(date: IsoDate): string {
+    return new Intl.DateTimeFormat(tag.value, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
+  }
+
+  function dayOfMonth(date: IsoDate): string {
+    return new Intl.DateTimeFormat(tag.value, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      new Date(`${date}T12:00:00Z`),
+    )
+  }
+
+  function dateTime(timestamp: string): string {
+    return new Intl.DateTimeFormat(tag.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(timestamp))
+  }
+
+  return { money, quantity, day, weekday, dayOfMonth, dateTime }
+}

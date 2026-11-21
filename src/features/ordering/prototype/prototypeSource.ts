@@ -1,0 +1,85 @@
+import type { IsoDate } from '@core/ordering'
+
+import type { OrderingSource } from '../data/source'
+import type { OrderSubmission, PastOrder } from '../model'
+import { type DatasetId, datasets } from './fixtures'
+
+export interface PrototypeOptions {
+  /** The first attempt to send records the order and then reports a failure, as a lost reply would. */
+  failFirstSend: boolean
+  /** Read on every call, so the connection can be switched off while a screen is open. */
+  isOffline: () => boolean
+}
+
+export class PrototypeNetworkError extends Error {
+  constructor() {
+    super('The prototype is set to have no connection.')
+    this.name = 'PrototypeNetworkError'
+  }
+}
+
+/** A short pause, so loading states show as they will on a real connection. */
+function pause(ms = 350): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
+function todayInMiami(): IsoDate {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+}
+
+export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOptions): OrderingSource {
+  const data = structuredClone(datasets[datasetId])
+  const sentByKey = new Map<string, PastOrder>()
+  const failedOnce = new Set<string>()
+  let nextReference = 2001
+
+  async function call<T>(read: () => T): Promise<T> {
+    await pause()
+    if (options.isOffline()) throw new PrototypeNetworkError()
+    return structuredClone(read())
+  }
+
+  return {
+    key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
+    getSession: () =>
+      call(() => ({ locations: data.locations, deliveryWeekdays: data.deliveryWeekdays, today: todayInMiami() })),
+    getCatalog: () => call(() => data.catalog),
+    getUsual: (locationId) => call(() => data.usual[locationId] ?? []),
+    getHistory: (locationId) => call(() => data.history[locationId] ?? []),
+
+    async submitOrder(sent: OrderSubmission) {
+      // What a real request does: the server gets a copy, never the screen's own objects.
+      const submission: OrderSubmission = JSON.parse(JSON.stringify(sent))
+      await pause(700)
+      if (options.isOffline()) throw new PrototypeNetworkError()
+
+      // The same submit key always returns the order it first made.
+      let order = sentByKey.get(submission.submitKey)
+      if (!order) {
+        order = {
+          reference: String(nextReference++),
+          locationId: submission.locationId,
+          sentAt: new Date().toISOString(),
+          deliveryDate: submission.deliveryDate,
+          status: 'sent',
+          note: submission.note,
+          requests: submission.requests,
+          lines: submission.lines.map(({ productId, quantity }) => {
+            const product = data.catalog.products.find((item) => item.id === productId)
+            if (!product) throw new Error(`Unknown product ${productId}`)
+            // The price is the business's, read here, never one sent by the screen.
+            return { productId, name: product.name, unit: product.unit, unitPrice: product.unitPrice, quantity }
+          }),
+        }
+        sentByKey.set(submission.submitKey, order)
+        data.history[submission.locationId] = [order, ...(data.history[submission.locationId] ?? [])]
+      }
+
+      if (options.failFirstSend && !failedOnce.has(submission.submitKey)) {
+        failedOnce.add(submission.submitKey)
+        throw new PrototypeNetworkError()
+      }
+      return structuredClone(order)
+    },
+  }
+}

@@ -19,7 +19,7 @@ export function localeFromDevice(deviceLanguage: string): AppLocale {
   return isAppLocale(short) ? short : 'en'
 }
 
-export const i18n = createI18n<[MessageSchema], AppLocale>({
+export const i18n = createI18n<[MessageSchema], AppLocale, false>({
   legacy: false,
   locale: localeFromDevice(globalThis.navigator?.language ?? 'en'),
   fallbackLocale: 'en',

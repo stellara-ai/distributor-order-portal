@@ -1,5 +1,7 @@
 import './assets/main.css'
 
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 
 import App from './App.vue'
@@ -10,4 +12,13 @@ import { router } from './app/router'
 // Stops here, naming the setting, if this copy of the app was built without one.
 parseAppEnv(import.meta.env)
 
-createApp(App).use(i18n).use(router).mount('#app')
+// The screens show their own connection state, so requests are not held back
+// by the browser's guess at being online.
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { networkMode: 'always', staleTime: 30_000 },
+    mutations: { networkMode: 'always' },
+  },
+})
+
+createApp(App).use(createPinia()).use(i18n).use(router).use(VueQueryPlugin, { queryClient }).mount('#app')

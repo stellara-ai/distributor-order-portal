@@ -1,0 +1,55 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { useFormat } from '@/app/format'
+import { useOrder } from './useOrder'
+
+/**
+ * The bar under the thumb: products, running total and the next step. It never
+ * moves, and the next step is always in the same place. Phones and tablets only;
+ * a desktop shows the order summary beside the list instead.
+ */
+defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string }>()
+const emit = defineEmits<{ action: [] }>()
+
+const { t } = useI18n()
+const format = useFormat()
+const order = useOrder()
+
+const extras = computed(() => {
+  const parts: string[] = []
+  const { unpricedCount } = order.summary.value
+  if (unpricedCount > 0) parts.push(t('order.summary.withoutPrice', unpricedCount))
+  if (order.requests.value.length > 0) parts.push(t('order.summary.requests', order.requests.value.length))
+  return parts.join(t('order.summary.separator'))
+})
+</script>
+
+<template>
+  <div
+    class="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-ground px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
+  >
+    <div class="mx-auto flex max-w-3xl items-center gap-3">
+      <div v-if="!order.ready.value" class="min-w-0 flex-1" aria-hidden="true">
+        <span class="block h-4 w-24 animate-pulse rounded bg-well motion-reduce:animate-none" />
+        <span class="mt-1.5 block h-7 w-32 animate-pulse rounded bg-well motion-reduce:animate-none" />
+      </div>
+      <div v-else class="min-w-0 flex-1" aria-live="polite">
+        <p class="text-sm font-semibold text-muted">{{ t('order.summary.products', order.summary.value.productCount) }}</p>
+        <p class="tabular text-2xl leading-tight font-bold">{{ format.money(order.summary.value.total) }}</p>
+        <p v-if="hint" class="text-sm font-semibold text-problem">{{ hint }}</p>
+        <p v-else-if="extras" class="truncate text-xs text-muted">{{ extras }}</p>
+      </div>
+      <button
+        type="button"
+        class="pressable flex h-13 min-w-32 shrink-0 items-center justify-center rounded-xl bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        :disabled="disabled || busy || !order.ready.value"
+        :aria-busy="busy"
+        @click="emit('action')"
+      >
+        {{ actionLabel }}
+      </button>
+    </div>
+  </div>
+</template>
