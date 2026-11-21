@@ -52,6 +52,10 @@
     "sentAt": "Order {reference} · sent {time}",
     "back": "Back",
     "close": "Close",
+    "menu": {
+      "label": "More options",
+      "changeLocation": "Change location"
+    },
     "location": {
       "choose": "Order for which location?",
       "switch": "Ordering for {location}. Change location"
