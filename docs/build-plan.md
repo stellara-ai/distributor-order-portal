@@ -1,7 +1,7 @@
 # Build Plan
 
 **Current phase:** 1A (core ordering and invoicing, the client's request)
-**Current task:** the design system and the ordering prototype (slice 1, before 1.7). Brief and agreed sequence: `design-brief-ordering.md`. Status 2026-11-20: the prototype is built and has had a first round of owner corrections; next, the owner tries it on a phone, then Impeccable's finish review and DESIGN.md, then task 1.7
+**Current task:** the office prototype: orders inbox, order detail and Confirm, on invented data, linked to the ordering prototype (slice 1, before 1.7; decided 2026-11-20). The ordering prototype is built and awaits the owner's phone test; Impeccable's finish review and DESIGN.md follow both prototypes. Brief: `design-brief-ordering.md`
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 
