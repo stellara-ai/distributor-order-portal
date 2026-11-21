@@ -9,6 +9,8 @@
   },
   "order": {
     "usualTitle": "Your usual",
+    "addedHeading": "Added from the full list",
+    "browseAll": "Browse all products",
     "catalogTitle": "All products",
     "firstOrderTitle": "Your first order",
     "firstOrderHint": "Pick from the full list. Next time, what you order here shows up first.",

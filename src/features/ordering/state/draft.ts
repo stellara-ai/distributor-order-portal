@@ -67,11 +67,16 @@ export const useDraftStore = defineStore('order-draft', () => {
     return request
   }
 
+  /** Zero is kept while a quantity is being typed; the screen removes the request when the person is done. */
   function setRequestQuantity(locationId: string, requestId: string, quantity: Thousandths) {
     update(locationId, (draft) => {
-      draft.requests = quantity > 0
-        ? draft.requests.map((request) => (request.id === requestId ? { ...request, quantity } : request))
-        : draft.requests.filter((request) => request.id !== requestId)
+      draft.requests = draft.requests.map((request) => (request.id === requestId ? { ...request, quantity } : request))
+    })
+  }
+
+  function removeRequest(locationId: string, requestId: string) {
+    update(locationId, (draft) => {
+      draft.requests = draft.requests.filter((request) => request.id !== requestId)
     })
   }
 
@@ -101,6 +106,7 @@ export const useDraftStore = defineStore('order-draft', () => {
     setQuantity,
     addRequest,
     setRequestQuantity,
+    removeRequest,
     setDeliveryDate,
     setNote,
     replaceQuantities,

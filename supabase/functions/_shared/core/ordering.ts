@@ -52,6 +52,11 @@ function parseIsoDate(text: IsoDate): Date {
   throw new RangeError(`Not a calendar day: "${text}"`)
 }
 
+/** Whole days from one calendar day to a later one; negative when `to` is earlier. */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  return Math.round((parseIsoDate(to).getTime() - parseIsoDate(from).getTime()) / 86_400_000)
+}
+
 /**
  * The delivery days an order placed today may ask for, soonest first. The first
  * is the default. With no cutoff time, the soonest is the next delivery day after today.

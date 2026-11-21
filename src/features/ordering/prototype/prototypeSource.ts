@@ -1,8 +1,9 @@
 import type { IsoDate } from '@core/ordering'
+import { usualFromHistory } from '@core/usual'
 
 import type { OrderingSource } from '../data/source'
 import type { OrderSubmission, PastOrder } from '../model'
-import { type DatasetId, datasets } from './fixtures'
+import { buildDataset, type DatasetId } from './fixtures'
 
 export interface PrototypeOptions {
   /** The first attempt to send records the order and then reports a failure, as a lost reply would. */
@@ -23,12 +24,18 @@ function pause(ms = 350): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
+/** The calendar day a moment falls on in Miami, the prototype business's time zone. */
+function miamiDay(moment: Date | string): IsoDate {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(moment))
+}
+
 function todayInMiami(): IsoDate {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date())
+  return miamiDay(new Date())
 }
 
 export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOptions): OrderingSource {
-  const data = structuredClone(datasets[datasetId])
+  const today = todayInMiami()
+  const data = buildDataset(datasetId, today)
   const sentByKey = new Map<string, PastOrder>()
   const failedOnce = new Set<string>()
   let nextReference = 2001
@@ -41,10 +48,19 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
 
   return {
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
-    getSession: () =>
-      call(() => ({ locations: data.locations, deliveryWeekdays: data.deliveryWeekdays, today: todayInMiami() })),
+    getSession: () => call(() => ({ locations: data.locations, deliveryWeekdays: data.deliveryWeekdays, today })),
     getCatalog: () => call(() => data.catalog),
-    getUsual: (locationId) => call(() => data.usual[locationId] ?? []),
+    // Built from the location's history the way the server will: the last four weeks.
+    getUsual: (locationId) =>
+      call(() =>
+        usualFromHistory(
+          (data.history[locationId] ?? []).map((order) => ({
+            orderedOn: miamiDay(order.sentAt),
+            lines: order.lines,
+          })),
+          today,
+        ),
+      ),
     getHistory: (locationId) => call(() => data.history[locationId] ?? []),
 
     async submitOrder(sent: OrderSubmission) {

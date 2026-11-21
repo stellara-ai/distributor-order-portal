@@ -21,7 +21,7 @@ const extras = computed(() => {
   const parts: string[] = []
   const { unpricedCount } = order.summary.value
   if (unpricedCount > 0) parts.push(t('order.summary.withoutPrice', unpricedCount))
-  if (order.requests.value.length > 0) parts.push(t('order.summary.requests', order.requests.value.length))
+  if (order.orderedRequests.value.length > 0) parts.push(t('order.summary.requests', order.orderedRequests.value.length))
   return parts.join(t('order.summary.separator'))
 })
 </script>

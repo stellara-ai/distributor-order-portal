@@ -4,9 +4,9 @@
  */
 
 import type { Cents } from '@core/money'
-import type { Weekday } from '@core/ordering'
+import type { IsoDate, Weekday } from '@core/ordering'
 
-import type { Catalog, Location, OrderStatus, PastOrder, Product, UsualLine } from '../model'
+import type { Catalog, Location, OrderStatus, PastOrder, Product } from '../model'
 
 export type DatasetId = 'demo' | 'worst' | 'new' | 'one'
 export const datasetIds: readonly DatasetId[] = ['demo', 'worst', 'new', 'one']
@@ -15,7 +15,7 @@ export interface Dataset {
   locations: Location[]
   deliveryWeekdays: Weekday[]
   catalog: Catalog
-  usual: Record<string, UsualLine[]>
+  /** Newest first. "Your usual" is computed from it, as the server will from real orders. */
   history: Record<string, PastOrder[]>
 }
 
@@ -97,19 +97,18 @@ const products: Product[] = [
   product('coffee', 'Espresso coffee', 'Café espresso', 'Case · 12 bags', 'Caja · 12 bolsas', 'dry', null),
 ].map((item) => (photos[item.id] ? { ...item, photo: photos[item.id] } : item))
 
-const demoUsual: UsualLine[] = [
-  ['romaine', 3], ['onion', 2], ['tomato', 4], ['cilantro', 1], ['lime', 2], ['potato', 2], ['pepper', 1],
-  ['milk', 30], ['eggs', 2], ['mozzarella', 6], ['yogurt', 12],
-  ['cuban', 35], ['rolls', 8], ['tortilla', 10],
-  ['chicken', 3], ['beef', 2], ['turkey', 6],
-  ['rice', 1], ['beans', 4], ['oil', 1], ['coffee', 2],
-].map(([productId, last]) => ({ productId: productId as string, lastQuantity: (last as number) * 1000 }))
+/** The calendar day a number of days before (negative: after) another. */
+function daysBefore(today: IsoDate, days: number): IsoDate {
+  const [year, month, day] = today.split('-').map(Number) as [number, number, number]
+  return new Date(Date.UTC(year, month - 1, day - days)).toISOString().slice(0, 10)
+}
 
+/** An order placed some days ago, at about 9 in the morning in Miami, for the next day. */
 function pastOrder(
   reference: string,
   locationId: string,
-  sentAt: string,
-  deliveryDate: string,
+  today: IsoDate,
+  daysAgo: number,
   status: OrderStatus,
   lines: [string, number][],
   catalog: Product[],
@@ -117,8 +116,8 @@ function pastOrder(
   return {
     reference,
     locationId,
-    sentAt,
-    deliveryDate,
+    sentAt: `${daysBefore(today, daysAgo)}T14:00:00Z`,
+    deliveryDate: daysBefore(today, daysAgo - 1),
     status,
     note: '',
     requests: [],
@@ -130,25 +129,34 @@ function pastOrder(
   }
 }
 
-function demoHistory(locationId: string): PastOrder[] {
-  return [
-    pastOrder('1043', locationId, '2026-11-17T14:12:00Z', '2026-11-18', 'sent', [['romaine', 3], ['onion', 2], ['milk', 30], ['cuban', 35], ['chicken', 3]], products),
-    pastOrder('1031', locationId, '2026-11-14T13:40:00Z', '2026-11-15', 'confirmed', [['tomato', 4], ['eggs', 2], ['rolls', 8], ['rice', 1], ['beans', 4]], products),
-    pastOrder('1019', locationId, '2026-11-11T15:05:00Z', '2026-11-12', 'delivered', [['romaine', 2], ['milk', 24], ['mozzarella', 6], ['beef', 2], ['oil', 1], ['coffee', 2]], products),
-  ]
-}
-
 const demoLocations: Location[] = [
   { id: 'demo-main', name: 'Main kitchen', clientName: 'The hospital group' },
   { id: 'demo-cafe', name: 'Staff cafeteria', clientName: 'The hospital group' },
 ]
 
-const demo: Dataset = {
-  locations: demoLocations,
-  deliveryWeekdays: everyDay,
-  catalog: { categories, products },
-  usual: { 'demo-main': demoUsual, 'demo-cafe': demoUsual.slice(0, 9) },
-  history: { 'demo-main': demoHistory('demo-main'), 'demo-cafe': demoHistory('demo-cafe').slice(0, 1) },
+// Five weeks of orders. The last one, 35 days back, falls outside the four-week
+// window, so its bananas, whole wheat bread and pork are only in the full list.
+function demo(today: IsoDate): Dataset {
+  const main = (reference: string, daysAgo: number, status: OrderStatus, lines: [string, number][]) =>
+    pastOrder(reference, 'demo-main', today, daysAgo, status, lines, products)
+  return {
+    locations: demoLocations,
+    deliveryWeekdays: everyDay,
+    catalog: { categories, products },
+    history: {
+      'demo-main': [
+        main('1043', 3, 'sent', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]]),
+        main('1031', 6, 'confirmed', [['tomato', 4], ['lime', 2], ['pepper', 1], ['eggs', 2], ['rolls', 8], ['rice', 1], ['beans', 4]]),
+        main('1019', 10, 'delivered', [['romaine', 2], ['potato', 2], ['milk', 24], ['mozzarella', 6], ['beef', 2], ['oil', 1], ['coffee', 2]]),
+        main('1008', 13, 'delivered', [['onion', 2], ['milk', 28], ['tortilla', 10], ['turkey', 6]]),
+        main('0991', 20, 'delivered', [['butter', 1], ['flour', 1]]),
+        main('0950', 35, 'delivered', [['banana', 3], ['wheat', 4], ['pork', 10]]),
+      ],
+      'demo-cafe': [
+        pastOrder('1040', 'demo-cafe', today, 4, 'confirmed', [['milk', 12], ['eggs', 1], ['yogurt', 6], ['rolls', 4], ['coffee', 1]], products),
+      ],
+    },
+  }
 }
 
 // The worst realistic data (break-ui): long Spanish names, long units, no price,
@@ -175,16 +183,6 @@ const worstProducts: Product[] = [
   return item
 })
 
-const worstUsual: UsualLine[] = [
-  { productId: 'w-chicken', lastQuantity: 9999000 },
-  { productId: 'w-queso', lastQuantity: 2000 },
-  { productId: 'w-milk', lastQuantity: 1250000 },
-  { productId: 'w-milk-half', lastQuantity: 1000 },
-  { productId: 'w-cups', lastQuantity: 1000 },
-  { productId: 'w-ice', lastQuantity: 0 },
-  ...products.slice(0, 6).map((item) => ({ productId: `w-${item.id}`, lastQuantity: 3000 })),
-]
-
 const worstLocations: Location[] = [
   { id: 'worst-1', name: 'Pediatric wing cafeteria, third floor east, by the elevators', clientName: 'The hospital group of South Florida medical centers' },
   { id: 'worst-2', name: 'Main kitchen', clientName: 'The hospital group' },
@@ -193,38 +191,48 @@ const worstLocations: Location[] = [
   { id: 'worst-5', name: 'Night shift kitchen (building C)', clientName: 'The hospital group' },
 ]
 
-const worst: Dataset = {
-  locations: worstLocations,
-  deliveryWeekdays: [1, 3, 5],
-  catalog: { categories: worstCategories, products: worstProducts },
-  usual: Object.fromEntries(worstLocations.map((location) => [location.id, worstUsual])),
-  history: Object.fromEntries(
-    worstLocations.map((location) => [
-      location.id,
-      [
-        pastOrder('100045', location.id, '2026-11-18T23:58:00Z', '2026-11-20', 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts),
-        pastOrder('100044', location.id, '2026-11-16T09:00:00Z', '2026-11-18', 'delivered', [['w-ice', 1]], worstProducts),
-      ],
-    ]),
-  ),
+function worst(today: IsoDate): Dataset {
+  return {
+    locations: worstLocations,
+    deliveryWeekdays: [1, 3, 5],
+    catalog: { categories: worstCategories, products: worstProducts },
+    history: Object.fromEntries(
+      worstLocations.map((location) => [
+        location.id,
+        [
+          pastOrder('100045', location.id, today, 2, 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts),
+          pastOrder('100044', location.id, today, 4, 'delivered', [['w-ice', 1]], worstProducts),
+          pastOrder('100031', location.id, today, 9, 'delivered', [['w-milk-half', 1], ['w-cups', 1], ...products.slice(0, 6).map((item): [string, number] => [`w-${item.id}`, 3])], worstProducts),
+        ],
+      ]),
+    ),
+  }
 }
 
 // A new location: nothing ordered yet, so the first screen is the catalog.
-const fresh: Dataset = {
-  locations: [{ id: 'new-1', name: 'Rehabilitation center kitchen', clientName: 'The hospital group' }],
-  deliveryWeekdays: everyDay,
-  catalog: { categories, products },
-  usual: { 'new-1': [] },
-  history: { 'new-1': [] },
+function fresh(): Dataset {
+  return {
+    locations: [{ id: 'new-1', name: 'Rehabilitation center kitchen', clientName: 'The hospital group' }],
+    deliveryWeekdays: everyDay,
+    catalog: { categories, products },
+    history: { 'new-1': [] },
+  }
 }
 
-// One of everything: one location, one usual product, one past order.
-const one: Dataset = {
-  locations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group' }],
-  deliveryWeekdays: everyDay,
-  catalog: { categories, products },
-  usual: { 'one-1': [{ productId: 'milk', lastQuantity: 1000 }] },
-  history: { 'one-1': [pastOrder('1001', 'one-1', '2026-11-18T12:00:00Z', '2026-11-19', 'confirmed', [['milk', 1]], products)] },
+// One of everything: one location, one past order of one product.
+function one(today: IsoDate): Dataset {
+  return {
+    locations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group' }],
+    deliveryWeekdays: everyDay,
+    catalog: { categories, products },
+    history: { 'one-1': [pastOrder('1001', 'one-1', today, 2, 'confirmed', [['milk', 1]], products)] },
+  }
 }
 
-export const datasets: Record<DatasetId, Dataset> = { demo, worst, new: fresh, one }
+/** The data set, with its order history counted back from today. */
+export function buildDataset(id: DatasetId, today: IsoDate): Dataset {
+  if (id === 'demo') return demo(today)
+  if (id === 'worst') return worst(today)
+  if (id === 'one') return one(today)
+  return fresh()
+}

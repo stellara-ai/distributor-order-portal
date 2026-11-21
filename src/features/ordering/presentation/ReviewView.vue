@@ -10,10 +10,9 @@ import ColumnHeader from './ColumnHeader.vue'
 import ConfirmLocationDialog from './ConfirmLocationDialog.vue'
 import { useConnection } from './connection'
 import ListStatus from './ListStatus.vue'
-import NumberPad from './NumberPad.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from './ProductRow.vue'
-import QuantityControl from './QuantityControl.vue'
+import RequestRow from './RequestRow.vue'
 import { useOrder } from './useOrder'
 
 const { t } = useI18n()
@@ -66,7 +65,7 @@ function sendNow() {
       deliveryDate,
       note: draft.note.trim(),
       lines: order.lines.value.map(({ product, quantity }) => ({ productId: product.id, quantity })),
-      requests: draft.requests.map((request) => ({ ...request })),
+      requests: order.orderedRequests.value.map((request) => ({ ...request })),
     },
     {
       onSuccess: (sent) => {
@@ -82,12 +81,22 @@ function retry() {
   order.catalog.refetch()
 }
 
-// A request set to zero leaves the order, so its pad closes with it.
-function setRequestQuantity(requestId: string, quantity: number) {
-  if (!order.locationId.value) return
-  order.drafts.setRequestQuantity(order.locationId.value, requestId, quantity)
-  if (quantity === 0 && editing.value === requestId) editing.value = undefined
+function closeRequest(requestId: string) {
+  editing.value = undefined
+  order.finishRequest(requestId)
 }
+
+/** The order's products, plus one being typed at zero, so its row does not vanish under the finger. */
+const shownLines = computed(() => {
+  const typing = editing.value
+  if (!typing || order.lines.value.some((line) => line.product.id === typing)) return order.lines.value
+  const product = order.productsById.value.get(typing)
+  if (!product) return order.lines.value
+  const catalogOrder = order.catalog.data.value?.products.map((item) => item.id) ?? []
+  return [...order.lines.value, { product, quantity: 0 }].sort(
+    (a, b) => catalogOrder.indexOf(a.product.id) - catalogOrder.indexOf(b.product.id),
+  )
+})
 
 function chooseDay(day: string) {
   if (order.locationId.value) order.drafts.setDeliveryDate(order.locationId.value, day)
@@ -106,7 +115,7 @@ function chooseDay(day: string) {
     @action="send"
   >
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
-    <div v-else-if="order.isEmpty.value" class="px-4 py-12 text-center lg:px-0">
+    <div v-else-if="order.isEmpty.value && editing === undefined" class="px-4 py-12 text-center lg:px-0">
       <p class="text-lg font-semibold">{{ t('order.reviewEmpty') }}</p>
       <RouterLink
         :to="{ name: 'order-usual' }"
@@ -140,10 +149,10 @@ function chooseDay(day: string) {
         </div>
       </section>
 
-      <ColumnHeader v-if="order.lines.value.length > 0" />
+      <ColumnHeader v-if="shownLines.length > 0" />
       <ul>
         <ProductRow
-          v-for="line in order.lines.value"
+          v-for="line in shownLines"
           :key="line.product.id"
           :product="line.product"
           :quantity="line.quantity"
@@ -161,32 +170,15 @@ function chooseDay(day: string) {
           {{ t('order.request.heading') }}
         </h2>
         <ul>
-          <li
+          <RequestRow
             v-for="request in order.requests.value"
             :key="request.id"
-            class="border-b border-line px-4 py-2 lg:px-3"
-            :class="editing === request.id ? 'bg-brand-tint' : ''"
-          >
-            <div class="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-x-2">
-              <div class="min-w-0 py-1">
-                <p class="font-semibold [overflow-wrap:anywhere]">{{ request.text }}</p>
-                <p class="text-sm text-muted">{{ t('order.request.notPriced') }}</p>
-              </div>
-              <QuantityControl
-                :quantity="request.quantity"
-                :label="request.text"
-                :editing="editing === request.id"
-                @change="setRequestQuantity(request.id, $event)"
-                @type="editing = editing === request.id ? undefined : request.id"
-              />
-            </div>
-            <NumberPad
-              v-if="editing === request.id"
-              :value="Math.round(request.quantity / 1000)"
-              @change="setRequestQuantity(request.id, $event * 1000)"
-              @done="editing = undefined"
-            />
-          </li>
+            :request="request"
+            :editing="editing === request.id"
+            @change="order.setRequestQuantity(request.id, $event, editing === request.id)"
+            @edit="editing = request.id"
+            @close="closeRequest(request.id)"
+          />
         </ul>
       </section>
 
@@ -219,7 +211,7 @@ function chooseDay(day: string) {
         ref="confirmDialog"
         :location="order.location.value"
         :delivery-day="format.day(order.deliveryDate.value, 'long')"
-        :product-count="order.summary.value.productCount + order.requests.value.length"
+        :product-count="order.summary.value.productCount + order.orderedRequests.value.length"
         :total="order.summary.value.total"
         @confirm="sendNow"
       />

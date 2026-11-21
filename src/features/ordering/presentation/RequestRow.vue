@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+import type { Thousandths } from '@core/money'
+
+import type { OfficeRequest } from '../model'
+import NumberPad from './NumberPad.vue'
+import QuantityControl from './QuantityControl.vue'
+
+/** Something asked of the office that is not in the catalog. It has a quantity but never a price here. */
+const props = defineProps<{ request: OfficeRequest; editing: boolean }>()
+const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
+
+const { t } = useI18n()
+
+function toggleEditing() {
+  if (props.editing) emit('close')
+  else emit('edit')
+}
+</script>
+
+<template>
+  <li class="border-b border-line px-4 py-2 lg:px-3" :class="editing ? 'bg-brand-tint' : 'bg-ground'">
+    <div class="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-x-2">
+      <div class="min-w-0 py-1">
+        <p class="font-semibold [overflow-wrap:anywhere]">{{ request.text }}</p>
+        <p class="text-sm text-muted">{{ t('order.request.notPriced') }}</p>
+      </div>
+      <QuantityControl
+        :quantity="request.quantity"
+        :label="request.text"
+        :editing="editing"
+        @change="emit('change', $event)"
+        @type="toggleEditing"
+      />
+    </div>
+    <NumberPad
+      v-if="editing"
+      :value="Math.round(request.quantity / 1000)"
+      @change="emit('change', $event * 1000)"
+      @done="emit('close')"
+    />
+  </li>
+</template>

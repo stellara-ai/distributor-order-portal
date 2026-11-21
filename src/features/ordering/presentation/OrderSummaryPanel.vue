@@ -39,7 +39,7 @@ const order = useOrder()
           }}
         </span>
       </li>
-      <li v-for="request in order.requests.value" :key="request.id" class="flex gap-3 py-1.5 text-sm">
+      <li v-for="request in order.orderedRequests.value" :key="request.id" class="flex gap-3 py-1.5 text-sm">
         <span class="tabular w-10 shrink-0 text-right font-bold text-brand">{{ format.quantity(request.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ request.text }}</span>
         <span class="shrink-0 text-muted">{{ t('order.request.short') }}</span>

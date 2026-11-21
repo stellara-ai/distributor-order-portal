@@ -48,11 +48,18 @@ describe('the order being prepared', () => {
     expect(drafts.draftFor('cafeteria').quantities).toEqual({ eggs: 1000 })
   })
 
-  it('removes a request set to zero and trims its text', () => {
+  it('trims a request and keeps it at zero while its quantity is being typed', () => {
     const drafts = useDraftStore()
     const request = drafts.addRequest('kitchen', '  Hass avocados ')
     expect(drafts.draftFor('kitchen').requests).toEqual([{ id: request.id, text: 'Hass avocados', quantity: 1000 }])
     drafts.setRequestQuantity('kitchen', request.id, 0)
+    expect(drafts.draftFor('kitchen').requests).toEqual([{ id: request.id, text: 'Hass avocados', quantity: 0 }])
+  })
+
+  it('removes a request', () => {
+    const drafts = useDraftStore()
+    const request = drafts.addRequest('kitchen', 'Hass avocados')
+    drafts.removeRequest('kitchen', request.id)
     expect(drafts.draftFor('kitchen').requests).toEqual([])
   })
 

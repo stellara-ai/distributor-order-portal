@@ -53,7 +53,10 @@ export function useOrder() {
     summarizeOrder(lines.value.map(({ product, quantity }) => ({ unitPrice: product.unitPrice, quantity }))),
   )
 
+  /** Every request, including one at zero while its quantity is being typed. */
   const requests = computed(() => draft.value?.requests ?? [])
+  /** The requests that count: those with a quantity. */
+  const orderedRequests = computed(() => requests.value.filter((request) => request.quantity > 0))
 
   const deliveryChoices = computed(() =>
     session.data.value
@@ -83,7 +86,23 @@ export function useOrder() {
   /** False until today's prices have arrived; until then no total is shown. */
   const ready = computed(() => catalog.data.value !== undefined)
 
-  const isEmpty = computed(() => summary.value.productCount === 0 && requests.value.length === 0)
+  const isEmpty = computed(() => summary.value.productCount === 0 && orderedRequests.value.length === 0)
+
+  /**
+   * A request at zero stays while its number pad is open, so it does not vanish
+   * under the finger; the minus button taking it to zero removes it at once.
+   */
+  function setRequestQuantity(requestId: string, quantity: Thousandths, typing: boolean) {
+    if (!locationId.value) return
+    if (quantity === 0 && !typing) drafts.removeRequest(locationId.value, requestId)
+    else drafts.setRequestQuantity(locationId.value, requestId, quantity)
+  }
+
+  /** When the pad closes on a request at zero, the request leaves the order. */
+  function finishRequest(requestId: string) {
+    const request = requests.value.find((item) => item.id === requestId)
+    if (locationId.value && request && request.quantity === 0) drafts.removeRequest(locationId.value, requestId)
+  }
 
   return {
     session,
@@ -98,6 +117,7 @@ export function useOrder() {
     lines,
     summary,
     requests,
+    orderedRequests,
     deliveryChoices,
     deliveryDate,
     isEmpty,
@@ -106,6 +126,8 @@ export function useOrder() {
     quantityOf,
     setQuantity,
     setLocation,
+    setRequestQuantity,
+    finishRequest,
     drafts,
   }
 }
