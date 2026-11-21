@@ -167,44 +167,44 @@
  * are in rem, so they grow with the text size; at larger sizes the columns give
  * way so a product name never breaks mid-word.
  */
-.order-grid {
+.olist-grid {
   display: grid;
   align-items: center;
   column-gap: 0.5rem;
   grid-template-columns: minmax(0, 1fr) 3rem 9rem;
 }
 
-.order-unit-column {
+.olist-unit-column {
   display: none;
 }
 
 @media (min-width: 640px) {
-  .order-grid {
+  .olist-grid {
     grid-template-columns: minmax(0, 1fr) 5.5rem 3rem 9rem;
   }
 }
 
 @media (min-width: 768px) {
-  :root:not([data-text-size="large"], [data-text-size="largest"]) .order-grid {
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .olist-grid {
     grid-template-columns: minmax(0, 1fr) 9rem 5.5rem 3.5rem 9rem;
   }
-  :root:not([data-text-size="large"], [data-text-size="largest"]) .order-unit-column {
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .olist-unit-column {
     display: block;
   }
-  :root:not([data-text-size="large"], [data-text-size="largest"]) .order-unit-inline {
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .olist-unit-inline {
     display: none;
   }
 }
 
 /* Large text on a phone: the name on its own line, last and quantity on the line below. */
 @media (max-width: 639px) {
-  :root:is([data-text-size="large"], [data-text-size="largest"]) .order-name {
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-name {
     grid-area: 1 / 1 / 2 / -1;
   }
-  :root:is([data-text-size="large"], [data-text-size="largest"]) .order-last {
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-last {
     grid-area: 2 / 2;
   }
-  :root:is([data-text-size="large"], [data-text-size="largest"]) .order-quantity {
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-quantity {
     grid-area: 2 / 3;
   }
 }
