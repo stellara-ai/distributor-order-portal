@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import BrandLogo from '@/app/BrandLogo.vue'
 import SettingsDialog from '@/app/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import LocationDialog from './LocationDialog.vue'
@@ -12,17 +11,13 @@ import { useOrder } from './useOrder'
 
 /**
  * The ordering screens' bar. On a phone it is one row: the back arrow when there is
- * one, the logo on the main screen only, the location, settings and orders; the
- * screen's title is for screen readers only. On a desk the logo
- * leads the bar on every screen, and the way back sits on the title line as a path:
- * "Your usual › Your orders".
+ * one, the location, settings and orders; the screen's title is for screen readers
+ * only. On a desk the way back sits on the title line as a path: "Your usual › Your orders".
  */
 defineProps<{
   title: string
   /** For screens where the switch below already says where you are: the title is kept for screen readers only. */
   titleHidden?: boolean
-  /** The main ordering screen (the usual list and the catalog): the only phone screen that shows the logo. */
-  home?: boolean
   /** Where the back arrow goes. No arrow when absent. */
   back?: RouteLocationRaw
   /** Names the screen back returns to: the start of the path on a desk, read aloud on a phone. */
@@ -51,9 +46,6 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       >
         <AppIcon name="chevron-left" />
       </RouterLink>
-      <span class="contents" :class="home ? '' : 'max-lg:hidden'">
-        <BrandLogo :logo="order.session.data.value?.brand?.logo" />
-      </span>
       <div class="flex min-w-0 flex-1">
         <LocationSwitch @open="dialog?.open()" />
       </div>

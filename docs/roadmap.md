@@ -121,6 +121,7 @@ New requests are recorded here with the phase they are assigned to. Nothing here
 
 - Spoken ordering for client users, with the test on 20 to 30 real recordings (former tasks 0.3 to 0.5). Proposed phase: after the voice pilot in 1B shows how well speech works for the business's own users.
 - Notifications from the installed app (owner's direction, 2026-11-20): for clients, such as "your order was confirmed" or "delivered", and for the office, such as a new or late order. On iPhone they work only once the app is installed (task 1.45). Proposed phase: 2.
+- Where the business's logo appears (owner's direction, 2026-11-21): it was taken off every top bar because it crowded them. Candidates are the sign-in screen, the installed app's icon and splash, printed invoices and emails. The logo stays in the business's brand settings. Proposed phase: with sign-in (1A).
 - Device features for the driver's installed app: keeping the screen awake during a delivery, location as delivery proof, and the camera for the signed-copy photo, building on task 1.45. Proposed phase: 3, with the driver screens.
 - Product photos added by the business (owner's request, 2026-11-20): an optional photo per product, uploaded by the office on the catalog screen, never a stock picture. Also a bulk upload where the AI proposes which product each picture belongs to and the office confirms every match before clients see it. The ordering screens already show a photo when a product has one (built in the slice 1 prototype). Proposed phase: 2, with the office's catalog screens in use.
 

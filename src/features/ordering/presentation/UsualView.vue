@@ -70,7 +70,6 @@ function retry() {
   <OrderLayout
     :title="t('order.usualTitle')"
     title-hidden
-    home
     :action-label="t('order.review')"
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"

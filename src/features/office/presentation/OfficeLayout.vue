@@ -3,7 +3,6 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import BrandLogo from '@/app/BrandLogo.vue'
 import { applyBrand } from '@/app/brand'
 import SettingsDialog from '@/app/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
@@ -44,7 +43,6 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
         >
           <AppIcon name="chevron-left" />
         </RouterLink>
-        <BrandLogo :logo="session.data.value?.brand?.logo" />
         <h1 class="min-w-0 flex-1 truncate px-1 text-lg font-bold">{{ title }}</h1>
         <slot name="actions" />
         <button
