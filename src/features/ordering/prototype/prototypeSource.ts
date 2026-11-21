@@ -19,7 +19,7 @@ export class PrototypeNetworkError extends Error {
   }
 }
 
-const prototypeLogo = '/prototype-brand/logo-on-brand.png'
+const prototypeLogo = { symbol: '/prototype-brand/logo-symbol.png', wordmark: '/prototype-brand/logo-wordmark.png' }
 
 /** A short pause, so loading states show as they will on a real connection. */
 function pause(ms = 350): Promise<void> {

@@ -42,15 +42,24 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
       >
         <AppIcon name="chevron-left" />
       </RouterLink>
-      <img
-        v-if="logo"
-        :src="logo"
-        alt=""
-        width="36"
-        height="36"
-        class="ml-1 size-9 shrink-0 object-contain"
-        @error="logoFailed = true"
-      />
+      <template v-if="logo">
+        <img
+          :src="logo.symbol"
+          alt=""
+          width="36"
+          height="36"
+          class="ml-1 size-9 shrink-0 object-contain md:hidden"
+          @error="logoFailed = true"
+        />
+        <img
+          :src="logo.wordmark"
+          alt=""
+          width="132"
+          height="45"
+          class="ml-1 hidden h-10 w-auto shrink-0 object-contain md:block"
+          @error="logoFailed = true"
+        />
+      </template>
       <button
         v-if="canSwitch"
         type="button"
