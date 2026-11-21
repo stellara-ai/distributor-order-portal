@@ -6,13 +6,16 @@
 import type { Cents } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 
-import type { Catalog, Location, OrderStatus, PastOrder, Product } from '../model'
+import type { Catalog, Location, OrderStatus, PastOrder, Product } from '@/features/ordering/model'
 
 export type DatasetId = 'demo' | 'worst' | 'new' | 'one'
 export const datasetIds: readonly DatasetId[] = ['demo', 'worst', 'new', 'one']
 
 export interface Dataset {
+  /** The locations the demo chef's membership lists. */
   locations: Location[]
+  /** Every location the business delivers to, which the office sees. Includes `locations`. */
+  officeLocations: Location[]
   deliveryWeekdays: Weekday[]
   catalog: Catalog
   /** Newest first. "Your usual" is computed from it, as the server will from real orders. */
@@ -112,15 +115,17 @@ function pastOrder(
   status: OrderStatus,
   lines: [string, number][],
   catalog: Product[],
+  options: { at?: string; deliverInDays?: number; requests?: [string, number][] } = {},
 ): PastOrder {
   return {
     reference,
     locationId,
-    sentAt: `${daysBefore(today, daysAgo)}T14:00:00Z`,
-    deliveryDate: daysBefore(today, daysAgo - 1),
+    // `at` is the time sent, in UTC: 13:00 is 8 in the morning in Miami.
+    sentAt: `${daysBefore(today, daysAgo)}T${options.at ?? '14:00'}:00Z`,
+    deliveryDate: daysBefore(today, daysAgo - (options.deliverInDays ?? 1)),
     status,
     note: '',
-    requests: [],
+    requests: (options.requests ?? []).map(([text, quantity], index) => ({ id: `${reference}-r${index}`, text, quantity: quantity * 1000 })),
     lines: lines.map(([productId, quantity]) => {
       const found = catalog.find((item) => item.id === productId)
       if (!found) throw new Error(`Prototype data names a product that does not exist: ${productId}`)
@@ -134,18 +139,32 @@ const demoLocations: Location[] = [
   { id: 'demo-cafe', name: 'Staff cafeteria', clientName: 'The hospital group' },
 ]
 
+// Locations the office sees but the demo chef does not: other kitchens of the same
+// client, and two other invented clients.
+const officeOnlyLocations: Location[] = [
+  { id: 'demo-peds', name: 'Pediatric wing cafeteria', clientName: 'The hospital group' },
+  { id: 'demo-er', name: 'Emergency department pantry', clientName: 'The hospital group' },
+  { id: 'demo-night', name: 'Night shift kitchen', clientName: 'The hospital group' },
+  { id: 'riverside-kitchen', name: 'Kitchen', clientName: 'Riverside senior living' },
+  { id: 'bayfront-banquet', name: 'Banquet kitchen', clientName: 'Bayfront hotel' },
+]
+
 // Five weeks of orders. The last one, 35 days back, falls outside the four-week
 // window, so its bananas, whole wheat bread and pork are only in the full list.
 function demo(today: IsoDate): Dataset {
   const main = (reference: string, daysAgo: number, status: OrderStatus, lines: [string, number][]) =>
     pastOrder(reference, 'demo-main', today, daysAgo, status, lines, products)
+  const at = (reference: string, locationId: string, daysAgo: number, status: OrderStatus, lines: [string, number][], options?: Parameters<typeof pastOrder>[7]) =>
+    pastOrder(reference, locationId, today, daysAgo, status, lines, products, options)
   return {
     locations: demoLocations,
+    officeLocations: [...demoLocations, ...officeOnlyLocations],
     deliveryWeekdays: everyDay,
     catalog: { categories, products },
+    // Today's orders are what the office inbox opens on: new ones to confirm, some needing a look.
     history: {
       'demo-main': [
-        main('1043', 3, 'sent', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]]),
+        main('1043', 3, 'confirmed', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]]),
         main('1031', 6, 'confirmed', [['tomato', 4], ['lime', 2], ['pepper', 1], ['eggs', 2], ['rolls', 8], ['rice', 1], ['beans', 4]]),
         main('1019', 10, 'delivered', [['romaine', 2], ['potato', 2], ['milk', 24], ['mozzarella', 6], ['beef', 2], ['oil', 1], ['coffee', 2]]),
         main('1008', 13, 'delivered', [['onion', 2], ['milk', 28], ['tortilla', 10], ['turkey', 6]]),
@@ -153,7 +172,23 @@ function demo(today: IsoDate): Dataset {
         main('0950', 35, 'delivered', [['banana', 3], ['wheat', 4], ['pork', 10]]),
       ],
       'demo-cafe': [
-        pastOrder('1040', 'demo-cafe', today, 4, 'confirmed', [['milk', 12], ['eggs', 1], ['yogurt', 6], ['rolls', 4], ['coffee', 1]], products),
+        at('1048', 'demo-cafe', 0, 'sent', [['milk', 12], ['eggs', 1], ['yogurt', 6], ['rolls', 4]], { at: '13:15' }),
+        at('1040', 'demo-cafe', 4, 'confirmed', [['milk', 12], ['eggs', 1], ['yogurt', 6], ['rolls', 4], ['coffee', 1]]),
+      ],
+      'demo-peds': [
+        at('1047', 'demo-peds', 0, 'sent', [['tomato', 3], ['mozzarella', 4], ['milk', 20], ['rolls', 6], ['coffee', 2]], { at: '12:58' }),
+      ],
+      'demo-er': [
+        at('1044', 'demo-er', 1, 'confirmed', [['milk', 6], ['yogurt', 4], ['banana', 1]], { at: '15:20', deliverInDays: 2 }),
+      ],
+      'demo-night': [
+        at('1045', 'demo-night', 0, 'sent', [['milk', 8], ['eggs', 1], ['wheat', 4], ['turkey', 2]], { at: '14:00', deliverInDays: 2 }),
+      ],
+      'riverside-kitchen': [
+        at('1046', 'riverside-kitchen', 0, 'sent', [['romaine', 4], ['onion', 3], ['potato', 4], ['milk', 36], ['eggs', 3], ['butter', 1], ['wheat', 12], ['chicken', 4], ['rice', 2], ['beans', 6], ['oil', 2]], { at: '12:30' }),
+      ],
+      'bayfront-banquet': [
+        at('1049', 'bayfront-banquet', 0, 'sent', [['romaine', 6], ['tomato', 8], ['lime', 4], ['cilantro', 3], ['beef', 6], ['chicken', 8], ['rolls', 30], ['butter', 2], ['oil', 3]], { at: '14:05', deliverInDays: 2, requests: [['Hass avocados, ripe', 2], ['Edible flowers', 1]] }),
       ],
     },
   }
@@ -194,6 +229,7 @@ const worstLocations: Location[] = [
 function worst(today: IsoDate): Dataset {
   return {
     locations: worstLocations,
+    officeLocations: worstLocations,
     deliveryWeekdays: [1, 3, 5],
     catalog: { categories: worstCategories, products: worstProducts },
     history: Object.fromEntries(
@@ -213,6 +249,7 @@ function worst(today: IsoDate): Dataset {
 function fresh(): Dataset {
   return {
     locations: [{ id: 'new-1', name: 'Rehabilitation center kitchen', clientName: 'The hospital group' }],
+    officeLocations: [{ id: 'new-1', name: 'Rehabilitation center kitchen', clientName: 'The hospital group' }],
     deliveryWeekdays: everyDay,
     catalog: { categories, products },
     history: { 'new-1': [] },
@@ -223,6 +260,7 @@ function fresh(): Dataset {
 function one(today: IsoDate): Dataset {
   return {
     locations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group' }],
+    officeLocations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group' }],
     deliveryWeekdays: everyDay,
     catalog: { categories, products },
     history: { 'one-1': [pastOrder('1001', 'one-1', today, 2, 'confirmed', [['milk', 1]], products)] },

@@ -6,7 +6,7 @@ import * as z from 'zod'
 
 import { readStored, writeStored } from '@/shared/deviceStorage'
 import { browserConnection, connectionKey } from '../presentation/connection'
-import { type DatasetId, datasetIds } from './fixtures'
+import { type DatasetId, datasetIds } from '@/prototype/fixtures'
 import PrototypeSource from './PrototypeSource.vue'
 
 /**

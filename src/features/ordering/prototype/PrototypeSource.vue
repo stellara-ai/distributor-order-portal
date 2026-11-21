@@ -2,7 +2,7 @@
 import { provide } from 'vue'
 
 import { orderingSourceKey } from '../data/source'
-import type { DatasetId } from './fixtures'
+import type { DatasetId } from '@/prototype/fixtures'
 import { createPrototypeSource } from './prototypeSource'
 
 // Re-created (by its key) whenever the prototype's settings change, so every

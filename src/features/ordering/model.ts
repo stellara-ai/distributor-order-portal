@@ -1,5 +1,6 @@
 import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
+import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/app/brand'
 
@@ -54,7 +55,7 @@ export interface UsualLine {
   lastQuantity: Thousandths
 }
 
-export type OrderStatus = 'sent' | 'confirmed' | 'delivered'
+export type { OrderStatus }
 
 export interface PastOrderLine {
   productId: string
