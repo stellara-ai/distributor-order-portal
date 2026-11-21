@@ -31,7 +31,6 @@
     "reference": "Order",
     "seeOrders": "See your orders",
     "backToUsual": "Back to your usual",
-    "delivers": "Delivers {day}",
     "deliveryDay": "Delivery day",
     "deliveryTo": "Delivery to",
     "confirmLocation": {

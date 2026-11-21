@@ -10,8 +10,6 @@ import { useOrder } from './useOrder'
 
 defineProps<{
   title: string
-  /** Shown beside the title, such as the delivery day. */
-  detail?: string
   /** Where the back arrow goes. No arrow when absent. */
   back?: RouteLocationRaw
 }>()
@@ -64,10 +62,7 @@ const canSwitch = computed(() => order.locations.value.length > 1)
         <AppIcon name="history" />
       </RouterLink>
     </div>
-    <div class="mx-auto mt-1 flex max-w-6xl flex-wrap items-baseline justify-between gap-x-3 px-2">
-      <h1 class="text-[22px] leading-tight font-bold">{{ title }}</h1>
-      <p v-if="detail" class="text-[15px] font-semibold">{{ detail }}</p>
-    </div>
+    <h1 class="mx-auto mt-1 max-w-6xl px-2 text-[22px] leading-tight font-bold">{{ title }}</h1>
     <SettingsDialog ref="settings" />
     <LocationDialog
       ref="dialog"

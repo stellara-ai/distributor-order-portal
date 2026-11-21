@@ -16,7 +16,6 @@ import { useOrder } from './useOrder'
 withDefaults(
   defineProps<{
     title: string
-    detail?: string
     back?: RouteLocationRaw
     /** The next step. No bar or panel when absent, as on the confirmation. */
     actionLabel?: string
@@ -26,7 +25,7 @@ withDefaults(
     /** A second line on the action button, such as the location an order goes to. */
     actionDetail?: string
   }>(),
-  { detail: undefined, back: undefined, actionLabel: undefined, actionHint: undefined, actionDetail: undefined },
+  { back: undefined, actionLabel: undefined, actionHint: undefined, actionDetail: undefined },
 )
 const emit = defineEmits<{ action: [] }>()
 
@@ -39,7 +38,7 @@ const order = useOrder()
   <div class="min-h-dvh bg-ground text-ink">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-brand" aria-hidden="true" />
-    <TopBar :title="title" :detail="detail" :back="back" />
+    <TopBar :title="title" :back="back" />
 
     <p
       v-if="!online"

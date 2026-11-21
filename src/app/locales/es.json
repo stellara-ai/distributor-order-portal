@@ -31,7 +31,6 @@
     "reference": "Pedido",
     "seeOrders": "Ver sus pedidos",
     "backToUsual": "Volver a lo de siempre",
-    "delivers": "Entrega {day}",
     "deliveryDay": "Día de entrega",
     "deliveryTo": "Entrega en",
     "confirmLocation": {

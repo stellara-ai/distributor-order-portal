@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import { useFormat } from '@/app/format'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import CategoryBand from './CategoryBand.vue'
@@ -18,7 +17,6 @@ import { useOrder } from './useOrder'
 
 const { t, locale } = useI18n()
 const router = useRouter()
-const format = useFormat()
 const order = useOrder()
 
 const editing = ref<string>()
@@ -60,9 +58,6 @@ watch(
   { immediate: true },
 )
 
-const detail = computed(() =>
-  order.deliveryDate.value ? t('order.delivers', { day: format.day(order.deliveryDate.value) }) : undefined,
-)
 
 function retry() {
   order.session.refetch()
@@ -74,7 +69,6 @@ function retry() {
 <template>
   <OrderLayout
     :title="t('order.usualTitle')"
-    :detail="detail"
     :action-label="t('order.review')"
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"

@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { useFormat } from '@/app/format'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import CategoryBand from './CategoryBand.vue'
@@ -18,7 +17,6 @@ import { useOrder } from './useOrder'
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const format = useFormat()
 const order = useOrder()
 
 const query = ref('')
@@ -40,9 +38,6 @@ const loading = computed(() => order.session.isPending.value || order.catalog.is
 const failed = computed(() => order.session.isError.value || order.catalog.isError.value)
 const hasUsual = computed(() => (order.usual.data.value?.length ?? 0) > 0)
 
-const detail = computed(() =>
-  order.deliveryDate.value ? t('order.delivers', { day: format.day(order.deliveryDate.value) }) : undefined,
-)
 
 /** Something not in the catalog goes to the office as a note; it is never priced here. */
 function askOffice() {
@@ -74,7 +69,6 @@ onMounted(() => {
 <template>
   <OrderLayout
     :title="hasUsual ? t('order.catalogTitle') : t('order.firstOrderTitle')"
-    :detail="detail"
     :action-label="t('order.review')"
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
