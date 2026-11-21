@@ -10,13 +10,21 @@ import LocationDialog from './LocationDialog.vue'
 import LocationSwitch from './LocationSwitch.vue'
 import { useOrder } from './useOrder'
 
+/**
+ * The ordering screens' bar. On a phone: the back arrow when there is one, the logo
+ * on the main screen only, the location, settings and orders. On a desk the logo
+ * leads the bar on every screen, and the way back sits on the title line as a path:
+ * "Your usual › Your orders".
+ */
 defineProps<{
   title: string
   /** For screens where the switch below already says where you are: the title is kept for screen readers only. */
   titleHidden?: boolean
+  /** The main ordering screen (the usual list and the catalog): the only phone screen that shows the logo. */
+  home?: boolean
   /** Where the back arrow goes. No arrow when absent. */
   back?: RouteLocationRaw
-  /** Names the screen the back button returns to: shown on a desk, read aloud on a phone, where only the arrow shows. */
+  /** Names the screen back returns to: the start of the path on a desk, read aloud on a phone. */
   backLabel?: string
 }>()
 
@@ -24,7 +32,6 @@ const { t } = useI18n()
 const order = useOrder()
 const dialog = ref<InstanceType<typeof LocationDialog>>()
 const settings = ref<InstanceType<typeof SettingsDialog>>()
-
 </script>
 
 <template>
@@ -33,19 +40,21 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
     :class="titleHidden ? 'pb-1' : 'pb-3'"
   >
     <div class="mx-auto flex max-w-6xl items-center gap-1 lg:px-6">
+      <!-- A desk shows the way back on the title line instead, when it has a name. -->
       <RouterLink
         v-if="back"
         :to="back"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg font-semibold active:bg-bar-press lg:w-auto lg:gap-0.5 lg:pr-3 lg:pl-1"
-        :aria-label="backLabel ? undefined : t('order.back')"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
+        :class="backLabel ? 'lg:hidden' : ''"
+        :aria-label="backLabel ?? t('order.back')"
       >
         <AppIcon name="chevron-left" />
-        <span v-if="backLabel" class="max-lg:sr-only">{{ backLabel }}</span>
       </RouterLink>
-      <BrandLogo :logo="order.session.data.value?.brand?.logo" />
-      <!-- Where back has a destination, a phone puts the location on the title line, where it has more room. -->
+      <span class="contents" :class="home ? '' : 'max-lg:hidden'">
+        <BrandLogo :logo="order.session.data.value?.brand?.logo" />
+      </span>
       <div class="flex min-w-0 flex-1">
-        <LocationSwitch :class="backLabel ? 'max-lg:hidden' : ''" @open="dialog?.open()" />
+        <LocationSwitch @open="dialog?.open()" />
       </div>
       <button
         type="button"
@@ -67,9 +76,17 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       </RouterLink>
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
-    <div v-else class="mx-auto mt-1 flex max-w-6xl items-center gap-x-1 px-2 lg:px-6">
-      <h1 class="shrink-0 text-[1.375rem] leading-tight font-bold">{{ title }}</h1>
-      <LocationSwitch v-if="backLabel" class="lg:hidden" @open="dialog?.open()" />
+    <div v-else class="mx-auto mt-1 flex max-w-6xl items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold lg:px-6">
+      <template v-if="back && backLabel">
+        <RouterLink
+          :to="back"
+          class="rounded-sm opacity-70 underline-offset-4 hover:underline hover:opacity-100 max-lg:hidden"
+        >
+          {{ backLabel }}
+        </RouterLink>
+        <AppIcon name="chevron-right" :size="20" class="opacity-50 max-lg:hidden" />
+      </template>
+      <h1>{{ title }}</h1>
     </div>
     <SettingsDialog ref="settings" show-start-view />
     <LocationDialog

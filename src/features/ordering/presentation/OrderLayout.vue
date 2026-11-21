@@ -20,6 +20,8 @@ withDefaults(
     title: string
     /** Hide the title from sight (screen readers still get it) when the switch shows where you are. */
     titleHidden?: boolean
+    /** The main ordering screen: on a phone, the only one whose bar shows the logo. */
+    home?: boolean
     back?: RouteLocationRaw
     /** Names where back goes, such as "Your usual", for screens reached from more than one list. */
     backLabel?: string
@@ -47,7 +49,7 @@ watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
   <div class="min-h-dvh bg-ground text-ink">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <TopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" />
+    <TopBar :title="title" :title-hidden="titleHidden" :home="home" :back="back" :back-label="backLabel" />
 
     <p
       v-if="!online"

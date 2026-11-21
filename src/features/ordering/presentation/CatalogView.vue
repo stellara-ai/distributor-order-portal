@@ -70,6 +70,7 @@ onMounted(() => {
   <OrderLayout
     :title="hasUsual ? t('order.catalogTitle') : t('order.firstOrderTitle')"
     :title-hidden="hasUsual"
+    home
     :action-label="t('order.review')"
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
