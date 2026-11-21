@@ -10,6 +10,8 @@ import { useOrder } from './useOrder'
 
 defineProps<{
   title: string
+  /** For screens where the switch below already says where you are: the title is kept for screen readers only. */
+  titleHidden?: boolean
   /** Where the back arrow goes. No arrow when absent. */
   back?: RouteLocationRaw
 }>()
@@ -23,7 +25,10 @@ const canSwitch = computed(() => order.locations.value.length > 1)
 </script>
 
 <template>
-  <header class="bg-brand px-2 pt-[env(safe-area-inset-top,0px)] pb-3 text-on-brand lg:px-6">
+  <header
+    class="bg-brand px-2 pt-[env(safe-area-inset-top,0px)] text-on-brand lg:px-6"
+    :class="titleHidden ? 'pb-1' : 'pb-3'"
+  >
     <div class="mx-auto flex max-w-6xl items-center gap-1">
       <RouterLink
         v-if="back"
@@ -62,7 +67,8 @@ const canSwitch = computed(() => order.locations.value.length > 1)
         <AppIcon name="history" />
       </RouterLink>
     </div>
-    <h1 class="mx-auto mt-1 max-w-6xl px-2 text-[22px] leading-tight font-bold">{{ title }}</h1>
+    <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
+    <h1 v-else class="mx-auto mt-1 max-w-6xl px-2 text-[22px] leading-tight font-bold">{{ title }}</h1>
     <SettingsDialog ref="settings" />
     <LocationDialog
       ref="dialog"

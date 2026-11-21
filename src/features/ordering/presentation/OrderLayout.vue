@@ -16,6 +16,8 @@ import { useOrder } from './useOrder'
 withDefaults(
   defineProps<{
     title: string
+    /** Hide the title from sight (screen readers still get it) when the switch shows where you are. */
+    titleHidden?: boolean
     back?: RouteLocationRaw
     /** The next step. No bar or panel when absent, as on the confirmation. */
     actionLabel?: string
@@ -38,7 +40,7 @@ const order = useOrder()
   <div class="min-h-dvh bg-ground text-ink">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-brand" aria-hidden="true" />
-    <TopBar :title="title" :back="back" />
+    <TopBar :title="title" :title-hidden="titleHidden" :back="back" />
 
     <p
       v-if="!online"
