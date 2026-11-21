@@ -1,7 +1,7 @@
 # Build Plan
 
 **Current phase:** 1A (core ordering and invoicing, the client's request)
-**Current task:** the design system and the ordering prototype (slice 1, before 1.7)
+**Current task:** the design system and the ordering prototype (slice 1, before 1.7). Brief and agreed sequence: `design-brief-ordering.md`
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 
