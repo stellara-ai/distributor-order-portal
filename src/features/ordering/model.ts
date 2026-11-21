@@ -20,6 +20,8 @@ export interface Product {
   categoryId: string
   /** This client's price. Null when the business has not priced it yet. */
   unitPrice: Cents | null
+  /** A photo the business uploaded. Optional: the name and unit identify the product. */
+  photo?: string
 }
 
 export interface Location {

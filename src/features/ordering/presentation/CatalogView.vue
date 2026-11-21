@@ -128,6 +128,7 @@ onMounted(() => input.value?.focus())
             :quantity="order.quantityOf(product.id)"
             :last-quantity="order.lastQuantities.value.get(product.id)"
             :editing="editing === product.id"
+            :show-photo="order.showPhotos.value"
             @change="order.setQuantity(product.id, $event)"
             @edit="editing = product.id"
             @close="editing = undefined"

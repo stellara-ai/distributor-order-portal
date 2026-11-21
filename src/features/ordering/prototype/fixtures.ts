@@ -25,6 +25,40 @@ function product(id: string, en: string, es: string, unitEn: string, unitEs: str
   return { id, name: { en, es }, unit: { en: unitEn, es: unitEs }, categoryId, unitPrice }
 }
 
+
+/**
+ * Stand-ins for photos a business would upload: a flat tile in the food's colour,
+ * drawn here so the prototype shows the photo slot without using anyone's pictures.
+ */
+function photo(ground: string, food: string, width = 96, height = 96): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${ground}"/><ellipse cx="${width / 2}" cy="${height / 2}" rx="${Math.min(width, height) * 0.32}" ry="${Math.min(width, height) * 0.26}" fill="${food}"/></svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+const photos: Record<string, string> = {
+  romaine: photo('#e8f2df', '#5d9b3a'),
+  onion: photo('#f6eedc', '#d9a441'),
+  tomato: photo('#f8e3df', '#cf3b2b'),
+  cilantro: photo('#e3f0e0', '#3f8a3a'),
+  lime: photo('#e9f3dc', '#6fae2e'),
+  potato: photo('#f1e9dc', '#b08654'),
+  banana: photo('#fbf3d6', '#e8c43a'),
+  pepper: photo('#e3f0de', '#3e8f2f'),
+  milk: photo('#eef2f6', '#ffffff'),
+  eggs: photo('#f4ede2', '#e9d6b8'),
+  mozzarella: photo('#f6f3ea', '#f1e7c8'),
+  butter: photo('#fbf5dc', '#f1d77a'),
+  cuban: photo('#f3e7d6', '#c98a45'),
+  rolls: photo('#f3e7d6', '#d29a58'),
+  tortilla: photo('#f6efe1', '#e6cf9c'),
+  chicken: photo('#f8e9e4', '#e9b4a0'),
+  beef: photo('#f6e1df', '#a8392f'),
+  pork: photo('#f8e6e2', '#d9897a'),
+  rice: photo('#f4f2ec', '#f8f6ef'),
+  beans: photo('#ece6e4', '#3b2a2a'),
+  oil: photo('#f8f3dc', '#e3c84f'),
+}
+
 const categories = [
   { id: 'produce', name: { en: 'Produce', es: 'Frutas y verduras' } },
   { id: 'dairy', name: { en: 'Dairy and eggs', es: 'Lácteos y huevos' } },
@@ -61,7 +95,7 @@ const products: Product[] = [
   product('oil', 'Vegetable oil', 'Aceite vegetal', 'Jug · 35 lb', 'Garrafa · 35 lb', 'dry', 4350),
   product('flour', 'All-purpose flour', 'Harina de trigo', 'Bag · 50 lb', 'Saco · 50 lb', 'dry', 2390),
   product('coffee', 'Espresso coffee', 'Café espresso', 'Case · 12 bags', 'Caja · 12 bolsas', 'dry', null),
-]
+].map((item) => (photos[item.id] ? { ...item, photo: photos[item.id] } : item))
 
 const demoUsual: UsualLine[] = [
   ['romaine', 3], ['onion', 2], ['tomato', 4], ['cilantro', 1], ['lime', 2], ['potato', 2], ['pepper', 1],
@@ -132,7 +166,14 @@ const worstProducts: Product[] = [
   product('w-cups', 'Disposable cups 12 oz', 'Vasos desechables de 12 oz', 'Case · 1000 ct', 'Caja · 1000 u', 'cleaning', 6499),
   product('w-ice', 'Ice', 'Hielo', 'Bag', 'Bolsa', 'dry', 1),
   ...products.slice(0, 6).map((item) => ({ ...item, id: `w-${item.id}` })),
-]
+].map((item) => {
+  // A link that no longer works, a very wide picture, a very tall one, and none at all.
+  if (item.id === 'w-chicken') return { ...item, photo: '/prototype-photo-that-was-deleted.jpg' }
+  if (item.id === 'w-queso') return { ...item, photo: photo('#f6f3ea', '#efe6cc', 800, 120) }
+  if (item.id === 'w-cups') return { ...item, photo: photo('#eef2f6', '#c9d3de', 120, 800) }
+  if (item.id === 'w-ice') return { ...item, photo: undefined }
+  return item
+})
 
 const worstUsual: UsualLine[] = [
   { productId: 'w-chicken', lastQuantity: 9999000 },

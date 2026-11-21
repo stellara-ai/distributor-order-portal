@@ -74,6 +74,12 @@ export function useOrder() {
     preferences.locationId = id
   }
 
+  /**
+   * Once the business has a photo for any product, every row gets a photo slot,
+   * so names stay aligned; a product without one shows an empty tile.
+   */
+  const showPhotos = computed(() => (catalog.data.value?.products ?? []).some((product) => product.photo))
+
   /** False until today's prices have arrived; until then no total is shown. */
   const ready = computed(() => catalog.data.value !== undefined)
 
@@ -96,6 +102,7 @@ export function useOrder() {
     deliveryDate,
     isEmpty,
     ready,
+    showPhotos,
     quantityOf,
     setQuantity,
     setLocation,

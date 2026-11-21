@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Thousandths } from '@core/money'
@@ -21,6 +21,8 @@ const props = defineProps<{
   /** Undefined when this location has not ordered the product before. */
   lastQuantity?: Thousandths
   editing: boolean
+  /** True once the business has photos: every row then keeps a photo slot so names line up. */
+  showPhoto?: boolean
 }>()
 
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
@@ -35,6 +37,13 @@ const price = computed(() =>
 )
 const priced = computed(() => props.product.unitPrice !== null)
 
+// A photo that fails to load leaves the empty tile, never a broken-image icon.
+const photoFailed = ref(false)
+watch(
+  () => props.product.photo,
+  () => (photoFailed.value = false),
+)
+
 function toggleEditing() {
   if (props.editing) emit('close')
   else emit('edit')
@@ -47,16 +56,31 @@ function toggleEditing() {
     :class="editing ? 'bg-brand-tint' : 'bg-ground'"
   >
     <div :class="rowGrid" class="min-h-11">
-      <div class="min-w-0 py-1">
-        <p class="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</p>
-        <p class="mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere] md:hidden">{{ unit }}</p>
-        <!-- On a phone the price always has its own line, so every row reads the same way. -->
-        <p
-          class="tabular text-[15px] leading-snug sm:hidden"
-          :class="priced ? 'font-semibold text-ink' : 'text-muted'"
-        >
-          {{ price }}
-        </p>
+      <div class="flex min-w-0 items-start gap-3 py-1 md:items-center">
+        <span v-if="showPhoto" class="mt-0.5 size-11 shrink-0 overflow-hidden rounded-lg bg-well sm:size-12">
+          <img
+            v-if="product.photo && !photoFailed"
+            :src="product.photo"
+            alt=""
+            width="48"
+            height="48"
+            loading="lazy"
+            decoding="async"
+            class="size-full object-cover"
+            @error="photoFailed = true"
+          />
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</p>
+          <p class="mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere] md:hidden">{{ unit }}</p>
+          <!-- On a phone the price always has its own line, so every row reads the same way. -->
+          <p
+            class="tabular text-[15px] leading-snug sm:hidden"
+            :class="priced ? 'font-semibold text-ink' : 'text-muted'"
+          >
+            {{ price }}
+          </p>
+        </div>
       </div>
       <p class="hidden text-sm leading-snug text-muted [overflow-wrap:anywhere] md:block">{{ unit }}</p>
       <p

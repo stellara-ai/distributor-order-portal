@@ -120,6 +120,7 @@ Exit checks to be written when phase 5 closes.
 New requests are recorded here with the phase they are assigned to. Nothing here is being built.
 
 - Spoken ordering for client users, with the test on 20 to 30 real recordings (former tasks 0.3 to 0.5). Proposed phase: after the voice pilot in 1B shows how well speech works for the business's own users.
+- Product photos added by the business (owner's request, 2026-11-20): an optional photo per product, uploaded by the office on the catalog screen, never a stock picture. Also a bulk upload where the AI proposes which product each picture belongs to and the office confirms every match before clients see it. The ordering screens already show a photo when a product has one (built in the slice 1 prototype). Proposed phase: 2, with the office's catalog screens in use.
 
 - Dashboard for the office and the business owner: one screen of the business's key numbers at a glance (owner's request, 2026-11-20). First numbers: today's orders, the amount owed per client, and the month's invoiced total. It reads from the same report tools as the screens and MCP (task 1.42), so its figures always match theirs, and follows the mobile-first rule. Proposed phase: 2, after phase 1 closes and real orders and invoices exist to show.
 - Dashboard for clients (for example a hospital group seeing its own orders and amount owed). Only a possibility for now; the first dashboard is for the business side alone. Proposed phase: not before the business dashboard is in use, and only if the owner asks for it.
