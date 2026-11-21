@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
+import { applyBrand } from '@/app/brand'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from './connection'
 import OrderBar from './OrderBar.vue'
@@ -34,12 +36,15 @@ const emit = defineEmits<{ action: [] }>()
 const { t } = useI18n()
 const online = useConnection()
 const order = useOrder()
+
+// The business's colours replace Stellara's defaults once the session arrives.
+watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
 </script>
 
 <template>
   <div class="min-h-dvh bg-ground text-ink">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
-    <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-brand" aria-hidden="true" />
+    <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <TopBar :title="title" :title-hidden="titleHidden" :back="back" />
 
     <p

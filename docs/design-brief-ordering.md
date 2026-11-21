@@ -25,7 +25,7 @@ A bar fixed at the bottom, under the thumb, showing the number of products, the 
 - **Ground:** light, with strong contrast. Kitchens are bright and the phone is read at arm's length.
 - **Colour:** the business's colour carries the top bar and the main action. Everything else is neutral, with fixed colours for states (sent, waiting, problem).
 - **Type:** one plain typeface for everything. Prices and quantities are large, in numerals that line up in columns.
-- **Brand:** placeholder colours until the first business supplies its logo and colours; they are swapped in one place.
+- **Brand:** the business's colours and logo come from the database with the session; until a business sets them, Stellara's brand is the default. The top bar has its own colour, so a business whose logo is made for light backgrounds can have a light bar while its buttons stay strong. For the first business: an Ivory bar with its light logo (the symbol on phones, the full word mark from tablet width) and Warm Brown text, and Leaf Green for main actions and entered quantities.
 
 ### Direction: the Order Guide (chosen 2026-11-20)
 

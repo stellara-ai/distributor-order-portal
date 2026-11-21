@@ -1,16 +1,21 @@
 @import "tailwindcss";
 
 /*
- * Brand colours. These are the defaults; a signed-in user's business overrides
- * the two --brand-* variables at runtime. `inline` makes the utilities emit
- * var(--brand-*) directly, so an override set on any ancestor element takes effect.
- * Everything tinted by the brand is mixed from these two, so one change restyles it all.
+ * Brand colours. The defaults are Stellara's (the platform's own brand), used until
+ * a business sets its own; a signed-in user's business overrides these variables
+ * at runtime (`src/app/brand.ts`). `inline` makes the utilities emit var(--brand-*)
+ * directly, so an override set on any ancestor takes effect. Everything tinted by
+ * the brand is mixed from these, so one change restyles it all.
  */
 :root {
-  --brand-primary: #0369a1;
-  --brand-accent: #0369a1;
-  /* Text and icons drawn on the brand colour. */
+  /* Main actions and entered quantities: Stellara electric violet. */
+  --brand-primary: #7c3aed;
+  --brand-accent: #7c3aed;
+  /* Text and icons drawn on the primary colour. */
   --brand-contrast: #ffffff;
+  /* The top bar, which may be lighter than the actions (a business whose logo is made for light backgrounds). */
+  --brand-bar: var(--brand-primary);
+  --brand-on-bar: var(--brand-contrast);
 }
 
 @theme inline {
@@ -19,6 +24,9 @@
   --color-on-brand: var(--brand-contrast);
   --color-brand-tint: color-mix(in oklab, var(--brand-primary) 9%, white);
   --color-brand-press: color-mix(in oklab, var(--brand-primary) 82%, black);
+  --color-bar: var(--brand-bar);
+  --color-on-bar: var(--brand-on-bar);
+  --color-bar-press: color-mix(in oklab, var(--brand-bar) 88%, black);
 }
 
 /*

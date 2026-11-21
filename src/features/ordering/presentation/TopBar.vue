@@ -25,19 +25,19 @@ const canSwitch = computed(() => order.locations.value.length > 1)
 
 // A missing or broken logo leaves the bar as it is, never a broken-image icon.
 const logoFailed = ref(false)
-const logo = computed(() => (logoFailed.value ? undefined : order.session.data.value?.logo))
+const logo = computed(() => (logoFailed.value ? undefined : order.session.data.value?.brand?.logo))
 </script>
 
 <template>
   <header
-    class="bg-brand px-2 pt-[env(safe-area-inset-top,0px)] text-on-brand lg:px-0"
+    class="border-b border-black/10 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0"
     :class="titleHidden ? 'pb-1' : 'pb-3'"
   >
     <div class="mx-auto flex max-w-6xl items-center gap-1 lg:px-6">
       <RouterLink
         v-if="back"
         :to="back"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-brand-press"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
         :aria-label="t('order.back')"
       >
         <AppIcon name="chevron-left" />
@@ -63,7 +63,7 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
       <button
         v-if="canSwitch"
         type="button"
-        class="pressable flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-lg px-2 text-left active:bg-brand-press"
+        class="pressable flex min-h-11 min-w-0 flex-1 items-center gap-1 rounded-lg px-2 text-left active:bg-bar-press"
         :aria-label="t('order.location.switch', { location: order.location.value?.name ?? '' })"
         @click="dialog?.open()"
       >
@@ -75,7 +75,7 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
       </p>
       <button
         type="button"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-brand-press"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
         :aria-label="t('order.settings.title')"
         @click="settings?.open()"
       >
@@ -83,7 +83,7 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
       </button>
       <RouterLink
         :to="{ name: 'order-history' }"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-brand-press lg:-mr-2.5"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press lg:-mr-2.5"
         :aria-label="t('order.historyTitle')"
       >
         <AppIcon name="history" />

@@ -1,6 +1,8 @@
 import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 
+import type { BusinessBrand } from '@/app/brand'
+
 /** Text the business enters in both languages: product, unit and category names. */
 export interface LocalizedText {
   en: string
@@ -32,8 +34,8 @@ export interface Location {
 
 /** What the signed-in user may order for, and the business's delivery settings. */
 export interface OrderingSession {
-  /** The business's logo for the top bar: the symbol on phones, the full word mark on wider screens. None until uploaded. */
-  logo?: { symbol: string; wordmark: string }
+  /** The business's colours and logo. None until the business sets them: the screens then show Stellara's defaults. */
+  brand?: BusinessBrand
   locations: Location[]
   deliveryWeekdays: Weekday[]
   /** Today in the business's time zone. */

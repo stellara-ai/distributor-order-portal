@@ -44,7 +44,7 @@ Each distributor gets the app under its own domain and its own colours. Every ac
 
 ## Brand Commitments
 
-- Each business's own logo and colours drive the design through brand variables. The first business's real logo and colours are not yet supplied; placeholder colours are used until they are, and must be easy to swap.
+- Each business's own logo and colours drive the design through brand variables, loaded from the database with the session. Until a business sets its own, the app shows Stellara's brand (electric violet #7C3AED, Poppins). The first business supplied its logo and brand board (colours and Poppins) on 2026-11-17; the files stay off the repository.
 - "Premium means fast and obvious": large tap targets, readable prices, few steps to send an order, layouts that work equally well in Spanish.
 - Animation is last and small. It confirms an action and switches off when the device asks for reduced motion.
 
@@ -52,7 +52,7 @@ Each distributor gets the app under its own domain and its own colours. Every ac
 
 - Real client files (purchase order, invoices, order sheets, catalog) are in `inputs/`, which is never committed. They may inform ranges and patterns. No real client name, product price or person may appear in the repository, in tests or in a prototype.
 - Prototype data is invented.
-- Absent: the first business's logo and colours; any photograph or testimonial.
+- Absent: any photograph or testimonial.
 
 ## Product Principles
 

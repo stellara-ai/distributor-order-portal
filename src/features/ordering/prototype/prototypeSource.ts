@@ -1,6 +1,8 @@
 import type { IsoDate } from '@core/ordering'
 import { usualFromHistory } from '@core/usual'
 
+import type { BusinessBrand } from '@/app/brand'
+
 import type { OrderingSource } from '../data/source'
 import type { OrderSubmission, PastOrder } from '../model'
 import { buildDataset, type DatasetId } from './fixtures'
@@ -19,7 +21,18 @@ export class PrototypeNetworkError extends Error {
   }
 }
 
-const prototypeLogo = { symbol: '/prototype-brand/logo-symbol.png', wordmark: '/prototype-brand/logo-wordmark.png' }
+/**
+ * The prototype business's brand, from its brand board: Ivory top bar with the
+ * light logo and Warm Brown text, Leaf Green for actions and entered quantities.
+ * The logo files are kept on this computer only (git ignores the folder).
+ */
+const prototypeBrand: BusinessBrand = {
+  primary: '#527A38',
+  onPrimary: '#FFFFFF',
+  bar: '#F1F0E5',
+  onBar: '#521F12',
+  logo: { symbol: '/prototype-brand/logo-symbol.png', wordmark: '/prototype-brand/logo-wordmark.png' },
+}
 
 /** A short pause, so loading states show as they will on a real connection. */
 function pause(ms = 350): Promise<void> {
@@ -50,9 +63,8 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
 
   return {
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
-    // The business's logo is kept on this computer only (git ignores the folder); without it the bar shows none.
     getSession: () =>
-      call(() => ({ logo: prototypeLogo, locations: data.locations, deliveryWeekdays: data.deliveryWeekdays, today })),
+      call(() => ({ brand: prototypeBrand, locations: data.locations, deliveryWeekdays: data.deliveryWeekdays, today })),
     getCatalog: () => call(() => data.catalog),
     // Built from the location's history the way the server will: the last four weeks.
     getUsual: (locationId) =>
