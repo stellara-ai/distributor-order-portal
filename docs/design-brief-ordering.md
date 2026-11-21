@@ -37,6 +37,7 @@ The count sheet the kitchen already fills in, made live. Chosen by the owner fro
 - **The number pad opens inside the row:** tapping a quantity grows that row to show the pad; the rest of the list stays in place and the product stays in view.
 - **Long names and Spanish:** a product name wraps and is never cut off. On a phone a long Spanish name can take three or four lines; the office is asked to keep catalog names short.
 - **On a desktop:** the extra width goes to the columns, with the summary pinned on the right.
+- **Product photos:** optional, added by the business. On tablets and desktops, once any product has a photo, every row keeps a small square slot so names line up; a product without one shows an empty tile. Phones show no photos.
 
 ## States to design, not leave over
 

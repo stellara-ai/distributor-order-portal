@@ -21,7 +21,7 @@ const props = defineProps<{
   /** Undefined when this location has not ordered the product before. */
   lastQuantity?: Thousandths
   editing: boolean
-  /** True once the business has photos: every row then keeps a photo slot so names line up. */
+  /** True once the business has photos: every row then keeps a photo slot so names line up. Tablets and desktops only; a phone keeps its room for the name. */
   showPhoto?: boolean
 }>()
 
@@ -57,7 +57,7 @@ function toggleEditing() {
   >
     <div :class="rowGrid" class="min-h-11">
       <div class="flex min-w-0 items-start gap-3 py-1 md:items-center">
-        <span v-if="showPhoto" class="mt-0.5 size-11 shrink-0 overflow-hidden rounded-lg bg-well sm:size-12">
+        <span v-if="showPhoto" class="mt-0.5 hidden size-12 shrink-0 overflow-hidden rounded-lg bg-well sm:block">
           <img
             v-if="product.photo && !photoFailed"
             :src="product.photo"
