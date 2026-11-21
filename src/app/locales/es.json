@@ -9,9 +9,9 @@
   },
   "order": {
     "usualTitle": "Lo de siempre",
-    "addedHeading": "Agregado de la lista completa",
-    "browseAll": "Ver todos los productos",
-    "catalogTitle": "Todos los productos",
+    "addedHeading": "Agregado del catálogo",
+    "browseAll": "Ver el catálogo",
+    "catalogTitle": "Catálogo",
     "views": "Listas",
     "settings": {
       "title": "Ajustes",
