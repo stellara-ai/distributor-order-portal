@@ -125,7 +125,17 @@
     "replaceTitle": "Replace your current order?",
     "replaceBody": "Your order has no products. | Your order has {n} product. It is replaced by this order's products. | Your order has {n} products. They are replaced by this order's products.",
     "replaceConfirm": "Replace",
-    "keepCurrent": "Keep my order"
+    "keepCurrent": "Keep my order",
+    "removalReasons": {
+      "outOfStock": "Out of stock",
+      "chefAsked": "Chef asked",
+      "other": "Other"
+    },
+    "changes": {
+      "changed": "Changed by the office",
+      "removed": "Removed: {reason}",
+      "notice": "The office changed this order."
+    }
   },
   "office": {
     "title": "Orders",
@@ -179,7 +189,7 @@
     "emptyFilter": "No orders here.",
     "choose": "Choose an order to see it here.",
     "back": "Back",
-    "keyboardHint": "Up and down arrows move between orders; Enter confirms the open one.",
+    "keyboardHint": "Up and down arrows move between orders, right arrow moves into the order's lines; Enter confirms the order or changes the line.",
     "offline": "No connection. The list may be out of date, and orders can be confirmed once you are back online.",
     "status": {
       "sent": "New",
@@ -189,7 +199,31 @@
     "loading": "Loading orders…",
     "openOrder": "Open order",
     "notFound": "This order is not in the list.",
-    "allShort": "All"
+    "allShort": "All",
+    "confirmWithChanges": "Confirm with changes",
+    "notInCatalog": "Not in the catalog",
+    "changeLine": "Change {product}",
+    "edit": {
+      "ordered": "The chef ordered {quantity}",
+      "quantity": "Quantity",
+      "less": "One less",
+      "more": "One more",
+      "unitPrice": "Price per unit",
+      "amount": "Amount",
+      "thisOrderOnly": "This order only",
+      "saveForClient": "Save as {client}’s price",
+      "requestPriceNote": "Priced for this order only.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "remove": "Remove from order",
+      "removeWhy": "Why is it removed?",
+      "removeConfirm": "Remove",
+      "putBack": "Put back {quantity}",
+      "invalidQuantity": "Enter a quantity such as 2 or 1.5.",
+      "invalidPrice": "Enter a price such as 12.50.",
+      "failed": "Not saved. Check the connection and try again.",
+      "saving": "Saving…"
+    }
   },
   "prototype": {
     "title": "Prototype",

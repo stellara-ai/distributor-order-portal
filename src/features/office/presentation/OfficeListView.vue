@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import { summarizeOrder } from '@core/ordering'
+import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/app/format'
 import type { AppLocale } from '@/app/i18n'
@@ -77,14 +77,14 @@ function notesText(reference: string): string {
             </span>
             <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
             <span class="tabular mt-0.5 block text-sm">
-              {{ office.deliveryLabel(order.deliveryDate) }}{{ t('order.summary.separator') }}{{ t('order.summary.products', summarizeOrder(order.lines).productCount) }}
+              {{ office.deliveryLabel(order.deliveryDate) }}{{ t('order.summary.separator') }}{{ t('order.summary.products', summarizeSentOrder(order).productCount) }}
             </span>
             <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">
               {{ notesText(order.reference) }}
             </span>
           </span>
           <span class="flex flex-col items-end gap-1">
-            <span class="tabular font-semibold">{{ format.money(summarizeOrder(order.lines).total) }}</span>
+            <span class="tabular font-semibold">{{ format.money(summarizeSentOrder(order).total) }}</span>
             <OfficeStatusChip :status="order.status" />
           </span>
           <AppIcon name="chevron-right" :size="20" class="text-muted" />

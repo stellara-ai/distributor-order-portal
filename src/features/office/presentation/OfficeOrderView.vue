@@ -3,6 +3,8 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
+import { orderHasChanges } from '@core/orderChanges'
+
 import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
@@ -53,7 +55,7 @@ const order = computed(() => office.all.value.find((item) => item.reference === 
         :disabled="office.confirming.value === order.reference || !office.online.value"
         @click="office.confirmOne(order.reference)"
       >
-        {{ office.confirming.value === order.reference ? t('office.confirming') : t('office.confirm') }}
+        {{ office.confirming.value === order.reference ? t('office.confirming') : orderHasChanges(order) ? t('office.confirmWithChanges') : t('office.confirm') }}
       </button>
       <p v-else class="flex min-h-13 items-center justify-center">
         <OfficeStatusChip :status="order.status" />

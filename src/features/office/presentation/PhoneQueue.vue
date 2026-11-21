@@ -2,6 +2,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { orderHasChanges } from '@core/orderChanges'
+
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { filterOrders, progress, sortOrders } from './inbox'
@@ -136,7 +138,7 @@ async function confirmNext() {
           :disabled="office.confirming.value === current.reference || !office.online.value"
           @click="confirmNext"
         >
-          {{ office.confirming.value === current.reference ? t('office.confirming') : t('office.confirmNext') }}
+          {{ office.confirming.value === current.reference ? t('office.confirming') : orderHasChanges(current) ? t('office.confirmWithChanges') : t('office.confirmNext') }}
         </button>
       </div>
     </template>

@@ -2,16 +2,19 @@
  * The prototype's stand-in for the business's orders table, shared by the chef's
  * ordering screens and the office's inbox. It starts from the invented history in
  * `fixtures.ts` and keeps what is sent and confirmed on this device, so an order a
- * chef sends shows in the office inbox, and a confirmation shows in the chef's
- * history. Every call reads the device's copy afresh, so two screens never disagree.
+ * chef sends shows in the office inbox, and a confirmation or a change the office
+ * makes shows in the chef's history. Prices the office saves for a client price
+ * that client's catalog from then on. Every call reads the device's copy afresh, so two screens never disagree.
  * Local and staging builds only; the real orders live in the database.
  */
 
+import type { Cents } from '@core/money'
+import { removalReasons } from '@core/orderChanges'
 import { confirmOrder } from '@core/orderStatus'
 import type { IsoDate } from '@core/ordering'
 import * as z from 'zod'
 
-import type { PastOrder } from '@/features/ordering/model'
+import type { Catalog, PastOrder } from '@/features/ordering/model'
 import { buildDataset, type Dataset, type DatasetId } from './fixtures'
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
@@ -20,6 +23,11 @@ type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
 const storageKey = 'order-portal.prototype-orders.v2'
 
 const localized = z.object({ en: z.string(), es: z.string() })
+const change = z.object({
+  originalQuantity: z.number(),
+  reason: z.enum(removalReasons).optional(),
+  changedAt: z.string(),
+})
 const orderSchema = z.object({
   reference: z.string(),
   locationId: z.string(),
@@ -27,23 +35,44 @@ const orderSchema = z.object({
   deliveryDate: z.string(),
   status: z.enum(['sent', 'confirmed', 'delivered']),
   note: z.string(),
-  requests: z.array(z.object({ id: z.string(), text: z.string(), quantity: z.number() })),
+  requests: z.array(
+    z.object({
+      id: z.string(),
+      text: z.string(),
+      quantity: z.number(),
+      unitPrice: z.number().nullable().optional(),
+      change: change.optional(),
+    }),
+  ),
   lines: z.array(
-    z.object({ productId: z.string(), name: localized, unit: localized, unitPrice: z.number().nullable(), quantity: z.number() }),
+    z.object({
+      productId: z.string(),
+      name: localized,
+      unit: localized,
+      unitPrice: z.number().nullable(),
+      quantity: z.number(),
+      change: change.optional(),
+    }),
   ),
 })
 
-/** What this device has added to one data set: new orders, their submit keys, and confirmations. */
+/**
+ * What this device has added to one data set: new orders, their submit keys,
+ * confirmations, orders the office changed (kept whole, by reference), and the
+ * prices the office saved, by client and product.
+ */
 const changesSchema = z.object({
   added: z.array(orderSchema),
   submitKeys: z.record(z.string(), z.string()),
   confirmed: z.array(z.string()),
+  revised: z.record(z.string(), orderSchema).default({}),
+  prices: z.record(z.string(), z.record(z.string(), z.number())).default({}),
 })
 type Changes = z.infer<typeof changesSchema>
 const storedSchema = z.record(z.string(), changesSchema)
 
 function noChanges(): Changes {
-  return { added: [], submitKeys: {}, confirmed: [] }
+  return { added: [], submitKeys: {}, confirmed: [], revised: {}, prices: {} }
 }
 
 export interface OrderBook {
@@ -57,6 +86,12 @@ export interface OrderBook {
   add(order: PastOrder, submitKey: string): void
   /** Confirms an order; doing it again changes nothing. */
   confirm(reference: string): { order: PastOrder; changed: boolean }
+  /** Replaces an order's lines and requests with the office's changed ones. */
+  revise(order: PastOrder): void
+  /** Saves a client's price for a product, used by that client's catalog and later orders. */
+  savePrice(clientName: string, productId: string, unitPrice: Cents): void
+  /** The catalog with a client's saved prices filled in. */
+  catalogFor(clientName: string): Catalog
 }
 
 export function createOrderBook(
@@ -90,8 +125,9 @@ export function createOrderBook(
   }
 
   function allOrders(): PastOrder[] {
-    const { added, confirmed } = changes()
+    const { added, confirmed, revised } = changes()
     return [...added, ...invented]
+      .map((order) => revised[order.reference] ?? order)
       .map((order) => (confirmed.includes(order.reference) ? { ...order, status: 'confirmed' as const } : order))
       .sort((a, b) => b.sentAt.localeCompare(a.sentAt))
       .map((order) => structuredClone(order))
@@ -126,6 +162,24 @@ export function createOrderBook(
         save({ ...current, confirmed: [...current.confirmed, reference] })
       }
       return { order: { ...order, status: result.status }, changed: result.changed }
+    },
+    revise(order) {
+      const current = changes()
+      save({ ...current, revised: { ...current.revised, [order.reference]: JSON.parse(JSON.stringify(order)) } })
+    },
+    savePrice(clientName, productId, unitPrice) {
+      const current = changes()
+      const client = { ...current.prices[clientName], [productId]: unitPrice }
+      save({ ...current, prices: { ...current.prices, [clientName]: client } })
+    },
+    catalogFor(clientName) {
+      const saved = changes().prices[clientName] ?? {}
+      return {
+        categories: dataset.catalog.categories,
+        products: dataset.catalog.products.map((product) =>
+          product.unitPrice === null && saved[product.id] !== undefined ? { ...product, unitPrice: saved[product.id] ?? null } : product,
+        ),
+      }
     },
   }
 }

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
-import { useOfficeSource } from './source'
+import { type OfficeLineEdit, useOfficeSource } from './source'
 
 const root = 'office'
 
@@ -28,6 +28,18 @@ export function useConfirmOrder() {
     retry: 0,
     // The screen shows the person a plain message; the cause is kept for whoever investigates.
     onError: (error) => console.error('Confirming the order failed', error),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
+/** Like confirming, a change is never retried on its own; saving the same change again gives the same order. */
+export function useEditLine() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, edit }: { reference: string; edit: OfficeLineEdit }) => source.editLine(reference, edit),
+    retry: 0,
+    onError: (error) => console.error('Changing the order line failed', error),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }

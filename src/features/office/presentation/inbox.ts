@@ -4,7 +4,7 @@
  * work: soonest delivery first, then new before confirmed, then the oldest sent.
  */
 
-import { summarizeOrder } from '@core/ordering'
+import { summarizeOrder, summarizeSentOrder } from '@core/ordering'
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/app/i18n'
@@ -19,7 +19,8 @@ export interface OrderNotes {
 
 export function orderNotes(order: OfficeOrder): OrderNotes {
   return {
-    requests: order.requests.filter((request) => request.quantity > 0).length,
+    // A request the office has priced is settled; one still unpriced needs a look.
+    requests: order.requests.filter((request) => request.quantity > 0 && (request.unitPrice === null || request.unitPrice === undefined)).length,
     unpriced: summarizeOrder(order.lines).unpricedCount,
   }
 }
@@ -75,8 +76,8 @@ export function sortOrders(
     work: () => 0,
     location: (a, b) => collator.compare(a.location.name, b.location.name) || collator.compare(a.location.clientName, b.location.clientName),
     delivery: (a, b) => a.deliveryDate.localeCompare(b.deliveryDate),
-    products: (a, b) => summarizeOrder(a.lines).productCount - summarizeOrder(b.lines).productCount,
-    total: (a, b) => summarizeOrder(a.lines).total - summarizeOrder(b.lines).total,
+    products: (a, b) => summarizeSentOrder(a).productCount - summarizeSentOrder(b).productCount,
+    total: (a, b) => summarizeSentOrder(a).total - summarizeSentOrder(b).total,
     status: (a, b) => statusRank[a.status] - statusRank[b.status],
   }
   const sign = sort.direction === 'asc' ? 1 : -1

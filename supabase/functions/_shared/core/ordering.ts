@@ -32,6 +32,20 @@ export function summarizeOrder(lines: readonly OrderLineAmounts[]): OrderSummary
   }
 }
 
+/**
+ * A sent order's products and the requests the office has priced. A request the
+ * office has not priced stays out of the count and the total, as it always was.
+ */
+export function summarizeSentOrder(order: {
+  lines: readonly OrderLineAmounts[]
+  requests: readonly { unitPrice?: Cents | null; quantity: Thousandths }[]
+}): OrderSummary {
+  const pricedRequests = order.requests.flatMap((request) =>
+    request.unitPrice === null || request.unitPrice === undefined ? [] : [{ unitPrice: request.unitPrice, quantity: request.quantity }],
+  )
+  return summarizeOrder([...order.lines, ...pricedRequests])
+}
+
 /** A calendar day written YYYY-MM-DD, in the business's own time zone. */
 export type IsoDate = string
 

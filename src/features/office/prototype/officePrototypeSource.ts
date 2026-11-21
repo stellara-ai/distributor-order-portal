@@ -1,8 +1,10 @@
+import { editLine } from '@core/orderChanges'
+
 import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
 import type { PastOrder } from '@/features/ordering/model'
-import type { OfficeSource } from '../data/source'
+import type { OfficeLineEdit, OfficeSource } from '../data/source'
 import type { OfficeOrder } from '../model'
 
 export interface OfficePrototypeOptions {
@@ -30,6 +32,35 @@ export function createOfficePrototypeSource(
     return { ...order, location }
   }
 
+  // What the use case will do: apply the shared rule to the stored order, never to the screen's copy.
+  function changeLine(reference: string, edit: OfficeLineEdit): OfficeOrder {
+    const order = book.allOrders().find((item) => item.reference === reference)
+    if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    const at = new Date().toISOString()
+    const { target, savePriceForClient, ...change } = edit
+    let revised: PastOrder
+    if (target.kind === 'product') {
+      const line = order.lines.find((item) => item.productId === target.productId)
+      if (!line) throw new Error(`Order ${reference} has no product ${target.productId}.`)
+      revised = {
+        ...order,
+        lines: order.lines.map((item) => (item === line ? editLine(order.status, item, change, at) : item)),
+      }
+      if (savePriceForClient && change.unitPrice !== undefined) {
+        book.savePrice(withLocation(order).location.clientName, target.productId, change.unitPrice)
+      }
+    } else {
+      const request = order.requests.find((item) => item.id === target.requestId)
+      if (!request) throw new Error(`Order ${reference} has no request ${target.requestId}.`)
+      revised = {
+        ...order,
+        requests: order.requests.map((item) => (item === request ? editLine(order.status, item, change, at) : item)),
+      }
+    }
+    book.revise(revised)
+    return withLocation(revised)
+  }
+
   async function call<T>(work: () => T, ms?: number): Promise<T> {
     await pause(ms)
     if (options.isOffline()) throw new PrototypeNetworkError()
@@ -41,5 +72,6 @@ export function createOfficePrototypeSource(
     getSession: () => call(() => ({ brand: prototypeBrand, today })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     confirmOrder: (reference) => call(() => withLocation(book.confirm(reference).order), 500),
+    editLine: (reference, edit) => call(() => changeLine(reference, edit), 400),
   }
 }

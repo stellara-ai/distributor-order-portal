@@ -3,6 +3,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { orderHasChanges } from '@core/orderChanges'
+
 import type { AppLocale } from '@/app/i18n'
 import InboxFilters from './InboxFilters.vue'
 import { filterOrders, type InboxFilter, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
@@ -61,15 +63,41 @@ async function focusRow(reference: string) {
   tableArea.value?.querySelector<HTMLElement>(`[data-reference="${reference}"]`)?.focus()
 }
 
+function detailLines(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('[data-line]')]
+}
+
+// Inside the open order: up and down move between its lines, Enter opens one (the
+// line is a button), and left or Escape go back to the order in the list.
+function onLineKey(event: KeyboardEvent, line: HTMLElement) {
+  const lines = detailLines()
+  const index = lines.indexOf(line)
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    lines[index + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
+    event.preventDefault()
+  } else if ((event.key === 'ArrowLeft' || event.key === 'Escape') && selectedReference.value) {
+    focusRow(selectedReference.value)
+    event.preventDefault()
+  }
+}
+
 // The arrows work from anywhere on the screen, not only from a focused row: they move
-// from the open order. They stay out of the way of typing, dialogs and shortcuts, and
-// Enter on any other button presses that button.
+// from the open order, and right moves into its lines. They stay out of the way of
+// typing, dialogs and shortcuts, and Enter on any other button presses that button.
 function onKey(event: KeyboardEvent) {
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
   const target = event.target as HTMLElement
   if (target.closest('input, textarea, select, [contenteditable="true"], dialog')) return
+  const line = target.closest<HTMLElement>('[data-line]')
+  if (line) return onLineKey(event, line)
   const onRow = target.classList.contains('olist-row-open')
-  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+  if (event.key === 'ArrowRight') {
+    const first = detailLines()[0]
+    if (first) {
+      first.focus()
+      event.preventDefault()
+    }
+  } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     const index = view.value.findIndex((order) => order.reference === selectedReference.value)
     const next = index === -1 ? view.value[0] : view.value[index + (event.key === 'ArrowDown' ? 1 : -1)]
     if (next) {
@@ -146,7 +174,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :disabled="office.confirming.value === selected.reference || !office.online.value"
             @click="confirm(selected.reference)"
           >
-            {{ office.confirming.value === selected.reference ? t('office.confirming') : t('office.confirm') }}
+            {{ office.confirming.value === selected.reference ? t('office.confirming') : orderHasChanges(selected) ? t('office.confirmWithChanges') : t('office.confirm') }}
           </button>
           <p v-else class="flex min-h-13 items-center justify-center gap-2">
             <OfficeStatusChip :status="selected.status" />

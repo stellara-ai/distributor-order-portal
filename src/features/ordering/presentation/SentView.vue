@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { summarizeOrder } from '@core/ordering'
+import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
@@ -19,7 +19,7 @@ const order = useOrder()
 const history = useHistoryQuery(order.locationId)
 
 const sent = computed(() => history.data.value?.find((item) => item.reference === props.reference))
-const summary = computed(() => (sent.value ? summarizeOrder(sent.value.lines) : undefined))
+const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : undefined))
 </script>
 
 <template>

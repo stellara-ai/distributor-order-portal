@@ -1,30 +1,61 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lineAmount } from '@core/money'
-import { summarizeOrder } from '@core/ordering'
+import { canChangeOrder } from '@core/orderChanges'
+import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/app/format'
 import type { AppLocale } from '@/app/i18n'
+import { removalReasonLabel } from '@/features/ordering/presentation/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../model'
 import { orderNotes } from './inbox'
+import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 
 /**
  * One order as the office reads it, the same on a phone and a desk: where it goes
- * and when, what needs a look, then every line with its price and amount.
+ * and when, what needs a look, then every line and request with its price and
+ * amount. Until the order is delivered, each line opens to change its quantity,
+ * price it, or remove it; what the chef ordered stays beside any change.
  */
 const props = defineProps<{ order: OfficeOrder; deliveryLabel: string }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
+const editor = ref<InstanceType<typeof LineEditor>>()
 
-const summary = computed(() => summarizeOrder(props.order.lines))
+const summary = computed(() => summarizeSentOrder(props.order))
 const notes = computed(() => orderNotes(props.order))
-const requests = computed(() => props.order.requests.filter((request) => request.quantity > 0))
 const lang = computed(() => locale.value as AppLocale)
+const editable = computed(() => canChangeOrder(props.order.status))
+
+// Products first, then requests; a request the chef left at zero was never ordered.
+const rows = computed<EditorLine[]>(() => [
+  ...props.order.lines.map((line) => ({
+    target: { kind: 'product' as const, productId: line.productId },
+    name: line.name[lang.value],
+    unit: line.unit[lang.value],
+    quantity: line.quantity,
+    unitPrice: line.unitPrice,
+    change: line.change,
+  })),
+  ...props.order.requests
+    .filter((request) => request.quantity > 0 || request.change)
+    .map((request) => ({
+      target: { kind: 'request' as const, requestId: request.id },
+      name: request.text,
+      quantity: request.quantity,
+      unitPrice: request.unitPrice ?? null,
+      change: request.change,
+    })),
+])
+
+function rowKey(row: EditorLine): string {
+  return row.target.kind === 'product' ? `p-${row.target.productId}` : `r-${row.target.requestId}`
+}
 </script>
 
 <template>
@@ -62,11 +93,6 @@ const lang = computed(() => locale.value as AppLocale)
         <AppIcon name="note" :size="18" class="mt-0.5" />
         <span>{{ t('office.requestsNote') }}</span>
       </p>
-      <ul v-if="requests.length > 0" class="ml-7 list-disc">
-        <li v-for="request in requests" :key="request.id" class="[overflow-wrap:anywhere]">
-          <span class="tabular font-bold">{{ format.quantity(request.quantity) }}</span> {{ request.text }}
-        </li>
-      </ul>
       <p v-if="notes.unpriced > 0" class="flex items-start gap-2 font-semibold">
         <AppIcon name="alert" :size="18" class="mt-0.5" />
         <span>{{ t('office.unpricedNote', notes.unpriced) }}</span>
@@ -83,24 +109,49 @@ const lang = computed(() => locale.value as AppLocale)
       </span>
     </div>
     <ul>
-      <!-- The name gets the full width; unit, price and amount share the line below it. -->
-      <li
-        v-for="line in order.lines"
-        :key="line.productId"
-        class="grid grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-2.5"
-      >
-        <span class="tabular text-right text-lg font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
-        <span class="min-w-0">
-          <span class="block font-semibold [overflow-wrap:anywhere]">{{ line.name[lang] }}</span>
-          <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-            <span class="text-sm text-muted">
-              {{ line.unit[lang] }}{{ t('order.summary.separator') }}{{ line.unitPrice === null ? t('order.noPrice') : format.money(line.unitPrice) }}
+      <!--
+        The name gets the full width; unit, price and amount share the line below it.
+        A changed quantity shows what the chef ordered under it, crossed out; a removed
+        line is crossed out with its reason. The keyboard moves between lines with the arrows.
+      -->
+      <li v-for="row in rows" :key="rowKey(row)" class="border-b border-line">
+        <component
+          :is="editable ? 'button' : 'div'"
+          :type="editable ? 'button' : undefined"
+          :data-line="editable ? '' : undefined"
+          class="grid w-full grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 text-left"
+          :class="editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : ''"
+          :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
+          @click="editable && editor?.open(row)"
+        >
+          <span class="tabular text-right">
+            <span class="block text-lg font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">
+              {{ format.quantity(row.quantity) }}
             </span>
-            <span class="tabular ml-auto font-semibold" :class="line.unitPrice === null ? 'text-waiting' : ''">
-              {{ line.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(line.unitPrice, line.quantity)) }}
-            </span>
+            <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
           </span>
-        </span>
+          <span class="min-w-0">
+            <span class="block font-semibold [overflow-wrap:anywhere]" :class="row.quantity === 0 ? 'text-muted line-through' : ''">
+              {{ row.name }}
+            </span>
+            <span class="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span class="text-sm text-muted">
+                {{ row.unit ?? t('office.notInCatalog') }}{{ t('order.summary.separator') }}{{ row.unitPrice === null ? t('order.noPrice') : format.money(row.unitPrice) }}
+              </span>
+              <span
+                v-if="row.quantity > 0"
+                class="tabular ml-auto font-semibold"
+                :class="row.unitPrice === null ? 'text-waiting' : ''"
+              >
+                {{ row.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(row.unitPrice, row.quantity)) }}
+              </span>
+            </span>
+            <span v-if="row.change?.reason" class="mt-0.5 block text-sm font-semibold text-problem">
+              {{ t('order.changes.removed', { reason: removalReasonLabel(t, row.change.reason) }) }}
+            </span>
+            <span v-else-if="row.change" class="mt-0.5 block text-sm font-semibold text-waiting">{{ t('order.changes.changed') }}</span>
+          </span>
+        </component>
       </li>
     </ul>
 
@@ -108,5 +159,6 @@ const lang = computed(() => locale.value as AppLocale)
       <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
       <span class="tabular text-2xl font-bold">{{ format.money(summary.total) }}</span>
     </p>
+    <LineEditor ref="editor" :order="order" />
   </article>
 </template>

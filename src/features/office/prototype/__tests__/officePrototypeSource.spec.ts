@@ -80,4 +80,51 @@ describe('the office prototype source', () => {
     await vi.runAllTimersAsync()
     expect(await outcome).toMatch('no connection')
   })
+  it('changes a line through the shared rules, and the chef sees what they ordered beside the change', async () => {
+    vi.useFakeTimers()
+    const storage = memoryStorage()
+    vi.stubGlobal('localStorage', storage)
+    const office = createOfficePrototypeSource('demo', online, storage)
+    const editing = office.editLine('1050', { target: { kind: 'product', productId: 'milk' }, quantity: 20_000 })
+    await vi.runAllTimersAsync()
+    expect((await editing).lines.find((line) => line.productId === 'milk')).toMatchObject({
+      quantity: 20_000,
+      change: { originalQuantity: 24_000 },
+    })
+
+    const chef = createPrototypeSource('demo', { ...online, failFirstSend: false })
+    const reading = chef.getHistory('demo-main')
+    await vi.runAllTimersAsync()
+    const order = (await reading).find((item) => item.reference === '1050')
+    expect(order?.lines.find((line) => line.productId === 'milk')?.change?.originalQuantity).toBe(24_000)
+  })
+
+  it('refuses a removal without a reason', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const removing = office.editLine('1050', { target: { kind: 'product', productId: 'milk' }, quantity: 0 })
+    const settled = removing.catch((error: unknown) => error)
+    await vi.runAllTimersAsync()
+    expect(await settled).toBeInstanceOf(Error)
+  })
+
+  it('saves a price as the client’s when asked, so that client’s catalog has it from then on', async () => {
+    vi.useFakeTimers()
+    const storage = memoryStorage()
+    vi.stubGlobal('localStorage', storage)
+    const office = createOfficePrototypeSource('demo', online, storage)
+    const pricing = office.editLine('1047', {
+      target: { kind: 'product', productId: 'coffee' },
+      quantity: 2_000,
+      unitPrice: 6_450,
+      savePriceForClient: true,
+    })
+    await vi.runAllTimersAsync()
+    expect((await pricing).lines.find((line) => line.productId === 'coffee')?.unitPrice).toBe(6_450)
+
+    const chef = createPrototypeSource('demo', { ...online, failFirstSend: false })
+    const catalog = chef.getCatalog()
+    await vi.runAllTimersAsync()
+    expect((await catalog).products.find((product) => product.id === 'coffee')?.unitPrice).toBe(6_450)
+  })
 })

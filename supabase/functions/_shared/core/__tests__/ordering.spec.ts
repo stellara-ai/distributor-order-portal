@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { deliveryDateChoices, summarizeOrder } from '../ordering.ts'
+import { deliveryDateChoices, summarizeOrder, summarizeSentOrder } from '../ordering.ts'
 
 describe('summarizeOrder', () => {
   it('counts products ordered and totals their line amounts', () => {
@@ -64,5 +64,23 @@ describe('deliveryDateChoices', () => {
     for (const bad of ['2026-02-30', '20-11-2026', '']) {
       expect(() => deliveryDateChoices(bad, everyDay, 1)).toThrow(RangeError)
     }
+  })
+})
+
+describe('a sent order’s summary, with the requests the office priced', () => {
+  it('adds priced requests and leaves unpriced ones out, as before', () => {
+    const summary = summarizeSentOrder({
+      lines: [{ unitPrice: 419, quantity: 2_000 }],
+      requests: [
+        { unitPrice: 1_250, quantity: 2_000 },
+        { quantity: 1_000 },
+        { unitPrice: null, quantity: 3_000 },
+      ],
+    })
+    expect(summary).toEqual({ productCount: 2, total: 838 + 2_500, unpricedCount: 0 })
+  })
+
+  it('leaves out lines the office removed', () => {
+    expect(summarizeSentOrder({ lines: [{ unitPrice: 419, quantity: 0 }], requests: [] }).productCount).toBe(0)
   })
 })

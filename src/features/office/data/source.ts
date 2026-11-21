@@ -1,12 +1,23 @@
 import { inject, type InjectionKey } from 'vue'
 
+import type { LineEdit } from '@core/orderChanges'
+
 import type { OfficeOrder, OfficeSession } from '../model'
 
+/** Which line of an order: a catalog product or a request. */
+export type LineTarget = { kind: 'product'; productId: string } | { kind: 'request'; requestId: string }
+
+export interface OfficeLineEdit extends LineEdit {
+  target: LineTarget
+  /** For a product priced here: also save the price as the client's, for later orders. */
+  savePriceForClient?: boolean
+}
+
 /**
- * Everything the office's order screens read, and the one change they make.
+ * Everything the office's order screens read, and the changes they make.
  * The prototype supplies invented orders shared with the ordering prototype; the
  * Supabase adapter (task 1.17 onward) will read through row-level security and
- * confirm through the `confirmOrder` use case.
+ * confirm and change lines through the use cases.
  */
 export interface OfficeSource {
   /** Part of every query key, so data from two sources never mixes in the cache. */
@@ -16,6 +27,8 @@ export interface OfficeSource {
   listOrders(): Promise<OfficeOrder[]>
   /** Confirms a sent order. Safe to call again: a confirmed order stays confirmed. */
   confirmOrder(reference: string): Promise<OfficeOrder>
+  /** Changes one line's quantity, removes it with a reason, or prices it. Repeating it gives the same result. */
+  editLine(reference: string, edit: OfficeLineEdit): Promise<OfficeOrder>
 }
 
 export const officeSourceKey: InjectionKey<OfficeSource> = Symbol('office-source')

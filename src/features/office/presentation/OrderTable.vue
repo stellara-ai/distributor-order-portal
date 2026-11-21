@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-import { summarizeOrder } from '@core/ordering'
+import { summarizeSentOrder } from '@core/ordering'
 
 import type { IsoDate } from '@core/ordering'
 
@@ -114,8 +114,8 @@ const sortButton =
           </button>
         </td>
         <td class="px-2 py-2 whitespace-nowrap">{{ deliveryLabel(order.deliveryDate) }}</td>
-        <td class="tabular px-2 py-2 text-right">{{ summarizeOrder(order.lines).productCount }}</td>
-        <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">{{ format.money(summarizeOrder(order.lines).total) }}</td>
+        <td class="tabular px-2 py-2 text-right">{{ summarizeSentOrder(order).productCount }}</td>
+        <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">{{ format.money(summarizeSentOrder(order).total) }}</td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">{{ notesText(order) }}</td>
         <td class="px-2 py-2 text-right">
           <button

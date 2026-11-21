@@ -1,5 +1,6 @@
 import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
+import type { LineChange } from '@core/orderChanges'
 import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/app/brand'
@@ -63,13 +64,20 @@ export interface PastOrderLine {
   unit: LocalizedText
   unitPrice: Cents | null
   quantity: Thousandths
+  /** Set when the office changed the quantity or removed the line. */
+  change?: LineChange
 }
 
-/** Something asked for that is not in the catalog: a note to the office, never priced here. */
+/**
+ * Something asked for that is not in the catalog: a note to the office. The chef
+ * never prices it; the office may, for that order only.
+ */
 export interface OfficeRequest {
   id: string
   text: string
   quantity: Thousandths
+  unitPrice?: Cents | null
+  change?: LineChange
 }
 
 export interface PastOrder {

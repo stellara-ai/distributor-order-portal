@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { summarizeOrder } from '@core/ordering'
+import { orderHasChanges } from '@core/orderChanges'
+import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
@@ -18,7 +19,7 @@ const emit = defineEmits<{ toggle: []; select: []; orderAgain: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
-const summary = computed(() => summarizeOrder(props.order.lines))
+const summary = computed(() => summarizeSentOrder(props.order))
 
 const statusStyle: Record<OrderStatus, string> = {
   sent: 'bg-waiting-tint text-waiting',
@@ -47,6 +48,7 @@ const statusLabel = computed(() => {
       <span class="block text-sm text-muted">
         {{ t('order.sentAt', { reference: order.reference, time: format.dateTime(order.sentAt) }) }}
       </span>
+      <span v-if="orderHasChanges(order)" class="block text-sm font-semibold text-waiting">{{ t('order.changes.notice') }}</span>
       <span class="tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
         <span class="text-lg font-bold">{{ format.money(summary.total) }}</span>
