@@ -29,6 +29,8 @@
   --color-bar: var(--brand-bar);
   --color-on-bar: var(--brand-on-bar);
   --color-bar-press: color-mix(in oklab, var(--brand-bar) 86%, black);
+  /* The line under the top bar: a light step from the bar, like the page's other lines. */
+  --color-bar-edge: color-mix(in oklab, var(--brand-bar) 90%, var(--color-ink));
 }
 
 /*
@@ -227,8 +229,9 @@
     display: block;
   }
 
+  /* Last only as wide as its number, so the price beside it has room; it still ends against the controls. */
   :root[data-text-size="largest"] .olist-grid {
-    grid-template-columns: minmax(0, 1fr) 3rem 160px;
+    grid-template-columns: minmax(0, 1fr) auto 160px;
   }
   :root[data-text-size="largest"] .olist-name {
     grid-area: 1 / 1 / 2 / -1;
@@ -238,6 +241,21 @@
   }
   :root[data-text-size="largest"] .olist-quantity {
     grid-area: 2 / 3;
+  }
+  /* The price starts the second line, beside the controls, so the row is a line shorter. */
+  :root[data-text-size="largest"] .olist-price-inline {
+    display: none;
+  }
+  :root[data-text-size="largest"] .olist-price-column {
+    display: block;
+    grid-area: 2 / 1;
+    text-align: left;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+  /* The name stays at full size; the unit grows less, so more products fit on the screen. */
+  :root[data-text-size="largest"] .olist-unit-inline {
+    font-size: 0.8rem;
   }
 }
 

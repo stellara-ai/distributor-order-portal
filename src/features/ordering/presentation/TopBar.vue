@@ -42,7 +42,7 @@ const logo = computed(() => {
 
 <template>
   <header
-    class="border-b border-bar-press bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0"
+    class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0"
     :class="titleHidden ? 'pb-1' : 'pb-3'"
   >
     <div class="mx-auto flex max-w-6xl items-center gap-1 lg:px-6">

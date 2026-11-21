@@ -44,7 +44,8 @@ function increase() {
       type="button"
       class="pressable tabular flex h-11 items-center justify-center rounded-lg"
       :class="[
-        quantity >= 1_000_000 ? 'text-base' : 'text-xl',
+        // 1,000 and up: a fixed size that always fits between the buttons, at every text size.
+        quantity >= 1_000_000 ? 'text-[17px] tracking-tight' : 'text-xl',
         quantity > 0 ? 'font-bold text-brand-text' : 'font-medium text-faint',
         editing ? 'bg-ground ring-2 ring-brand-text' : 'active:bg-well',
       ]"

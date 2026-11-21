@@ -75,7 +75,7 @@ function toggleEditing() {
           <p class="olist-unit-inline mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
           <!-- On a phone the price always has its own line, so every row reads the same way. -->
           <p
-            class="tabular text-[0.9375rem] leading-snug sm:hidden"
+            class="olist-price-inline tabular text-[0.9375rem] leading-snug sm:hidden"
             :class="priced ? 'font-semibold text-ink' : 'text-muted'"
           >
             {{ price }}
@@ -88,7 +88,7 @@ function toggleEditing() {
       </div>
       <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
       <p
-        class="tabular hidden text-right text-[0.9375rem] leading-snug sm:block"
+        class="olist-price-column tabular hidden text-right text-[0.9375rem] leading-snug sm:block"
         :class="priced ? 'font-semibold text-ink' : 'text-muted'"
       >
         {{ price }}
