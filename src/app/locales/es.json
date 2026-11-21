@@ -114,9 +114,8 @@
       "confirmed": "Confirmado",
       "delivered": "Entregado"
     },
-    "orderAgain": "Pedir esto otra vez",
+    "orderAgain": "Pedir otra vez",
     "showProducts": "Productos",
-    "hideProducts": "Ocultar productos",
     "historyUpcoming": "Próximos",
     "historyPast": "Anteriores",
     "historyNoneUpcoming": "No hay pedidos en camino.",

@@ -57,22 +57,24 @@ const statusLabel = computed(() => {
     </component>
 
     <div v-if="!desk" class="px-4 pb-3.5">
-      <div class="flex flex-wrap gap-2">
+      <!-- Two equal halves keep both buttons on one line, in Spanish and at the largest text too. -->
+      <div class="grid grid-cols-2 gap-2">
         <button
           type="button"
-          class="pressable flex h-11 items-center gap-2 rounded-lg border-2 border-brand bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold whitespace-nowrap text-brand-text active:bg-brand-tint"
           @click="emit('orderAgain')"
         >
-          <AppIcon name="repeat" :size="20" />
+          <AppIcon name="repeat" :size="20" class="shrink-0" />
           <span>{{ t('order.orderAgain') }}</span>
         </button>
         <button
           type="button"
-          class="pressable flex h-11 items-center gap-1 rounded-lg border border-line px-4 font-semibold active:bg-well"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-line px-2 font-semibold whitespace-nowrap active:bg-well"
           :aria-expanded="expanded"
           @click="emit('toggle')"
         >
-          <span>{{ expanded ? t('order.hideProducts') : t('order.showProducts') }}</span>
+          <!-- The arrow and aria-expanded say whether it is open; one short label fits beside "Order again". -->
+          <span>{{ t('order.showProducts') }}</span>
           <AppIcon :name="expanded ? 'chevron-down' : 'chevron-right'" :size="18" />
         </button>
       </div>
