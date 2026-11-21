@@ -7,7 +7,7 @@ import type { AppLocale } from '@/app/i18n'
 import { useOrder } from './useOrder'
 
 /** On a desktop, the order beside the list, in place of the bottom bar. */
-defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string }>()
+defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string }>()
 const emit = defineEmits<{ action: [] }>()
 
 const { t, locale } = useI18n()
@@ -56,12 +56,13 @@ const order = useOrder()
       <p v-if="hint" class="mt-2 text-sm font-semibold text-problem">{{ hint }}</p>
       <button
         type="button"
-        class="pressable mt-3 flex h-13 w-full items-center justify-center rounded-xl bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="pressable mt-3 flex min-h-13 w-full flex-col items-center justify-center rounded-xl py-1.5 bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="disabled || busy || !order.ready.value"
         :aria-busy="busy"
         @click="emit('action')"
       >
-        {{ actionLabel }}
+        <span>{{ actionLabel }}</span>
+        <span v-if="detail" class="block max-w-full truncate text-sm leading-tight font-semibold">{{ detail }}</span>
       </button>
     </div>
   </section>

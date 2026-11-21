@@ -23,8 +23,13 @@
     "seeOrders": "Ver sus pedidos",
     "backToUsual": "Volver a lo de siempre",
     "delivers": "Entrega {day}",
-    "deliveryFor": "Entrega en {location}",
     "deliveryDay": "Día de entrega",
+    "deliveryTo": "Entrega en",
+    "confirmLocation": {
+      "title": "Enviar este pedido a",
+      "send": "Enviar a {location}",
+      "back": "Volver"
+    },
     "forDay": "Para el {day}",
     "sentAt": "Pedido {reference} · enviado {time}",
     "back": "Atrás",

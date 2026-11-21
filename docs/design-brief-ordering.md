@@ -44,7 +44,7 @@ The count sheet the kitchen already fills in, made live. Chosen by the owner fro
 - No connection: the draft is saved on the phone and the screen says so.
 - Send failed: retry, without creating a second order.
 - A product without a price: it can be requested but not totalled.
-- A user whose membership lists several locations: a location switcher at the top.
+- A user whose membership lists several locations: a location switcher at the top. Review shows the location in large type and the Send button names it; before the order goes, these users confirm the location in a sheet that shows it in large type, with focus starting on "Go back". Users with one location never see the switcher or the sheet.
 
 ## On a desktop
 

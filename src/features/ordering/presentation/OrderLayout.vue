@@ -23,8 +23,10 @@ withDefaults(
     actionDisabled?: boolean
     actionBusy?: boolean
     actionHint?: string
+    /** A second line on the action button, such as the location an order goes to. */
+    actionDetail?: string
   }>(),
-  { detail: undefined, back: undefined, actionLabel: undefined, actionHint: undefined },
+  { detail: undefined, back: undefined, actionLabel: undefined, actionHint: undefined, actionDetail: undefined },
 )
 const emit = defineEmits<{ action: [] }>()
 
@@ -70,6 +72,7 @@ const order = useOrder()
             :disabled="actionDisabled"
             :busy="actionBusy"
             :hint="actionHint"
+            :detail="actionDetail"
             @action="emit('action')"
           />
         </div>
@@ -82,6 +85,7 @@ const order = useOrder()
       :disabled="actionDisabled"
       :busy="actionBusy"
       :hint="actionHint"
+      :detail="actionDetail"
       @action="emit('action')"
     />
   </div>

@@ -10,7 +10,7 @@ import { useOrder } from './useOrder'
  * moves, and the next step is always in the same place. Phones and tablets only;
  * a desktop shows the order summary beside the list instead.
  */
-defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string }>()
+defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string }>()
 const emit = defineEmits<{ action: [] }>()
 
 const { t } = useI18n()
@@ -43,12 +43,13 @@ const extras = computed(() => {
       </div>
       <button
         type="button"
-        class="pressable flex h-13 min-w-32 shrink-0 items-center justify-center rounded-xl bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="pressable flex min-h-13 max-w-[55%] min-w-32 shrink-0 flex-col items-center justify-center rounded-xl py-1.5 bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="disabled || busy || !order.ready.value"
         :aria-busy="busy"
         @click="emit('action')"
       >
-        {{ actionLabel }}
+        <span>{{ actionLabel }}</span>
+        <span v-if="detail" class="block max-w-full truncate text-sm leading-tight font-semibold">{{ detail }}</span>
       </button>
     </div>
   </div>

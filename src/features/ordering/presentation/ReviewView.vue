@@ -7,6 +7,7 @@ import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useSubmitOrder } from '../data/queries'
 import ColumnHeader from './ColumnHeader.vue'
+import ConfirmLocationDialog from './ConfirmLocationDialog.vue'
 import { useConnection } from './connection'
 import ListStatus from './ListStatus.vue'
 import NumberPad from './NumberPad.vue'
@@ -44,7 +45,16 @@ const hint = computed(() => {
   return undefined
 })
 
+const confirmDialog = ref<InstanceType<typeof ConfirmLocationDialog>>()
+
+/** People who can order for several locations confirm the location before the first attempt. */
 function send() {
+  const canSwitch = order.locations.value.length > 1
+  if (canSwitch && !submit.isError.value) confirmDialog.value?.open()
+  else sendNow()
+}
+
+function sendNow() {
   const locationId = order.locationId.value
   const draft = order.draft.value
   const deliveryDate = order.deliveryDate.value
@@ -92,6 +102,7 @@ function chooseDay(day: string) {
     :action-disabled="order.isEmpty.value || !online"
     :action-busy="submit.isPending.value"
     :action-hint="hint"
+    :action-detail="order.location.value?.name"
     @action="send"
   >
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
@@ -105,10 +116,13 @@ function chooseDay(day: string) {
       </RouterLink>
     </div>
     <template v-else>
-      <section class="border-b border-line px-4 py-4 lg:px-0" :aria-labelledby="'delivery-heading'">
-        <h2 id="delivery-heading" class="text-sm font-bold tracking-wide text-muted uppercase">
-          {{ t('order.deliveryFor', { location: order.location.value?.name ?? '' }) }}
+      <section class="border-b border-line px-4 py-4 lg:px-0" aria-labelledby="delivery-heading">
+        <p class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryTo') }}</p>
+        <h2 id="delivery-heading" class="mt-1 text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+          {{ order.location.value?.name }}
         </h2>
+        <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.value?.clientName }}</p>
+        <p class="mt-4 text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryDay') }}</p>
         <div class="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-6" role="radiogroup" :aria-label="t('order.deliveryDay')">
           <button
             v-for="day in order.deliveryChoices.value"
@@ -198,6 +212,16 @@ function chooseDay(day: string) {
         <AppIcon name="alert" :size="20" />
         <span>{{ t('order.sendFailedLong') }}</span>
       </p>
+
+      <ConfirmLocationDialog
+        v-if="order.location.value && order.deliveryDate.value"
+        ref="confirmDialog"
+        :location="order.location.value"
+        :delivery-day="format.day(order.deliveryDate.value, 'long')"
+        :product-count="order.summary.value.productCount + order.requests.value.length"
+        :total="order.summary.value.total"
+        @confirm="sendNow"
+      />
     </template>
   </OrderLayout>
 </template>

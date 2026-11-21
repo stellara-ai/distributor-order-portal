@@ -23,8 +23,13 @@
     "seeOrders": "See your orders",
     "backToUsual": "Back to your usual",
     "delivers": "Delivers {day}",
-    "deliveryFor": "Delivery to {location}",
     "deliveryDay": "Delivery day",
+    "deliveryTo": "Delivery to",
+    "confirmLocation": {
+      "title": "Send this order to",
+      "send": "Send to {location}",
+      "back": "Go back"
+    },
     "forDay": "For {day}",
     "sentAt": "Order {reference} · sent {time}",
     "back": "Back",

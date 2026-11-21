@@ -65,7 +65,7 @@ Every table carries the business ID. Database security rules restrict every quer
 |---|---|
 | Business admin (Olga) | Catalog, price lists, aliases, clients, locations, users, orders, invoices, reprints, settings, admin chat |
 | Driver | Today's deliveries, pick list, photo of signed paper copy, on-screen signature capture; credits at the door when the business allows it |
-| Client user (chef) | Order for the locations their membership lists, and view those locations' orders and invoices. Never sees credit tools or pending credit decisions, only issued documents |
+| Client user (chef) | Order for the locations their membership lists, and view those locations' orders and invoices. Only the business's office can list more than one location on a client user's membership; a client user cannot change it, and the server refuses an order for a location the membership does not list. Never sees credit tools or pending credit decisions, only issued documents |
 | Platform owner (Stellara) | Create and manage businesses |
 
 ## 5. Tables
