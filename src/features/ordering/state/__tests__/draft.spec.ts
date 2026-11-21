@@ -1,10 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useDraftStore } from '../draft'
 
 describe('the order being prepared', () => {
   beforeEach(() => setActivePinia(createPinia()))
+  afterEach(() => vi.unstubAllGlobals())
 
   it('keeps one submit key while the order is edited, so every retry is the same order', () => {
     const drafts = useDraftStore()
@@ -56,7 +57,13 @@ describe('the order being prepared', () => {
   })
 
   it('says so when the device cannot save the order', () => {
-    // The tests run without browser storage, as a phone with storage blocked would.
+    // A phone in private browsing, or with storage full, refuses the write.
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      setItem: () => {
+        throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+      },
+    })
     const drafts = useDraftStore()
     drafts.setQuantity('kitchen', 'milk', 1000)
     expect(drafts.saved).toBe(false)
