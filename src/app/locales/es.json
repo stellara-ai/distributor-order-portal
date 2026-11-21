@@ -25,7 +25,7 @@
       "textSize": "Tamaño del texto",
       "textStandard": "Normal",
       "textLarge": "Grande",
-      "textLargest": "Muy grande",
+      "textLargest": "Máximo",
       "openOn": "Abrir en",
       "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
     },
