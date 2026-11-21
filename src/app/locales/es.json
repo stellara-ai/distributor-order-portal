@@ -68,6 +68,7 @@
       "quantity": "Cant."
     },
     "noPrice": "Sin precio aún",
+    "lastInline": "Última: {quantity}",
     "decrease": "Uno menos: {product}",
     "increase": "Uno más: {product}",
     "typeQuantity": "{product}: {quantity}. Escribir una cantidad",

@@ -196,15 +196,47 @@
   }
 }
 
-/* Large text on a phone: the name on its own line, last and quantity on the line below. */
+/*
+ * Larger text on a phone (under 640 px). The plus and minus buttons stay a fixed
+ * 48 px (above the 44 px minimum) while the number between them grows, so the
+ * text gets the room. Large: one row, with last time's quantity under the price.
+ * Largest: the name on its own line, last and quantity on the line below.
+ */
+.olist-last-inline {
+  display: none;
+}
+
 @media (max-width: 639px) {
-  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-name {
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-quantity {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+  }
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-quantity > button {
+    height: 48px;
+  }
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-quantity > button:not(:nth-child(2)) {
+    width: 48px;
+  }
+
+  :root[data-text-size="large"] .olist-grid {
+    grid-template-columns: minmax(0, 1fr) 160px;
+  }
+  :root[data-text-size="large"] :is(.olist-last, .olist-last-heading) {
+    display: none;
+  }
+  :root[data-text-size="large"] .olist-last-inline {
+    display: block;
+  }
+
+  :root[data-text-size="largest"] .olist-grid {
+    grid-template-columns: minmax(0, 1fr) 3rem 160px;
+  }
+  :root[data-text-size="largest"] .olist-name {
     grid-area: 1 / 1 / 2 / -1;
   }
-  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-last {
+  :root[data-text-size="largest"] .olist-last {
     grid-area: 2 / 2;
   }
-  :root:is([data-text-size="large"], [data-text-size="largest"]) .olist-quantity {
+  :root[data-text-size="largest"] .olist-quantity {
     grid-area: 2 / 3;
   }
 }

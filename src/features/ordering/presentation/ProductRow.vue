@@ -80,6 +80,10 @@ function toggleEditing() {
           >
             {{ price }}
           </p>
+          <!-- Large text on a phone: last time's quantity moves here so the name keeps its room. -->
+          <p v-if="lastQuantity !== undefined && lastQuantity > 0" class="olist-last-inline tabular text-sm text-faint">
+            {{ t('order.lastInline', { quantity: format.quantity(lastQuantity) }) }}
+          </p>
         </div>
       </div>
       <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
