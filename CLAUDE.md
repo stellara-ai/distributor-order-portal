@@ -83,7 +83,7 @@ This repository is also where lessons are collected for future apps. What is lea
 
 ## Rules that must never be broken
 
-- **Tenant isolation.** Every table has `business_id`. Row-level security is on for every table. Client users see only their own locations.
+- **Tenant isolation.** Every table has `business_id`. Row-level security is on for every table. Client users see only the locations their membership lists: one, several, or all of their client's.
 - **AI proposes, code commits.** Model output is untrusted input. Prices, totals, invoice numbers, roles and tenant IDs always come from the database and code, never from a model or from the client.
 - **Secrets.** Only Supabase's publishable key may appear in browser code. Everything else lives in Supabase secrets. Nothing secret in the repository.
 - **Idempotency.** Order submission, invoice creation, print jobs and outbound messages must be safe to retry.

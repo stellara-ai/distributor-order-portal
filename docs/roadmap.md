@@ -53,7 +53,7 @@
 - Every screen displays fully in both languages with no missing text
 - Invoice prices match the client's price list on a test set of real past orders
 - Submitting the same order twice creates one order and one invoice
-- A test proves a user of one business cannot read or write another business's data, and a client user cannot see another location's orders
+- A test proves a user of one business cannot read or write another business's data, and a client user cannot see the orders of a location outside their membership
 - No secret key is present in the web app bundle or the repository
 - A backup restore has been done once and the steps are written down
 - The production-app-blueprint Definition of Done passes

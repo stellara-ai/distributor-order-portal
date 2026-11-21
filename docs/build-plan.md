@@ -1,7 +1,7 @@
 # Build Plan
 
 **Current phase:** 1A (core ordering and invoicing, the client's request)
-**Current task:** 1.7, waiting for the Supabase Pro and staging projects
+**Current task:** the design system and the ordering prototype (slice 1, before 1.7)
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 
@@ -33,7 +33,7 @@ Build in this order. Each group ends with something that can be shown.
 
 | Slice | Ends with | Tasks, in order |
 |---|---|---|
-| 1. Order on a phone | A chef signs in on a phone, orders from the priced list and sends; the order appears in the office inbox, on staging | 1.2, 1.3, 1.4, 1.7, 1.8, 1.9, 1.10, 1.12, 1.13, 1.14, 1.17, 1.18, 1.19, then 1.5, 1.6 (switch and setting), 1.11, 1.15 |
+| 1. Order on a phone | A chef signs in on a phone, orders from the priced list and sends; the order appears in the office inbox, on staging | 1.2, 1.3, 1.4, then the design system and the ordering prototype (the design half of 1.19, on invented data, tried and corrected by the owner), then 1.7, 1.8, 1.9, 1.10, 1.12, 1.13, 1.14, 1.17, 1.18, 1.19, then 1.5, 1.6 (switch and setting), 1.11, 1.15 |
 | 2. Order to paper | The office confirms an order, swaps a product, and prints a correct invoice; corrects one each way; downloads the month's invoices | 1.25, 1.26, 1.38, 1.27, 1.28, 1.39 |
 | 3. Direct it by AI, then harden | From Claude Code: reports, and changes that stop at the confirm step; then the pilot week | 1.30, 1.40, 1.41, 1.42, then 1.16 (seed only), 1.32 to 1.37 |
 
@@ -60,8 +60,8 @@ Before the pilot (task 1.37): the owner decides which system issues the pilot lo
 
 | # | Task | Check |
 |---|---|---|
-| 1.7 | Prerequisite: the Supabase Pro project and a staging project exist (former task 0.8, owner). Migrations: businesses (with the settings in spec section 5), business domains, clients (billing contacts, invoice prefix), locations with their contacts and approved signers, users and memberships, audit log | Migrations apply cleanly to an empty database |
-| 1.8 | Row-level security policies for every table | Automated test: business A cannot read or write business B; a client user cannot see another location |
+| 1.7 | Prerequisite: the product's Supabase project exists; one project serves as staging until the production project is created before the pilot (decided 2026-11-20). Migrations: businesses (with the settings in spec section 5), business domains, clients (billing contacts, invoice prefix), locations with their contacts and approved signers, users and memberships, audit log | Migrations apply cleanly to an empty database |
+| 1.8 | Row-level security policies for every table | Automated test: business A cannot read or write business B; a client user cannot see a location outside their membership, and one whose membership lists all of the client's locations sees each of them |
 | 1.9 | Invite-only login by emailed code, long session, sign out | An uninvited email cannot sign in |
 | 1.10 | Role-based landing: client user, admin, platform owner | Each role lands on its own screen and cannot open the others |
 | 1.11 | Admin screens: clients, locations, users, invite and remove | Removing a user ends their access immediately |

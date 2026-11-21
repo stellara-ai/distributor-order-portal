@@ -8,7 +8,7 @@ A distributor's clients order from a priced list; the distributor's office confi
 
 | Role | Works on | Can do |
 |---|---|---|
-| Client user (kitchen staff) | Phone | Order for their own location; see their own orders and invoices |
+| Client user (kitchen staff) | Phone | Order for the locations their membership lists (one, several, or all of their client's); see those locations' orders and invoices |
 | Business admin (office) | Phone and desk | Orders, substitutions, invoices and corrections, printing, catalog, settings; reports and changes through an AI app |
 | Driver | Phone | Deliveries and signatures (phase 3) |
 | Platform owner (Stellara) | Desk | Create and manage businesses |
@@ -27,7 +27,7 @@ A distributor's clients order from a priced list; the distributor's office confi
 
 ## Tenancy and isolation
 
-Multi-tenant in one Supabase project. Every table has `business_id`; row-level security is on for every table and checks the signed-in user's membership. Client users are further limited to their own location. A test proves business A cannot read or write business B, and a client user cannot see another location. Each business's copy of the web app is served from its own domain; the app finds the business from the host name, and the database never trusts a business ID sent by the browser.
+Multi-tenant in one Supabase project. Every table has `business_id`; row-level security is on for every table and checks the signed-in user's membership. Client users are further limited to the locations their membership lists: one, several, or all of their client's. A test proves business A cannot read or write business B, and a client user cannot see a location outside their membership. Each business's copy of the web app is served from its own domain; the app finds the business from the host name, and the database never trusts a business ID sent by the browser.
 
 ## Layers and where each lives
 

@@ -57,7 +57,7 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 - **Location:** belongs to a client. Own name, delivery address, users, email recipients, contacts (the people the business deals with there), approved signers, optional overrides.
 - **User:** belongs to a business (staff) or to a client location (customer). Has a language setting.
 
-Every table carries the business ID. Database security rules restrict every query to the user's own business, and customer users to their own locations.
+Every table carries the business ID. Database security rules restrict every query to the user's own business, and client users to the locations their membership lists: one, several, or all of their client's.
 
 **Roles**
 
@@ -65,7 +65,7 @@ Every table carries the business ID. Database security rules restrict every quer
 |---|---|
 | Business admin (Olga) | Catalog, price lists, aliases, clients, locations, users, orders, invoices, reprints, settings, admin chat |
 | Driver | Today's deliveries, pick list, photo of signed paper copy, on-screen signature capture; credits at the door when the business allows it |
-| Client user (chef) | Order for own location, view own orders and invoices. Never sees credit tools or pending credit decisions, only issued documents |
+| Client user (chef) | Order for the locations their membership lists, and view those locations' orders and invoices. Never sees credit tools or pending credit decisions, only issued documents |
 | Platform owner (Stellara) | Create and manage businesses |
 
 ## 5. Tables
