@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -61,22 +61,30 @@ async function focusRow(reference: string) {
   tableArea.value?.querySelector<HTMLElement>(`[data-reference="${reference}"]`)?.focus()
 }
 
+// The arrows work from anywhere on the screen, not only from a focused row: they move
+// from the open order. They stay out of the way of typing, dialogs and shortcuts, and
+// Enter on any other button presses that button.
 function onKey(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
   const target = event.target as HTMLElement
-  if (!target.classList.contains('olist-row-open')) return
-  const index = view.value.findIndex((order) => order.reference === target.dataset.reference)
+  if (target.closest('input, textarea, select, [contenteditable="true"], dialog')) return
+  const onRow = target.classList.contains('olist-row-open')
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-    const next = view.value[index + (event.key === 'ArrowDown' ? 1 : -1)]
+    const index = view.value.findIndex((order) => order.reference === selectedReference.value)
+    const next = index === -1 ? view.value[0] : view.value[index + (event.key === 'ArrowDown' ? 1 : -1)]
     if (next) {
       select(next.reference)
       focusRow(next.reference)
     }
     event.preventDefault()
-  } else if (event.key === 'Enter' && target.dataset.reference === selectedReference.value && selected.value?.status === 'sent') {
+  } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
     confirm(selected.value.reference)
     event.preventDefault()
   }
 }
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
@@ -88,7 +96,7 @@ function onKey(event: KeyboardEvent) {
           <p class="text-xs text-muted">{{ t('office.keyboardHint') }}</p>
         </div>
 
-        <div ref="tableArea" class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6" @keydown="onKey">
+        <div ref="tableArea" class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
           <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
           <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
             <p class="font-semibold">{{ t('order.loadFailed') }}</p>

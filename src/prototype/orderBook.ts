@@ -16,7 +16,8 @@ import { buildDataset, type Dataset, type DatasetId } from './fixtures'
 
 type Storage = Pick<globalThis.Storage, 'getItem' | 'setItem'>
 
-const storageKey = 'order-portal.prototype-orders.v1'
+// v2: the demo data gained order 1050 on 2026-11-21, which orders saved under v1 could already hold.
+const storageKey = 'order-portal.prototype-orders.v2'
 
 const localized = z.object({ en: z.string(), es: z.string() })
 const orderSchema = z.object({
