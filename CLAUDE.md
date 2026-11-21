@@ -111,6 +111,7 @@ Skills shape how the work is done. They never override this file or the blueprin
 | One pass at the end of a phase, once the screens work | `emilkowalski/skills` (animation) | Small animations that confirm an action |
 
 - **One decision log.** Decisions go in `docs/decisions.md`, not in a second set of architecture records. The glossary of product terms (business, client, location, contact) is welcome.
+- **Mobile first, every screen.** Design and build each screen for a phone first, the office's screens included. The layout then adapts to tablet and desktop widths with Tailwind's responsive utilities, using the extra width instead of stretching the phone layout. Check every screen at phone and desktop widths.
 - **Premium means fast and obvious** for kitchen staff on a phone: large tap targets, readable prices, few steps to send an order, and layouts that work equally well in Spanish. The design takes each business's own colours.
 - **Animation is last and small.** It confirms an action, never makes anyone wait, and switches off when the device asks for reduced motion.
 - **Read a third-party skill before using it.**
