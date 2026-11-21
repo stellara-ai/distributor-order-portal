@@ -91,10 +91,11 @@ const sortButton =
       </tr>
     </thead>
     <tbody>
+      <!-- Moving by keyboard outlines the whole row; the button that holds focus covers only the first cell. -->
       <tr
         v-for="order in orders"
         :key="order.reference"
-        class="cursor-pointer border-b border-line"
+        class="cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:outline-2 has-[.olist-row-open:focus-visible]:-outline-offset-2 has-[.olist-row-open:focus-visible]:outline-brand-text"
         :class="order.reference === selected ? 'bg-brand-tint' : ''"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
@@ -102,7 +103,7 @@ const sortButton =
         <td class="px-2 py-2">
           <button
             type="button"
-            class="olist-row-open block min-h-11 w-full text-left"
+            class="olist-row-open block min-h-11 w-full text-left focus-visible:outline-none"
             :data-reference="order.reference"
             @click.stop="emit('select', order.reference)"
           >
