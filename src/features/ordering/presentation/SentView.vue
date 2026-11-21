@@ -23,7 +23,8 @@ const summary = computed(() => (sent.value ? summarizeOrder(sent.value.lines) : 
 </script>
 
 <template>
-  <OrderLayout :title="t('order.sentTitle')">
+  <!-- The heading below already says the order went through; the bar's title is for screen readers only. -->
+  <OrderLayout :title="t('order.sentTitle')" title-hidden>
     <ListStatus v-if="history.isPending.value || history.isError.value" :failed="history.isError.value" @retry="history.refetch()" />
     <section v-else-if="sent && summary" class="mx-auto max-w-lg px-4 py-8 text-center" role="status">
       <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-ok-tint text-ok">

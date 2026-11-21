@@ -67,8 +67,12 @@ watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
     </p>
 
     <div
-      class="mx-auto max-w-6xl lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:px-6 lg:pt-4"
-      :class="actionLabel ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-12' : 'pb-12'"
+      class="mx-auto max-w-6xl lg:px-6 lg:pt-4"
+      :class="
+        actionLabel
+          ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:pb-12'
+          : 'pb-12'
+      "
     >
       <main class="min-w-0">
         <slot />
