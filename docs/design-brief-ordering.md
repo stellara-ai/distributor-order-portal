@@ -27,6 +27,16 @@ A bar fixed at the bottom, under the thumb, showing the number of products, the 
 - **Type:** one plain typeface for everything. Prices and quantities are large, in numerals that line up in columns.
 - **Brand:** placeholder colours until the first business supplies its logo and colours; they are swapped in one place.
 
+### Direction: the Order Guide (chosen 2026-11-20)
+
+The count sheet the kitchen already fills in, made live. Chosen by the owner from Impeccable's round of directions; the first-screen sketch is `.impeccable/mocks/decision/model-pick.html` (kept on the builder's machine, not committed).
+
+- **The signature:** last time's quantity is shown in grey; a quantity entered this time turns the business's colour, so a glance down the column shows what is filled.
+- **First screen, top to bottom:** the brand top bar (location, tap to switch; "Your usual"; the delivery day), search, a column header that stays in place while scrolling (Product · Price · Last · Qty), category bands, then dense rows of about 60 points, so about seven products show above the bottom bar on a phone.
+- **The number pad opens inside the row:** tapping a quantity grows that row to show the pad; the rest of the list stays in place and the product stays in view.
+- **Long names and Spanish:** a product name wraps to two lines and is never cut off.
+- **On a desktop:** the extra width goes to the columns (the unit becomes its own column), with the summary pinned on the right.
+
 ## States to design, not leave over
 
 - A new location with no usual products yet: the screen opens on the catalog.
@@ -52,12 +62,12 @@ Constraints that bind the build:
 
 ## Agreed sequence
 
-1. **References from Mobbin**, three to five, in one sitting. Take them from wholesale and restaurant-supply ordering, stock-count apps, and the "reorder" flows of grocery apps, not from consumer shopping screens. Use them for patterns (a quantity stepper with a number pad, a sticky total bar, a review screen), never to copy one app's look. They refine this brief; they do not reopen it. A change to the brief is made on purpose and recorded in `decisions.md`.
-2. **Impeccable's round of visual directions**, with those references as the bar. The owner approved running the skill's helper program (it downloads once and is checked against the checksums shipped with the skill).
+1. ~~**References from Mobbin**~~ Dropped on 2026-11-20 (Mobbin's search from Claude Code needs a paid plan; see `decisions.md`). Originally: three to five, in one sitting. Take them from wholesale and restaurant-supply ordering, stock-count apps, and the "reorder" flows of grocery apps, not from consumer shopping screens. Use them for patterns (a quantity stepper with a number pad, a sticky total bar, a review screen), never to copy one app's look. They refine this brief; they do not reopen it. A change to the brief is made on purpose and recorded in `decisions.md`.
+2. **Impeccable's round of visual directions**, judged against this brief (done 2026-11-20: the Order Guide, above). The owner approved running the skill's helper program (it downloads once and is checked against the checksums shipped with the skill).
 3. **Build the prototype**, using the four UI skills named in `CLAUDE.md`: Impeccable, `mobile-native`, `emil-design-eng`, `break-ui`.
 4. **The owner tries it on a phone** and corrects it.
 
 ## Where this stood on 2026-11-20
 
-- Steps 1 to 3 had not started. The Mobbin plugin was installed but its server asked for a sign-in, which must be completed in an interactive Claude Code session (`/mcp`).
-- No design code had been written.
+- Step 1 was dropped and step 2 done: the owner chose the Order Guide, with the number pad inside the row.
+- Step 3, building the prototype, is next. No design code has been written in `src/`.

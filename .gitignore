@@ -27,3 +27,8 @@ supabase/.temp/
 *.tsbuildinfo
 .eslintcache
 .playwright-mcp/
+
+# Design tool working files (mocks, review captures)
+/.impeccable/mocks/
+/.impeccable/review/
+/.impeccable/build/
