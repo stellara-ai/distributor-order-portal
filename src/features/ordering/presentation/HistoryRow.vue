@@ -60,7 +60,7 @@ const statusLabel = computed(() => {
       <div class="flex flex-wrap gap-2">
         <button
           type="button"
-          class="pressable flex h-11 items-center gap-2 rounded-lg bg-brand px-4 font-semibold text-on-brand active:bg-brand-press"
+          class="pressable flex h-11 items-center gap-2 rounded-lg border-2 border-brand bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
           @click="emit('orderAgain')"
         >
           <AppIcon name="repeat" :size="20" />

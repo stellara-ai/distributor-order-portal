@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { Thousandths } from '@core/money'
 
 import { useFormat } from '@/app/format'
+import { usePreferencesStore } from '@/app/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
 import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
 import { useHistoryQuery } from '../data/queries'
@@ -24,6 +25,15 @@ const format = useFormat()
 const order = useOrder()
 const history = useHistoryQuery(order.locationId)
 const desk = useMediaQuery(deskQuery)
+const preferences = usePreferencesStore()
+
+// Back returns to the list the chef came from; opened directly, to the list the app opens on.
+const backTo = computed<'order-usual' | 'order-catalog'>(() => {
+  const previous: unknown = window.history.state?.back
+  const name = typeof previous === 'string' ? router.resolve(previous).name : undefined
+  if (name === 'order-usual' || name === 'order-catalog') return name
+  return preferences.startView === 'all' ? 'order-catalog' : 'order-usual'
+})
 
 const open = ref<string>()
 const showOlder = ref(false)
@@ -63,14 +73,15 @@ function apply(past: PastOrder) {
   }
   order.drafts.replaceQuantities(locationId, quantities)
   confirm.value?.close()
-  router.push({ name: 'order-usual' })
+  router.push({ name: backTo.value })
 }
 </script>
 
 <template>
   <OrderLayout
     :title="t('order.historyTitle')"
-    :back="{ name: 'order-usual' }"
+    :back="{ name: backTo }"
+    :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
     :action-label="t('order.review')"
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
@@ -152,7 +163,7 @@ function apply(past: PastOrder) {
         <div class="shrink-0 border-t border-line p-3">
           <button
             type="button"
-            class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 font-semibold text-on-brand active:bg-brand-press"
+            class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-brand bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
             @click="orderAgain(selected)"
           >
             <AppIcon name="repeat" :size="20" />

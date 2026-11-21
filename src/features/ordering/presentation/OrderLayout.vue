@@ -21,6 +21,8 @@ withDefaults(
     /** Hide the title from sight (screen readers still get it) when the switch shows where you are. */
     titleHidden?: boolean
     back?: RouteLocationRaw
+    /** Names where back goes, such as "Your usual", for screens reached from more than one list. */
+    backLabel?: string
     /** The next step. No bar or panel when absent, as on the confirmation. */
     actionLabel?: string
     actionDisabled?: boolean
@@ -29,7 +31,7 @@ withDefaults(
     /** A second line on the action button, such as the location an order goes to. */
     actionDetail?: string
   }>(),
-  { back: undefined, actionLabel: undefined, actionHint: undefined, actionDetail: undefined },
+  { back: undefined, backLabel: undefined, actionLabel: undefined, actionHint: undefined, actionDetail: undefined },
 )
 const emit = defineEmits<{ action: [] }>()
 
@@ -45,7 +47,7 @@ watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
   <div class="min-h-dvh bg-ground text-ink">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <TopBar :title="title" :title-hidden="titleHidden" :back="back" />
+    <TopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" />
 
     <p
       v-if="!online"
