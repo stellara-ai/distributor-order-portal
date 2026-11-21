@@ -52,10 +52,6 @@
     "sentAt": "Pedido {reference} · enviado {time}",
     "back": "Atrás",
     "close": "Cerrar",
-    "menu": {
-      "label": "Más opciones",
-      "changeLocation": "Cambiar local"
-    },
     "location": {
       "choose": "¿Para qué local es el pedido?",
       "switch": "Pidiendo para {location}. Cambiar de local"
