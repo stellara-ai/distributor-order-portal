@@ -1,6 +1,6 @@
 # Architecture Note
 
-One page, written before the first feature, as the production-app-blueprint requires. Status: **draft, awaiting the owner's confirmation** (task 1.2). Detail lives in `build-spec.md`; reasons live in `decisions.md`.
+One page, written before the first feature, as the production-app-blueprint requires. Status: **confirmed by the owner, 2026-11-20** (task 1.2). Detail lives in `build-spec.md`; reasons live in `decisions.md`.
 
 ## What the app does and who uses it
 
