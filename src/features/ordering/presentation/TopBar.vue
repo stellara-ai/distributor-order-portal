@@ -64,14 +64,15 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       >
         <AppIcon name="settings" />
       </button>
-      <!-- On "Your orders" the icon shows you are there: filled, and announced as the current page. -->
+      <!-- On "Your orders" a short bar under the icon shows you are there, like a chosen tab; it is announced as the current page. -->
       <RouterLink
+        v-slot="{ isExactActive }"
         :to="{ name: 'order-history' }"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press lg:-mr-2.5"
-        exact-active-class="bg-bar-press ring-1 ring-on-bar/40"
+        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press lg:-mr-2.5"
         :aria-label="t('order.historyTitle')"
       >
         <AppIcon name="history" />
+        <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-full bg-on-bar" aria-hidden="true" />
       </RouterLink>
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
