@@ -36,6 +36,7 @@
     },
     "searchAll": "Search all products",
     "searchLabel": "Search products by English or Spanish name",
+    "categoriesLabel": "Jump to a category",
     "noMatches": "Nothing in the list matches “{query}”.",
     "columns": {
       "product": "Product",

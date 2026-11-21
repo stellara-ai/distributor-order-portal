@@ -30,7 +30,7 @@ const groups = computed(() => {
   const catalog = order.catalog.data.value
   if (!catalog) return []
   const found = catalog.products.filter((product) => matchesSearch(product, query.value))
-  return groupByCategory(found, catalog.categories)
+  return groupByCategory(found, catalog.categories, locale.value as AppLocale)
 })
 
 const noMatches = computed(() => trimmed.value !== '' && groups.value.length === 0)
@@ -49,6 +49,12 @@ function askOffice() {
   requested.value = trimmed.value
   query.value = ''
   input.value?.focus()
+}
+
+/** Jumps to a category; it lands just under the column header. */
+function jumpTo(categoryId: string) {
+  const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  document.getElementById(`category-${categoryId}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
 }
 
 function retry() {
@@ -89,10 +95,30 @@ onMounted(() => input.value?.focus())
         <span>{{ t('order.request.added', { text: requested }) }}</span>
       </p>
     </div>
+    <nav
+      v-if="!loading && !failed && groups.length > 1"
+      class="flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none] lg:px-0"
+      :aria-label="t('order.categoriesLabel')"
+    >
+      <button
+        v-for="group in groups"
+        :key="group.category.id"
+        type="button"
+        class="pressable h-11 shrink-0 rounded-full border border-line px-4 text-sm font-semibold whitespace-nowrap text-ink active:bg-well"
+        @click="jumpTo(group.category.id)"
+      >
+        {{ group.category.name[locale as AppLocale] }}
+      </button>
+    </nav>
     <ColumnHeader v-if="loading || failed || groups.length > 0" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
-      <section v-for="group in groups" :key="group.category.id">
+      <section
+        v-for="group in groups"
+        :id="`category-${group.category.id}`"
+        :key="group.category.id"
+        class="scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))]"
+      >
         <CategoryBand :name="group.category.name[locale as AppLocale]" />
         <ul>
           <ProductRow
