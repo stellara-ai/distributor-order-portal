@@ -30,10 +30,10 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
 
 <template>
   <header
-    class="bg-brand px-2 pt-[env(safe-area-inset-top,0px)] text-on-brand lg:px-6"
+    class="bg-brand px-2 pt-[env(safe-area-inset-top,0px)] text-on-brand lg:px-0"
     :class="titleHidden ? 'pb-1' : 'pb-3'"
   >
-    <div class="mx-auto flex max-w-6xl items-center gap-1">
+    <div class="mx-auto flex max-w-6xl items-center gap-1 lg:px-6">
       <RouterLink
         v-if="back"
         :to="back"
@@ -56,7 +56,7 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
           alt=""
           width="132"
           height="45"
-          class="ml-1 hidden h-10 w-auto shrink-0 object-contain md:block"
+          class="ml-1 hidden h-10 w-auto shrink-0 object-contain md:block lg:ml-0"
           @error="logoFailed = true"
         />
       </template>
@@ -83,14 +83,14 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
       </button>
       <RouterLink
         :to="{ name: 'order-history' }"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-brand-press"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-brand-press lg:-mr-2.5"
         :aria-label="t('order.historyTitle')"
       >
         <AppIcon name="history" />
       </RouterLink>
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
-    <h1 v-else class="mx-auto mt-1 max-w-6xl px-2 text-[22px] leading-tight font-bold">{{ title }}</h1>
+    <h1 v-else class="mx-auto mt-1 max-w-6xl px-2 text-[22px] leading-tight font-bold lg:px-6">{{ title }}</h1>
     <SettingsDialog ref="settings" />
     <LocationDialog
       ref="dialog"
