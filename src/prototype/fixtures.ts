@@ -164,8 +164,9 @@ function demo(today: IsoDate): Dataset {
     // Today's orders are what the office inbox opens on: new ones to confirm, some needing a look.
     history: {
       'demo-main': [
-        main('1043', 3, 'confirmed', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]]),
-        main('1031', 6, 'confirmed', [['tomato', 4], ['lime', 2], ['pepper', 1], ['eggs', 2], ['rolls', 8], ['rice', 1], ['beans', 4]]),
+        at('1050', 'demo-main', 0, 'sent', [['romaine', 2], ['milk', 24], ['eggs', 2], ['cuban', 30], ['chicken', 3]], { at: '11:40' }),
+        main('1043', 3, 'delivered', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]]),
+        main('1031', 6, 'delivered', [['tomato', 4], ['lime', 2], ['pepper', 1], ['eggs', 2], ['rolls', 8], ['rice', 1], ['beans', 4]]),
         main('1019', 10, 'delivered', [['romaine', 2], ['potato', 2], ['milk', 24], ['mozzarella', 6], ['beef', 2], ['oil', 1], ['coffee', 2]]),
         main('1008', 13, 'delivered', [['onion', 2], ['milk', 28], ['tortilla', 10], ['turkey', 6]]),
         main('0991', 20, 'delivered', [['butter', 1], ['flour', 1]]),

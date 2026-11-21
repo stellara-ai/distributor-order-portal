@@ -6,8 +6,11 @@ import { useFormat } from '@/app/format'
 import type { AppLocale } from '@/app/i18n'
 import { useOrder } from './useOrder'
 
-/** On a desktop, the order beside the list, in place of the bottom bar. */
-defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string }>()
+/**
+ * On a desktop, the order beside the list, in place of the bottom bar. Compact leaves
+ * out the products, for a screen that shows another panel above it.
+ */
+defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string; compact?: boolean }>()
 const emit = defineEmits<{ action: [] }>()
 
 const { t, locale } = useI18n()
@@ -26,8 +29,8 @@ const order = useOrder()
     <div v-if="!order.ready.value" class="h-24 px-4 py-6" aria-hidden="true">
       <span class="block h-4 w-40 animate-pulse rounded bg-well motion-reduce:animate-none" />
     </div>
-    <p v-else-if="order.isEmpty.value" class="px-4 py-6 text-sm text-muted">{{ t('order.summary.empty') }}</p>
-    <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain px-4 py-2">
+    <p v-else-if="order.isEmpty.value && !compact" class="px-4 py-6 text-sm text-muted">{{ t('order.summary.empty') }}</p>
+    <ul v-else-if="!compact" class="max-h-[50dvh] overflow-y-auto overscroll-contain px-4 py-2">
       <li v-for="line in order.lines.value" :key="line.product.id" class="flex gap-3 py-1.5 text-sm">
         <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ line.product.name[locale as AppLocale] }}</span>

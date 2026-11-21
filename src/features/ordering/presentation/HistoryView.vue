@@ -1,42 +1,48 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import type { Thousandths } from '@core/money'
-import { summarizeOrder } from '@core/ordering'
 
 import { useFormat } from '@/app/format'
-import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
+import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
 import { useHistoryQuery } from '../data/queries'
-import type { OrderStatus, PastOrder } from '../model'
+import type { PastOrder } from '../model'
+import { splitHistory } from './history'
+import HistoryRow from './HistoryRow.vue'
 import ListStatus from './ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
+import PastOrderLines from './PastOrderLines.vue'
 import { useOrder } from './useOrder'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const route = useRoute()
 const router = useRouter()
 const format = useFormat()
 const order = useOrder()
 const history = useHistoryQuery(order.locationId)
+const desk = useMediaQuery(deskQuery)
 
 const open = ref<string>()
+const showOlder = ref(false)
 const pending = ref<PastOrder>()
 const confirm = ref<HTMLDialogElement>()
 
 const orders = computed(() => history.data.value ?? [])
+const today = computed(() => order.session.data.value?.today)
+const split = computed(() => (today.value ? splitHistory(orders.value, today.value, { showOlder: showOlder.value }) : undefined))
 
-const statusStyle: Record<OrderStatus, string> = {
-  sent: 'bg-waiting-tint text-waiting',
-  confirmed: 'bg-ok-tint text-ok',
-  delivered: 'bg-well text-ink',
-}
+// On a desk the open order lives in the address, so a refresh keeps it; it starts on the next delivery.
+const selected = computed<PastOrder | undefined>(() => {
+  const reference = route.query.order
+  const chosen = typeof reference === 'string' ? orders.value.find((item) => item.reference === reference) : undefined
+  return chosen ?? split.value?.upcoming[0] ?? split.value?.pastMonths[0]?.orders[0]
+})
 
-function statusLabel(status: OrderStatus): string {
-  if (status === 'sent') return t('order.status.sent')
-  if (status === 'confirmed') return t('order.status.confirmed')
-  return t('order.status.delivered')
+function select(past: PastOrder) {
+  router.replace({ query: { ...route.query, order: past.reference } })
 }
 
 function orderAgain(past: PastOrder) {
@@ -69,59 +75,93 @@ function apply(past: PastOrder) {
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
-    <ListStatus v-if="history.isPending.value || history.isError.value" :failed="history.isError.value" @retry="history.refetch()" />
+    <ListStatus
+      v-if="history.isPending.value || history.isError.value || !split"
+      :failed="history.isError.value"
+      @retry="history.refetch()"
+    />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
-    <ul v-else>
-      <li v-for="past in orders" :key="past.reference" class="border-b border-line px-4 py-4 lg:px-3">
-        <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-          <div class="min-w-0">
-            <p class="text-lg font-bold">{{ t('order.forDay', { day: format.day(past.deliveryDate) }) }}</p>
-            <p class="text-sm text-muted">
-              {{ t('order.sentAt', { reference: past.reference, time: format.dateTime(past.sentAt) }) }}
-            </p>
-          </div>
-          <span class="rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap" :class="statusStyle[past.status]">
-            {{ statusLabel(past.status) }}
-          </span>
-        </div>
-        <p class="tabular mt-2 flex flex-wrap items-baseline gap-x-3">
-          <span class="text-sm text-muted">{{ t('order.summary.products', summarizeOrder(past.lines).productCount) }}</span>
-          <span class="text-lg font-bold">{{ format.money(summarizeOrder(past.lines).total) }}</span>
+    <template v-else>
+      <section aria-labelledby="history-upcoming">
+        <h2 id="history-upcoming" class="px-4 pt-5 pb-2 text-sm font-bold tracking-wide text-muted uppercase lg:px-3">
+          {{ t('order.historyUpcoming') }}
+        </h2>
+        <p v-if="split.upcoming.length === 0" class="border-b border-line px-4 pb-4 text-muted lg:px-3">
+          {{ t('order.historyNoneUpcoming') }}
         </p>
-        <div class="mt-3 flex flex-wrap gap-2">
+        <ul v-else class="border-t border-line">
+          <HistoryRow
+            v-for="past in split.upcoming"
+            :key="past.reference"
+            :order="past"
+            :desk="desk"
+            :expanded="open === past.reference"
+            :selected="desk && selected?.reference === past.reference"
+            @toggle="open = open === past.reference ? undefined : past.reference"
+            @select="select(past)"
+            @order-again="orderAgain(past)"
+          />
+        </ul>
+      </section>
+
+      <section v-if="split.pastMonths.length > 0 || split.olderCount > 0" aria-labelledby="history-past">
+        <h2 id="history-past" class="px-4 pt-6 pb-1 text-sm font-bold tracking-wide text-muted uppercase lg:px-3">
+          {{ t('order.historyPast') }}
+        </h2>
+        <template v-for="group in split.pastMonths" :key="group.month">
+          <h3 class="px-4 pt-3 pb-2 font-bold lg:px-3">{{ format.month(group.month) }}</h3>
+          <ul class="border-t border-line">
+            <HistoryRow
+              v-for="past in group.orders"
+              :key="past.reference"
+              :order="past"
+              :desk="desk"
+              :expanded="open === past.reference"
+              :selected="desk && selected?.reference === past.reference"
+              @toggle="open = open === past.reference ? undefined : past.reference"
+              @select="select(past)"
+              @order-again="orderAgain(past)"
+            />
+          </ul>
+        </template>
+        <div v-if="split.olderCount > 0" class="px-4 pt-4 lg:px-3">
           <button
             type="button"
-            class="pressable flex h-11 items-center gap-2 rounded-lg bg-brand px-4 font-semibold text-on-brand active:bg-brand-press"
-            @click="orderAgain(past)"
+            class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-line-strong px-4 font-semibold active:bg-well"
+            @click="showOlder = true"
+          >
+            {{ t('order.historyShowOlder', { n: split.olderCount }) }}
+          </button>
+        </div>
+      </section>
+    </template>
+
+    <template v-if="desk && split && orders.length > 0" #aside>
+      <section
+        v-if="selected"
+        class="flex min-h-72 flex-col rounded-xl border border-line-strong bg-ground"
+        :aria-label="t('order.forDay', { day: format.day(selected.deliveryDate) })"
+      >
+        <div class="shrink-0 border-b border-line px-4 py-3">
+          <h2 class="text-lg font-bold">{{ t('order.forDay', { day: format.day(selected.deliveryDate) }) }}</h2>
+          <p class="text-sm text-muted">
+            {{ t('order.sentAt', { reference: selected.reference, time: format.dateTime(selected.sentAt) }) }}
+          </p>
+        </div>
+        <PastOrderLines :order="selected" class="px-4 py-2" />
+        <div class="shrink-0 border-t border-line p-3">
+          <button
+            type="button"
+            class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 font-semibold text-on-brand active:bg-brand-press"
+            @click="orderAgain(selected)"
           >
             <AppIcon name="repeat" :size="20" />
             <span>{{ t('order.orderAgain') }}</span>
           </button>
-          <button
-            type="button"
-            class="pressable flex h-11 items-center gap-1 rounded-lg border border-line px-4 font-semibold active:bg-well"
-            :aria-expanded="open === past.reference"
-            @click="open = open === past.reference ? undefined : past.reference"
-          >
-            <span>{{ open === past.reference ? t('order.hideProducts') : t('order.showProducts') }}</span>
-            <AppIcon :name="open === past.reference ? 'chevron-down' : 'chevron-right'" :size="18" />
-          </button>
         </div>
-        <ul v-if="open === past.reference" class="mt-3 rounded-lg bg-well px-3 py-2">
-          <li v-for="line in past.lines" :key="line.productId" class="flex gap-3 py-1 text-sm">
-            <span class="tabular w-12 shrink-0 text-right font-bold">{{ format.quantity(line.quantity) }}</span>
-            <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-              {{ line.name[locale as AppLocale] }}
-              <span class="text-muted">{{ line.unit[locale as AppLocale] }}</span>
-            </span>
-          </li>
-          <li v-for="request in past.requests" :key="request.id" class="flex gap-3 py-1 text-sm">
-            <span class="tabular w-12 shrink-0 text-right font-bold">{{ format.quantity(request.quantity) }}</span>
-            <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ request.text }}</span>
-          </li>
-        </ul>
-      </li>
-    </ul>
+      </section>
+      <p v-else class="rounded-xl border border-line px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
+    </template>
 
     <dialog
       ref="confirm"

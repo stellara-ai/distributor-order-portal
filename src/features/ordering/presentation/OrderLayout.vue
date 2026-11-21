@@ -72,8 +72,19 @@ watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
         <slot />
       </main>
       <aside v-if="actionLabel" class="hidden lg:block">
-        <div class="sticky top-4">
+        <!--
+          A screen may add its own panel above the summary on a desk, such as the past order it has open.
+          The column then fits the window: that panel shrinks to its own minimum height and scrolls inside,
+          the summary keeps its button in view, and only a very short window scrolls the column.
+        -->
+        <div
+          class="sticky top-4 flex flex-col gap-4"
+          :class="$slots.aside ? 'max-h-[calc(100dvh-var(--prototype-strip,0px)-8.5rem)] overflow-y-auto overscroll-contain' : ''"
+        >
+          <slot name="aside" />
           <OrderSummaryPanel
+            class="shrink-0"
+            :compact="!!$slots.aside"
             :action-label="actionLabel"
             :disabled="actionDisabled"
             :busy="actionBusy"

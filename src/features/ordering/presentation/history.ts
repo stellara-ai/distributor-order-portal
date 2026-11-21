@@ -1,0 +1,55 @@
+/**
+ * A location's orders as the chef reads them: what is on its way, then what came
+ * before. Upcoming is anything not yet delivered, soonest first. Past is newest
+ * first, by month, and starts with the last two months; older orders wait behind
+ * "Show older".
+ */
+
+import type { IsoDate } from '@core/ordering'
+
+import type { PastOrder } from '../model'
+
+export interface MonthGroup {
+  /** YYYY-MM of the delivery day. */
+  month: string
+  orders: PastOrder[]
+}
+
+export interface SplitHistory {
+  upcoming: PastOrder[]
+  pastMonths: MonthGroup[]
+  /** Past orders left out until the chef asks for them. */
+  olderCount: number
+}
+
+const MONTHS_SHOWN = 2
+
+function monthsBefore(today: IsoDate, months: number): IsoDate {
+  const [year, month, day] = today.split('-').map(Number) as [number, number, number]
+  return new Date(Date.UTC(year, month - 1 - months, day)).toISOString().slice(0, 10)
+}
+
+export function splitHistory(orders: readonly PastOrder[], today: IsoDate, options: { showOlder?: boolean } = {}): SplitHistory {
+  const isUpcoming = (order: PastOrder) => order.status !== 'delivered' && order.deliveryDate >= today
+
+  const upcoming = orders
+    .filter(isUpcoming)
+    .sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate) || a.sentAt.localeCompare(b.sentAt))
+
+  const past = orders
+    .filter((order) => !isUpcoming(order))
+    .sort((a, b) => b.deliveryDate.localeCompare(a.deliveryDate) || b.sentAt.localeCompare(a.sentAt))
+
+  const cutoff = monthsBefore(today, MONTHS_SHOWN)
+  const shown = options.showOlder ? past : past.filter((order) => order.deliveryDate >= cutoff)
+
+  const pastMonths: MonthGroup[] = []
+  for (const order of shown) {
+    const month = order.deliveryDate.slice(0, 7)
+    const last = pastMonths.at(-1)
+    if (last?.month === month) last.orders.push(order)
+    else pastMonths.push({ month, orders: [order] })
+  }
+
+  return { upcoming, pastMonths, olderCount: past.length - shown.length }
+}

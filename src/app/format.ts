@@ -44,9 +44,18 @@ export function useFormat() {
     )
   }
 
+  /** A month and year from YYYY-MM for a heading, such as "November 2026" or "Noviembre de 2026". */
+  function month(yearMonth: string): string {
+    const text = new Intl.DateTimeFormat(tag.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+      new Date(`${yearMonth}-15T12:00:00Z`),
+    )
+    // Spanish writes months in lower case; a heading still starts with a capital.
+    return text.charAt(0).toLocaleUpperCase(tag.value) + text.slice(1)
+  }
+
   function dateTime(timestamp: string): string {
     return new Intl.DateTimeFormat(tag.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(timestamp))
   }
 
-  return { money, quantity, day, weekday, dayOfMonth, dateTime }
+  return { money, quantity, day, weekday, dayOfMonth, month, dateTime }
 }

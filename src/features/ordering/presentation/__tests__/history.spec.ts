@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest'
+
+import type { PastOrder } from '../../model'
+import { splitHistory } from '../history'
+
+function order(reference: string, deliveryDate: string, status: PastOrder['status'] = 'delivered', sentAt = `${deliveryDate}T08:00:00Z`): PastOrder {
+  return { reference, locationId: 'kitchen', sentAt, deliveryDate, status, note: '', requests: [], lines: [] }
+}
+
+const today = '2026-11-20'
+
+describe('a location’s orders, upcoming and past', () => {
+  it('puts orders not yet delivered under upcoming, soonest first', () => {
+    const { upcoming } = splitHistory(
+      [order('sun', '2026-11-22', 'sent'), order('tomorrow', '2026-11-21', 'confirmed'), order('today', '2026-11-20', 'sent')],
+      today,
+    )
+    expect(upcoming.map((item) => item.reference)).toEqual(['today', 'tomorrow', 'sun'])
+  })
+
+  it('puts delivered orders and earlier days under past, newest first, grouped by month', () => {
+    const { pastMonths } = splitHistory(
+      [order('nov-12', '2026-11-12'), order('oct-30', '2026-10-30'), order('nov-18', '2026-11-18', 'confirmed'), order('oct-02', '2026-10-02')],
+      today,
+    )
+    expect(pastMonths).toEqual([
+      { month: '2026-11', orders: [expect.objectContaining({ reference: 'nov-18' }), expect.objectContaining({ reference: 'nov-12' })] },
+      { month: '2026-10', orders: [expect.objectContaining({ reference: 'oct-30' }), expect.objectContaining({ reference: 'oct-02' })] },
+    ])
+  })
+
+  it('treats a delivered order as past even when its day is today', () => {
+    const { upcoming, pastMonths } = splitHistory([order('done', '2026-11-20', 'delivered')], today)
+    expect(upcoming).toEqual([])
+    expect(pastMonths[0]?.orders[0]?.reference).toBe('done')
+  })
+
+  it('shows the last two months of past orders and counts the older ones', () => {
+    const orders = [order('recent', '2026-10-01'), order('edge', '2026-09-20'), order('old', '2026-09-19'), order('older', '2026-06-01')]
+    const shown = splitHistory(orders, today)
+    expect(shown.pastMonths.flatMap((group) => group.orders.map((item) => item.reference))).toEqual(['recent', 'edge'])
+    expect(shown.olderCount).toBe(2)
+    const all = splitHistory(orders, today, { showOlder: true })
+    expect(all.pastMonths.flatMap((group) => group.orders.map((item) => item.reference))).toEqual(['recent', 'edge', 'old', 'older'])
+    expect(all.olderCount).toBe(0)
+  })
+})
