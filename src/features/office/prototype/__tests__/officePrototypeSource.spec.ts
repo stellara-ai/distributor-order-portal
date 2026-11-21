@@ -123,7 +123,7 @@ describe('the office prototype source', () => {
     expect((await pricing).lines.find((line) => line.productId === 'coffee')?.unitPrice).toBe(6_450)
 
     const chef = createPrototypeSource('demo', { ...online, failFirstSend: false })
-    const catalog = chef.getCatalog()
+    const catalog = chef.getCatalog('demo-main')
     await vi.runAllTimersAsync()
     expect((await catalog).products.find((product) => product.id === 'coffee')?.unitPrice).toBe(6_450)
   })

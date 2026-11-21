@@ -18,8 +18,12 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
   const today = todayInMiami()
   const book = createOrderBook(datasetId, today)
   const { dataset } = book
-  // The chef's locations all belong to one client; the prototype names clients by name.
-  const clientName = dataset.locations[0]?.clientName ?? ''
+  // A location's catalog carries its client's prices; the prototype names clients by name.
+  function clientOf(locationId: string): string {
+    const location = dataset.locations.find((item) => item.id === locationId)
+    if (!location) throw new Error(`Unknown location ${locationId}`)
+    return location.clientName
+  }
   const failedOnce = new Set<string>()
 
   async function call<T>(read: () => T): Promise<T> {
@@ -32,7 +36,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
     getSession: () =>
       call(() => ({ brand: prototypeBrand, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, today })),
-    getCatalog: () => call(() => book.catalogFor(clientName)),
+    getCatalog: (locationId) => call(() => book.catalogFor(clientOf(locationId))),
     // Built from the location's history the way the server will: the last four weeks.
     getUsual: (locationId) =>
       call(() =>
@@ -61,7 +65,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
           note: submission.note,
           requests: submission.requests,
           lines: submission.lines.map(({ productId, quantity }) => {
-            const product = book.catalogFor(clientName).products.find((item) => item.id === productId)
+            const product = book.catalogFor(clientOf(submission.locationId)).products.find((item) => item.id === productId)
             if (!product) throw new Error(`Unknown product ${productId}`)
             // The price is the business's, read here, never one sent by the screen.
             return { productId, name: product.name, unit: product.unit, unitPrice: product.unitPrice, quantity }
