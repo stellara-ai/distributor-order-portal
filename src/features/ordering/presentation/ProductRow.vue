@@ -49,11 +49,13 @@ function toggleEditing() {
     <div :class="rowGrid" class="min-h-11">
       <div class="min-w-0 py-1">
         <p class="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</p>
-        <p class="mt-0.5 flex flex-wrap gap-x-2 text-sm leading-snug text-muted md:hidden">
-          <span class="[overflow-wrap:anywhere]">{{ unit }}</span>
-          <span class="tabular whitespace-nowrap sm:hidden" :class="priced ? 'font-semibold text-ink' : ''">
-            {{ price }}
-          </span>
+        <p class="mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere] md:hidden">{{ unit }}</p>
+        <!-- On a phone the price always has its own line, so every row reads the same way. -->
+        <p
+          class="tabular text-[15px] leading-snug sm:hidden"
+          :class="priced ? 'font-semibold text-ink' : 'text-muted'"
+        >
+          {{ price }}
         </p>
       </div>
       <p class="hidden text-sm leading-snug text-muted [overflow-wrap:anywhere] md:block">{{ unit }}</p>
