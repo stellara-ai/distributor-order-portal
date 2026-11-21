@@ -16,6 +16,16 @@
     "settings": {
       "title": "Ajustes",
       "language": "Idioma · Language",
+      "appearance": "Apariencia",
+      "appearanceAuto": "Automática",
+      "appearanceLight": "Clara",
+      "appearanceDark": "Oscura",
+      "appearanceContrast": "Alto contraste",
+      "appearanceHint": "Automática sigue a su teléfono. Alto contraste se lee mejor bajo el sol.",
+      "textSize": "Tamaño del texto",
+      "textStandard": "Normal",
+      "textLarge": "Grande",
+      "textLargest": "Muy grande",
       "openOn": "Abrir en",
       "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
     },

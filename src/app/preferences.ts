@@ -1,8 +1,10 @@
 import { defineStore } from 'pinia'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import * as z from 'zod'
 
 import { readStored, writeStored } from '@/shared/deviceStorage'
+import { type Appearance, appearances, applyAppearance, resolveTheme, type TextSize, textSizes } from './appearance'
+import { matchStatusBar } from './brand'
 import { type AppLocale, i18n, supportedLocales } from './i18n'
 
 /** Which list the ordering screens open on: the location's usual products, or every product. */
@@ -14,27 +16,55 @@ const schema = z.object({
   locale: z.enum(supportedLocales).optional(),
   locationId: z.string().optional(),
   startView: z.enum(startViews).optional(),
+  appearance: z.enum(appearances).optional(),
+  textSize: z.enum(textSizes).optional(),
 })
+
+const darkQuery = '(prefers-color-scheme: dark)'
 
 /**
  * Choices kept on this device: the screen language, the location last ordered
- * for, and the list ordering opens on. They move to the user's profile once
- * sign-in exists, so they follow the person to another phone.
+ * for, the list ordering opens on, the appearance and the text size. They move
+ * to the user's profile once sign-in exists, so they follow the person to another phone.
  */
 export const usePreferencesStore = defineStore('preferences', () => {
   const stored = readStored(storageKey, schema) ?? {}
   const locale = ref<AppLocale>(stored.locale ?? i18n.global.locale.value)
   const locationId = ref<string | undefined>(stored.locationId)
   const startView = ref<StartView>(stored.startView ?? 'usual')
+  const appearance = ref<Appearance>(stored.appearance ?? 'auto')
+  const textSize = ref<TextSize>(stored.textSize ?? 'standard')
+
+  // "Automatic" follows the phone, including when the phone switches at sunset.
+  const media = globalThis.matchMedia?.(darkQuery)
+  const phoneIsDark = ref(media?.matches ?? false)
+  media?.addEventListener('change', (event) => (phoneIsDark.value = event.matches))
+  const theme = computed(() => resolveTheme(appearance.value, phoneIsDark.value))
 
   watch(
-    [locale, locationId, startView],
+    [locale, locationId, startView, appearance, textSize],
     () => {
       i18n.global.locale.value = locale.value
-      writeStored(storageKey, { locale: locale.value, locationId: locationId.value, startView: startView.value })
+      writeStored(storageKey, {
+        locale: locale.value,
+        locationId: locationId.value,
+        startView: startView.value,
+        appearance: appearance.value,
+        textSize: textSize.value,
+      })
     },
     { immediate: true },
   )
 
-  return { locale, locationId, startView }
+  watch(
+    [theme, textSize],
+    () => {
+      if (typeof document === 'undefined') return
+      applyAppearance(theme.value, textSize.value)
+      matchStatusBar()
+    },
+    { immediate: true },
+  )
+
+  return { locale, locationId, startView, appearance, textSize, theme }
 })

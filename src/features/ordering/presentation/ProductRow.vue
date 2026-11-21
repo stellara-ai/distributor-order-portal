@@ -56,7 +56,7 @@ function toggleEditing() {
     :class="editing ? 'bg-brand-tint' : 'bg-ground'"
   >
     <div :class="rowGrid" class="min-h-11">
-      <div class="flex min-w-0 items-start gap-3 py-1 md:items-center">
+      <div class="order-name flex min-w-0 items-start gap-3 py-1 md:items-center">
         <span v-if="showPhoto" class="mt-0.5 hidden size-12 shrink-0 overflow-hidden rounded-lg bg-well sm:block">
           <img
             v-if="product.photo && !photoFailed"
@@ -72,30 +72,31 @@ function toggleEditing() {
         </span>
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</p>
-          <p class="mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere] md:hidden">{{ unit }}</p>
+          <p class="order-unit-inline mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
           <!-- On a phone the price always has its own line, so every row reads the same way. -->
           <p
-            class="tabular text-[15px] leading-snug sm:hidden"
+            class="tabular text-[0.9375rem] leading-snug sm:hidden"
             :class="priced ? 'font-semibold text-ink' : 'text-muted'"
           >
             {{ price }}
           </p>
         </div>
       </div>
-      <p class="hidden text-sm leading-snug text-muted [overflow-wrap:anywhere] md:block">{{ unit }}</p>
+      <p class="order-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
       <p
-        class="tabular hidden text-right text-[15px] leading-snug sm:block"
+        class="tabular hidden text-right text-[0.9375rem] leading-snug sm:block"
         :class="priced ? 'font-semibold text-ink' : 'text-muted'"
       >
         {{ price }}
       </p>
-      <p class="tabular text-right text-[15px] text-faint">
+      <p class="order-last tabular text-right text-[0.9375rem] text-faint">
         <span v-if="lastQuantity !== undefined && lastQuantity > 0">
           <span class="sr-only">{{ t('order.columns.last') }}</span>
           {{ format.quantity(lastQuantity) }}
         </span>
       </p>
       <QuantityControl
+        class="order-quantity"
         :quantity="quantity"
         :label="name"
         :editing="editing"

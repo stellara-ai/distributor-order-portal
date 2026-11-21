@@ -26,7 +26,7 @@ defineExpose({ open })
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink backdrop:bg-ink/40 sm:m-auto sm:max-w-md sm:rounded-2xl"
+    class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-2xl"
     :aria-label="t('order.location.choose')"
     @click.self="dialog?.close()"
   >
@@ -53,7 +53,7 @@ defineExpose({ open })
             <span class="block font-semibold [overflow-wrap:anywhere]">{{ location.name }}</span>
             <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ location.clientName }}</span>
           </span>
-          <AppIcon v-if="location.id === currentId" name="check" class="text-brand" />
+          <AppIcon v-if="location.id === currentId" name="check" class="text-brand-text" />
         </button>
       </li>
     </ul>

@@ -23,7 +23,8 @@ export class PrototypeNetworkError extends Error {
 
 /**
  * The prototype business's brand, from its brand board: Ivory top bar with the
- * light logo and Warm Brown text, Leaf Green for actions and entered quantities.
+ * light logo and Warm Brown text (Warm Brown bar with the dark logo in dark
+ * appearance), Leaf Green for actions and entered quantities.
  * The logo files are kept on this computer only (git ignores the folder).
  */
 const prototypeBrand: BusinessBrand = {
@@ -31,7 +32,14 @@ const prototypeBrand: BusinessBrand = {
   onPrimary: '#FFFFFF',
   bar: '#F1F0E5',
   onBar: '#521F12',
-  logo: { symbol: '/prototype-brand/logo-symbol.png', wordmark: '/prototype-brand/logo-wordmark.png' },
+  barDark: '#521F12',
+  onBarDark: '#F1F0E5',
+  logo: {
+    symbol: '/prototype-brand/logo-symbol.png',
+    wordmark: '/prototype-brand/logo-wordmark.png',
+    symbolDark: '/prototype-brand/logo-symbol-dark.png',
+    wordmarkDark: '/prototype-brand/logo-wordmark-dark.png',
+  },
 }
 
 /** A short pause, so loading states show as they will on a real connection. */

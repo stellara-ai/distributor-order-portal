@@ -29,7 +29,7 @@ const order = useOrder()
     <p v-else-if="order.isEmpty.value" class="px-4 py-6 text-sm text-muted">{{ t('order.summary.empty') }}</p>
     <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain px-4 py-2">
       <li v-for="line in order.lines.value" :key="line.product.id" class="flex gap-3 py-1.5 text-sm">
-        <span class="tabular w-10 shrink-0 text-right font-bold text-brand">{{ format.quantity(line.quantity) }}</span>
+        <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ line.product.name[locale as AppLocale] }}</span>
         <span class="tabular shrink-0 text-right" :class="line.product.unitPrice === null ? 'text-muted' : ''">
           {{
@@ -40,7 +40,7 @@ const order = useOrder()
         </span>
       </li>
       <li v-for="request in order.orderedRequests.value" :key="request.id" class="flex gap-3 py-1.5 text-sm">
-        <span class="tabular w-10 shrink-0 text-right font-bold text-brand">{{ format.quantity(request.quantity) }}</span>
+        <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(request.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ request.text }}</span>
         <span class="shrink-0 text-muted">{{ t('order.request.short') }}</span>
       </li>

@@ -16,6 +16,16 @@
     "settings": {
       "title": "Settings",
       "language": "Language · Idioma",
+      "appearance": "Appearance",
+      "appearanceAuto": "Automatic",
+      "appearanceLight": "Light",
+      "appearanceDark": "Dark",
+      "appearanceContrast": "High contrast",
+      "appearanceHint": "Automatic follows your phone. High contrast is easiest to read in bright sun.",
+      "textSize": "Text size",
+      "textStandard": "Standard",
+      "textLarge": "Large",
+      "textLargest": "Largest",
       "openOn": "Open on",
       "openOnHint": "The list you see first when you open the app. You can switch at the top at any time."
     },

@@ -67,3 +67,4 @@ Each distributor gets the app under its own domain and its own colours. Every ac
 - Spanish and English are equal; no layout may depend on English word lengths.
 - Readable at arm's length under bright light, with wet or gloved hands: large type for names, prices and quantities, strong contrast.
 - Reduced motion is respected.
+- Each person chooses an appearance (automatic, light, dark, high contrast) and a text size (standard, large, largest). High contrast is for bright sun and low vision: a driver with diabetes may not see well in direct Florida sun.

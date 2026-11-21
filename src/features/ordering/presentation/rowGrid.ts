@@ -1,8 +1,9 @@
 /**
  * The columns of the order list, shared by the column header and every row so
- * they always line up. Phone: product, last, quantity (price and unit sit under
- * the name). From 640 px the price gets its column; from 768 px the unit does.
- * The quantity column is the same width at every size, so the eye runs straight down it.
+ * they always line up. The layout lives in `assets/main.css` (`.order-grid`)
+ * because it depends on the text size setting as well as the screen width:
+ * phone: product, last, quantity (unit and price under the name); from 640 px
+ * the price gets its column; from 768 px the unit does, unless the text is large.
+ * With large text on a phone the name takes its own line above the controls.
  */
-export const rowGrid =
-  'grid items-center gap-x-2 grid-cols-[minmax(0,1fr)_3rem_9rem] sm:grid-cols-[minmax(0,1fr)_5.5rem_3rem_9rem] md:grid-cols-[minmax(0,1fr)_9rem_5.5rem_3.5rem_9rem]'
+export const rowGrid = 'order-grid'

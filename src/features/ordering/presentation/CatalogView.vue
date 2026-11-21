@@ -87,7 +87,7 @@ onMounted(() => {
           autocomplete="off"
           autocorrect="off"
           :placeholder="t('order.searchAll')"
-          class="h-12 w-full rounded-xl border border-line-strong bg-ground pr-3 pl-10 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand"
+          class="h-12 w-full rounded-xl border border-line-strong bg-ground pr-3 pl-10 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text"
         />
       </label>
       <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>

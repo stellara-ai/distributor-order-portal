@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { AppLocale } from '@/app/i18n'
+import type { Appearance, TextSize } from '@/app/appearance'
 import { type StartView, usePreferencesStore } from '@/app/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
 
@@ -24,9 +25,24 @@ const languages: { value: AppLocale; label: string }[] = [
 ]
 
 const option =
-  'pressable flex min-h-12 flex-1 items-center justify-center rounded-lg px-3 text-[15px] font-semibold leading-tight'
+  'pressable flex min-h-12 flex-1 items-center justify-center rounded-lg px-3 text-[0.9375rem] font-semibold leading-tight'
 const chosen = 'bg-brand text-on-brand'
 const notChosen = 'bg-ground text-ink border border-line active:bg-well'
+
+const appearanceChoices: Appearance[] = ['auto', 'light', 'dark', 'contrast']
+function appearanceLabel(choice: Appearance): string {
+  if (choice === 'auto') return t('order.settings.appearanceAuto')
+  if (choice === 'light') return t('order.settings.appearanceLight')
+  if (choice === 'dark') return t('order.settings.appearanceDark')
+  return t('order.settings.appearanceContrast')
+}
+
+const textSizeChoices: TextSize[] = ['standard', 'large', 'largest']
+function textSizeLabel(size: TextSize): string {
+  if (size === 'standard') return t('order.settings.textStandard')
+  if (size === 'large') return t('order.settings.textLarge')
+  return t('order.settings.textLargest')
+}
 
 function startViewLabel(view: StartView): string {
   return view === 'usual' ? t('order.usualTitle') : t('order.catalogTitle')
@@ -36,7 +52,7 @@ function startViewLabel(view: StartView): string {
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink backdrop:bg-ink/40 sm:m-auto sm:max-w-md sm:rounded-2xl"
+    class="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-ground p-0 text-ink backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-2xl"
     aria-labelledby="settings-title"
     @click.self="dialog?.close()"
   >
@@ -65,6 +81,38 @@ function startViewLabel(view: StartView): string {
             @click="preferences.locale = language.value"
           >
             {{ language.label }}
+          </button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.settings.appearance') }}</legend>
+        <div class="mt-2 grid grid-cols-2 gap-2">
+          <button
+            v-for="choice in appearanceChoices"
+            :key="choice"
+            type="button"
+            :class="[option, preferences.appearance === choice ? chosen : notChosen]"
+            :aria-pressed="preferences.appearance === choice"
+            @click="preferences.appearance = choice"
+          >
+            {{ appearanceLabel(choice) }}
+          </button>
+        </div>
+        <p class="mt-2 text-sm text-muted">{{ t('order.settings.appearanceHint') }}</p>
+      </fieldset>
+      <fieldset>
+        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.settings.textSize') }}</legend>
+        <div class="mt-2 flex gap-2">
+          <button
+            v-for="(size, index) in textSizeChoices"
+            :key="size"
+            type="button"
+            :class="[option, preferences.textSize === size ? chosen : notChosen]"
+            :style="{ fontSize: ['0.9375rem', '1.0625rem', '1.1875rem'][index] }"
+            :aria-pressed="preferences.textSize === size"
+            @click="preferences.textSize = size"
+          >
+            {{ textSizeLabel(size) }}
           </button>
         </div>
       </fieldset>

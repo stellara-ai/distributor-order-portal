@@ -1,32 +1,34 @@
 @import "tailwindcss";
 
 /*
- * Brand colours. The defaults are Stellara's (the platform's own brand), used until
- * a business sets its own; a signed-in user's business overrides these variables
- * at runtime (`src/app/brand.ts`). `inline` makes the utilities emit var(--brand-*)
- * directly, so an override set on any ancestor takes effect. Everything tinted by
- * the brand is mixed from these, so one change restyles it all.
+ * Brand colours. A business's own colours arrive as --business-* variables
+ * (`src/app/brand.ts`, from the database); anything it has not set falls back to
+ * Stellara's brand, the platform default. The --brand-* values the screens use are
+ * worked out from them below, per appearance. `inline` makes the utilities emit
+ * var(--brand-*) directly, so the values follow the appearance and the business.
  */
 :root {
-  /* Main actions and entered quantities: Stellara electric violet. */
-  --brand-primary: #7c3aed;
-  --brand-accent: #7c3aed;
-  /* Text and icons drawn on the primary colour. */
-  --brand-contrast: #ffffff;
+  --brand-primary: var(--business-primary, #7c3aed);
+  --brand-contrast: var(--business-on-primary, #ffffff);
+  /* The colour of main buttons. */
+  --brand-action: var(--brand-primary);
+  /* Brand-coloured text and numbers (entered quantities) on the page's ground. */
+  --brand-text: var(--brand-primary);
+  --brand-tint: color-mix(in oklab, var(--brand-primary) 9%, var(--color-ground));
   /* The top bar, which may be lighter than the actions (a business whose logo is made for light backgrounds). */
-  --brand-bar: var(--brand-primary);
-  --brand-on-bar: var(--brand-contrast);
+  --brand-bar: var(--business-bar, var(--brand-primary));
+  --brand-on-bar: var(--business-on-bar, var(--brand-contrast));
 }
 
 @theme inline {
-  --color-brand: var(--brand-primary);
-  --color-accent: var(--brand-accent);
+  --color-brand: var(--brand-action);
+  --color-brand-text: var(--brand-text);
   --color-on-brand: var(--brand-contrast);
-  --color-brand-tint: color-mix(in oklab, var(--brand-primary) 9%, white);
-  --color-brand-press: color-mix(in oklab, var(--brand-primary) 82%, black);
+  --color-brand-tint: var(--brand-tint);
+  --color-brand-press: color-mix(in oklab, var(--brand-action) 82%, black);
   --color-bar: var(--brand-bar);
   --color-on-bar: var(--brand-on-bar);
-  --color-bar-press: color-mix(in oklab, var(--brand-bar) 88%, black);
+  --color-bar-press: color-mix(in oklab, var(--brand-bar) 86%, black);
 }
 
 /*
@@ -55,6 +57,60 @@
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/*
+ * Appearances, chosen in settings (`src/app/appearance.ts` sets data-theme).
+ * Light is the default above. Dark is for indoors and at night. High contrast is
+ * for bright sun and low vision: pure black text, no grey text, strong lines, and
+ * brand colours darkened to at least 7:1 against white.
+ */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #eef0f3;
+  --color-muted: #b3bac5;
+  --color-faint: #9aa2ae;
+  --color-line: #2e333b;
+  --color-line-strong: #9aa2ae;
+  --color-ground: #121417;
+  --color-well: #1d2126;
+  --color-waiting: #f6c46e;
+  --color-waiting-tint: #33270f;
+  --color-ok: #7fdc9d;
+  --color-ok-tint: #11301e;
+  --color-problem: #ff9b91;
+  --color-problem-tint: #3a1613;
+
+  --brand-text: color-mix(in oklab, var(--brand-primary) 55%, white);
+  --brand-tint: color-mix(in oklab, var(--brand-primary) 20%, var(--color-ground));
+  --brand-bar: var(--business-bar-dark, #12172a);
+  --brand-on-bar: var(--business-on-bar-dark, #eef0f3);
+}
+
+:root[data-theme="contrast"] {
+  --color-ink: #000000;
+  --color-muted: #1a1d21;
+  --color-faint: #1a1d21;
+  --color-line: #5b626d;
+  --color-line-strong: #000000;
+  --color-ground: #ffffff;
+  --color-well: #e9ecef;
+  --color-waiting: #5c3200;
+  --color-ok: #0b4424;
+  --color-problem: #8a130b;
+
+  --brand-action: color-mix(in oklab, var(--brand-primary) 62%, black);
+  --brand-text: color-mix(in oklab, var(--brand-primary) 62%, black);
+  --brand-tint: color-mix(in oklab, var(--brand-primary) 14%, white);
+}
+
+/* Text size, chosen in settings. Every size and row height is in rem, so all of it grows together. */
+:root[data-text-size="large"] {
+  font-size: 112.5%;
+}
+
+:root[data-text-size="largest"] {
+  font-size: 125%;
+}
+
 /* The platform floor for a phone (mobile-native): no tap flash, no zoom on inputs, no page bounce. */
 @layer base {
   html {
@@ -68,14 +124,15 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--brand-primary) 22%, white);
+    background: color-mix(in oklab, var(--brand-primary) 26%, var(--color-ground));
     color: var(--color-ink);
   }
 
+  /* At least 16px, or iOS zooms into the field; larger when the text size setting is larger. */
   input,
   textarea,
   select {
-    font-size: 16px;
+    font-size: max(16px, 1rem);
   }
 
   button,
@@ -91,7 +148,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--brand-primary);
+    outline: 3px solid var(--brand-text);
     outline-offset: 2px;
   }
 
@@ -102,6 +159,53 @@
       transition-duration: 0ms !important;
       animation-duration: 0ms !important;
     }
+  }
+}
+
+/*
+ * The order list's columns (see features/ordering/presentation/rowGrid.ts). Widths
+ * are in rem, so they grow with the text size; at larger sizes the columns give
+ * way so a product name never breaks mid-word.
+ */
+.order-grid {
+  display: grid;
+  align-items: center;
+  column-gap: 0.5rem;
+  grid-template-columns: minmax(0, 1fr) 3rem 9rem;
+}
+
+.order-unit-column {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .order-grid {
+    grid-template-columns: minmax(0, 1fr) 5.5rem 3rem 9rem;
+  }
+}
+
+@media (min-width: 768px) {
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .order-grid {
+    grid-template-columns: minmax(0, 1fr) 9rem 5.5rem 3.5rem 9rem;
+  }
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .order-unit-column {
+    display: block;
+  }
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .order-unit-inline {
+    display: none;
+  }
+}
+
+/* Large text on a phone: the name on its own line, last and quantity on the line below. */
+@media (max-width: 639px) {
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .order-name {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .order-last {
+    grid-area: 2 / 2;
+  }
+  :root:is([data-text-size="large"], [data-text-size="largest"]) .order-quantity {
+    grid-area: 2 / 3;
   }
 }
 

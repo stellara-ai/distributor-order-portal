@@ -196,7 +196,7 @@ function chooseDay(day: string) {
           v-model="note"
           rows="3"
           maxlength="500"
-          class="mt-2 block w-full rounded-xl border border-line-strong px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand"
+          class="mt-2 block w-full rounded-xl border border-line-strong px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text"
           :placeholder="t('order.notePlaceholder')"
         />
       </label>

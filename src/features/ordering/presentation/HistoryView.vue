@@ -125,7 +125,7 @@ function apply(past: PastOrder) {
 
     <dialog
       ref="confirm"
-      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink backdrop:bg-ink/40"
+      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink backdrop:bg-black/55"
       :aria-label="t('order.replaceTitle')"
     >
       <h2 class="text-lg font-bold">{{ t('order.replaceTitle') }}</h2>

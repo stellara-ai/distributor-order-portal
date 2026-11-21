@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
+import { usePreferencesStore } from '@/app/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
 import LocationDialog from './LocationDialog.vue'
 import SettingsDialog from './SettingsDialog.vue'
@@ -25,12 +26,23 @@ const canSwitch = computed(() => order.locations.value.length > 1)
 
 // A missing or broken logo leaves the bar as it is, never a broken-image icon.
 const logoFailed = ref(false)
-const logo = computed(() => (logoFailed.value ? undefined : order.session.data.value?.brand?.logo))
+const preferences = usePreferencesStore()
+const brandLogo = computed(() => order.session.data.value?.brand?.logo)
+// Dark appearance uses the business's logo for dark backgrounds, when it has one.
+const logo = computed(() => {
+  const source = brandLogo.value
+  if (logoFailed.value || !source) return undefined
+  const dark = preferences.theme === 'dark'
+  return {
+    symbol: (dark && source.symbolDark) || source.symbol,
+    wordmark: (dark && source.wordmarkDark) || source.wordmark,
+  }
+})
 </script>
 
 <template>
   <header
-    class="border-b border-black/10 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0"
+    class="border-b border-bar-press bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0"
     :class="titleHidden ? 'pb-1' : 'pb-3'"
   >
     <div class="mx-auto flex max-w-6xl items-center gap-1 lg:px-6">
@@ -90,7 +102,7 @@ const logo = computed(() => (logoFailed.value ? undefined : order.session.data.v
       </RouterLink>
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
-    <h1 v-else class="mx-auto mt-1 max-w-6xl px-2 text-[22px] leading-tight font-bold lg:px-6">{{ title }}</h1>
+    <h1 v-else class="mx-auto mt-1 max-w-6xl px-2 text-[1.375rem] leading-tight font-bold lg:px-6">{{ title }}</h1>
     <SettingsDialog ref="settings" />
     <LocationDialog
       ref="dialog"

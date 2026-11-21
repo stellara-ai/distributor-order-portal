@@ -45,8 +45,8 @@ function increase() {
       class="pressable tabular flex h-11 items-center justify-center rounded-lg"
       :class="[
         quantity >= 1_000_000 ? 'text-base' : 'text-xl',
-        quantity > 0 ? 'font-bold text-brand' : 'font-medium text-faint',
-        editing ? 'bg-ground ring-2 ring-brand' : 'active:bg-well',
+        quantity > 0 ? 'font-bold text-brand-text' : 'font-medium text-faint',
+        editing ? 'bg-ground ring-2 ring-brand-text' : 'active:bg-well',
       ]"
       :aria-label="t('order.typeQuantity', { product: label, quantity: format.quantity(quantity) })"
       :aria-expanded="editing"
