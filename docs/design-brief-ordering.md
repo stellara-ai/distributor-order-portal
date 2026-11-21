@@ -73,5 +73,6 @@ Constraints that bind the build:
 
 ## Where this stood on 2026-11-20
 
-- Step 1 was dropped and step 2 done: the owner chose the Order Guide, with the number pad inside the row.
-- Step 3, building the prototype, is next. No design code has been written in `src/`.
+- Step 1 (Mobbin) was dropped and step 2 done: the owner chose the Order Guide, with the number pad inside the row.
+- Step 3 is built: the five screens in `src/features/ordering`, on invented data, in English and Spanish, with the owner's corrections of the day recorded in `decisions.md` (four-week usual list, switch and Open on setting, location confirmation, photos on wider screens only, Stellara default and business branding, appearance and text size, Spanish short forms).
+- Next: the owner tries it on a phone (`npm run dev -- --host`, then the computer's address on the same Wi-Fi) and corrects it; then Impeccable's finish review and DESIGN.md; then task 1.7. Look-and-feel polish (typeface, icons, depth, animation) is not decided yet.

@@ -1,7 +1,7 @@
 # Build Plan
 
 **Current phase:** 1A (core ordering and invoicing, the client's request)
-**Current task:** the design system and the ordering prototype (slice 1, before 1.7). Brief and agreed sequence: `design-brief-ordering.md`
+**Current task:** the design system and the ordering prototype (slice 1, before 1.7). Brief and agreed sequence: `design-brief-ordering.md`. Status 2026-11-20: the prototype is built and has had a first round of owner corrections; next, the owner tries it on a phone, then Impeccable's finish review and DESIGN.md, then task 1.7
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 
@@ -33,7 +33,7 @@ Build in this order. Each group ends with something that can be shown.
 
 | Slice | Ends with | Tasks, in order |
 |---|---|---|
-| 1. Order on a phone | A chef signs in on a phone, orders from the priced list and sends; the order appears in the office inbox, on staging | 1.2, 1.3, 1.4, then the design system and the ordering prototype (the design half of 1.19, on invented data, tried and corrected by the owner), then 1.7, 1.8, 1.9, 1.10, 1.12, 1.13, 1.14, 1.17, 1.18, 1.19, then 1.5, 1.6 (switch and setting), 1.11, 1.15 |
+| 1. Order on a phone | A chef signs in on a phone, orders from the priced list and sends; the order appears in the office inbox, on staging | 1.2, 1.3, 1.4, then the design system and the ordering prototype (the design half of 1.19, on invented data, tried and corrected by the owner), then 1.7, 1.8, 1.9, 1.10, 1.12, 1.13, 1.14, 1.17, 1.18, 1.19, then 1.5, 1.6 (switch and setting), 1.11, 1.15, 1.45 |
 | 2. Order to paper | The office confirms an order, swaps a product, and prints a correct invoice; corrects one each way; downloads the month's invoices | 1.25, 1.26, 1.38, 1.27, 1.28, 1.39 |
 | 3. Direct it by AI, then harden | From Claude Code: reports, and changes that stop at the confirm step; then the pilot week | 1.30, 1.40, 1.41, 1.42, then 1.16 (seed only), 1.32 to 1.37 |
 
@@ -55,6 +55,7 @@ Before the pilot (task 1.37): the owner decides which system issues the pilot lo
 | 1.4 | Environments: local, staging, production, with validated environment variables | Missing variable fails at startup. **Done 2026-11-20 for the web app:** with a setting removed, the dev server and the build both stop and name it; a secret key in the publishable key's place is refused. The same check for the Edge Functions' secrets is added with the first function (task 1.9) |
 | 1.5 | Error tracking and structured logging with a request ID | A test error appears in the tracker |
 | 1.6 | Translation setup: English and Spanish files, language switch, build check for missing keys | Removing a Spanish key fails the build |
+| 1.45 | Installable app: a manifest per business (name, icon and colours from its branding), icons, splash screen, full-screen display, and a service worker that keeps the app shell and the last catalog on the phone so it opens without a connection. An Install button in Settings: on Android and on Chrome or Edge on a computer it opens the browser's install prompt; on iPhone and iPad it shows the Share, then Add to Home Screen steps; it is hidden when the app runs installed | On staging over https: the app installs on an Android phone and an iPhone from the Settings button or its steps, opens full screen with the business's icon and name, and reopens with no connection showing the last catalog and the saved draft |
 
 ### B. Tenancy, roles and login
 
