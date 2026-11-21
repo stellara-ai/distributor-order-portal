@@ -22,6 +22,10 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
 const settings = ref<InstanceType<typeof SettingsDialog>>()
 
 const canSwitch = computed(() => order.locations.value.length > 1)
+
+// A missing or broken logo leaves the bar as it is, never a broken-image icon.
+const logoFailed = ref(false)
+const logo = computed(() => (logoFailed.value ? undefined : order.session.data.value?.logo))
 </script>
 
 <template>
@@ -38,6 +42,15 @@ const canSwitch = computed(() => order.locations.value.length > 1)
       >
         <AppIcon name="chevron-left" />
       </RouterLink>
+      <img
+        v-if="logo"
+        :src="logo"
+        alt=""
+        width="36"
+        height="36"
+        class="ml-1 size-9 shrink-0 object-contain"
+        @error="logoFailed = true"
+      />
       <button
         v-if="canSwitch"
         type="button"

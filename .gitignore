@@ -32,3 +32,6 @@ supabase/.temp/
 /.impeccable/mocks/
 /.impeccable/review/
 /.impeccable/build/
+
+# The business's own brand files for the prototype stay on this computer, never in git
+/public/prototype-brand/

@@ -19,6 +19,8 @@ export class PrototypeNetworkError extends Error {
   }
 }
 
+const prototypeLogo = '/prototype-brand/logo-on-brand.png'
+
 /** A short pause, so loading states show as they will on a real connection. */
 function pause(ms = 350): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms))
@@ -48,7 +50,9 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
 
   return {
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
-    getSession: () => call(() => ({ locations: data.locations, deliveryWeekdays: data.deliveryWeekdays, today })),
+    // The business's logo is kept on this computer only (git ignores the folder); without it the bar shows none.
+    getSession: () =>
+      call(() => ({ logo: prototypeLogo, locations: data.locations, deliveryWeekdays: data.deliveryWeekdays, today })),
     getCatalog: () => call(() => data.catalog),
     // Built from the location's history the way the server will: the last four weeks.
     getUsual: (locationId) =>

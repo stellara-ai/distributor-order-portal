@@ -32,6 +32,8 @@ export interface Location {
 
 /** What the signed-in user may order for, and the business's delivery settings. */
 export interface OrderingSession {
+  /** The business's logo for the top bar, drawn for a dark background. None until it is uploaded. */
+  logo?: string
   locations: Location[]
   deliveryWeekdays: Weekday[]
   /** Today in the business's time zone. */
