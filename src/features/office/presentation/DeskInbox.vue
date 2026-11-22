@@ -7,13 +7,13 @@ import { orderHasChanges } from '@core/orderChanges'
 
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import type { OfficeOrder } from '../model'
 import InboxFilters from './InboxFilters.vue'
 import { filterOrders, type InboxFilter, isLate, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import OrderDetail from './OrderDetail.vue'
 import OrderTable from './OrderTable.vue'
+import { firstLineToLook, useReview } from './review'
 import { useOffice } from './useOffice'
 
 /**
@@ -44,40 +44,14 @@ function select(reference: string) {
   return router.replace({ query: { ...route.query, order: reference } })
 }
 
-/**
- * Orders whose line without a price the office has been taken to. Until then, an
- * order that needs a look offers Review, not Confirm, in its row, in the open order
- * and on Enter; afterwards it can be confirmed as it is. Kept for this visit only.
- */
-const reviewed = ref(new Set<string>())
-
-function needsReview(order: OfficeOrder): boolean {
-  return needsALook(order) && !reviewed.value.has(order.reference)
-}
-
-function markReviewed(reference: string) {
-  if (!reviewed.value.has(reference)) reviewed.value = new Set(reviewed.value).add(reference)
-}
-
-/** Takes the office to the open order's first line without a price. */
-function goToLook() {
-  const line = firstLineToLook()
-  if (!line || !selected.value) return
-  line.focus()
-  markReviewed(selected.value.reference)
-}
+// Review before Confirm (shared with the phone): Review, Enter and the main button take the office to the line first.
+const { reviewed, needsReview, goToLook } = useReview()
 
 /** Review: open the order at the line that needs a look, ready to price it. */
 async function review(reference: string) {
   await select(reference)
   await nextTick()
-  goToLook()
-}
-
-// Reaching that line any other way (Tab, a click) counts as having seen it too.
-function onDetailFocus(event: FocusEvent) {
-  const target = event.target as HTMLElement
-  if (selected.value && target.closest('[data-needs-look]')) markReviewed(selected.value.reference)
+  goToLook(reference)
 }
 
 function toggleSort(key: SortKey) {
@@ -106,11 +80,6 @@ async function focusRow(reference: string) {
 
 function detailLines(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('[data-line]')]
-}
-
-/** The open order's first line without a price, product or request: what "needs a look" means. */
-function firstLineToLook(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-line][data-needs-look]')
 }
 
 // Opening an order that needs a look brings that line into view; focus stays in the
@@ -164,7 +133,7 @@ function onKey(event: KeyboardEvent) {
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
     // An order that needs a look is never confirmed blind: Enter goes to the line first,
     // and confirms once the office has seen it.
-    if (needsReview(selected.value)) goToLook()
+    if (needsReview(selected.value)) goToLook(selected.value.reference)
     else confirm(selected.value.reference)
     event.preventDefault()
   }
@@ -219,7 +188,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </section>
 
       <aside class="flex min-h-0 flex-col border-l border-line" :aria-label="t('office.openOrder')">
-        <div v-if="selected" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5" @focusin="onDetailFocus">
+        <div v-if="selected" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
           <OrderDetail
             :order="selected"
             :delivery-label="office.deliveryLabel(selected.deliveryDate, 'long')"
@@ -234,7 +203,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             v-if="selected.status === 'sent' && needsReview(selected)"
             type="button"
             class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-waiting px-6 text-lg font-bold text-ground active:opacity-90"
-            @click="goToLook"
+            @click="goToLook(selected.reference)"
           >
             {{ t('office.review') }}
           </button>

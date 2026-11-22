@@ -14,6 +14,7 @@ import type { OfficeOrder } from '../model'
 import { orderNotes } from './inbox'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
+import { useReview } from './review'
 import SenderContact from './SenderContact.vue'
 
 /**
@@ -32,6 +33,12 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 const format = useFormat()
 const editor = ref<InstanceType<typeof LineEditor>>()
+const { markReviewed } = useReview()
+
+// Reaching a line without a price, by Review, a tap, Tab or a click, counts as having seen it.
+function onLineReached(row: EditorLine) {
+  if (row.unitPrice === null && row.quantity > 0) markReviewed(props.order.reference)
+}
 
 const summary = computed(() => summarizeSentOrder(props.order))
 const notes = computed(() => orderNotes(props.order))
@@ -138,7 +145,8 @@ function rowKey(row: EditorLine): string {
             row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
           ]"
           :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
-          @click="editable && editor?.open(row)"
+          @focus="onLineReached(row)"
+          @click="onLineReached(row); editable && editor?.open(row)"
         >
           <span class="tabular text-right">
             <span class="block text-lg font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">

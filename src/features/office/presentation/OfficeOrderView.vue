@@ -9,6 +9,7 @@ import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import { isLate, nextToConfirm, sortOrders } from './inbox'
+import { useReview } from './review'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import OrderDetail from './OrderDetail.vue'
@@ -24,6 +25,7 @@ const props = defineProps<{ reference: string }>()
 const { t, locale } = useI18n()
 const router = useRouter()
 const office = useOffice()
+const { needsReview, goToLook } = useReview()
 const desk = useDesk()
 
 watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { order: props.reference } }), {
@@ -67,8 +69,17 @@ async function confirm(reference: string) {
     </div>
 
     <template v-if="order" #bar>
+      <!-- Review first: an order that needs a look takes the office to its line before it can be confirmed. -->
       <button
-        v-if="order.status === 'sent'"
+        v-if="order.status === 'sent' && needsReview(order)"
+        type="button"
+        class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-waiting px-5 text-lg font-bold text-ground active:opacity-90"
+        @click="goToLook(order.reference)"
+      >
+        {{ t('office.review') }}
+      </button>
+      <button
+        v-else-if="order.status === 'sent'"
         type="button"
         class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="office.confirming.value === order.reference || !office.online.value"

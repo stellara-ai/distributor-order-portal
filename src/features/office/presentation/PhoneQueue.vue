@@ -7,6 +7,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { filterOrders, isLate, progress, sortOrders } from './inbox'
+import { useReview } from './review'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderDetail from './OrderDetail.vue'
 import { useOffice } from './useOffice'
@@ -18,6 +19,7 @@ import { useOffice } from './useOffice'
  */
 const { t, locale } = useI18n()
 const office = useOffice()
+const { needsReview, goToLook } = useReview()
 
 const queue = computed(() =>
   sortOrders(
@@ -126,7 +128,17 @@ async function confirmNext() {
         >
           {{ t('office.skip') }}
         </button>
+        <!-- Review first: an order that needs a look takes the office to its line before it can be confirmed. -->
         <button
+          v-if="needsReview(current)"
+          type="button"
+          class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl bg-waiting px-5 text-lg font-bold text-ground active:opacity-90"
+          @click="goToLook(current.reference)"
+        >
+          {{ t('office.review') }}
+        </button>
+        <button
+          v-else
           type="button"
           class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
           :disabled="office.confirming.value === current.reference || !office.online.value"
