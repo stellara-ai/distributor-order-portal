@@ -1,7 +1,8 @@
 import { ref } from 'vue'
 
-/** What the notice after Confirm says: which order, where it goes and when. */
+/** What the notice after Confirm says: whether it worked, which order, where it goes and when. */
 export interface ConfirmedNotice {
+  kind: 'confirmed' | 'failed'
   reference: string
   location: string
   day: string

@@ -36,21 +36,24 @@ export function useOffice() {
     return format.day(date, style)
   }
 
-  /** The order being confirmed right now, and the one whose confirmation last failed. */
+  /** The order being confirmed right now. */
   const confirming = ref<string>()
-  const confirmFailed = ref<string>()
 
-  /** Confirms one order; resolves to whether it worked. Confirming twice is harmless. A notice with Undo follows. */
+  /**
+   * Confirms one order; resolves to whether it worked. Confirming twice is harmless.
+   * Either way a notice follows on every office screen: Confirmed with Undo, or Not
+   * confirmed with Try again, so a failure on a row that is not open is never missed.
+   */
   async function confirmOne(reference: string): Promise<boolean> {
-    confirmFailed.value = undefined
     confirming.value = reference
     const order = all.value.find((item) => item.reference === reference)
+    const about = order ? { reference, location: order.location.name, day: deliveryLabel(order.deliveryDate) } : undefined
     try {
       await confirm.mutateAsync(reference)
-      if (order) notice.show({ reference, location: order.location.name, day: deliveryLabel(order.deliveryDate) })
+      if (about) notice.show({ ...about, kind: 'confirmed' })
       return true
     } catch {
-      confirmFailed.value = reference
+      if (about) notice.show({ ...about, kind: 'failed' })
       return false
     } finally {
       confirming.value = undefined
@@ -62,5 +65,5 @@ export function useOffice() {
     orders.refetch()
   }
 
-  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmFailed, confirmOne, retry }
+  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, retry }
 }

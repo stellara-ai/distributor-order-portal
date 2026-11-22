@@ -116,13 +116,6 @@ async function confirmNext() {
     </div>
 
     <template v-if="current" #bar>
-      <p
-        v-if="office.confirmFailed.value === current.reference"
-        class="mb-2 text-sm font-semibold text-problem"
-        role="alert"
-      >
-        {{ t('office.confirmFailed') }}
-      </p>
       <div class="flex gap-3">
         <button
           v-if="queue.length > 1"

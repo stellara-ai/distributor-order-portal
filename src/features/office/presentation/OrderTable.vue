@@ -25,6 +25,8 @@ const props = defineProps<{
   deliveryLabel: (date: IsoDate) => string
   /** True in the views that mix statuses; otherwise every row is new and the column only holds actions. */
   showStatus: boolean
+  /** Without a connection a row's Confirm is off, as the open order's is. */
+  online: boolean
 }>()
 
 const emit = defineEmits<{
@@ -146,7 +148,7 @@ const sortButton =
             v-if="order.status === 'sent' && !needsALook(order)"
             type="button"
             class="pressable min-h-11 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
-            :disabled="confirming === order.reference"
+            :disabled="confirming === order.reference || !online"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
           >

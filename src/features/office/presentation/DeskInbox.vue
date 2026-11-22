@@ -174,6 +174,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :confirming="office.confirming.value"
             :delivery-label="(date) => office.deliveryLabel(date)"
             :show-status="filter === 'confirmed' || filter === 'all'"
+            :online="office.online.value"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"
@@ -189,13 +190,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
         <div v-if="selected" class="border-t border-line-strong px-6 py-4">
-          <p
-            v-if="office.confirmFailed.value === selected.reference"
-            class="mb-2 text-sm font-semibold text-problem"
-            role="alert"
-          >
-            {{ t('office.confirmFailed') }}
-          </p>
           <button
             v-if="selected.status === 'sent'"
             type="button"

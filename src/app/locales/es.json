@@ -179,7 +179,6 @@
     "confirmNext": "Confirmar y seguir",
     "confirming": "Confirmando…",
     "skip": "Saltar",
-    "confirmFailed": "No se confirmó. Reintente: confirmar dos veces no causa problemas.",
     "confirmedDone": "Confirmado",
     "openToConfirm": "Abrir para confirmar",
     "nextToConfirm": "Siguiente por confirmar",
@@ -236,7 +235,9 @@
       "confirmed": "Confirmado",
       "undo": "Deshacer",
       "undoing": "Deshaciendo…",
-      "undoFailed": "No se deshizo. Inténtelo de nuevo."
+      "undoFailed": "No se deshizo. Inténtelo de nuevo.",
+      "failed": "No confirmado",
+      "tryAgain": "Reintentar"
     }
   },
   "prototype": {

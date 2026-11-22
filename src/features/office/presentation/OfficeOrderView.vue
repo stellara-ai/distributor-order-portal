@@ -62,9 +62,6 @@ async function confirm(reference: string) {
     </div>
 
     <template v-if="order" #bar>
-      <p v-if="office.confirmFailed.value === order.reference" class="mb-2 text-sm font-semibold text-problem" role="alert">
-        {{ t('office.confirmFailed') }}
-      </p>
       <button
         v-if="order.status === 'sent'"
         type="button"

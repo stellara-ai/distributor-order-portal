@@ -179,7 +179,6 @@
     "confirmNext": "Confirm and next",
     "confirming": "Confirming…",
     "skip": "Skip",
-    "confirmFailed": "Not confirmed. Try again: confirming twice is safe.",
     "confirmedDone": "Confirmed",
     "openToConfirm": "Open to confirm",
     "nextToConfirm": "Next to confirm",
@@ -236,7 +235,9 @@
       "confirmed": "Confirmed",
       "undo": "Undo",
       "undoing": "Undoing…",
-      "undoFailed": "Not undone. Try again."
+      "undoFailed": "Not undone. Try again.",
+      "failed": "Not confirmed",
+      "tryAgain": "Try again"
     }
   },
   "prototype": {
