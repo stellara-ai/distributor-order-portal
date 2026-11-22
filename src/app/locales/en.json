@@ -160,7 +160,7 @@
     "tomorrow": "Tomorrow",
     "notes": {
       "requests": "{n} request | {n} requests",
-      "unpriced": "{n} without price | {n} without price"
+      "unpriced": "{n} no price | {n} no price"
     },
     "orderRef": "Order {reference}",
     "delivers": "Delivers",
