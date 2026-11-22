@@ -32,8 +32,8 @@ export function useOrder() {
   const productsById = computed(
     () => new Map<string, Product>((catalog.data.value?.products ?? []).map((product) => [product.id, product])),
   )
-  const lastQuantities = computed(
-    () => new Map<string, Thousandths>((usual.data.value ?? []).map((line) => [line.productId, line.lastQuantity])),
+  const usualQuantities = computed(
+    () => new Map<string, Thousandths>((usual.data.value ?? []).map((line) => [line.productId, line.usualQuantity])),
   )
 
   const draft = computed(() => (locationId.value ? drafts.draftFor(locationId.value) : undefined))
@@ -112,7 +112,7 @@ export function useOrder() {
     location,
     locationId,
     productsById,
-    lastQuantities,
+    usualQuantities,
     draft,
     lines,
     summary,

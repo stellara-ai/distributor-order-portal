@@ -13,13 +13,13 @@ import { rowGrid } from './rowGrid'
 
 /**
  * One product, laid out the same on every screen: usual, search, review.
- * Last time's quantity is grey; this order's quantity takes the business's colour.
+ * The usual quantity is grey; this order's quantity takes the business's colour.
  */
 const props = defineProps<{
   product: Product
   quantity: Thousandths
   /** Undefined when this location has not ordered the product before. */
-  lastQuantity?: Thousandths
+  usualQuantity?: Thousandths
   editing: boolean
   /** True once the business has photos: every row then keeps a photo slot so names line up. Tablets and desktops only; a phone keeps its room for the name. */
   showPhoto?: boolean
@@ -80,9 +80,9 @@ function toggleEditing() {
           >
             {{ price }}
           </p>
-          <!-- Large text on a phone: last time's quantity moves here so the name keeps its room. -->
-          <p v-if="lastQuantity !== undefined && lastQuantity > 0" class="olist-last-inline tabular text-sm text-faint">
-            {{ t('order.lastInline', { quantity: format.quantity(lastQuantity) }) }}
+          <!-- Large text on a phone: the usual quantity moves here so the name keeps its room. -->
+          <p v-if="usualQuantity !== undefined && usualQuantity > 0" class="olist-usual-inline tabular text-sm text-faint">
+            {{ t('order.usualInline', { quantity: format.quantity(usualQuantity) }) }}
           </p>
         </div>
       </div>
@@ -93,10 +93,10 @@ function toggleEditing() {
       >
         {{ price }}
       </p>
-      <p class="olist-last tabular text-right text-[0.9375rem] text-faint">
-        <span v-if="lastQuantity !== undefined && lastQuantity > 0">
-          <span class="sr-only">{{ t('order.columns.last') }}</span>
-          {{ format.quantity(lastQuantity) }}
+      <p class="olist-usual tabular text-right text-[0.9375rem] text-faint">
+        <span v-if="usualQuantity !== undefined && usualQuantity > 0">
+          <span class="sr-only">{{ t('order.columns.usual') }}</span>
+          {{ format.quantity(usualQuantity) }}
         </span>
       </p>
       <QuantityControl

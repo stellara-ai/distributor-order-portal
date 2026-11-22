@@ -50,10 +50,10 @@ export interface Catalog {
   products: Product[]
 }
 
-/** A product this location orders, with the quantity of its most recent order. */
+/** A product this location orders, with the quantity it orders most often. */
 export interface UsualLine {
   productId: string
-  lastQuantity: Thousandths
+  usualQuantity: Thousandths
 }
 
 export type { OrderStatus }

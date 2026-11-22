@@ -129,7 +129,7 @@ onMounted(() => {
             :key="product.id"
             :product="product"
             :quantity="order.quantityOf(product.id)"
-            :last-quantity="order.lastQuantities.value.get(product.id)"
+            :usual-quantity="order.usualQuantities.value.get(product.id)"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
             @change="order.setQuantity(product.id, $event)"

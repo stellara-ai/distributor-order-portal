@@ -14,7 +14,7 @@ const { t } = useI18n()
     <span>{{ t('order.columns.product') }}</span>
     <span class="olist-unit-column">{{ t('order.columns.unit') }}</span>
     <span class="hidden text-right sm:block">{{ t('order.columns.price') }}</span>
-    <span class="olist-last-heading text-right">{{ t('order.columns.last') }}</span>
+    <span class="olist-usual-heading text-right">{{ t('order.columns.usual') }}</span>
     <span class="text-center">{{ t('order.columns.quantity') }}</span>
   </div>
 </template>

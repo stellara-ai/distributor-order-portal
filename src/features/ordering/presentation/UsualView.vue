@@ -29,7 +29,7 @@ const editing = ref<string>()
 const added = computed(() =>
   (order.catalog.data.value?.products ?? []).filter(
     (product) =>
-      !order.lastQuantities.value.has(product.id) &&
+      !order.usualQuantities.value.has(product.id) &&
       (order.quantityOf(product.id) > 0 || editing.value === product.id),
   ),
 )
@@ -42,7 +42,7 @@ function closeRequest(requestId: string) {
 const groups = computed(() => {
   const catalog = order.catalog.data.value
   if (!catalog) return []
-  const usualProducts = catalog.products.filter((product) => order.lastQuantities.value.has(product.id))
+  const usualProducts = catalog.products.filter((product) => order.usualQuantities.value.has(product.id))
   return groupByCategory(usualProducts, catalog.categories)
 })
 
@@ -122,7 +122,7 @@ function retry() {
             :key="product.id"
             :product="product"
             :quantity="order.quantityOf(product.id)"
-            :last-quantity="order.lastQuantities.value.get(product.id)"
+            :usual-quantity="order.usualQuantities.value.get(product.id)"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
             @change="order.setQuantity(product.id, $event)"

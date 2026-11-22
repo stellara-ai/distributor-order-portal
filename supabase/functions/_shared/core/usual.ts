@@ -21,8 +21,12 @@ export interface PastOrderLines {
 
 export interface UsualProduct {
   productId: string
-  /** The quantity on the most recent day it was ordered, added up across that day's orders. */
-  lastQuantity: Thousandths
+  /**
+   * The quantity ordered most often in the window. A day's orders are added up and
+   * count once. Between quantities ordered equally often, the more recent; so a
+   * product never ordered twice at one quantity shows its most recent.
+   */
+  usualQuantity: Thousandths
 }
 
 export function usualFromHistory(
@@ -30,19 +34,36 @@ export function usualFromHistory(
   today: IsoDate,
   windowDays: number = USUAL_WINDOW_DAYS,
 ): UsualProduct[] {
-  const latest = new Map<string, { day: IsoDate; quantity: Thousandths }>()
+  // Per product: what was ordered on each day in the window.
+  const byDay = new Map<string, Map<IsoDate, Thousandths>>()
   for (const order of history) {
     const age = daysBetween(order.orderedOn, today)
     if (age <= 0 || age > windowDays) continue
     for (const line of order.lines) {
       if (line.quantity <= 0) continue
-      const seen = latest.get(line.productId)
-      if (!seen || order.orderedOn > seen.day) {
-        latest.set(line.productId, { day: order.orderedOn, quantity: line.quantity })
-      } else if (order.orderedOn === seen.day) {
-        seen.quantity += line.quantity
-      }
+      const days = byDay.get(line.productId) ?? new Map<IsoDate, Thousandths>()
+      days.set(order.orderedOn, (days.get(order.orderedOn) ?? 0) + line.quantity)
+      byDay.set(line.productId, days)
     }
   }
-  return [...latest].map(([productId, { quantity }]) => ({ productId, lastQuantity: quantity }))
+  return [...byDay].map(([productId, days]) => ({ productId, usualQuantity: mostOften(days) }))
+}
+
+function mostOften(days: ReadonlyMap<IsoDate, Thousandths>): Thousandths {
+  const seen = new Map<Thousandths, { times: number; latest: IsoDate }>()
+  for (const [day, quantity] of days) {
+    const entry = seen.get(quantity)
+    if (!entry) seen.set(quantity, { times: 1, latest: day })
+    else {
+      entry.times += 1
+      if (day > entry.latest) entry.latest = day
+    }
+  }
+  let best: { quantity: Thousandths; times: number; latest: IsoDate } | undefined
+  for (const [quantity, { times, latest }] of seen) {
+    if (!best || times > best.times || (times === best.times && latest > best.latest)) best = { quantity, times, latest }
+  }
+  // A product is only here because it was ordered on at least one day.
+  if (!best) throw new Error('A usual product has no day it was ordered')
+  return best.quantity
 }

@@ -206,7 +206,7 @@ function chooseDay(day: string) {
           :key="line.product.id"
           :product="line.product"
           :quantity="line.quantity"
-          :last-quantity="order.lastQuantities.value.get(line.product.id)"
+          :usual-quantity="order.usualQuantities.value.get(line.product.id)"
           :editing="editing === line.product.id"
           :show-photo="order.showPhotos.value"
           @change="order.setQuantity(line.product.id, $event)"

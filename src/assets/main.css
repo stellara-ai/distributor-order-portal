@@ -265,10 +265,10 @@ html {
 /*
  * Larger text on a phone (under 640 px). The plus and minus buttons stay a fixed
  * 48 px (above the 44 px minimum) while the number between them grows, so the
- * text gets the room. Large: one row, with last time's quantity under the price.
+ * text gets the room. Large: one row, with the usual quantity under the price.
  * Largest: the name on its own line, last and quantity on the line below.
  */
-.olist-last-inline {
+.olist-usual-inline {
   display: none;
 }
 
@@ -286,21 +286,21 @@ html {
   :root[data-text-size="large"] .olist-grid {
     grid-template-columns: minmax(0, 1fr) 160px;
   }
-  :root[data-text-size="large"] :is(.olist-last, .olist-last-heading) {
+  :root[data-text-size="large"] :is(.olist-usual, .olist-usual-heading) {
     display: none;
   }
-  :root[data-text-size="large"] .olist-last-inline {
+  :root[data-text-size="large"] .olist-usual-inline {
     display: block;
   }
 
-  /* Last only as wide as its number, so the price beside it has room; it still ends against the controls. */
+  /* Usual only as wide as its number, so the price beside it has room; it still ends against the controls. */
   :root[data-text-size="largest"] .olist-grid {
     grid-template-columns: minmax(0, 1fr) auto 160px;
   }
   :root[data-text-size="largest"] .olist-name {
     grid-area: 1 / 1 / 2 / -1;
   }
-  :root[data-text-size="largest"] .olist-last {
+  :root[data-text-size="largest"] .olist-usual {
     grid-area: 2 / 2;
   }
   :root[data-text-size="largest"] .olist-quantity {

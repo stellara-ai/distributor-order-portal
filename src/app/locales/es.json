@@ -64,11 +64,11 @@
       "product": "Producto",
       "unit": "Unidad",
       "price": "Precio",
-      "last": "Última",
+      "usual": "Usual",
       "quantity": "Cant."
     },
     "noPrice": "Sin precio aún",
-    "lastInline": "Última: {quantity}",
+    "usualInline": "Usual: {quantity}",
     "decrease": "Uno menos: {product}",
     "increase": "Uno más: {product}",
     "typeQuantity": "{product}: {quantity}. Escribir una cantidad",

@@ -8,7 +8,7 @@ const order = (orderedOn: string, lines: [string, number][]) => ({
 })
 
 function usual(...args: Parameters<typeof usualFromHistory>) {
-  return Object.fromEntries(usualFromHistory(...args).map((line) => [line.productId, line.lastQuantity]))
+  return Object.fromEntries(usualFromHistory(...args).map((line) => [line.productId, line.usualQuantity]))
 }
 
 describe('the usual list, from a location’s order history', () => {
@@ -16,12 +16,50 @@ describe('the usual list, from a location’s order history', () => {
     expect(USUAL_WINDOW_DAYS).toBe(28)
   })
 
-  it('holds every product ordered within the window, with its most recent quantity', () => {
+  it('holds every product ordered within the window; one never ordered twice at the same quantity shows its most recent', () => {
     const history = [
       order('2026-11-17', [['milk', 30000], ['eggs', 2000]]),
       order('2026-11-03', [['milk', 24000], ['butter', 1000]]),
     ]
     expect(usual(history, '2026-11-20', 28)).toEqual({ milk: 30000, eggs: 2000, butter: 1000 })
+  })
+
+  it('shows the quantity ordered most often, not the most recent', () => {
+    const history = [
+      order('2026-11-17', [['milk', 30000]]),
+      order('2026-11-12', [['milk', 24000]]),
+      order('2026-11-05', [['milk', 24000]]),
+    ]
+    expect(usual(history, '2026-11-20', 28)).toEqual({ milk: 24000 })
+  })
+
+  it('takes the more recent of two quantities ordered equally often', () => {
+    const history = [
+      order('2026-11-17', [['milk', 24000]]),
+      order('2026-11-14', [['milk', 30000]]),
+      order('2026-11-10', [['milk', 30000]]),
+      order('2026-11-03', [['milk', 24000]]),
+    ]
+    expect(usual(history, '2026-11-20', 28)).toEqual({ milk: 24000 })
+  })
+
+  it('counts days, so two orders on one day are one quantity', () => {
+    const history = [
+      order('2026-11-17', [['milk', 5000]]),
+      order('2026-11-17', [['milk', 5000]]),
+      order('2026-11-10', [['milk', 12000]]),
+      order('2026-11-03', [['milk', 12000]]),
+    ]
+    expect(usual(history, '2026-11-20', 28)).toEqual({ milk: 12000 })
+  })
+
+  it('does not count quantities ordered before the window', () => {
+    const history = [
+      order('2026-11-17', [['milk', 30000]]),
+      order('2026-10-20', [['milk', 24000]]),
+      order('2026-10-15', [['milk', 24000]]),
+    ]
+    expect(usual(history, '2026-11-20', 28)).toEqual({ milk: 30000 })
   })
 
   it('leaves out products last ordered before the window', () => {
@@ -35,7 +73,7 @@ describe('the usual list, from a location’s order history', () => {
     expect(usual([order('2026-10-23', [['bananas', 3000]])], '2026-11-20', 28)).toEqual({ bananas: 3000 })
   })
 
-  it('adds up a product ordered twice on its most recent day', () => {
+  it('adds up a product ordered twice on one day', () => {
     const history = [
       order('2026-11-17', [['milk', 30000]]),
       order('2026-11-17', [['milk', 5000]]),
