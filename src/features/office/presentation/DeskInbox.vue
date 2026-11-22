@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -8,7 +8,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import InboxFilters from './InboxFilters.vue'
-import { filterOrders, type InboxFilter, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
+import { filterOrders, type InboxFilter, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import OrderDetail from './OrderDetail.vue'
@@ -68,6 +68,21 @@ function detailLines(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('[data-line]')]
 }
 
+/** The open order's first line without a price, product or request: what "needs a look" means. */
+function firstLineToLook(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('[data-line][data-needs-look]')
+}
+
+// Opening an order that needs a look brings that line into view; focus stays in the
+// list, so the arrows keep moving between orders.
+watch(
+  () => selected.value?.reference,
+  () => {
+    if (selected.value && needsALook(selected.value)) firstLineToLook()?.scrollIntoView({ block: 'nearest' })
+  },
+  { flush: 'post' },
+)
+
 // Inside the open order: up and down move between its lines, Enter opens one (the
 // line is a button), and left or Escape go back to the order in the list.
 function onLineKey(event: KeyboardEvent, line: HTMLElement) {
@@ -107,7 +122,10 @@ function onKey(event: KeyboardEvent) {
     }
     event.preventDefault()
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
-    confirm(selected.value.reference)
+    // An order that needs a look is never confirmed blind: Enter goes to the line first.
+    // Its Confirm button still works once the office has seen it.
+    if (needsALook(selected.value)) firstLineToLook()?.focus()
+    else confirm(selected.value.reference)
     event.preventDefault()
   }
 }

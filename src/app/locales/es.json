@@ -188,7 +188,7 @@
     "emptyFilter": "No hay pedidos aquí.",
     "choose": "Elija un pedido para verlo aquí.",
     "back": "Atrás",
-    "keyboardHint": "Las flechas arriba y abajo recorren los pedidos y la derecha entra en las líneas; Enter confirma el pedido o cambia la línea.",
+    "keyboardHint": "Las flechas arriba y abajo recorren los pedidos y la derecha entra en las líneas. Enter confirma el pedido, abre una línea o lleva a la que hay que revisar.",
     "offline": "Sin conexión. La lista puede no estar al día; podrá confirmar al volver la conexión.",
     "status": {
       "sent": "Nuevo",

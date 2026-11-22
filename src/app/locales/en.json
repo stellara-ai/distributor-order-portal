@@ -188,7 +188,7 @@
     "emptyFilter": "No orders here.",
     "choose": "Choose an order to see it here.",
     "back": "Back",
-    "keyboardHint": "Up and down arrows move between orders, right arrow moves into the order's lines; Enter confirms the order or changes the line.",
+    "keyboardHint": "Up and down arrows move between orders, right arrow moves into the order's lines. Enter confirms the order, opens a line, or goes to the line that needs a look.",
     "offline": "No connection. The list may be out of date, and orders can be confirmed once you are back online.",
     "status": {
       "sent": "New",

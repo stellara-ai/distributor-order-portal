@@ -120,6 +120,7 @@ function rowKey(row: EditorLine): string {
           :is="editable ? 'button' : 'div'"
           :type="editable ? 'button' : undefined"
           :data-line="editable ? '' : undefined"
+          :data-needs-look="editable && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
           class="grid w-full grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 pr-3 text-left"
           :class="editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : ''"
           :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
