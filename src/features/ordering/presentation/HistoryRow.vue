@@ -40,7 +40,7 @@ const statusLabel = computed(() => {
       :is="desk ? 'button' : 'div'"
       :type="desk ? 'button' : undefined"
       class="block w-full px-4 py-3.5 text-left lg:px-3"
-      :class="desk ? 'pressable cursor-pointer active:bg-well' : ''"
+      :class="desk ? ['pressable cursor-pointer active:bg-well', selected ? '' : 'hover:bg-well'] : ''"
       :aria-pressed="desk ? selected : undefined"
       @click="desk && emit('select')"
     >
