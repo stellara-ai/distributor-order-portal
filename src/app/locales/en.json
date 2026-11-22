@@ -246,7 +246,8 @@
     "confirmAll": "Confirm 1 | Confirm all {n}",
     "readyEmpty": "Nothing ready. 1 order needs a look. | Nothing ready. {n} orders need a look.",
     "showThem": "Show it | Show them",
-    "confirmWithoutPrice": "Confirm without price"
+    "confirmWithoutPrice": "Confirm without price",
+    "readyToConfirm": "1 ready to confirm | {n} ready to confirm"
   },
   "prototype": {
     "title": "Prototype",

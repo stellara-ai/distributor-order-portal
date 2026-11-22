@@ -6,7 +6,7 @@ import { orderHasChanges } from '@core/orderChanges'
 
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import { isLate, needsALook, progress, sortOrders } from './inbox'
+import { filterOrders, isLate, needsALook, progress, sortOrders } from './inbox'
 import { useReview } from './review'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderDetail from './OrderDetail.vue'
@@ -20,6 +20,7 @@ import { useOffice } from './useOffice'
 const { t, locale } = useI18n()
 const office = useOffice()
 const { needsReview, goToLook } = useReview()
+const readyCount = computed(() => filterOrders(office.all.value, 'ready', office.today.value).length)
 
 const queue = computed(() =>
   sortOrders(
@@ -94,6 +95,15 @@ async function confirmNext() {
           >
             <div class="h-full rounded-full bg-brand" :style="{ width: `${percent}%` }" />
           </div>
+          <!-- Confirm all, from the queue: it opens the Ready list, where the button follows the orders it confirms. -->
+          <RouterLink
+            v-if="readyCount > 1"
+            :to="{ name: 'office-all', query: { view: 'ready' } }"
+            class="pressable mt-3 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-brand px-3 font-semibold text-brand-text active:bg-brand-tint"
+          >
+            <span>{{ t('office.readyToConfirm', readyCount) }}</span>
+            <AppIcon name="chevron-right" :size="20" class="shrink-0" />
+          </RouterLink>
         </div>
 
         <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>

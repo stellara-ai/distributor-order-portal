@@ -246,7 +246,8 @@
     "confirmAll": "Confirmar 1 | Confirmar los {n}",
     "readyEmpty": "Nada listo. 1 pedido necesita revisión. | Nada listo. {n} pedidos necesitan revisión.",
     "showThem": "Verlo | Verlos",
-    "confirmWithoutPrice": "Confirmar sin precio"
+    "confirmWithoutPrice": "Confirmar sin precio",
+    "readyToConfirm": "1 listo para confirmar | {n} listos para confirmar"
   },
   "prototype": {
     "title": "Prototipo",

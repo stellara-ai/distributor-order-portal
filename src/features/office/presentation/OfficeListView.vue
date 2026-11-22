@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { summarizeSentOrder } from '@core/ordering'
 
@@ -10,7 +10,7 @@ import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import InboxFilters from './InboxFilters.vue'
-import { filterOrders, type InboxFilter, isLate, orderNotes, sortOrders, totalIsPartial } from './inbox'
+import { filterOrders, type InboxFilter, inboxFilters, isLate, orderNotes, sortOrders, totalIsPartial } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { useOffice } from './useOffice'
@@ -21,13 +21,15 @@ import { useOffice } from './useOffice'
  */
 const { t, locale } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const format = useFormat()
 const office = useOffice()
 const desk = useDesk()
 
 watch(desk, (wide) => wide && router.replace({ name: 'office-inbox' }), { immediate: true })
 
-const filter = ref<InboxFilter>('all')
+// Opens on All, or on the view a link names (the queue's "4 ready to confirm" opens Ready).
+const filter = ref<InboxFilter>(inboxFilters.find((choice) => choice === route.query.view) ?? 'all')
 const view = computed(() =>
   sortOrders(
     filterOrders(office.all.value, filter.value, office.today.value),
