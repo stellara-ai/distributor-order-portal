@@ -40,12 +40,13 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
   return props.sort.direction === 'asc' ? 'ascending' : 'descending'
 }
 
-function notesText(order: OfficeOrder): string {
+/** Each note on its own line and never broken inside, so "1 without price" stays whole. */
+function noteLines(order: OfficeOrder): string[] {
   const notes = orderNotes(order)
-  const parts: string[] = []
-  if (notes.requests > 0) parts.push(t('office.notes.requests', notes.requests))
-  if (notes.unpriced > 0) parts.push(t('office.notes.unpriced', notes.unpriced))
-  return parts.join(' · ')
+  const lines: string[] = []
+  if (notes.requests > 0) lines.push(t('office.notes.requests', notes.requests))
+  if (notes.unpriced > 0) lines.push(t('office.notes.unpriced', notes.unpriced))
+  return lines
 }
 
 const sortButton =
@@ -100,23 +101,33 @@ const sortButton =
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
       >
-        <td class="px-2 py-2">
+        <!-- The width the other columns leave, so long names end in "…" instead of making the row taller. -->
+        <td class="w-full max-w-0 min-w-36 px-2 py-2">
           <button
             type="button"
             class="olist-row-open block min-h-11 w-full text-left focus-visible:outline-none"
             :data-reference="order.reference"
             @click.stop="emit('select', order.reference)"
           >
-            <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'">
+            <!-- The location may take two lines, so names that differ only at the end stay apart; client and sender take one. -->
+            <span
+              class="line-clamp-2 leading-snug [overflow-wrap:anywhere]"
+              :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'"
+              :title="order.location.name"
+            >
               {{ order.location.name }}
             </span>
-            <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}{{ t('order.summary.separator') }}{{ order.placedBy.name }}</span>
+            <span class="block truncate text-sm text-muted" :title="`${order.location.clientName}${t('order.summary.separator')}${order.placedBy.name}`">
+              {{ order.location.clientName }}{{ t('order.summary.separator') }}{{ order.placedBy.name }}
+            </span>
           </button>
         </td>
         <td class="px-2 py-2 whitespace-nowrap">{{ deliveryLabel(order.deliveryDate) }}</td>
         <td class="tabular px-2 py-2 text-right">{{ summarizeSentOrder(order).productCount }}</td>
         <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">{{ format.money(summarizeSentOrder(order).total) }}</td>
-        <td class="px-2 py-2 text-sm font-semibold text-waiting">{{ notesText(order) }}</td>
+        <td class="px-2 py-2 text-sm font-semibold text-waiting">
+          <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
+        </td>
         <td class="px-2 py-2 text-right">
           <button
             v-if="order.status === 'sent' && !needsALook(order)"
