@@ -55,7 +55,13 @@ const order = computed(() => office.all.value.find((item) => item.reference === 
         :disabled="office.confirming.value === order.reference || !office.online.value"
         @click="office.confirmOne(order.reference)"
       >
-        {{ office.confirming.value === order.reference ? t('office.confirming') : orderHasChanges(order) ? t('office.confirmWithChanges') : t('office.confirm') }}
+        <template v-if="office.confirming.value === order.reference">{{ t('office.confirming') }}</template>
+        <!-- A phone has room only for the short label; a tablet says the order was changed. -->
+        <template v-else-if="orderHasChanges(order)">
+          <span class="sm:hidden">{{ t('office.confirm') }}</span>
+          <span class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
+        </template>
+        <template v-else>{{ t('office.confirm') }}</template>
       </button>
       <p v-else class="flex min-h-13 items-center justify-center">
         <OfficeStatusChip :status="order.status" />

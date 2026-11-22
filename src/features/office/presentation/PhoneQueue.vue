@@ -138,7 +138,13 @@ async function confirmNext() {
           :disabled="office.confirming.value === current.reference || !office.online.value"
           @click="confirmNext"
         >
-          {{ office.confirming.value === current.reference ? t('office.confirming') : orderHasChanges(current) ? t('office.confirmWithChanges') : t('office.confirmNext') }}
+          <template v-if="office.confirming.value === current.reference">{{ t('office.confirming') }}</template>
+          <!-- A phone has room only for the short label; a tablet says the order was changed. -->
+          <template v-else-if="orderHasChanges(current)">
+            <span class="sm:hidden">{{ t('office.confirmNext') }}</span>
+            <span class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
+          </template>
+          <template v-else>{{ t('office.confirmNext') }}</template>
         </button>
       </div>
     </template>
