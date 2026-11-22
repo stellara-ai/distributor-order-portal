@@ -47,17 +47,40 @@ export function useOffice() {
   async function confirmOne(reference: string): Promise<boolean> {
     confirming.value = reference
     const order = all.value.find((item) => item.reference === reference)
-    const about = order ? { reference, location: order.location.name, day: deliveryLabel(order.deliveryDate) } : undefined
+    const label = order ? `${order.location.name}${t('order.summary.separator')}${deliveryLabel(order.deliveryDate)}` : ''
     try {
       await confirm.mutateAsync(reference)
-      if (about) notice.show({ ...about, kind: 'confirmed' })
+      notice.show({ kind: 'confirmed', references: [reference], label })
       return true
     } catch {
-      if (about) notice.show({ ...about, kind: 'failed' })
+      notice.show({ kind: 'failed', references: [reference], label })
       return false
     } finally {
       confirming.value = undefined
     }
+  }
+
+  /** True while "Confirm all ready" works through its orders. */
+  const confirmingMany = ref(false)
+
+  /**
+   * Confirms several orders in turn ("Confirm all ready"). One notice follows: Confirmed
+   * with one Undo for them all, or, if any failed, Not confirmed with Try again for those.
+   */
+  async function confirmMany(references: string[]): Promise<void> {
+    confirmingMany.value = true
+    const failed: string[] = []
+    for (const reference of references) {
+      try {
+        await confirm.mutateAsync(reference)
+      } catch {
+        failed.push(reference)
+      }
+    }
+    confirmingMany.value = false
+    const done = failed.length === 0
+    const affected = done ? references : failed
+    notice.show({ kind: done ? 'confirmed' : 'failed', references: affected, label: t('office.notice.orders', affected.length) })
   }
 
   function retry() {
@@ -65,5 +88,5 @@ export function useOffice() {
     orders.refetch()
   }
 
-  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, retry }
+  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, confirmingMany, confirmMany, retry }
 }

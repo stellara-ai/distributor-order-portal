@@ -237,10 +237,12 @@
       "undoing": "Undoing…",
       "undoFailed": "Not undone. Try again.",
       "failed": "Not confirmed",
-      "tryAgain": "Try again"
+      "tryAgain": "Try again",
+      "orders": "1 order | {n} orders"
     },
     "late": "Late",
-    "soFar": "so far"
+    "soFar": "so far",
+    "confirmReady": "Confirm 1 ready | Confirm {n} ready"
   },
   "prototype": {
     "title": "Prototype",

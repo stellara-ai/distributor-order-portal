@@ -61,6 +61,26 @@ function toggleSort(key: SortKey) {
       : { key, direction: key === 'total' || key === 'products' ? 'desc' : 'asc' }
 }
 
+/**
+ * Orders "Confirm all ready" takes, under To confirm: new, nothing to look at, and not
+ * late (a late order may need a call to the kitchen first, so it is confirmed alone).
+ */
+const ready = computed(() =>
+  filter.value === 'toConfirm'
+    ? view.value.filter((order) => order.status === 'sent' && !needsALook(order) && !isLate(order, office.today.value))
+    : [],
+)
+
+async function confirmReady() {
+  const taken = ready.value.map((order) => order.reference)
+  const after = view.value.find((order) => !taken.includes(order.reference))
+  const openWasTaken = selectedReference.value !== undefined && taken.includes(selectedReference.value)
+  await office.confirmMany(taken)
+  // The open order may have gone with them: open the first one left, and keep the keyboard there.
+  if (openWasTaken && after) await select(after.reference)
+  if (selectedReference.value) focusRow(selectedReference.value)
+}
+
 async function confirm(reference: string) {
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
   const next = nextToConfirm(view.value, reference)
@@ -158,7 +178,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div class="mx-auto grid h-full max-w-[90rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)]">
       <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
-          <InboxFilters v-model="filter" :orders="office.all.value" />
+          <div class="flex flex-wrap items-center gap-3">
+            <InboxFilters v-model="filter" :orders="office.all.value" />
+            <!-- One press for the morning's easy ones; the notice that follows undoes them all. -->
+            <button
+              v-if="ready.length > 1"
+              type="button"
+              class="pressable min-h-11 rounded-lg border border-brand bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
+              :disabled="office.confirmingMany.value || !office.online.value"
+              @click="confirmReady"
+            >
+              {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmReady', ready.length) }}
+            </button>
+          </div>
           <p class="text-xs text-muted">{{ t('office.keyboardHint') }}</p>
         </div>
 

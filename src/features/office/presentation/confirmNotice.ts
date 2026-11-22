@@ -1,17 +1,20 @@
 import { ref } from 'vue'
 
-/** What the notice after Confirm says: whether it worked, which order, where it goes and when. */
+/**
+ * What the notice after Confirm says: whether it worked, and for which orders. One
+ * order reads "Main kitchen · Tomorrow"; several, from "Confirm all ready", "4 orders".
+ */
 export interface ConfirmedNotice {
   kind: 'confirmed' | 'failed'
-  reference: string
-  location: string
-  day: string
+  references: string[]
+  /** What the second line says, already in the person's language. */
+  label: string
   /** Changes with every confirmation, so a second one restarts the notice's time. */
   id: number
 }
 
 // One notice for all the office's screens: it stays when Confirm moves to the next
-// order or back to the list. Only the latest confirmation can be undone.
+// order or back to the list. Only the latest confirmation (one order or a batch) can be undone.
 const current = ref<ConfirmedNotice>()
 let count = 0
 

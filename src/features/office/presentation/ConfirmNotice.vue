@@ -55,14 +55,18 @@ async function undo() {
   clearTimeout(timer)
   undoFailed.value = false
   try {
-    await undoConfirm.mutateAsync(notice.reference)
+    // Undo is safe to repeat, so a batch that half-fails can simply be undone again.
+    for (const reference of notice.references) await undoConfirm.mutateAsync(reference)
     dismiss()
-    if (route.name === 'office-order') router.replace({ name: 'office-order', params: { reference: notice.reference } })
+    // One order: go back to it. A batch goes back to the list as it was.
+    const [only] = notice.references
+    if (notice.references.length !== 1 || !only) return
+    if (route.name === 'office-order') router.replace({ name: 'office-order', params: { reference: only } })
     else if (route.name === 'office-inbox' && desk.value) {
-      await router.replace({ query: { ...route.query, order: notice.reference } })
+      await router.replace({ query: { ...route.query, order: only } })
       // The Undo button has gone; the keyboard carries on from the order brought back.
       await nextTick()
-      document.querySelector<HTMLElement>(`[data-reference="${notice.reference}"]`)?.focus()
+      document.querySelector<HTMLElement>(`[data-reference="${only}"]`)?.focus()
     }
   } catch {
     undoFailed.value = true
@@ -75,8 +79,15 @@ function title(): string {
 }
 
 function tryAgain() {
-  if (current.value) office.confirmOne(current.value.reference)
+  const notice = current.value
+  if (!notice) return
+  const [only] = notice.references
+  if (notice.references.length === 1 && only) office.confirmOne(only)
+  else office.confirmMany(notice.references)
 }
+
+const retrying = () =>
+  office.confirmingMany.value || (current.value?.references.length === 1 && office.confirming.value === current.value.references[0])
 </script>
 
 <template>
@@ -103,7 +114,7 @@ function tryAgain() {
         <AppIcon :name="current.kind === 'failed' || undoFailed ? 'alert' : 'check'" :size="20" class="mt-0.5" />
         <span class="min-w-0">
           <span class="block font-bold">{{ title() }}</span>
-          <span class="block text-sm opacity-80 [overflow-wrap:anywhere]">{{ current.location }}{{ t('order.summary.separator') }}{{ current.day }}</span>
+          <span class="block text-sm opacity-80 [overflow-wrap:anywhere]">{{ current.label }}</span>
         </span>
       </p>
       <span class="ml-auto flex items-center">
@@ -111,10 +122,10 @@ function tryAgain() {
           v-if="current.kind === 'failed'"
           type="button"
           class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15 disabled:opacity-60"
-          :disabled="office.confirming.value === current.reference || !office.online.value"
+          :disabled="retrying() || !office.online.value"
           @click="tryAgain"
         >
-          {{ office.confirming.value === current.reference ? t('office.confirming') : t('office.notice.tryAgain') }}
+          {{ retrying() ? t('office.confirming') : t('office.notice.tryAgain') }}
         </button>
         <button
           v-else

@@ -237,10 +237,12 @@
       "undoing": "Deshaciendo…",
       "undoFailed": "No se deshizo. Inténtelo de nuevo.",
       "failed": "No confirmado",
-      "tryAgain": "Reintentar"
+      "tryAgain": "Reintentar",
+      "orders": "1 pedido | {n} pedidos"
     },
     "late": "Atrasado",
-    "soFar": "por ahora"
+    "soFar": "por ahora",
+    "confirmReady": "Confirmar 1 listo | Confirmar {n} listos"
   },
   "prototype": {
     "title": "Prototipo",
