@@ -231,7 +231,13 @@
       "locationPhone": "{location}’s phone",
       "locationEmail": "{location}’s email"
     },
-    "review": "Review"
+    "review": "Review",
+    "notice": {
+      "confirmed": "Confirmed",
+      "undo": "Undo",
+      "undoing": "Undoing…",
+      "undoFailed": "Not undone. Try again."
+    }
   },
   "prototype": {
     "title": "Prototype",

@@ -39,6 +39,34 @@ describe('the office prototype source', () => {
     expect((await again).status).toBe('confirmed')
   })
 
+  it('undoes a confirmation: the order is sent again, and undoing twice changes nothing', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const confirming = office.confirmOrder('1048')
+    await vi.runAllTimersAsync()
+    await confirming
+    const undoing = office.undoConfirm('1048')
+    await vi.runAllTimersAsync()
+    expect((await undoing).status).toBe('sent')
+    const again = office.undoConfirm('1048')
+    await vi.runAllTimersAsync()
+    expect((await again).status).toBe('sent')
+    const listing = office.listOrders()
+    await vi.runAllTimersAsync()
+    expect((await listing).find((order) => order.reference === '1048')?.status).toBe('sent')
+  })
+
+  it('undoes an order confirmed before this device saw it', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const undoing = office.undoConfirm('1040')
+    await vi.runAllTimersAsync()
+    expect((await undoing).status).toBe('sent')
+    const listing = office.listOrders()
+    await vi.runAllTimersAsync()
+    expect((await listing).find((order) => order.reference === '1040')?.status).toBe('sent')
+  })
+
   it('shows an order a chef sends, and the chef sees the confirmation', async () => {
     vi.useFakeTimers()
     const storage = memoryStorage()

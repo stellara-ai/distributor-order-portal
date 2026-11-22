@@ -27,6 +27,8 @@ export interface OfficeSource {
   listOrders(): Promise<OfficeOrder[]>
   /** Confirms a sent order. Safe to call again: a confirmed order stays confirmed. */
   confirmOrder(reference: string): Promise<OfficeOrder>
+  /** Takes back a confirmation (the notice's Undo). Safe to call again: a sent order stays sent. */
+  undoConfirm(reference: string): Promise<OfficeOrder>
   /** Changes one line's quantity, removes it with a reason, or prices it. Repeating it gives the same result. */
   editLine(reference: string, edit: OfficeLineEdit): Promise<OfficeOrder>
 }

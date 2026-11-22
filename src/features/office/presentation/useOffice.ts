@@ -6,6 +6,7 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 import { useFormat } from '@/app/format'
 import { useConnection } from '@/shared/connection'
 import { useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../data/queries'
+import { useConfirmNotice } from './confirmNotice'
 
 /**
  * What every office order screen needs: the orders, today, labels for delivery
@@ -18,6 +19,7 @@ export function useOffice() {
   const session = useOfficeSessionQuery()
   const orders = useOfficeOrdersQuery()
   const confirm = useConfirmOrder()
+  const notice = useConfirmNotice()
 
   const today = computed(() => session.data.value?.today)
   const all = computed(() => orders.data.value ?? [])
@@ -38,12 +40,14 @@ export function useOffice() {
   const confirming = ref<string>()
   const confirmFailed = ref<string>()
 
-  /** Confirms one order; resolves to whether it worked. Confirming twice is harmless. */
+  /** Confirms one order; resolves to whether it worked. Confirming twice is harmless. A notice with Undo follows. */
   async function confirmOne(reference: string): Promise<boolean> {
     confirmFailed.value = undefined
     confirming.value = reference
+    const order = all.value.find((item) => item.reference === reference)
     try {
       await confirm.mutateAsync(reference)
+      if (order) notice.show({ reference, location: order.location.name, day: deliveryLabel(order.deliveryDate) })
       return true
     } catch {
       confirmFailed.value = reference

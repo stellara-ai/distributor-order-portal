@@ -22,3 +22,14 @@ export function confirmOrder(status: OrderStatus): { status: OrderStatus; change
   if (status === 'confirmed') return { status, changed: false }
   throw new OrderStatusError(status, 'confirmed')
 }
+
+/**
+ * The office takes back a confirmation it just made (the Undo on the notice that
+ * follows Confirm). Like confirming, doing it again is harmless. A delivered order
+ * is past undoing: changes to it go through a credit memo.
+ */
+export function undoConfirm(status: OrderStatus): { status: OrderStatus; changed: boolean } {
+  if (status === 'confirmed') return { status: 'sent', changed: true }
+  if (status === 'sent') return { status, changed: false }
+  throw new OrderStatusError(status, 'unconfirmed')
+}

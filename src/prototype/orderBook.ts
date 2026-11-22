@@ -10,7 +10,7 @@
 
 import type { Cents } from '@core/money'
 import { removalReasons } from '@core/orderChanges'
-import { confirmOrder } from '@core/orderStatus'
+import { confirmOrder, undoConfirm } from '@core/orderStatus'
 import type { IsoDate } from '@core/ordering'
 import * as z from 'zod'
 
@@ -88,6 +88,8 @@ export interface OrderBook {
   add(order: PastOrder, submitKey: string): void
   /** Confirms an order; doing it again changes nothing. */
   confirm(reference: string): { order: PastOrder; changed: boolean }
+  /** Takes a confirmation back; doing it again changes nothing. */
+  undoConfirm(reference: string): { order: PastOrder; changed: boolean }
   /** Replaces an order's lines and requests with the office's changed ones. */
   revise(order: PastOrder): void
   /** Saves a client's price for a product, used by that client's catalog and later orders. */
@@ -162,6 +164,23 @@ export function createOrderBook(
       if (result.changed) {
         const current = changes()
         save({ ...current, confirmed: [...current.confirmed, reference] })
+      }
+      return { order: { ...order, status: result.status }, changed: result.changed }
+    },
+    undoConfirm(reference) {
+      const find = () => allOrders().find((item) => item.reference === reference)
+      const order = find()
+      if (!order) throw new Error(`No order ${reference} in the prototype.`)
+      const result = undoConfirm(order.status)
+      if (result.changed) {
+        const current = changes()
+        save({ ...current, confirmed: current.confirmed.filter((item) => item !== reference) })
+        // Confirmed in the invented data, or changed by the office after confirming: store it as sent.
+        const after = find()
+        if (after?.status === 'confirmed') {
+          const latest = changes()
+          save({ ...latest, revised: { ...latest.revised, [reference]: { ...after, status: 'sent' } } })
+        }
       }
       return { order: { ...order, status: result.status }, changed: result.changed }
     },

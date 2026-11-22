@@ -8,11 +8,13 @@ import SettingsDialog from '@/app/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { useOfficeSessionQuery } from '../data/queries'
+import ConfirmNotice from './ConfirmNotice.vue'
 
 /**
  * The frame of the office's order screens: the brand bar with the screen's title
  * and settings, the connection notice, the screen, and on a phone an action bar
- * fixed under the thumb (the `bar` slot).
+ * fixed under the thumb (the `bar` slot). The notice after Confirm sits just above
+ * that bar, or floats at the bottom where there is none.
  */
 defineProps<{
   title: string
@@ -74,7 +76,9 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       v-if="$slots.bar"
       class="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-ground px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
     >
+      <ConfirmNotice :floating="false" />
       <slot name="bar" />
     </div>
+    <ConfirmNotice v-else :floating="true" />
   </div>
 </template>

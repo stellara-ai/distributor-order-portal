@@ -72,6 +72,7 @@ export function createOfficePrototypeSource(
     getSession: () => call(() => ({ brand: prototypeBrand, today })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     confirmOrder: (reference) => call(() => withLocation(book.confirm(reference).order), 500),
+    undoConfirm: (reference) => call(() => withLocation(book.undoConfirm(reference).order), 400),
     editLine: (reference, edit) => call(() => changeLine(reference, edit), 400),
   }
 }

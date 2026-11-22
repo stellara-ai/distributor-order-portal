@@ -231,7 +231,13 @@
       "locationPhone": "Teléfono de {location}",
       "locationEmail": "Correo de {location}"
     },
-    "review": "Revisar"
+    "review": "Revisar",
+    "notice": {
+      "confirmed": "Confirmado",
+      "undo": "Deshacer",
+      "undoing": "Deshaciendo…",
+      "undoFailed": "No se deshizo. Inténtelo de nuevo."
+    }
   },
   "prototype": {
     "title": "Prototipo",

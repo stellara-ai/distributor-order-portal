@@ -32,6 +32,18 @@ export function useConfirmOrder() {
   })
 }
 
+/** Undo, like Confirm, is never retried on its own; pressing it again is safe. */
+export function useUndoConfirm() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (reference: string) => source.undoConfirm(reference),
+    retry: 0,
+    onError: (error) => console.error('Undoing the confirmation failed', error),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
 /** Like confirming, a change is never retried on its own; saving the same change again gives the same order. */
 export function useEditLine() {
   const source = useOfficeSource()
