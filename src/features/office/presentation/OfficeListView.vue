@@ -89,7 +89,7 @@ function notesText(reference: string): string {
           <span class="flex flex-col items-end gap-1">
             <span class="tabular font-semibold">{{ format.money(summarizeSentOrder(order).total) }}</span>
             <span v-if="totalIsPartial(order)" class="text-sm text-muted">{{ t('office.soFar') }}</span>
-            <OfficeStatusChip :status="order.status" />
+            <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
           </span>
           <AppIcon name="chevron-right" :size="20" class="text-muted" />
         </RouterLink>

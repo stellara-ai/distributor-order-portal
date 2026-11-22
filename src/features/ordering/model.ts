@@ -96,6 +96,8 @@ export interface PastOrder {
   sentAt: string
   deliveryDate: IsoDate
   status: OrderStatus
+  /** When it was delivered, as an ISO timestamp: marked by the driver or the office, or the invoice signed. Only on a delivered order. */
+  deliveredAt?: string
   lines: PastOrderLine[]
   requests: OfficeRequest[]
   note: string

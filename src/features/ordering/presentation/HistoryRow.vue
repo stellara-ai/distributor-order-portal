@@ -52,8 +52,14 @@ const statusLabel = computed(() => {
       <span class="tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
         <span class="text-lg font-bold">{{ format.money(summary.total) }}</span>
-        <span class="ml-auto rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap" :class="statusStyle[order.status]">
-          {{ statusLabel }}
+        <span class="ml-auto flex flex-col items-end gap-0.5">
+          <span class="rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap" :class="statusStyle[order.status]">
+            {{ statusLabel }}
+          </span>
+          <!-- When it was delivered: marked by the driver or the office, or the invoice signed. -->
+          <span v-if="order.status === 'delivered' && order.deliveredAt" class="text-sm font-normal whitespace-nowrap text-muted">
+            {{ format.shortDateTime(order.deliveredAt) }}
+          </span>
         </span>
       </span>
     </component>

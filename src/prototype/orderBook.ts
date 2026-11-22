@@ -36,6 +36,7 @@ const orderSchema = z.object({
   sentAt: z.string(),
   deliveryDate: z.string(),
   status: z.enum(['sent', 'confirmed', 'delivered']),
+  deliveredAt: z.string().optional(),
   note: z.string(),
   requests: z.array(
     z.object({

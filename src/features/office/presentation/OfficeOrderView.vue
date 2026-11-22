@@ -97,7 +97,7 @@ async function confirm(reference: string) {
         </template>
       </button>
       <p v-else class="flex min-h-13 items-center justify-center">
-        <OfficeStatusChip :status="order.status" />
+        <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
       </p>
     </template>
   </OfficeLayout>

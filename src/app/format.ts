@@ -57,5 +57,10 @@ export function useFormat() {
     return new Intl.DateTimeFormat(tag.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(timestamp))
   }
 
-  return { money, quantity, day, weekday, dayOfMonth, month, dateTime }
+  /** A moment this year, short: "Nov 19, 10:30 AM". */
+  function shortDateTime(timestamp: string): string {
+    return new Intl.DateTimeFormat(tag.value, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(timestamp))
+  }
+
+  return { money, quantity, day, weekday, dayOfMonth, month, dateTime, shortDateTime }
 }

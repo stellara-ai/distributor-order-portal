@@ -177,7 +177,7 @@ const sortButton =
           >
             {{ t('office.review') }}
           </button>
-          <OfficeStatusChip v-else :status="order.status" />
+          <OfficeStatusChip v-else :status="order.status" :delivered-at="order.deliveredAt" />
         </td>
       </tr>
     </tbody>

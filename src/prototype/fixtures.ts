@@ -129,6 +129,8 @@ function pastOrder(
     sentAt: `${daysBefore(today, daysAgo)}T${options.at ?? '14:00'}:00Z`,
     deliveryDate: daysBefore(today, daysAgo - (options.deliverInDays ?? 1)),
     status,
+    // A delivered order was signed for mid-morning on its delivery day (15:30 UTC is 10:30 in Miami).
+    ...(status === 'delivered' ? { deliveredAt: `${daysBefore(today, daysAgo - (options.deliverInDays ?? 1))}T15:30:00Z` } : {}),
     note: '',
     requests: (options.requests ?? []).map(([text, quantity], index) => ({ id: `${reference}-r${index}`, text, quantity: quantity * 1000 })),
     lines: lines.map(([productId, quantity]) => {
@@ -210,6 +212,8 @@ function demo(today: IsoDate): Dataset {
       ],
       'demo-er': [
         at('1044', 'demo-er', 1, 'confirmed', [['milk', 6], ['yogurt', 4], ['banana', 1]], { at: '15:20', deliverInDays: 2 }),
+        // Late: due yesterday and never confirmed, though every price is set.
+        at('1042', 'demo-er', 2, 'sent', [['milk', 4], ['eggs', 1], ['wheat', 2]], { at: '16:10' }),
       ],
       'demo-night': [
         at('1045', 'demo-night', 0, 'sent', [['milk', 8], ['eggs', 1], ['wheat', 4], ['turkey', 2]], { at: '14:00', deliverInDays: 2 }),

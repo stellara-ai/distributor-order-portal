@@ -276,7 +276,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             </template>
           </button>
           <p v-else class="flex min-h-13 items-center justify-center gap-2">
-            <OfficeStatusChip :status="selected.status" />
+            <OfficeStatusChip :status="selected.status" :delivered-at="selected.deliveredAt" />
           </p>
         </div>
       </aside>

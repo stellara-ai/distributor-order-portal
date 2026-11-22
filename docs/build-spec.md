@@ -81,7 +81,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **price_lists** and **price_list_items**
 - **intake_messages:** raw input (text, audio, later image or file), channel, sender, linked draft order
 - **ai_runs:** task, input reference, output, confidence, model, cost, outcome (accepted / corrected)
-- **orders:** business, location, placed by, status, source (tap / typed / voice), requested delivery date, placed after cutoff, late approval (approved by, when)
+- **orders:** business, location, placed by, status, delivered at (set when the driver or the office marks the order delivered, or the invoice is signed), source (tap / typed / voice), requested delivery date, placed after cutoff, late approval (approved by, when)
 - **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged, substitutes (the line it replaces), written-in description (for a substitute or request that is not in the catalog, unpriced until the office prices it)
 - **order_adjustments:** order, optional item, type, label, amount. Empty until promotions exist.
 - **invoices:** order, location, invoice number, totals, status (draft / issued / void), current revision number, payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.

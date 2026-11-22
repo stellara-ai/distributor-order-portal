@@ -86,7 +86,7 @@ function rowKey(row: EditorLine): string {
         </p>
         <SenderContact :order="order" />
       </div>
-      <OfficeStatusChip :status="order.status" class="mt-1" />
+      <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" class="mt-1" />
     </header>
 
     <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">

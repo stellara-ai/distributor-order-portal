@@ -4,9 +4,12 @@ import { useI18n } from 'vue-i18n'
 
 import type { OrderStatus } from '@core/orderStatus'
 
-/** New waits in amber; Confirmed is green; Delivered is plain. */
-const props = defineProps<{ status: OrderStatus }>()
+import { useFormat } from '@/app/format'
+
+/** New waits in amber; Confirmed is green; Delivered is plain, with when it was delivered under it. */
+const props = defineProps<{ status: OrderStatus; deliveredAt?: string }>()
 const { t } = useI18n()
+const format = useFormat()
 
 const label = computed(() => {
   if (props.status === 'sent') return t('office.status.sent')
@@ -22,7 +25,10 @@ const style: Record<OrderStatus, string> = {
 </script>
 
 <template>
-  <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap" :class="style[status]">
-    {{ label }}
+  <span class="inline-flex flex-col items-end gap-0.5">
+    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap" :class="style[status]">
+      {{ label }}
+    </span>
+    <span v-if="status === 'delivered' && deliveredAt" class="tabular text-xs whitespace-nowrap text-muted">{{ format.shortDateTime(deliveredAt) }}</span>
   </span>
 </template>
