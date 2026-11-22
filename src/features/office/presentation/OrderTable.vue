@@ -96,7 +96,7 @@ const sortButton =
         v-for="order in orders"
         :key="order.reference"
         class="cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:outline-2 has-[.olist-row-open:focus-visible]:-outline-offset-2 has-[.olist-row-open:focus-visible]:outline-brand-text"
-        :class="order.reference === selected ? 'bg-brand-tint' : ''"
+        :class="order.reference === selected ? 'bg-brand-tint' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
       >
