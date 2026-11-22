@@ -5,9 +5,10 @@ import { useRouter } from 'vue-router'
 
 import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
-import { useSubmitOrder } from '../data/queries'
+import { useHistoryQuery, useSubmitOrder } from '../data/queries'
 import ColumnHeader from './ColumnHeader.vue'
 import ConfirmLocationDialog from './ConfirmLocationDialog.vue'
+import { ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
 import ListStatus from './ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
@@ -34,12 +35,24 @@ const note = computed({
   set: (value: string) => order.locationId.value && order.drafts.setNote(order.locationId.value, value),
 })
 
+/**
+ * Orders the office already has for the chosen day. Another one would be a delivery
+ * of its own, so the screen says so and the button reads "Send another": two
+ * cooks, or one who forgot, should not double a delivery without seeing it.
+ */
+const history = useHistoryQuery(order.locationId)
+const sameDay = computed(() => ordersDueOn(history.data.value ?? [], order.deliveryDate.value))
+const latestSameDay = computed(() => sameDay.value[0])
+const daysWithOrders = computed(
+  () => new Set((history.data.value ?? []).filter((past) => past.status !== 'delivered').map((past) => past.deliveryDate)),
+)
+
 // While a send is unresolved the frame says so above the list; the button follows it.
 const actionLabel = computed(() => {
   if (sendState.state.value === 'sending') return t('order.sending')
   if (sendState.state.value === 'checking') return t('order.checking')
   if (sendState.state.value === 'checkFailed') return t('order.checkAgain')
-  return t('order.send')
+  return sameDay.value.length > 0 ? t('order.sendAnother') : t('order.send')
 })
 
 const busy = computed(() => sendState.state.value === 'sending' || sendState.state.value === 'checking')
@@ -147,14 +160,42 @@ function chooseDay(day: string) {
             type="button"
             role="radio"
             :aria-checked="day === order.deliveryDate.value"
-            class="pressable flex min-h-14 flex-col items-center justify-center rounded-xl border px-1 py-1.5 disabled:opacity-60"
+            class="pressable relative flex min-h-14 flex-col items-center justify-center rounded-xl border px-1 py-1.5 disabled:opacity-60"
             :class="day === order.deliveryDate.value ? 'border-brand bg-brand text-on-brand' : 'border-line text-ink active:bg-well'"
             :disabled="sendState.locked.value"
             @click="chooseDay(day)"
           >
             <span class="text-sm font-semibold">{{ format.weekday(day) }}</span>
             <span class="tabular text-base font-bold">{{ format.dayOfMonth(day) }}</span>
+            <!-- A dot marks a day the office already has an order for; choosing it explains below. -->
+            <template v-if="daysWithOrders.has(day)">
+              <span class="absolute top-1.5 right-1.5 size-2 rounded-full bg-current" aria-hidden="true" />
+              <span class="sr-only">{{ t('order.sameDay.tile') }}</span>
+            </template>
           </button>
+        </div>
+        <div
+          v-if="latestSameDay && order.deliveryDate.value"
+          class="mt-3 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting"
+          role="status"
+        >
+          <AppIcon name="alert" :size="20" class="mt-0.5" />
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold">
+              {{
+                sameDay.length === 1
+                  ? t('order.sameDay.one', { reference: latestSameDay.reference, day: format.day(order.deliveryDate.value) })
+                  : t('order.sameDay.many', { count: sameDay.length, day: format.day(order.deliveryDate.value) })
+              }}
+            </p>
+            <p>{{ t('order.sameDay.another') }}</p>
+            <RouterLink
+              :to="{ name: 'order-history', query: { order: latestSameDay.reference } }"
+              class="pressable inline-flex min-h-11 items-center font-bold underline underline-offset-4"
+            >
+              {{ t('order.sameDay.see', { reference: latestSameDay.reference }) }}
+            </RouterLink>
+          </div>
         </div>
       </section>
 

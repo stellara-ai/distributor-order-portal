@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PastOrder } from '../../model'
-import { splitHistory } from '../history'
+import { ordersDueOn, splitHistory } from '../history'
 
 function order(reference: string, deliveryDate: string, status: PastOrder['status'] = 'delivered', sentAt = `${deliveryDate}T08:00:00Z`): PastOrder {
   return { reference, locationId: 'kitchen', placedBy: { name: 'Ana Ruiz', email: 'ana@example.com' }, sentAt, deliveryDate, status, note: '', requests: [], lines: [] }
@@ -43,5 +43,23 @@ describe('a location’s orders, upcoming and past', () => {
     const all = splitHistory(orders, today, { showOlder: true })
     expect(all.pastMonths.flatMap((group) => group.orders.map((item) => item.reference))).toEqual(['recent', 'edge', 'old', 'older'])
     expect(all.olderCount).toBe(0)
+  })
+})
+
+describe('orders the office already has for a day', () => {
+  const history = [
+    order('early', '2026-11-23', 'sent', '2026-11-21T08:00:00Z'),
+    order('other-day', '2026-11-24', 'sent'),
+    order('later', '2026-11-23', 'confirmed', '2026-11-21T15:00:00Z'),
+    order('arrived', '2026-11-23', 'delivered'),
+  ]
+
+  it('are those still to be delivered that day, newest first', () => {
+    expect(ordersDueOn(history, '2026-11-23').map((item) => item.reference)).toEqual(['later', 'early'])
+  })
+
+  it('are none for a day with no order, or before a day is chosen', () => {
+    expect(ordersDueOn(history, '2026-11-25')).toEqual([])
+    expect(ordersDueOn(history, undefined)).toEqual([])
   })
 })

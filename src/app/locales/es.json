@@ -82,6 +82,14 @@
     },
     "review": "Revisar",
     "send": "Enviar pedido",
+    "sendAnother": "Enviar otro",
+    "sameDay": {
+      "one": "Ya tiene el pedido {reference} para {day}.",
+      "many": "Ya tiene {count} pedidos para {day}.",
+      "another": "Si envía este, habrá otro pedido para ese día.",
+      "see": "Ver pedido {reference}",
+      "tile": "ya tiene un pedido"
+    },
     "sending": "Enviando…",
     "checking": "Comprobando…",
     "checkAgain": "Comprobar de nuevo",

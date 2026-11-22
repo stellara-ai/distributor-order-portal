@@ -53,3 +53,15 @@ export function splitHistory(orders: readonly PastOrder[], today: IsoDate, optio
 
   return { upcoming, pastMonths, olderCount: past.length - shown.length }
 }
+
+/**
+ * The orders the office already has for a delivery day and has not delivered yet,
+ * newest first. A new order for that day would be another delivery of its own, so
+ * the review screen says so before it is sent.
+ */
+export function ordersDueOn(history: readonly PastOrder[], day: IsoDate | undefined): PastOrder[] {
+  if (!day) return []
+  return history
+    .filter((order) => order.deliveryDate === day && order.status !== 'delivered')
+    .sort((a, b) => b.sentAt.localeCompare(a.sentAt))
+}

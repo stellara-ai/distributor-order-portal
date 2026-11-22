@@ -82,6 +82,14 @@
     },
     "review": "Review",
     "send": "Send order",
+    "sendAnother": "Send another",
+    "sameDay": {
+      "one": "You already have order {reference} for {day}.",
+      "many": "You already have {count} orders for {day}.",
+      "another": "Sending this makes another order for that day.",
+      "see": "See order {reference}",
+      "tile": "already has an order"
+    },
     "sending": "Sending…",
     "checking": "Checking…",
     "checkAgain": "Check again",
