@@ -45,7 +45,7 @@ defineExpose({ open })
       <li v-for="location in locations" :key="location.id" class="border-b border-line last:border-0">
         <button
           type="button"
-          class="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left active:bg-well"
+          class="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left hover:bg-well active:bg-well"
           :aria-current="location.id === currentId"
           @click="choose(location.id)"
         >

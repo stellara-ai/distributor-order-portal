@@ -53,7 +53,7 @@ function toggleEditing() {
 <template>
   <li
     class="border-b border-line px-4 py-2 lg:px-3"
-    :class="editing ? 'bg-brand-tint' : 'bg-ground'"
+    :class="editing ? 'bg-brand-tint' : 'bg-ground hover:bg-well'"
   >
     <div :class="rowGrid" class="min-h-11">
       <div class="olist-name flex min-w-0 items-start gap-3 py-1 md:items-center">

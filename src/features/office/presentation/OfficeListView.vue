@@ -69,7 +69,7 @@ function notesText(reference: string): string {
       <li v-for="order in view" :key="order.reference" class="border-b border-line">
         <RouterLink
           :to="{ name: 'office-order', params: { reference: order.reference } }"
-          class="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-3 active:bg-well"
+          class="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-3 hover:bg-well active:bg-well"
         >
           <span class="min-w-0">
             <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'">
