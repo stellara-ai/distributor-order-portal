@@ -30,11 +30,11 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-ground text-ink lg:h-[calc(100dvh-var(--prototype-strip,0px))] lg:min-h-0">
+  <div class="flex min-h-dvh flex-col bg-ground text-ink desk:h-[calc(100dvh-var(--prototype-strip,0px))] desk:min-h-0">
     <!-- Paints the brand colour under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <header class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0">
-      <div class="mx-auto flex min-h-14 max-w-[90rem] items-center gap-2 lg:px-6">
+    <header class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
+      <div class="mx-auto flex min-h-14 max-w-[90rem] items-center gap-2 desk:px-6">
         <RouterLink
           v-if="back"
           :to="back"
@@ -47,7 +47,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
         <slot name="actions" />
         <button
           type="button"
-          class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press lg:-mr-2.5"
+          class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press desk:-mr-2.5"
           :aria-label="t('settings.title')"
           @click="settings?.open()"
         >
@@ -66,7 +66,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       <span>{{ t('office.offline') }}</span>
     </p>
 
-    <main class="min-h-0 flex-1" :class="$slots.bar ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-0' : ''">
+    <main class="min-h-0 flex-1" :class="$slots.bar ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] desk:pb-0' : ''">
       <slot />
     </main>
 

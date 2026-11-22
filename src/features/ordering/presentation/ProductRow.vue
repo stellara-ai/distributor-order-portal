@@ -52,7 +52,7 @@ function toggleEditing() {
 
 <template>
   <li
-    class="border-b border-line px-4 py-2 lg:px-3"
+    class="border-b border-line px-4 py-2 desk:px-3"
     :class="editing ? 'bg-brand-tint' : 'bg-ground hover:bg-well'"
   >
     <div :class="rowGrid" class="min-h-11">
@@ -112,7 +112,7 @@ function toggleEditing() {
       v-if="editing"
       :value="Math.round(quantity / 1000)"
       @change="emit('change', $event * 1000)"
-      class="mt-2 scroll-mt-16 scroll-mb-36 sm:ml-auto sm:max-w-80 lg:scroll-mb-6"
+      class="mt-2 scroll-mt-16 scroll-mb-36 sm:ml-auto sm:max-w-80 desk:scroll-mb-6"
       @done="emit('close')"
       @cancel="emit('close')"
     />

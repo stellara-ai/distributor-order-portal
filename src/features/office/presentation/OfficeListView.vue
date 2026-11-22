@@ -8,7 +8,7 @@ import { summarizeSentOrder } from '@core/ordering'
 import { useFormat } from '@/app/format'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
+import { useDesk } from '@/shared/useDesk'
 import InboxFilters from './InboxFilters.vue'
 import { filterOrders, type InboxFilter, orderNotes, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
@@ -23,7 +23,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const format = useFormat()
 const office = useOffice()
-const desk = useMediaQuery(deskQuery)
+const desk = useDesk()
 
 watch(desk, (wide) => wide && router.replace({ name: 'office-inbox' }), { immediate: true })
 

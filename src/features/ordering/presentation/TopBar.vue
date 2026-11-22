@@ -32,16 +32,16 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
 
 <template>
   <header
-    class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar lg:px-0"
-    :class="titleHidden ? 'pb-1' : 'pb-1 lg:pb-3'"
+    class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0"
+    :class="titleHidden ? 'pb-1' : 'pb-1 desk:pb-3'"
   >
-    <div class="mx-auto flex max-w-6xl items-center gap-1 lg:px-6">
+    <div class="mx-auto flex max-w-6xl items-center gap-1 desk:px-6">
       <!-- A desk shows the way back on the title line instead, when it has a name. -->
       <RouterLink
         v-if="back"
         :to="back"
         class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
-        :class="backLabel ? 'lg:hidden' : ''"
+        :class="backLabel ? 'desk:hidden' : ''"
         :aria-label="backLabel ?? t('order.back')"
       >
         <AppIcon name="chevron-left" />
@@ -61,7 +61,7 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       <RouterLink
         v-slot="{ isExactActive }"
         :to="{ name: 'order-history' }"
-        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press lg:-mr-2.5"
+        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press desk:-mr-2.5"
         :aria-label="t('order.historyTitle')"
       >
         <AppIcon name="history" />
@@ -70,15 +70,15 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
     <!-- A phone's bar is one row: the title is read aloud there but not shown. -->
-    <div v-else class="mx-auto mt-1 flex max-w-6xl items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold max-lg:sr-only lg:px-6">
+    <div v-else class="mx-auto mt-1 flex max-w-6xl items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold max-desk:sr-only desk:px-6">
       <template v-if="back && backLabel">
         <RouterLink
           :to="back"
-          class="rounded-sm opacity-70 underline-offset-4 hover:underline hover:opacity-100 max-lg:hidden"
+          class="rounded-sm opacity-70 underline-offset-4 hover:underline hover:opacity-100 max-desk:hidden"
         >
           {{ backLabel }}
         </RouterLink>
-        <AppIcon name="chevron-right" :size="20" class="opacity-50 max-lg:hidden" />
+        <AppIcon name="chevron-right" :size="20" class="opacity-50 max-desk:hidden" />
       </template>
       <h1>{{ title }}</h1>
     </div>

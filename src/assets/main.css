@@ -113,6 +113,45 @@
   font-size: 125%;
 }
 
+/*
+ * The desk layout (two panes, the table) starts at 62.5rem of app width, and the
+ * widest one (the table's Products column) at 80rem. A container query is measured
+ * in the chosen text size, unlike a screen-width media query, so with larger text the
+ * desk starts later: about 1000 points at standard, 1125 at Large, 1250 at Largest,
+ * so a 1024 screen keeps the desk at standard text. The same width is read in code
+ * by `src/shared/useDesk.ts`; keep the two in step.
+ */
+#app {
+  container: app / inline-size;
+}
+
+/*
+ * A computer with a permanent scrollbar keeps room for it on every screen, so the
+ * app is the same width whether the page scrolls (phone layout) or not (desk), and
+ * the layout cannot flip back and forth at the breakpoint.
+ */
+html {
+  scrollbar-gutter: stable;
+}
+
+@custom-variant desk {
+  @container app (width >= 62.5rem) {
+    @slot;
+  }
+}
+
+@custom-variant max-desk {
+  @container app (width < 62.5rem) {
+    @slot;
+  }
+}
+
+@custom-variant max-wide {
+  @container app (width < 80rem) {
+    @slot;
+  }
+}
+
 /* The platform floor for a phone (mobile-native): no tap flash, no zoom on inputs, no page bounce. */
 @layer base {
   html {

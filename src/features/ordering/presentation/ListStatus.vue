@@ -12,7 +12,7 @@ const placeholders = 8
 </script>
 
 <template>
-  <div v-if="failed" class="px-4 py-10 text-center lg:px-0" role="alert">
+  <div v-if="failed" class="px-4 py-10 text-center desk:px-0" role="alert">
     <AppIcon name="alert" class="mx-auto text-problem" :size="32" />
     <p class="mt-3 font-semibold">{{ t('order.loadFailed') }}</p>
     <button
@@ -24,7 +24,7 @@ const placeholders = 8
     </button>
   </div>
   <ul v-else aria-hidden="true">
-    <li v-for="row in placeholders" :key="row" class="flex min-h-15 items-center gap-3 border-b border-line px-4 lg:px-3">
+    <li v-for="row in placeholders" :key="row" class="flex min-h-15 items-center gap-3 border-b border-line px-4 desk:px-3">
       <span class="h-4 flex-1 animate-pulse rounded bg-well motion-reduce:animate-none" />
       <span class="h-11 w-36 animate-pulse rounded-lg bg-well motion-reduce:animate-none" />
     </li>

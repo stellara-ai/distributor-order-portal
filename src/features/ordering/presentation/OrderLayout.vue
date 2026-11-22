@@ -67,17 +67,17 @@ watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
     </p>
 
     <div
-      class="mx-auto max-w-6xl lg:px-6 lg:pt-4"
+      class="mx-auto max-w-6xl desk:px-6 desk:pt-4"
       :class="
         actionLabel
-          ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:grid lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-8 lg:pb-12'
+          ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 desk:pb-12'
           : 'pb-12'
       "
     >
       <main class="min-w-0">
         <slot />
       </main>
-      <aside v-if="actionLabel" class="hidden lg:block">
+      <aside v-if="actionLabel" class="hidden desk:block">
         <!--
           A screen may add its own panel above the summary on a desk, such as the past order it has open.
           The column then fits the window: that panel shrinks to its own minimum height and scrolls inside,

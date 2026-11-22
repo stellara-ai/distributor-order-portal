@@ -115,7 +115,7 @@ function chooseDay(day: string) {
     @action="send"
   >
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
-    <div v-else-if="order.isEmpty.value && editing === undefined" class="px-4 py-12 text-center lg:px-0">
+    <div v-else-if="order.isEmpty.value && editing === undefined" class="px-4 py-12 text-center desk:px-0">
       <p class="text-lg font-semibold">{{ t('order.reviewEmpty') }}</p>
       <RouterLink
         :to="{ name: 'order-usual' }"
@@ -125,7 +125,7 @@ function chooseDay(day: string) {
       </RouterLink>
     </div>
     <template v-else>
-      <section class="border-b border-line px-4 py-4 lg:px-0" aria-labelledby="delivery-heading">
+      <section class="border-b border-line px-4 py-4 desk:px-0" aria-labelledby="delivery-heading">
         <p class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryTo') }}</p>
         <h2 id="delivery-heading" class="mt-1 text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
           {{ order.location.value?.name }}
@@ -166,7 +166,7 @@ function chooseDay(day: string) {
       </ul>
 
       <section v-if="order.requests.value.length > 0" class="mt-2">
-        <h2 class="bg-brand-tint px-4 py-1.5 text-xs font-bold tracking-wide uppercase lg:px-3">
+        <h2 class="bg-brand-tint px-4 py-1.5 text-xs font-bold tracking-wide uppercase desk:px-3">
           {{ t('order.request.heading') }}
         </h2>
         <ul>
@@ -184,13 +184,13 @@ function chooseDay(day: string) {
 
       <p
         v-if="order.summary.value.unpricedCount > 0"
-        class="mx-4 mt-4 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2 text-sm text-waiting lg:mx-0"
+        class="mx-4 mt-4 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2 text-sm text-waiting desk:mx-0"
       >
         <AppIcon name="alert" :size="20" />
         <span>{{ t('order.summary.unpricedNote', order.summary.value.unpricedCount) }}</span>
       </p>
 
-      <label class="mt-4 block px-4 lg:px-0">
+      <label class="mt-4 block px-4 desk:px-0">
         <span class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.noteLabel') }}</span>
         <textarea
           v-model="note"
@@ -201,7 +201,7 @@ function chooseDay(day: string) {
         />
       </label>
 
-      <p v-if="submit.isError.value" class="mx-4 mt-4 flex items-start gap-2 rounded-lg bg-problem-tint px-3 py-2 text-sm font-semibold text-problem lg:mx-0" role="alert">
+      <p v-if="submit.isError.value" class="mx-4 mt-4 flex items-start gap-2 rounded-lg bg-problem-tint px-3 py-2 text-sm font-semibold text-problem desk:mx-0" role="alert">
         <AppIcon name="alert" :size="20" />
         <span>{{ t('order.sendFailedLong') }}</span>
       </p>

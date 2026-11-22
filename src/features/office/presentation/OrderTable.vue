@@ -58,8 +58,8 @@ function noteLines(order: OfficeOrder): string[] {
   return lines
 }
 
-// Below 1280 points the product count goes: the open order beside the table shows it.
-const narrowHidden = 'max-xl:hidden'
+// Below 80rem of width (1280 points at standard text) the product count goes: the open order beside the table shows it.
+const narrowHidden = 'max-wide:hidden'
 
 const sortButton =
   'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase active:bg-well'

@@ -6,7 +6,7 @@ import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
 
 import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
-import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
+import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../model'
 
 /**
@@ -20,7 +20,7 @@ const props = defineProps<{ order: OfficeOrder }>()
 
 const { t } = useI18n()
 const format = useFormat()
-const desk = useMediaQuery(deskQuery)
+const desk = useDesk()
 const cardId = useId()
 
 const person = computed(() => props.order.placedBy)

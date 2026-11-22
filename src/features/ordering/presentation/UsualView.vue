@@ -74,7 +74,7 @@ function retry() {
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
-    <div class="space-y-3 px-4 py-3 lg:px-0">
+    <div class="space-y-3 px-4 py-3 desk:px-0">
       <ViewSwitch current="usual" />
       <RouterLink
         :to="{ name: 'order-catalog', query: { search: '1' } }"
@@ -88,7 +88,7 @@ function retry() {
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
       <section v-if="added.length > 0 || order.requests.value.length > 0" aria-labelledby="added-heading">
-        <h2 id="added-heading" class="bg-brand-tint px-4 py-1.5 text-xs font-bold tracking-wide text-ink uppercase lg:px-3">
+        <h2 id="added-heading" class="bg-brand-tint px-4 py-1.5 text-xs font-bold tracking-wide text-ink uppercase desk:px-3">
           {{ t('order.addedHeading') }}
         </h2>
         <ul>
@@ -131,7 +131,7 @@ function retry() {
           />
         </ul>
       </section>
-      <div class="px-4 py-6 lg:px-0">
+      <div class="px-4 py-6 desk:px-0">
         <RouterLink
           :to="{ name: 'order-catalog' }"
           class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 font-semibold active:bg-well"

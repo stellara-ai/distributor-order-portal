@@ -143,7 +143,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <OfficeLayout :title="t('office.title')">
-    <!-- The open order takes about a third of the width, 22 to 30rem, so the table fits from 1024 points. -->
+    <!-- The open order takes about a third of the width, 22 to 30rem, so the table fits from where the desk layout starts. -->
     <div class="mx-auto grid h-full max-w-[90rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)]">
       <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3">

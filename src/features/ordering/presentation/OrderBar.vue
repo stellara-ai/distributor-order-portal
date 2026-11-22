@@ -28,7 +28,7 @@ const extras = computed(() => {
 
 <template>
   <div
-    class="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-ground px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] lg:hidden"
+    class="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-ground px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
   >
     <div class="mx-auto flex max-w-3xl items-center gap-3">
       <div v-if="!order.ready.value" class="min-w-0 flex-1" aria-hidden="true">

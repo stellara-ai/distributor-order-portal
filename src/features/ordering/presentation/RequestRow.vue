@@ -20,7 +20,7 @@ function toggleEditing() {
 </script>
 
 <template>
-  <li class="border-b border-line px-4 py-2 lg:px-3" :class="editing ? 'bg-brand-tint' : 'bg-ground'">
+  <li class="border-b border-line px-4 py-2 desk:px-3" :class="editing ? 'bg-brand-tint' : 'bg-ground'">
     <div class="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-x-2">
       <div class="min-w-0 py-1">
         <p class="font-semibold [overflow-wrap:anywhere]">{{ request.text }}</p>
@@ -38,7 +38,7 @@ function toggleEditing() {
       v-if="editing"
       :value="Math.round(request.quantity / 1000)"
       @change="emit('change', $event * 1000)"
-      class="mt-2 scroll-mt-16 scroll-mb-36 sm:ml-auto sm:max-w-80 lg:scroll-mb-6"
+      class="mt-2 scroll-mt-16 scroll-mb-36 sm:ml-auto sm:max-w-80 desk:scroll-mb-6"
       @done="emit('close')"
       @cancel="emit('close')"
     />

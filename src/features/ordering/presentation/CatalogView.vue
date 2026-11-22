@@ -74,7 +74,7 @@ onMounted(() => {
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
-    <div class="px-4 py-3 lg:px-0">
+    <div class="px-4 py-3 desk:px-0">
       <ViewSwitch v-if="hasUsual" current="all" class="mb-3" />
       <label class="relative block">
         <span class="sr-only">{{ t('order.searchLabel') }}</span>
@@ -98,7 +98,7 @@ onMounted(() => {
     </div>
     <nav
       v-if="!loading && !failed && groups.length > 1"
-      class="flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none] lg:px-0"
+      class="flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none] desk:px-0"
       :aria-label="t('order.categoriesLabel')"
     >
       <button
@@ -136,7 +136,7 @@ onMounted(() => {
           />
         </ul>
       </section>
-      <div v-if="trimmed !== ''" class="px-4 py-5 lg:px-0">
+      <div v-if="trimmed !== ''" class="px-4 py-5 desk:px-0">
         <p v-if="noMatches" class="font-semibold">{{ t('order.noMatches', { query: trimmed }) }}</p>
         <p class="text-sm text-muted" :class="noMatches ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
         <button

@@ -8,7 +8,7 @@ import type { Thousandths } from '@core/money'
 import { useFormat } from '@/app/format'
 import { usePreferencesStore } from '@/app/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
-import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
+import { useDesk } from '@/shared/useDesk'
 import { useHistoryQuery } from '../data/queries'
 import type { PastOrder } from '../model'
 import { splitHistory } from './history'
@@ -24,7 +24,7 @@ const router = useRouter()
 const format = useFormat()
 const order = useOrder()
 const history = useHistoryQuery(order.locationId)
-const desk = useMediaQuery(deskQuery)
+const desk = useDesk()
 const preferences = usePreferencesStore()
 
 // Back returns to the list the chef came from; opened directly, to the list the app opens on.
@@ -94,10 +94,10 @@ function apply(past: PastOrder) {
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
     <template v-else>
       <section aria-labelledby="history-upcoming">
-        <h2 id="history-upcoming" class="px-4 pt-5 pb-2 text-sm font-bold tracking-wide text-muted uppercase lg:px-3">
+        <h2 id="history-upcoming" class="px-4 pt-5 pb-2 text-sm font-bold tracking-wide text-muted uppercase desk:px-3">
           {{ t('order.historyUpcoming') }}
         </h2>
-        <p v-if="split.upcoming.length === 0" class="border-b border-line px-4 pb-4 text-muted lg:px-3">
+        <p v-if="split.upcoming.length === 0" class="border-b border-line px-4 pb-4 text-muted desk:px-3">
           {{ t('order.historyNoneUpcoming') }}
         </p>
         <ul v-else class="border-t border-line">
@@ -116,11 +116,11 @@ function apply(past: PastOrder) {
       </section>
 
       <section v-if="split.pastMonths.length > 0 || split.olderCount > 0" aria-labelledby="history-past">
-        <h2 id="history-past" class="px-4 pt-6 pb-1 text-sm font-bold tracking-wide text-muted uppercase lg:px-3">
+        <h2 id="history-past" class="px-4 pt-6 pb-1 text-sm font-bold tracking-wide text-muted uppercase desk:px-3">
           {{ t('order.historyPast') }}
         </h2>
         <template v-for="group in split.pastMonths" :key="group.month">
-          <h3 class="px-4 pt-3 pb-2 font-bold lg:px-3">{{ format.month(group.month) }}</h3>
+          <h3 class="px-4 pt-3 pb-2 font-bold desk:px-3">{{ format.month(group.month) }}</h3>
           <ul class="border-t border-line">
             <HistoryRow
               v-for="past in group.orders"
@@ -135,7 +135,7 @@ function apply(past: PastOrder) {
             />
           </ul>
         </template>
-        <div v-if="split.olderCount > 0" class="px-4 pt-4 lg:px-3">
+        <div v-if="split.olderCount > 0" class="px-4 pt-4 desk:px-3">
           <button
             type="button"
             class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-line-strong px-4 font-semibold active:bg-well"
