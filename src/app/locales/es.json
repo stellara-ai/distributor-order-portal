@@ -162,7 +162,6 @@
       "unpriced": "{n} sin precio | {n} sin precio"
     },
     "orderRef": "Pedido {reference}",
-    "sent": "Enviado {time}",
     "delivers": "Entrega",
     "productsLabel": "Productos",
     "lines": {
@@ -175,7 +174,6 @@
     "requestsNote": "Solicitudes a la oficina: no están en el catálogo. Ponga su precio antes de facturar.",
     "unpricedNote": "{n} producto sin precio. Póngalo antes de facturar. | {n} productos sin precio. Póngalos antes de facturar.",
     "confirm": "Confirmar pedido",
-    "confirmShort": "Confirmar",
     "confirmShort": "Confirmar",
     "confirmNext": "Confirmar y seguir",
     "confirming": "Confirmando…",
@@ -220,6 +218,17 @@
       "putBack": "Volver a poner {quantity}",
       "failed": "No se guardó. Revise la conexión e inténtelo de nuevo.",
       "saving": "Guardando…"
+    },
+    "sentBy": "Enviado {time} por {name}",
+    "contact": {
+      "open": "Cómo contactar a {name}",
+      "call": "Llamar",
+      "email": "Enviar correo",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se copió. Selecciónelo y cópielo.",
+      "locationPhone": "Teléfono de {location}",
+      "locationEmail": "Correo de {location}"
     }
   },
   "prototype": {

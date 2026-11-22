@@ -162,7 +162,6 @@
       "unpriced": "{n} without price | {n} without price"
     },
     "orderRef": "Order {reference}",
-    "sent": "Sent {time}",
     "delivers": "Delivers",
     "productsLabel": "Products",
     "lines": {
@@ -175,7 +174,6 @@
     "requestsNote": "Requests to the office: not in the catalog. Set their price before invoicing.",
     "unpricedNote": "{n} product has no price yet. Price it before invoicing. | {n} products have no price yet. Price them before invoicing.",
     "confirm": "Confirm order",
-    "confirmShort": "Confirm",
     "confirmShort": "Confirm",
     "confirmNext": "Confirm and next",
     "confirming": "Confirming…",
@@ -220,6 +218,17 @@
       "putBack": "Put back {quantity}",
       "failed": "Not saved. Check the connection and try again.",
       "saving": "Saving…"
+    },
+    "sentBy": "Sent {time} by {name}",
+    "contact": {
+      "open": "How to reach {name}",
+      "call": "Call",
+      "email": "Email",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Not copied. Select it and copy it instead.",
+      "locationPhone": "{location}’s phone",
+      "locationEmail": "{location}’s email"
     }
   },
   "prototype": {

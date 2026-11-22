@@ -11,6 +11,7 @@ function order(
   return {
     reference,
     locationId: `loc-${reference}`,
+    placedBy: { name: 'Ana Ruiz', email: 'ana@example.com' },
     location: { id: `loc-${reference}`, name: `Kitchen ${reference}`, clientName: 'Client' },
     sentAt: '2026-11-20T13:00:00Z',
     deliveryDate: '2026-11-21',

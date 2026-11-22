@@ -6,7 +6,8 @@
 import type { Cents } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 
-import type { Catalog, Location, OrderStatus, PastOrder, Product } from '@/features/ordering/model'
+import type { OfficeLocation } from '@/features/office/model'
+import type { Catalog, Location, OrderPerson, OrderStatus, PastOrder, Product } from '@/features/ordering/model'
 
 export type DatasetId = 'demo' | 'worst' | 'new' | 'one'
 export const datasetIds: readonly DatasetId[] = ['demo', 'worst', 'new', 'one']
@@ -14,8 +15,10 @@ export const datasetIds: readonly DatasetId[] = ['demo', 'worst', 'new', 'one']
 export interface Dataset {
   /** The locations the demo chef's membership lists. */
   locations: Location[]
-  /** Every location the business delivers to, which the office sees. Includes `locations`. */
-  officeLocations: Location[]
+  /** Every location the business delivers to, which the office sees, with its ordering contact. Includes `locations`. */
+  officeLocations: OfficeLocation[]
+  /** The signed-in chef, who sends the orders made on this device. */
+  chef: OrderPerson
   deliveryWeekdays: Weekday[]
   catalog: Catalog
   /** Newest first. "Your usual" is computed from it, as the server will from real orders. */
@@ -110,6 +113,7 @@ function daysBefore(today: IsoDate, days: number): IsoDate {
 function pastOrder(
   reference: string,
   locationId: string,
+  placedBy: OrderPerson,
   today: IsoDate,
   daysAgo: number,
   status: OrderStatus,
@@ -120,6 +124,7 @@ function pastOrder(
   return {
     reference,
     locationId,
+    placedBy,
     // `at` is the time sent, in UTC: 13:00 is 8 in the morning in Miami.
     sentAt: `${daysBefore(today, daysAgo)}T${options.at ?? '14:00'}:00Z`,
     deliveryDate: daysBefore(today, daysAgo - (options.deliverInDays ?? 1)),
@@ -134,38 +139,62 @@ function pastOrder(
   }
 }
 
-const demoLocations: Location[] = [
-  { id: 'demo-main', name: 'Main kitchen', clientName: 'The hospital group' },
-  { id: 'demo-cafe', name: 'Staff cafeteria', clientName: 'The hospital group' },
+// Invented people and numbers: 555-0100 to 555-0199 are set aside for fiction, and example.com never delivers mail.
+const demoLocations: OfficeLocation[] = [
+  { id: 'demo-main', name: 'Main kitchen', clientName: 'The hospital group', phone: '+13055550100', email: 'main.kitchen@example.com' },
+  // No phone for the cafeteria: someone there without their own has only an email.
+  { id: 'demo-cafe', name: 'Staff cafeteria', clientName: 'The hospital group', email: 'cafeteria@example.com' },
 ]
+
+const maria: OrderPerson = { name: 'María López', email: 'maria.lopez@example.com', phone: '+13055550142' }
+// No phone of his own: the office reaches him through the main kitchen's.
+const luis: OrderPerson = { name: 'Luis Pérez', email: 'luis.perez@example.com' }
+
+/** Who sends each location's orders, unless an order names someone else. */
+const senders: Record<string, OrderPerson> = {
+  'demo-main': maria,
+  'demo-cafe': { name: 'Daniel Ortiz', email: 'daniel.ortiz@example.com' },
+  'demo-peds': { name: 'Grace Kim', email: 'grace.kim@example.com', phone: '+13055550157' },
+  'demo-er': { name: 'Ahmed Hassan', email: 'ahmed.hassan@example.com' },
+  'demo-night': { name: 'Rosa Jiménez', email: 'rosa.jimenez@example.com', phone: '+13055550163' },
+  'riverside-kitchen': { name: 'Tom Becker', email: 'tom.becker@example.com' },
+  'bayfront-banquet': { name: 'Sofía Marín', email: 'sofia.marin@example.com', phone: '+17865550125' },
+}
 
 // Locations the office sees but the demo chef does not: other kitchens of the same
 // client, and two other invented clients.
-const officeOnlyLocations: Location[] = [
-  { id: 'demo-peds', name: 'Pediatric wing cafeteria', clientName: 'The hospital group' },
-  { id: 'demo-er', name: 'Emergency department pantry', clientName: 'The hospital group' },
-  { id: 'demo-night', name: 'Night shift kitchen', clientName: 'The hospital group' },
-  { id: 'riverside-kitchen', name: 'Kitchen', clientName: 'Riverside senior living' },
-  { id: 'bayfront-banquet', name: 'Banquet kitchen', clientName: 'Bayfront hotel' },
+const officeOnlyLocations: OfficeLocation[] = [
+  { id: 'demo-peds', name: 'Pediatric wing cafeteria', clientName: 'The hospital group', phone: '+13055550101' },
+  { id: 'demo-er', name: 'Emergency department pantry', clientName: 'The hospital group', phone: '+13055550102' },
+  { id: 'demo-night', name: 'Night shift kitchen', clientName: 'The hospital group', phone: '+13055550103' },
+  { id: 'riverside-kitchen', name: 'Kitchen', clientName: 'Riverside senior living', phone: '+17865550110', email: 'kitchen@riverside.example.com' },
+  { id: 'bayfront-banquet', name: 'Banquet kitchen', clientName: 'Bayfront hotel', email: 'banquets@bayfront.example.com' },
 ]
 
 // Five weeks of orders. The last one, 35 days back, falls outside the four-week
 // window, so its bananas, whole wheat bread and pork are only in the full list.
 function demo(today: IsoDate): Dataset {
-  const main = (reference: string, daysAgo: number, status: OrderStatus, lines: [string, number][]) =>
-    pastOrder(reference, 'demo-main', today, daysAgo, status, lines, products)
-  const at = (reference: string, locationId: string, daysAgo: number, status: OrderStatus, lines: [string, number][], options?: Parameters<typeof pastOrder>[7]) =>
-    pastOrder(reference, locationId, today, daysAgo, status, lines, products, options)
+  const main = (reference: string, daysAgo: number, status: OrderStatus, lines: [string, number][], by = maria) =>
+    pastOrder(reference, 'demo-main', by, today, daysAgo, status, lines, products)
+  const at = (
+    reference: string,
+    locationId: string,
+    daysAgo: number,
+    status: OrderStatus,
+    lines: [string, number][],
+    { by, ...options }: Parameters<typeof pastOrder>[8] & { by?: OrderPerson } = {},
+  ) => pastOrder(reference, locationId, by ?? senders[locationId] ?? maria, today, daysAgo, status, lines, products, options)
   return {
     locations: demoLocations,
     officeLocations: [...demoLocations, ...officeOnlyLocations],
+    chef: maria,
     deliveryWeekdays: everyDay,
     catalog: { categories, products },
     // Today's orders are what the office inbox opens on: new ones to confirm, some needing a look.
     history: {
       'demo-main': [
-        at('1050', 'demo-main', 0, 'sent', [['romaine', 2], ['milk', 24], ['eggs', 2], ['cuban', 30], ['chicken', 3]], { at: '11:40' }),
-        main('1043', 3, 'delivered', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]]),
+        at('1050', 'demo-main', 0, 'sent', [['romaine', 2], ['milk', 24], ['eggs', 2], ['cuban', 30], ['chicken', 3]], { at: '11:40', by: luis }),
+        main('1043', 3, 'delivered', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]], luis),
         main('1031', 6, 'delivered', [['tomato', 4], ['lime', 2], ['pepper', 1], ['eggs', 2], ['rolls', 8], ['rice', 1], ['beans', 4]]),
         main('1019', 10, 'delivered', [['romaine', 2], ['potato', 2], ['milk', 24], ['mozzarella', 6], ['beef', 2], ['oil', 1], ['coffee', 2]]),
         main('1008', 13, 'delivered', [['onion', 2], ['milk', 28], ['tortilla', 10], ['turkey', 6]]),
@@ -219,18 +248,25 @@ const worstProducts: Product[] = [
   return item
 })
 
-const worstLocations: Location[] = [
-  { id: 'worst-1', name: 'Pediatric wing cafeteria, third floor east, by the elevators', clientName: 'The hospital group of South Florida medical centers' },
+const worstLocations: OfficeLocation[] = [
+  { id: 'worst-1', name: 'Pediatric wing cafeteria, third floor east, by the elevators', clientName: 'The hospital group of South Florida medical centers', phone: '+13055550199', email: 'pediatric.wing.cafeteria.third.floor@southfloridamedicalcenters.example.com' },
   { id: 'worst-2', name: 'Main kitchen', clientName: 'The hospital group' },
   { id: 'worst-3', name: 'Emergency department pantry', clientName: 'The hospital group' },
   { id: 'worst-4', name: 'Café', clientName: 'The hospital group' },
   { id: 'worst-5', name: 'Night shift kitchen (building C)', clientName: 'The hospital group' },
 ]
 
+// A very long name and email, no phone of their own; most locations have no phone either.
+const worstChef: OrderPerson = {
+  name: 'María Fernanda de los Ángeles Rodríguez-Villanueva',
+  email: 'maria.fernanda.rodriguez-villanueva@southfloridamedicalcenters.example.com',
+}
+
 function worst(today: IsoDate): Dataset {
   return {
     locations: worstLocations,
     officeLocations: worstLocations,
+    chef: worstChef,
     deliveryWeekdays: [1, 3, 5],
     catalog: { categories: worstCategories, products: worstProducts },
     history: Object.fromEntries(
@@ -238,9 +274,9 @@ function worst(today: IsoDate): Dataset {
       worstLocations.map((location, index) => [
         location.id,
         [
-          pastOrder(`100045${index}`, location.id, today, 2, 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts),
-          pastOrder(`100044${index}`, location.id, today, 4, 'delivered', [['w-ice', 1]], worstProducts),
-          pastOrder(`100031${index}`, location.id, today, 9, 'delivered', [['w-milk-half', 1], ['w-cups', 1], ...products.slice(0, 6).map((item): [string, number] => [`w-${item.id}`, 3])], worstProducts),
+          pastOrder(`100045${index}`, location.id, worstChef, today, 2, 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts),
+          pastOrder(`100044${index}`, location.id, worstChef, today, 4, 'delivered', [['w-ice', 1]], worstProducts),
+          pastOrder(`100031${index}`, location.id, worstChef, today, 9, 'delivered', [['w-milk-half', 1], ['w-cups', 1], ...products.slice(0, 6).map((item): [string, number] => [`w-${item.id}`, 3])], worstProducts),
         ],
       ]),
     ),
@@ -252,6 +288,7 @@ function fresh(): Dataset {
   return {
     locations: [{ id: 'new-1', name: 'Rehabilitation center kitchen', clientName: 'The hospital group' }],
     officeLocations: [{ id: 'new-1', name: 'Rehabilitation center kitchen', clientName: 'The hospital group' }],
+    chef: { name: 'Ana Ruiz', email: 'ana.ruiz@example.com' },
     deliveryWeekdays: everyDay,
     catalog: { categories, products },
     history: { 'new-1': [] },
@@ -262,10 +299,11 @@ function fresh(): Dataset {
 function one(today: IsoDate): Dataset {
   return {
     locations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group' }],
-    officeLocations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group' }],
+    officeLocations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group', phone: '+13055550100' }],
+    chef: maria,
     deliveryWeekdays: everyDay,
     catalog: { categories, products },
-    history: { 'one-1': [pastOrder('1001', 'one-1', today, 2, 'confirmed', [['milk', 1]], products)] },
+    history: { 'one-1': [pastOrder('1001', 'one-1', maria, today, 2, 'confirmed', [['milk', 1]], products)] },
   }
 }
 

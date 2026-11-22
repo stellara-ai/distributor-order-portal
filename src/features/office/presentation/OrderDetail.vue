@@ -14,6 +14,7 @@ import type { OfficeOrder } from '../model'
 import { orderNotes } from './inbox'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
+import SenderContact from './SenderContact.vue'
 
 /**
  * One order as the office reads it, the same on a phone and a desk: where it goes
@@ -68,7 +69,7 @@ function rowKey(row: EditorLine): string {
         <p class="text-muted [overflow-wrap:anywhere]">
           {{ order.location.clientName }}{{ t('order.summary.separator') }}{{ t('office.orderRef', { reference: order.reference }) }}
         </p>
-        <p class="text-sm text-muted">{{ t('office.sent', { time: format.dateTime(order.sentAt) }) }}</p>
+        <SenderContact :order="order" />
       </div>
       <OfficeStatusChip :status="order.status" class="mt-1" />
     </header>

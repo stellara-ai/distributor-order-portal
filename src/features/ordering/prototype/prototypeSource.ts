@@ -59,6 +59,8 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
         order = {
           reference: book.nextReference(),
           locationId: submission.locationId,
+          // Who sent it comes from the session on the server, never from the screen.
+          placedBy: book.dataset.chef,
           sentAt: new Date().toISOString(),
           deliveryDate: submission.deliveryDate,
           status: 'sent',

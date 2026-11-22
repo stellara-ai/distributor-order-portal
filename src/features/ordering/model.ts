@@ -80,9 +80,18 @@ export interface OfficeRequest {
   change?: LineChange
 }
 
+/** Who sent an order: a user of the client, with what the office needs to reach them. */
+export interface OrderPerson {
+  name: string
+  email: string
+  /** Optional; the office enters it when it invites the person. */
+  phone?: string
+}
+
 export interface PastOrder {
   reference: string
   locationId: string
+  placedBy: OrderPerson
   /** When it was sent, as an ISO timestamp. */
   sentAt: string
   deliveryDate: IsoDate

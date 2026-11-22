@@ -75,7 +75,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **clients:** business, name, price list, delivery mode, document language, billing contacts, invoice prefix and next invoice number (per-client mode)
 - **locations:** client, name, address, notification emails, optional price list and delivery-mode override
 - **location_contacts:** location, name, role (orders / receives / billing), email, phone, approved signer (yes or no), added at delivery (yes or no)
-- **users / memberships:** user, business, role, location, language
+- **users / memberships:** user, business, role, location, language, phone (optional; entered by the office when it invites the person. Where a person has no phone or email, the office reaches them through their location's ordering contact, and the screen says so)
 - **products:** business, English name, Spanish name, unit, category, active
 - **product_aliases:** business, optional client, phrase, language, product, source (seeded / chef correction / admin), times confirmed
 - **price_lists** and **price_list_items**

@@ -15,6 +15,7 @@ function newOrder(reference: string, locationId = 'demo-main'): PastOrder {
   return {
     reference,
     locationId,
+    placedBy: { name: 'Ana Ruiz', email: 'ana@example.com' },
     sentAt: '2026-11-20T15:00:00Z',
     deliveryDate: '2026-11-21',
     status: 'sent',

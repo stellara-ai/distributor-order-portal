@@ -1,11 +1,15 @@
+import type { ContactDetails } from '@core/contacts'
 import type { IsoDate } from '@core/ordering'
 
 import type { BusinessBrand } from '@/app/brand'
 import type { Location, PastOrder } from '@/features/ordering/model'
 
+/** A location as the office sees it: with its ordering contact's phone and email, used when the person who sent an order has none. */
+export interface OfficeLocation extends Location, ContactDetails {}
+
 /** An order as the office sees it: with the location and client it came from. */
 export interface OfficeOrder extends PastOrder {
-  location: Location
+  location: OfficeLocation
 }
 
 /** What the office screens need about the signed-in business. */
