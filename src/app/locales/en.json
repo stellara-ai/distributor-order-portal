@@ -244,7 +244,8 @@
     "soFar": "so far",
     "confirmAll": "Confirm 1 | Confirm all {n}",
     "readyEmpty": "Nothing ready. 1 order needs a look. | Nothing ready. {n} orders need a look.",
-    "showThem": "Show it | Show them"
+    "showThem": "Show it | Show them",
+    "confirmWithoutPrice": "Confirm without price"
   },
   "prototype": {
     "title": "Prototype",

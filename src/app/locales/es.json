@@ -244,7 +244,8 @@
     "soFar": "por ahora",
     "confirmAll": "Confirmar 1 | Confirmar los {n}",
     "readyEmpty": "Nada listo. 1 pedido necesita revisión. | Nada listo. {n} pedidos necesitan revisión.",
-    "showThem": "Verlo | Verlos"
+    "showThem": "Verlo | Verlos",
+    "confirmWithoutPrice": "Confirmar sin precio"
   },
   "prototype": {
     "title": "Prototipo",

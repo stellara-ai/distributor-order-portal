@@ -46,7 +46,7 @@ function select(reference: string) {
 }
 
 // Review before Confirm (shared with the phone): Review, Enter and the main button take the office to the line first.
-const { reviewed, needsReview, goToLook } = useReview()
+const { needsReview, goToLook } = useReview()
 
 /** Review: open the order at the line that needs a look, ready to price it. */
 async function review(reference: string) {
@@ -225,7 +225,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :today="office.today.value"
             :show-status="filter === 'confirmed' || filter === 'all'"
             :online="office.online.value"
-            :reviewed="reviewed"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"
@@ -257,15 +256,17 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <button
             v-else-if="selected.status === 'sent'"
             type="button"
-            class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+            class="pressable flex min-h-13 w-full items-center justify-center rounded-xl px-6 text-lg font-bold disabled:bg-well disabled:text-faint"
+            :class="needsALook(selected) ? 'bg-waiting text-ground active:opacity-90' : 'bg-brand text-on-brand active:bg-brand-press'"
             :disabled="office.confirming.value === selected.reference || !office.online.value"
-            :aria-label="office.confirming.value === selected.reference || orderHasChanges(selected) ? undefined : t('office.confirmNext')"
+            :aria-label="office.confirming.value === selected.reference || orderHasChanges(selected) || needsALook(selected) ? undefined : t('office.confirmNext')"
             @click="confirm(selected.reference)"
           >
             <template v-if="office.confirming.value === selected.reference">{{ t('office.confirming') }}</template>
             <!-- The arrow says "and next": confirming moves to the next order, as on the phone. -->
             <template v-else>
-              {{ orderHasChanges(selected) ? t('office.confirmWithChanges') : t('office.confirmShort') }}
+              <!-- Reviewed but still unpriced: the button says so, in amber, rather than asking "Are you sure?". -->
+              {{ needsALook(selected) ? t('office.confirmWithoutPrice') : orderHasChanges(selected) ? t('office.confirmWithChanges') : t('office.confirmShort') }}
               <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
             </template>
           </button>

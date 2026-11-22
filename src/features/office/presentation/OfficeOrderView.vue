@@ -8,7 +8,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import { isLate, nextToConfirm, sortOrders } from './inbox'
+import { isLate, needsALook, nextToConfirm, sortOrders } from './inbox'
 import { useReview } from './review'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
@@ -81,13 +81,15 @@ async function confirm(reference: string) {
       <button
         v-else-if="order.status === 'sent'"
         type="button"
-        class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="pressable flex min-h-13 w-full items-center justify-center rounded-xl px-5 text-lg font-bold disabled:bg-well disabled:text-faint"
+        :class="needsALook(order) ? 'bg-waiting text-ground active:opacity-90' : 'bg-brand text-on-brand active:bg-brand-press'"
         :disabled="office.confirming.value === order.reference || !office.online.value"
-        :aria-label="office.confirming.value === order.reference ? undefined : t('office.confirmNext')"
+        :aria-label="office.confirming.value === order.reference || needsALook(order) ? undefined : t('office.confirmNext')"
         @click="confirm(order.reference)"
       >
         <template v-if="office.confirming.value === order.reference">{{ t('office.confirming') }}</template>
         <!-- The arrow says "and next". A phone has room only for the short label; a tablet says the order was changed. -->
+        <template v-else-if="needsALook(order)">{{ t('office.confirmWithoutPrice') }}<AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" /></template>
         <template v-else>
           <span v-if="orderHasChanges(order)" class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
           <span :class="orderHasChanges(order) ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
