@@ -3,6 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
+import type { Thousandths } from '@core/money'
+
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import CategoryBand from './CategoryBand.vue'
@@ -13,13 +15,46 @@ import ProductRow from './ProductRow.vue'
 import RequestRow from './RequestRow.vue'
 import ViewSwitch from './ViewSwitch.vue'
 import { groupByCategory } from './search'
+import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
+import { quantitiesFromLastTime, sameQuantities } from './usual'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const order = useOrder()
+const sendState = useSendState(order)
 
 const editing = ref<string>()
+
+/**
+ * "Same as last time": about seven products in ten repeat from one order to the next,
+ * so an empty order can start from every usual product at its last quantity, in one
+ * tap. Never filled without being asked. Undo is offered until the order changes.
+ */
+const lastTime = computed(() => quantitiesFromLastTime(order.lastQuantities.value, (id) => order.productsById.value.has(id)))
+const canFill = computed(() => order.isEmpty.value && Object.keys(lastTime.value).length > 0 && !sendState.locked.value)
+const filled = ref<{ locationId: string; quantities: Record<string, Thousandths> }>()
+const canUndoFill = computed(
+  () =>
+    filled.value !== undefined &&
+    filled.value.locationId === order.locationId.value &&
+    !sendState.locked.value &&
+    sameQuantities(order.draft.value?.quantities ?? {}, filled.value.quantities),
+)
+
+function fill() {
+  const locationId = order.locationId.value
+  if (!locationId || !canFill.value) return
+  const quantities = lastTime.value
+  order.drafts.replaceQuantities(locationId, quantities)
+  filled.value = { locationId, quantities }
+}
+
+function undoFill() {
+  if (!filled.value || !canUndoFill.value) return
+  order.drafts.replaceQuantities(filled.value.locationId, {})
+  filled.value = undefined
+}
 
 /**
  * Products added from the full list that are not on this location's usual list,
@@ -83,6 +118,29 @@ function retry() {
         <AppIcon name="search" :size="20" />
         <span>{{ t('order.searchAll') }}</span>
       </RouterLink>
+      <button
+        v-if="canFill"
+        type="button"
+        class="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand bg-ground px-4 font-bold text-brand-text active:bg-brand-tint"
+        @click="fill"
+      >
+        <AppIcon name="repeat" :size="20" />
+        <span>{{ t('order.sameAsLast') }}</span>
+      </button>
+      <p
+        v-else-if="canUndoFill && filled"
+        class="flex min-h-12 items-center justify-between gap-3 rounded-xl bg-brand-tint py-0.5 pr-1 pl-4 text-sm font-semibold"
+        role="status"
+      >
+        <span>{{ t('order.filledFromLast', Object.keys(filled.quantities).length) }}</span>
+        <button
+          type="button"
+          class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold text-brand-text underline underline-offset-4 active:bg-ground/60"
+          @click="undoFill"
+        >
+          {{ t('order.undoFill') }}
+        </button>
+      </p>
     </div>
     <ColumnHeader />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />

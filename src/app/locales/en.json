@@ -57,6 +57,9 @@
       "switch": "Ordering for {location}. Change location"
     },
     "searchAll": "Search all products",
+    "sameAsLast": "Same as last time",
+    "filledFromLast": "1 product filled in from last time | {n} products filled in from last time",
+    "undoFill": "Undo",
     "searchLabel": "Search products by English or Spanish name",
     "categoriesLabel": "Jump to a category",
     "noMatches": "Nothing in the list matches “{query}”.",
