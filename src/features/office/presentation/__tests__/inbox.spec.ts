@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../model'
-import { filterOrders, needsALook, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
+import { filterOrders, isLate, needsALook, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -82,6 +82,21 @@ describe('the order of work', () => {
     ])
   })
 
+  it('puts late orders first, the most overdue at the top', () => {
+    const mixed = [
+      order('tomorrow', { deliveryDate: '2026-11-21' }),
+      order('late-yesterday', { deliveryDate: '2026-11-19' }),
+      order('delivered', { deliveryDate: '2026-11-12', status: 'delivered' }),
+      order('late-last-week', { deliveryDate: '2026-11-13' }),
+    ]
+    expect(refs(sortOrders(mixed, { key: 'work', direction: 'asc' }, 'en', '2026-11-20'))).toEqual([
+      'late-last-week',
+      'late-yesterday',
+      'tomorrow',
+      'delivered',
+    ])
+  })
+
   it('sorts by a column either way, using the work order to break ties', () => {
     const totals = [order('small', { products: [[100, 1000]] }), order('big', { products: [[5000, 1000]] })]
     expect(refs(sortOrders(totals, { key: 'total', direction: 'desc' }, 'en'))).toEqual(['big', 'small'])
@@ -144,5 +159,26 @@ describe('the day’s progress', () => {
       order('old', { deliveryDate: '2026-11-15', status: 'delivered' }),
     ]
     expect(progress(list, '2026-11-20')).toEqual({ confirmed: 1, total: 3 })
+  })
+})
+
+describe('a late order', () => {
+  const today = '2026-11-20'
+
+  it('is one still waiting to be confirmed after its delivery day has passed', () => {
+    expect(isLate(order('late', { deliveryDate: '2026-11-19' }), today)).toBe(true)
+  })
+
+  it('is not one delivering today or later', () => {
+    expect(isLate(order('today', { deliveryDate: '2026-11-20' }), today)).toBe(false)
+  })
+
+  it('is not one already confirmed or delivered', () => {
+    expect(isLate(order('confirmed', { deliveryDate: '2026-11-19', status: 'confirmed' }), today)).toBe(false)
+    expect(isLate(order('delivered', { deliveryDate: '2026-11-19', status: 'delivered' }), today)).toBe(false)
+  })
+
+  it('cannot be told without today', () => {
+    expect(isLate(order('late', { deliveryDate: '2026-11-19' }), undefined)).toBe(false)
   })
 })

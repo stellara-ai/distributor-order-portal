@@ -50,16 +50,24 @@ export interface Sort {
 
 const statusRank: Record<OfficeOrder['status'], number> = { sent: 0, confirmed: 1, delivered: 2 }
 
+/** Still waiting to be confirmed after its delivery day has passed: the most urgent kind of order. */
+export function isLate(order: OfficeOrder, today: IsoDate | undefined): boolean {
+  return today !== undefined && order.status === 'sent' && order.deliveryDate < today
+}
+
 /**
- * Upcoming deliveries first, soonest first; then past ones, most recent first.
- * Within a day, new before confirmed, then the oldest sent.
+ * Late orders first, the most overdue at the top; then upcoming deliveries, soonest
+ * first; then past ones, most recent first. Within a day, new before confirmed, then
+ * the oldest sent.
  */
 function byWork(today: IsoDate | undefined) {
+  // 0 late, 1 upcoming, 2 past and settled.
+  const group = (order: OfficeOrder) => (isLate(order, today) ? 0 : today !== undefined && order.deliveryDate < today ? 2 : 1)
   return (a: OfficeOrder, b: OfficeOrder): number => {
-    const aPast = today !== undefined && a.deliveryDate < today
-    const bPast = today !== undefined && b.deliveryDate < today
-    if (aPast !== bPast) return aPast ? 1 : -1
-    const byDay = aPast ? b.deliveryDate.localeCompare(a.deliveryDate) : a.deliveryDate.localeCompare(b.deliveryDate)
+    const aGroup = group(a)
+    const bGroup = group(b)
+    if (aGroup !== bGroup) return aGroup - bGroup
+    const byDay = aGroup === 2 ? b.deliveryDate.localeCompare(a.deliveryDate) : a.deliveryDate.localeCompare(b.deliveryDate)
     return byDay || statusRank[a.status] - statusRank[b.status] || a.sentAt.localeCompare(b.sentAt)
   }
 }

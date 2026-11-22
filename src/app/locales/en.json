@@ -238,7 +238,8 @@
       "undoFailed": "Not undone. Try again.",
       "failed": "Not confirmed",
       "tryAgain": "Try again"
-    }
+    },
+    "late": "Late"
   },
   "prototype": {
     "title": "Prototype",

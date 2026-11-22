@@ -8,7 +8,7 @@ import type { IsoDate } from '@core/ordering'
 import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../model'
-import { needsALook, orderNotes, type Sort, type SortKey } from './inbox'
+import { isLate, needsALook, orderNotes, type Sort, type SortKey } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 
 /**
@@ -23,6 +23,8 @@ const props = defineProps<{
   sort: Sort
   confirming: string | undefined
   deliveryLabel: (date: IsoDate) => string
+  /** Today in the business's time zone, to mark orders whose delivery day has passed unconfirmed. */
+  today: IsoDate | undefined
   /** True in the views that mix statuses; otherwise every row is new and the column only holds actions. */
   showStatus: boolean
   /** Without a connection a row's Confirm is off, as the open order's is. */
@@ -137,7 +139,10 @@ const sortButton =
             </span>
           </button>
         </td>
-        <td class="px-2 py-2 whitespace-nowrap">{{ deliveryLabel(order.deliveryDate) }}</td>
+        <td class="px-2 py-2 whitespace-nowrap">
+          <span class="block" :class="isLate(order, today) ? 'font-semibold text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
+          <span v-if="isLate(order, today)" class="block text-sm font-semibold text-problem">{{ t('office.late') }}</span>
+        </td>
         <td class="tabular px-2 py-2 text-right" :class="narrowHidden">{{ summarizeSentOrder(order).productCount }}</td>
         <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">{{ format.money(summarizeSentOrder(order).total) }}</td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">

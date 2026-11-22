@@ -8,7 +8,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import { nextToConfirm, sortOrders } from './inbox'
+import { isLate, nextToConfirm, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import OrderDetail from './OrderDetail.vue'
@@ -57,7 +57,12 @@ async function confirm(reference: string) {
           {{ t('order.retry') }}
         </button>
       </div>
-      <OrderDetail v-else-if="order" :order="order" :delivery-label="office.deliveryLabel(order.deliveryDate, 'long')" />
+      <OrderDetail
+        v-else-if="order"
+        :order="order"
+        :delivery-label="office.deliveryLabel(order.deliveryDate, 'long')"
+        :late="isLate(order, office.today.value)"
+      />
       <p v-else class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
     </div>
 

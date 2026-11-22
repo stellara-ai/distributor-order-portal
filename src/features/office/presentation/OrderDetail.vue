@@ -22,7 +22,12 @@ import SenderContact from './SenderContact.vue'
  * amount. Until the order is delivered, each line opens to change its quantity,
  * price it, or remove it; what the chef ordered stays beside any change.
  */
-const props = defineProps<{ order: OfficeOrder; deliveryLabel: string }>()
+const props = defineProps<{
+  order: OfficeOrder
+  deliveryLabel: string
+  /** Its delivery day passed while it waited to be confirmed. */
+  late: boolean
+}>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -77,7 +82,10 @@ function rowKey(row: EditorLine): string {
     <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
       <div>
         <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.delivers') }}</dt>
-        <dd class="font-semibold">{{ deliveryLabel }}</dd>
+        <dd class="font-semibold" :class="late ? 'text-problem' : ''">
+          <span class="block">{{ deliveryLabel }}</span>
+          <span v-if="late" class="block text-sm">{{ t('office.late') }}</span>
+        </dd>
       </div>
       <div>
         <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.productsLabel') }}</dt>

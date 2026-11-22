@@ -10,7 +10,7 @@ import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import InboxFilters from './InboxFilters.vue'
-import { filterOrders, type InboxFilter, orderNotes, sortOrders } from './inbox'
+import { filterOrders, type InboxFilter, isLate, orderNotes, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { useOffice } from './useOffice'
@@ -77,7 +77,9 @@ function notesText(reference: string): string {
             </span>
             <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
             <span class="tabular mt-0.5 block text-sm">
-              {{ office.deliveryLabel(order.deliveryDate) }}{{ t('order.summary.separator') }}{{ t('order.summary.products', summarizeSentOrder(order).productCount) }}
+              <span :class="isLate(order, office.today.value) ? 'font-semibold text-problem' : ''">
+                {{ office.deliveryLabel(order.deliveryDate) }}<template v-if="isLate(order, office.today.value)">{{ t('order.summary.separator') }}{{ t('office.late') }}</template>
+              </span>{{ t('order.summary.separator') }}{{ t('order.summary.products', summarizeSentOrder(order).productCount) }}
             </span>
             <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">
               {{ notesText(order.reference) }}

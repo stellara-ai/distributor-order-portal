@@ -238,7 +238,8 @@
       "undoFailed": "No se deshizo. Inténtelo de nuevo.",
       "failed": "No confirmado",
       "tryAgain": "Reintentar"
-    }
+    },
+    "late": "Atrasado"
   },
   "prototype": {
     "title": "Prototipo",

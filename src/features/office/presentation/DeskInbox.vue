@@ -8,7 +8,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import InboxFilters from './InboxFilters.vue'
-import { filterOrders, type InboxFilter, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
+import { filterOrders, type InboxFilter, isLate, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import OrderDetail from './OrderDetail.vue'
@@ -173,6 +173,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :sort="sort"
             :confirming="office.confirming.value"
             :delivery-label="(date) => office.deliveryLabel(date)"
+            :today="office.today.value"
             :show-status="filter === 'confirmed' || filter === 'all'"
             :online="office.online.value"
             @select="select"
@@ -185,7 +186,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
       <aside class="flex min-h-0 flex-col border-l border-line" :aria-label="t('office.openOrder')">
         <div v-if="selected" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
-          <OrderDetail :order="selected" :delivery-label="office.deliveryLabel(selected.deliveryDate, 'long')" />
+          <OrderDetail
+            :order="selected"
+            :delivery-label="office.deliveryLabel(selected.deliveryDate, 'long')"
+            :late="isLate(selected, office.today.value)"
+          />
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
