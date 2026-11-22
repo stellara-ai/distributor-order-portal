@@ -206,8 +206,6 @@
     "edit": {
       "ordered": "The chef ordered {quantity}",
       "quantity": "Quantity",
-      "less": "One less",
-      "more": "One more",
       "unitPrice": "Price per unit",
       "amount": "Amount",
       "thisOrderOnly": "This order only",
@@ -219,8 +217,6 @@
       "removeWhy": "Why is it removed?",
       "removeConfirm": "Remove",
       "putBack": "Put back {quantity}",
-      "invalidQuantity": "Enter a quantity such as 2 or 1.5.",
-      "invalidPrice": "Enter a price such as 12.50.",
       "failed": "Not saved. Check the connection and try again.",
       "saving": "Saving…"
     }

@@ -5,12 +5,18 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { openKeypad, pressKey } from './keypad'
 
-const props = defineProps<{ value: number }>()
-const emit = defineEmits<{ change: [value: number]; done: [] }>()
+const props = defineProps<{
+  value: number
+  /** How many digits it takes; a price takes more than a quantity. */
+  maxDigits?: number
+  /** The last key's label; "Done" unless the screen says otherwise. */
+  doneLabel?: string
+}>()
+const emit = defineEmits<{ change: [value: number]; done: []; cancel: [] }>()
 
 const { t } = useI18n()
 
-let state = openKeypad(props.value)
+let state = openKeypad(props.value, props.maxDigits)
 const root = ref<HTMLElement>()
 
 function press(key: string) {
@@ -22,7 +28,8 @@ function press(key: string) {
 function onKey(event: KeyboardEvent) {
   if (/^\d$/.test(event.key)) press(event.key)
   else if (event.key === 'Backspace') press('back')
-  else if (event.key === 'Enter' || event.key === 'Escape') emit('done')
+  else if (event.key === 'Enter') emit('done')
+  else if (event.key === 'Escape') emit('cancel')
   else return
   event.preventDefault()
 }
@@ -42,7 +49,7 @@ const keyClass =
 <template>
   <div
     ref="root"
-    class="mt-2 grid scroll-mt-16 scroll-mb-36 grid-cols-3 gap-1.5 sm:ml-auto sm:max-w-80 lg:scroll-mb-6"
+    class="grid grid-cols-3 gap-1.5"
     role="group"
     :aria-label="t('order.pad.label')"
   >
@@ -60,7 +67,7 @@ const keyClass =
       class="pressable flex h-12 items-center justify-center rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press"
       @click="emit('done')"
     >
-      {{ t('order.pad.done') }}
+      {{ doneLabel ?? t('order.pad.done') }}
     </button>
   </div>
 </template>

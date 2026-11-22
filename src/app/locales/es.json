@@ -206,8 +206,6 @@
     "edit": {
       "ordered": "El chef pidió {quantity}",
       "quantity": "Cantidad",
-      "less": "Uno menos",
-      "more": "Uno más",
       "unitPrice": "Precio por unidad",
       "amount": "Importe",
       "thisOrderOnly": "Solo este pedido",
@@ -219,8 +217,6 @@
       "removeWhy": "¿Por qué se quita?",
       "removeConfirm": "Quitar",
       "putBack": "Volver a poner {quantity}",
-      "invalidQuantity": "Escriba una cantidad como 2 o 1.5.",
-      "invalidPrice": "Escriba un precio como 12.50.",
       "failed": "No se guardó. Revise la conexión e inténtelo de nuevo.",
       "saving": "Guardando…"
     }
