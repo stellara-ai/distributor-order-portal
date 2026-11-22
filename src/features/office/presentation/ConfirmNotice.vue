@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -58,7 +58,12 @@ async function undo() {
     await undoConfirm.mutateAsync(notice.reference)
     dismiss()
     if (route.name === 'office-order') router.replace({ name: 'office-order', params: { reference: notice.reference } })
-    else if (route.name === 'office-inbox' && desk.value) router.replace({ query: { ...route.query, order: notice.reference } })
+    else if (route.name === 'office-inbox' && desk.value) {
+      await router.replace({ query: { ...route.query, order: notice.reference } })
+      // The Undo button has gone; the keyboard carries on from the order brought back.
+      await nextTick()
+      document.querySelector<HTMLElement>(`[data-reference="${notice.reference}"]`)?.focus()
+    }
   } catch {
     undoFailed.value = true
   }

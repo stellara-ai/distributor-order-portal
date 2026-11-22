@@ -91,7 +91,10 @@ async function confirm(reference: string) {
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
   const next = nextToConfirm(view.value, reference)
   const ok = await office.confirmOne(reference)
-  if (ok && reference === selectedReference.value && next) select(next.reference)
+  if (!ok) return
+  if (reference === selectedReference.value && next) await select(next.reference)
+  // The confirmed row leaves the list; the keyboard carries on from the order now open.
+  if (selectedReference.value) focusRow(selectedReference.value)
 }
 
 const tableArea = ref<HTMLElement>()
