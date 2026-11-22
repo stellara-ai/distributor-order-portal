@@ -29,6 +29,8 @@ const props = defineProps<{
   showStatus: boolean
   /** Without a connection a row's Confirm is off, as the open order's is. */
   online: boolean
+  /** Orders that need a look whose line the office has already been taken to: they show Confirm again. */
+  reviewed: ReadonlySet<string>
 }>()
 
 const emit = defineEmits<{
@@ -150,7 +152,7 @@ const sortButton =
         </td>
         <td class="px-2 py-2 text-right">
           <button
-            v-if="order.status === 'sent' && !needsALook(order)"
+            v-if="order.status === 'sent' && (!needsALook(order) || reviewed.has(order.reference))"
             type="button"
             class="pressable min-h-11 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference || !online"
