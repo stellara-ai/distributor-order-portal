@@ -110,7 +110,7 @@ const sortButton =
             <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'">
               {{ order.location.name }}
             </span>
-            <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
+            <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}{{ t('order.summary.separator') }}{{ order.placedBy.name }}</span>
           </button>
         </td>
         <td class="px-2 py-2 whitespace-nowrap">{{ deliveryLabel(order.deliveryDate) }}</td>
