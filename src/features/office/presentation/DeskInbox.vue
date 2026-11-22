@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { orderHasChanges } from '@core/orderChanges'
 
 import type { AppLocale } from '@/app/i18n'
+import AppIcon from '@/shared/AppIcon.vue'
 import InboxFilters from './InboxFilters.vue'
 import { filterOrders, type InboxFilter, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
@@ -172,9 +173,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             type="button"
             class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
             :disabled="office.confirming.value === selected.reference || !office.online.value"
+            :aria-label="office.confirming.value === selected.reference || orderHasChanges(selected) ? undefined : t('office.confirmNext')"
             @click="confirm(selected.reference)"
           >
-            {{ office.confirming.value === selected.reference ? t('office.confirming') : orderHasChanges(selected) ? t('office.confirmWithChanges') : t('office.confirm') }}
+            <template v-if="office.confirming.value === selected.reference">{{ t('office.confirming') }}</template>
+            <!-- The arrow says "and next": confirming moves to the next order, as on the phone. -->
+            <template v-else>
+              {{ orderHasChanges(selected) ? t('office.confirmWithChanges') : t('office.confirmShort') }}
+              <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
+            </template>
           </button>
           <p v-else class="flex min-h-13 items-center justify-center gap-2">
             <OfficeStatusChip :status="selected.status" />
