@@ -21,7 +21,7 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 - **Login is invite-only by emailed code,** with a long sign-in period. Supabase's own passkey sign-in is not used (one passkey domain per project). Passkeys come later as a step-up check built by the app, per business domain, for driver mode and approving orders, with a PIN fallback; to be proven in a spike before the phase that needs them. PIN for shared tablets comes later.
 - **Spanish and English from the first screen.** No text is typed directly into a screen.
 - **Invoicing happens in the app.** The app always issues the invoice and its number. Accounting software is an optional downstream copy through a connector.
-- **Issued invoices are never changed without keeping the original.** Each business chooses its correction method: void and replace under a new number (default), or revise under the same number with every earlier version kept. Partial corrections use credit memos. See section 8, "Correcting an issued invoice".
+- **Issued invoices are never changed without keeping the original.** Each business chooses its correction method: void and replace under a new number (default), revise under the same number with every earlier version kept, or ask each time. Changing a confirmed order's lines is a correction too. Partial corrections use credit memos. See section 8, "Correcting an issued invoice".
 - **Invoice numbering is set per business.** The admin sets the starting number at go-live, and chooses one sequence for all clients or one per client. A per-client sequence always carries the client's prefix (for example HIA-1001), so no two invoices of a business share a number.
 - **Every action, setting and report is a tool, and MCP is first class.** Each is declared once in the tool catalog and used by the screens, the assistant, the admin chat and outside AI apps over MCP, with the caller's permissions. From phase 1A a business user can direct the app from an AI app such as Claude Code; every change is prepared, then confirmed.
 - **Monthly statements are sent by a workflow outside the app.** The app builds each client's monthly statement from its own billing data; an n8n workflow, signed in over MCP with read access, fetches it and sends it to the business's accountant and the client's billing contacts.
@@ -71,7 +71,7 @@ Every table carries the business ID. Database security rules restrict every quer
 ## 5. Tables
 
 - **business_domains:** business, host name (one or more per business; a host name belongs to one business). Used to pick the business from the address the app is loaded on.
-- **businesses:** name, branding, invoice settings, invoice numbering (starting number, shared or per client), next invoice number (shared mode), next credit memo number, correction method (void and replace / revise), cutoff time, delivery days, credit settings, accountant contact, default document language, autonomy level, accounting connector setting
+- **businesses:** name, branding, invoice settings, invoice numbering (starting number, shared or per client), next invoice number (shared mode), next credit memo number, correction method (void and replace / revise / ask each time), cutoff time, delivery days, credit settings, accountant contact, default document language, autonomy level, accounting connector setting
 - **clients:** business, name, price list, delivery mode, document language, billing contacts, invoice prefix and next invoice number (per-client mode)
 - **locations:** client, name, address, notification emails, optional price list and delivery-mode override
 - **location_contacts:** location, name, role (orders / receives / billing), email, phone, approved signer (yes or no), added at delivery (yes or no)
@@ -183,13 +183,17 @@ Scope limit: the assistant builds and changes the user's draft order and answers
    - Cutoff time and delivery days are business settings. A business with no cutoff sets none, and every order defaults to the next delivery day.
 2. The order appears in the admin inbox and is confirmed by the admin or automatically, per the autonomy setting.
    - **Substitution before invoicing.** The admin can replace a line with another product from the catalog, or with a written-in item. The order keeps what was asked for; the substitute line records what it replaces and takes its own catalog price. A written-in item has no price until the admin gives it one, and the order cannot be invoiced before that.
-3. On confirmation, the app assigns the next invoice number, creates the PDF and adds a print job.
+3. Confirming starts a short Undo window (6 to 10 seconds, shown as a notice with Undo). When it closes, the app assigns the next invoice number, creates the PDF and adds a print job. An Undo inside the window uses no number and prints nothing; after it, the order is taken back only through its invoice ("Correcting an issued invoice").
 4. The driver's pick list updates.
 5. If an accounting connector is on, the invoice joins the sync queue. Printing and delivery never wait on it.
 
 **Correcting an issued invoice**
 
 Drafts can be edited freely. An issued invoice is never changed without keeping the original. For an invoice that is wrong as a whole, the admin taps "Correct invoice" and gives a short reason; what happens next depends on the business's correction method setting.
+
+Changing a confirmed order before delivery (a line's quantity, a removal, a price, a substitution) is a correction of its invoice and follows the same setting. The screen says which will happen before saving ("This will replace invoice 1042" or "This will revise invoice 1042"); an issued invoice never changes silently. To the office and the client it is still the same order; the invoices behind it keep the history. A business that amends the paper invoice at the door chooses revise, so the copy in hand and the record carry the same number.
+
+*Ask each time:* at each correction the admin chooses void and replace or revise, with the business's more frequent choice selected first; then the steps below apply.
 
 *Void and replace (default):*
 
