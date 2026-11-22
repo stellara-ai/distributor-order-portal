@@ -201,6 +201,13 @@ html {
     opacity: 1;
   }
 
+  /* With a mouse, anything pressable shows the hand; a control that is resting does not. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  summary {
+    cursor: pointer;
+  }
+
   button,
   a,
   [role="button"] {
