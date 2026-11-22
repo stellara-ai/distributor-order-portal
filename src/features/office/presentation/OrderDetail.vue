@@ -160,7 +160,8 @@ function rowKey(row: EditorLine): string {
             </span>
             <span class="flex flex-wrap items-baseline justify-between gap-x-3">
               <span class="text-sm text-muted">
-                {{ row.unit ?? t('office.notInCatalog') }}{{ t('order.summary.separator') }}{{ row.unitPrice === null ? t('order.noPrice') : format.money(row.unitPrice) }}
+                {{ row.unit ?? t('office.notInCatalog')
+                }}<template v-if="row.unitPrice !== null">{{ t('order.summary.separator') }}{{ format.money(row.unitPrice) }}</template>
               </span>
               <span
                 v-if="row.quantity > 0"
