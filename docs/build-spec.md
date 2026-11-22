@@ -93,6 +93,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **monthly_statements:** business, client, month, invoices included, credit memos included, total owed, PDF file, built at. Rebuilt on request; never edited by hand.
 - **deliveries** and **delivery_items**
 - **print_jobs**
+- **order_confirmations:** business, order, confirmed by, confirmed at, undone at (when taken back inside the Undo window), the invoice and revision it produced. One row for every press of Confirm, so the order shows how many times it was confirmed, by whom and when, and which invoice version each produced.
 - **audit_log**
 - **tool_confirmations:** business, user, tool, the validated input, the summary shown, the app it came through, expires at, confirmed at. Holds the prepared half of a two-step change until it is confirmed or expires; a confirmation can be used once.
 - **sync_log** (Votel)
@@ -143,7 +144,7 @@ Prices are copied onto the order line when the order is placed.
 7. Invoices list, filterable by status, with "Correct invoice" on issued invoices
 8. Admin chat, read-only: questions about orders, invoices and locations
 9. Late orders: approve for the earlier delivery day, or leave for the next one
-10. Settings: invoice numbering, correction method, cutoff time and delivery days, delivery mode, credit settings, copy labels, languages, branding, accountant and billing contacts, accounting connection
+10. Settings: invoice numbering, correction method (void and replace, revise, or ask each time; chosen when the business is set up, and changeable later), cutoff time and delivery days, delivery mode, credit settings, copy labels, languages, branding, accountant and billing contacts, accounting connection
 
 **Driver**
 
