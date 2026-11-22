@@ -100,7 +100,7 @@ function rowKey(row: EditorLine): string {
     </div>
 
     <div
-      class="mt-5 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 border-b border-line-strong pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"
+      class="mt-5 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 border-b border-line-strong pr-3 pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"
     >
       <span class="text-right">{{ t('office.lines.quantity') }}</span>
       <span class="flex justify-between gap-3">
@@ -119,7 +119,7 @@ function rowKey(row: EditorLine): string {
           :is="editable ? 'button' : 'div'"
           :type="editable ? 'button' : undefined"
           :data-line="editable ? '' : undefined"
-          class="grid w-full grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 text-left"
+          class="grid w-full grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 pr-3 text-left"
           :class="editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : ''"
           :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
           @click="editable && editor?.open(row)"
@@ -155,7 +155,7 @@ function rowKey(row: EditorLine): string {
       </li>
     </ul>
 
-    <p class="mt-3 flex items-baseline justify-between gap-3">
+    <p class="mt-3 flex items-baseline justify-between gap-3 pr-3">
       <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
       <span class="tabular text-2xl font-bold">{{ format.money(summary.total) }}</span>
     </p>
