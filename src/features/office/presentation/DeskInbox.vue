@@ -26,8 +26,23 @@ const route = useRoute()
 const router = useRouter()
 const office = useOffice()
 
-// The desk opens on Ready: the morning starts by clearing the easy orders in one go.
+// The desk opens on Ready, to clear the easy orders in one go; but when an order is
+// late it opens on Needs a look, where late orders come first. A view the office
+// picks itself stays picked.
 const filter = ref<InboxFilter>('ready')
+let picked = false
+function pick(choice: InboxFilter) {
+  picked = true
+  filter.value = choice
+}
+watch(
+  () => office.loading.value,
+  (loading) => {
+    if (loading || picked) return
+    if (office.all.value.some((order) => isLate(order, office.today.value))) filter.value = 'needsLook'
+  },
+  { immediate: true },
+)
 const sort = ref<Sort>({ key: 'work', direction: 'asc' })
 
 const view = computed(() =>
@@ -175,7 +190,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div class="mx-auto grid h-full max-w-[90rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)]">
       <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
-          <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
+          <InboxFilters :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
           <p class="text-xs text-muted">{{ t('office.keyboardHint') }}</p>
         </div>
 
@@ -197,7 +212,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <button
               type="button"
               class="pressable mt-3 min-h-11 rounded-lg border border-waiting bg-ground px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
-              @click="filter = 'needsLook'"
+              @click="pick('needsLook')"
             >
               {{ t('office.showThem', needingLook) }}
             </button>

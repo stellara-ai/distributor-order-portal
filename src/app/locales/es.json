@@ -144,7 +144,8 @@
       "ready": "Listos",
       "needsLook": "Revisar",
       "confirmed": "Confirmados",
-      "all": "Todos"
+      "all": "Todos",
+      "late": "1 atrasado | {n} atrasados"
     },
     "columns": {
       "location": "Local",

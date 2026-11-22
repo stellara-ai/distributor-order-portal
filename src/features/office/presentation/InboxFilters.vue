@@ -4,13 +4,21 @@ import { useI18n } from 'vue-i18n'
 import type { IsoDate } from '@core/ordering'
 
 import type { OfficeOrder } from '../model'
-import { filterOrders, type InboxFilter, inboxFilters } from './inbox'
+import { filterOrders, type InboxFilter, inboxFilters, isLate } from './inbox'
 
-/** Which orders the list shows, each choice with its count. Scrolls sideways on a narrow phone. */
-defineProps<{ orders: OfficeOrder[]; today: IsoDate | undefined }>()
+/**
+ * Which orders the list shows, each choice with its count. Needs a look also says,
+ * in red, how many of its orders are late, so they are seen without opening it.
+ * Scrolls sideways on a narrow phone.
+ */
+const props = defineProps<{ orders: OfficeOrder[]; today: IsoDate | undefined }>()
 const filter = defineModel<InboxFilter>({ required: true })
 
 const { t } = useI18n()
+
+function lateCount(): number {
+  return props.orders.filter((order) => isLate(order, props.today)).length
+}
 
 function label(choice: InboxFilter): string {
   if (choice === 'ready') return t('office.filters.ready')
@@ -37,6 +45,9 @@ function label(choice: InboxFilter): string {
     >
       <span>{{ label(choice) }}</span>
       <span class="tabular rounded-full bg-line px-1.5 text-xs font-bold text-ink">{{ filterOrders(orders, choice, today).length }}</span>
+      <span v-if="choice === 'needsLook' && lateCount() > 0" class="tabular rounded-full bg-problem-tint px-1.5 text-xs font-bold text-problem">
+        {{ t('office.filters.late', lateCount()) }}
+      </span>
     </button>
   </div>
 </template>

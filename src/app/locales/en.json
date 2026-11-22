@@ -144,7 +144,8 @@
       "ready": "Ready",
       "needsLook": "Needs a look",
       "confirmed": "Confirmed",
-      "all": "All"
+      "all": "All",
+      "late": "1 late | {n} late"
     },
     "columns": {
       "location": "Location",
