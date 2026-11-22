@@ -35,7 +35,7 @@ const statusLabel = computed(() => {
 </script>
 
 <template>
-  <li class="border-b border-line" :class="selected ? 'bg-brand-tint' : ''">
+  <li class="border-b border-line" :class="selected ? 'bg-brand-tint outline-1 -outline-offset-1 outline-brand-text' : ''">
     <component
       :is="desk ? 'button' : 'div'"
       :type="desk ? 'button' : undefined"

@@ -105,12 +105,12 @@ const sortButton =
       </tr>
     </thead>
     <tbody>
-      <!-- Moving by keyboard outlines the whole row; the button that holds focus covers only the first cell. -->
+      <!-- The open order has a thin brand outline; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). -->
       <tr
         v-for="order in orders"
         :key="order.reference"
         class="cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:outline-2 has-[.olist-row-open:focus-visible]:-outline-offset-2 has-[.olist-row-open:focus-visible]:outline-brand-text"
-        :class="order.reference === selected ? 'bg-brand-tint' : 'hover:bg-well'"
+        :class="order.reference === selected ? 'bg-brand-tint outline-1 -outline-offset-1 outline-brand-text' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
       >
@@ -145,7 +145,7 @@ const sortButton =
           <button
             v-if="order.status === 'sent' && !needsALook(order)"
             type="button"
-            class="pressable min-h-11 rounded-lg border border-brand px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
+            class="pressable min-h-11 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
@@ -155,7 +155,7 @@ const sortButton =
           <button
             v-else-if="order.status === 'sent'"
             type="button"
-            class="pressable min-h-11 rounded-lg border border-waiting px-3 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+            class="pressable min-h-11 rounded-lg border border-waiting bg-ground px-3 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
             :aria-label="`${t('office.review')}: ${order.location.name}`"
             @click.stop="emit('review', order.reference)"
           >
