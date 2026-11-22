@@ -58,6 +58,9 @@ function noteLines(order: OfficeOrder): string[] {
   return lines
 }
 
+// Below 1280 points the product count goes: the open order beside the table shows it.
+const narrowHidden = 'max-xl:hidden'
+
 const sortButton =
   'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase active:bg-well'
 </script>
@@ -71,7 +74,7 @@ const sortButton =
           :key="column.key"
           scope="col"
           class="px-2 font-normal"
-          :class="column.align === 'right' ? 'text-right' : 'text-left'"
+          :class="[column.align === 'right' ? 'text-right' : 'text-left', column.key === 'products' ? narrowHidden : '']"
           :aria-sort="ariaSort(column.key)"
         >
           <button
@@ -133,7 +136,7 @@ const sortButton =
           </button>
         </td>
         <td class="px-2 py-2 whitespace-nowrap">{{ deliveryLabel(order.deliveryDate) }}</td>
-        <td class="tabular px-2 py-2 text-right">{{ summarizeSentOrder(order).productCount }}</td>
+        <td class="tabular px-2 py-2 text-right" :class="narrowHidden">{{ summarizeSentOrder(order).productCount }}</td>
         <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">{{ format.money(summarizeSentOrder(order).total) }}</td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
