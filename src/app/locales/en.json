@@ -239,7 +239,8 @@
       "failed": "Not confirmed",
       "tryAgain": "Try again"
     },
-    "late": "Late"
+    "late": "Late",
+    "soFar": "so far"
   },
   "prototype": {
     "title": "Prototype",

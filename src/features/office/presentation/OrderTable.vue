@@ -8,7 +8,7 @@ import type { IsoDate } from '@core/ordering'
 import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../model'
-import { isLate, needsALook, orderNotes, type Sort, type SortKey } from './inbox'
+import { isLate, needsALook, orderNotes, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 
 /**
@@ -146,7 +146,11 @@ const sortButton =
           <span v-if="isLate(order, today)" class="block text-sm font-semibold text-problem">{{ t('office.late') }}</span>
         </td>
         <td class="tabular px-2 py-2 text-right" :class="narrowHidden">{{ summarizeSentOrder(order).productCount }}</td>
-        <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">{{ format.money(summarizeSentOrder(order).total) }}</td>
+        <!-- A total that leaves out an unpriced product or request says "so far". -->
+        <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">
+          <span class="block">{{ format.money(summarizeSentOrder(order).total) }}</span>
+          <span v-if="totalIsPartial(order)" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
+        </td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
         </td>

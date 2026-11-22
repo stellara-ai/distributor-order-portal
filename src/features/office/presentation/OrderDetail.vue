@@ -11,7 +11,7 @@ import type { AppLocale } from '@/app/i18n'
 import { removalReasonLabel } from '@/features/ordering/presentation/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../model'
-import { orderNotes } from './inbox'
+import { orderNotes, totalIsPartial } from './inbox'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { useReview } from './review'
@@ -181,7 +181,10 @@ function rowKey(row: EditorLine): string {
 
     <p class="mt-3 flex items-baseline justify-between gap-3 pr-3">
       <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
-      <span class="tabular text-2xl font-bold">{{ format.money(summary.total) }}</span>
+      <span class="text-right">
+        <span class="tabular block text-2xl font-bold">{{ format.money(summary.total) }}</span>
+        <span v-if="totalIsPartial(order)" class="block text-sm text-muted">{{ t('office.soFar') }}</span>
+      </span>
     </p>
     <LineEditor ref="editor" :order="order" />
   </article>

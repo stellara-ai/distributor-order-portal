@@ -10,7 +10,7 @@ import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import InboxFilters from './InboxFilters.vue'
-import { filterOrders, type InboxFilter, isLate, orderNotes, sortOrders } from './inbox'
+import { filterOrders, type InboxFilter, isLate, orderNotes, sortOrders, totalIsPartial } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { useOffice } from './useOffice'
@@ -87,6 +87,7 @@ function notesText(reference: string): string {
           </span>
           <span class="flex flex-col items-end gap-1">
             <span class="tabular font-semibold">{{ format.money(summarizeSentOrder(order).total) }}</span>
+            <span v-if="totalIsPartial(order)" class="text-sm text-muted">{{ t('office.soFar') }}</span>
             <OfficeStatusChip :status="order.status" />
           </span>
           <AppIcon name="chevron-right" :size="20" class="text-muted" />

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../model'
-import { filterOrders, isLate, needsALook, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
+import { filterOrders, isLate, needsALook, totalIsPartial, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -180,5 +180,19 @@ describe('a late order', () => {
 
   it('cannot be told without today', () => {
     expect(isLate(order('late', { deliveryDate: '2026-11-19' }), undefined)).toBe(false)
+  })
+})
+
+describe('a partial total', () => {
+  it('is one that leaves out a product without a price', () => {
+    expect(totalIsPartial(order('a', { products: [[100, 1000], [null, 2000]] }))).toBe(true)
+  })
+
+  it('is one that leaves out a request the office has not priced', () => {
+    expect(totalIsPartial(order('b', { requests: [1000] }))).toBe(true)
+  })
+
+  it('is not one where everything has a price', () => {
+    expect(totalIsPartial(order('c'))).toBe(false)
   })
 })

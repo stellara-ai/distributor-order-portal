@@ -25,6 +25,12 @@ export function orderNotes(order: OfficeOrder): OrderNotes {
   }
 }
 
+/** The order's total leaves something out: a product or request with no price yet. */
+export function totalIsPartial(order: OfficeOrder): boolean {
+  const notes = orderNotes(order)
+  return notes.requests > 0 || notes.unpriced > 0
+}
+
 /** A new order the office should open before confirming, rather than confirm from the list. */
 export function needsALook(order: OfficeOrder): boolean {
   if (order.status !== 'sent') return false
