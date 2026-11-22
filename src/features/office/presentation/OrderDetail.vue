@@ -66,7 +66,10 @@ function rowKey(row: EditorLine): string {
 
 <template>
   <article :aria-labelledby="`order-${order.reference}`">
-    <header class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+    <!-- On a desk the order's name stays in view while its lines scroll, so a jump to a line never loses which order it is. -->
+    <header
+      class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:bg-ground desk:px-6 desk:pt-5 desk:pb-3"
+    >
       <div class="min-w-0">
         <h2 :id="`order-${order.reference}`" class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
           {{ order.location.name }}
@@ -130,7 +133,10 @@ function rowKey(row: EditorLine): string {
           :data-line="editable ? '' : undefined"
           :data-needs-look="editable && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
           class="grid w-full grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 pr-3 text-left"
-          :class="editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : ''"
+          :class="[
+            editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
+            row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
+          ]"
           :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
           @click="editable && editor?.open(row)"
         >
