@@ -64,10 +64,16 @@ function toggleSort(key: SortKey) {
 async function confirm(reference: string) {
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
   const next = nextToConfirm(view.value, reference)
+  const focusAtStart = document.activeElement
   const ok = await office.confirmOne(reference)
   if (!ok) return
+  // Move on to the next order, and the keyboard with it, only if the office has not
+  // moved on meanwhile: focus still where it was, or fallen to the page with the
+  // confirmed row. If it went into the lines or to another row, everything stays put.
+  const focusNow = document.activeElement
+  const untouched = focusNow === focusAtStart || focusNow === document.body || !focusNow?.isConnected
+  if (!untouched) return
   if (reference === selectedReference.value && next) await select(next.reference)
-  // The confirmed row leaves the list; the keyboard carries on from the order now open.
   if (selectedReference.value) focusRow(selectedReference.value)
 }
 
@@ -129,6 +135,9 @@ function onKey(event: KeyboardEvent) {
       select(next.reference)
       focusRow(next.reference)
     }
+    event.preventDefault()
+  } else if (event.key === 'Enter' && office.confirming.value) {
+    // One confirmation at a time: an Enter pressed while one runs could land on another order.
     event.preventDefault()
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
     // An order that needs a look is never confirmed blind: Enter goes to the line first,
