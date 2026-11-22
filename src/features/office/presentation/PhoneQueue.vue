@@ -6,7 +6,7 @@ import { orderHasChanges } from '@core/orderChanges'
 
 import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import { filterOrders, isLate, progress, sortOrders } from './inbox'
+import { isLate, progress, sortOrders } from './inbox'
 import { useReview } from './review'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderDetail from './OrderDetail.vue'
@@ -23,7 +23,8 @@ const { needsReview, goToLook } = useReview()
 
 const queue = computed(() =>
   sortOrders(
-    filterOrders(office.all.value, 'toConfirm'),
+    // Every new order, ready or not: the queue goes through them one at a time.
+    office.all.value.filter((order) => order.status === 'sent'),
     { key: 'work', direction: 'asc' },
     locale.value as AppLocale,
     office.today.value,

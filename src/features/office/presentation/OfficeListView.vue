@@ -30,7 +30,7 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox' }), { immedi
 const filter = ref<InboxFilter>('all')
 const view = computed(() =>
   sortOrders(
-    filterOrders(office.all.value, filter.value),
+    filterOrders(office.all.value, filter.value, office.today.value),
     { key: 'work', direction: 'asc' },
     locale.value as AppLocale,
     office.today.value,
@@ -51,7 +51,7 @@ function notesText(reference: string): string {
 <template>
   <OfficeLayout :title="t('office.allOrders')" :back="{ name: 'office-inbox' }">
     <div class="px-4 pt-4 pb-2">
-      <InboxFilters v-model="filter" :orders="office.all.value" />
+      <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
     </div>
     <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
     <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
@@ -94,5 +94,17 @@ function notesText(reference: string): string {
         </RouterLink>
       </li>
     </ul>
+
+    <!-- Under Ready, the list is the batch: one press confirms what is on screen, and the notice undoes it. -->
+    <template v-if="filter === 'ready' && view.length > 1" #bar>
+      <button
+        type="button"
+        class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        :disabled="office.confirmingMany.value || !office.online.value"
+        @click="office.confirmMany(view.map((order) => order.reference))"
+      >
+        {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', view.length) }}
+      </button>
+    </template>
   </OfficeLayout>
 </template>

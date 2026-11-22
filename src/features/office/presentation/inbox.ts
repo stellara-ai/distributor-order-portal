@@ -38,12 +38,22 @@ export function needsALook(order: OfficeOrder): boolean {
   return notes.requests > 0 || notes.unpriced > 0
 }
 
-export const inboxFilters = ['toConfirm', 'needsLook', 'confirmed', 'all'] as const
+/**
+ * The office's four views. Every new order is in exactly one of Ready and Needs a look:
+ * Ready can be confirmed as it is, all at once; Needs a look has something unpriced,
+ * or is late and may need a call first, and is confirmed one at a time.
+ */
+export const inboxFilters = ['ready', 'needsLook', 'confirmed', 'all'] as const
 export type InboxFilter = (typeof inboxFilters)[number]
 
-export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter): OfficeOrder[] {
-  if (filter === 'toConfirm') return orders.filter((order) => order.status === 'sent')
-  if (filter === 'needsLook') return orders.filter(needsALook)
+/** New, with nothing unpriced, and not late: safe to confirm with the others. */
+export function isReady(order: OfficeOrder, today: IsoDate | undefined): boolean {
+  return order.status === 'sent' && !needsALook(order) && !isLate(order, today)
+}
+
+export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter, today: IsoDate | undefined): OfficeOrder[] {
+  if (filter === 'ready') return orders.filter((order) => isReady(order, today))
+  if (filter === 'needsLook') return orders.filter((order) => order.status === 'sent' && !isReady(order, today))
   if (filter === 'confirmed') return orders.filter((order) => order.status === 'confirmed')
   return [...orders]
 }

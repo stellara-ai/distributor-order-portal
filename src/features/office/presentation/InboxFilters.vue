@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
+import type { IsoDate } from '@core/ordering'
+
 import type { OfficeOrder } from '../model'
 import { filterOrders, type InboxFilter, inboxFilters } from './inbox'
 
 /** Which orders the list shows, each choice with its count. Scrolls sideways on a narrow phone. */
-defineProps<{ orders: OfficeOrder[] }>()
+defineProps<{ orders: OfficeOrder[]; today: IsoDate | undefined }>()
 const filter = defineModel<InboxFilter>({ required: true })
 
 const { t } = useI18n()
 
 function label(choice: InboxFilter): string {
-  if (choice === 'toConfirm') return t('office.filters.toConfirm')
+  if (choice === 'ready') return t('office.filters.ready')
   if (choice === 'needsLook') return t('office.filters.needsLook')
   if (choice === 'confirmed') return t('office.filters.confirmed')
   return t('office.filters.all')
@@ -34,7 +36,7 @@ function label(choice: InboxFilter): string {
       @click="filter = choice"
     >
       <span>{{ label(choice) }}</span>
-      <span class="tabular rounded-full bg-line px-1.5 text-xs font-bold text-ink">{{ filterOrders(orders, choice).length }}</span>
+      <span class="tabular rounded-full bg-line px-1.5 text-xs font-bold text-ink">{{ filterOrders(orders, choice, today).length }}</span>
     </button>
   </div>
 </template>

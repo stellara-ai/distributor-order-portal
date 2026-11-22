@@ -113,24 +113,33 @@ describe('the order of work', () => {
 })
 
 describe('the filters', () => {
+  const today = '2026-11-20'
   const list = [
-    order('new-clean'),
-    order('new-flagged', { requests: [1000] }),
+    order('new-clean', { deliveryDate: '2026-11-21' }),
+    order('new-flagged', { deliveryDate: '2026-11-21', requests: [1000] }),
+    order('new-late', { deliveryDate: '2026-11-19' }),
     order('confirmed', { status: 'confirmed' }),
     order('delivered', { status: 'delivered' }),
   ]
 
-  it('shows what is waiting to be confirmed', () => {
-    expect(refs(filterOrders(list, 'toConfirm'))).toEqual(['new-clean', 'new-flagged'])
+  it('shows as ready the new orders with nothing to look at that are not late', () => {
+    expect(refs(filterOrders(list, 'ready', today))).toEqual(['new-clean'])
   })
 
-  it('shows only new orders needing a look', () => {
-    expect(refs(filterOrders(list, 'needsLook'))).toEqual(['new-flagged'])
+  it('shows as needing a look the new orders with something unpriced, and the late ones', () => {
+    expect(refs(filterOrders(list, 'needsLook', today))).toEqual(['new-flagged', 'new-late'])
+  })
+
+  it('splits every new order between ready and needing a look, never both', () => {
+    const ready = refs(filterOrders(list, 'ready', today))
+    const look = refs(filterOrders(list, 'needsLook', today))
+    expect([...ready, ...look].sort()).toEqual(refs(list.filter((item) => item.status === 'sent')).sort())
+    expect(ready.filter((reference) => look.includes(reference))).toEqual([])
   })
 
   it('shows confirmed orders, and everything', () => {
-    expect(refs(filterOrders(list, 'confirmed'))).toEqual(['confirmed'])
-    expect(filterOrders(list, 'all')).toHaveLength(4)
+    expect(refs(filterOrders(list, 'confirmed', today))).toEqual(['confirmed'])
+    expect(filterOrders(list, 'all', today)).toHaveLength(5)
   })
 })
 

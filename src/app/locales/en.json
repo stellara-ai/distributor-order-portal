@@ -141,7 +141,7 @@
     "title": "Orders",
     "filters": {
       "label": "Show",
-      "toConfirm": "To confirm",
+      "ready": "Ready",
       "needsLook": "Needs a look",
       "confirmed": "Confirmed",
       "all": "All"
@@ -242,7 +242,9 @@
     },
     "late": "Late",
     "soFar": "so far",
-    "confirmReady": "Confirm 1 ready | Confirm {n} ready"
+    "confirmAll": "Confirm 1 | Confirm all {n}",
+    "readyEmpty": "Nothing ready. 1 order needs a look. | Nothing ready. {n} orders need a look.",
+    "showThem": "Show it | Show them"
   },
   "prototype": {
     "title": "Prototype",

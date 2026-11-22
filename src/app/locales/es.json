@@ -141,7 +141,7 @@
     "title": "Pedidos",
     "filters": {
       "label": "Mostrar",
-      "toConfirm": "Por confirmar",
+      "ready": "Listos",
       "needsLook": "Revisar",
       "confirmed": "Confirmados",
       "all": "Todos"
@@ -242,7 +242,9 @@
     },
     "late": "Atrasado",
     "soFar": "por ahora",
-    "confirmReady": "Confirmar 1 listo | Confirmar {n} listos"
+    "confirmAll": "Confirmar 1 | Confirmar los {n}",
+    "readyEmpty": "Nada listo. 1 pedido necesita revisión. | Nada listo. {n} pedidos necesitan revisión.",
+    "showThem": "Verlo | Verlos"
   },
   "prototype": {
     "title": "Prototipo",

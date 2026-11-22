@@ -26,11 +26,12 @@ const route = useRoute()
 const router = useRouter()
 const office = useOffice()
 
-const filter = ref<InboxFilter>('toConfirm')
+// The desk opens on Ready: the morning starts by clearing the easy orders in one go.
+const filter = ref<InboxFilter>('ready')
 const sort = ref<Sort>({ key: 'work', direction: 'asc' })
 
 const view = computed(() =>
-  sortOrders(filterOrders(office.all.value, filter.value), sort.value, locale.value as AppLocale, office.today.value),
+  sortOrders(filterOrders(office.all.value, filter.value, office.today.value), sort.value, locale.value as AppLocale, office.today.value),
 )
 
 const selectedReference = computed(() => {
@@ -61,15 +62,9 @@ function toggleSort(key: SortKey) {
       : { key, direction: key === 'total' || key === 'products' ? 'desc' : 'asc' }
 }
 
-/**
- * Orders "Confirm all ready" takes, under To confirm: new, nothing to look at, and not
- * late (a late order may need a call to the kitchen first, so it is confirmed alone).
- */
-const ready = computed(() =>
-  filter.value === 'toConfirm'
-    ? view.value.filter((order) => order.status === 'sent' && !needsALook(order) && !isLate(order, office.today.value))
-    : [],
-)
+/** What "Confirm all" takes: the Ready view, exactly as listed. */
+const ready = computed(() => (filter.value === 'ready' ? view.value : []))
+const needingLook = computed(() => filterOrders(office.all.value, 'needsLook', office.today.value).length)
 
 async function confirmReady() {
   const taken = ready.value.map((order) => order.reference)
@@ -179,7 +174,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
           <div class="flex flex-wrap items-center gap-3">
-            <InboxFilters v-model="filter" :orders="office.all.value" />
+            <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
             <!-- One press for the morning's easy ones; the notice that follows undoes them all. -->
             <button
               v-if="ready.length > 1"
@@ -188,7 +183,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               :disabled="office.confirmingMany.value || !office.online.value"
               @click="confirmReady"
             >
-              {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmReady', ready.length) }}
+              {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', ready.length) }}
             </button>
           </div>
           <p class="text-xs text-muted">{{ t('office.keyboardHint') }}</p>
@@ -206,8 +201,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               {{ t('order.retry') }}
             </button>
           </div>
+          <!-- An empty Ready view points to what is left, rather than looking finished. -->
+          <div v-else-if="view.length === 0 && filter === 'ready' && needingLook > 0" class="py-10 text-center">
+            <p class="text-muted">{{ t('office.readyEmpty', needingLook) }}</p>
+            <button
+              type="button"
+              class="pressable mt-3 min-h-11 rounded-lg border border-waiting bg-ground px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+              @click="filter = 'needsLook'"
+            >
+              {{ t('office.showThem', needingLook) }}
+            </button>
+          </div>
           <p v-else-if="view.length === 0" class="py-10 text-center text-muted">
-            {{ filter === 'toConfirm' ? t('office.allCaughtUp') : t('office.emptyFilter') }}
+            {{ filter === 'ready' ? t('office.allCaughtUp') : t('office.emptyFilter') }}
           </p>
           <OrderTable
             v-else
