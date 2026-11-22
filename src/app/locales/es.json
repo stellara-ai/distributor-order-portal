@@ -176,6 +176,7 @@
     "unpricedNote": "{n} producto sin precio. Póngalo antes de facturar. | {n} productos sin precio. Póngalos antes de facturar.",
     "confirm": "Confirmar pedido",
     "confirmShort": "Confirmar",
+    "confirmShort": "Confirmar",
     "confirmNext": "Confirmar y seguir",
     "confirming": "Confirmando…",
     "skip": "Saltar",

@@ -176,6 +176,7 @@
     "unpricedNote": "{n} product has no price yet. Price it before invoicing. | {n} products have no price yet. Price them before invoicing.",
     "confirm": "Confirm order",
     "confirmShort": "Confirm",
+    "confirmShort": "Confirm",
     "confirmNext": "Confirm and next",
     "confirming": "Confirming…",
     "skip": "Skip",

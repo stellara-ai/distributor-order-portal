@@ -136,15 +136,16 @@ async function confirmNext() {
           type="button"
           class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
           :disabled="office.confirming.value === current.reference || !office.online.value"
+          :aria-label="office.confirming.value === current.reference ? undefined : t('office.confirmNext')"
           @click="confirmNext"
         >
           <template v-if="office.confirming.value === current.reference">{{ t('office.confirming') }}</template>
-          <!-- A phone has room only for the short label; a tablet says the order was changed. -->
-          <template v-else-if="orderHasChanges(current)">
-            <span class="sm:hidden">{{ t('office.confirmNext') }}</span>
-            <span class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
+          <!-- The arrow says "and next". A phone has room only for the short label; a tablet says the order was changed. -->
+          <template v-else>
+            <span v-if="orderHasChanges(current)" class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
+            <span :class="orderHasChanges(current) ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
+            <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
           </template>
-          <template v-else>{{ t('office.confirmNext') }}</template>
         </button>
       </div>
     </template>
