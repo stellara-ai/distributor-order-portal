@@ -129,7 +129,7 @@
     "removalReasons": {
       "outOfStock": "Not available",
       "substitution": "Substitution",
-      "chefAsked": "Canceled by customer",
+      "chefAsked": "Canceled by client",
       "other": "Other"
     },
     "changes": {

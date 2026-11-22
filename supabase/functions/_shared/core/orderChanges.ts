@@ -10,7 +10,7 @@ import { type OrderStatus, OrderStatusError } from './orderStatus.ts'
 
 /**
  * Why the office removed a line. `outOfStock` reads "Not available"; `substitution` means another
- * product was sent instead; `chefAsked` reads "Canceled by customer" (the stored name is kept).
+ * product was sent instead; `chefAsked` reads "Canceled by client" (the stored name is kept).
  */
 export const removalReasons = ['outOfStock', 'substitution', 'chefAsked', 'other'] as const
 export type RemovalReason = (typeof removalReasons)[number]
