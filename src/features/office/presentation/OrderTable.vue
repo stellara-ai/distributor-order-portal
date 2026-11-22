@@ -177,8 +177,6 @@ const sortButton =
         </td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
-          <!-- A late order is under Needs a look for a reason the other notes don't give. -->
-          <span v-if="isLate(order, today)" class="block text-problem">{{ t('office.notes.late') }}</span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td class="px-2 py-2 text-right">

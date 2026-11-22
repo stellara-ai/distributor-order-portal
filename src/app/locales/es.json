@@ -162,8 +162,7 @@
     "tomorrow": "Mañana",
     "notes": {
       "requests": "{n} solicitud | {n} solicitudes",
-      "unpriced": "{n} sin precio | {n} sin precio",
-      "late": "¿Llamar a la cocina?"
+      "unpriced": "{n} sin precio | {n} sin precio"
     },
     "orderRef": "Pedido {reference}",
     "due": "Entrega",
