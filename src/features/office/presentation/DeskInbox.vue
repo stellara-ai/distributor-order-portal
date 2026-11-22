@@ -216,6 +216,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :show-status="filter === 'confirmed' || filter === 'all'"
             :online="office.online.value"
             :batching="office.confirmingMany.value"
+            :show-delivered="filter === 'all'"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"

@@ -7,7 +7,12 @@ import type { OrderStatus } from '@core/orderStatus'
 import { useFormat } from '@/app/format'
 
 /** New waits in amber; Confirmed is green; Delivered is plain, with when it was delivered under it. */
-const props = defineProps<{ status: OrderStatus; deliveredAt?: string }>()
+const props = defineProps<{
+  status: OrderStatus
+  deliveredAt?: string
+  /** Where the delivered time already has its own column, it can be hidden here. */
+  timeClass?: string
+}>()
 const { t } = useI18n()
 const format = useFormat()
 
@@ -29,6 +34,6 @@ const style: Record<OrderStatus, string> = {
     <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap" :class="style[status]">
       {{ label }}
     </span>
-    <span v-if="status === 'delivered' && deliveredAt" class="tabular text-xs whitespace-nowrap text-muted">{{ format.shortDateTime(deliveredAt) }}</span>
+    <span v-if="status === 'delivered' && deliveredAt" class="tabular text-xs whitespace-nowrap text-muted" :class="timeClass">{{ format.shortDateTime(deliveredAt) }}</span>
   </span>
 </template>

@@ -148,8 +148,10 @@
     },
     "columns": {
       "location": "Local",
-      "delivers": "Entrega",
-      "products": "Prod.",
+      "placed": "Enviado",
+      "due": "Entrega",
+      "delivered": "Entregado",
+      "products": "Productos",
       "total": "Total",
       "notes": "Notas",
       "status": "Estado",
@@ -164,7 +166,7 @@
       "late": "¿Llamar a la cocina?"
     },
     "orderRef": "Pedido {reference}",
-    "delivers": "Entrega",
+    "due": "Entrega",
     "productsLabel": "Productos",
     "lines": {
       "quantity": "Cant.",

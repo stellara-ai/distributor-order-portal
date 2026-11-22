@@ -62,5 +62,14 @@ export function useFormat() {
     return new Intl.DateTimeFormat(tag.value, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(timestamp))
   }
 
-  return { money, quantity, day, weekday, dayOfMonth, month, dateTime, shortDateTime }
+  /** A moment as two short parts, for a narrow column: "Nov 19" and "10:30 AM". */
+  function dateAndTime(timestamp: string): { date: string; time: string } {
+    const moment = new Date(timestamp)
+    return {
+      date: new Intl.DateTimeFormat(tag.value, { month: 'short', day: 'numeric' }).format(moment),
+      time: new Intl.DateTimeFormat(tag.value, { hour: 'numeric', minute: '2-digit' }).format(moment),
+    }
+  }
+
+  return { money, quantity, day, weekday, dayOfMonth, month, dateTime, shortDateTime, dateAndTime }
 }

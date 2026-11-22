@@ -58,7 +58,7 @@ export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter
   return [...orders]
 }
 
-export type SortKey = 'work' | 'location' | 'delivery' | 'products' | 'total' | 'status'
+export type SortKey = 'work' | 'location' | 'placed' | 'delivery' | 'delivered' | 'products' | 'total' | 'status'
 export interface Sort {
   key: SortKey
   direction: 'asc' | 'desc'
@@ -99,14 +99,20 @@ export function sortOrders(
   const compare: Record<SortKey, (a: OfficeOrder, b: OfficeOrder) => number> = {
     work: () => 0,
     location: (a, b) => collator.compare(a.location.name, b.location.name) || collator.compare(a.location.clientName, b.location.clientName),
+    placed: (a, b) => a.sentAt.localeCompare(b.sentAt),
     delivery: (a, b) => a.deliveryDate.localeCompare(b.deliveryDate),
+    delivered: (a, b) => (a.deliveredAt ?? '').localeCompare(b.deliveredAt ?? ''),
     products: (a, b) => summarizeSentOrder(a).productCount - summarizeSentOrder(b).productCount,
     total: (a, b) => summarizeSentOrder(a).total - summarizeSentOrder(b).total,
     status: (a, b) => statusRank[a.status] - statusRank[b.status],
   }
   const sign = sort.direction === 'asc' ? 1 : -1
   const work = byWork(today)
-  return [...orders].sort((a, b) => sign * compare[sort.key](a, b) || work(a, b))
+  return [...orders].sort((a, b) => {
+    // Orders not yet delivered go last whichever way the Delivered column is sorted.
+    if (sort.key === 'delivered' && !a.deliveredAt !== !b.deliveredAt) return a.deliveredAt ? -1 : 1
+    return sign * compare[sort.key](a, b) || work(a, b)
+  })
 }
 
 /**

@@ -91,7 +91,7 @@ function rowKey(row: EditorLine): string {
 
     <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
       <div>
-        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.delivers') }}</dt>
+        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.due') }}</dt>
         <dd class="font-semibold" :class="late ? 'text-problem' : ''">
           <span class="block">{{ deliveryLabel }}</span>
           <span v-if="late" class="block text-sm">{{ t('office.late') }}</span>

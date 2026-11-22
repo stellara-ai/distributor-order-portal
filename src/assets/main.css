@@ -146,8 +146,27 @@ html {
   }
 }
 
+@custom-variant wide {
+  @container app (width >= 80rem) {
+    @slot;
+  }
+}
+
 @custom-variant max-wide {
   @container app (width < 80rem) {
+    @slot;
+  }
+}
+
+/* The office table's Delivered column, under All, needs a little more: 90rem, about 1440 points. */
+@custom-variant wider {
+  @container app (width >= 90rem) {
+    @slot;
+  }
+}
+
+@custom-variant max-wider {
+  @container app (width < 90rem) {
     @slot;
   }
 }

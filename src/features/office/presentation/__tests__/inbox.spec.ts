@@ -97,6 +97,21 @@ describe('the order of work', () => {
     ])
   })
 
+  it('sorts by when an order was placed', () => {
+    const list = [order('later', { sentAt: '2026-11-20T15:00:00Z' }), order('earlier', { sentAt: '2026-11-20T09:00:00Z' })]
+    expect(refs(sortOrders(list, { key: 'placed', direction: 'asc' }, 'en'))).toEqual(['earlier', 'later'])
+  })
+
+  it('sorts by when an order was delivered, undelivered ones last', () => {
+    const list = [
+      order('not-yet', { status: 'confirmed' }),
+      order('friday', { status: 'delivered', deliveredAt: '2026-11-20T15:30:00Z' }),
+      order('monday', { status: 'delivered', deliveredAt: '2026-11-16T15:30:00Z' }),
+    ]
+    expect(refs(sortOrders(list, { key: 'delivered', direction: 'asc' }, 'en'))).toEqual(['monday', 'friday', 'not-yet'])
+    expect(refs(sortOrders(list, { key: 'delivered', direction: 'desc' }, 'en'))).toEqual(['friday', 'monday', 'not-yet'])
+  })
+
   it('sorts by a column either way, using the work order to break ties', () => {
     const totals = [order('small', { products: [[100, 1000]] }), order('big', { products: [[5000, 1000]] })]
     expect(refs(sortOrders(totals, { key: 'total', direction: 'desc' }, 'en'))).toEqual(['big', 'small'])

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { summarizeSentOrder } from '@core/ordering'
@@ -31,6 +32,8 @@ const props = defineProps<{
   online: boolean
   /** "Confirm all" is running: the rows wait for it. */
   batching: boolean
+  /** Under All: a Delivered column, on a wide screen. */
+  showDelivered: boolean
 }>()
 
 const emit = defineEmits<{
@@ -43,12 +46,24 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const format = useFormat()
 
-const columns: { key: SortKey; label: () => string; align?: 'right' }[] = [
+// Below 80rem of width (about 1300 points at standard text) Placed, Delivered and the product count go: the open order shows them.
+const narrowHidden = 'max-wide:hidden'
+// The Delivered column needs a little more width still (90rem, about 1440 points).
+const widerHidden = 'max-wider:hidden'
+
+/**
+ * Placed and Products need a wide screen (80rem: about 1300 points at standard
+ * text), Delivered a little more (90rem, about 1440), and only under All, the one
+ * view with delivered orders.
+ */
+const columns = computed<{ key: SortKey; label: () => string; align?: 'right'; hideBelow?: string }[]>(() => [
   { key: 'location', label: () => t('office.columns.location') },
-  { key: 'delivery', label: () => t('office.columns.delivers') },
-  { key: 'products', label: () => t('office.columns.products'), align: 'right' },
+  { key: 'placed', label: () => t('office.columns.placed'), hideBelow: narrowHidden },
+  { key: 'delivery', label: () => t('office.columns.due') },
+  ...(props.showDelivered ? [{ key: 'delivered' as const, label: () => t('office.columns.delivered'), hideBelow: widerHidden }] : []),
+  { key: 'products', label: () => t('office.columns.products'), align: 'right', hideBelow: narrowHidden },
   { key: 'total', label: () => t('office.columns.total'), align: 'right' },
-]
+])
 
 function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
   if (props.sort.key !== key) return 'none'
@@ -64,8 +79,6 @@ function noteLines(order: OfficeOrder): string[] {
   return lines
 }
 
-// Below 80rem of width (1280 points at standard text) the product count goes: the open order beside the table shows it.
-const narrowHidden = 'max-wide:hidden'
 
 const sortButton =
   'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase active:bg-well'
@@ -80,7 +93,7 @@ const sortButton =
           :key="column.key"
           scope="col"
           class="px-2 font-normal"
-          :class="[column.align === 'right' ? 'text-right' : 'text-left', column.key === 'products' ? narrowHidden : '']"
+          :class="[column.align === 'right' ? 'text-right' : 'text-left', column.hideBelow ?? '']"
           :aria-sort="ariaSort(column.key)"
         >
           <button
@@ -141,9 +154,20 @@ const sortButton =
             </span>
           </button>
         </td>
+        <!-- Dates stack over their times, so the wide-screen columns stay narrow. -->
+        <td class="tabular px-2 py-2 text-sm whitespace-nowrap" :class="narrowHidden">
+          <span class="block">{{ format.dateAndTime(order.sentAt).date }}</span>
+          <span class="block text-muted">{{ format.dateAndTime(order.sentAt).time }}</span>
+        </td>
         <td class="px-2 py-2 whitespace-nowrap">
           <span class="block" :class="isLate(order, today) ? 'font-semibold text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
           <span v-if="isLate(order, today)" class="block text-sm font-semibold text-problem">{{ t('office.late') }}</span>
+        </td>
+        <td v-if="showDelivered" class="tabular px-2 py-2 text-sm whitespace-nowrap" :class="widerHidden">
+          <template v-if="order.deliveredAt">
+            <span class="block">{{ format.dateAndTime(order.deliveredAt).date }}</span>
+            <span class="block text-muted">{{ format.dateAndTime(order.deliveredAt).time }}</span>
+          </template>
         </td>
         <td class="tabular px-2 py-2 text-right" :class="narrowHidden">{{ summarizeSentOrder(order).productCount }}</td>
         <!-- A total that leaves out an unpriced product or request says "so far". -->
@@ -154,7 +178,7 @@ const sortButton =
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
           <!-- A late order is under Needs a look for a reason the other notes don't give. -->
-          <span v-if="isLate(order, today)" class="block whitespace-nowrap text-problem">{{ t('office.notes.late') }}</span>
+          <span v-if="isLate(order, today)" class="block text-problem">{{ t('office.notes.late') }}</span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td class="px-2 py-2 text-right">
@@ -177,7 +201,7 @@ const sortButton =
           >
             {{ t('office.review') }}
           </button>
-          <OfficeStatusChip v-else :status="order.status" :delivered-at="order.deliveredAt" />
+          <OfficeStatusChip v-else :status="order.status" :delivered-at="order.deliveredAt" :time-class="showDelivered ? 'wider:hidden' : ''" />
         </td>
       </tr>
     </tbody>

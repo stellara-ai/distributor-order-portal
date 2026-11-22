@@ -148,7 +148,9 @@
     },
     "columns": {
       "location": "Location",
-      "delivers": "Delivers",
+      "placed": "Placed",
+      "due": "Due",
+      "delivered": "Delivered",
       "products": "Products",
       "total": "Total",
       "notes": "Notes",
@@ -164,7 +166,7 @@
       "late": "Call the kitchen?"
     },
     "orderRef": "Order {reference}",
-    "delivers": "Delivers",
+    "due": "Due",
     "productsLabel": "Products",
     "lines": {
       "quantity": "Qty",
