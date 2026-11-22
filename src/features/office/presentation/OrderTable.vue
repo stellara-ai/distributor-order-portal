@@ -150,11 +150,12 @@ const sortButton =
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
         </td>
+        <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td class="px-2 py-2 text-right">
           <button
             v-if="order.status === 'sent' && (!needsALook(order) || reviewed.has(order.reference))"
             type="button"
-            class="pressable min-h-11 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
+            class="pressable min-h-11 min-w-24 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference || !online"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
@@ -164,7 +165,7 @@ const sortButton =
           <button
             v-else-if="order.status === 'sent'"
             type="button"
-            class="pressable min-h-11 rounded-lg border border-waiting bg-ground px-3 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+            class="pressable min-h-11 min-w-24 rounded-lg border border-waiting bg-ground px-3 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
             :aria-label="`${t('office.review')}: ${order.location.name}`"
             @click.stop="emit('review', order.reference)"
           >
