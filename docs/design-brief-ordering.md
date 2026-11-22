@@ -31,7 +31,7 @@ A bar fixed at the bottom, under the thumb, showing the number of products, the 
 
 The count sheet the kitchen already fills in, made live. Chosen by the owner from Impeccable's round of directions; the first-screen sketch is `.impeccable/mocks/decision/model-pick.html` (kept on the builder's machine, not committed).
 
-- **The signature:** the usual quantity is shown in grey; a quantity entered this time turns the business's colour, so a glance down the column shows what is filled.
+- **The signature:** the usual quantity is shown in grey with a dotted underline, and a tap copies it into the order (it rests, without the underline, once the quantity is the usual); a quantity entered this time turns the business's colour, so a glance down the column shows what is filled.
 - **First screen, top to bottom:** the brand top bar in one row (location, tap to switch; settings; past orders; no visible title, since the switch shows which list is open; the delivery day is shown and chosen on Review only), a two-part switch between "Your usual" and "All products", search, a column header that stays in place while scrolling, category bands in the business's fixed order, then the product rows.
 - **Rows on a phone:** the header is Product · Last · Qty, and the product cell always stacks name, unit and price, in that order, so every row reads the same way; about five to six products show above the bottom bar. From tablet width up the price has its own column (Product · Price · Last · Qty), and from desktop width the unit does too.
 - **The number pad opens inside the row:** tapping a quantity grows that row to show the pad; the rest of the list stays in place and the product stays in view.

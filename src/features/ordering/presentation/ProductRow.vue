@@ -10,10 +10,12 @@ import type { Product } from '../model'
 import NumberPad from './NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 import { rowGrid } from './rowGrid'
+import { useOrderLocked } from './sendState'
 
 /**
  * One product, laid out the same on every screen: usual, search, review.
- * The usual quantity is grey; this order's quantity takes the business's colour.
+ * The usual quantity is grey, and a tap copies it into this order; this order's
+ * quantity takes the business's colour.
  */
 const props = defineProps<{
   product: Product
@@ -29,6 +31,7 @@ const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] 
 
 const { t, locale } = useI18n()
 const format = useFormat()
+const locked = useOrderLocked()
 
 const name = computed(() => props.product.name[locale.value as AppLocale])
 const unit = computed(() => props.product.unit[locale.value as AppLocale])
@@ -43,6 +46,20 @@ watch(
   () => props.product.photo,
   () => (photoFailed.value = false),
 )
+
+/**
+ * The usual quantity is a button: one tap makes it this order's quantity. It rests
+ * once the quantity is already the usual, and while a send is being settled.
+ */
+const usual = computed(() => (props.usualQuantity !== undefined && props.usualQuantity > 0 ? props.usualQuantity : undefined))
+const canUseUsual = computed(() => usual.value !== undefined && props.quantity !== usual.value && !locked.value)
+const useUsualLabel = computed(() =>
+  usual.value === undefined ? undefined : t('order.useUsual', { product: name.value, quantity: format.quantity(usual.value) }),
+)
+
+function useUsual() {
+  if (usual.value !== undefined && canUseUsual.value) emit('change', usual.value)
+}
 
 function toggleEditing() {
   if (props.editing) emit('close')
@@ -81,9 +98,16 @@ function toggleEditing() {
             {{ price }}
           </p>
           <!-- Large text on a phone: the usual quantity moves here so the name keeps its room. -->
-          <p v-if="usualQuantity !== undefined && usualQuantity > 0" class="olist-usual-inline tabular text-sm text-faint">
-            {{ t('order.usualInline', { quantity: format.quantity(usualQuantity) }) }}
-          </p>
+          <button
+            v-if="usual !== undefined"
+            type="button"
+            class="olist-usual-inline pressable tabular -my-3 -ml-2 min-h-11 rounded-lg px-2 py-3 text-left text-sm text-muted underline decoration-dotted underline-offset-4 active:bg-brand-tint disabled:text-faint disabled:no-underline"
+            :aria-label="useUsualLabel"
+            :disabled="!canUseUsual"
+            @click="useUsual"
+          >
+            {{ t('order.usualInline', { quantity: format.quantity(usual) }) }}
+          </button>
         </div>
       </div>
       <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
@@ -93,12 +117,18 @@ function toggleEditing() {
       >
         {{ price }}
       </p>
-      <p class="olist-usual tabular text-right text-[0.9375rem] text-faint">
-        <span v-if="usualQuantity !== undefined && usualQuantity > 0">
-          <span class="sr-only">{{ t('order.columns.usual') }}</span>
-          {{ format.quantity(usualQuantity) }}
-        </span>
-      </p>
+      <div class="olist-usual">
+        <button
+          v-if="usual !== undefined"
+          type="button"
+          class="pressable tabular flex min-h-11 w-full min-w-11 items-center justify-center rounded-lg text-[0.9375rem] text-muted underline decoration-dotted underline-offset-4 active:bg-brand-tint disabled:text-faint disabled:no-underline"
+          :aria-label="useUsualLabel"
+          :disabled="!canUseUsual"
+          @click="useUsual"
+        >
+          {{ format.quantity(usual) }}
+        </button>
+      </div>
       <QuantityControl
         class="olist-quantity"
         :quantity="quantity"

@@ -69,6 +69,7 @@
     },
     "noPrice": "Sin precio aún",
     "usualInline": "Usual: {quantity}",
+    "useUsual": "{product}: usar la cantidad usual, {quantity}",
     "decrease": "Uno menos: {product}",
     "increase": "Uno más: {product}",
     "typeQuantity": "{product}: {quantity}. Escribir una cantidad",

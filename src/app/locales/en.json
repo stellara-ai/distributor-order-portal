@@ -69,6 +69,7 @@
     },
     "noPrice": "No price yet",
     "usualInline": "Usual: {quantity}",
+    "useUsual": "{product}: use the usual quantity, {quantity}",
     "decrease": "One less: {product}",
     "increase": "One more: {product}",
     "typeQuantity": "{product}: {quantity}. Type a quantity",
