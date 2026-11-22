@@ -46,6 +46,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
         ),
       ),
     getHistory: (locationId) => call(() => book.ordersFor(locationId)),
+    findSubmitted: (submitKey) => call(() => book.findBySubmitKey(submitKey) ?? null),
 
     async submitOrder(sent: OrderSubmission) {
       // What a real request does: the server gets a copy, never the screen's own objects.

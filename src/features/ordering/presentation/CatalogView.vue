@@ -12,12 +12,14 @@ import OrderLayout from './OrderLayout.vue'
 import ProductRow from './ProductRow.vue'
 import ViewSwitch from './ViewSwitch.vue'
 import { groupByCategory, matchesSearch } from './search'
+import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const order = useOrder()
+const sendState = useSendState(order)
 
 const query = ref('')
 const editing = ref<string>()
@@ -41,7 +43,7 @@ const hasUsual = computed(() => (order.usual.data.value?.length ?? 0) > 0)
 
 /** Something not in the catalog goes to the office as a note; it is never priced here. */
 function askOffice() {
-  if (!order.locationId.value || trimmed.value === '') return
+  if (!order.locationId.value || trimmed.value === '' || sendState.locked.value) return
   order.drafts.addRequest(order.locationId.value, trimmed.value)
   requested.value = trimmed.value
   query.value = ''
@@ -141,7 +143,8 @@ onMounted(() => {
         <p class="text-sm text-muted" :class="noMatches ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
         <button
           type="button"
-          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong px-4 py-2 text-left font-semibold active:bg-well sm:w-auto"
+          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong px-4 py-2 text-left font-semibold active:bg-well disabled:opacity-60 sm:w-auto"
+          :disabled="sendState.locked.value"
           @click="askOffice"
         >
           <AppIcon name="note" :size="20" />

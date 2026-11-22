@@ -9,6 +9,7 @@ import { useFormat } from '@/app/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OrderStatus, PastOrder } from '../model'
 import PastOrderLines from './PastOrderLines.vue'
+import { useOrderLocked } from './sendState'
 
 /**
  * One order in "Your orders". On a phone it opens in place to show its products;
@@ -16,6 +17,8 @@ import PastOrderLines from './PastOrderLines.vue'
  */
 const props = defineProps<{ order: PastOrder; desk: boolean; expanded: boolean; selected: boolean }>()
 const emit = defineEmits<{ toggle: []; select: []; orderAgain: [] }>()
+// An order whose send is being settled cannot be replaced; the frame above says why.
+const locked = useOrderLocked()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -69,7 +72,8 @@ const statusLabel = computed(() => {
       <div class="grid grid-cols-2 gap-2">
         <button
           type="button"
-          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold whitespace-nowrap text-brand-text active:bg-brand-tint"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold whitespace-nowrap text-brand-text active:bg-brand-tint disabled:opacity-60"
+          :disabled="locked"
           @click="emit('orderAgain')"
         >
           <AppIcon name="repeat" :size="20" class="shrink-0" />

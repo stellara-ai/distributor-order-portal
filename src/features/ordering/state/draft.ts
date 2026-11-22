@@ -18,6 +18,11 @@ const draftSchema = z.object({
   deliveryDate: z.string().nullable(),
   note: z.string(),
   submitKey: z.string(),
+  /**
+   * True from pressing Send until it is known whether the office got it. While true
+   * the order is locked, so a retry sends exactly what was sent; it survives a closed app.
+   */
+  sending: z.boolean().default(false),
 })
 
 export type Draft = z.infer<typeof draftSchema>
@@ -25,10 +30,10 @@ export type Draft = z.infer<typeof draftSchema>
 const storageKey = 'order-portal.drafts.v1'
 const storedSchema = z.record(z.string(), draftSchema)
 
-const unsaved: Draft = { quantities: {}, requests: [], deliveryDate: null, note: '', submitKey: '' }
+const unsaved: Draft = { quantities: {}, requests: [], deliveryDate: null, note: '', submitKey: '', sending: false }
 
 function emptyDraft(): Draft {
-  return { quantities: {}, requests: [], deliveryDate: null, note: '', submitKey: randomId() }
+  return { quantities: {}, requests: [], deliveryDate: null, note: '', submitKey: randomId(), sending: false }
 }
 
 export const useDraftStore = defineStore('order-draft', () => {
@@ -45,7 +50,13 @@ export const useDraftStore = defineStore('order-draft', () => {
     return drafts.value[locationId] ?? { ...unsaved, quantities: {}, requests: [] }
   }
 
+  /** Changes the order, unless a send is being checked: then nothing changes until it is known. */
   function update(locationId: string, change: (draft: Draft) => void) {
+    if (drafts.value[locationId]?.sending) return
+    write(locationId, change)
+  }
+
+  function write(locationId: string, change: (draft: Draft) => void) {
     const existing = drafts.value[locationId]
     // A draft is plain data; copying through JSON also unwraps the store's reactive proxy.
     const draft: Draft = existing ? JSON.parse(JSON.stringify(existing)) : emptyDraft()
@@ -93,6 +104,16 @@ export const useDraftStore = defineStore('order-draft', () => {
     update(locationId, (draft) => (draft.quantities = { ...quantities }))
   }
 
+  /** Pressing Send: the order is locked until it is known whether the office got it. */
+  function markSending(locationId: string) {
+    write(locationId, (draft) => (draft.sending = true))
+  }
+
+  /** The office did not get it: the same order, same submit key, can be changed and sent again. */
+  function unlock(locationId: string) {
+    write(locationId, (draft) => (draft.sending = false))
+  }
+
   /** After the office has the order: a fresh draft with a new submit key. */
   function clear(locationId: string) {
     drafts.value = { ...drafts.value, [locationId]: emptyDraft() }
@@ -110,6 +131,8 @@ export const useDraftStore = defineStore('order-draft', () => {
     setDeliveryDate,
     setNote,
     replaceQuantities,
+    markSending,
+    unlock,
     clear,
   }
 })

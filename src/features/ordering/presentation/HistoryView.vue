@@ -16,6 +16,7 @@ import HistoryRow from './HistoryRow.vue'
 import ListStatus from './ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import PastOrderLines from './PastOrderLines.vue'
+import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
 
 const { t } = useI18n()
@@ -23,6 +24,7 @@ const route = useRoute()
 const router = useRouter()
 const format = useFormat()
 const order = useOrder()
+const sendState = useSendState(order)
 const history = useHistoryQuery(order.locationId)
 const desk = useDesk()
 const preferences = usePreferencesStore()
@@ -56,6 +58,7 @@ function select(past: PastOrder) {
 }
 
 function orderAgain(past: PastOrder) {
+  if (sendState.locked.value) return
   if (order.isEmpty.value) apply(past)
   else {
     pending.value = past
@@ -164,6 +167,7 @@ function apply(past: PastOrder) {
           <button
             type="button"
             class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-brand bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
+            :disabled="sendState.locked.value"
             @click="orderAgain(selected)"
           >
             <AppIcon name="repeat" :size="20" />

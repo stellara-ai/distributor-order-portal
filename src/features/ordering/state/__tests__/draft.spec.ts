@@ -27,6 +27,40 @@ describe('the order being prepared', () => {
     expect(drafts.draftFor('kitchen').submitKey).not.toBe(key)
   })
 
+  it('locks the order while a send is unresolved, so a retry sends exactly what was sent', () => {
+    const drafts = useDraftStore()
+    drafts.setQuantity('kitchen', 'milk', 1000)
+    drafts.markSending('kitchen')
+    expect(drafts.draftFor('kitchen').sending).toBe(true)
+    drafts.setQuantity('kitchen', 'milk', 3000)
+    drafts.addRequest('kitchen', 'Saffron')
+    drafts.setNote('kitchen', 'Back door')
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ milk: 1000 })
+    expect(drafts.draftFor('kitchen').requests).toEqual([])
+    expect(drafts.draftFor('kitchen').note).toBe('')
+  })
+
+  it('unlocks the same order, with the same submit key, once it is known not to have arrived', () => {
+    const drafts = useDraftStore()
+    drafts.setQuantity('kitchen', 'milk', 1000)
+    const key = drafts.draftFor('kitchen').submitKey
+    drafts.markSending('kitchen')
+    drafts.unlock('kitchen')
+    expect(drafts.draftFor('kitchen').sending).toBe(false)
+    drafts.setQuantity('kitchen', 'milk', 3000)
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ milk: 3000 })
+    expect(drafts.draftFor('kitchen').submitKey).toBe(key)
+  })
+
+  it('remembers a send still being checked after the app is closed', () => {
+    const storage = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v), removeItem: (k: string) => void storage.delete(k) })
+    useDraftStore().setQuantity('kitchen', 'milk', 1000)
+    useDraftStore().markSending('kitchen')
+    setActivePinia(createPinia())
+    expect(useDraftStore().draftFor('kitchen').sending).toBe(true)
+  })
+
   it('has no submit key before anything is added', () => {
     const drafts = useDraftStore()
     expect(drafts.draftFor('kitchen').submitKey).toBe('')

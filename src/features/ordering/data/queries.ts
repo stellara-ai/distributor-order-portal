@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
 import type { OrderSubmission } from '../model'
@@ -41,11 +41,15 @@ export function useHistoryQuery(locationId: Ref<string | undefined>) {
   })
 }
 
-/** Sending is never retried on its own: the person sees the failure and taps Retry. */
+/**
+ * Sending is never retried on its own. While a send is unresolved the order stays
+ * locked on the device, and the screens ask whether it arrived (`useFindSubmitted`).
+ */
 export function useSubmitOrder() {
   const source = useOrderingSource()
   const queryClient = useQueryClient()
   return useMutation({
+    mutationKey: [root, source.key, 'submit'],
     mutationFn: (submission: OrderSubmission) => source.submitOrder(submission),
     retry: 0,
     // The screen shows the person a plain message; the cause is kept for whoever investigates.
@@ -53,4 +57,21 @@ export function useSubmitOrder() {
     onSuccess: (order) =>
       queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', order.locationId] }),
   })
+}
+
+/** How many sends are in the air right now, whichever screen started them. */
+export function useSendsInFlight() {
+  const source = useOrderingSource()
+  return useIsMutating({ mutationKey: [root, source.key, 'submit'] })
+}
+
+/** Asks whether a send reached the office; when it did, the location's history is refreshed. */
+export function useFindSubmitted() {
+  const source = useOrderingSource()
+  const queryClient = useQueryClient()
+  return async (submitKey: string) => {
+    const order = await source.findSubmitted(submitKey)
+    if (order) await queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', order.locationId] })
+    return order
+  }
 }

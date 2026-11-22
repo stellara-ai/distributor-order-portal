@@ -17,6 +17,8 @@ export interface OrderingSource {
   getHistory(locationId: string): Promise<PastOrder[]>
   /** Safe to call again with the same submit key: it returns the order already made. */
   submitOrder(submission: OrderSubmission): Promise<PastOrder>
+  /** Whether a send reached the office: the order made for that submit key, or null when none was. */
+  findSubmitted(submitKey: string): Promise<PastOrder | null>
 }
 
 export const orderingSourceKey: InjectionKey<OrderingSource> = Symbol('ordering-source')

@@ -13,6 +13,7 @@ import ListStatus from './ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from './ProductRow.vue'
 import RequestRow from './RequestRow.vue'
+import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
 
 const { t } = useI18n()
@@ -21,6 +22,7 @@ const format = useFormat()
 const order = useOrder()
 const online = useConnection()
 const submit = useSubmitOrder()
+const sendState = useSendState(order)
 
 const editing = ref<string>()
 
@@ -32,24 +34,28 @@ const note = computed({
   set: (value: string) => order.locationId.value && order.drafts.setNote(order.locationId.value, value),
 })
 
+// While a send is unresolved the frame says so above the list; the button follows it.
 const actionLabel = computed(() => {
-  if (submit.isPending.value) return t('order.sending')
-  if (submit.isError.value) return t('order.retry')
+  if (sendState.state.value === 'sending') return t('order.sending')
+  if (sendState.state.value === 'checking') return t('order.checking')
+  if (sendState.state.value === 'checkFailed') return t('order.checkAgain')
   return t('order.send')
 })
 
-const hint = computed(() => {
-  if (!online.value) return t('order.sendOffline')
-  if (submit.isError.value) return t('order.sendFailed')
-  return undefined
-})
+const busy = computed(() => sendState.state.value === 'sending' || sendState.state.value === 'checking')
+
+const hint = computed(() => (!online.value ? t('order.sendOffline') : undefined))
 
 const confirmDialog = ref<InstanceType<typeof ConfirmLocationDialog>>()
 
-/** People who can order for several locations confirm the location before the first attempt. */
+/**
+ * The main button: asks again when the check itself failed; otherwise sends. People who
+ * can order for several locations confirm the location first. A locked order is never sent again.
+ */
 function send() {
-  const canSwitch = order.locations.value.length > 1
-  if (canSwitch && !submit.isError.value) confirmDialog.value?.open()
+  if (sendState.state.value === 'checkFailed') return void sendState.check()
+  if (sendState.locked.value) return
+  if (order.locations.value.length > 1) confirmDialog.value?.open()
   else sendNow()
 }
 
@@ -57,7 +63,9 @@ function sendNow() {
   const locationId = order.locationId.value
   const draft = order.draft.value
   const deliveryDate = order.deliveryDate.value
-  if (!locationId || !draft || !deliveryDate || order.isEmpty.value) return
+  if (!locationId || !draft || !deliveryDate || order.isEmpty.value || sendState.locked.value) return
+  // Locked from here until the office is known to have it, or known not to.
+  sendState.begin(locationId)
   submit.mutate(
     {
       submitKey: draft.submitKey,
@@ -109,7 +117,7 @@ function chooseDay(day: string) {
     :back="{ name: 'order-usual' }"
     :action-label="actionLabel"
     :action-disabled="order.isEmpty.value || !online"
-    :action-busy="submit.isPending.value"
+    :action-busy="busy"
     :action-hint="hint"
     :action-detail="order.location.value?.name"
     @action="send"
@@ -139,8 +147,9 @@ function chooseDay(day: string) {
             type="button"
             role="radio"
             :aria-checked="day === order.deliveryDate.value"
-            class="pressable flex min-h-14 flex-col items-center justify-center rounded-xl border px-1 py-1.5"
+            class="pressable flex min-h-14 flex-col items-center justify-center rounded-xl border px-1 py-1.5 disabled:opacity-60"
             :class="day === order.deliveryDate.value ? 'border-brand bg-brand text-on-brand' : 'border-line text-ink active:bg-well'"
+            :disabled="sendState.locked.value"
             @click="chooseDay(day)"
           >
             <span class="text-sm font-semibold">{{ format.weekday(day) }}</span>
@@ -196,15 +205,11 @@ function chooseDay(day: string) {
           v-model="note"
           rows="3"
           maxlength="500"
-          class="mt-2 block w-full rounded-xl border border-line-strong px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text"
+          class="mt-2 block w-full rounded-xl border border-line-strong px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text disabled:opacity-60"
+          :disabled="sendState.locked.value"
           :placeholder="t('order.notePlaceholder')"
         />
       </label>
-
-      <p v-if="submit.isError.value" class="mx-4 mt-4 flex items-start gap-2 rounded-lg bg-problem-tint px-3 py-2 text-sm font-semibold text-problem desk:mx-0" role="alert">
-        <AppIcon name="alert" :size="20" />
-        <span>{{ t('order.sendFailedLong') }}</span>
-      </p>
 
       <ConfirmLocationDialog
         v-if="order.location.value && order.deliveryDate.value"
