@@ -12,8 +12,10 @@ import { needsALook, orderNotes, type Sort, type SortKey } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 
 /**
- * The desk's order table: one row per order, sortable by any column. A new order
- * with no notes can be confirmed from its row; one needing a look must be opened.
+ * The desk's order table: one row per order, sortable by any column. The last
+ * column is what to do: a new order with no notes shows Confirm, one that needs a
+ * look shows Review, which opens it at the line to look at. Only the views that mix
+ * statuses (Confirmed, All) show the other orders' status there, under a Status heading.
  */
 const props = defineProps<{
   orders: OfficeOrder[]
@@ -21,9 +23,16 @@ const props = defineProps<{
   sort: Sort
   confirming: string | undefined
   deliveryLabel: (date: IsoDate) => string
+  /** True in the views that mix statuses; otherwise every row is new and the column only holds actions. */
+  showStatus: boolean
 }>()
 
-const emit = defineEmits<{ select: [reference: string]; sort: [key: SortKey]; confirm: [reference: string] }>()
+const emit = defineEmits<{
+  select: [reference: string]
+  sort: [key: SortKey]
+  confirm: [reference: string]
+  review: [reference: string]
+}>()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -78,7 +87,8 @@ const sortButton =
         <th scope="col" class="px-2 text-left text-xs font-bold tracking-wide text-muted uppercase">
           {{ t('office.columns.notes') }}
         </th>
-        <th scope="col" class="px-2 text-right" :aria-sort="ariaSort('status')">
+        <th v-if="!showStatus" scope="col" class="px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
+        <th v-else scope="col" class="px-2 text-right" :aria-sort="ariaSort('status')">
           <button
             type="button"
             :class="sortButton"
@@ -138,6 +148,15 @@ const sortButton =
             @click.stop="emit('confirm', order.reference)"
           >
             {{ confirming === order.reference ? t('office.confirming') : t('office.confirmShort') }}
+          </button>
+          <button
+            v-else-if="order.status === 'sent'"
+            type="button"
+            class="pressable min-h-11 rounded-lg border border-waiting px-3 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+            :aria-label="`${t('office.review')}: ${order.location.name}`"
+            @click.stop="emit('review', order.reference)"
+          >
+            {{ t('office.review') }}
           </button>
           <OfficeStatusChip v-else :status="order.status" />
         </td>

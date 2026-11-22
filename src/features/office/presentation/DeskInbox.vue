@@ -40,7 +40,14 @@ const selectedReference = computed(() => {
 const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
 
 function select(reference: string) {
-  router.replace({ query: { ...route.query, order: reference } })
+  return router.replace({ query: { ...route.query, order: reference } })
+}
+
+/** Review: open the order at the line that needs a look, ready to price it. */
+async function review(reference: string) {
+  await select(reference)
+  await nextTick()
+  firstLineToLook()?.focus()
 }
 
 function toggleSort(key: SortKey) {
@@ -165,9 +172,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :sort="sort"
             :confirming="office.confirming.value"
             :delivery-label="(date) => office.deliveryLabel(date)"
+            :show-status="filter === 'confirmed' || filter === 'all'"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"
+            @review="review"
           />
         </div>
       </section>

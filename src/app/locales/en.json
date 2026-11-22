@@ -152,7 +152,8 @@
       "products": "Products",
       "total": "Total",
       "notes": "Notes",
-      "status": "Status"
+      "status": "Status",
+      "action": "Action"
     },
     "sortBy": "Sort by {column}",
     "today": "Today",
@@ -229,7 +230,8 @@
       "copyFailed": "Not copied. Select it and copy it instead.",
       "locationPhone": "{location}’s phone",
       "locationEmail": "{location}’s email"
-    }
+    },
+    "review": "Review"
   },
   "prototype": {
     "title": "Prototype",
