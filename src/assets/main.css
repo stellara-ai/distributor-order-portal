@@ -195,6 +195,12 @@ html {
     font-size: max(16px, 1rem);
   }
 
+  /* Hint text in a field is read by people with a phone under bright light: the muted ink, never the browser's faint grey. */
+  ::placeholder {
+    color: var(--color-muted);
+    opacity: 1;
+  }
+
   button,
   a,
   [role="button"] {
