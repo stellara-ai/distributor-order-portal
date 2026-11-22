@@ -34,9 +34,11 @@ const view = computed(() =>
   sortOrders(filterOrders(office.all.value, filter.value, office.today.value), sort.value, locale.value as AppLocale, office.today.value),
 )
 
+// The open order is always one the table lists: switching views opens that view's
+// first order, so nothing (Enter above all) can act on an order out of sight.
 const selectedReference = computed(() => {
   const wanted = typeof route.query.order === 'string' ? route.query.order : undefined
-  if (wanted && office.all.value.some((order) => order.reference === wanted)) return wanted
+  if (wanted && view.value.some((order) => order.reference === wanted)) return wanted
   return view.value[0]?.reference
 })
 const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
@@ -151,8 +153,8 @@ function onKey(event: KeyboardEvent) {
       focusRow(next.reference)
     }
     event.preventDefault()
-  } else if (event.key === 'Enter' && office.confirming.value) {
-    // One confirmation at a time: an Enter pressed while one runs could land on another order.
+  } else if (event.key === 'Enter' && (office.confirming.value || office.confirmingMany.value)) {
+    // One confirmation at a time, a batch included: an Enter pressed while one runs could land on another order.
     event.preventDefault()
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
     // An order that needs a look is never confirmed blind: Enter goes to the line first,
@@ -213,6 +215,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :today="office.today.value"
             :show-status="filter === 'confirmed' || filter === 'all'"
             :online="office.online.value"
+            :batching="office.confirmingMany.value"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"
@@ -260,7 +263,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             type="button"
             class="pressable flex min-h-13 w-full items-center justify-center rounded-xl px-6 text-lg font-bold disabled:bg-well disabled:text-faint"
             :class="needsALook(selected) ? 'bg-waiting text-ground active:opacity-90' : 'bg-brand text-on-brand active:bg-brand-press'"
-            :disabled="office.confirming.value === selected.reference || !office.online.value"
+            :disabled="office.confirming.value === selected.reference || office.confirmingMany.value || !office.online.value"
             :aria-label="office.confirming.value === selected.reference || orderHasChanges(selected) || needsALook(selected) ? undefined : t('office.confirmNext')"
             @click="confirm(selected.reference)"
           >

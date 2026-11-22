@@ -29,6 +29,8 @@ const props = defineProps<{
   showStatus: boolean
   /** Without a connection a row's Confirm is off, as the open order's is. */
   online: boolean
+  /** "Confirm all" is running: the rows wait for it. */
+  batching: boolean
 }>()
 
 const emit = defineEmits<{
@@ -151,6 +153,8 @@ const sortButton =
         </td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
+          <!-- A late order is under Needs a look for a reason the other notes don't give. -->
+          <span v-if="isLate(order, today)" class="block whitespace-nowrap text-problem">{{ t('office.notes.late') }}</span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td class="px-2 py-2 text-right">
@@ -158,7 +162,7 @@ const sortButton =
             v-if="order.status === 'sent' && !needsALook(order)"
             type="button"
             class="pressable min-h-11 min-w-24 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
-            :disabled="confirming === order.reference || !online"
+            :disabled="confirming === order.reference || batching || !online"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
           >

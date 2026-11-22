@@ -84,6 +84,7 @@ function notesText(reference: string): string {
             <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">
               {{ notesText(order.reference) }}
             </span>
+            <span v-if="isLate(order, office.today.value)" class="mt-0.5 block text-sm font-semibold text-problem">{{ t('office.notes.late') }}</span>
           </span>
           <span class="flex flex-col items-end gap-1">
             <span class="tabular font-semibold">{{ format.money(summarizeSentOrder(order).total) }}</span>
