@@ -173,19 +173,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
     <div class="mx-auto grid h-full max-w-[90rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)]">
       <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
-          <div class="flex flex-wrap items-center gap-3">
-            <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
-            <!-- One press for the morning's easy ones; the notice that follows undoes them all. -->
-            <button
-              v-if="ready.length > 1"
-              type="button"
-              class="pressable min-h-11 rounded-lg border border-brand bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
-              :disabled="office.confirmingMany.value || !office.online.value"
-              @click="confirmReady"
-            >
-              {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', ready.length) }}
-            </button>
-          </div>
+          <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
           <p class="text-xs text-muted">{{ t('office.keyboardHint') }}</p>
         </div>
 
@@ -230,6 +218,20 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             @confirm="confirm"
             @review="review"
           />
+          <!--
+            Under Ready, "Confirm all" comes after the last order, lined up with the row
+            Confirms: reaching it means passing every order it will confirm.
+          -->
+          <div v-if="ready.length > 1 && !office.loading.value && !office.failed.value" class="flex justify-end px-2 pt-3">
+            <button
+              type="button"
+              class="pressable min-h-11 rounded-lg border border-brand bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
+              :disabled="office.confirmingMany.value || !office.online.value"
+              @click="confirmReady"
+            >
+              {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', ready.length) }}
+            </button>
+          </div>
         </div>
       </section>
 

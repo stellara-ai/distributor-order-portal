@@ -95,8 +95,8 @@ function notesText(reference: string): string {
       </li>
     </ul>
 
-    <!-- Under Ready, the list is the batch: one press confirms what is on screen, and the notice undoes it. -->
-    <template v-if="filter === 'ready' && view.length > 1" #bar>
+    <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
+    <div v-if="filter === 'ready' && view.length > 1 && !office.loading.value && !office.failed.value" class="px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <button
         type="button"
         class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
@@ -105,6 +105,6 @@ function notesText(reference: string): string {
       >
         {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', view.length) }}
       </button>
-    </template>
+    </div>
   </OfficeLayout>
 </template>
