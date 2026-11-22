@@ -10,7 +10,7 @@ import type { AppLocale } from '@/app/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import InboxFilters from './InboxFilters.vue'
-import { filterOrders, type InboxFilter, inboxFilters, isLate, orderNotes, sortOrders, totalIsPartial } from './inbox'
+import { filterOrders, type InboxFilter, inboxFilters, isLate, orderNotes, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { useOffice } from './useOffice'
@@ -78,20 +78,27 @@ function notesText(reference: string): string {
               {{ order.location.name }}
             </span>
             <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
-            <span class="tabular mt-0.5 block text-sm">
-              <span :class="isLate(order, office.today.value) ? 'font-semibold text-problem' : ''">
+            <!-- One date per row: when a delivered order arrived (the badge beside it says Delivered), otherwise the day it is due. -->
+            <span
+              class="tabular mt-0.5 block text-sm"
+              :class="isLate(order, office.today.value) ? 'font-semibold text-problem' : ''"
+            >
+              <template v-if="order.status === 'delivered' && order.deliveredAt">
+                {{ format.shortDateTime(order.deliveredAt) }}
+              </template>
+              <template v-else>
                 {{ office.deliveryLabel(order.deliveryDate) }}<template v-if="isLate(order, office.today.value)">{{ t('order.summary.separator') }}{{ t('office.late') }}</template>
-              </span>{{ t('order.summary.separator') }}{{ t('order.summary.products', summarizeSentOrder(order).productCount) }}
+              </template>
             </span>
             <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">
               {{ notesText(order.reference) }}
             </span>
             <span v-if="isLate(order, office.today.value)" class="mt-0.5 block text-sm font-semibold text-problem">{{ t('office.notes.late') }}</span>
           </span>
+          <!-- Always two lines, total over status, so every row has the same shape; the notes say when a total is partial. -->
           <span class="flex flex-col items-end gap-1">
             <span class="tabular font-semibold">{{ format.money(summarizeSentOrder(order).total) }}</span>
-            <span v-if="totalIsPartial(order)" class="text-sm text-muted">{{ t('office.soFar') }}</span>
-            <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
+            <OfficeStatusChip :status="order.status" />
           </span>
           <AppIcon name="chevron-right" :size="20" class="text-muted" />
         </RouterLink>
