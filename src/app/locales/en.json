@@ -127,7 +127,8 @@
     "replaceConfirm": "Replace",
     "keepCurrent": "Keep my order",
     "removalReasons": {
-      "outOfStock": "Out of stock",
+      "outOfStock": "Not available",
+      "substitution": "Substitution",
       "chefAsked": "Chef asked",
       "other": "Other"
     },
@@ -191,7 +192,7 @@
     "emptyFilter": "No orders here.",
     "choose": "Choose an order to see it here.",
     "back": "Back",
-    "keyboardHint": "Up and down arrows move between orders, right arrow moves into the order's lines. Enter confirms the order, opens a line, or goes to the line that needs a look.",
+    "keyboardHint": "Up and down arrows move between orders, right arrow moves into the order's lines. Enter confirms the order, opens a line, or goes to the line that needs a look. {undo} undoes the last confirmation.",
     "offline": "No connection. The list may be out of date, and orders can be confirmed once you are back online.",
     "status": {
       "sent": "New",
@@ -241,7 +242,11 @@
       "undoFailed": "Not undone. Try again.",
       "failed": "Not confirmed",
       "tryAgain": "Try again",
-      "orders": "1 order | {n} orders"
+      "orders": "1 order | {n} orders",
+      "undoTitle": "Undo the confirmation?",
+      "undoWarning": "{label} goes back to New. Make sure it hasn’t been prepared or sent out yet.",
+      "keepConfirmed": "Keep confirmed",
+      "undoConfirm": "Undo confirmation"
     },
     "late": "Late",
     "soFar": "so far",

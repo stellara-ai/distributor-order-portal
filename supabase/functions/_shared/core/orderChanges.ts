@@ -8,7 +8,8 @@
 import type { Cents, Thousandths } from './money.ts'
 import { type OrderStatus, OrderStatusError } from './orderStatus.ts'
 
-export const removalReasons = ['outOfStock', 'chefAsked', 'other'] as const
+/** Why the office removed a line. `outOfStock` reads "Not available"; `substitution` means another product was sent instead. */
+export const removalReasons = ['outOfStock', 'substitution', 'chefAsked', 'other'] as const
 export type RemovalReason = (typeof removalReasons)[number]
 
 /** How a line differs from what the chef sent. */

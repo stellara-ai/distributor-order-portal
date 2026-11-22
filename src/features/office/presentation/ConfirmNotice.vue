@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -7,6 +7,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import { useUndoConfirm } from '../data/queries'
 import { useConfirmNotice } from './confirmNotice'
+import { undoKeyLabel } from './undoKey'
 import { useOffice } from './useOffice'
 
 /**
@@ -16,6 +17,8 @@ import { useOffice } from './useOffice'
  * confirmation that failed says "Not confirmed" with Try again, and stays until it
  * is tried again or closed, whichever screen or row the Confirm came from.
  * On a phone it sits above the action bar; on a desk, at the bottom left.
+ * Undo, by its button or by Ctrl+Z (⌘Z on a Mac), first asks the office to be sure
+ * the order has not been prepared or sent out; Keep confirmed is the default.
  */
 defineProps<{ floating: boolean }>()
 
@@ -29,12 +32,16 @@ const office = useOffice()
 
 const SHOWN_MS = 6000
 const held = ref(false)
+const asking = ref<HTMLDialogElement>()
+const keepButton = ref<HTMLButtonElement>()
+// The notice stays while the question is open.
+const askingOpen = ref(false)
 const undoFailed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
 function arm() {
   clearTimeout(timer)
-  if (!current.value || current.value.kind === 'failed' || held.value || undoFailed.value || undoConfirm.isPending.value) return
+  if (!current.value || current.value.kind === 'failed' || held.value || askingOpen.value || undoFailed.value || undoConfirm.isPending.value) return
   timer = setTimeout(dismiss, SHOWN_MS)
 }
 
@@ -46,8 +53,42 @@ watch(
   },
   { immediate: true },
 )
-watch(held, arm)
-onBeforeUnmount(() => clearTimeout(timer))
+watch([held, askingOpen], arm)
+
+/** Undo asks first: the order may already be on its way. */
+async function askUndo() {
+  if (!current.value || current.value.kind !== 'confirmed' || undoConfirm.isPending.value) return
+  askingOpen.value = true
+  asking.value?.showModal()
+  await nextTick()
+  keepButton.value?.focus()
+}
+
+function keepConfirmed() {
+  asking.value?.close()
+}
+
+function confirmUndo() {
+  asking.value?.close()
+  undo()
+}
+
+// Ctrl+Z (⌘Z on a Mac) while a confirmation can be undone; never while typing or in another window.
+function onKey(event: KeyboardEvent) {
+  if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 'z') return
+  const target = event.target as HTMLElement
+  if (target.closest('input, textarea, select, [contenteditable="true"]')) return
+  if (document.querySelector('dialog[open]')) return
+  if (current.value?.kind !== 'confirmed') return
+  event.preventDefault()
+  askUndo()
+}
+
+onMounted(() => window.addEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  clearTimeout(timer)
+  window.removeEventListener('keydown', onKey)
+})
 
 async function undo() {
   const notice = current.value
@@ -132,7 +173,8 @@ const retrying = () =>
           type="button"
           class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15 disabled:opacity-60"
           :disabled="undoConfirm.isPending.value"
-          @click="undo"
+          :aria-keyshortcuts="undoKeyLabel() === '⌘Z' ? 'Meta+Z' : 'Control+Z'"
+          @click="askUndo"
         >
           {{ undoConfirm.isPending.value ? t('office.notice.undoing') : t('office.notice.undo') }}
         </button>
@@ -146,5 +188,32 @@ const retrying = () =>
         </button>
       </span>
     </div>
+
+    <dialog
+      ref="asking"
+      class="pointer-events-auto m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none backdrop:bg-black/55"
+      :aria-label="t('office.notice.undoTitle')"
+      @close="askingOpen = false"
+    >
+      <h2 class="text-lg font-bold">{{ t('office.notice.undoTitle') }}</h2>
+      <p class="mt-2 text-muted">{{ t('office.notice.undoWarning', { label: current?.label ?? '' }) }}</p>
+      <div class="mt-5 flex flex-col gap-2">
+        <button
+          ref="keepButton"
+          type="button"
+          class="pressable min-h-12 rounded-xl bg-brand font-bold text-on-brand active:bg-brand-press"
+          @click="keepConfirmed"
+        >
+          {{ t('office.notice.keepConfirmed') }}
+        </button>
+        <button
+          type="button"
+          class="pressable min-h-12 rounded-xl border border-problem font-semibold text-problem active:bg-problem-tint"
+          @click="confirmUndo"
+        >
+          {{ t('office.notice.undoConfirm') }}
+        </button>
+      </div>
+    </dialog>
   </div>
 </template>

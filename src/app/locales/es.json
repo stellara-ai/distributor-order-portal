@@ -127,7 +127,8 @@
     "replaceConfirm": "Reemplazar",
     "keepCurrent": "Mantener mi pedido",
     "removalReasons": {
-      "outOfStock": "Sin existencias",
+      "outOfStock": "No disponible",
+      "substitution": "Sustitución",
       "chefAsked": "Lo pidió el chef",
       "other": "Otro"
     },
@@ -191,7 +192,7 @@
     "emptyFilter": "No hay pedidos aquí.",
     "choose": "Elija un pedido para verlo aquí.",
     "back": "Atrás",
-    "keyboardHint": "Las flechas arriba y abajo recorren los pedidos y la derecha entra en las líneas. Enter confirma el pedido, abre una línea o lleva a la que hay que revisar.",
+    "keyboardHint": "Las flechas arriba y abajo recorren los pedidos y la derecha entra en las líneas. Enter confirma el pedido, abre una línea o lleva a la que hay que revisar. {undo} deshace la última confirmación.",
     "offline": "Sin conexión. La lista puede no estar al día; podrá confirmar al volver la conexión.",
     "status": {
       "sent": "Nuevo",
@@ -241,7 +242,11 @@
       "undoFailed": "No se deshizo. Inténtelo de nuevo.",
       "failed": "No confirmado",
       "tryAgain": "Reintentar",
-      "orders": "1 pedido | {n} pedidos"
+      "orders": "1 pedido | {n} pedidos",
+      "undoTitle": "¿Deshacer la confirmación?",
+      "undoWarning": "Vuelve a Nuevo: {label}. Asegúrese de que no se haya preparado ni enviado.",
+      "keepConfirmed": "Mantener confirmado",
+      "undoConfirm": "Deshacer confirmación"
     },
     "late": "Atrasado",
     "soFar": "por ahora",

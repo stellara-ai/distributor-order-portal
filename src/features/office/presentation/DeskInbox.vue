@@ -14,6 +14,7 @@ import OfficeStatusChip from './OfficeStatusChip.vue'
 import OrderDetail from './OrderDetail.vue'
 import OrderTable from './OrderTable.vue'
 import { firstLineToLook, useReview } from './review'
+import { undoKeyLabel } from './undoKey'
 import { useOffice } from './useOffice'
 
 /**
@@ -191,7 +192,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
           <InboxFilters :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
-          <p class="text-xs text-muted">{{ t('office.keyboardHint') }}</p>
+          <p class="text-xs text-muted">{{ t('office.keyboardHint', { undo: undoKeyLabel() }) }}</p>
         </div>
 
         <div ref="tableArea" class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
