@@ -5,16 +5,23 @@ import { useRouter } from 'vue-router'
 
 import { orderHasChanges } from '@core/orderChanges'
 
+import type { AppLocale } from '@/app/i18n'
+import AppIcon from '@/shared/AppIcon.vue'
 import { deskQuery, useMediaQuery } from '@/shared/useMediaQuery'
+import { nextToConfirm, sortOrders } from './inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import OrderDetail from './OrderDetail.vue'
 import { useOffice } from './useOffice'
 
-/** One order on a phone, opened from All orders, with Confirm under the thumb. A desk opens it beside the table. */
+/**
+ * One order on a phone or tablet, opened from All orders, with Confirm under the thumb.
+ * Confirming opens the next order waiting, in the list's order, or goes back to the
+ * list when none is left. A desk opens it beside the table.
+ */
 const props = defineProps<{ reference: string }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const office = useOffice()
 const desk = useMediaQuery(deskQuery)
@@ -24,6 +31,16 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { or
 })
 
 const order = computed(() => office.all.value.find((item) => item.reference === props.reference))
+
+async function confirm(reference: string) {
+  // Worked out before the list refreshes, so "next" is next in the list as it was shown.
+  const listed = sortOrders(office.all.value, { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value)
+  const next = nextToConfirm(listed, reference)
+  const ok = await office.confirmOne(reference)
+  if (!ok || reference !== props.reference) return
+  if (next) router.replace({ name: 'office-order', params: { reference: next.reference } })
+  else router.push({ name: 'office-all' })
+}
 </script>
 
 <template>
@@ -53,15 +70,16 @@ const order = computed(() => office.all.value.find((item) => item.reference === 
         type="button"
         class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="office.confirming.value === order.reference || !office.online.value"
-        @click="office.confirmOne(order.reference)"
+        :aria-label="office.confirming.value === order.reference ? undefined : t('office.confirmNext')"
+        @click="confirm(order.reference)"
       >
         <template v-if="office.confirming.value === order.reference">{{ t('office.confirming') }}</template>
-        <!-- A phone has room only for the short label; a tablet says the order was changed. -->
-        <template v-else-if="orderHasChanges(order)">
-          <span class="sm:hidden">{{ t('office.confirm') }}</span>
-          <span class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
+        <!-- The arrow says "and next". A phone has room only for the short label; a tablet says the order was changed. -->
+        <template v-else>
+          <span v-if="orderHasChanges(order)" class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
+          <span :class="orderHasChanges(order) ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
+          <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
         </template>
-        <template v-else>{{ t('office.confirm') }}</template>
       </button>
       <p v-else class="flex min-h-13 items-center justify-center">
         <OfficeStatusChip :status="order.status" />
