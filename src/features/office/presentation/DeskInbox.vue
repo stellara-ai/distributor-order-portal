@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { orderHasChanges } from '@core/orderChanges'
 
-import type { AppLocale } from '@/app/i18n'
+import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import InboxFilters from './InboxFilters.vue'
 import { filterOrders, type InboxFilter, isLate, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from './inbox'

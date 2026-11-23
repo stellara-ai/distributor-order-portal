@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { Thousandths } from '@core/money'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useOrderLocked } from './sendState'
 

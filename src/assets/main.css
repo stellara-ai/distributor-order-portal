@@ -2,7 +2,7 @@
 
 /*
  * Brand colours. A business's own colours arrive as --business-* variables
- * (`src/app/brand.ts`, from the database); anything it has not set falls back to
+ * (`src/shared/brand.ts`, from the database); anything it has not set falls back to
  * Stellara's brand, the platform default. The --brand-* values the screens use are
  * worked out from them below, per appearance. `inline` makes the utilities emit
  * var(--brand-*) directly, so the values follow the appearance and the business.
@@ -60,7 +60,7 @@
 }
 
 /*
- * Appearances, chosen in settings (`src/app/appearance.ts` sets data-theme).
+ * Appearances, chosen in settings (`src/shared/appearance.ts` sets data-theme).
  * Light is the default above. Dark is for indoors and at night. High contrast is
  * for bright sun and low vision: pure black text, no grey text, strong lines, and
  * brand colours darkened to at least 7:1 against white.

@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { type Cents, lineAmount, type Thousandths } from '@core/money'
 import { type LineChange, type RemovalReason, removalReasons } from '@core/orderChanges'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import { MAX_PRICE_DIGITS } from '@/features/ordering/presentation/keypad'
 import NumberPad from '@/features/ordering/presentation/NumberPad.vue'
 import { removalReasonLabel } from '@/features/ordering/presentation/removalReason'

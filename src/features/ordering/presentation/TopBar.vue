@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import SettingsDialog from '@/app/SettingsDialog.vue'
+import SettingsDialog from '@/shared/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import LocationDialog from './LocationDialog.vue'
 import LocationSwitch from './LocationSwitch.vue'

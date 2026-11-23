@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../model'

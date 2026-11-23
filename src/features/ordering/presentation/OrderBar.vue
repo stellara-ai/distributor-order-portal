@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import { useOrder } from './useOrder'
 
 /**

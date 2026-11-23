@@ -41,20 +41,20 @@ Counts are lint warnings unless marked. "At start" is the first lint run with th
 | Violation type | Count at start | Count now |
 |---|---|---|
 | Files outside a layer | 8 (6 in `src/prototype`, 2 entry files) | 2 (the 6 are covered by FA-EX-003) |
-| Feature imports `app` | 37 | 37 |
+| Feature imports `app` | 37 | 0 |
 | Cross-feature import (office imports ordering) | 7 | 5 (the 2 in `office/prototype` are covered by FA-EX-003) |
 | `data/` or `state/` importing `model.ts`, read by lint as an upward import | 4 | 4 |
 | False positive: a test importing `node:fs` | 1 | 0 (config fixed) |
 | Network call outside the data layer | 0 | 0 |
 | Server data copied into a store | 0 (by review) | 0 |
 | Size signal (file over 200 lines) | 3 | 3 |
-| **Total lint warnings** | **60** | **51** |
+| **Total lint warnings** | **60** | **14** |
 
 Not counted by lint (found by review, listed under Part B): 8 components that read a query, a store or the route, plus 3 through the send lock; 3 module-level stores; 4 places where view state is not in the URL; 10 size signals by template length or props.
 
 ## Enforcement
 
-- Lint warnings allowed (`--max-warnings`): **51** (60 on the first run)
+- Lint warnings allowed (`--max-warnings`): **14** (60 on the first run, 51 after step 1)
 - Import rules: warning
 - Network rules: warning
 - Size signals: warning
@@ -71,8 +71,8 @@ Status is one of: to do, in progress, done, skipped.
 
 | # | Step | Kind | Status | Commit | Notes |
 |---|---|---|---|---|---|
-| 1 | Lint rules on as warnings, ratchet recorded, `core` layer added | change | done | this commit | Dev dependencies added with the owner's yes: `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`. Ratchet 51 |
-| 2 | Move the five `src/app` modules that features import (`format`, `i18n`, `brand`, `preferences`, `SettingsDialog.vue`) to `src/shared` | move | to do | | Untested move: proven by type check, build and lint |
+| 1 | Lint rules on as warnings, ratchet recorded, `core` layer added | change | done | `2317dbe` | Dev dependencies added with the owner's yes: `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`. Ratchet 51 |
+| 2 | Move the five `src/app` modules that features import (`format`, `i18n`, `brand`, `preferences`, `SettingsDialog.vue`) to `src/shared` | move | done | this commit | Untested move: proven by type check, build and lint. Moved with them, so `shared` does not import `app`: `appearance.ts` (only `preferences` and the settings dialog use it), the `locales/` folder (`i18n.ts` loads it; the translation lint now reads `src/shared/locales`), and the tests of `brand`, `i18n` and `appearance`. Ratchet 51 to 14 |
 | 3 | Move `NumberPad.vue`, `keypad.ts`, `removalReason.ts` and the shared order types to `src/shared` | move | to do | | Untested move, except `keypad.ts`, whose test moves with it |
 | 4 | Sort each feature's `presentation/` into `views/` and `components/`, office first | move | to do | | Untested move. Moves and import paths only |
 

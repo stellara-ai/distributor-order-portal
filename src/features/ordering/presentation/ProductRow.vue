@@ -4,8 +4,8 @@ import { useI18n } from 'vue-i18n'
 
 import type { Thousandths } from '@core/money'
 
-import { useFormat } from '@/app/format'
-import type { AppLocale } from '@/app/i18n'
+import { useFormat } from '@/shared/format'
+import type { AppLocale } from '@/shared/i18n'
 import type { Product } from '../model'
 import NumberPad from './NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'

@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery, useSubmitOrder } from '../data/queries'
 import ColumnHeader from './ColumnHeader.vue'

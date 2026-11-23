@@ -2,8 +2,8 @@
 import { lineAmount } from '@core/money'
 import { useI18n } from 'vue-i18n'
 
-import { useFormat } from '@/app/format'
-import type { AppLocale } from '@/app/i18n'
+import { useFormat } from '@/shared/format'
+import type { AppLocale } from '@/shared/i18n'
 import { useOrder } from './useOrder'
 
 /**

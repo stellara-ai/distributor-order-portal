@@ -7,7 +7,7 @@
 import { summarizeOrder, summarizeSentOrder } from '@core/ordering'
 import type { IsoDate } from '@core/ordering'
 
-import type { AppLocale } from '@/app/i18n'
+import type { AppLocale } from '@/shared/i18n'
 import type { OfficeOrder } from '../model'
 
 export interface OrderNotes {

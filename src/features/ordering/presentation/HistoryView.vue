@@ -5,8 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 
 import type { Thousandths } from '@core/money'
 
-import { useFormat } from '@/app/format'
-import { usePreferencesStore } from '@/app/preferences'
+import { useFormat } from '@/shared/format'
+import { usePreferencesStore } from '@/shared/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import { useHistoryQuery } from '../data/queries'

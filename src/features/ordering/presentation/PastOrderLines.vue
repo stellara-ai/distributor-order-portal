@@ -6,8 +6,8 @@ import { lineAmount } from '@core/money'
 import type { LineChange } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
-import { useFormat } from '@/app/format'
-import type { AppLocale } from '@/app/i18n'
+import { useFormat } from '@/shared/format'
+import type { AppLocale } from '@/shared/i18n'
 import type { PastOrder } from '../model'
 import { removalReasonLabel } from './removalReason'
 

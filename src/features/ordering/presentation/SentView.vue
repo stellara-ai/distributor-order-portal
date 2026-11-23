@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { summarizeSentOrder } from '@core/ordering'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery } from '../data/queries'
 import ListStatus from './ListStatus.vue'

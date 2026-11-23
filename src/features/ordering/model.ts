@@ -3,7 +3,7 @@ import type { IsoDate, Weekday } from '@core/ordering'
 import type { LineChange } from '@core/orderChanges'
 import type { OrderStatus } from '@core/orderStatus'
 
-import type { BusinessBrand } from '@/app/brand'
+import type { BusinessBrand } from '@/shared/brand'
 
 /** Text the business enters in both languages: product, unit and category names. */
 export interface LocalizedText {

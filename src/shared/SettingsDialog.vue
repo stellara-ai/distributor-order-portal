@@ -2,9 +2,9 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { AppLocale } from '@/app/i18n'
-import type { Appearance, TextSize } from '@/app/appearance'
-import { type StartView, usePreferencesStore } from '@/app/preferences'
+import type { AppLocale } from '@/shared/i18n'
+import type { Appearance, TextSize } from '@/shared/appearance'
+import { type StartView, usePreferencesStore } from '@/shared/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
 
 /** The person's own choices: the screen language and the list ordering opens on. */

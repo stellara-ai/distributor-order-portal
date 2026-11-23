@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { Cents } from '@core/money'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import type { Location } from '../model'
 
 /**

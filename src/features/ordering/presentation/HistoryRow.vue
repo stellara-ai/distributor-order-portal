@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { orderHasChanges } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OrderStatus, PastOrder } from '../model'
 import PastOrderLines from './PastOrderLines.vue'

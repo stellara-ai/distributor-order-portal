@@ -1,6 +1,6 @@
 import { type RouteRecordRaw, START_LOCATION } from 'vue-router'
 
-import { type StartView, usePreferencesStore } from '@/app/preferences'
+import { type StartView, usePreferencesStore } from '@/shared/preferences'
 
 /**
  * Where ordering opens. The person's preference applies only when the app is

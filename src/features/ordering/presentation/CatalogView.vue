@@ -3,7 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import type { AppLocale } from '@/app/i18n'
+import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import CategoryBand from './CategoryBand.vue'
 import ColumnHeader from './ColumnHeader.vue'

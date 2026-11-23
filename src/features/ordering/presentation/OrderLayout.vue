@@ -3,7 +3,7 @@ import { computed, provide, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import { applyBrand } from '@/app/brand'
+import { applyBrand } from '@/shared/brand'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import OrderBar from './OrderBar.vue'

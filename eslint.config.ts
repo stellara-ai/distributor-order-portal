@@ -28,7 +28,7 @@ export default defineConfigWithVueTs(
     },
     settings: {
       'vue-i18n': {
-        localeDir: './src/app/locales/*.json',
+        localeDir: './src/shared/locales/*.json',
         messageSyntaxVersion: '^11.0.0',
       },
     },

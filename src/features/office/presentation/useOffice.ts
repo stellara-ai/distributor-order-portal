@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import { daysBetween, type IsoDate } from '@core/ordering'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
 import { useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../data/queries'
 import { useConfirmNotice } from './confirmNotice'

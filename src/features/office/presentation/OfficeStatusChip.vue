@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { OrderStatus } from '@core/orderStatus'
 
-import { useFormat } from '@/app/format'
+import { useFormat } from '@/shared/format'
 
 /** New waits in amber; Confirmed is green; Delivered is plain, with when it was delivered under it. */
 const props = defineProps<{

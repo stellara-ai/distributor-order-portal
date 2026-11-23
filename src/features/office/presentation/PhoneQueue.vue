@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { orderHasChanges } from '@core/orderChanges'
 
-import type { AppLocale } from '@/app/i18n'
+import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { filterOrders, isLate, needsALook, progress, sortOrders } from './inbox'
 import { useReview } from './review'
