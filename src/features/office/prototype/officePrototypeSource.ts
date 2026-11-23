@@ -3,7 +3,7 @@ import { editLine } from '@core/orderChanges'
 import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
-import type { PastOrder } from '@/features/ordering/model'
+import type { PastOrder } from '@/shared/orderTypes'
 import type { OfficeLineEdit, OfficeSource } from '../data/source'
 import type { OfficeOrder } from '../model'
 

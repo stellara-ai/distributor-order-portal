@@ -1,15 +1,11 @@
 import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
-import type { LineChange } from '@core/orderChanges'
 import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/shared/brand'
+import type { LocalizedText, Location, OfficeRequest } from '@/shared/orderTypes'
 
-/** Text the business enters in both languages: product, unit and category names. */
-export interface LocalizedText {
-  en: string
-  es: string
-}
+export type { LocalizedText, Location, OfficeRequest, OrderPerson, PastOrder, PastOrderLine } from '@/shared/orderTypes'
 
 export interface Category {
   id: string
@@ -26,12 +22,6 @@ export interface Product {
   unitPrice: Cents | null
   /** A photo the business uploaded. Optional: the name and unit identify the product. */
   photo?: string
-}
-
-export interface Location {
-  id: string
-  name: string
-  clientName: string
 }
 
 /** What the signed-in user may order for, and the business's delivery settings. */
@@ -57,51 +47,6 @@ export interface UsualLine {
 }
 
 export type { OrderStatus }
-
-export interface PastOrderLine {
-  productId: string
-  name: LocalizedText
-  unit: LocalizedText
-  unitPrice: Cents | null
-  quantity: Thousandths
-  /** Set when the office changed the quantity or removed the line. */
-  change?: LineChange
-}
-
-/**
- * Something asked for that is not in the catalog: a note to the office. The chef
- * never prices it; the office may, for that order only.
- */
-export interface OfficeRequest {
-  id: string
-  text: string
-  quantity: Thousandths
-  unitPrice?: Cents | null
-  change?: LineChange
-}
-
-/** Who sent an order: a user of the client, with what the office needs to reach them. */
-export interface OrderPerson {
-  name: string
-  email: string
-  /** Optional; the office enters it when it invites the person. */
-  phone?: string
-}
-
-export interface PastOrder {
-  reference: string
-  locationId: string
-  placedBy: OrderPerson
-  /** When it was sent, as an ISO timestamp. */
-  sentAt: string
-  deliveryDate: IsoDate
-  status: OrderStatus
-  /** When it was delivered, as an ISO timestamp: marked by the driver or the office, or the invoice signed. Only on a delivered order. */
-  deliveredAt?: string
-  lines: PastOrderLine[]
-  requests: OfficeRequest[]
-  note: string
-}
 
 export interface OrderSubmission {
   /** The same key on every attempt to send one draft, so a retry never makes a second order. */

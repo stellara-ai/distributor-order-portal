@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { Thousandths } from '@core/money'
 
 import type { OfficeRequest } from '../model'
-import NumberPad from './NumberPad.vue'
+import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 
 /** Something asked of the office that is not in the catalog. It has a quantity but never a price here. */

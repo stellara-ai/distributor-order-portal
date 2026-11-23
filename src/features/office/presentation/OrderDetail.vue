@@ -8,7 +8,7 @@ import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
-import { removalReasonLabel } from '@/features/ordering/presentation/removalReason'
+import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../model'
 import { orderNotes, totalIsPartial } from './inbox'
