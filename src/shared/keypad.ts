@@ -34,3 +34,25 @@ export function pressKey(state: KeypadState, key: string): KeypadState {
   const start = state.fresh ? '' : state.digits
   return stateOf(start.length >= state.maxDigits ? start : start + key, false, state.maxDigits)
 }
+
+/** Where keyboard focus is while a pad is open: on the pad (or nowhere), on a button beside it, or on something else. */
+export type KeypadFocus = 'pad' | 'button' | 'elsewhere'
+
+export type KeypadAction = { press: string } | 'done' | 'cancel'
+
+/**
+ * What a keyboard key does to an open pad. Only keys meant for the pad count: a
+ * number typed into a note, the search or a dialog stays there, and Enter on a
+ * button presses that button.
+ */
+export function keypadAction(
+  event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey'>,
+  focus: KeypadFocus,
+): KeypadAction | undefined {
+  if (focus === 'elsewhere' || event.ctrlKey || event.metaKey || event.altKey) return undefined
+  if (/^\d$/.test(event.key)) return { press: event.key }
+  if (event.key === 'Backspace') return { press: 'back' }
+  if (event.key === 'Escape') return 'cancel'
+  if (event.key === 'Enter' && focus === 'pad') return 'done'
+  return undefined
+}

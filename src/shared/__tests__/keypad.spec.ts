@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { MAX_DIGITS, MAX_PRICE_DIGITS, openKeypad, pressKey } from '../keypad'
+import { keypadAction, MAX_DIGITS, MAX_PRICE_DIGITS, openKeypad, pressKey } from '../keypad'
 
 function type(start: number, keys: string) {
   let state = openKeypad(start)
@@ -56,5 +56,43 @@ describe('the number pad entering a price, like a cash register', () => {
 
   it('replaces a price shown with the first digit typed', () => {
     expect(cents(1250, '9')).toBe(9)
+  })
+})
+
+describe('the keyboard, while the number pad is open', () => {
+  const key = (name: string, held: Partial<{ ctrlKey: boolean; metaKey: boolean; altKey: boolean }> = {}) => ({
+    key: name,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    ...held,
+  })
+
+  it('types into the pad while focus is on it', () => {
+    expect(keypadAction(key('7'), 'pad')).toEqual({ press: '7' })
+    expect(keypadAction(key('Backspace'), 'pad')).toEqual({ press: 'back' })
+    expect(keypadAction(key('Enter'), 'pad')).toBe('done')
+    expect(keypadAction(key('Escape'), 'pad')).toBe('cancel')
+  })
+
+  it('leaves every key alone while focus is anywhere else, such as a note, the search or another dialog', () => {
+    for (const name of ['2', 'Backspace', 'Enter', 'Escape']) expect(keypadAction(key(name), 'elsewhere')).toBeUndefined()
+  })
+
+  it('lets Enter press a button beside the pad, and still takes digits from there', () => {
+    expect(keypadAction(key('Enter'), 'button')).toBeUndefined()
+    expect(keypadAction(key('4'), 'button')).toEqual({ press: '4' })
+    expect(keypadAction(key('Escape'), 'button')).toBe('cancel')
+  })
+
+  it('leaves keyboard shortcuts to the browser', () => {
+    expect(keypadAction(key('1', { metaKey: true }), 'pad')).toBeUndefined()
+    expect(keypadAction(key('1', { ctrlKey: true }), 'pad')).toBeUndefined()
+    expect(keypadAction(key('1', { altKey: true }), 'pad')).toBeUndefined()
+  })
+
+  it('ignores keys that mean nothing to it', () => {
+    expect(keypadAction(key('a'), 'pad')).toBeUndefined()
+    expect(keypadAction(key('Tab'), 'pad')).toBeUndefined()
   })
 })
