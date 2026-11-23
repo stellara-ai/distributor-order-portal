@@ -13,7 +13,7 @@ import OfficeLayout from '../components/OfficeLayout.vue'
 import OfficeStatusChip from '../components/OfficeStatusChip.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
-import { firstLineToLook, useReview } from '../components/review'
+import { firstLineToLook, goToLook } from '../components/review'
 import { undoKeyLabel } from '../components/undoKey'
 import { useOffice } from './useOffice'
 
@@ -63,14 +63,11 @@ function select(reference: string) {
   return router.replace({ query: { ...route.query, order: reference } })
 }
 
-// Review before Confirm (shared with the phone): Review, Enter and the main button take the office to the line first.
-const { needsReview, goToLook } = useReview()
-
 /** Review: open the order at the line that needs a look, ready to price it. */
 async function review(reference: string) {
   await select(reference)
   await nextTick()
-  if (selected.value?.reference === reference) goToLook(selected.value)
+  if (selected.value?.reference === reference) goToLook()
 }
 
 function toggleSort(key: SortKey) {
@@ -175,9 +172,8 @@ function onKey(event: KeyboardEvent) {
     // One confirmation at a time, a batch included: an Enter pressed while one runs could land on another order.
     event.preventDefault()
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
-    // An order that needs a look is never confirmed blind: Enter goes to the line first,
-    // and confirms once the office has seen it.
-    if (needsReview(selected.value)) goToLook(selected.value)
+    // Down, down, Enter must not confirm an order without a price: Enter goes to that line, and only the button confirms it.
+    if (needsALook(selected.value)) goToLook()
     else confirm(selected.value.reference)
     event.preventDefault()
   }
@@ -272,17 +268,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
         <div v-if="selected" class="border-t border-line-strong px-6 py-4">
-          <!-- Before the office has seen the line without a price, the main button takes it there. -->
           <button
-            v-if="selected.status === 'sent' && needsReview(selected)"
-            type="button"
-            class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-waiting px-6 text-lg font-bold text-ground active:opacity-90"
-            @click="goToLook(selected)"
-          >
-            {{ t('office.review') }}
-          </button>
-          <button
-            v-else-if="selected.status === 'sent'"
+            v-if="selected.status === 'sent'"
             type="button"
             class="pressable flex min-h-13 w-full items-center justify-center rounded-xl px-6 text-lg font-bold disabled:bg-well disabled:text-faint"
             :class="needsALook(selected) ? 'bg-waiting text-ground active:opacity-90' : 'bg-brand text-on-brand active:bg-brand-press'"
@@ -293,7 +280,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <template v-if="office.confirming.value === selected.reference">{{ t('office.confirming') }}</template>
             <!-- The arrow says "and next": confirming moves to the next order, as on the phone. -->
             <template v-else>
-              <!-- Reviewed but still unpriced: the button says so, in amber, rather than asking "Are you sure?". -->
+              <!-- Without a price, the button says so, in amber, rather than asking "Are you sure?". -->
               {{ needsALook(selected) ? t('office.confirmWithoutPrice') : orderHasChanges(selected) ? t('office.confirmWithChanges') : t('office.confirmShort') }}
               <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
             </template>

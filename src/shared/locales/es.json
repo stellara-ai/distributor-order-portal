@@ -212,7 +212,7 @@
     "filters": {
       "label": "Mostrar",
       "ready": "Listos",
-      "needsLook": "Revisar",
+      "needsLook": "Por revisar",
       "confirmed": "Confirmados",
       "all": "Todos",
       "late": "1 atrasado | {n} atrasados"

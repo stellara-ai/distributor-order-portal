@@ -16,7 +16,7 @@ import { orderNotes, totalIsPartial } from './inbox'
 import ChefChanges from './ChefChanges.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
-import { useReview } from './review'
+import { goToLook } from './review'
 import SenderContact from './SenderContact.vue'
 
 /**
@@ -35,12 +35,6 @@ const props = defineProps<{
 const { t, locale } = useI18n()
 const format = useFormat()
 const editor = ref<InstanceType<typeof LineEditor>>()
-const { markReviewed } = useReview()
-
-// Reaching a line without a price, by Review, a tap, Tab or a click, counts as having seen it.
-function onLineReached(row: EditorLine) {
-  if (row.unitPrice === null && row.quantity > 0) markReviewed(props.order)
-}
 
 const summary = computed(() => summarizeSentOrder(props.order))
 const notes = computed(() => orderNotes(props.order))
@@ -112,20 +106,28 @@ function rowKey(row: EditorLine): string {
     </dl>
 
     <ChefChanges :order="order" />
-    <div
+    <!-- Before the lines, so it is read before Confirm; while the order can change, pressing it goes to the first line without a price. -->
+    <component
+      :is="editable ? 'button' : 'div'"
       v-if="notes.requests > 0 || notes.unpriced > 0"
-      class="mt-4 space-y-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting"
-      role="note"
+      :type="editable ? 'button' : undefined"
+      class="mt-4 flex min-h-11 w-full items-center gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-left text-sm font-semibold text-waiting"
+      :class="editable ? 'pressable cursor-pointer active:opacity-80' : ''"
+      :role="editable ? undefined : 'note'"
+      @click="editable && goToLook()"
     >
-      <p v-if="notes.requests > 0" class="flex items-start gap-2 font-semibold">
-        <AppIcon name="note" :size="18" class="mt-0.5" />
-        <span>{{ t('office.requestsNote') }}</span>
-      </p>
-      <p v-if="notes.unpriced > 0" class="flex items-start gap-2 font-semibold">
-        <AppIcon name="alert" :size="18" class="mt-0.5" />
-        <span>{{ t('office.unpricedNote', notes.unpriced) }}</span>
-      </p>
-    </div>
+      <span class="min-w-0 flex-1 space-y-2">
+        <span v-if="notes.requests > 0" class="flex items-start gap-2">
+          <AppIcon name="note" :size="18" class="mt-0.5 shrink-0" />
+          <span>{{ t('office.requestsNote') }}</span>
+        </span>
+        <span v-if="notes.unpriced > 0" class="flex items-start gap-2">
+          <AppIcon name="alert" :size="18" class="mt-0.5 shrink-0" />
+          <span>{{ t('office.unpricedNote', notes.unpriced) }}</span>
+        </span>
+      </span>
+      <AppIcon v-if="editable" name="chevron-down" :size="20" class="shrink-0" />
+    </component>
 
     <div
       class="mt-5 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 border-b border-line-strong pr-3 pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"
@@ -154,8 +156,7 @@ function rowKey(row: EditorLine): string {
             row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
           ]"
           :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
-          @focus="onLineReached(row)"
-          @click="onLineReached(row); editable && editor?.open(row)"
+          @click="editable && editor?.open(row)"
         >
           <span class="tabular text-right">
             <span class="block text-lg font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">
