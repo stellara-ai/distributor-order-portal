@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 
 import { summarizeSentOrder } from '@core/ordering'
 
-import { useDeliveryTime } from '@/shared/deliveryTime'
+import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery } from '../../data/queries'
@@ -20,7 +20,6 @@ const props = defineProps<{ reference: string }>()
 const { t } = useI18n()
 const router = useRouter()
 const format = useFormat()
-const { fullText } = useDeliveryTime()
 const order = useOrder()
 const retry = useReload()
 const history = useHistoryQuery(order.locationId)
@@ -50,7 +49,7 @@ function change() {
       <dl class="mx-auto mt-6 grid max-w-xs grid-cols-[auto_auto] gap-x-4 gap-y-2 text-left">
         <template v-if="sent.deliveryTime">
           <dt class="text-muted">{{ t('deliveryTime.label') }}</dt>
-          <dd class="text-right font-semibold">{{ fullText(sent.deliveryTime) }}</dd>
+          <dd class="text-right font-semibold"><DeliveryTimeText :time="sent.deliveryTime" /></dd>
         </template>
         <dt class="text-muted">{{ t('order.reference') }}</dt>
         <dd class="tabular text-right font-semibold">{{ sent.reference }}</dd>
@@ -62,6 +61,18 @@ function change() {
       <p v-if="summary.unpricedCount > 0 || sent.requests.length > 0" class="mt-4 text-sm text-muted">
         {{ t('order.sentPricing') }}
       </p>
+      <!-- Part of the order, above the ways to leave: it is the one button here that lasts only until the office confirms. -->
+      <div v-if="order.canStartChange(sent)" class="mt-6">
+        <p class="text-sm text-muted">{{ t('order.change.until') }}</p>
+        <button
+          type="button"
+          class="pressable mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand bg-ground px-6 font-semibold text-brand-text active:bg-brand-tint"
+          @click="change"
+        >
+          <AppIcon name="edit" :size="20" />
+          <span>{{ t('order.change.start') }}</span>
+        </button>
+      </div>
       <div class="mt-8 flex flex-col gap-3">
         <RouterLink
           :to="{ name: 'order-usual' }"
@@ -75,17 +86,6 @@ function change() {
         >
           {{ t('order.seeOrders') }}
         </RouterLink>
-        <template v-if="order.canStartChange(sent)">
-          <p class="mt-3 text-sm text-muted">{{ t('order.change.until') }}</p>
-          <button
-            type="button"
-            class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-6 font-semibold active:bg-well"
-            @click="change"
-          >
-            <AppIcon name="edit" :size="20" />
-            <span>{{ t('order.change.start') }}</span>
-          </button>
-        </template>
       </div>
     </section>
     <p v-else class="px-4 py-12 text-center">{{ t('order.sentMissing') }}</p>
