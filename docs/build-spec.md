@@ -71,7 +71,7 @@ Every table carries the business ID. Database security rules restrict every quer
 ## 5. Tables
 
 - **business_domains:** business, host name (one or more per business; a host name belongs to one business). Used to pick the business from the address the app is loaded on.
-- **businesses:** name, branding, invoice settings, invoice numbering (starting number, shared or per client), next invoice number (shared mode), next credit memo number, correction method (void and replace / revise / ask each time), cutoff time, delivery days, credit settings, accountant contact, default document language, autonomy level, accounting connector setting
+- **businesses:** name, branding, invoice settings, invoice numbering (starting number, shared or per client), next invoice number (shared mode), next credit memo number, correction method (void and replace / revise / ask each time), cutoff time, delivery days, delivery times offered (morning, afternoon, evening and exact time, each on or off with its hours), credit settings, accountant contact, default document language, autonomy level, accounting connector setting
 - **clients:** business, name, price list, delivery mode, document language, billing contacts, invoice prefix and next invoice number (per-client mode)
 - **locations:** client, name, address, notification emails, optional price list and delivery-mode override
 - **location_contacts:** location, name, role (orders / receives / billing), email, phone, approved signer (yes or no), added at delivery (yes or no)
@@ -81,7 +81,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **price_lists** and **price_list_items**
 - **intake_messages:** raw input (text, audio, later image or file), channel, sender, linked draft order
 - **ai_runs:** task, input reference, output, confidence, model, prompt version, cost, response time, outcome (accepted / corrected / rejected by the schema check)
-- **orders:** business, location, placed by, status, delivered at (set when the driver or the office marks the order delivered, or the invoice is signed), source (tap / typed / voice), requested delivery date, placed after cutoff, late approval (approved by, when)
+- **orders:** business, location, placed by, status, delivered at (set when the driver or the office marks the order delivered, or the invoice is signed), source (tap / typed / voice), requested delivery date, requested delivery time (optional: a time of day with the hours it was offered, or an exact time), placed after cutoff, late approval (approved by, when)
 - **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged, substitutes (the line it replaces), written-in description (for a substitute or request that is not in the catalog, unpriced until the office prices it)
 - **order_adjustments:** order, optional item, type, label, amount. Empty until promotions exist.
 - **invoices:** order, location, invoice number, totals, status (draft / issued / void), current revision number, payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.
@@ -130,7 +130,7 @@ Prices are copied onto the order line when the order is placed.
 1. Login by emailed code
 2. Order by tapping: product list with quantity steppers, search, "reorder my usual"
 3. Order assistant: one input where the user types or holds the mic (see section 8)
-4. Order review, with matched lines, highlighted uncertain lines, and one suggestions slot
+4. Order review, with matched lines, highlighted uncertain lines, one suggestions slot, the delivery day (the next six delivery days, or another date from a calendar) and, where the office offers it, the delivery time
 5. Order confirmation and order history with invoices
 
 **Business admin**
@@ -144,7 +144,7 @@ Prices are copied onto the order line when the order is placed.
 7. Invoices list, filterable by status, with "Correct invoice" on issued invoices
 8. Admin chat, read-only: questions about orders, invoices and locations
 9. Late orders: approve for the earlier delivery day, or leave for the next one
-10. Settings: invoice numbering, correction method (void and replace, revise, or ask each time; chosen when the business is set up, and changeable later), cutoff time and delivery days, delivery mode, credit settings, copy labels, languages, branding, accountant and billing contacts, accounting connection
+10. Settings: invoice numbering, correction method (void and replace, revise, or ask each time; chosen when the business is set up, and changeable later), cutoff time and delivery days, delivery times offered, delivery mode, credit settings, copy labels, languages, branding, accountant and billing contacts, accounting connection
 
 **Driver**
 
@@ -179,9 +179,11 @@ Scope limit: the assistant builds and changes the user's draft order and answers
 
 **Order to invoice**
 
-1. Client user submits an order. A duplicate-submit guard stops the same order going in twice. The requested delivery date defaults to the next delivery day if the order is placed before the business's cutoff time, and to the delivery day after that if it is placed after; the user can choose a later date.
+1. Client user submits an order. A duplicate-submit guard stops the same order going in twice. The requested delivery date defaults to the next delivery day if the order is placed before the business's cutoff time, and to the delivery day after that if it is placed after; the user can choose a later date, up to 60 days after the day the order is placed, on a day the business delivers. The server refuses any other day.
    - An order placed after the cutoff that asks for the earlier day goes to the admin as a late order. The admin approves it for that day or leaves it for the next one. Who approved and when is recorded.
    - Cutoff time and delivery days are business settings. A business with no cutoff sets none, and every order defaults to the next delivery day.
+   - **Delivery time.** Where the office offers it, the user can also ask for a time: morning, afternoon, evening, or an exact time to the half hour within the office's hours. It is optional; an order starts on "Any time". Each time is switched on or off, with its hours, in one setting for the whole business. A business starts with every time off, and users then choose only the day.
+   - The order keeps the hours it was offered, so a later change of the setting never changes a sent order. The server refuses a time the office no longer offers, and the user chooses again before sending; it is never dropped unseen.
 2. The order appears in the admin inbox and is confirmed by the admin or automatically, per the autonomy setting.
    - **Substitution before invoicing.** The admin can replace a line with another product from the catalog, or with a written-in item. The order keeps what was asked for; the substitute line records what it replaces and takes its own catalog price. A written-in item has no price until the admin gives it one, and the order cannot be invoiced before that.
 3. Confirming starts a short Undo window (6 to 10 seconds, shown as a notice with Undo). When it closes, the app assigns the next invoice number, creates the PDF and adds a print job. An Undo inside the window uses no number and prints nothing; after it, the order is taken back only through its invoice ("Correcting an issued invoice").
@@ -346,7 +348,7 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 
 - Every business action, every setting and every report is a tool in the tool catalog, declared once with its input, its permissions and whether it reads or writes. Screens, the assistant (typed or spoken), the admin chat and outside AI apps over MCP all call the same tools, as the signed-in user.
 - Reports include, at least: invoices by date range, by client, by location, by status, and by product ordered; amount owed per client; credit memos by date and client; a client's monthly statement. More are added as tools, not as one-off queries.
-- Settings include every business setting in this spec (numbering, correction method, cutoff and delivery days, credit settings, copy labels, languages, contacts), so a request like "don't allow any credits" or "void invoice 1042" maps to one tool.
+- Settings include every business setting in this spec (numbering, correction method, cutoff and delivery days, delivery times offered, credit settings, copy labels, languages, contacts), so a request like "don't allow any credits" or "void invoice 1042" maps to one tool.
 - Phase 1A: the tools exist and the MCP server exposes them to outside AI apps signed in as a business user (Claude Code first), reading and changing. Phase 1B: the in-app admin chat and the voice pilot use the same tools. Later: tools for client users.
 - **Changes are always two steps.** A write tool called by an AI app, the chat or voice first prepares: it validates the request, checks the role and returns a plain summary ("Void invoice 303120, $412.50, Coral Gables") with a confirmation id that expires. Nothing changes until confirm is called with that id; the role is checked again and the audit log records who, what, and through which app. Money-affecting changes need this at every autonomy level.
 - **Voice** is an input to the same tools. It is built switched off per user, piloted with the business's own users for reports and invoices, and is not offered to client users until spoken ordering has been tested on real recordings.
