@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import SettingsDialog from '@/shared/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
+import CartLink from './CartLink.vue'
 import LocationDialog from './LocationDialog.vue'
 import LocationSwitch from './LocationSwitch.vue'
 import { useOrder } from '../views/useOrder'
@@ -22,12 +23,26 @@ defineProps<{
   back?: RouteLocationRaw
   /** Names the screen back returns to: the start of the path on a desk, read aloud on a phone. */
   backLabel?: string
+  /** The screen has no order bar: an order being prepared shows as a cart. */
+  showCart?: boolean
 }>()
 
 const { t } = useI18n()
 const order = useOrder()
 const dialog = ref<InstanceType<typeof LocationDialog>>()
 const settings = ref<InstanceType<typeof SettingsDialog>>()
+
+// While a sent order is being changed, the order in hand is that one, and the strip below speaks for it.
+const cart = computed(() => {
+  if (order.change.value || order.isEmpty.value) return undefined
+  const products = order.summary.value.productCount
+  const requests = order.orderedRequests.value.length
+  const contents = [
+    ...(products > 0 ? [t('order.summary.products', products)] : []),
+    ...(requests > 0 ? [t('order.summary.requests', requests)] : []),
+  ]
+  return { count: products + requests, label: t('order.cart', { contents: contents.join(', ') }) }
+})
 </script>
 
 <template>
@@ -49,9 +64,13 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       <div class="flex min-w-0 flex-1">
         <LocationSwitch @open="dialog?.open()" />
       </div>
+      <!-- First, so the other two never move when it comes and goes. -->
+      <CartLink v-if="cart && showCart" :to="{ name: 'order-review' }" :count="cart.count" :label="cart.label" />
+      <!-- On the narrowest screens the cart takes the place of settings, which every list still has, so the location can be read. -->
       <button
         type="button"
         class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
+        :class="cart && showCart ? '@max-[18rem]/app:hidden' : ''"
         :aria-label="t('settings.title')"
         @click="settings?.open()"
       >

@@ -32,6 +32,7 @@
     "views": "Lists",
     "firstOrderTitle": "Your first order",
     "firstOrderHint": "Pick from the full list. Next time, what you order here shows up first.",
+    "cart": "Your order: {contents}",
     "reviewTitle": "Review order",
     "historyTitle": "Your orders",
     "sentTitle": "Order sent",

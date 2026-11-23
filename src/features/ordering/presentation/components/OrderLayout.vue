@@ -16,7 +16,8 @@ import { useKeepChangeCurrent, useOrder } from '../views/useOrder'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice,
- * the list, and the order's next step (a bar on a phone, a panel on a desktop).
+ * the list, and the order's next step (a bar on a phone, a panel on a desktop), or,
+ * where there is none, a cart in the top bar for an order being prepared.
  * It says when a sent order is being changed, and settles a send whose result is unknown, on whichever screen the person
  * is: it says so beside the next step, holds the order still, and asks the office
  * whether it arrived.
@@ -29,7 +30,7 @@ const props = withDefaults(
     back?: RouteLocationRaw
     /** Names where back goes, such as "Your usual", for screens reached from more than one list. */
     backLabel?: string
-    /** The next step. No bar or panel when absent, as on the confirmation. */
+    /** The next step. No bar or panel when absent, as on the confirmation and Your orders. */
     actionLabel?: string
     actionDisabled?: boolean
     actionBusy?: boolean
@@ -85,7 +86,7 @@ const sendNotice = computed(() => ({
   <div class="flex min-h-dvh flex-col bg-ground text-ink" :style="send.notSent.value ? { '--order-bar-room': '14rem' } : undefined">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <TopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" />
+    <TopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" :show-cart="!actionLabel" />
 
     <ChangeStrip
       v-if="order.change.value"
@@ -96,7 +97,8 @@ const sendNotice = computed(() => ({
       :locked="send.locked.value"
       @leave="leaveChange"
     />
-    <SendNotice v-if="!actionLabel" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
+    <!-- Without a button to sit beside, under the strip, which already says it when the office has confirmed the order. -->
+    <SendNotice v-if="!actionLabel && !order.changeClosed.value" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
     <p
       v-if="!online && !send.locked.value"
       class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting"
@@ -116,7 +118,7 @@ const sendNotice = computed(() => ({
     <div
       class="mx-auto w-full max-w-6xl flex-1 desk:px-6 desk:pt-4"
       :class="
-        actionLabel
+        actionLabel || $slots.aside
           ? 'pb-6 desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 desk:pb-12'
           : 'pb-12'
       "
@@ -124,11 +126,10 @@ const sendNotice = computed(() => ({
       <main class="min-w-0">
         <slot />
       </main>
-      <aside v-if="actionLabel" class="hidden desk:block">
+      <aside v-if="actionLabel || $slots.aside" class="hidden desk:block">
         <!--
-          A screen may add its own panel above the summary on a desk, such as the past order it has open.
-          The column then fits the window: that panel shrinks to its own minimum height and scrolls inside,
-          the summary keeps its button in view, and only a very short window scrolls the column.
+          A screen without a next step may put its own panel here, such as the past order it has open.
+          The column then fits the window: that panel scrolls inside, and only a very short window scrolls the column.
         -->
         <div
           class="sticky top-4 flex flex-col gap-4"
@@ -136,8 +137,8 @@ const sendNotice = computed(() => ({
         >
           <slot name="aside" />
           <OrderSummaryPanel
+            v-if="actionLabel"
             class="shrink-0"
-            :compact="!!$slots.aside"
             :action-label="actionLabel"
             :disabled="actionDisabled"
             :busy="actionBusy"

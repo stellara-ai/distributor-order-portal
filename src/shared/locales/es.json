@@ -32,6 +32,7 @@
     "views": "Listas",
     "firstOrderTitle": "Su primer pedido",
     "firstOrderHint": "Elija de la lista completa. La próxima vez, lo que pida aquí aparece primero.",
+    "cart": "Su pedido: {contents}",
     "reviewTitle": "Revisar pedido",
     "historyTitle": "Sus pedidos",
     "sentTitle": "Pedido enviado",

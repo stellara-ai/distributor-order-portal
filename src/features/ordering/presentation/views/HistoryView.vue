@@ -94,9 +94,6 @@ function apply(past: PastOrder) {
     :title="t('order.historyTitle')"
     :back="{ name: backTo }"
     :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
-    :action-label="t('order.review')"
-    :action-disabled="order.isEmpty.value"
-    @action="router.push({ name: 'order-review' })"
   >
     <ListStatus
       v-if="history.isPending.value || failed || !split"
