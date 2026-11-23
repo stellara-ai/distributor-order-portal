@@ -35,10 +35,12 @@ export function useSendState(order: Order) {
   const findSubmitted = useFindSubmitted()
 
   const locked = computed(() => order.draft.value?.sending === true)
+  /** Another tab pressed Send and is settling it. */
+  const elsewhere = computed(() => order.locationId.value !== undefined && order.drafts.sendingElsewhere(order.locationId.value))
 
   const state = computed<SendState>(() => {
     if (!locked.value) return 'idle'
-    if (inFlight.value > 0) return 'sending'
+    if (inFlight.value > 0 || elsewhere.value) return 'sending'
     if (checking.value) return 'checking'
     if (!online.value) return 'waiting'
     return checkFailed.value ? 'checkFailed' : 'checking'
@@ -86,7 +88,7 @@ export function useSendState(order: Order) {
     notSentAt.value = undefined
   }
 
-  return { state, locked, notSent, begin, check, dismissNotSent }
+  return { state, locked, elsewhere, notSent, begin, check, dismissNotSent }
 }
 
 /**
@@ -103,7 +105,7 @@ export function useResolveSends(send: ReturnType<typeof useSendState>) {
     if (isOnline) checkFailed.value = false
   })
   watch(
-    () => send.locked.value && inFlight.value === 0 && online.value && !checkFailed.value,
+    () => send.locked.value && !send.elsewhere.value && inFlight.value === 0 && online.value && !checkFailed.value,
     (shouldCheck) => {
       if (shouldCheck) send.check()
     },

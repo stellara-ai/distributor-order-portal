@@ -18,14 +18,18 @@ import OrderLayout from '../components/OrderLayout.vue'
 import PastOrderLines from '../components/PastOrderLines.vue'
 import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
+import { useReload } from './useReload'
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const format = useFormat()
 const order = useOrder()
+const retry = useReload()
 const sendState = useSendState(order)
 const history = useHistoryQuery(order.locationId)
+// The orders wait on the session: if it never arrived, they never will.
+const failed = computed(() => order.session.isLoadingError.value || history.isError.value)
 const desk = useDesk()
 const preferences = usePreferencesStore()
 
@@ -90,9 +94,9 @@ function apply(past: PastOrder) {
     @action="router.push({ name: 'order-review' })"
   >
     <ListStatus
-      v-if="history.isPending.value || history.isError.value || !split"
-      :failed="history.isError.value"
-      @retry="history.refetch()"
+      v-if="history.isPending.value || failed || !split"
+      :failed="failed"
+      @retry="retry"
     />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
     <template v-else>

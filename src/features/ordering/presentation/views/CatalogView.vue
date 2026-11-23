@@ -14,11 +14,13 @@ import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory, matchesSearch } from './search'
 import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
+import { useReload } from './useReload'
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const order = useOrder()
+const retry = useReload()
 const sendState = useSendState(order)
 
 const query = ref('')
@@ -54,11 +56,6 @@ function askOffice() {
 function jumpTo(categoryId: string) {
   const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   document.getElementById(`category-${categoryId}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
-}
-
-function retry() {
-  order.session.refetch()
-  order.catalog.refetch()
 }
 
 // The cursor goes to search only when the person came here by tapping search,

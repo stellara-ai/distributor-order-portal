@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { onScopeDispose, ref } from 'vue'
 import * as z from 'zod'
 
 import type { Thousandths } from '@core/money'
@@ -10,7 +10,8 @@ import type { OfficeRequest } from '../model'
 /**
  * The order being prepared, one per location, kept on this device so it survives
  * a closed app or a lost connection. Prices are never stored here: they are read
- * fresh from the business each time the order is shown.
+ * fresh from the business each time the order is shown. The same order may be open
+ * in two tabs: each change starts from what is saved, so neither loses the other's.
  */
 const draftSchema = z.object({
   quantities: z.record(z.string(), z.number().int().nonnegative()),
@@ -30,6 +31,9 @@ export type Draft = z.infer<typeof draftSchema>
 const storageKey = 'order-portal.drafts.v1'
 const storedSchema = z.record(z.string(), draftSchema)
 
+/** How long a send made in another tab is left to that tab, longer than any send takes, before this one asks. */
+const OTHER_TAB_MS = 30_000
+
 const unsaved: Draft = { quantities: {}, requests: [], deliveryDate: null, note: '', submitKey: '', sending: false }
 
 function emptyDraft(): Draft {
@@ -40,6 +44,46 @@ export const useDraftStore = defineStore('order-draft', () => {
   const drafts = ref<Record<string, Draft>>(readStored(storageKey, storedSchema) ?? {})
   /** False when this device refused to save the draft (storage full or blocked). */
   const saved = ref(true)
+
+  /** Locations whose send is another tab's to settle. */
+  const elsewhere = ref(new Set<string>())
+
+  function setElsewhere(locationId: string, waiting: boolean) {
+    const next = new Set(elsewhere.value)
+    if (waiting) next.add(locationId)
+    else next.delete(locationId)
+    elsewhere.value = next
+  }
+
+  /** True while another tab's send is in the air: asking about it now could call it lost too early. */
+  function sendingElsewhere(locationId: string): boolean {
+    return elsewhere.value.has(locationId)
+  }
+
+  /** Takes in what another tab saved. Once this device refuses to save, memory is the newer copy and is kept. */
+  function refresh() {
+    const stored = saved.value ? readStored(storageKey, storedSchema) : undefined
+    if (!stored) return
+    for (const locationId of new Set([...Object.keys(stored), ...elsewhere.value])) {
+      const sending = stored[locationId]?.sending === true
+      if (!sending) setElsewhere(locationId, false)
+      else if (!drafts.value[locationId]?.sending) {
+        setElsewhere(locationId, true)
+        globalThis.setTimeout(() => setElsewhere(locationId, false), OTHER_TAB_MS)
+      }
+    }
+    drafts.value = stored
+  }
+
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === storageKey) refresh()
+  }
+  globalThis.addEventListener?.('storage', onStorage)
+  globalThis.addEventListener?.('focus', refresh)
+  onScopeDispose(() => {
+    globalThis.removeEventListener?.('storage', onStorage)
+    globalThis.removeEventListener?.('focus', refresh)
+  })
 
   function persist() {
     saved.value = writeStored(storageKey, drafts.value)
@@ -52,11 +96,13 @@ export const useDraftStore = defineStore('order-draft', () => {
 
   /** Changes the order, unless a send is being checked: then nothing changes until it is known. */
   function update(locationId: string, change: (draft: Draft) => void) {
+    refresh()
     if (drafts.value[locationId]?.sending) return
     write(locationId, change)
   }
 
   function write(locationId: string, change: (draft: Draft) => void) {
+    refresh()
     const existing = drafts.value[locationId]
     // A draft is plain data; copying through JSON also unwraps the store's reactive proxy.
     const draft: Draft = existing ? JSON.parse(JSON.stringify(existing)) : emptyDraft()
@@ -116,6 +162,7 @@ export const useDraftStore = defineStore('order-draft', () => {
 
   /** After the office has the order: a fresh draft with a new submit key. */
   function clear(locationId: string) {
+    refresh()
     drafts.value = { ...drafts.value, [locationId]: emptyDraft() }
     persist()
   }
@@ -124,6 +171,7 @@ export const useDraftStore = defineStore('order-draft', () => {
     drafts,
     saved,
     draftFor,
+    sendingElsewhere,
     setQuantity,
     addRequest,
     setRequestQuantity,

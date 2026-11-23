@@ -41,6 +41,18 @@ export function useHistoryQuery(locationId: Ref<string | undefined>) {
   })
 }
 
+/** Loads again whatever failed to load. A list that waits on the session follows once it arrives. */
+export function useReloadFailed() {
+  const source = useOrderingSource()
+  const queryClient = useQueryClient()
+  return () =>
+    queryClient.refetchQueries({
+      queryKey: [root, source.key],
+      type: 'active',
+      predicate: (query) => query.state.status === 'error',
+    })
+}
+
 /**
  * Sending is never retried on its own. While a send is unresolved the order stays
  * locked on the device, and the screens ask whether it arrived (`useFindSubmitted`).

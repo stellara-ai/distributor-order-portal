@@ -110,3 +110,111 @@ describe('the order being prepared', () => {
     expect(drafts.saved).toBe(false)
   })
 })
+
+describe('the same order open in two tabs', () => {
+  /** One device's storage, and a way for one tab to hear that another wrote to it. */
+  function device() {
+    const items = new Map<string, string>()
+    const listeners = new Map<string, ((event: { key?: string | null }) => void)[]>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => items.get(k) ?? null, setItem: (k: string, v: string) => void items.set(k, v) })
+    vi.stubGlobal('addEventListener', (type: string, listener: () => void) => listeners.set(type, [...(listeners.get(type) ?? []), listener]))
+    vi.stubGlobal('removeEventListener', () => undefined)
+    const fire = (type: string) => listeners.get(type)?.forEach((listener) => listener({ key: 'order-portal.drafts.v1' }))
+    return { storageEvent: () => fire('storage'), focus: () => fire('focus') }
+  }
+  const tab = () => useDraftStore(createPinia())
+
+  beforeEach(() => void vi.useFakeTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('keeps what both tabs added, even when one never heard of the other', () => {
+    device()
+    const first = tab()
+    const second = tab()
+    first.setQuantity('kitchen', 'milk', 3000)
+    second.setQuantity('kitchen', 'eggs', 1000)
+    expect(second.draftFor('kitchen').quantities).toEqual({ milk: 3000, eggs: 1000 })
+    expect(tab().draftFor('kitchen').quantities).toEqual({ milk: 3000, eggs: 1000 })
+  })
+
+  it('shows a change made in the other tab', () => {
+    const { storageEvent } = device()
+    const first = tab()
+    const second = tab()
+    second.setQuantity('kitchen', 'eggs', 1000)
+    storageEvent()
+    expect(first.draftFor('kitchen').quantities).toEqual({ eggs: 1000 })
+  })
+
+  it('catches up when the person comes back to a tab that slept', () => {
+    const { focus } = device()
+    const first = tab()
+    tab().setQuantity('kitchen', 'eggs', 1000)
+    focus()
+    expect(first.draftFor('kitchen').quantities).toEqual({ eggs: 1000 })
+  })
+
+  it('does not change an order the other tab has sent and is waiting on', () => {
+    device()
+    const first = tab()
+    const second = tab()
+    first.setQuantity('kitchen', 'milk', 3000)
+    first.markSending('kitchen')
+    second.setQuantity('kitchen', 'eggs', 1000)
+    expect(second.draftFor('kitchen').quantities).toEqual({ milk: 3000 })
+  })
+
+  it('leaves the other tab to settle its own send, and takes over only if that tab goes quiet', () => {
+    const { storageEvent } = device()
+    const first = tab()
+    const second = tab()
+    first.setQuantity('kitchen', 'milk', 3000)
+    first.markSending('kitchen')
+    storageEvent()
+    expect(second.sendingElsewhere('kitchen')).toBe(true)
+    expect(first.sendingElsewhere('kitchen')).toBe(false)
+    vi.advanceTimersByTime(30_000)
+    expect(second.sendingElsewhere('kitchen')).toBe(false)
+    expect(second.draftFor('kitchen').sending).toBe(true)
+  })
+
+  it('stops waiting as soon as the other tab settles it', () => {
+    const { storageEvent } = device()
+    const first = tab()
+    const second = tab()
+    first.setQuantity('kitchen', 'milk', 3000)
+    first.markSending('kitchen')
+    storageEvent()
+    first.clear('kitchen')
+    storageEvent()
+    expect(second.sendingElsewhere('kitchen')).toBe(false)
+    expect(second.draftFor('kitchen').quantities).toEqual({})
+  })
+
+  it('settles by itself a send found when the app opens, as before', () => {
+    device()
+    const first = tab()
+    first.setQuantity('kitchen', 'milk', 3000)
+    first.markSending('kitchen')
+    expect(tab().sendingElsewhere('kitchen')).toBe(false)
+  })
+
+  it('keeps the order in memory when this device stopped saving it', () => {
+    const { storageEvent } = device()
+    const drafts = tab()
+    drafts.setQuantity('kitchen', 'milk', 1000)
+    vi.stubGlobal('localStorage', {
+      getItem: () => JSON.stringify({}),
+      setItem: () => {
+        throw new DOMException('The quota has been exceeded.', 'QuotaExceededError')
+      },
+    })
+    drafts.setQuantity('kitchen', 'eggs', 1000)
+    drafts.setQuantity('kitchen', 'rice', 1000)
+    storageEvent()
+    expect(drafts.draftFor('kitchen').quantities).toMatchObject({ eggs: 1000, rice: 1000 })
+  })
+})

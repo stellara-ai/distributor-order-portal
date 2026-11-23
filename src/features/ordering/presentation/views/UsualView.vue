@@ -14,10 +14,12 @@ import RequestRow from '../components/RequestRow.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory } from './search'
 import { useOrder } from './useOrder'
+import { useReload } from './useReload'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const order = useOrder()
+const retry = useReload()
 
 const editing = ref<string>()
 
@@ -59,11 +61,6 @@ watch(
 )
 
 
-function retry() {
-  order.session.refetch()
-  order.catalog.refetch()
-  order.usual.refetch()
-}
 </script>
 
 <template>

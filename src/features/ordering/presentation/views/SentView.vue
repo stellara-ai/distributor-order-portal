@@ -10,13 +10,17 @@ import { useHistoryQuery } from '../../data/queries'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
 import { useOrder } from './useOrder'
+import { useReload } from './useReload'
 
 const props = defineProps<{ reference: string }>()
 
 const { t } = useI18n()
 const format = useFormat()
 const order = useOrder()
+const retry = useReload()
 const history = useHistoryQuery(order.locationId)
+// The orders wait on the session: if it never arrived, they never will.
+const failed = computed(() => order.session.isLoadingError.value || history.isError.value)
 
 const sent = computed(() => history.data.value?.find((item) => item.reference === props.reference))
 const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : undefined))
@@ -25,7 +29,7 @@ const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : un
 <template>
   <!-- The heading below already says the order went through; the bar's title is for screen readers only. -->
   <OrderLayout :title="t('order.sentTitle')" title-hidden>
-    <ListStatus v-if="history.isPending.value || history.isError.value" :failed="history.isError.value" @retry="history.refetch()" />
+    <ListStatus v-if="history.isPending.value || failed" :failed="failed" @retry="retry" />
     <section v-else-if="sent && summary" class="mx-auto max-w-lg px-4 py-8 text-center" role="status">
       <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-ok-tint text-ok">
         <AppIcon name="check" :size="36" />

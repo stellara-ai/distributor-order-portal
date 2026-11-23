@@ -16,11 +16,13 @@ import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
 import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
+import { useReload } from './useReload'
 
 const { t } = useI18n()
 const router = useRouter()
 const format = useFormat()
 const order = useOrder()
+const retry = useReload()
 const online = useConnection()
 const submit = useSubmitOrder()
 const sendState = useSendState(order)
@@ -96,11 +98,6 @@ function sendNow() {
       },
     },
   )
-}
-
-function retry() {
-  order.session.refetch()
-  order.catalog.refetch()
 }
 
 function closeRequest(requestId: string) {
