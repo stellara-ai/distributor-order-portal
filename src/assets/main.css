@@ -50,6 +50,8 @@
   --color-line-strong: #17191c;
   --color-ground: #ffffff;
   --color-well: #f3f5f7;
+  /* The fill of a small control in a row, such as the usual quantity: a step past `well`, so it shows on a hovered row. */
+  --color-tap: #dfe4ea;
 
   --color-waiting: #8a4b00;
   --color-waiting-tint: #fff3d6;
@@ -77,6 +79,7 @@
   --color-line-strong: #9aa2ae;
   --color-ground: #121417;
   --color-well: #1d2126;
+  --color-tap: #343b45;
   --color-waiting: #f6c46e;
   --color-waiting-tint: #33270f;
   --color-ok: #7fdc9d;
@@ -99,6 +102,7 @@
   --color-line-strong: #000000;
   --color-ground: #ffffff;
   --color-well: #e9ecef;
+  --color-tap: #cbd1d9;
   --color-waiting: #5c3200;
   --color-ok: #0b4424;
   --color-problem: #8a130b;
@@ -314,6 +318,17 @@ html {
   :root[data-text-size="largest"] .olist-usual {
     grid-area: 2 / 2;
   }
+  /* The pill hugs its number and the target stays at 44 px, so the price beside it is never covered. */
+  :root[data-text-size="largest"] .olist-usual > button {
+    min-width: 44px;
+    justify-content: flex-end;
+  }
+  :root[data-text-size="largest"] .olist-usual > button > span {
+    width: auto;
+    min-width: 36px;
+    height: 36px;
+    padding-inline: 0.25rem;
+  }
   :root[data-text-size="largest"] .olist-quantity {
     grid-area: 2 / 3;
   }
@@ -326,7 +341,6 @@ html {
     grid-area: 2 / 1;
     text-align: left;
     font-size: 0.9rem;
-    white-space: nowrap;
   }
   /* The name stays at full size; the unit grows less, so more products fit on the screen. */
   :root[data-text-size="largest"] .olist-unit-inline {

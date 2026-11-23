@@ -57,6 +57,14 @@ const useUsualLabel = computed(() =>
   usual.value === undefined ? undefined : t('order.useUsual', { product: name.value, quantity: format.quantity(usual.value) }),
 )
 
+/**
+ * On a phone, a grey pill while a tap would do something, plain grey text while it rests.
+ * Never the business's colour, which means "in this order". The pill is smaller than its
+ * button, which is the target. On a tablet and a desk, the number is underlined text.
+ */
+const usualPill =
+  'tabular inline-flex items-center justify-center px-2 text-muted underline decoration-dotted underline-offset-4 group-active:bg-brand-tint group-disabled:text-faint group-disabled:no-underline max-sm:rounded-full max-sm:group-enabled:bg-tap max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
+
 function useUsual() {
   if (usual.value !== undefined && canUseUsual.value) emit('change', usual.value)
 }
@@ -101,12 +109,12 @@ function toggleEditing() {
           <button
             v-if="usual !== undefined"
             type="button"
-            class="olist-usual-inline pressable tabular -my-3 -ml-2 min-h-11 rounded-lg px-2 py-3 text-left text-sm text-muted underline decoration-dotted underline-offset-4 active:bg-brand-tint disabled:text-faint disabled:no-underline"
+            class="olist-usual-inline group pressable -mt-1 -mb-2 -ml-2 min-h-11 min-w-11 text-left"
             :aria-label="useUsualLabel"
             :disabled="!canUseUsual"
             @click="useUsual"
           >
-            {{ t('order.usualInline', { quantity: format.quantity(usual) }) }}
+            <span :class="usualPill" class="h-7 text-sm">{{ t('order.usualInline', { quantity: format.quantity(usual) }) }}</span>
           </button>
         </div>
       </div>
@@ -121,12 +129,12 @@ function toggleEditing() {
         <button
           v-if="usual !== undefined"
           type="button"
-          class="pressable tabular flex min-h-11 w-full min-w-11 items-center justify-center rounded-lg text-[0.9375rem] text-muted underline decoration-dotted underline-offset-4 active:bg-brand-tint disabled:text-faint disabled:no-underline"
+          class="group pressable flex min-h-11 w-full min-w-11 items-center"
           :aria-label="useUsualLabel"
           :disabled="!canUseUsual"
           @click="useUsual"
         >
-          {{ format.quantity(usual) }}
+          <span :class="usualPill" class="h-8 w-full text-[0.9375rem] sm:h-11 sm:rounded-lg sm:px-0">{{ format.quantity(usual) }}</span>
         </button>
       </div>
       <QuantityControl

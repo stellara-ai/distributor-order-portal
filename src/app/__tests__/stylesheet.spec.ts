@@ -23,7 +23,7 @@ describe('the stylesheet', () => {
   })
 })
 
-describe('the border of a control', () => {
+describe('the colours of a control', () => {
   const css = readFileSync(new URL('../../assets/main.css', import.meta.url), 'utf8')
 
   /** A theme's colours: the light ones, with the theme's own over them. */
@@ -46,9 +46,16 @@ describe('the border of a control', () => {
     return (light + 0.05) / (dark + 0.05)
   }
 
-  it.each(['light', 'dark', 'contrast'] as const)('can be seen in glare, at 3:1 or better, in the %s appearance', (name) => {
+  it.each(['light', 'dark', 'contrast'] as const)('show its border in glare, at 3:1 or better, in the %s appearance', (name) => {
     const colours = theme(name)
     expect(contrast(colours.edge as string, colours.ground as string)).toBeGreaterThanOrEqual(3)
     expect(contrast(colours.edge as string, colours.well as string)).toBeGreaterThanOrEqual(3)
+  })
+
+  it.each(['light', 'dark', 'contrast'] as const)('tell its fill from the row, hovered or not, with its text readable, in the %s appearance', (name) => {
+    const colours = theme(name)
+    expect(contrast(colours.tap as string, colours.ground as string)).toBeGreaterThanOrEqual(1.2)
+    expect(contrast(colours.tap as string, colours.well as string)).toBeGreaterThanOrEqual(1.15)
+    expect(contrast(colours.ink as string, colours.tap as string)).toBeGreaterThanOrEqual(7)
   })
 })
