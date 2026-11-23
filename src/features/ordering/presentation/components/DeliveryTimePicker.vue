@@ -6,6 +6,7 @@ import type { ClockTime, DeliveryPeriod, DeliveryTimeChoice, TimeRange } from '@
 
 import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
+import { hoursText } from '@/shared/hours'
 import SheetDialog from '@/shared/SheetDialog.vue'
 
 /**
@@ -33,7 +34,7 @@ const tiles = computed(() => [
   ...props.periods.map((range) => ({
     key: range.period,
     label: periodLabel(range.period),
-    hours: format.timeRange(range),
+    hours: hoursText(range),
     time: { kind: 'period' as const, period: range.period },
   })),
 ])

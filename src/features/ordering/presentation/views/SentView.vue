@@ -63,15 +63,15 @@ function change() {
       </p>
       <!-- Part of the order, above the ways to leave: it is the one button here that lasts only until the office confirms. -->
       <div v-if="order.canStartChange(sent)" class="mt-6">
-        <p class="text-sm text-muted">{{ t('order.change.until') }}</p>
         <button
           type="button"
-          class="pressable mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand bg-ground px-6 font-semibold text-brand-text active:bg-brand-tint"
+          class="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand bg-ground px-6 font-semibold text-brand-text active:bg-brand-tint"
           @click="change"
         >
           <AppIcon name="edit" :size="20" />
           <span>{{ t('order.change.start') }}</span>
         </button>
+        <p class="mt-2 text-sm text-muted">{{ t('order.change.until') }}</p>
       </div>
       <div class="mt-8 flex flex-col gap-3">
         <RouterLink

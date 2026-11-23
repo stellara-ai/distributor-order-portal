@@ -36,7 +36,7 @@
     "historyTitle": "Sus pedidos",
     "sentTitle": "Pedido enviado",
     "sentHeading": "La oficina recibió su pedido",
-    "sentFor": "{location}, para el {day}",
+    "sentFor": "{location}, {day}",
     "sentPricing": "La oficina pone precio a los productos sin precio y a las solicitudes antes de la factura.",
     "sentMissing": "Este pedido todavía no aparece en la lista. Revise sus pedidos en un momento.",
     "reference": "Pedido",
@@ -137,7 +137,7 @@
       "confirmed": "Confirmado",
       "delivered": "Entregado"
     },
-    "orderAgain": "Pedir otra vez",
+    "orderAgain": "Repetir",
     "showProducts": "Productos",
     "historyUpcoming": "Próximos",
     "historyPast": "Anteriores",
@@ -183,7 +183,7 @@
       "empty": "Un pedido necesita al menos un producto. Para cancelarlo, llame a la oficina.",
       "savedTitle": "Cambios guardados",
       "savedHeading": "La oficina recibió sus cambios",
-      "until": "Puede cambiarlo hasta que la oficina lo confirme.",
+      "until": "Puede cambiarlo hasta que se confirme.",
       "changedBy": "Cambiado {time} por {name}",
       "sending": "Enviando sus cambios a la oficina…",
       "checking": "Comprobando si la oficina recibió sus cambios…",
@@ -194,16 +194,17 @@
     }
   },
   "deliveryTime": {
-    "label": "Hora de entrega",
-    "any": "Cualquier hora",
-    "morning": "Por la mañana",
-    "afternoon": "Por la tarde",
-    "evening": "Por la noche",
+    "label": "Hora",
+    "any": "Cualquiera",
+    "morning": "Mañana",
+    "morningAfterDay": "Por la mañana",
+    "afternoon": "Tarde",
+    "evening": "Noche",
     "withHours": "{period}, {hours}",
     "exact": "Hora exacta",
     "chosenExact": "{time} · Cambiar",
     "gone": "La oficina ya no ofrece la hora que eligió. Elija otra vez.",
-    "goneHint": "Elija la hora de entrega"
+    "goneHint": "Elija la hora"
   },
   "office": {
     "title": "Pedidos",

@@ -177,10 +177,10 @@ function apply(past: PastOrder) {
           <h2 class="text-lg font-bold">{{ t('order.forDay', { day: format.day(selected.deliveryDate) }) }}</h2>
           <p v-if="selected.deliveryTime" class="font-semibold"><DeliveryTimeText :time="selected.deliveryTime" /></p>
           <p class="text-sm text-muted">
-            {{ t('order.sentAt', { reference: selected.reference, time: format.dateTime(selected.sentAt) }) }}
+            {{ t('order.sentAt', { reference: selected.reference, time: format.shortDateTime(selected.sentAt) }) }}
           </p>
           <p v-if="selected.chefChange" class="text-sm text-muted">
-            {{ t('order.change.changedBy', { time: format.dateTime(selected.chefChange.at), name: selected.chefChange.by }) }}
+            {{ t('order.change.changedBy', { time: format.shortDateTime(selected.chefChange.at), name: selected.chefChange.by }) }}
           </p>
         </div>
         <PastOrderLines :order="selected" class="px-4 py-2" />

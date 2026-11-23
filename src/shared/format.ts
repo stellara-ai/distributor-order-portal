@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { type Cents, formatCents, type Thousandths } from '@core/money'
-import type { ClockTime, TimeRange } from '@core/delivery'
+import type { ClockTime } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from './i18n'
@@ -77,14 +77,5 @@ export function useFormat() {
     return new Intl.DateTimeFormat(tag.value, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(`2026-01-01T${at}:00Z`))
   }
 
-  /** Two times of day: "6 AM – 12 PM", with minutes only when there are some. */
-  function timeRange({ from, to }: TimeRange): string {
-    const minute = from.endsWith(':00') && to.endsWith(':00') ? undefined : ('2-digit' as const)
-    return new Intl.DateTimeFormat(tag.value, { hour: 'numeric', minute, timeZone: 'UTC' }).formatRange(
-      new Date(`2026-01-01T${from}:00Z`),
-      new Date(`2026-01-01T${to}:00Z`),
-    )
-  }
-
-  return { time, timeRange, money, quantity, day, weekday, dayOfMonth, month, dateTime, shortDateTime, dateAndTime }
+  return { time, money, quantity, day, weekday, dayOfMonth, month, dateTime, shortDateTime, dateAndTime }
 }

@@ -4,16 +4,15 @@ import { computed } from 'vue'
 import type { DeliveryTime } from '@core/delivery'
 
 import { useDeliveryTime } from './deliveryTime'
-import { useFormat } from './format'
+import { hoursText } from './hours'
 
-/** A delivery time in full. Where it needs two lines, the hours go to the second together, so "p.m." is never left alone. */
+/** A delivery time in full. Where it needs two lines, the hours go to the second together. */
 const props = defineProps<{ time: DeliveryTime }>()
 
-const format = useFormat()
 const { periodLabel, fullText } = useDeliveryTime()
 
 const period = computed(() =>
-  props.time.kind === 'period' ? { label: periodLabel(props.time.period), hours: format.timeRange(props.time) } : undefined,
+  props.time.kind === 'period' ? { label: periodLabel(props.time.period), hours: hoursText(props.time) } : undefined,
 )
 </script>
 

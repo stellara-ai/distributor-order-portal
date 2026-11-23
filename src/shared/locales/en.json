@@ -197,6 +197,7 @@
     "label": "Delivery time",
     "any": "Any time",
     "morning": "Morning",
+    "morningAfterDay": "Morning",
     "afternoon": "Afternoon",
     "evening": "Evening",
     "withHours": "{period}, {hours}",
