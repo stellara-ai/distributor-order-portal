@@ -6,6 +6,7 @@ import { summarizeSentOrder } from '@core/ordering'
 
 import type { IsoDate } from '@core/ordering'
 
+import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
@@ -45,6 +46,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const format = useFormat()
+const { shortText } = useDeliveryTime()
 
 // Below 80rem of width (about 1300 points at standard text) Placed, Delivered and the product count go: the open order shows them.
 const narrowHidden = 'max-wide:hidden'
@@ -161,6 +163,7 @@ const sortButton =
         </td>
         <td class="px-2 py-2 whitespace-nowrap">
           <span class="block" :class="isLate(order, today) ? 'font-semibold text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
+          <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>
           <span v-if="isLate(order, today)" class="block text-sm font-semibold text-problem">{{ t('office.late') }}</span>
         </td>
         <td v-if="showDelivered" class="tabular px-2 py-2 text-sm whitespace-nowrap" :class="widerHidden">

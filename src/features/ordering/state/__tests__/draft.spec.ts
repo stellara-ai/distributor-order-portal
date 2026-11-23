@@ -40,6 +40,25 @@ describe('the order being prepared', () => {
     expect(drafts.draftFor('kitchen').note).toBe('')
   })
 
+  it('keeps the delivery time when the day changes, and starts the next order on any time', () => {
+    const drafts = useDraftStore()
+    drafts.setDeliveryTime('kitchen', { kind: 'exact', at: '09:30' })
+    drafts.setDeliveryDate('kitchen', '2026-12-01')
+    expect(drafts.draftFor('kitchen').deliveryTime).toEqual({ kind: 'exact', at: '09:30' })
+    drafts.markSending('kitchen')
+    drafts.setDeliveryTime('kitchen', null)
+    expect(drafts.draftFor('kitchen').deliveryTime).toEqual({ kind: 'exact', at: '09:30' })
+    drafts.clear('kitchen')
+    expect(drafts.draftFor('kitchen').deliveryTime).toBeNull()
+  })
+
+  it('reads an order saved before delivery times existed as any time', () => {
+    const saved = { kitchen: { quantities: { milk: 1000 }, requests: [], deliveryDate: null, note: '', submitKey: 'key' } }
+    vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(saved), setItem: () => undefined })
+    const drafts = useDraftStore()
+    expect(drafts.draftFor('kitchen')).toMatchObject({ quantities: { milk: 1000 }, deliveryTime: null })
+  })
+
   it('unlocks the same order, with the same submit key, once it is known not to have arrived', () => {
     const drafts = useDraftStore()
     drafts.setQuantity('kitchen', 'milk', 1000)

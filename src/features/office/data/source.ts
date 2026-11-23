@@ -1,5 +1,6 @@
 import { inject, type InjectionKey } from 'vue'
 
+import type { DeliveryTimeSetting } from '@core/delivery'
 import type { LineEdit } from '@core/orderChanges'
 
 import type { OfficeOrder, OfficeSession } from '../model'
@@ -31,6 +32,10 @@ export interface OfficeSource {
   undoConfirm(reference: string): Promise<OfficeOrder>
   /** Changes one line's quantity, removes it with a reason, or prices it. Repeating it gives the same result. */
   editLine(reference: string, edit: OfficeLineEdit): Promise<OfficeOrder>
+  /** The times chefs may ask for. One setting for the whole business. */
+  getDeliveryTimes(): Promise<DeliveryTimeSetting>
+  /** Replaces the setting, whole. Orders already sent keep the time they asked for. */
+  saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<DeliveryTimeSetting>
 }
 
 export const officeSourceKey: InjectionKey<OfficeSource> = Symbol('office-source')

@@ -24,6 +24,8 @@ export type IconName =
   | 'phone'
   | 'mail'
   | 'copy'
+  | 'calendar'
+  | 'clock'
 
 defineProps<{ name: IconName; size?: number }>()
 
@@ -46,6 +48,8 @@ const paths: Record<IconName, string[]> = {
   phone: ['M6 3.5h3l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3 4.5 1.8v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5.5a2 2 0 0 1 2-2z'],
   mail: ['M4 6h16v12H4z', 'M4 7l8 6 8-6'],
   copy: ['M9 9h10v10H9z', 'M5 15V5h10'],
+  calendar: ['M5 6h14v14H5z', 'M5 10.5h14', 'M9 3.5V7', 'M15 3.5V7'],
+  clock: ['M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', 'M12 8v4.5l3 1.8'],
   settings: ['M4 7h10', 'M18 7h2', 'M16 5v4', 'M4 17h4', 'M12 17h8', 'M10 15v4', 'M4 12h6', 'M14 12h6', 'M12 10v4'],
   repeat: ['M4 11V9a3 3 0 0 1 3-3h12', 'M16 3l3 3-3 3', 'M20 13v2a3 3 0 0 1-3 3H5', 'M8 21l-3-3 3-3'],
 }

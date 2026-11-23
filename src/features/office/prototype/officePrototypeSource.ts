@@ -1,3 +1,4 @@
+import { rangesToFix } from '@core/delivery'
 import { editLine } from '@core/orderChanges'
 
 import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
@@ -10,6 +11,8 @@ import type { OfficeOrder } from '../model'
 export interface OfficePrototypeOptions {
   /** Read on every call, so the connection can be switched off while a screen is open. */
   isOffline: () => boolean
+  /** After the office saves its delivery times, so the chef's screens in this tab read them again. */
+  onDeliveryTimesSaved?: () => void
 }
 
 /**
@@ -74,5 +77,14 @@ export function createOfficePrototypeSource(
     confirmOrder: (reference) => call(() => withLocation(book.confirm(reference).order), 500),
     undoConfirm: (reference) => call(() => withLocation(book.undoConfirm(reference).order), 400),
     editLine: (reference, edit) => call(() => changeLine(reference, edit), 400),
+    getDeliveryTimes: () => call(() => book.deliveryTimes()),
+    saveDeliveryTimes: (setting) =>
+      call(() => {
+        // What the use case will do: the same rule as the screen, on the server's side.
+        if (rangesToFix(setting).length > 0) throw new Error('A delivery time ends before it starts.')
+        book.saveDeliveryTimes(JSON.parse(JSON.stringify(setting)))
+        options.onDeliveryTimesSaved?.()
+        return book.deliveryTimes()
+      }, 400),
   }
 }

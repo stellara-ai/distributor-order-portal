@@ -1,3 +1,4 @@
+import { deliveryTimeFor, mayDeliverOn } from '@core/delivery'
 import { usualFromHistory } from '@core/usual'
 
 import { miamiDay, pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
@@ -35,7 +36,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
   return {
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
     getSession: () =>
-      call(() => ({ brand: prototypeBrand, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, today })),
+      call(() => ({ brand: prototypeBrand, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, deliveryTimes: book.deliveryTimes(), today })),
     getCatalog: (locationId) => call(() => book.catalogFor(clientOf(locationId))),
     // Built from the location's history the way the server will: the last four weeks.
     getUsual: (locationId) =>
@@ -57,6 +58,12 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
       // The same submit key always returns the order it first made.
       let order = book.findBySubmitKey(submission.submitKey)
       if (!order) {
+        // What the use case will do: the screen's day and time are checked against the business's own settings.
+        if (!mayDeliverOn(submission.deliveryDate, todayInMiami(), dataset.deliveryWeekdays)) {
+          throw new Error(`The business does not deliver on ${submission.deliveryDate}.`)
+        }
+        const deliveryTime = submission.deliveryTime ? deliveryTimeFor(submission.deliveryTime, book.deliveryTimes()) : undefined
+        if (submission.deliveryTime && !deliveryTime) throw new Error('The office does not offer that delivery time.')
         order = {
           reference: book.nextReference(),
           locationId: submission.locationId,
@@ -64,6 +71,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
           placedBy: book.dataset.chef,
           sentAt: new Date().toISOString(),
           deliveryDate: submission.deliveryDate,
+          ...(deliveryTime ? { deliveryTime } : {}),
           status: 'sent',
           note: submission.note,
           requests: submission.requests,

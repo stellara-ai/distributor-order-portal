@@ -1,5 +1,6 @@
 import { computed } from 'vue'
 
+import { deliveryTimeFor, mayDeliverOn, offeredExactTimes, offeredPeriods } from '@core/delivery'
 import type { Thousandths } from '@core/money'
 import { deliveryDateChoices, summarizeOrder } from '@core/ordering'
 
@@ -63,11 +64,24 @@ export function useOrder() {
       ? deliveryDateChoices(session.data.value.today, session.data.value.deliveryWeekdays, DELIVERY_CHOICES)
       : [],
   )
-  /** The chosen day while it is still offered, otherwise the next delivery day. */
+  /** The chosen day while it may still be asked for, otherwise the next delivery day. */
   const deliveryDate = computed(() => {
     const chosen = draft.value?.deliveryDate
-    return chosen && deliveryChoices.value.includes(chosen) ? chosen : deliveryChoices.value[0]
+    const { today, deliveryWeekdays } = session.data.value ?? {}
+    if (chosen && today && deliveryWeekdays && mayDeliverOn(chosen, today, deliveryWeekdays)) return chosen
+    return deliveryChoices.value[0]
   })
+
+  /** What the office lets a chef ask for. */
+  const deliveryPeriodChoices = computed(() => (session.data.value ? offeredPeriods(session.data.value.deliveryTimes) : []))
+  const exactTimeChoices = computed(() => (session.data.value ? offeredExactTimes(session.data.value.deliveryTimes) : []))
+  /** The chosen time with its hours; undefined for any time, or for a time the office has since stopped offering. */
+  const deliveryTime = computed(() => {
+    const chosen = draft.value?.deliveryTime
+    return chosen && session.data.value ? deliveryTimeFor(chosen, session.data.value.deliveryTimes) : undefined
+  })
+  /** The chosen time is no longer offered: the chef chooses again before sending, so it is never dropped unseen. */
+  const deliveryTimeLost = computed(() => Boolean(draft.value?.deliveryTime && session.data.value && !deliveryTime.value))
 
   function setQuantity(productId: string, quantity: Thousandths) {
     if (locationId.value) drafts.setQuantity(locationId.value, productId, quantity)
@@ -120,6 +134,10 @@ export function useOrder() {
     orderedRequests,
     deliveryChoices,
     deliveryDate,
+    deliveryPeriodChoices,
+    exactTimeChoices,
+    deliveryTime,
+    deliveryTimeLost,
     isEmpty,
     ready,
     showPhotos,

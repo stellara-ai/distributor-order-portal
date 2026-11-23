@@ -65,7 +65,11 @@ export function useSubmitOrder() {
     mutationFn: (submission: OrderSubmission) => source.submitOrder(submission),
     retry: 0,
     // The screen shows the person a plain message; the cause is kept for whoever investigates.
-    onError: (error) => console.error('Sending the order failed', error),
+    onError: (error) => {
+      console.error('Sending the order failed', error)
+      // It may be refused for a day or a time the office no longer offers: read those again.
+      return queryClient.invalidateQueries({ queryKey: [root, source.key, 'session'] })
+    },
     onSuccess: (order) =>
       queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', order.locationId] }),
   })

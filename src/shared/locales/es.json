@@ -21,7 +21,8 @@
     "textLarge": "Grande",
     "textLargest": "Máximo",
     "openOn": "Abrir en",
-    "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
+    "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento.",
+    "business": "Ajustes del negocio"
   },
   "order": {
     "usualTitle": "Lo de siempre",
@@ -42,6 +43,13 @@
     "seeOrders": "Ver sus pedidos",
     "backToUsual": "Volver a lo de siempre",
     "deliveryDay": "Día de entrega",
+    "otherDate": {
+      "choose": "Otra fecha",
+      "chosen": "{day} · Cambiar",
+      "previous": "Mes anterior",
+      "next": "Mes siguiente",
+      "today": "hoy"
+    },
     "deliveryTo": "Entrega en",
     "confirmLocation": {
       "title": "Enviar este pedido a",
@@ -152,6 +160,18 @@
       "removed": "Quitado: {reason}",
       "notice": "La oficina cambió este pedido."
     }
+  },
+  "deliveryTime": {
+    "label": "Hora de entrega",
+    "any": "Cualquier hora",
+    "morning": "Por la mañana",
+    "afternoon": "Por la tarde",
+    "evening": "Por la noche",
+    "withHours": "{period}, {hours}",
+    "exact": "Hora exacta",
+    "chosenExact": "{time} · Cambiar",
+    "gone": "La oficina ya no ofrece la hora que eligió. Elija otra vez.",
+    "goneHint": "Elija la hora de entrega"
   },
   "office": {
     "title": "Pedidos",
@@ -269,7 +289,20 @@
     "readyEmpty": "Nada listo. 1 pedido necesita revisión. | Nada listo. {n} pedidos necesitan revisión.",
     "showThem": "Verlo | Verlos",
     "confirmWithoutPrice": "Confirmar sin precio",
-    "readyToConfirm": "1 listo para confirmar | {n} listos para confirmar"
+    "readyToConfirm": "1 listo para confirmar | {n} listos para confirmar",
+    "deliveryTimes": {
+      "title": "Horas de entrega",
+      "intro": "Las horas que los chefs pueden pedir al ordenar. Siempre eligen un día; la hora es opcional.",
+      "none": "Nada está activado: los chefs eligen solo el día.",
+      "from": "Desde",
+      "to": "Hasta",
+      "exactHint": "Cualquier media hora entre estas horas.",
+      "fix": "«Hasta» debe ser después de «Desde».",
+      "save": "Guardar",
+      "saving": "Guardando…",
+      "saved": "Guardado. Los pedidos ya enviados conservan su hora.",
+      "failed": "No se guardó. Inténtelo de nuevo."
+    }
   },
   "prototype": {
     "title": "Prototipo",

@@ -6,6 +6,7 @@ import { lineAmount } from '@core/money'
 import { canChangeOrder } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
+import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { removalReasonLabel } from '@/shared/removalReason'
@@ -32,6 +33,7 @@ const props = defineProps<{
 
 const { t, locale } = useI18n()
 const format = useFormat()
+const { fullText } = useDeliveryTime()
 const editor = ref<InstanceType<typeof LineEditor>>()
 const { markReviewed } = useReview()
 
@@ -94,6 +96,7 @@ function rowKey(row: EditorLine): string {
         <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.due') }}</dt>
         <dd class="font-semibold" :class="late ? 'text-problem' : ''">
           <span class="block">{{ deliveryLabel }}</span>
+          <span v-if="order.deliveryTime" class="block">{{ fullText(order.deliveryTime) }}</span>
           <span v-if="late" class="block text-sm">{{ t('office.late') }}</span>
         </dd>
       </div>

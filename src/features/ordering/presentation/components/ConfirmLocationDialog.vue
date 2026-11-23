@@ -12,7 +12,7 @@ import type { Location } from '../../model'
  * one location: the location in large type, so an order never goes to the wrong
  * kitchen. People with one location never see it, so it never becomes a reflex tap.
  */
-defineProps<{ location: Location; deliveryDay: string; productCount: number; total: Cents }>()
+defineProps<{ location: Location; deliveryDay: string; deliveryTime?: string; productCount: number; total: Cents }>()
 const emit = defineEmits<{ confirm: [] }>()
 
 const { t } = useI18n()
@@ -46,6 +46,10 @@ defineExpose({ open })
       <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-4">
         <dt class="text-muted">{{ t('order.deliveryDay') }}</dt>
         <dd class="text-right font-semibold">{{ deliveryDay }}</dd>
+        <template v-if="deliveryTime">
+          <dt class="text-muted">{{ t('deliveryTime.label') }}</dt>
+          <dd class="text-right font-semibold">{{ deliveryTime }}</dd>
+        </template>
         <dt class="text-muted">{{ t('order.summary.productsLabel') }}</dt>
         <dd class="tabular text-right font-semibold">{{ productCount }}</dd>
         <dt class="text-muted">{{ t('order.summary.total') }}</dt>

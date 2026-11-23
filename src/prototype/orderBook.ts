@@ -8,6 +8,7 @@
  * Local and staging builds only; the real orders live in the database.
  */
 
+import { deliveryPeriods, type DeliveryTimeSetting } from '@core/delivery'
 import type { Cents } from '@core/money'
 import { removalReasons } from '@core/orderChanges'
 import { confirmOrder, undoConfirm } from '@core/orderStatus'
@@ -29,12 +30,23 @@ const change = z.object({
   reason: z.enum(removalReasons).optional(),
   changedAt: z.string(),
 })
+const timeRange = { from: z.string(), to: z.string() }
+const deliveryTimeSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('period'), period: z.enum(deliveryPeriods), ...timeRange }),
+  z.object({ kind: z.literal('exact'), at: z.string() }),
+])
+const offeredRange = z.object({ offered: z.boolean(), ...timeRange })
+const deliveryTimesSchema = z.object({
+  periods: z.object({ morning: offeredRange, afternoon: offeredRange, evening: offeredRange }),
+  exact: offeredRange,
+})
 const orderSchema = z.object({
   reference: z.string(),
   locationId: z.string(),
   placedBy: z.object({ name: z.string(), email: z.string(), phone: z.string().optional() }),
   sentAt: z.string(),
   deliveryDate: z.string(),
+  deliveryTime: deliveryTimeSchema.optional(),
   status: z.enum(['sent', 'confirmed', 'delivered']),
   deliveredAt: z.string().optional(),
   note: z.string(),
@@ -61,8 +73,8 @@ const orderSchema = z.object({
 
 /**
  * What this device has added to one data set: new orders, their submit keys,
- * confirmations, orders the office changed (kept whole, by reference), and the
- * prices the office saved, by client and product.
+ * confirmations, orders the office changed (kept whole, by reference), the prices
+ * the office saved, by client and product, and its delivery times.
  */
 const changesSchema = z.object({
   added: z.array(orderSchema),
@@ -70,6 +82,7 @@ const changesSchema = z.object({
   confirmed: z.array(z.string()),
   revised: z.record(z.string(), orderSchema).default({}),
   prices: z.record(z.string(), z.record(z.string(), z.number())).default({}),
+  deliveryTimes: deliveryTimesSchema.optional(),
 })
 type Changes = z.infer<typeof changesSchema>
 const storedSchema = z.record(z.string(), changesSchema)
@@ -97,6 +110,9 @@ export interface OrderBook {
   savePrice(clientName: string, productId: string, unitPrice: Cents): void
   /** The catalog with a client's saved prices filled in. */
   catalogFor(clientName: string): Catalog
+  /** The times the office lets a chef ask for. */
+  deliveryTimes(): DeliveryTimeSetting
+  saveDeliveryTimes(setting: DeliveryTimeSetting): void
 }
 
 export function createOrderBook(
@@ -193,6 +209,10 @@ export function createOrderBook(
       const current = changes()
       const client = { ...current.prices[clientName], [productId]: unitPrice }
       save({ ...current, prices: { ...current.prices, [clientName]: client } })
+    },
+    deliveryTimes: () => changes().deliveryTimes ?? dataset.deliveryTimes,
+    saveDeliveryTimes(setting) {
+      save({ ...changes(), deliveryTimes: setting })
     },
     catalogFor(clientName) {
       const saved = changes().prices[clientName] ?? {}

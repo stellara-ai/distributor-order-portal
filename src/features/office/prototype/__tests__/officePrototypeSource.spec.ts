@@ -68,7 +68,7 @@ describe('the office prototype source', () => {
   })
 
   it('shows an order a chef sends, and the chef sees the confirmation', async () => {
-    vi.useFakeTimers()
+    vi.useFakeTimers({ now: new Date('2026-11-23T15:00:00Z') })
     const storage = memoryStorage()
     vi.stubGlobal('localStorage', storage)
     const chef = createPrototypeSource('demo', { failFirstSend: false, ...online })
@@ -78,6 +78,7 @@ describe('the office prototype source', () => {
       submitKey: 'key-1',
       locationId: 'demo-main',
       deliveryDate: '2026-12-01',
+      deliveryTime: null,
       note: '',
       lines: [{ productId: 'milk', quantity: 3000 }],
       requests: [],

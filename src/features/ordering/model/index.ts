@@ -1,3 +1,4 @@
+import type { DeliveryTimeChoice, DeliveryTimeSetting } from '@core/delivery'
 import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
@@ -30,6 +31,8 @@ export interface OrderingSession {
   brand?: BusinessBrand
   locations: Location[]
   deliveryWeekdays: Weekday[]
+  /** The times the office lets a chef ask for. */
+  deliveryTimes: DeliveryTimeSetting
   /** Today in the business's time zone. */
   today: IsoDate
 }
@@ -53,6 +56,8 @@ export interface OrderSubmission {
   submitKey: string
   locationId: string
   deliveryDate: IsoDate
+  /** Null for any time. The server keeps the hours, and refuses a time the office does not offer. */
+  deliveryTime: DeliveryTimeChoice | null
   note: string
   lines: { productId: string; quantity: Thousandths }[]
   requests: OfficeRequest[]

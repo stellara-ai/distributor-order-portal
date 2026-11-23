@@ -21,7 +21,8 @@
     "textLarge": "Large",
     "textLargest": "Largest",
     "openOn": "Open on",
-    "openOnHint": "The list you see first when you open the app. You can switch at the top at any time."
+    "openOnHint": "The list you see first when you open the app. You can switch at the top at any time.",
+    "business": "Business settings"
   },
   "order": {
     "usualTitle": "Your usual",
@@ -42,6 +43,13 @@
     "seeOrders": "See your orders",
     "backToUsual": "Back to your usual",
     "deliveryDay": "Delivery day",
+    "otherDate": {
+      "choose": "Another date",
+      "chosen": "{day} · Change",
+      "previous": "Previous month",
+      "next": "Next month",
+      "today": "today"
+    },
     "deliveryTo": "Delivery to",
     "confirmLocation": {
       "title": "Send this order to",
@@ -152,6 +160,18 @@
       "removed": "Removed: {reason}",
       "notice": "The office changed this order."
     }
+  },
+  "deliveryTime": {
+    "label": "Delivery time",
+    "any": "Any time",
+    "morning": "Morning",
+    "afternoon": "Afternoon",
+    "evening": "Evening",
+    "withHours": "{period}, {hours}",
+    "exact": "Exact time",
+    "chosenExact": "{time} · Change",
+    "gone": "The office no longer offers the time you chose. Choose again.",
+    "goneHint": "Choose a delivery time"
   },
   "office": {
     "title": "Orders",
@@ -269,7 +289,20 @@
     "readyEmpty": "Nothing ready. 1 order needs a look. | Nothing ready. {n} orders need a look.",
     "showThem": "Show it | Show them",
     "confirmWithoutPrice": "Confirm without price",
-    "readyToConfirm": "1 ready to confirm | {n} ready to confirm"
+    "readyToConfirm": "1 ready to confirm | {n} ready to confirm",
+    "deliveryTimes": {
+      "title": "Delivery times",
+      "intro": "The times chefs may ask for when they order. They always choose a day; a time is optional.",
+      "none": "Nothing is on: chefs choose only the day.",
+      "from": "From",
+      "to": "To",
+      "exactHint": "Any half hour between these times.",
+      "fix": "“To” must be later than “From”.",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved. Orders already sent keep their time.",
+      "failed": "Not saved. Try again."
+    }
   },
   "prototype": {
     "title": "Prototype",

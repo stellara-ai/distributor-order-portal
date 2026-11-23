@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import type { Thousandths } from '@core/money'
 
+import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import { usePreferencesStore } from '@/shared/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
@@ -24,6 +25,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const format = useFormat()
+const { fullText } = useDeliveryTime()
 const order = useOrder()
 const retry = useReload()
 const sendState = useSendState(order)
@@ -162,6 +164,7 @@ function apply(past: PastOrder) {
       >
         <div class="shrink-0 border-b border-line px-4 py-3">
           <h2 class="text-lg font-bold">{{ t('order.forDay', { day: format.day(selected.deliveryDate) }) }}</h2>
+          <p v-if="selected.deliveryTime" class="font-semibold">{{ fullText(selected.deliveryTime) }}</p>
           <p class="text-sm text-muted">
             {{ t('order.sentAt', { reference: selected.reference, time: format.dateTime(selected.sentAt) }) }}
           </p>

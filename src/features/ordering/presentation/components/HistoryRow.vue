@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { orderHasChanges } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
+import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OrderStatus, PastOrder } from '../../model'
@@ -22,6 +23,7 @@ const locked = useOrderLocked()
 
 const { t } = useI18n()
 const format = useFormat()
+const { fullText } = useDeliveryTime()
 const summary = computed(() => summarizeSentOrder(props.order))
 
 const statusStyle: Record<OrderStatus, string> = {
@@ -48,6 +50,7 @@ const statusLabel = computed(() => {
       @click="desk && emit('select')"
     >
       <span class="block text-lg font-bold">{{ t('order.forDay', { day: format.day(order.deliveryDate) }) }}</span>
+      <span v-if="order.deliveryTime" class="block text-base font-semibold">{{ fullText(order.deliveryTime) }}</span>
       <span class="block text-sm text-muted">
         {{ t('order.sentAt', { reference: order.reference, time: format.dateTime(order.sentAt) }) }}
       </span>

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { onScopeDispose, ref } from 'vue'
 import * as z from 'zod'
 
+import { type DeliveryTimeChoice, deliveryPeriods } from '@core/delivery'
 import type { Thousandths } from '@core/money'
 
 import { randomId, readStored, writeStored } from '@/shared/deviceStorage'
@@ -17,6 +18,14 @@ const draftSchema = z.object({
   quantities: z.record(z.string(), z.number().int().nonnegative()),
   requests: z.array(z.object({ id: z.string(), text: z.string(), quantity: z.number().int().nonnegative() })),
   deliveryDate: z.string().nullable(),
+  /** Null is any time. Kept when the day changes. */
+  deliveryTime: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('period'), period: z.enum(deliveryPeriods) }),
+      z.object({ kind: z.literal('exact'), at: z.string() }),
+    ])
+    .nullable()
+    .default(null),
   note: z.string(),
   submitKey: z.string(),
   /**
@@ -34,10 +43,10 @@ const storedSchema = z.record(z.string(), draftSchema)
 /** How long a send made in another tab is left to that tab, longer than any send takes, before this one asks. */
 const OTHER_TAB_MS = 30_000
 
-const unsaved: Draft = { quantities: {}, requests: [], deliveryDate: null, note: '', submitKey: '', sending: false }
+const unsaved: Draft = { quantities: {}, requests: [], deliveryDate: null, deliveryTime: null, note: '', submitKey: '', sending: false }
 
 function emptyDraft(): Draft {
-  return { quantities: {}, requests: [], deliveryDate: null, note: '', submitKey: randomId(), sending: false }
+  return { quantities: {}, requests: [], deliveryDate: null, deliveryTime: null, note: '', submitKey: randomId(), sending: false }
 }
 
 export const useDraftStore = defineStore('order-draft', () => {
@@ -141,6 +150,10 @@ export const useDraftStore = defineStore('order-draft', () => {
     update(locationId, (draft) => (draft.deliveryDate = deliveryDate))
   }
 
+  function setDeliveryTime(locationId: string, deliveryTime: DeliveryTimeChoice | null) {
+    update(locationId, (draft) => (draft.deliveryTime = deliveryTime))
+  }
+
   function setNote(locationId: string, note: string) {
     update(locationId, (draft) => (draft.note = note))
   }
@@ -177,6 +190,7 @@ export const useDraftStore = defineStore('order-draft', () => {
     setRequestQuantity,
     removeRequest,
     setDeliveryDate,
+    setDeliveryTime,
     setNote,
     replaceQuantities,
     markSending,

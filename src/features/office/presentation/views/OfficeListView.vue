@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { summarizeSentOrder } from '@core/ordering'
 
+import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
@@ -23,6 +24,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const format = useFormat()
+const { shortText } = useDeliveryTime()
 const office = useOffice()
 const desk = useDesk()
 
@@ -87,7 +89,7 @@ function notesText(reference: string): string {
                 {{ format.shortDateTime(order.deliveredAt) }}
               </template>
               <template v-else>
-                {{ office.deliveryLabel(order.deliveryDate) }}<template v-if="isLate(order, office.today.value)">{{ t('order.summary.separator') }}{{ t('office.late') }}</template>
+                {{ office.deliveryLabel(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}{{ shortText(order.deliveryTime) }}</template><template v-if="isLate(order, office.today.value)">{{ t('order.summary.separator') }}{{ t('office.late') }}</template>
               </template>
             </span>
             <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">

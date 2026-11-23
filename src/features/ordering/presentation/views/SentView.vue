@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { summarizeSentOrder } from '@core/ordering'
 
+import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery } from '../../data/queries'
@@ -16,6 +17,7 @@ const props = defineProps<{ reference: string }>()
 
 const { t } = useI18n()
 const format = useFormat()
+const { fullText } = useDeliveryTime()
 const order = useOrder()
 const retry = useReload()
 const history = useHistoryQuery(order.locationId)
@@ -39,6 +41,10 @@ const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : un
         {{ t('order.sentFor', { location: order.location.value?.name ?? '', day: format.day(sent.deliveryDate, 'long') }) }}
       </p>
       <dl class="mx-auto mt-6 grid max-w-xs grid-cols-2 gap-y-2 text-left">
+        <template v-if="sent.deliveryTime">
+          <dt class="text-muted">{{ t('deliveryTime.label') }}</dt>
+          <dd class="text-right font-semibold">{{ fullText(sent.deliveryTime) }}</dd>
+        </template>
         <dt class="text-muted">{{ t('order.reference') }}</dt>
         <dd class="tabular text-right font-semibold">{{ sent.reference }}</dd>
         <dt class="text-muted">{{ t('order.summary.productsLabel') }}</dt>

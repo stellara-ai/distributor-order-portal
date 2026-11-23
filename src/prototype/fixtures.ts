@@ -3,6 +3,7 @@
  * here belongs to a real business or client. Never imported outside `prototype/`.
  */
 
+import { type DeliveryTime, type DeliveryTimeSetting, noDeliveryTimes } from '@core/delivery'
 import type { Cents } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 
@@ -20,12 +21,34 @@ export interface Dataset {
   /** The signed-in chef, who sends the orders made on this device. */
   chef: OrderPerson
   deliveryWeekdays: Weekday[]
+  /** The office's setting until it is changed on this device. */
+  deliveryTimes: DeliveryTimeSetting
   catalog: Catalog
   /** Newest first. "Your usual" is computed from it, as the server will from real orders. */
   history: Record<string, PastOrder[]>
 }
 
 const everyDay: Weekday[] = [0, 1, 2, 3, 4, 5, 6]
+
+const { periods: usualPeriods, exact: usualExact } = noDeliveryTimes
+const allTimes: DeliveryTimeSetting = {
+  periods: {
+    morning: { ...usualPeriods.morning, offered: true },
+    afternoon: { ...usualPeriods.afternoon, offered: true },
+    evening: { ...usualPeriods.evening, offered: true },
+  },
+  exact: { ...usualExact, offered: true },
+}
+/** Hours that take the most room to write, and an exact time at any hour. */
+const longTimes: DeliveryTimeSetting = {
+  periods: {
+    morning: { offered: true, from: '05:30', to: '11:30' },
+    afternoon: { offered: true, from: '11:30', to: '17:30' },
+    evening: { offered: true, from: '17:30', to: '22:30' },
+  },
+  exact: { offered: true, from: '00:00', to: '23:30' },
+}
+const onlyExact: DeliveryTimeSetting = { ...noDeliveryTimes, exact: { ...usualExact, offered: true } }
 
 function product(id: string, en: string, es: string, unitEn: string, unitEs: string, categoryId: string, unitPrice: Cents | null): Product {
   return { id, name: { en, es }, unit: { en: unitEn, es: unitEs }, categoryId, unitPrice }
@@ -119,7 +142,7 @@ function pastOrder(
   status: OrderStatus,
   lines: [string, number][],
   catalog: Product[],
-  options: { at?: string; deliverInDays?: number; requests?: [string, number][] } = {},
+  options: { at?: string; deliverInDays?: number; requests?: [string, number][]; time?: DeliveryTime } = {},
 ): PastOrder {
   return {
     reference,
@@ -128,6 +151,7 @@ function pastOrder(
     // `at` is the time sent, in UTC: 13:00 is 8 in the morning in Miami.
     sentAt: `${daysBefore(today, daysAgo)}T${options.at ?? '14:00'}:00Z`,
     deliveryDate: daysBefore(today, daysAgo - (options.deliverInDays ?? 1)),
+    ...(options.time ? { deliveryTime: options.time } : {}),
     status,
     // A delivered order was signed for mid-morning on its delivery day (15:30 UTC is 10:30 in Miami).
     ...(status === 'delivered' ? { deliveredAt: `${daysBefore(today, daysAgo - (options.deliverInDays ?? 1))}T15:30:00Z` } : {}),
@@ -191,6 +215,7 @@ function demo(today: IsoDate): Dataset {
     officeLocations: [...demoLocations, ...officeOnlyLocations],
     chef: maria,
     deliveryWeekdays: everyDay,
+    deliveryTimes: allTimes,
     catalog: { categories, products },
     // Today's orders are what the office inbox opens on: new ones to confirm, some needing a look.
     history: {
@@ -208,7 +233,7 @@ function demo(today: IsoDate): Dataset {
         at('1040', 'demo-cafe', 4, 'confirmed', [['milk', 12], ['eggs', 1], ['yogurt', 6], ['rolls', 4], ['coffee', 1]]),
       ],
       'demo-peds': [
-        at('1047', 'demo-peds', 0, 'sent', [['tomato', 3], ['mozzarella', 4], ['milk', 20], ['rolls', 6], ['coffee', 2]], { at: '12:58' }),
+        at('1047', 'demo-peds', 0, 'sent', [['tomato', 3], ['mozzarella', 4], ['milk', 20], ['rolls', 6], ['coffee', 2]], { at: '12:58', time: { kind: 'period', period: 'afternoon', from: '12:00', to: '17:00' } }),
       ],
       'demo-er': [
         at('1044', 'demo-er', 1, 'confirmed', [['milk', 6], ['yogurt', 4], ['banana', 1]], { at: '15:20', deliverInDays: 2 }),
@@ -222,7 +247,7 @@ function demo(today: IsoDate): Dataset {
         at('1046', 'riverside-kitchen', 0, 'sent', [['romaine', 4], ['onion', 3], ['potato', 4], ['milk', 36], ['eggs', 3], ['butter', 1], ['wheat', 12], ['chicken', 4], ['rice', 2], ['beans', 6], ['oil', 2]], { at: '12:30' }),
       ],
       'bayfront-banquet': [
-        at('1049', 'bayfront-banquet', 0, 'sent', [['romaine', 6], ['tomato', 8], ['lime', 4], ['cilantro', 3], ['beef', 6], ['chicken', 8], ['rolls', 30], ['butter', 2], ['oil', 3]], { at: '14:05', deliverInDays: 2, requests: [['Hass avocados, ripe', 2], ['Edible flowers', 1]] }),
+        at('1049', 'bayfront-banquet', 0, 'sent', [['romaine', 6], ['tomato', 8], ['lime', 4], ['cilantro', 3], ['beef', 6], ['chicken', 8], ['rolls', 30], ['butter', 2], ['oil', 3]], { at: '14:05', deliverInDays: 2, time: { kind: 'exact', at: '09:30' }, requests: [['Hass avocados, ripe', 2], ['Edible flowers', 1]] }),
       ],
     },
   }
@@ -272,6 +297,7 @@ function worst(today: IsoDate): Dataset {
     officeLocations: worstLocations,
     chef: worstChef,
     deliveryWeekdays: [1, 3, 5],
+    deliveryTimes: longTimes,
     catalog: { categories: worstCategories, products: worstProducts },
     history: Object.fromEntries(
       // Each location's orders get their own numbers, as real order numbers are unique.
@@ -294,6 +320,7 @@ function fresh(): Dataset {
     officeLocations: [{ id: 'new-1', name: 'Rehabilitation center kitchen', clientName: 'The hospital group' }],
     chef: { name: 'Ana Ruiz', email: 'ana.ruiz@example.com' },
     deliveryWeekdays: everyDay,
+    deliveryTimes: noDeliveryTimes,
     catalog: { categories, products },
     history: { 'new-1': [] },
   }
@@ -306,6 +333,7 @@ function one(today: IsoDate): Dataset {
     officeLocations: [{ id: 'one-1', name: 'Main kitchen', clientName: 'The hospital group', phone: '+13055550100' }],
     chef: maria,
     deliveryWeekdays: everyDay,
+    deliveryTimes: onlyExact,
     catalog: { categories, products },
     history: { 'one-1': [pastOrder('1001', 'one-1', maria, today, 2, 'confirmed', [['milk', 1]], products)] },
   }

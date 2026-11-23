@@ -56,7 +56,22 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
           <AppIcon name="settings" />
         </button>
       </div>
-      <SettingsDialog ref="settings" />
+      <SettingsDialog ref="settings">
+        <template #default="{ close }">
+          <section aria-labelledby="business-settings">
+            <h3 id="business-settings" class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.business') }}</h3>
+            <RouterLink
+              :to="{ name: 'office-delivery-times' }"
+              class="pressable mt-2 flex min-h-12 items-center gap-2 rounded-lg border border-edge px-3 font-semibold active:bg-well"
+              @click="close"
+            >
+              <AppIcon name="clock" :size="20" />
+              <span class="flex-1">{{ t('office.deliveryTimes.title') }}</span>
+              <AppIcon name="chevron-right" :size="20" class="text-muted" />
+            </RouterLink>
+          </section>
+        </template>
+      </SettingsDialog>
     </header>
 
     <p

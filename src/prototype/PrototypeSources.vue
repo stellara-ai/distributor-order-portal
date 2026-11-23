@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useQueryClient } from '@tanstack/vue-query'
 import { provide } from 'vue'
 
 import { officeSourceKey } from '@/features/office/data/source'
@@ -12,11 +13,18 @@ import type { DatasetId } from './fixtures'
 // again on the new data.
 const props = defineProps<{ dataset: DatasetId; failFirstSend: boolean; isOffline: () => boolean }>()
 
+const queryClient = useQueryClient()
 provide(
   orderingSourceKey,
   createPrototypeSource(props.dataset, { failFirstSend: props.failFirstSend, isOffline: props.isOffline }),
 )
-provide(officeSourceKey, createOfficePrototypeSource(props.dataset, { isOffline: props.isOffline }))
+provide(
+  officeSourceKey,
+  createOfficePrototypeSource(props.dataset, {
+    isOffline: props.isOffline,
+    onDeliveryTimesSaved: () => queryClient.invalidateQueries({ queryKey: ['ordering'] }),
+  }),
+)
 </script>
 
 <template>

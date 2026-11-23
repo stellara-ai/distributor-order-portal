@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
+import type { DeliveryTimeSetting } from '@core/delivery'
+
 import { type OfficeLineEdit, useOfficeSource } from './source'
 
 const root = 'office'
@@ -53,5 +55,22 @@ export function useEditLine() {
     retry: 0,
     onError: (error) => console.error('Changing the order line failed', error),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
+export function useDeliveryTimesQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'delivery-times'], queryFn: () => source.getDeliveryTimes() })
+}
+
+/** Never retried on its own: the person sees a failure and saves again, which is safe. */
+export function useSaveDeliveryTimes() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (setting: DeliveryTimeSetting) => source.saveDeliveryTimes(setting),
+    retry: 0,
+    onError: (error) => console.error('Saving the delivery times failed', error),
+    onSuccess: (saved) => queryClient.setQueryData([root, source.key, 'delivery-times'], saved),
   })
 }

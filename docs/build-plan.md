@@ -1,7 +1,7 @@
 # Build Plan
 
 **Current phase:** 1A (core ordering and invoicing, the client's request)
-**Current task:** the office prototype (slice 1, before 1.7; decided 2026-11-20). Status 2026-11-20: built on invented data and linked to the ordering prototype (the order table on desks, confirm and next on phones; inbox, order and Confirm); next, the owner tries both prototypes on a phone and a desk and corrects them, then Impeccable's finish review and DESIGN.md, then task 1.7. Briefs: `design-brief-ordering.md`, and the office surface brief in `.impeccable/surfaces/`
+**Current task:** the office prototype (slice 1, before 1.7; decided 2026-11-20). Status 2026-11-20: built on invented data and linked to the ordering prototype (the order table on desks, confirm and next on phones; inbox, order and Confirm); next, the owner tries both prototypes on a phone and a desk and corrects them. Corrections under way, in order (owner, 2026-11-23): (1) delivery date and time: built, waiting for the owner to try; (2) a chef can change a sent order until the office confirms it: not started, after (1). Then Impeccable's finish review and DESIGN.md, then task 1.7. Briefs: `design-brief-ordering.md`, and the office surface brief in `.impeccable/surfaces/`
 
 Update the two lines above as work moves. Scope and exit checks for every phase are in `roadmap.md`. This file breaks the current phases into tasks. Later phases get their task lists when the previous phase closes.
 

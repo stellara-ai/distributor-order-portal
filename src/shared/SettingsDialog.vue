@@ -135,6 +135,7 @@ function startViewLabel(view: StartView): string {
         </div>
         <p class="mt-2 text-sm text-muted">{{ t('settings.openOnHint') }}</p>
       </fieldset>
+      <slot :close="() => dialog?.close()" />
     </div>
   </dialog>
 </template>
