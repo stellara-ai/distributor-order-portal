@@ -6,7 +6,7 @@
 
 import type { IsoDate } from '@core/ordering'
 
-import type { BusinessBrand } from '@/app/brand'
+import type { BusinessBrand } from '@/shared/brand'
 
 /**
  * The prototype business's brand, from its brand board: Ivory top bar with the

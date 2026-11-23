@@ -3,6 +3,7 @@ import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescri
 import pluginVue from 'eslint-plugin-vue'
 import pluginVitest from '@vitest/eslint-plugin'
 import pluginVueI18n from '@intlify/eslint-plugin-vue-i18n'
+import { architecture } from './eslint.architecture.js'
 
 export default defineConfigWithVueTs(
   {
@@ -27,7 +28,7 @@ export default defineConfigWithVueTs(
     },
     settings: {
       'vue-i18n': {
-        localeDir: './src/app/locales/*.json',
+        localeDir: './src/shared/locales/*.json',
         messageSyntaxVersion: '^11.0.0',
       },
     },
@@ -56,5 +57,14 @@ export default defineConfigWithVueTs(
   {
     ...pluginVitest.configs.recommended,
     files: ['src/**/__tests__/*', 'supabase/functions/**/__tests__/*'],
+  },
+
+  // The folder and import rules. Warnings while the app is migrated: see docs/frontend-migration.md.
+  ...architecture({ framework: 'vue', tsconfig: './tsconfig.app.json', severity: 'warn' }),
+
+  // FA-EX-003: the prototype folders stay outside the layout, approved 2026-11-22. See docs/frontend-migration.md
+  {
+    files: ['src/prototype/**', 'src/features/*/prototype/**'],
+    rules: { 'boundaries/no-unknown-files': 'off', 'boundaries/dependencies': 'off' },
   },
 )

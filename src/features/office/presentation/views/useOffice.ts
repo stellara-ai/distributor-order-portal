@@ -1,0 +1,92 @@
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { daysBetween, type IsoDate } from '@core/ordering'
+
+import { useFormat } from '@/shared/format'
+import { useConnection } from '@/shared/connection'
+import { useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
+import { useConfirmNotice } from '../components/confirmNotice'
+
+/**
+ * What every office order screen needs: the orders, today, labels for delivery
+ * days, and Confirm with its in-progress and failed states. Call once per screen.
+ */
+export function useOffice() {
+  const { t } = useI18n()
+  const format = useFormat()
+  const online = useConnection()
+  const session = useOfficeSessionQuery()
+  const orders = useOfficeOrdersQuery()
+  const confirm = useConfirmOrder()
+  const notice = useConfirmNotice()
+
+  const today = computed(() => session.data.value?.today)
+  const all = computed(() => orders.data.value ?? [])
+  const loading = computed(() => session.isPending.value || orders.isPending.value)
+  const failed = computed(() => session.isError.value || orders.isError.value)
+
+  /** "Today", "Tomorrow", or the date. */
+  function deliveryLabel(date: IsoDate, style: 'short' | 'long' = 'short'): string {
+    if (today.value) {
+      const days = daysBetween(today.value, date)
+      if (days === 0) return t('office.today')
+      if (days === 1) return t('office.tomorrow')
+    }
+    return format.day(date, style)
+  }
+
+  /** The order being confirmed right now. */
+  const confirming = ref<string>()
+
+  /**
+   * Confirms one order; resolves to whether it worked. Confirming twice is harmless.
+   * Either way a notice follows on every office screen: Confirmed with Undo, or Not
+   * confirmed with Try again, so a failure on a row that is not open is never missed.
+   */
+  async function confirmOne(reference: string): Promise<boolean> {
+    confirming.value = reference
+    const order = all.value.find((item) => item.reference === reference)
+    const label = order ? `${order.location.name}${t('order.summary.separator')}${deliveryLabel(order.deliveryDate)}` : ''
+    try {
+      await confirm.mutateAsync(reference)
+      notice.show({ kind: 'confirmed', references: [reference], label })
+      return true
+    } catch {
+      notice.show({ kind: 'failed', references: [reference], label })
+      return false
+    } finally {
+      confirming.value = undefined
+    }
+  }
+
+  /** True while "Confirm all ready" works through its orders. */
+  const confirmingMany = ref(false)
+
+  /**
+   * Confirms several orders in turn ("Confirm all ready"). One notice follows: Confirmed
+   * with one Undo for them all, or, if any failed, Not confirmed with Try again for those.
+   */
+  async function confirmMany(references: string[]): Promise<void> {
+    confirmingMany.value = true
+    const failed: string[] = []
+    for (const reference of references) {
+      try {
+        await confirm.mutateAsync(reference)
+      } catch {
+        failed.push(reference)
+      }
+    }
+    confirmingMany.value = false
+    const done = failed.length === 0
+    const affected = done ? references : failed
+    notice.show({ kind: done ? 'confirmed' : 'failed', references: affected, label: t('office.notice.orders', affected.length) })
+  }
+
+  function retry() {
+    session.refetch()
+    orders.refetch()
+  }
+
+  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, confirmingMany, confirmMany, retry }
+}

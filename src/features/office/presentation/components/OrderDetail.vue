@@ -1,0 +1,192 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { lineAmount } from '@core/money'
+import { canChangeOrder } from '@core/orderChanges'
+import { summarizeSentOrder } from '@core/ordering'
+
+import { useFormat } from '@/shared/format'
+import type { AppLocale } from '@/shared/i18n'
+import { removalReasonLabel } from '@/shared/removalReason'
+import AppIcon from '@/shared/AppIcon.vue'
+import type { OfficeOrder } from '../../model'
+import { orderNotes, totalIsPartial } from './inbox'
+import LineEditor, { type EditorLine } from './LineEditor.vue'
+import OfficeStatusChip from './OfficeStatusChip.vue'
+import { useReview } from './review'
+import SenderContact from './SenderContact.vue'
+
+/**
+ * One order as the office reads it, the same on a phone and a desk: where it goes
+ * and when, what needs a look, then every line and request with its price and
+ * amount. Until the order is delivered, each line opens to change its quantity,
+ * price it, or remove it; what the chef ordered stays beside any change.
+ */
+const props = defineProps<{
+  order: OfficeOrder
+  deliveryLabel: string
+  /** Its delivery day passed while it waited to be confirmed. */
+  late: boolean
+}>()
+
+const { t, locale } = useI18n()
+const format = useFormat()
+const editor = ref<InstanceType<typeof LineEditor>>()
+const { markReviewed } = useReview()
+
+// Reaching a line without a price, by Review, a tap, Tab or a click, counts as having seen it.
+function onLineReached(row: EditorLine) {
+  if (row.unitPrice === null && row.quantity > 0) markReviewed(props.order.reference)
+}
+
+const summary = computed(() => summarizeSentOrder(props.order))
+const notes = computed(() => orderNotes(props.order))
+const lang = computed(() => locale.value as AppLocale)
+const editable = computed(() => canChangeOrder(props.order.status))
+
+// Products first, then requests; a request the chef left at zero was never ordered.
+const rows = computed<EditorLine[]>(() => [
+  ...props.order.lines.map((line) => ({
+    target: { kind: 'product' as const, productId: line.productId },
+    name: line.name[lang.value],
+    unit: line.unit[lang.value],
+    quantity: line.quantity,
+    unitPrice: line.unitPrice,
+    change: line.change,
+  })),
+  ...props.order.requests
+    .filter((request) => request.quantity > 0 || request.change)
+    .map((request) => ({
+      target: { kind: 'request' as const, requestId: request.id },
+      name: request.text,
+      quantity: request.quantity,
+      unitPrice: request.unitPrice ?? null,
+      change: request.change,
+    })),
+])
+
+function rowKey(row: EditorLine): string {
+  return row.target.kind === 'product' ? `p-${row.target.productId}` : `r-${row.target.requestId}`
+}
+</script>
+
+<template>
+  <article :aria-labelledby="`order-${order.reference}`">
+    <!-- On a desk the order's name stays in view while its lines scroll, so a jump to a line never loses which order it is. -->
+    <header
+      class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:bg-ground desk:px-6 desk:pt-5 desk:pb-3"
+    >
+      <div class="min-w-0">
+        <h2 :id="`order-${order.reference}`" class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+          {{ order.location.name }}
+        </h2>
+        <p class="text-muted [overflow-wrap:anywhere]">
+          {{ order.location.clientName }}{{ t('order.summary.separator') }}{{ t('office.orderRef', { reference: order.reference }) }}
+        </p>
+        <SenderContact :order="order" />
+      </div>
+      <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" class="mt-1" />
+    </header>
+
+    <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
+      <div>
+        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.due') }}</dt>
+        <dd class="font-semibold" :class="late ? 'text-problem' : ''">
+          <span class="block">{{ deliveryLabel }}</span>
+          <span v-if="late" class="block text-sm">{{ t('office.late') }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.productsLabel') }}</dt>
+        <dd class="tabular font-semibold">{{ summary.productCount }}</dd>
+      </div>
+    </dl>
+
+    <div
+      v-if="notes.requests > 0 || notes.unpriced > 0"
+      class="mt-4 space-y-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting"
+      role="note"
+    >
+      <p v-if="notes.requests > 0" class="flex items-start gap-2 font-semibold">
+        <AppIcon name="note" :size="18" class="mt-0.5" />
+        <span>{{ t('office.requestsNote') }}</span>
+      </p>
+      <p v-if="notes.unpriced > 0" class="flex items-start gap-2 font-semibold">
+        <AppIcon name="alert" :size="18" class="mt-0.5" />
+        <span>{{ t('office.unpricedNote', notes.unpriced) }}</span>
+      </p>
+    </div>
+
+    <div
+      class="mt-5 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 border-b border-line-strong pr-3 pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"
+    >
+      <span class="text-right">{{ t('office.lines.quantity') }}</span>
+      <span class="flex justify-between gap-3">
+        <span>{{ t('office.lines.product') }}</span>
+        <span>{{ t('office.lines.amount') }}</span>
+      </span>
+    </div>
+    <ul>
+      <!--
+        The name gets the full width; unit, price and amount share the line below it.
+        A changed quantity shows what the chef ordered under it, crossed out; a removed
+        line is crossed out with its reason. The keyboard moves between lines with the arrows.
+      -->
+      <li v-for="row in rows" :key="rowKey(row)" class="border-b border-line">
+        <component
+          :is="editable ? 'button' : 'div'"
+          :type="editable ? 'button' : undefined"
+          :data-line="editable ? '' : undefined"
+          :data-needs-look="editable && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
+          class="grid w-full grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 pr-3 text-left"
+          :class="[
+            editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
+            row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
+          ]"
+          :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
+          @focus="onLineReached(row)"
+          @click="onLineReached(row); editable && editor?.open(row)"
+        >
+          <span class="tabular text-right">
+            <span class="block text-lg font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">
+              {{ format.quantity(row.quantity) }}
+            </span>
+            <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
+          </span>
+          <span class="min-w-0">
+            <span class="block font-semibold [overflow-wrap:anywhere]" :class="row.quantity === 0 ? 'text-muted line-through' : ''">
+              {{ row.name }}
+            </span>
+            <span class="flex flex-wrap items-baseline justify-between gap-x-3">
+              <span class="text-sm text-muted">
+                {{ row.unit ?? t('office.notInCatalog')
+                }}<template v-if="row.unitPrice !== null">{{ t('order.summary.separator') }}{{ format.money(row.unitPrice) }}</template>
+              </span>
+              <span
+                v-if="row.quantity > 0"
+                class="tabular ml-auto font-semibold"
+                :class="row.unitPrice === null ? 'text-waiting' : ''"
+              >
+                {{ row.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(row.unitPrice, row.quantity)) }}
+              </span>
+            </span>
+            <span v-if="row.change?.reason" class="mt-0.5 block text-sm font-semibold text-problem">
+              {{ t('order.changes.removed', { reason: removalReasonLabel(t, row.change.reason) }) }}
+            </span>
+            <span v-else-if="row.change" class="mt-0.5 block text-sm font-semibold text-waiting">{{ t('order.changes.changed') }}</span>
+          </span>
+        </component>
+      </li>
+    </ul>
+
+    <p class="mt-3 flex items-baseline justify-between gap-3 pr-3">
+      <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
+      <span class="text-right">
+        <span class="tabular block text-2xl font-bold">{{ format.money(summary.total) }}</span>
+        <span v-if="totalIsPartial(order)" class="block text-sm text-muted">{{ t('office.soFar') }}</span>
+      </span>
+    </p>
+    <LineEditor ref="editor" :order="order" />
+  </article>
+</template>

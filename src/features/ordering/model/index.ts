@@ -1,0 +1,59 @@
+import type { Cents, Thousandths } from '@core/money'
+import type { IsoDate, Weekday } from '@core/ordering'
+import type { OrderStatus } from '@core/orderStatus'
+
+import type { BusinessBrand } from '@/shared/brand'
+import type { LocalizedText, Location, OfficeRequest } from '@/shared/orderTypes'
+
+export type { LocalizedText, Location, OfficeRequest, OrderPerson, PastOrder, PastOrderLine } from '@/shared/orderTypes'
+
+export interface Category {
+  id: string
+  name: LocalizedText
+}
+
+export interface Product {
+  id: string
+  name: LocalizedText
+  /** How it is sold, such as "Case · 24 ct". */
+  unit: LocalizedText
+  categoryId: string
+  /** This client's price. Null when the business has not priced it yet. */
+  unitPrice: Cents | null
+  /** A photo the business uploaded. Optional: the name and unit identify the product. */
+  photo?: string
+}
+
+/** What the signed-in user may order for, and the business's delivery settings. */
+export interface OrderingSession {
+  /** The business's colours and logo. None until the business sets them: the screens then show Stellara's defaults. */
+  brand?: BusinessBrand
+  locations: Location[]
+  deliveryWeekdays: Weekday[]
+  /** Today in the business's time zone. */
+  today: IsoDate
+}
+
+export interface Catalog {
+  /** In the order the business lists them. */
+  categories: Category[]
+  products: Product[]
+}
+
+/** A product this location orders, with the quantity it orders most often. */
+export interface UsualLine {
+  productId: string
+  usualQuantity: Thousandths
+}
+
+export type { OrderStatus }
+
+export interface OrderSubmission {
+  /** The same key on every attempt to send one draft, so a retry never makes a second order. */
+  submitKey: string
+  locationId: string
+  deliveryDate: IsoDate
+  note: string
+  lines: { productId: string; quantity: Thousandths }[]
+  requests: OfficeRequest[]
+}

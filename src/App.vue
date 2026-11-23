@@ -2,7 +2,7 @@
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { usePreferencesStore } from './app/preferences'
+import { usePreferencesStore } from './shared/preferences'
 
 const { t, locale } = useI18n()
 
