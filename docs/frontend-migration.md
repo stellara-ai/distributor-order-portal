@@ -32,7 +32,7 @@ No test renders a `.vue` file. A move is proven by the type check, the build and
 
 Features: `office`, `ordering`.
 
-Not yet placed (not part of Part A or Part B; see "Waiting on the owner"): `src/main.ts` and `src/App.vue` (belong in `src/app`), and `src/features/*/model.ts` (a file where the rules expect a `model/` folder).
+Not yet placed (not part of Part A or Part B; see "Waiting on the owner"): `src/main.ts` and `src/App.vue` (belong in `src/app`).
 
 ## Baseline
 
@@ -43,18 +43,18 @@ Counts are lint warnings unless marked. "At start" is the first lint run with th
 | Files outside a layer | 8 (6 in `src/prototype`, 2 entry files) | 2 (the 6 are covered by FA-EX-003) |
 | Feature imports `app` | 37 | 0 |
 | Cross-feature import (office imports ordering) | 7 | 0 (1 left in the office prototype's test, covered by FA-EX-003) |
-| `data/` or `state/` importing `model.ts`, read by lint as an upward import | 4 | 4 |
+| `data/` or `state/` importing `model.ts`, read by lint as an upward import | 4 | 0 |
 | False positive: a test importing `node:fs` | 1 | 0 (config fixed) |
 | Network call outside the data layer | 0 | 0 |
 | Server data copied into a store | 0 (by review) | 0 |
 | Size signal (file over 200 lines) | 3 | 3 |
-| **Total lint warnings** | **60** | **9** |
+| **Total lint warnings** | **60** | **5** |
 
 Not counted by lint (found by review, listed under Part B): 8 components that read a query, a store or the route, plus 3 through the send lock; 3 module-level stores; 4 places where view state is not in the URL; 10 size signals by template length or props.
 
 ## Enforcement
 
-- Lint warnings allowed (`--max-warnings`): **9** (60 on the first run, 51 after step 1, 14 after step 2)
+- Lint warnings allowed (`--max-warnings`): **5** (60 on the first run, 51 after step 1, 14 after step 2, 9 after step 3)
 - Import rules: warning
 - Network rules: warning
 - Size signals: warning
@@ -73,8 +73,10 @@ Status is one of: to do, in progress, done, skipped.
 |---|---|---|---|---|---|
 | 1 | Lint rules on as warnings, ratchet recorded, `core` layer added | change | done | `2317dbe` | Dev dependencies added with the owner's yes: `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`. Ratchet 51 |
 | 2 | Move the five `src/app` modules that features import (`format`, `i18n`, `brand`, `preferences`, `SettingsDialog.vue`) to `src/shared` | move | done | `321943e` | Untested move: proven by type check, build and lint. Moved with them, so `shared` does not import `app`: `appearance.ts` (only `preferences` and the settings dialog use it), the `locales/` folder (`i18n.ts` loads it; the translation lint now reads `src/shared/locales`), and the tests of `brand`, `i18n` and `appearance`. Ratchet 51 to 14 |
-| 3 | Move `NumberPad.vue`, `keypad.ts`, `removalReason.ts` and the shared order types to `src/shared` | move | done | this commit | Untested move, except `keypad.ts`, whose test moved with it. The types both features read (`LocalizedText`, `Location`, `PastOrderLine`, `OfficeRequest`, `OrderPerson`, `PastOrder`) are now in `src/shared/orderTypes.ts`, cut from `ordering/model.ts` unchanged; `ordering/model.ts` re-exports them, so ordering's own files keep their imports. Office's production code no longer imports ordering; the one import left is the office prototype's test, which uses the ordering prototype by decision (FA-EX-003). Ratchet 14 to 9 |
-| 4 | Sort each feature's `presentation/` into `views/` and `components/`, office first | move | to do | | Untested move. Moves and import paths only |
+| 3 | Move `NumberPad.vue`, `keypad.ts`, `removalReason.ts` and the shared order types to `src/shared` | move | done | `9eea7a8` | Untested move, except `keypad.ts`, whose test moved with it. The types both features read (`LocalizedText`, `Location`, `PastOrderLine`, `OfficeRequest`, `OrderPerson`, `PastOrder`) are now in `src/shared/orderTypes.ts`, cut from `ordering/model.ts` unchanged; `ordering/model.ts` re-exports them, so ordering's own files keep their imports. Office's production code no longer imports ordering; the one import left is the office prototype's test, which uses the ordering prototype by decision (FA-EX-003). Ratchet 14 to 9 |
+| 4a | Turn each feature's `model.ts` into a `model/` folder (`model/index.ts`) | move | done | this commit | Added with the owner's yes on 2026-11-22, before the sort: lint reads a `model.ts` file as "the feature", so every view and component importing it would have been flagged (20 new warnings in a trial of step 4). No import path changed: `../model` resolves to the folder. Ratchet 9 to 5 |
+| 4b | Sort office's `presentation/` into `views/` and `components/` | move | to do | | Untested move. Moves and import paths only |
+| 4c | Sort ordering's `presentation/` into `views/` and `components/` | move | to do | | Untested move. Moves and import paths only |
 
 ### Part B (not approved, do not start)
 
@@ -98,4 +100,4 @@ These change behaviour, and no test renders a component yet.
 ## Waiting on the owner
 
 - Part B needs its own approval, and a way to render components in tests first (a new dev dependency).
-- Not in Part A or Part B, undecided: move `src/main.ts` and `src/App.vue` into `src/app` (2 warnings); turn each feature's `model.ts` into a `model/` folder (4 warnings), and move the pure rules that sit in `presentation/` (`inbox.ts`, `history.ts`, `search.ts`) there with their tests.
+- Not in Part A or Part B, undecided: move `src/main.ts` and `src/App.vue` into `src/app` (2 warnings); move the pure rules that sit in `presentation/` (`inbox.ts`, `history.ts`, `search.ts`) into `model/` with their tests.
