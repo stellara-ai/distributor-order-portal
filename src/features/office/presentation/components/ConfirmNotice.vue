@@ -5,10 +5,10 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import { useUndoConfirm } from '../data/queries'
+import { useUndoConfirm } from '../../data/queries'
 import { useConfirmNotice } from './confirmNotice'
 import { undoKeyLabel } from './undoKey'
-import { useOffice } from './useOffice'
+import { useOffice } from '../views/useOffice'
 
 /**
  * "Confirmed · Main kitchen · Tomorrow", with Undo, after each confirmation. It goes

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { OfficeOrder } from '../../model'
+import type { OfficeOrder } from '../../../model'
 import { filterOrders, isLate, needsALook, totalIsPartial, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
 
 function order(

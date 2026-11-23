@@ -10,9 +10,9 @@ import { MAX_PRICE_DIGITS } from '@/shared/keypad'
 import NumberPad from '@/shared/NumberPad.vue'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
-import { useEditLine } from '../data/queries'
-import type { LineTarget } from '../data/source'
-import type { OfficeOrder } from '../model'
+import { useEditLine } from '../../data/queries'
+import type { LineTarget } from '../../data/source'
+import type { OfficeOrder } from '../../model'
 
 /** One line as the editor shows it: a catalog product or a request, with what the chef ordered. */
 export interface EditorLine {

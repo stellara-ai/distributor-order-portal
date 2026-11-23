@@ -8,7 +8,7 @@ import type { IsoDate } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
-import type { OfficeOrder } from '../model'
+import type { OfficeOrder } from '../../model'
 import { isLate, needsALook, orderNotes, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 

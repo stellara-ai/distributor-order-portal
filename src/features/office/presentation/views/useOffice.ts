@@ -5,8 +5,8 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
-import { useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../data/queries'
-import { useConfirmNotice } from './confirmNotice'
+import { useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
+import { useConfirmNotice } from '../components/confirmNotice'
 
 /**
  * What every office order screen needs: the orders, today, labels for delivery

@@ -7,7 +7,7 @@ import { applyBrand } from '@/shared/brand'
 import SettingsDialog from '@/shared/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
-import { useOfficeSessionQuery } from '../data/queries'
+import { useOfficeSessionQuery } from '../../data/queries'
 import ConfirmNotice from './ConfirmNotice.vue'
 
 /**

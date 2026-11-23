@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { IsoDate } from '@core/ordering'
 
-import type { OfficeOrder } from '../model'
+import type { OfficeOrder } from '../../model'
 import { filterOrders, type InboxFilter, inboxFilters, isLate } from './inbox'
 
 /**

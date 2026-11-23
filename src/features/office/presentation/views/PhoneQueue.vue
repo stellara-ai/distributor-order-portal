@@ -6,10 +6,10 @@ import { orderHasChanges } from '@core/orderChanges'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import { filterOrders, isLate, needsALook, progress, sortOrders } from './inbox'
-import { useReview } from './review'
-import OfficeLayout from './OfficeLayout.vue'
-import OrderDetail from './OrderDetail.vue'
+import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
+import { useReview } from '../components/review'
+import OfficeLayout from '../components/OfficeLayout.vue'
+import OrderDetail from '../components/OrderDetail.vue'
 import { useOffice } from './useOffice'
 
 /**

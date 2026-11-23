@@ -7,7 +7,7 @@ import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import type { OfficeOrder } from '../model'
+import type { OfficeOrder } from '../../model'
 
 /**
  * "Sent … by María López", where the name opens how to reach her: on a phone, a

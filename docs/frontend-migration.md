@@ -48,13 +48,14 @@ Counts are lint warnings unless marked. "At start" is the first lint run with th
 | Network call outside the data layer | 0 | 0 |
 | Server data copied into a store | 0 (by review) | 0 |
 | Size signal (file over 200 lines) | 3 | 3 |
-| **Total lint warnings** | **60** | **5** |
+| Component imports `data/` or a view's wiring (Part B, B1; shown once files are sorted) | not visible | 5 (office) |
+| **Total lint warnings** | **60** | **10** |
 
 Not counted by lint (found by review, listed under Part B): 8 components that read a query, a store or the route, plus 3 through the send lock; 3 module-level stores; 4 places where view state is not in the URL; 10 size signals by template length or props.
 
 ## Enforcement
 
-- Lint warnings allowed (`--max-warnings`): **5** (60 on the first run, 51 after step 1, 14 after step 2, 9 after step 3)
+- Lint warnings allowed (`--max-warnings`): **10** (60 on the first run, 51 after step 1, 14 after step 2, 9 after step 3, 5 after step 4a)
 - Import rules: warning
 - Network rules: warning
 - Size signals: warning
@@ -74,8 +75,8 @@ Status is one of: to do, in progress, done, skipped.
 | 1 | Lint rules on as warnings, ratchet recorded, `core` layer added | change | done | `2317dbe` | Dev dependencies added with the owner's yes: `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`. Ratchet 51 |
 | 2 | Move the five `src/app` modules that features import (`format`, `i18n`, `brand`, `preferences`, `SettingsDialog.vue`) to `src/shared` | move | done | `321943e` | Untested move: proven by type check, build and lint. Moved with them, so `shared` does not import `app`: `appearance.ts` (only `preferences` and the settings dialog use it), the `locales/` folder (`i18n.ts` loads it; the translation lint now reads `src/shared/locales`), and the tests of `brand`, `i18n` and `appearance`. Ratchet 51 to 14 |
 | 3 | Move `NumberPad.vue`, `keypad.ts`, `removalReason.ts` and the shared order types to `src/shared` | move | done | `9eea7a8` | Untested move, except `keypad.ts`, whose test moved with it. The types both features read (`LocalizedText`, `Location`, `PastOrderLine`, `OfficeRequest`, `OrderPerson`, `PastOrder`) are now in `src/shared/orderTypes.ts`, cut from `ordering/model.ts` unchanged; `ordering/model.ts` re-exports them, so ordering's own files keep their imports. Office's production code no longer imports ordering; the one import left is the office prototype's test, which uses the ordering prototype by decision (FA-EX-003). Ratchet 14 to 9 |
-| 4a | Turn each feature's `model.ts` into a `model/` folder (`model/index.ts`) | move | done | this commit | Added with the owner's yes on 2026-11-22, before the sort: lint reads a `model.ts` file as "the feature", so every view and component importing it would have been flagged (20 new warnings in a trial of step 4). No import path changed: `../model` resolves to the folder. Ratchet 9 to 5 |
-| 4b | Sort office's `presentation/` into `views/` and `components/` | move | to do | | Untested move. Moves and import paths only |
+| 4a | Turn each feature's `model.ts` into a `model/` folder (`model/index.ts`) | move | done | `a0f2b50` | Added with the owner's yes on 2026-11-22, before the sort: lint reads a `model.ts` file as "the feature", so every view and component importing it would have been flagged (20 new warnings in a trial of step 4). No import path changed: `../model` resolves to the folder. Ratchet 9 to 5 |
+| 4b | Sort office's `presentation/` into `views/` and `components/` | move | done | this commit | Untested move. Moves and import paths only. Views: the three route screens, `DeskInbox.vue` and `PhoneQueue.vue` (the two halves of the inbox), and `useOffice.ts` (wiring, with the views). Components: the rest, with the helpers they use (`inbox.ts` and its test, `review.ts`, `confirmNotice.ts`, `undoKey.ts`). Ratchet raised 5 to 10 with the owner's yes: the move shows 5 imports that were already there, all Part B item B1 (`ConfirmNotice.vue` to `data/` and `useOffice`, `LineEditor.vue` to `data/` twice, `OfficeLayout.vue` to `data/`) |
 | 4c | Sort ordering's `presentation/` into `views/` and `components/` | move | to do | | Untested move. Moves and import paths only |
 
 ### Part B (not approved, do not start)

@@ -1,6 +1,6 @@
 import { readonly, ref } from 'vue'
 
-import type { OfficeOrder } from '../model'
+import type { OfficeOrder } from '../../model'
 import { needsALook } from './inbox'
 
 /**
