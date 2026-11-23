@@ -1,0 +1,16 @@
+import { createApp } from 'vue'
+import { createPinia } from 'pinia'
+import { VueQueryPlugin } from '@tanstack/vue-query'
+
+import { configureApi, httpTransport } from '@/shared/api/client'
+
+import App from './App.vue'
+import { fakeTransport } from './fakeApi'
+import { router } from './router'
+
+const apiUrl: string | undefined = import.meta.env.VITE_API_URL
+
+// With no API address set, the starter talks to the in-memory fake.
+configureApi({ transport: apiUrl ? httpTransport(apiUrl) : fakeTransport() })
+
+createApp(App).use(createPinia()).use(router).use(VueQueryPlugin).mount('#app')

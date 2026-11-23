@@ -1,0 +1,14 @@
+// ESLint runs the architecture rules only; oxlint covers everything else.
+import tseslint from 'typescript-eslint'
+
+import { architecture } from './eslint.architecture.js'
+
+export default [
+  { ignores: ['dist'] },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } },
+  },
+  // What may import what, and where network calls live.
+  ...architecture({ framework: 'react', tsconfig: './tsconfig.app.json' }),
+]

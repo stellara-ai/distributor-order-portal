@@ -1,0 +1,73 @@
+/**
+ * The one API client. Only a feature's `data/` folder imports it; lint enforces that.
+ * The app chooses the transport once at start-up, so tests and the example can run
+ * without a server.
+ */
+export interface ApiRequest {
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  path: string
+  body?: unknown
+}
+
+export interface ApiResponse {
+  status: number
+  body: unknown
+}
+
+export type Transport = (request: ApiRequest) => Promise<ApiResponse>
+
+/** The one error shape. `data/` throws it; views turn `code` into a message. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: string
+
+  constructor(status: number, code: string, message: string) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+  }
+}
+
+export function httpTransport(baseUrl: string): Transport {
+  return async ({ method, path, body }) => {
+    const init: RequestInit = { method }
+    if (body !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' }
+      init.body = JSON.stringify(body)
+    }
+    const response = await fetch(baseUrl + path, init)
+    const text = await response.text()
+    return { status: response.status, body: text === '' ? null : JSON.parse(text) }
+  }
+}
+
+let transport: Transport | undefined
+
+/** Called once by the app before it mounts. */
+export function configureApi(options: { transport: Transport }): void {
+  transport = options.transport
+}
+
+async function request<T>(method: ApiRequest['method'], path: string, body?: unknown): Promise<T> {
+  if (!transport) throw new Error('configureApi() must be called before the first request')
+  let response: ApiResponse
+  try {
+    response = await transport({ method, path, body })
+  } catch (cause) {
+    throw new ApiError(0, 'network', cause instanceof Error ? cause.message : 'The request could not be sent')
+  }
+  if (response.status >= 400) {
+    const problem = response.body as { code?: string; message?: string } | null
+    throw new ApiError(response.status, problem?.code ?? 'unknown', problem?.message ?? `Request failed (${response.status})`)
+  }
+  return response.body as T
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>('GET', path),
+  post: <T>(path: string, body: unknown) => request<T>('POST', path, body),
+  put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),
+  patch: <T>(path: string, body: unknown) => request<T>('PATCH', path, body),
+  delete: <T>(path: string) => request<T>('DELETE', path),
+}

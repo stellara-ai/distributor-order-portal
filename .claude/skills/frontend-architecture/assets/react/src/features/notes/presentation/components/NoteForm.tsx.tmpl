@@ -1,0 +1,47 @@
+import type { NoteTextProblem } from '../../model/note'
+
+interface NoteFormProps {
+  text: string
+  problem: NoteTextProblem | null
+  sending: boolean
+  failed: boolean
+  maxLength: number
+  onTextChange: (text: string) => void
+  onAdd: () => void
+}
+
+// Renders props and calls back: no query, no store.
+export function NoteForm({ text, problem, sending, failed, maxLength, onTextChange, onAdd }: NoteFormProps) {
+  const tooLong = problem === 'tooLong'
+
+  return (
+    <form
+      className="note-form"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onAdd()
+      }}
+    >
+      <label htmlFor="note-text">New note</label>
+      <textarea
+        id="note-text"
+        rows={3}
+        value={text}
+        aria-describedby={tooLong || failed ? 'note-problem' : undefined}
+        onChange={(event) => onTextChange(event.target.value)}
+      />
+      {tooLong ? (
+        <p id="note-problem" role="alert">
+          Keep it to {maxLength} characters or fewer.
+        </p>
+      ) : failed ? (
+        <p id="note-problem" role="alert">
+          The note was not added. Try again.
+        </p>
+      ) : null}
+      <button type="submit" disabled={problem !== null || sending}>
+        {sending ? 'Adding…' : 'Add note'}
+      </button>
+    </form>
+  )
+}

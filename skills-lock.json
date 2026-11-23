@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "skills": {
+    "frontend-architecture": {
+      "source": "stellara-ai/stellara-skills",
+      "ref": "frontend-v1.0.0",
+      "commit": "ef363d22deccedd67e01f20b89bf7870fd98e5f3",
+      "sourceType": "github",
+      "skillPath": "skills/engineering/frontend-architecture/SKILL.md",
+      "computedHash": "80828b96cca12c47bc2f0b823b424f7e0586c724802a66ac4c6a1a3ec32ed1e0"
+    },
+    "vue-best-practices": {
+      "source": "vuejs-ai/skills",
+      "ref": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "sourceType": "github",
+      "skillPath": "skills/vue-best-practices/SKILL.md",
+      "computedHash": "2b4ee45c8b9d77d99896c510ca1c0ecb56914b7bdda84dcbd872f3941d3b9f54"
+    },
+    "vue-pinia-best-practices": {
+      "source": "vuejs-ai/skills",
+      "ref": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "commit": "198f0cd8f7f9c0a3d9b566ccc16de6677519ee78",
+      "sourceType": "github",
+      "skillPath": "skills/vue-pinia-best-practices/SKILL.md",
+      "computedHash": "3f7ab354e80570361571e9dbb6d90b9495d2d214c15fca788da6b8a181cd1cff"
+    }
+  }
+}

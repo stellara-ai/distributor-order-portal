@@ -1,0 +1,22 @@
+import type { Transport } from '@/shared/api/client'
+
+/**
+ * An in-memory stand-in for the server, so the starter runs with no backend.
+ * Delete this file and the line that uses it in main.ts when a real API exists.
+ */
+export function fakeTransport(): Transport {
+  const notes = [{ id: '1', text: 'Delete the fake API when the real one exists', createdAt: new Date().toISOString() }]
+
+  return async ({ method, path, body }) => {
+    if (method === 'GET' && path === '/notes') return { status: 200, body: [...notes] }
+    if (method === 'POST' && path === '/notes') {
+      const text = String((body as { text?: unknown } | null)?.text ?? '').trim()
+      // The server enforces the rule the browser also checks.
+      if (text === '' || text.length > 280) return { status: 422, body: { code: 'invalidNote', message: 'The note is empty or too long' } }
+      const note = { id: String(notes.length + 1), text, createdAt: new Date().toISOString() }
+      notes.unshift(note)
+      return { status: 201, body: note }
+    }
+    return { status: 404, body: { code: 'notFound', message: `No route for ${method} ${path}` } }
+  }
+}

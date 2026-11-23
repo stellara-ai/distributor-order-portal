@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest'
+
+import { checkNoteText, matchesSearch, NOTE_MAX_LENGTH, parseNote } from '../note'
+
+const note = { id: '1', text: 'Order more Limes', createdAt: '2026-01-01T00:00:00.000Z' }
+
+describe('checkNoteText', () => {
+  it('accepts text within the limit', () => {
+    expect(checkNoteText('Call the supplier')).toBeNull()
+  })
+
+  it('rejects text that is empty once trimmed', () => {
+    expect(checkNoteText('   ')).toBe('empty')
+  })
+
+  it('rejects text over the limit', () => {
+    expect(checkNoteText('x'.repeat(NOTE_MAX_LENGTH + 1))).toBe('tooLong')
+  })
+})
+
+describe('matchesSearch', () => {
+  it('matches any note when the search is empty', () => {
+    expect(matchesSearch(note, '  ')).toBe(true)
+  })
+
+  it('ignores case', () => {
+    expect(matchesSearch(note, 'limes')).toBe(true)
+  })
+
+  it('does not match other text', () => {
+    expect(matchesSearch(note, 'lemons')).toBe(false)
+  })
+})
+
+describe('parseNote', () => {
+  it('returns a well-formed note', () => {
+    expect(parseNote({ ...note, extra: true })).toEqual(note)
+  })
+
+  it('throws on anything else', () => {
+    expect(() => parseNote({ id: 1 })).toThrow(TypeError)
+  })
+})

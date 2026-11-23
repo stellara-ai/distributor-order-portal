@@ -1,0 +1,12 @@
+import { api } from '@/shared/api/client'
+
+import { type Note, parseNote } from '../model/note'
+
+export async function listNotes(): Promise<Note[]> {
+  const raw = await api.get<unknown[]>('/notes')
+  return raw.map(parseNote)
+}
+
+export async function addNote(text: string): Promise<Note> {
+  return parseNote(await api.post<unknown>('/notes', { text }))
+}

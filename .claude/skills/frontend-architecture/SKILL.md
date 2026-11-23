@@ -1,0 +1,122 @@
+---
+name: frontend-architecture
+description: "House rules for how a Vue or React app is laid out: feature folders and what may import what, one data-access layer between components and the API, one home each for server state, global client state and local state, and when a component must be split. Use when scaffolding a new Vue or React project (including from an empty folder), adding a feature or screen, deciding where a file, store, composable or hook belongs, refactoring structure, reviewing or auditing frontend code architecture, or migrating an existing Vue or React app to these rules in stages. Reads package.json to pick Vue or React and loads the matching framework skills. Not for visual design, styling, animation or accessibility review, and not for backend, database or API design: production-app-blueprint sets those."
+---
+
+# Frontend architecture
+
+Version: v1.0 · 2026-11-22 (v1.0: first version: five rules, scaffold, review and retrofit modes) · Decisions: `DECISIONS.md` in the stellara-skills repo.
+
+How a Vue or React app is laid out, so that any feature can be changed, moved or deleted without reading the others. The rules are few and each has a reason; apply the reason when a case does not fit the wording.
+
+## Where this skill sits
+
+- **Above it:** `production-app-blueprint` sets the four layers, use cases as the only write path, validation, the single error shape and the Definition of Done. This skill is its front-end detail and never overrides it. A project's own CLAUDE.md overrides both.
+- **Below it:** the framework skills (`vue-best-practices` and `vue-pinia-best-practices`; a React skill if one is installed) decide how a component, composable, hook, store or test is written. This skill decides only where things live and what may import what.
+- **Not here:** visual design, component internals, testing technique, anything on the server.
+
+## Step 1: find the framework
+
+Read `package.json` at the project root (in a monorepo, ask which app).
+
+| Found | Do |
+|---|---|
+| `vue` in dependencies | Read `references/vue.md`. Load `vue-best-practices`, and `vue-pinia-best-practices` when the task touches a store. The Vue Router and testing skills are not part of the standard install; use them only if the project has them |
+| `react` in dependencies | Read `references/react.md`. Use a React framework skill only if one is installed; do not install one unasked |
+| Both | Ask which one the task is about |
+| No `package.json` | An empty project. Read `references/scaffold.md` and ask which framework and stack before creating anything. Never guess |
+
+Read only the reference for the framework found. If a Vue skill named above is not installed, say so once and carry on with `references/vue.md`.
+
+The framework skills' examples sometimes fetch inside a component or a store, or keep server data in a store. Where an example of theirs disagrees with the five rules below, the rules win; `references/vue.md` lists the known cases.
+
+## Step 2: pick the mode
+
+| The request | Mode | Read |
+|---|---|---|
+| Empty folder, "start a project" | Scaffold | `references/scaffold.md` |
+| A new feature, screen, store, composable or hook | Add | The rules below and the framework reference |
+| Moving or restructuring code in an app that already follows the rules | Refactor | The rules below; run the project's lint before and after |
+| "Review", "audit", "check the architecture" | Review | `references/review-checklist.md` |
+| An existing app that does not follow the rules | Retrofit | `references/retrofit.md`. If the project has a migration file, read it first and resume from it |
+
+## The five rules
+
+### 1. Feature folders, and one direction for imports
+
+```
+src/
+  app/                 router, providers, app shell
+  features/<name>/
+    index.ts           the feature's public surface
+    model/             types and pure rules
+    data/              API calls, query keys, composables or hooks over them
+    state/             this feature's client store, only if it needs one
+    presentation/
+      views/           route-level: fetch and wire
+      components/      render props, emit events
+  shared/
+    api/               the one API client
+    ui/                components used by several features
+    lib/               pure helpers
+```
+
+- `app` imports features through their `index.ts` only, and `shared`.
+- A feature imports `shared`. It never imports another feature, and never `app`. This includes type-only imports.
+- `shared` imports no feature.
+- Inside a feature, imports point down: `views` → `components`, `data`, `state`, `model`; `components` → `components`, `model`; `data` and `state` → `model`; `model` → nothing but pure helpers in `shared/lib`.
+- Two features need the same thing: move it to `shared`, or have `app` compose them (a route or a parent passes one feature's output to the other as props).
+
+**Why:** with one direction, the import graph cannot form a cycle, and the cost of changing a feature stays inside its folder. A cross-feature import, even of a type, makes two features change together for ever. The `index.ts` exists so `app` depends on what a feature offers, not on how it is built.
+
+### 2. One data-access layer
+
+- Only `data/` talks to the API client in `shared/api`. Views call a composable or hook from `data/`. Components call nothing.
+- No `fetch`, axios, Supabase client or other network call anywhere else.
+- A write calls a server use case. The browser may repeat a rule for a faster answer (a disabled button), but never holds one the server does not also enforce.
+- `data/` maps the server's errors to the project's one error shape, so views show a message and never parse a response.
+
+**Why:** when the API changes there is one place to change; errors are handled once; and anything in `presentation/` can be tested by passing it data.
+
+### 3. Every kind of state has one home
+
+| Kind | Vue | React |
+|---|---|---|
+| Server state (anything the server owns) | TanStack Vue Query, in `data/` | TanStack Query, in `data/` |
+| Global client state (signed-in user, a draft, language) | Pinia, in `state/` | Zustand, in `state/` |
+| Shareable view state (filter, tab, page, sort) | The URL | The URL |
+| Local state (open or closed, a field's text) | `ref` in the component | `useState` in the component |
+
+- Server data is never copied into a store. If a store needs a server value, it keeps the ID and the view reads the rest from the query.
+- Before adding a store, ask whether the state survives a reload (then it is server state or the URL) and whether a second screen reads it (if not, it is local).
+
+**Why:** two copies of the same data drift apart, and a stale screen is the bug that results. The URL holds view state because a person can then reload, go back and share a link.
+
+### 4. Views wire, components render
+
+- A view (in `views/`) is what a route points to. It reads queries, stores and the route, and passes plain values down.
+- A component (in `components/`) takes props and emits events. It imports no query and no store, and does not read the route. A link to another page is fine.
+- Consider a split when any of these is true. They are signals that one file is doing two jobs, not limits to hit:
+  - the file passes about 200 lines, or its template or JSX passes about 100;
+  - it takes more than 7 props;
+  - it fetches data and also holds more than trivial markup;
+  - a composable or hook passes about 150 lines.
+- A cohesive file over a number stays as it is: say so and say why. A split that only adds forwarding is worse than the long file.
+
+**Why:** a component that only renders can be reused, tested with plain props and restyled without touching data. The numbers exist to prompt the question early; cohesion decides the answer.
+
+### 5. The framework decides the detail
+
+Everything about how to write a component, composable, hook, store, route or test comes from the framework reference and the framework skills, not from this file. Where a framework skill and these rules disagree about where something lives, these rules win; about how it is written, the framework skill wins.
+
+## The lint config carries rules 1, 2 and 4
+
+`references/lint-boundaries.md` holds the ESLint config that enforces the import directions, the single API layer and the no-store-in-components rule. Scaffold installs it as errors; retrofit installs it as warnings and tightens it step by step. When lint and this file disagree, fix the config and say so; do not silence a rule in a file without an approved exception.
+
+## When a rule does not fit
+
+Say which rule, what it would cost to follow here, and what you propose instead. Do not bend it silently and do not force it. If the person agrees, record the exception where the project keeps its decisions (in a retrofit, the migration file's exceptions table), with the reason and what would make it worth revisiting. Review mode skips recorded exceptions and reports how many it skipped.
+
+## Finishing any task in this skill
+
+Run the project's lint, type check and tests, and report each as pass, fail or not applicable with the reason. Never report a check as passing without having run it.

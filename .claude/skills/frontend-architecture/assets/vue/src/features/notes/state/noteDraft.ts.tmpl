@@ -1,0 +1,16 @@
+import { ref } from 'vue'
+import { defineStore } from 'pinia'
+
+/**
+ * Client state that outlives one screen: the text of a note not yet added, kept
+ * while the person looks at another page. Nothing here comes from the server.
+ */
+export const useNoteDraft = defineStore('noteDraft', () => {
+  const text = ref('')
+
+  function clear() {
+    text.value = ''
+  }
+
+  return { text, clear }
+})

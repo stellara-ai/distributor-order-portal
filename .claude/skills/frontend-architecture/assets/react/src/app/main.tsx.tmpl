@@ -1,0 +1,26 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { RouterProvider } from 'react-router/dom'
+
+import { configureApi, httpTransport } from '@/shared/api/client'
+
+import { fakeTransport } from './fakeApi'
+import { router } from './router'
+
+const apiUrl: string | undefined = import.meta.env.VITE_API_URL
+
+// With no API address set, the starter talks to the in-memory fake.
+configureApi({ transport: apiUrl ? httpTransport(apiUrl) : fakeTransport() })
+
+const queryClient = new QueryClient()
+const root = document.getElementById('root')
+if (!root) throw new Error('index.html has no #root element')
+
+createRoot(root).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
+  </StrictMode>,
+)

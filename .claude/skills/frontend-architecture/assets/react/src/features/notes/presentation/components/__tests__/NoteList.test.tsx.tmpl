@@ -1,0 +1,31 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { NoteList } from '../NoteList'
+
+const notes = [
+  { id: '1', text: 'Order more limes', createdAt: '2026-01-01T00:00:00.000Z' },
+  { id: '2', text: 'Call the supplier', createdAt: '2026-01-02T00:00:00.000Z' },
+]
+
+afterEach(cleanup)
+
+// A component that only renders can be tested with plain props: no server, no store.
+describe('NoteList', () => {
+  it('lists the notes it is given', () => {
+    render(<NoteList notes={notes} loading={false} failed={false} searching={false} onRetry={() => {}} />)
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(['Order more limes', 'Call the supplier'])
+  })
+
+  it('says so when there are none', () => {
+    render(<NoteList notes={[]} loading={false} failed={false} searching={false} onRetry={() => {}} />)
+    expect(screen.getByText(/No notes yet/)).toBeTruthy()
+  })
+
+  it('offers to try again after a failure', () => {
+    const onRetry = vi.fn()
+    render(<NoteList notes={[]} loading={false} failed searching={false} onRetry={onRetry} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(onRetry).toHaveBeenCalledTimes(1)
+  })
+})

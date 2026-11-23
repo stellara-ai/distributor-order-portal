@@ -1,0 +1,37 @@
+import type { Note } from '../../model/note'
+
+interface NoteListProps {
+  notes: Note[]
+  loading: boolean
+  failed: boolean
+  searching: boolean
+  onRetry: () => void
+}
+
+// Renders props and calls back: no query, no store.
+export function NoteList({ notes, loading, failed, searching, onRetry }: NoteListProps) {
+  if (loading) return <p>Loading notes…</p>
+
+  if (failed) {
+    return (
+      <div role="alert">
+        <p>The notes could not be loaded.</p>
+        <button type="button" onClick={onRetry}>
+          Try again
+        </button>
+      </div>
+    )
+  }
+
+  if (notes.length === 0) {
+    return <p>{searching ? 'No notes match your search.' : 'No notes yet. Add the first one above.'}</p>
+  }
+
+  return (
+    <ul>
+      {notes.map((note) => (
+        <li key={note.id}>{note.text}</li>
+      ))}
+    </ul>
+  )
+}

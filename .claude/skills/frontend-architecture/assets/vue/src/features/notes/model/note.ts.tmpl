@@ -1,0 +1,32 @@
+/** Types and pure rules for notes. No framework, no I/O: lint enforces that. */
+export interface Note {
+  id: string
+  text: string
+  createdAt: string
+}
+
+export const NOTE_MAX_LENGTH = 280
+
+export type NoteTextProblem = 'empty' | 'tooLong'
+
+/** Why a note cannot be added, or null when it can. The server checks the same rule. */
+export function checkNoteText(text: string): NoteTextProblem | null {
+  const trimmed = text.trim()
+  if (trimmed.length === 0) return 'empty'
+  if (trimmed.length > NOTE_MAX_LENGTH) return 'tooLong'
+  return null
+}
+
+export function matchesSearch(note: Note, search: string): boolean {
+  const wanted = search.trim().toLowerCase()
+  return wanted === '' || note.text.toLowerCase().includes(wanted)
+}
+
+/** Checks what the server sent before the app trusts it. */
+export function parseNote(raw: unknown): Note {
+  const value = raw as Partial<Note> | null
+  if (!value || typeof value.id !== 'string' || typeof value.text !== 'string' || typeof value.createdAt !== 'string') {
+    throw new TypeError('The server sent a note in an unexpected shape')
+  }
+  return { id: value.id, text: value.text, createdAt: value.createdAt }
+}

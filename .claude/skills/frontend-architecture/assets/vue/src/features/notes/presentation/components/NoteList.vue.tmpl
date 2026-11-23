@@ -1,0 +1,25 @@
+<script setup lang="ts">
+import type { Note } from '../../model/note'
+
+// Renders props and emits events: no query, no store.
+defineProps<{
+  notes: Note[]
+  loading: boolean
+  failed: boolean
+  searching: boolean
+}>()
+
+const emit = defineEmits<{ retry: [] }>()
+</script>
+
+<template>
+  <p v-if="loading">Loading notes…</p>
+  <div v-else-if="failed" role="alert">
+    <p>The notes could not be loaded.</p>
+    <button type="button" @click="emit('retry')">Try again</button>
+  </div>
+  <p v-else-if="notes.length === 0">{{ searching ? 'No notes match your search.' : 'No notes yet. Add the first one above.' }}</p>
+  <ul v-else>
+    <li v-for="note in notes" :key="note.id">{{ note.text }}</li>
+  </ul>
+</template>

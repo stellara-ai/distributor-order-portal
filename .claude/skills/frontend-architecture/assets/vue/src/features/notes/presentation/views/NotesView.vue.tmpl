@@ -1,0 +1,58 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useRoute, useRouter } from 'vue-router'
+
+import { useAddNote, useNotesQuery } from '../../data/useNotes'
+import { checkNoteText, matchesSearch, NOTE_MAX_LENGTH } from '../../model/note'
+import { useNoteDraft } from '../../state/noteDraft'
+import NoteForm from '../components/NoteForm.vue'
+import NoteList from '../components/NoteList.vue'
+
+// The view wires: server state from the query, client state from the store,
+// view state from the URL. The components below it only render.
+const route = useRoute()
+const router = useRouter()
+
+const notesQuery = useNotesQuery()
+const addNote = useAddNote()
+const draft = useNoteDraft()
+const { text } = storeToRefs(draft)
+
+// The search is view state, so it lives in the URL: it survives a reload and can be shared.
+const search = computed({
+  get: () => (typeof route.query.q === 'string' ? route.query.q : ''),
+  set: (q: string) => router.replace({ query: { ...route.query, q: q === '' ? undefined : q } }),
+})
+
+const visibleNotes = computed(() => (notesQuery.data.value ?? []).filter((note) => matchesSearch(note, search.value)))
+const problem = computed(() => checkNoteText(text.value))
+
+function add() {
+  if (problem.value !== null) return
+  addNote.mutate(text.value.trim(), { onSuccess: () => draft.clear() })
+}
+</script>
+
+<template>
+  <main>
+    <h1>Notes</h1>
+    <NoteForm
+      v-model="text"
+      :problem="problem"
+      :sending="addNote.isPending.value"
+      :failed="addNote.isError.value"
+      :max-length="NOTE_MAX_LENGTH"
+      @add="add"
+    />
+    <label for="note-search">Search notes</label>
+    <input id="note-search" v-model="search" type="search" />
+    <NoteList
+      :notes="visibleNotes"
+      :loading="notesQuery.isPending.value"
+      :failed="notesQuery.isError.value"
+      :searching="search !== ''"
+      @retry="notesQuery.refetch()"
+    />
+  </main>
+</template>

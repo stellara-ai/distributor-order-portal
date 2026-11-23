@@ -1,0 +1,65 @@
+import { useSearchParams } from 'react-router'
+
+import { useAddNote, useNotesQuery } from '../../data/useNotes'
+import { checkNoteText, matchesSearch, NOTE_MAX_LENGTH } from '../../model/note'
+import { useNoteDraft } from '../../state/noteDraft'
+import { NoteForm } from '../components/NoteForm'
+import { NoteList } from '../components/NoteList'
+
+// The view wires: server state from the query, client state from the store,
+// view state from the URL. The components below it only render.
+export function NotesView() {
+  const notesQuery = useNotesQuery()
+  const addNote = useAddNote()
+  const text = useNoteDraft((draft) => draft.text)
+  const setText = useNoteDraft((draft) => draft.setText)
+  const clearDraft = useNoteDraft((draft) => draft.clear)
+
+  // The search is view state, so it lives in the URL: it survives a reload and can be shared.
+  const [searchParams, setSearchParams] = useSearchParams()
+  const search = searchParams.get('q') ?? ''
+
+  function setSearch(q: string) {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        if (q === '') next.delete('q')
+        else next.set('q', q)
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  const visibleNotes = (notesQuery.data ?? []).filter((note) => matchesSearch(note, search))
+  const problem = checkNoteText(text)
+
+  function add() {
+    if (problem !== null) return
+    addNote.mutate(text.trim(), { onSuccess: clearDraft })
+  }
+
+  return (
+    <main>
+      <h1>Notes</h1>
+      <NoteForm
+        text={text}
+        problem={problem}
+        sending={addNote.isPending}
+        failed={addNote.isError}
+        maxLength={NOTE_MAX_LENGTH}
+        onTextChange={setText}
+        onAdd={add}
+      />
+      <label htmlFor="note-search">Search notes</label>
+      <input id="note-search" type="search" value={search} onChange={(event) => setSearch(event.target.value)} />
+      <NoteList
+        notes={visibleNotes}
+        loading={notesQuery.isPending}
+        failed={notesQuery.isError}
+        searching={search !== ''}
+        onRetry={() => void notesQuery.refetch()}
+      />
+    </main>
+  )
+}

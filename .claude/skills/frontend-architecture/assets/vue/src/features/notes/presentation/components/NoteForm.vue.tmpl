@@ -1,0 +1,24 @@
+<script setup lang="ts">
+import type { NoteTextProblem } from '../../model/note'
+
+// Renders props and emits events: no query, no store.
+defineProps<{
+  problem: NoteTextProblem | null
+  sending: boolean
+  failed: boolean
+  maxLength: number
+}>()
+
+const text = defineModel<string>({ required: true })
+const emit = defineEmits<{ add: [] }>()
+</script>
+
+<template>
+  <form class="note-form" @submit.prevent="emit('add')">
+    <label for="note-text">New note</label>
+    <textarea id="note-text" v-model="text" rows="3" :aria-describedby="problem === 'tooLong' || failed ? 'note-problem' : undefined" />
+    <p v-if="problem === 'tooLong'" id="note-problem" role="alert">Keep it to {{ maxLength }} characters or fewer.</p>
+    <p v-else-if="failed" id="note-problem" role="alert">The note was not added. Try again.</p>
+    <button type="submit" :disabled="problem !== null || sending">{{ sending ? 'Adding…' : 'Add note' }}</button>
+  </form>
+</template>

@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest'
+import { mount } from '@vue/test-utils'
+
+import NoteList from '../NoteList.vue'
+
+const notes = [
+  { id: '1', text: 'Order more limes', createdAt: '2026-01-01T00:00:00.000Z' },
+  { id: '2', text: 'Call the supplier', createdAt: '2026-01-02T00:00:00.000Z' },
+]
+
+// A component that only renders can be tested with plain props: no server, no store.
+describe('NoteList', () => {
+  it('lists the notes it is given', () => {
+    const wrapper = mount(NoteList, { props: { notes, loading: false, failed: false, searching: false } })
+    expect(wrapper.findAll('li').map((item) => item.text())).toEqual(['Order more limes', 'Call the supplier'])
+  })
+
+  it('says so when there are none', () => {
+    const wrapper = mount(NoteList, { props: { notes: [], loading: false, failed: false, searching: false } })
+    expect(wrapper.text()).toContain('No notes yet')
+  })
+
+  it('offers to try again after a failure', async () => {
+    const wrapper = mount(NoteList, { props: { notes: [], loading: false, failed: true, searching: false } })
+    await wrapper.get('button').trigger('click')
+    expect(wrapper.emitted('retry')).toHaveLength(1)
+  })
+})

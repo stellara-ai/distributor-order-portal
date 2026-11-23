@@ -149,3 +149,38 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 ### Domain docs
 
 Single-context. Terms are in `docs/architecture.md`, "Words used in the code"; decisions are in `docs/decisions.md`. See `docs/agents/domain.md`.
+
+<!-- stellara-frontend:start -->
+<!-- stellara-frontend: mode=internal tag=frontend-v1.0.0 frameworks=vue -->
+## Frontend architecture
+
+This project follows fixed rules for how its Vue or React code is laid out. Once the lint config is in place (`eslint.architecture.js`), lint enforces most of them. Use the `frontend-architecture` skill for structure questions, new features and architecture reviews.
+
+**Folders and imports**
+- Code lives in `src/app`, `src/features/<name>` or `src/shared`.
+- `app` imports a feature only through its `index.ts`. A feature never imports another feature or `app`. `shared` imports no feature.
+- Inside a feature, imports point down: `presentation/views` → `presentation/components`, `data`, `state`, `model`.
+
+**Data and state**
+- Network calls only in a feature's `data/` folder, through the one client in `src/shared/api`.
+- Server data lives in TanStack Query. A store (Pinia or Zustand) holds client state only.
+- Filters, tabs, page and sort live in the URL. State used by one component stays local to it.
+
+**Components**
+- A view reads queries, stores and the route, and passes plain values down.
+- A component in `components/` takes props and emits events. It imports no query and no store.
+- About 200 lines in a file, 100 in a template, or 7 props is a prompt to ask whether it is doing two jobs.
+
+### Framework skills: house rules win
+
+Where `vue-best-practices` or `vue-pinia-best-practices` disagrees with the rules above, the rules above win. In particular:
+
+- **Network calls only in `data/`.** Their examples call `fetch` or an API module from components, watchers and store actions. Do not.
+- **Pinia holds client state only, never server data,** regardless of "use Pinia for any non-trivial app". Server data lives in TanStack Query.
+- **Components in `components/` never import a store,** whatever the Pinia skill's examples show. A view reads the store and passes values down.
+- **View state lives in the URL only.** Do not mirror it into a store (their "hybrid" approach).
+- **Their code examples are illustrations, not templates.** Type them strictly and check the imports before reusing one.
+- **Ignore "always use `shallowRef` for primitives".** Use `ref`.
+
+The skills are committed in this project, so a fresh clone needs no install step.
+<!-- stellara-frontend:end -->

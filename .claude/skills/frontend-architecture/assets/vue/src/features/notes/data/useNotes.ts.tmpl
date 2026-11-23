@@ -1,0 +1,20 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+
+import { addNote, listNotes } from './notesApi'
+
+/** Server state for notes lives in the query cache, and nowhere else. */
+const notesKeys = {
+  all: ['notes'] as const,
+}
+
+export function useNotesQuery() {
+  return useQuery({ queryKey: notesKeys.all, queryFn: listNotes })
+}
+
+export function useAddNote() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: addNote,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: notesKeys.all }),
+  })
+}
