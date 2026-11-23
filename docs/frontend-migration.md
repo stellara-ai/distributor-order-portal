@@ -1,0 +1,101 @@
+# Frontend migration
+
+Bringing this app into its architecture rules (CLAUDE.md, "Frontend architecture") in small steps. Each step is one commit with the app building and its tests passing. This file is the record: read it before continuing, update it with every step.
+
+Started: 2026-11-22 at commit `7381613` · Branch: `frontend-architecture-migration`
+
+Assessment this is built from: `stellara-skills/research/2026-11-22-distributor-order-portal-frontend-assessment.md` (made at commit `5a72f6a`).
+
+## Starting state
+
+| Check | Command | Result before any change |
+|---|---|---|
+| Build | `npm run build` | Fails on this computer: there is no `.env.production.local`, so the settings check stops it. With placeholder settings on the command line and the output sent outside the project it passes (312 modules). Every step is checked that way |
+| Type check | `npm run type-check` | Pass |
+| Tests | `npm test` | Pass: 21 files, 163 tests |
+| Lint | `npm run lint` | Pass, no warnings (before the architecture rules were added) |
+
+No test renders a `.vue` file. A move is proven by the type check, the build and lint only.
+
+## Folder mapping (approved 2026-11-22 for Part A)
+
+| Today | Becomes |
+|---|---|
+| `src/app` | `app` |
+| `src/app/format.ts`, `i18n.ts`, `brand.ts`, `preferences.ts`, `SettingsDialog.vue`, and what only they need | `src/shared` (step 2) |
+| `src/features/*/data`, `state` | The same |
+| `src/features/*/presentation/*View.vue`, plus `DeskInbox.vue` and `PhoneQueue.vue` | `presentation/views` (step 4) |
+| Everything else in `presentation/` | `presentation/components` (step 4) |
+| `NumberPad.vue`, `keypad.ts`, `removalReason.ts` and the order types both features read | `src/shared` (step 3) |
+| `supabase/functions/_shared/core` (`@core`) | Its own `core` layer, allowed from every layer (FA-EX-001) |
+| `src/prototype`, `src/features/*/prototype` | No layer (FA-EX-003) |
+
+Features: `office`, `ordering`.
+
+Not yet placed (not part of Part A or Part B; see "Waiting on the owner"): `src/main.ts` and `src/App.vue` (belong in `src/app`), and `src/features/*/model.ts` (a file where the rules expect a `model/` folder).
+
+## Baseline
+
+Counts are lint warnings unless marked. "At start" is the first lint run with the rules on, before the exception and the config fix in step 1.
+
+| Violation type | Count at start | Count now |
+|---|---|---|
+| Files outside a layer | 8 (6 in `src/prototype`, 2 entry files) | 2 (the 6 are covered by FA-EX-003) |
+| Feature imports `app` | 37 | 37 |
+| Cross-feature import (office imports ordering) | 7 | 5 (the 2 in `office/prototype` are covered by FA-EX-003) |
+| `data/` or `state/` importing `model.ts`, read by lint as an upward import | 4 | 4 |
+| False positive: a test importing `node:fs` | 1 | 0 (config fixed) |
+| Network call outside the data layer | 0 | 0 |
+| Server data copied into a store | 0 (by review) | 0 |
+| Size signal (file over 200 lines) | 3 | 3 |
+| **Total lint warnings** | **60** | **51** |
+
+Not counted by lint (found by review, listed under Part B): 8 components that read a query, a store or the route, plus 3 through the send lock; 3 module-level stores; 4 places where view state is not in the URL; 10 size signals by template length or props.
+
+## Enforcement
+
+- Lint warnings allowed (`--max-warnings`): **51** (60 on the first run)
+- Import rules: warning
+- Network rules: warning
+- Size signals: warning
+
+The rules live in `eslint.architecture.js`, spread into `eslint.config.ts`. This project's copy differs from the house config in two places, both marked in the file: a `core` layer every layer may import, and Node's own modules allowed (the house config flagged `node:fs` in a test).
+
+Proven on 2026-11-22: a new file in `src/shared` importing a feature through the `@/` alias raised the count to 52 and failed `npm run lint`; with the `core` policy turned to "disallow", 46 `@core` imports were flagged, so the layer is recognised.
+
+## Steps
+
+Status is one of: to do, in progress, done, skipped.
+
+### Part A (approved 2026-11-22)
+
+| # | Step | Kind | Status | Commit | Notes |
+|---|---|---|---|---|---|
+| 1 | Lint rules on as warnings, ratchet recorded, `core` layer added | change | done | this commit | Dev dependencies added with the owner's yes: `eslint-plugin-boundaries`, `eslint-import-resolver-typescript`. Ratchet 51 |
+| 2 | Move the five `src/app` modules that features import (`format`, `i18n`, `brand`, `preferences`, `SettingsDialog.vue`) to `src/shared` | move | to do | | Untested move: proven by type check, build and lint |
+| 3 | Move `NumberPad.vue`, `keypad.ts`, `removalReason.ts` and the shared order types to `src/shared` | move | to do | | Untested move, except `keypad.ts`, whose test moves with it |
+| 4 | Sort each feature's `presentation/` into `views/` and `components/`, office first | move | to do | | Untested move. Moves and import paths only |
+
+### Part B (not approved, do not start)
+
+These change behaviour, and no test renders a component yet.
+
+| # | Step | Kind | Status | Notes |
+|---|---|---|---|---|
+| B1 | Components that read a query, a store or the route take props instead | change | to do | Office: `ConfirmNotice.vue`, `LineEditor.vue`, `OfficeLayout.vue`. Ordering: `OrderLayout.vue`, `TopBar.vue`, `LocationSwitch.vue`, `OrderBar.vue`, `OrderSummaryPanel.vue`. Through the send lock: `ProductRow.vue`, `QuantityControl.vue`, `HistoryRow.vue` |
+| B2 | The three module-level stores become Pinia stores | change | to do | `office/presentation/confirmNotice.ts`, `office/presentation/review.ts`, `ordering/presentation/sendState.ts` |
+| B3 | Filters, tab and sort move into the URL | change | to do | `DeskInbox.vue` (tab, sort), `OfficeListView.vue` (`?view` read once, never written back), `CatalogView.vue` (search text) |
+| B4 | Splitting the oversized components | change | to do | `DeskInbox.vue`, `ReviewView.vue`, `LineEditor.vue`, `ConfirmNotice.vue`, `OrderLayout.vue`; one job but long: `OrderTable.vue`, `OrderDetail.vue`, `PhoneQueue.vue`, `SenderContact.vue`; borderline: `HistoryView.vue` |
+
+## Exceptions (approved by the owner)
+
+| ID | File or folder | Rule | Reason | Approved | Revisit when |
+|---|---|---|---|---|---|
+| FA-EX-001 | `supabase/functions/_shared/core` (`@core`) | Pure rules live in a feature's `model/` or in `shared/lib` | Pure rules are shared by the browser and the server, so they live once, beside the server code (decision of 2026-11-20). Permanent. Lint has a `core` layer that every layer may import | 2026-11-22 | The server stops sharing rules with the browser |
+| FA-EX-002 | `src/features/ordering/state/draft.ts` | State that survives a reload is server state or URL state | The draft order is device-only state in Pinia and must survive a closed app (decision of 2026-11-20). Permanent. No lint rule is switched off: lint does not check this | 2026-11-22 | Drafts are saved on the server |
+| FA-EX-003 | `src/prototype/**`, `src/features/*/prototype/**` | Every file belongs to a layer; no cross-feature import | The prototypes stand in for the database until the real adapter exists, share one order book by decision (2026-11-20), and leave production builds. Permanent while they exist. The two import rules are off for these folders in `eslint.config.ts` | 2026-11-22 | The prototypes are deleted |
+
+## Waiting on the owner
+
+- Part B needs its own approval, and a way to render components in tests first (a new dev dependency).
+- Not in Part A or Part B, undecided: move `src/main.ts` and `src/App.vue` into `src/app` (2 warnings); turn each feature's `model.ts` into a `model/` folder (4 warnings), and move the pure rules that sit in `presentation/` (`inbox.ts`, `history.ts`, `search.ts`) there with their tests.
