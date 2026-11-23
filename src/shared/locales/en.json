@@ -232,7 +232,8 @@
     "notes": {
       "requests": "{n} request | {n} requests",
       "unpriced": "{n} no price | {n} no price",
-      "chefChanged": "Changed"
+      "chefChanged": "Changed",
+      "chefNote": "Note"
     },
     "orderRef": "Order {reference}",
     "due": "Due",
@@ -345,7 +346,9 @@
       "added": "Added: {quantity}",
       "removed": "Removed: {quantity}",
       "day": "Delivery day",
-      "note": "Note",
+      "note": "Chef’s note",
+      "noteAdded": "Added",
+      "noteChanged": "Changed",
       "noteRemoved": "Removed"
     }
   },

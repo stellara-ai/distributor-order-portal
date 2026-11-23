@@ -105,6 +105,11 @@ function rowKey(row: EditorLine): string {
         <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.productsLabel') }}</dt>
         <dd class="tabular font-semibold">{{ summary.productCount }}</dd>
       </div>
+      <!-- In the chef's own words and line breaks, before the lines: it may say where to deliver or what to substitute. -->
+      <div v-if="order.note" class="col-span-2">
+        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.chef.note') }}</dt>
+        <dd class="max-w-prose font-semibold whitespace-pre-line [overflow-wrap:anywhere]">{{ order.note }}</dd>
+      </div>
     </dl>
 
     <ChefChanges :order="order" />

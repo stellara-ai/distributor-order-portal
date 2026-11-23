@@ -25,6 +25,11 @@ export function orderNotes(order: OfficeOrder): OrderNotes {
   }
 }
 
+/** The order carries a note from the chef that still matters: until it is delivered. Said in the lists, where an order can be confirmed without opening it. */
+export function hasChefNote(order: OfficeOrder): boolean {
+  return order.note !== '' && order.status !== 'delivered'
+}
+
 /** The order's total leaves something out: a product or request with no price yet. */
 export function totalIsPartial(order: OfficeOrder): boolean {
   const notes = orderNotes(order)

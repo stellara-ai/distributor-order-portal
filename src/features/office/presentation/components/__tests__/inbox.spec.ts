@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { filterOrders, isLate, needsALook, totalIsPartial, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
+import { filterOrders, hasChefNote, isLate, needsALook, totalIsPartial, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -219,5 +219,19 @@ describe('a partial total', () => {
 
   it('is not one where everything has a price', () => {
     expect(totalIsPartial(order('c'))).toBe(false)
+  })
+})
+
+describe('a note from the chef', () => {
+  it('is said until the order is delivered', () => {
+    expect(hasChefNote(order('a', { note: 'Back door' }))).toBe(true)
+    expect(hasChefNote(order('b', { note: 'Back door', status: 'confirmed' }))).toBe(true)
+    expect(hasChefNote(order('c', { note: 'Back door', status: 'delivered' }))).toBe(false)
+    expect(hasChefNote(order('d'))).toBe(false)
+  })
+
+  it('leaves the order where it was: Ready when nothing else needs a look', () => {
+    expect(needsALook(order('a', { note: 'Back door' }))).toBe(false)
+    expect(refs(filterOrders([order('a', { note: 'Back door' })], 'ready', '2026-11-20'))).toEqual(['a'])
   })
 })

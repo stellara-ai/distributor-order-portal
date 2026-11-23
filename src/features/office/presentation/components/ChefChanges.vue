@@ -27,6 +27,12 @@ function quantityText(from: Thousandths, to: Thousandths): string {
 
 const timeText = (time: DeliveryTime | undefined) => (time ? fullText(time) : t('deliveryTime.any'))
 
+// The note itself is shown above, with the order; here only what became of it.
+function noteText(before: string): string {
+  if (!props.order.note) return t('office.chef.noteRemoved')
+  return before ? t('office.chef.noteChanged') : t('office.chef.noteAdded')
+}
+
 const rows = computed(() => {
   if (!props.order.chefChange) return []
   const { lines, requests, day, time, note } = orderDifferences(props.order.chefChange.before, props.order)
@@ -35,7 +41,7 @@ const rows = computed(() => {
     ...(time ? [{ key: 'time', name: t('deliveryTime.label'), text: t('office.chef.fromTo', { from: timeText(time.from), to: timeText(time.to) }) }] : []),
     ...lines.map(({ line, from, to }) => ({ key: `p-${line.productId}`, name: line.name[locale.value as AppLocale], text: quantityText(from, to) })),
     ...requests.map(({ request, from, to }) => ({ key: `r-${request.id}`, name: request.text, text: quantityText(from, to) })),
-    ...(note ? [{ key: 'note', name: t('office.chef.note'), text: props.order.note || t('office.chef.noteRemoved') }] : []),
+    ...(note ? [{ key: 'note', name: t('office.chef.note'), text: noteText(props.order.chefChange.before.note) }] : []),
   ]
 })
 </script>
@@ -51,7 +57,7 @@ const rows = computed(() => {
     <dl class="mt-1.5 pl-6.5">
       <div v-for="row in rows" :key="row.key" class="flex flex-wrap justify-between gap-x-3 py-0.5">
         <dt class="min-w-0 [overflow-wrap:anywhere]">{{ row.name }}</dt>
-        <dd class="tabular ml-auto min-w-0 text-right font-semibold whitespace-pre-line [overflow-wrap:anywhere]">{{ row.text }}</dd>
+        <dd class="tabular ml-auto min-w-0 text-right font-semibold [overflow-wrap:anywhere]">{{ row.text }}</dd>
       </div>
     </dl>
   </section>

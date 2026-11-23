@@ -10,7 +10,7 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
-import { isLate, needsALook, orderNotes, type Sort, type SortKey, totalIsPartial } from './inbox'
+import { hasChefNote, isLate, needsALook, orderNotes, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 
 /**
@@ -180,6 +180,7 @@ const sortButton =
         </td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-if="order.chefChange && order.status === 'sent'" class="block whitespace-nowrap text-ink">{{ t('office.notes.chefChanged') }}</span>
+          <span v-if="hasChefNote(order)" class="block whitespace-nowrap text-ink">{{ t('office.notes.chefNote') }}</span>
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->

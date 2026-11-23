@@ -11,7 +11,7 @@ import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterOrders, type InboxFilter, inboxFilters, isLate, orderNotes, sortOrders } from '../components/inbox'
+import { filterOrders, hasChefNote, type InboxFilter, inboxFilters, isLate, orderNotes, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OfficeStatusChip from '../components/OfficeStatusChip.vue'
 import { useOffice } from './useOffice'
@@ -93,6 +93,7 @@ function notesText(reference: string): string {
               </template>
             </span>
             <span v-if="order.chefChange && order.status === 'sent'" class="mt-0.5 block text-sm font-semibold">{{ t('office.notes.chefChanged') }}</span>
+            <span v-if="hasChefNote(order)" class="mt-0.5 block text-sm font-semibold">{{ t('office.notes.chefNote') }}</span>
             <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">
               {{ notesText(order.reference) }}
             </span>

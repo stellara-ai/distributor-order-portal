@@ -142,7 +142,7 @@ function pastOrder(
   status: OrderStatus,
   lines: [string, number][],
   catalog: Product[],
-  options: { at?: string; deliverInDays?: number; requests?: [string, number][]; time?: DeliveryTime } = {},
+  options: { at?: string; deliverInDays?: number; requests?: [string, number][]; time?: DeliveryTime; note?: string } = {},
 ): PastOrder {
   return {
     reference,
@@ -156,7 +156,7 @@ function pastOrder(
     revision: 1,
     // A delivered order was signed for mid-morning on its delivery day (15:30 UTC is 10:30 in Miami).
     ...(status === 'delivered' ? { deliveredAt: `${daysBefore(today, daysAgo - (options.deliverInDays ?? 1))}T15:30:00Z` } : {}),
-    note: '',
+    note: options.note ?? '',
     requests: (options.requests ?? []).map(([text, quantity], index) => ({ id: `${reference}-r${index}`, text, quantity: quantity * 1000 })),
     lines: lines.map(([productId, quantity]) => {
       const found = catalog.find((item) => item.id === productId)
@@ -221,7 +221,7 @@ function demo(today: IsoDate): Dataset {
     // Today's orders are what the office inbox opens on: new ones to confirm, some needing a look.
     history: {
       'demo-main': [
-        at('1050', 'demo-main', 0, 'sent', [['romaine', 2], ['milk', 24], ['eggs', 2], ['cuban', 30], ['chicken', 3]], { at: '11:40', by: luis }),
+        at('1050', 'demo-main', 0, 'sent', [['romaine', 2], ['milk', 24], ['eggs', 2], ['cuban', 30], ['chicken', 3]], { at: '11:40', by: luis, note: 'Deliver to the back door, please. Ring the bell twice.' }),
         main('1043', 3, 'delivered', [['romaine', 3], ['onion', 2], ['cilantro', 1], ['milk', 30], ['yogurt', 12], ['cuban', 35], ['chicken', 3]], luis),
         main('1031', 6, 'delivered', [['tomato', 4], ['lime', 2], ['pepper', 1], ['eggs', 2], ['rolls', 8], ['rice', 1], ['beans', 4]]),
         main('1019', 10, 'delivered', [['romaine', 2], ['potato', 2], ['milk', 24], ['mozzarella', 6], ['beef', 2], ['oil', 1], ['coffee', 2]]),
@@ -237,7 +237,7 @@ function demo(today: IsoDate): Dataset {
         at('1047', 'demo-peds', 0, 'sent', [['tomato', 3], ['mozzarella', 4], ['milk', 20], ['rolls', 6], ['coffee', 2]], { at: '12:58', time: { kind: 'period', period: 'afternoon', from: '12:00', to: '17:00' } }),
       ],
       'demo-er': [
-        at('1044', 'demo-er', 1, 'confirmed', [['milk', 6], ['yogurt', 4], ['banana', 1]], { at: '15:20', deliverInDays: 2 }),
+        at('1044', 'demo-er', 1, 'confirmed', [['milk', 6], ['yogurt', 4], ['banana', 1]], { at: '15:20', deliverInDays: 2, note: 'Any brand of yogurt is fine.' }),
         // Late: due yesterday and never confirmed, though every price is set.
         at('1042', 'demo-er', 2, 'sent', [['milk', 4], ['eggs', 1], ['wheat', 2]], { at: '16:10' }),
       ],
@@ -292,6 +292,12 @@ const worstChef: OrderPerson = {
   email: 'maria.fernanda.rodriguez-villanueva@southfloridamedicalcenters.example.com',
 }
 
+// As long as the note may be, with line breaks and a link that has nowhere to break.
+const worstNote = `${'Entregar por la puerta de servicio del ala este, al lado del muelle de carga, y preguntar por la persona encargada de la recepción de mercancía. '.repeat(2)}
+Si no hay queso blanco fresco, se acepta mozzarella, pero no queso rallado.
+
+https://southfloridamedicalcenters.example.com/recepcion/instrucciones-de-entrega-ala-este-muelle-de-carga-numero-3`
+
 function worst(today: IsoDate): Dataset {
   return {
     locations: worstLocations,
@@ -305,7 +311,7 @@ function worst(today: IsoDate): Dataset {
       worstLocations.map((location, index) => [
         location.id,
         [
-          pastOrder(`100045${index}`, location.id, worstChef, today, 2, 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts),
+          pastOrder(`100045${index}`, location.id, worstChef, today, 2, 'sent', [['w-chicken', 9999], ['w-queso', 2], ['w-milk', 1250]], worstProducts, { note: worstNote }),
           pastOrder(`100044${index}`, location.id, worstChef, today, 4, 'delivered', [['w-ice', 1]], worstProducts),
           pastOrder(`100031${index}`, location.id, worstChef, today, 9, 'delivered', [['w-milk-half', 1], ['w-cups', 1], ...products.slice(0, 6).map((item): [string, number] => [`w-${item.id}`, 3])], worstProducts),
         ],

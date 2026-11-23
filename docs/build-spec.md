@@ -81,7 +81,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **price_lists** and **price_list_items**
 - **intake_messages:** raw input (text, audio, later image or file), channel, sender, linked draft order
 - **ai_runs:** task, input reference, output, confidence, model, prompt version, cost, response time, outcome (accepted / corrected / rejected by the schema check)
-- **orders:** business, location, placed by, status, delivered at (set when the driver or the office marks the order delivered, or the invoice is signed), source (tap / typed / voice), requested delivery date, requested delivery time (optional: a time of day with the hours it was offered, or an exact time), placed after cutoff, late approval (approved by, when)
+- **orders:** business, location, placed by, status, delivered at (set when the driver or the office marks the order delivered, or the invoice is signed), source (tap / typed / voice), requested delivery date, requested delivery time (optional: a time of day with the hours it was offered, or an exact time), placed after cutoff, late approval (approved by, when), note to the office, revision (raised by every change to the order), last changed by the client (by, when), and the order as first sent, kept when the client changes it
 - **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged, substitutes (the line it replaces), written-in description (for a substitute or request that is not in the catalog, unpriced until the office prices it)
 - **order_adjustments:** order, optional item, type, label, amount. Empty until promotions exist.
 - **invoices:** order, location, invoice number, totals, status (draft / issued / void), current revision number, payment status, PDF file, void reason, voided at, voided by, replaces invoice. Delivery status lives on the delivery records.
@@ -130,13 +130,13 @@ Prices are copied onto the order line when the order is placed.
 1. Login by emailed code
 2. Order by tapping: product list with quantity steppers, search, "reorder my usual"
 3. Order assistant: one input where the user types or holds the mic (see section 8)
-4. Order review, with matched lines, highlighted uncertain lines, one suggestions slot, the delivery day (the next six delivery days, or another date from a calendar) and, where the office offers it, the delivery time
-5. Order confirmation and order history with invoices
+4. Order review, with matched lines, highlighted uncertain lines, one suggestions slot, the delivery day (the next six delivery days, or another date from a calendar) and, where the office offers it, the delivery time; a note to the office
+5. Order confirmation and order history with invoices, with "Change order" on each order the office has not confirmed
 
 **Business admin**
 
-1. Orders inbox, showing flagged lines
-2. Order detail with edit and confirm
+1. Orders inbox, showing flagged lines, orders the client changed and orders with a note from the chef
+2. Order detail with edit and confirm, the chef's note, and what the client changed since sending
 3. Print queue with Print and Reprint
 4. Catalog and price lists, with both language names
 5. Aliases: view, add, edit, remove; filter by client
@@ -184,7 +184,11 @@ Scope limit: the assistant builds and changes the user's draft order and answers
    - Cutoff time and delivery days are business settings. A business with no cutoff sets none, and every order defaults to the next delivery day.
    - **Delivery time.** Where the office offers it, the user can also ask for a time: morning, afternoon, evening, or an exact time to the half hour within the office's hours. It is optional; an order starts on "Any time". Each time is switched on or off, with its hours, in one setting for the whole business. A business starts with every time off, and users then choose only the day.
    - The order keeps the hours it was offered, so a later change of the setting never changes a sent order. The server refuses a time the office no longer offers, and the user chooses again before sending; it is never dropped unseen.
+   - **Changing a sent order.** Until the order is confirmed, any client user of its location can change it: products, quantities, requests, day, time and note. It stays one order with one number, and a new order being prepared waits untouched. A product already on the order keeps the price it was ordered at; one added takes its current price. A line the office has changed stays as the office left it. Cancelling a whole order is not offered; the screen says to call the office.
+   - When the chosen day already has an unconfirmed order, the user can add the new order to it. Quantities add up and the notes join; the day and time stay the sent order's, and the user checks the result before saving.
+   - Every change raises the order's revision. A client's change, the office's line change and the office's Confirm each name the revision they were made from, and the server refuses one made from an older revision. A refused client gets the other changes merged with their own and checks before saving again; where both changed the same product, the client's own quantity stays unless the office changed that line. Once the order is confirmed, the client is told the changes were not saved. A refused office user is told the order changed and can open it. A retried save changes the order once.
 2. The order appears in the admin inbox and is confirmed by the admin or automatically, per the autonomy setting.
+   - **What the office sees.** The order shows the chef's note in full, and the inbox marks orders that have one until they are delivered. An order the client changed is marked as changed until it is confirmed; inside, it shows who last changed it, when, and each difference from how it was first sent.
    - **Substitution before invoicing.** The admin can replace a line with another product from the catalog, or with a written-in item. The order keeps what was asked for; the substitute line records what it replaces and takes its own catalog price. A written-in item has no price until the admin gives it one, and the order cannot be invoiced before that.
 3. Confirming starts a short Undo window (6 to 10 seconds, shown as a notice with Undo). When it closes, the app assigns the next invoice number, creates the PDF and adds a print job. An Undo inside the window uses no number and prints nothing; after it, the order is taken back only through its invoice ("Correcting an issued invoice").
 4. The driver's pick list updates.
