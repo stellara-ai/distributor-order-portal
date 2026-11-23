@@ -104,7 +104,7 @@ onMounted(() => {
         v-for="group in groups"
         :key="group.category.id"
         type="button"
-        class="pressable h-11 shrink-0 rounded-full border border-line px-4 text-sm font-semibold whitespace-nowrap text-ink active:bg-well"
+        class="pressable h-11 shrink-0 rounded-full border border-edge px-4 text-sm font-semibold whitespace-nowrap text-ink active:bg-well"
         @click="jumpTo(group.category.id)"
       >
         {{ group.category.name[locale as AppLocale] }}

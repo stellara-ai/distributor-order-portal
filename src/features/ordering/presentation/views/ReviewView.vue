@@ -159,7 +159,7 @@ function chooseDay(day: string) {
             role="radio"
             :aria-checked="day === order.deliveryDate.value"
             class="pressable relative flex min-h-14 flex-col items-center justify-center rounded-xl border px-1 py-1.5 disabled:opacity-60"
-            :class="day === order.deliveryDate.value ? 'border-brand bg-brand text-on-brand' : 'border-line text-ink active:bg-well'"
+            :class="day === order.deliveryDate.value ? 'border-brand bg-brand text-on-brand' : 'border-edge text-ink active:bg-well'"
             :disabled="sendState.locked.value"
             @click="chooseDay(day)"
           >

@@ -22,3 +22,33 @@ describe('the stylesheet', () => {
     expect(colliding).toEqual([])
   })
 })
+
+describe('the border of a control', () => {
+  const css = readFileSync(new URL('../../assets/main.css', import.meta.url), 'utf8')
+
+  /** A theme's colours: the light ones, with the theme's own over them. */
+  function theme(name: 'light' | 'dark' | 'contrast') {
+    const block = (start: string) => css.slice(css.indexOf(start), css.indexOf('\n}', css.indexOf(start)))
+    const read = (text: string) => Object.fromEntries([...text.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]))
+    return { ...read(block('@theme {')), ...(name === 'light' ? {} : read(block(`:root[data-theme="${name}"]`))) }
+  }
+
+  function luminance(hex: string) {
+    const [r, g, b] = [1, 3, 5].map((at) => {
+      const value = Number.parseInt(hex.slice(at, at + 2), 16) / 255
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4
+    }) as [number, number, number]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+  }
+
+  function contrast(one: string, other: string) {
+    const [light, dark] = [luminance(one), luminance(other)].sort((a, b) => b - a) as [number, number]
+    return (light + 0.05) / (dark + 0.05)
+  }
+
+  it.each(['light', 'dark', 'contrast'] as const)('can be seen in glare, at 3:1 or better, in the %s appearance', (name) => {
+    const colours = theme(name)
+    expect(contrast(colours.edge as string, colours.ground as string)).toBeGreaterThanOrEqual(3)
+    expect(contrast(colours.edge as string, colours.well as string)).toBeGreaterThanOrEqual(3)
+  })
+})

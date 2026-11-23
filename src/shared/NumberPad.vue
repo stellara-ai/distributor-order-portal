@@ -84,7 +84,7 @@ onBeforeUnmount(() => {
 const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 const zero = '0'
 const keyClass =
-  'pressable tabular flex h-12 items-center justify-center rounded-lg border border-line bg-ground text-xl font-semibold text-ink active:bg-well'
+  'pressable tabular flex h-12 items-center justify-center rounded-lg border border-edge bg-ground text-xl font-semibold text-ink active:bg-well'
 </script>
 
 <template>
