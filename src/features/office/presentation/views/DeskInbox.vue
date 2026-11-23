@@ -8,7 +8,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterOrders, type InboxFilter, isLate, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
+import { filterOrders, hasChefNote, type InboxFilter, isLate, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OfficeStatusChip from '../components/OfficeStatusChip.vue'
 import OrderDetail from '../components/OrderDetail.vue'
@@ -82,6 +82,8 @@ function toggleSort(key: SortKey) {
 
 /** What "Confirm all" takes: the Ready view, exactly as listed. */
 const ready = computed(() => (filter.value === 'ready' ? view.value : []))
+/** Said beside "Confirm all": how many of the orders it takes have a note from the chef. */
+const withNote = computed(() => ready.value.filter(hasChefNote).length)
 const needingLook = computed(() => filterOrders(office.all.value, 'needsLook', office.today.value).length)
 
 async function confirmReady() {
@@ -242,9 +244,13 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             Under Ready, "Confirm all" comes after the last order, lined up with the row
             Confirms: reaching it means passing every order it will confirm.
           -->
-          <div v-if="ready.length > 1 && !office.loading.value && !office.failed.value" class="flex justify-end px-2 pt-3">
+          <div v-if="ready.length > 1 && !office.loading.value && !office.failed.value" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 pt-3">
+            <p v-if="withNote > 0" id="confirm-all-notes" class="flex items-center gap-1.5 text-sm font-semibold">
+              <AppIcon name="note" :size="16" class="shrink-0" />{{ t('office.withNote', withNote) }}
+            </p>
             <button
               type="button"
+              :aria-describedby="withNote > 0 ? 'confirm-all-notes' : undefined"
               class="pressable min-h-11 rounded-lg border border-brand bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
               :disabled="office.confirmingMany.value || !office.online.value"
               @click="confirmReady"

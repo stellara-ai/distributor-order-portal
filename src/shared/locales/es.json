@@ -323,6 +323,7 @@
     "late": "Atrasado",
     "soFar": "por ahora",
     "confirmAll": "Confirmar 1 | Confirmar los {n}",
+    "withNote": "1 tiene una nota | {n} tienen notas",
     "readyEmpty": "Nada listo. 1 pedido necesita revisión. | Nada listo. {n} pedidos necesitan revisión.",
     "showThem": "Verlo | Verlos",
     "confirmWithoutPrice": "Confirmar sin precio",

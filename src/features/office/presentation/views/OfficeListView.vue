@@ -41,6 +41,9 @@ const view = computed(() =>
   ),
 )
 
+/** Said beside "Confirm all": how many of the orders it takes have a note from the chef. */
+const withNote = computed(() => view.value.filter(hasChefNote).length)
+
 function notesText(reference: string): string {
   const order = office.all.value.find((item) => item.reference === reference)
   if (!order) return ''
@@ -93,7 +96,9 @@ function notesText(reference: string): string {
               </template>
             </span>
             <span v-if="order.chefChange && order.status === 'sent'" class="mt-0.5 block text-sm font-semibold">{{ t('office.notes.chefChanged') }}</span>
-            <span v-if="hasChefNote(order)" class="mt-0.5 block text-sm font-semibold">{{ t('office.notes.chefNote') }}</span>
+            <span v-if="hasChefNote(order)" class="mt-0.5 flex items-center gap-1 text-sm font-semibold">
+              <AppIcon name="note" :size="16" class="shrink-0" />{{ t('office.notes.chefNote') }}
+            </span>
             <span v-if="notesText(order.reference)" class="mt-0.5 block text-sm font-semibold text-waiting">
               {{ notesText(order.reference) }}
             </span>
@@ -110,8 +115,12 @@ function notesText(reference: string): string {
 
     <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
     <div v-if="filter === 'ready' && view.length > 1 && !office.loading.value && !office.failed.value" class="px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+      <p v-if="withNote > 0" id="confirm-all-notes" class="mb-2 flex items-center justify-center gap-1.5 text-sm font-semibold">
+        <AppIcon name="note" :size="16" class="shrink-0" />{{ t('office.withNote', withNote) }}
+      </p>
       <button
         type="button"
+        :aria-describedby="withNote > 0 ? 'confirm-all-notes' : undefined"
         class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="office.confirmingMany.value || !office.online.value"
         @click="office.confirmMany(view.map((order) => order.reference))"

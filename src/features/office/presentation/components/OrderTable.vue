@@ -180,7 +180,9 @@ const sortButton =
         </td>
         <td class="px-2 py-2 text-sm font-semibold text-waiting">
           <span v-if="order.chefChange && order.status === 'sent'" class="block whitespace-nowrap text-ink">{{ t('office.notes.chefChanged') }}</span>
-          <span v-if="hasChefNote(order)" class="block whitespace-nowrap text-ink">{{ t('office.notes.chefNote') }}</span>
+          <span v-if="hasChefNote(order)" class="flex items-center gap-1 whitespace-nowrap text-ink">
+            <AppIcon name="note" :size="16" class="shrink-0" />{{ t('office.notes.chefNote') }}
+          </span>
           <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
