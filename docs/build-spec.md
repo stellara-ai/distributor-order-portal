@@ -80,7 +80,7 @@ Every table carries the business ID. Database security rules restrict every quer
 - **product_aliases:** business, optional client, phrase, language, product, source (seeded / chef correction / admin), times confirmed
 - **price_lists** and **price_list_items**
 - **intake_messages:** raw input (text, audio, later image or file), channel, sender, linked draft order
-- **ai_runs:** task, input reference, output, confidence, model, cost, outcome (accepted / corrected)
+- **ai_runs:** task, input reference, output, confidence, model, prompt version, cost, response time, outcome (accepted / corrected / rejected by the schema check)
 - **orders:** business, location, placed by, status, delivered at (set when the driver or the office marks the order delivered, or the invoice is signed), source (tap / typed / voice), requested delivery date, placed after cutoff, late approval (approved by, when)
 - **order_items:** order, product, quantity, unit price at time of order, match source (tap / alias / AI), flagged, substitutes (the line it replaces), written-in description (for a substitute or request that is not in the catalog, unpriced until the office prices it)
 - **order_adjustments:** order, optional item, type, label, amount. Empty until promotions exist.
@@ -339,7 +339,7 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 
 **Admin chat**
 
-- The admin's question goes to a backend function; the AI model chooses from read-only tools; code checks permissions and returns the answer.
+- The admin's question goes to a backend function; the AI model chooses from read-only tools and their filters, never writing SQL; code checks permissions and returns the answer as the tool's data, shown by the app's own components.
 - It cannot change data in its first version.
 
 **Tools for every action, setting and report**

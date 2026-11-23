@@ -62,7 +62,7 @@
 **Exit checks, phase 1B**
 
 - A client user places an order by typing in Spanish and it produces a correct draft; a phrase corrected on one order matches by itself on the next
-- The admin chat answers a fixed set of test questions correctly, and changes data only through the confirm step
+- The assistant's fixed list of about 30 commands, in English and Spanish, each produces its expected tool and inputs; the admin chat changes data only through the confirm step
 - With voice switched on for the owner, a spoken request for a report returns the right report, and a spoken request to create an invoice stops at the confirm step
 - The n8n workflow sends one client's monthly invoices to the accountant and the client's billing contacts; totals match `billable_invoices`, and a rerun does not send twice
 

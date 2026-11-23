@@ -46,6 +46,8 @@ The domain layer sits inside `supabase/functions/_shared` because that is where 
 
 Changes made by an AI app, the chat or voice take two steps: prepare returns a plain summary and a confirmation that expires; confirm carries it out after the role is checked again.
 
+**The assistant is its own feature,** `src/features/assistant`: the conversation, typed, spoken or as the admin chat. It returns structured results, such as a proposed draft order, a report with its filters, or a prepared change waiting for confirmation. `src/app` decides which office or ordering screen shows each one and hands it to that feature through its `index.ts`, so features still never import each other. A proposed order, for example, reaches the ordering feature's draft through `app`; the assistant never writes to another feature's store.
+
 ## External services, and what happens when each is down
 
 | Service | Used for | When it is down |

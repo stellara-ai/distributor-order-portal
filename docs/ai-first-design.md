@@ -1,6 +1,6 @@
 # Distributor Order Portal: AI-First Design
 
-15 Nov 2026. Design principles and guardrails for every AI feature. Build order is in `roadmap.md`.
+15 Nov 2026, rules for the assistant added 22 Nov 2026. Design principles and guardrails for every AI feature. Build order is in `roadmap.md`.
 
 ## North star
 
@@ -8,7 +8,7 @@ Full automation where it is safe. People handle exceptions and give the two conf
 
 ## Where the AI runs
 
-The AI model is an outside service. Backend functions call it over the network with a secret key; the browser never holds an AI key and never calls a model directly. The TypeScript code is the dependable part (rules, prices, permissions, records). The model is called for the fuzzy part: turning messy human input into a structured proposal.
+The AI model is an outside service. Only Supabase Edge Functions call it, over the network with a secret key kept in Supabase secrets; the browser never holds an AI key and never calls a model directly. A screen reaches an AI feature the way it reaches any server function: through its feature's `data/` folder. The TypeScript code is the dependable part (rules, prices, permissions, records). The model is called for the fuzzy part: turning messy human input into a structured proposal.
 
 ## Principles
 
@@ -26,7 +26,7 @@ Whatever arrives becomes a draft order through the same path:
 - Later: a phone call answered by a Votel voice agent
 
 **3. AI proposes, code commits.**
-The model only ever outputs a proposal: product, quantity, confidence. Prices, totals, invoice numbers and permissions are always computed by ordinary code from the database. The model never states a price.
+The model only ever outputs a proposal: product, quantity, confidence. Prices, totals, invoice numbers and permissions are always computed by ordinary code from the database. The model never states a price. It never writes to the database either: its proposal goes through the same use case a person's tap would, under the same rules in `@core`.
 
 **4. Exceptions, not processing.**
 The admin inbox shows only what needs a decision: low-confidence matches, unusual quantities, unavailable items, shortages at delivery. Everything else flows through.
@@ -75,12 +75,26 @@ Each business starts at level 1. Moving up is based on measured accuracy.
 
 ## Guardrails
 
-- Every AI decision is logged: input, output, confidence, and what the person changed
-- A test set of real past orders is replayed whenever the prompts or model change, and accuracy is tracked
+- Every AI call is logged: input, output, confidence, cost, response time, and what the person changed
+- Prompts are files in version control. Each has a fixed set of example inputs with the expected result, run whenever that prompt or the model changes, and accuracy is tracked. Real past orders are replayed the same way from `inputs/`, which stays out of the repository
 - AI matching is limited to the catalog and price list of the client placing the order
-- Model output, and any user or document content passed to a model, is treated as untrusted input and validated before use
+- Model output, and any user or document content passed to a model, is treated as untrusted input. Every model response is checked against a schema before it touches an order or any other record; a response that fails is retried once, then rejected, and the person carries on by hand
 - Money-affecting changes (prices, invoice adjustments) always need a person's approval at every autonomy level
-- If the AI service is down, tapping quantities and the print queue still work
+- Every AI feature has a manual path, so the app works when the AI fails or is down: tapping quantities, every screen and the print queue never wait on a model
+
+## The assistant
+
+The order assistant, the admin chat and voice are one tool-calling agent behind different screens.
+
+- **Its tools are the existing use cases and reports.** It has no abilities of its own.
+- **Questions use fixed query tools.** "How many people bought this product today" is answered by a report tool, with filters the model chooses. No model-written SQL in version 1.
+- **Actions fill a draft, and the user confirms.** "Place the usual order" fills the draft for the person to check and send; the assistant never sends an order by itself. Other changes go through prepare and confirm (`build-spec.md`, "Tools for every action, setting and report").
+- **Reports are data, shown by the app's own components.** The model chooses the report and its filters; every number comes from the tool, never from the model's own words.
+- **It acts as the signed-in user.** Tools run with the user's own session under row-level security, never with the service key, and the model is offered only the tools that user's role allows.
+- **Voice becomes text first,** then follows the text path.
+- **About 30 real commands are the regression test,** in English and Spanish, each with the tool and inputs it should produce. They run with the prompt examples whenever a prompt or the model changes. Names and other details in them are invented: no real customer data in the repository.
+
+On the screen, the assistant is its own feature (`architecture.md`, "Layers and where each lives").
 
 ## Data model additions
 
