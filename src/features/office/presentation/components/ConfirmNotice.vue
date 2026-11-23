@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -8,6 +8,7 @@ import { useDesk } from '@/shared/useDesk'
 import { useUndoConfirm } from '../../data/queries'
 import { useConfirmNotice } from './confirmNotice'
 import { undoKeyLabel } from './undoKey'
+import UndoQuestion from './UndoQuestion.vue'
 import { useOffice } from '../views/useOffice'
 
 /**
@@ -15,7 +16,8 @@ import { useOffice } from '../views/useOffice'
  * by itself after a few seconds, but never while the pointer or the keyboard is on
  * it, nor after a failure. Undo takes the order back to new and returns to it. A
  * confirmation that failed says "Not confirmed" with Try again, and stays until it
- * is tried again or closed, whichever screen or row the Confirm came from.
+ * is tried again or closed, whichever screen or row the Confirm came from. One refused
+ * because the kitchen changed the order says so, and opens it.
  * On a phone it sits above the action bar; on a desk, at the bottom left.
  * Undo, by its button or by Ctrl+Z (⌘Z on a Mac), first asks the office to be sure
  * the order has not been prepared or sent out; Keep confirmed is the default.
@@ -32,8 +34,7 @@ const office = useOffice()
 
 const SHOWN_MS = 6000
 const held = ref(false)
-const asking = ref<HTMLDialogElement>()
-const keepButton = ref<HTMLButtonElement>()
+const asking = useTemplateRef('asking')
 // The notice stays while the question is open.
 const askingOpen = ref(false)
 const undoFailed = ref(false)
@@ -41,7 +42,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 function arm() {
   clearTimeout(timer)
-  if (!current.value || current.value.kind === 'failed' || held.value || askingOpen.value || undoFailed.value || undoConfirm.isPending.value) return
+  if (!current.value || current.value.kind !== 'confirmed' || held.value || askingOpen.value || undoFailed.value || undoConfirm.isPending.value) return
   timer = setTimeout(dismiss, SHOWN_MS)
 }
 
@@ -56,21 +57,10 @@ watch(
 watch([held, askingOpen], arm)
 
 /** Undo asks first: the order may already be on its way. */
-async function askUndo() {
+function askUndo() {
   if (!current.value || current.value.kind !== 'confirmed' || undoConfirm.isPending.value) return
   askingOpen.value = true
-  asking.value?.showModal()
-  await nextTick()
-  keepButton.value?.focus()
-}
-
-function keepConfirmed() {
-  asking.value?.close()
-}
-
-function confirmUndo() {
-  asking.value?.close()
-  undo()
+  asking.value?.open()
 }
 
 // Ctrl+Z (⌘Z on a Mac) while a confirmation can be undone; never while typing or in another window.
@@ -116,7 +106,15 @@ async function undo() {
 
 function title(): string {
   if (current.value?.kind === 'failed') return t('office.notice.failed')
+  if (current.value?.kind === 'changed') return t('office.notice.changed')
   return undoFailed.value ? t('office.notice.undoFailed') : t('office.notice.confirmed')
+}
+
+/** Opens the order as it is now. */
+function see(reference: string) {
+  dismiss()
+  if (desk.value) router.push({ name: 'office-inbox', query: { order: reference } })
+  else router.push({ name: 'office-order', params: { reference } })
 }
 
 function tryAgain() {
@@ -152,7 +150,7 @@ const retrying = () =>
     >
       <!-- When the text is large or the words long, Undo and Close move to a line of their own. -->
       <p class="flex min-w-[min(100%,11rem)] flex-1 items-start gap-2 py-1">
-        <AppIcon :name="current.kind === 'failed' || undoFailed ? 'alert' : 'check'" :size="20" class="mt-0.5" />
+        <AppIcon :name="current.kind !== 'confirmed' || undoFailed ? 'alert' : 'check'" :size="20" class="mt-0.5" />
         <span class="min-w-0">
           <span class="block font-bold">{{ title() }}</span>
           <span class="block text-sm opacity-80 [overflow-wrap:anywhere]">{{ current.label }}</span>
@@ -168,6 +166,16 @@ const retrying = () =>
         >
           {{ retrying() ? t('office.confirming') : t('office.notice.tryAgain') }}
         </button>
+        <template v-else-if="current.kind === 'changed'">
+          <button
+            v-if="current.references.length === 1 && current.references[0]"
+            type="button"
+            class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15"
+            @click="see(current.references[0])"
+          >
+            {{ t('office.notice.see') }}
+          </button>
+        </template>
         <button
           v-else
           type="button"
@@ -189,31 +197,6 @@ const retrying = () =>
       </span>
     </div>
 
-    <dialog
-      ref="asking"
-      class="pointer-events-auto m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none backdrop:bg-black/55"
-      :aria-label="t('office.notice.undoTitle')"
-      @close="askingOpen = false"
-    >
-      <h2 class="text-lg font-bold">{{ t('office.notice.undoTitle') }}</h2>
-      <p class="mt-2 text-muted">{{ t('office.notice.undoWarning', { label: current?.label ?? '' }) }}</p>
-      <div class="mt-5 flex flex-col gap-2">
-        <button
-          ref="keepButton"
-          type="button"
-          class="pressable min-h-12 rounded-xl bg-brand font-bold text-on-brand active:bg-brand-press"
-          @click="keepConfirmed"
-        >
-          {{ t('office.notice.keepConfirmed') }}
-        </button>
-        <button
-          type="button"
-          class="pressable min-h-12 rounded-xl border border-problem font-semibold text-problem active:bg-problem-tint"
-          @click="confirmUndo"
-        >
-          {{ t('office.notice.undoConfirm') }}
-        </button>
-      </div>
-    </dialog>
+    <UndoQuestion ref="asking" :label="current?.label ?? ''" @undo="undo" @close="askingOpen = false" />
   </div>
 </template>

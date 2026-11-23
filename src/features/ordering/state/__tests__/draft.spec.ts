@@ -237,3 +237,70 @@ describe('the same order open in two tabs', () => {
     expect(drafts.draftFor('kitchen').quantities).toMatchObject({ eggs: 1000, rice: 1000 })
   })
 })
+
+describe('a sent order being changed', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+  afterEach(() => vi.unstubAllGlobals())
+
+  const contents = { quantities: { milk: 24000 }, requests: [], deliveryDate: '2026-11-24', deliveryTime: null, note: '' }
+
+  it('is kept beside the new order, which waits untouched', () => {
+    const drafts = useDraftStore()
+    drafts.setQuantity('kitchen', 'lime', 1000)
+    expect(drafts.keyFor('kitchen')).toBe('kitchen')
+    drafts.startChange('kitchen', '1050', 1, contents)
+    const key = drafts.keyFor('kitchen')
+    expect(key).not.toBe('kitchen')
+    drafts.setQuantity(key, 'milk', 30000)
+    expect(drafts.draftFor(key)).toMatchObject({ quantities: { milk: 30000 }, change: { reference: '1050', base: contents } })
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ lime: 1000 })
+
+    drafts.leaveChange(key)
+    expect(drafts.keyFor('kitchen')).toBe('kitchen')
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ lime: 1000 })
+  })
+
+  it('survives a closed app', () => {
+    const storage = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (k: string) => storage.get(k) ?? null, setItem: (k: string, v: string) => void storage.set(k, v), removeItem: (k: string) => void storage.delete(k) })
+    useDraftStore().startChange('kitchen', '1050', 1, contents)
+    setActivePinia(createPinia())
+    const drafts = useDraftStore()
+    expect(drafts.draftFor(drafts.keyFor('kitchen')).change?.reference).toBe('1050')
+  })
+
+  it('leaves the new order alone once saved, unless it was added to the change', () => {
+    const drafts = useDraftStore()
+    drafts.setQuantity('kitchen', 'lime', 1000)
+    drafts.startChange('kitchen', '1050', 1, contents)
+    drafts.clear(drafts.keyFor('kitchen'))
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ lime: 1000 })
+
+    drafts.startChange('kitchen', '1050', 2, contents, { ...contents, quantities: { milk: 24000, lime: 1000 } })
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ lime: 1000 })
+    drafts.clear(drafts.keyFor('kitchen'))
+    expect(drafts.draftFor('kitchen').quantities).toEqual({})
+  })
+
+  it('carries on from the order as it is now, but never while a save is being settled', () => {
+    const drafts = useDraftStore()
+    drafts.startChange('kitchen', '1050', 1, contents)
+    const key = drafts.keyFor('kitchen')
+    const latest = { ...contents, note: 'Back door' }
+    drafts.markSending(key)
+    drafts.rebaseChange(key, 2, latest, latest)
+    expect(drafts.draftFor(key).change?.revision).toBe(1)
+    drafts.unlock(key)
+    drafts.rebaseChange(key, 2, latest, latest)
+    expect(drafts.draftFor(key)).toMatchObject({ note: 'Back door', change: { revision: 2, base: latest, updated: true } })
+  })
+
+  it('writes nothing for a change already left in another tab', () => {
+    const drafts = useDraftStore()
+    drafts.startChange('kitchen', '1050', 1, contents)
+    const key = drafts.keyFor('kitchen')
+    drafts.leaveChange(key)
+    drafts.setQuantity(key, 'milk', 1000)
+    expect(drafts.drafts).not.toHaveProperty([key])
+  })
+})

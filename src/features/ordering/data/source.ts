@@ -1,12 +1,12 @@
 import { inject, type InjectionKey } from 'vue'
 
-import type { Catalog, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
+import type { Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
 
 /**
- * Everything the ordering screens read and the one write they make. The screens
+ * Everything the ordering screens read and the writes they make. The screens
  * never know where the data comes from: the prototype supplies invented data, and
  * the Supabase adapter (task 1.17 onward) will read through row-level security and
- * send through the `submitOrder` use case.
+ * send through the `submitOrder` and `changeOrder` use cases.
  */
 export interface OrderingSource {
   /** Part of every query key, so data from two sources never mixes in the cache. */
@@ -17,7 +17,12 @@ export interface OrderingSource {
   getHistory(locationId: string): Promise<PastOrder[]>
   /** Safe to call again with the same submit key: it returns the order already made. */
   submitOrder(submission: OrderSubmission): Promise<PastOrder>
-  /** Whether a send reached the office: the order made for that submit key, or null when none was. */
+  /**
+   * Changes a sent order, until the office confirms it. Safe to call again with the same
+   * submit key. Refused once confirmed, or when the order changed since it was seen.
+   */
+  changeOrder(change: OrderChange): Promise<PastOrder>
+  /** Whether a send reached the office: the order made or changed with that submit key, or null when none was. */
   findSubmitted(submitKey: string): Promise<PastOrder | null>
 }
 

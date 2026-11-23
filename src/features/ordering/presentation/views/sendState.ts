@@ -17,7 +17,7 @@ type Order = ReturnType<typeof useOrder>
 // One answer for every ordering screen: a check started on one screen is seen on the next.
 const checking = ref(false)
 const checkFailed = ref(false)
-/** The location whose last send is known not to have arrived, until it sends again or closes the notice. */
+/** The order, by its draft key, whose last send is known not to have arrived, until it sends again or closes the notice. */
 const notSentAt = ref<string>()
 
 /** Provided by the ordering frame, so each row's controls know to hold still. */
@@ -36,7 +36,7 @@ export function useSendState(order: Order) {
 
   const locked = computed(() => order.draft.value?.sending === true)
   /** Another tab pressed Send and is settling it. */
-  const elsewhere = computed(() => order.locationId.value !== undefined && order.drafts.sendingElsewhere(order.locationId.value))
+  const elsewhere = computed(() => order.draftKey.value !== undefined && order.drafts.sendingElsewhere(order.draftKey.value))
 
   const state = computed<SendState>(() => {
     if (!locked.value) return 'idle'
@@ -46,34 +46,34 @@ export function useSendState(order: Order) {
     return checkFailed.value ? 'checkFailed' : 'checking'
   })
 
-  /** True where the office is known not to have the order last sent from this location. */
-  const notSent = computed(() => !locked.value && notSentAt.value !== undefined && notSentAt.value === order.locationId.value)
+  /** True where the office is known not to have the order last sent, unless there is no sending it again. */
+  const notSent = computed(() => !locked.value && notSentAt.value !== undefined && notSentAt.value === order.draftKey.value && !order.changeClosed.value)
 
   /** Pressing Send: the order locks before the request leaves. */
-  function begin(locationId: string) {
+  function begin(key: string) {
     checkFailed.value = false
     notSentAt.value = undefined
-    order.drafts.markSending(locationId)
+    order.drafts.markSending(key)
   }
 
   /** Asks the office whether the locked order arrived, and settles it either way. */
   async function check() {
-    const locationId = order.locationId.value
+    const key = order.draftKey.value
     const submitKey = order.draft.value?.submitKey
-    if (!locationId || !submitKey || checking.value) return
+    if (!key || !submitKey || checking.value) return
     checking.value = true
     checkFailed.value = false
     try {
       const found = await findSubmitted(submitKey)
       // The send may have settled by itself while the question was out.
-      const draft = order.drafts.draftFor(locationId)
+      const draft = order.drafts.draftFor(key)
       if (!draft.sending || draft.submitKey !== submitKey) return
       if (found) {
-        order.drafts.clear(locationId)
+        order.drafts.clear(key)
         await router.replace({ name: 'order-sent', params: { reference: found.reference } })
       } else {
-        order.drafts.unlock(locationId)
-        notSentAt.value = locationId
+        order.drafts.unlock(key)
+        notSentAt.value = key
       }
     } catch (error) {
       // The screen offers "Check again"; the cause is kept for whoever investigates.

@@ -25,6 +25,8 @@ const props = defineProps<{
   editing: boolean
   /** True once the business has photos: every row then keeps a photo slot so names line up. Tablets and desktops only; a phone keeps its room for the name. */
   showPhoto?: boolean
+  /** Why this line cannot be changed here: the office changed it on the order being changed. */
+  heldNote?: string
 }>()
 
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
@@ -52,7 +54,7 @@ watch(
  * once the quantity is already the usual, and while a send is being settled.
  */
 const usual = computed(() => (props.usualQuantity !== undefined && props.usualQuantity > 0 ? props.usualQuantity : undefined))
-const canUseUsual = computed(() => usual.value !== undefined && props.quantity !== usual.value && !locked.value)
+const canUseUsual = computed(() => usual.value !== undefined && props.quantity !== usual.value && !locked.value && !props.heldNote)
 const useUsualLabel = computed(() =>
   usual.value === undefined ? undefined : t('order.useUsual', { product: name.value, quantity: format.quantity(usual.value) }),
 )
@@ -105,6 +107,7 @@ function toggleEditing() {
           >
             {{ price }}
           </p>
+          <p v-if="heldNote" class="text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
           <!-- Large text on a phone: the usual quantity moves here so the name keeps its room. -->
           <button
             v-if="usual !== undefined"
@@ -142,12 +145,13 @@ function toggleEditing() {
         :quantity="quantity"
         :label="name"
         :editing="editing"
+        :held="!!heldNote"
         @change="emit('change', $event)"
         @type="toggleEditing"
       />
     </div>
     <NumberPad
-      v-if="editing"
+      v-if="editing && !heldNote"
       :value="Math.round(quantity / 1000)"
       @change="emit('change', $event * 1000)"
       class="mt-2 scroll-mt-16 scroll-mb-[var(--order-bar-room,9rem)] sm:ml-auto sm:max-w-80 desk:scroll-mb-6"

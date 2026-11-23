@@ -10,7 +10,7 @@ import { MAX_PRICE_DIGITS } from '@/shared/keypad'
 import NumberPad from '@/shared/NumberPad.vue'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
-import { useEditLine } from '../../data/queries'
+import { isStale, useEditLine } from '../../data/queries'
 import type { LineTarget } from '../../data/source'
 import type { OfficeOrder } from '../../model'
 
@@ -42,6 +42,8 @@ const editLine = useEditLine()
 
 const dialog = ref<HTMLDialogElement>()
 const line = ref<EditorLine>()
+/** The order as it was when the line was opened: a change the kitchen makes meanwhile is never saved over unseen. */
+const revision = ref(0)
 const isOpen = ref(false)
 /** Counts openings, so the pad starts fresh each time. */
 const opened = ref(0)
@@ -62,6 +64,7 @@ const amount = computed(() => (unitPrice.value === undefined ? undefined : lineA
 
 function open(target: EditorLine) {
   line.value = target
+  revision.value = props.order.revision
   quantity.value = Math.round((target.quantity === 0 ? original.value : target.quantity) / 1000)
   price.value = 0
   // A line without a price is opened to price it, so the pad starts there.
@@ -91,6 +94,7 @@ async function send(next: Thousandths, extra: { reason?: RemovalReason; unitPric
   try {
     await editLine.mutateAsync({
       reference: props.order.reference,
+      revision: revision.value,
       edit: {
         target: line.value.target,
         quantity: next,
@@ -99,8 +103,8 @@ async function send(next: Thousandths, extra: { reason?: RemovalReason; unitPric
       },
     })
     close()
-  } catch {
-    problem.value = t('office.edit.failed')
+  } catch (error) {
+    problem.value = isStale(error) ? t('office.edit.stale') : t('office.edit.failed')
   }
 }
 

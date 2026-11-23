@@ -1,7 +1,7 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
-import type { OrderSubmission } from '../model'
+import type { OrderChange, OrderSubmission } from '../model'
 import { useOrderingSource } from './source'
 
 const root = 'ordering'
@@ -41,6 +41,17 @@ export function useHistoryQuery(locationId: Ref<string | undefined>) {
   })
 }
 
+/** The same history, asked for only while an order is being changed, and again every half minute: the office may confirm it meanwhile. */
+export function useChangingHistoryQuery(locationId: Ref<string | undefined>, changing: Ref<boolean>) {
+  const source = useOrderingSource()
+  return useQuery({
+    queryKey: [root, source.key, 'history', locationId],
+    queryFn: () => source.getHistory(locationId.value as string),
+    enabled: computed(() => locationId.value !== undefined && changing.value),
+    refetchInterval: 30_000,
+  })
+}
+
 /** Loads again whatever failed to load. A list that waits on the session follows once it arrives. */
 export function useReloadFailed() {
   const source = useOrderingSource()
@@ -57,18 +68,21 @@ export function useReloadFailed() {
  * Sending is never retried on its own. While a send is unresolved the order stays
  * locked on the device, and the screens ask whether it arrived (`useFindSubmitted`).
  */
-export function useSubmitOrder() {
+export function useSendOrder() {
   const source = useOrderingSource()
   const queryClient = useQueryClient()
   return useMutation({
     mutationKey: [root, source.key, 'submit'],
-    mutationFn: (submission: OrderSubmission) => source.submitOrder(submission),
+    mutationFn: (send: OrderSubmission | OrderChange) => ('reference' in send ? source.changeOrder(send) : source.submitOrder(send)),
     retry: 0,
     // The screen shows the person a plain message; the cause is kept for whoever investigates.
-    onError: (error) => {
+    onError: (error, send) => {
       console.error('Sending the order failed', error)
-      // It may be refused for a day or a time the office no longer offers: read those again.
-      return queryClient.invalidateQueries({ queryKey: [root, source.key, 'session'] })
+      // It may be refused for a day or a time the office no longer offers, or an order it has confirmed: read those again.
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: [root, source.key, 'session'] }),
+        queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', send.locationId] }),
+      ])
     },
     onSuccess: (order) =>
       queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', order.locationId] }),

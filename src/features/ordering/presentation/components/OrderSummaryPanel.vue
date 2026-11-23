@@ -23,7 +23,9 @@ const order = useOrder()
   <section class="rounded-xl border border-line-strong bg-ground" :aria-label="t('order.summary.title')">
     <slot name="notice" />
     <div class="border-b border-line px-4 py-3">
-      <h2 class="text-lg font-bold">{{ t('order.summary.title') }}</h2>
+      <h2 class="text-lg font-bold">
+        {{ order.change.value ? t('order.change.bar', { reference: order.change.value.reference }) : t('order.summary.title') }}
+      </h2>
       <p class="text-sm text-muted">
         <span>{{ order.location.value?.name }}</span>
       </p>

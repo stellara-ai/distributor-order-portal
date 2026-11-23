@@ -8,7 +8,7 @@ import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 
 /** Something asked of the office that is not in the catalog. It has a quantity but never a price here. */
-const props = defineProps<{ request: OfficeRequest; editing: boolean }>()
+const props = defineProps<{ request: OfficeRequest; editing: boolean; /** Why it cannot be changed here: the office changed it. */ heldNote?: string }>()
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
 
 const { t } = useI18n()
@@ -24,18 +24,20 @@ function toggleEditing() {
     <div class="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-x-2">
       <div class="min-w-0 py-1">
         <p class="font-semibold [overflow-wrap:anywhere]">{{ request.text }}</p>
-        <p class="text-sm text-muted">{{ t('order.request.notPriced') }}</p>
+        <p v-if="heldNote" class="text-sm font-semibold text-waiting">{{ heldNote }}</p>
+        <p v-else class="text-sm text-muted">{{ t('order.request.notPriced') }}</p>
       </div>
       <QuantityControl
         :quantity="request.quantity"
         :label="request.text"
         :editing="editing"
+        :held="!!heldNote"
         @change="emit('change', $event)"
         @type="toggleEditing"
       />
     </div>
     <NumberPad
-      v-if="editing"
+      v-if="editing && !heldNote"
       :value="Math.round(request.quantity / 1000)"
       @change="emit('change', $event * 1000)"
       class="mt-2 scroll-mt-16 scroll-mb-[var(--order-bar-room,9rem)] sm:ml-auto sm:max-w-80 desk:scroll-mb-6"

@@ -13,6 +13,8 @@ const props = defineProps<{
   state: SendState
   /** The office is known not to have the order: said until it is sent again or this is closed. */
   notSent: boolean
+  /** For a sent order being changed: whether someone else changed it meanwhile, or the office confirmed it, with changes unsaved or not. */
+  change?: 'open' | 'updated' | 'closed' | 'closedUnsaved'
   /** False where the main button already offers to check again. */
   offerCheck: boolean
 }>()
@@ -20,12 +22,18 @@ const emit = defineEmits<{ check: []; dismiss: [] }>()
 
 const { t } = useI18n()
 
+const closed = computed(() => props.change === 'closed' || props.change === 'closedUnsaved')
+
 const message = computed(() => {
-  if (props.state === 'idle') return t('order.notSentYet')
-  if (props.state === 'sending') return t('order.sendingBanner')
-  if (props.state === 'waiting') return t('order.sendWaiting')
-  if (props.state === 'checkFailed') return t('order.sendCheckFailed')
-  return t('order.sendChecking')
+  if (closed.value) return props.change === 'closed' ? t('order.change.closed') : t('order.change.closedUnsaved')
+  if (props.state === 'idle') {
+    if (props.change === 'updated') return t('order.change.notSavedUpdated')
+    return props.change ? t('order.change.notSaved') : t('order.notSentYet')
+  }
+  if (props.state === 'sending') return props.change ? t('order.change.sending') : t('order.sendingBanner')
+  if (props.state === 'waiting') return props.change ? t('order.change.waiting') : t('order.sendWaiting')
+  if (props.state === 'checkFailed') return props.change ? t('order.change.checkFailed') : t('order.sendCheckFailed')
+  return props.change ? t('order.change.checking') : t('order.sendChecking')
 })
 
 const icon = computed(() => {
@@ -36,7 +44,7 @@ const icon = computed(() => {
 
 <template>
   <div
-    v-if="state !== 'idle' || notSent"
+    v-if="state !== 'idle' || notSent || closed"
     class="flex max-h-[45dvh] items-start gap-2 overflow-y-auto overscroll-contain bg-waiting-tint px-4 py-2.5 text-sm text-waiting"
     role="status"
   >
@@ -54,7 +62,7 @@ const icon = computed(() => {
       </button>
     </div>
     <button
-      v-if="state === 'idle'"
+      v-if="state === 'idle' && !closed"
       type="button"
       class="pressable -my-2 -mr-3 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-ground/60"
       :aria-label="t('order.close')"

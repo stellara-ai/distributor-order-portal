@@ -5,7 +5,7 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
-import { useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
+import { isStale, useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
 import { useConfirmNotice } from '../components/confirmNotice'
 
 /**
@@ -49,11 +49,11 @@ export function useOffice() {
     const order = all.value.find((item) => item.reference === reference)
     const label = order ? `${order.location.name}${t('order.summary.separator')}${deliveryLabel(order.deliveryDate)}` : ''
     try {
-      await confirm.mutateAsync(reference)
+      await confirm.mutateAsync({ reference, revision: order?.revision ?? 0 })
       notice.show({ kind: 'confirmed', references: [reference], label })
       return true
-    } catch {
-      notice.show({ kind: 'failed', references: [reference], label })
+    } catch (error) {
+      notice.show({ kind: isStale(error) ? 'changed' : 'failed', references: [reference], label })
       return false
     } finally {
       confirming.value = undefined
@@ -66,21 +66,27 @@ export function useOffice() {
   /**
    * Confirms several orders in turn ("Confirm all ready"). One notice follows: Confirmed
    * with one Undo for them all, or, if any failed, Not confirmed with Try again for those.
+   * Each is confirmed as it was listed; one the kitchen changed meanwhile stays in the list.
    */
   async function confirmMany(references: string[]): Promise<void> {
     confirmingMany.value = true
+    const listed = references.map((reference) => ({
+      reference,
+      revision: all.value.find((order) => order.reference === reference)?.revision ?? 0,
+    }))
     const failed: string[] = []
-    for (const reference of references) {
+    const changed: string[] = []
+    for (const order of listed) {
       try {
-        await confirm.mutateAsync(reference)
-      } catch {
-        failed.push(reference)
+        await confirm.mutateAsync(order)
+      } catch (error) {
+        ;(isStale(error) ? changed : failed).push(order.reference)
       }
     }
     confirmingMany.value = false
-    const done = failed.length === 0
-    const affected = done ? references : failed
-    notice.show({ kind: done ? 'confirmed' : 'failed', references: affected, label: t('office.notice.orders', affected.length) })
+    const kind = failed.length > 0 ? 'failed' : changed.length > 0 ? 'changed' : 'confirmed'
+    const affected = { failed, changed, confirmed: references }[kind]
+    notice.show({ kind, references: affected, label: t('office.notice.orders', affected.length) })
   }
 
   function retry() {

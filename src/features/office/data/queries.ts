@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
+import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
 
 import { type OfficeLineEdit, useOfficeSource } from './source'
@@ -21,15 +22,24 @@ export function useOfficeOrdersQuery() {
   })
 }
 
+/** Refused because the order changed since the office saw it. */
+export function isStale(error: unknown): boolean {
+  return error instanceof StaleOrderError
+}
+
 /** Confirming is never retried on its own: the person sees a failure and taps again, which is safe. */
 export function useConfirmOrder() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (reference: string) => source.confirmOrder(reference),
+    mutationFn: ({ reference, revision }: { reference: string; revision: number }) => source.confirmOrder(reference, revision),
     retry: 0,
     // The screen shows the person a plain message; the cause is kept for whoever investigates.
-    onError: (error) => console.error('Confirming the order failed', error),
+    onError: (error) => {
+      console.error('Confirming the order failed', error)
+      // The kitchen changed it: show the office the order as it is now.
+      if (isStale(error)) return queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }
@@ -46,14 +56,18 @@ export function useUndoConfirm() {
   })
 }
 
-/** Like confirming, a change is never retried on its own; saving the same change again gives the same order. */
+/** Like confirming, a change is never retried on its own. */
 export function useEditLine() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ reference, edit }: { reference: string; edit: OfficeLineEdit }) => source.editLine(reference, edit),
+    mutationFn: ({ reference, revision, edit }: { reference: string; revision: number; edit: OfficeLineEdit }) =>
+      source.editLine(reference, revision, edit),
     retry: 0,
-    onError: (error) => console.error('Changing the order line failed', error),
+    onError: (error) => {
+      console.error('Changing the order line failed', error)
+      if (isStale(error)) return queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }

@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useRouter } from 'vue-router'
+
 import { summarizeSentOrder } from '@core/ordering'
 
 import { useDeliveryTime } from '@/shared/deliveryTime'
@@ -16,6 +18,7 @@ import { useReload } from './useReload'
 const props = defineProps<{ reference: string }>()
 
 const { t } = useI18n()
+const router = useRouter()
 const format = useFormat()
 const { fullText } = useDeliveryTime()
 const order = useOrder()
@@ -26,21 +29,25 @@ const failed = computed(() => order.session.isLoadingError.value || history.isEr
 
 const sent = computed(() => history.data.value?.find((item) => item.reference === props.reference))
 const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : undefined))
+
+function change() {
+  if (sent.value && order.startChange(sent.value)) router.push({ name: 'order-review' })
+}
 </script>
 
 <template>
   <!-- The heading below already says the order went through; the bar's title is for screen readers only. -->
-  <OrderLayout :title="t('order.sentTitle')" title-hidden>
+  <OrderLayout :title="sent?.chefChange ? t('order.change.savedTitle') : t('order.sentTitle')" title-hidden>
     <ListStatus v-if="history.isPending.value || failed" :failed="failed" @retry="retry" />
     <section v-else-if="sent && summary" class="mx-auto max-w-lg px-4 py-8 text-center" role="status">
       <span class="mx-auto flex size-16 items-center justify-center rounded-full bg-ok-tint text-ok">
         <AppIcon name="check" :size="36" />
       </span>
-      <h2 class="mt-4 text-2xl font-bold">{{ t('order.sentHeading') }}</h2>
+      <h2 class="mt-4 text-2xl font-bold">{{ sent.chefChange ? t('order.change.savedHeading') : t('order.sentHeading') }}</h2>
       <p class="mt-2 text-lg [overflow-wrap:anywhere]">
         {{ t('order.sentFor', { location: order.location.value?.name ?? '', day: format.day(sent.deliveryDate, 'long') }) }}
       </p>
-      <dl class="mx-auto mt-6 grid max-w-xs grid-cols-2 gap-y-2 text-left">
+      <dl class="mx-auto mt-6 grid max-w-xs grid-cols-[auto_auto] gap-x-4 gap-y-2 text-left">
         <template v-if="sent.deliveryTime">
           <dt class="text-muted">{{ t('deliveryTime.label') }}</dt>
           <dd class="text-right font-semibold">{{ fullText(sent.deliveryTime) }}</dd>
@@ -68,6 +75,17 @@ const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : un
         >
           {{ t('order.seeOrders') }}
         </RouterLink>
+        <template v-if="order.canStartChange(sent)">
+          <p class="mt-3 text-sm text-muted">{{ t('order.change.until') }}</p>
+          <button
+            type="button"
+            class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-6 font-semibold active:bg-well"
+            @click="change"
+          >
+            <AppIcon name="edit" :size="20" />
+            <span>{{ t('order.change.start') }}</span>
+          </button>
+        </template>
       </div>
     </section>
     <p v-else class="px-4 py-12 text-center">{{ t('order.sentMissing') }}</p>

@@ -1,3 +1,4 @@
+import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
 import { editLine } from '@core/orderChanges'
 
@@ -11,8 +12,8 @@ import type { OfficeOrder } from '../model'
 export interface OfficePrototypeOptions {
   /** Read on every call, so the connection can be switched off while a screen is open. */
   isOffline: () => boolean
-  /** After the office saves its delivery times, so the chef's screens in this tab read them again. */
-  onDeliveryTimesSaved?: () => void
+  /** After the office confirms, changes or sets anything, so the chef's screens in this tab read it again. */
+  onSaved?: () => void
 }
 
 /**
@@ -35,10 +36,20 @@ export function createOfficePrototypeSource(
     return { ...order, location }
   }
 
+  // What the use case will do: confirm only what the office has seen. Confirming again is harmless.
+  function confirm(reference: string, revision: number): OfficeOrder {
+    const current = book.allOrders().find((item) => item.reference === reference)
+    if (current?.status === 'sent') assertSeen(current, revision)
+    const { order } = book.confirm(reference)
+    options.onSaved?.()
+    return withLocation(order)
+  }
+
   // What the use case will do: apply the shared rule to the stored order, never to the screen's copy.
-  function changeLine(reference: string, edit: OfficeLineEdit): OfficeOrder {
+  function changeLine(reference: string, revision: number, edit: OfficeLineEdit): OfficeOrder {
     const order = book.allOrders().find((item) => item.reference === reference)
     if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    assertSeen(order, revision)
     const at = new Date().toISOString()
     const { target, savePriceForClient, ...change } = edit
     let revised: PastOrder
@@ -60,7 +71,9 @@ export function createOfficePrototypeSource(
         requests: order.requests.map((item) => (item === request ? editLine(order.status, item, change, at) : item)),
       }
     }
+    revised.revision = order.revision + 1
     book.revise(revised)
+    options.onSaved?.()
     return withLocation(revised)
   }
 
@@ -74,16 +87,21 @@ export function createOfficePrototypeSource(
     key: `office-prototype-${datasetId}`,
     getSession: () => call(() => ({ brand: prototypeBrand, today })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
-    confirmOrder: (reference) => call(() => withLocation(book.confirm(reference).order), 500),
-    undoConfirm: (reference) => call(() => withLocation(book.undoConfirm(reference).order), 400),
-    editLine: (reference, edit) => call(() => changeLine(reference, edit), 400),
+    confirmOrder: (reference, revision) => call(() => confirm(reference, revision), 500),
+    undoConfirm: (reference) =>
+      call(() => {
+        const { order } = book.undoConfirm(reference)
+        options.onSaved?.()
+        return withLocation(order)
+      }, 400),
+    editLine: (reference, revision, edit) => call(() => changeLine(reference, revision, edit), 400),
     getDeliveryTimes: () => call(() => book.deliveryTimes()),
     saveDeliveryTimes: (setting) =>
       call(() => {
         // What the use case will do: the same rule as the screen, on the server's side.
         if (rangesToFix(setting).length > 0) throw new Error('A delivery time ends before it starts.')
         book.saveDeliveryTimes(JSON.parse(JSON.stringify(setting)))
-        options.onDeliveryTimesSaved?.()
+        options.onSaved?.()
         return book.deliveryTimes()
       }, 400),
   }

@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import { computed, provide, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { RouteLocationRaw } from 'vue-router'
+import { type RouteLocationRaw, useRouter } from 'vue-router'
 
 import { applyBrand } from '@/shared/brand'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
+import ChangeStrip from './ChangeStrip.vue'
 import OrderBar from './OrderBar.vue'
 import OrderSummaryPanel from './OrderSummaryPanel.vue'
 import SendNotice from './SendNotice.vue'
 import { orderLockedKey, useResolveSends, useSendState } from '../views/sendState'
 import TopBar from './TopBar.vue'
-import { useOrder } from '../views/useOrder'
+import { useKeepChangeCurrent, useOrder } from '../views/useOrder'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice,
  * the list, and the order's next step (a bar on a phone, a panel on a desktop).
- * It also settles a send whose result is unknown, on whichever screen the person
+ * It says when a sent order is being changed, and settles a send whose result is unknown, on whichever screen the person
  * is: it says so beside the next step, holds the order still, and asks the office
  * whether it arrived.
  */
@@ -41,6 +42,7 @@ const props = withDefaults(
 const emit = defineEmits<{ action: [] }>()
 
 const { t } = useI18n()
+const router = useRouter()
 const online = useConnection()
 const order = useOrder()
 
@@ -49,12 +51,30 @@ watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
 
 const send = useSendState(order)
 useResolveSends(send)
-provide(orderLockedKey, send.locked)
+useKeepChangeCurrent(order)
+provide(
+  orderLockedKey,
+  computed(() => send.locked.value || order.changeClosed.value),
+)
+
+/** Out of the change, to the order as the office has it. */
+function leaveChange() {
+  const reference = order.change.value?.reference
+  order.leaveChange()
+  router.push({ name: 'order-history', query: { order: reference } })
+}
+
+const changeState = computed(() => {
+  if (!order.change.value) return undefined
+  if (order.changeClosed.value) return order.changeMade.value ? ('closedUnsaved' as const) : ('closed' as const)
+  return order.change.value.updated ? ('updated' as const) : ('open' as const)
+})
 
 // Beside the button that was pressed, so the outcome is in sight wherever the list is scrolled.
 const sendNotice = computed(() => ({
   state: send.state.value,
   notSent: send.notSent.value,
+  change: changeState.value,
   // Review's own button becomes "Check again".
   offerCheck: props.actionLabel !== t('order.checkAgain'),
 }))
@@ -67,6 +87,15 @@ const sendNotice = computed(() => ({
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <TopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" />
 
+    <ChangeStrip
+      v-if="order.change.value"
+      :reference="order.change.value.reference"
+      :made="order.changeMade.value"
+      :updated="order.change.value.updated"
+      :closed="order.changeClosed.value"
+      :locked="send.locked.value"
+      @leave="leaveChange"
+    />
     <SendNotice v-if="!actionLabel" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
     <p
       v-if="!online && !send.locked.value"

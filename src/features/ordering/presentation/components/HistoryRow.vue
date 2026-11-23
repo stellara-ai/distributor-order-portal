@@ -15,9 +15,10 @@ import { useOrderLocked } from '../views/sendState'
 /**
  * One order in "Your orders". On a phone it opens in place to show its products;
  * on a desk the whole row selects it for the panel beside the list.
+ * Until the office confirms it, an order can be changed.
  */
-const props = defineProps<{ order: PastOrder; desk: boolean; expanded: boolean; selected: boolean }>()
-const emit = defineEmits<{ toggle: []; select: []; orderAgain: [] }>()
+const props = defineProps<{ order: PastOrder; desk: boolean; expanded: boolean; selected: boolean; changing: boolean; canChange: boolean; /** Any order is being changed: ordering another again waits. */ busy: boolean }>()
+const emit = defineEmits<{ toggle: []; select: []; orderAgain: []; change: [] }>()
 // An order whose send is being settled cannot be replaced; the frame above says why.
 const locked = useOrderLocked()
 
@@ -54,6 +55,9 @@ const statusLabel = computed(() => {
       <span class="block text-sm text-muted">
         {{ t('order.sentAt', { reference: order.reference, time: format.dateTime(order.sentAt) }) }}
       </span>
+      <span v-if="order.chefChange" class="block text-sm text-muted">
+        {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
+      </span>
       <span v-if="orderHasChanges(order)" class="block text-sm font-semibold text-waiting">{{ t('order.changes.notice') }}</span>
       <span class="tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
@@ -71,12 +75,22 @@ const statusLabel = computed(() => {
     </component>
 
     <div v-if="!desk" class="px-4 pb-3.5">
+      <button
+        v-if="canChange"
+        type="button"
+        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
+        @click="emit('change')"
+      >
+        <AppIcon name="edit" :size="20" />
+        <span>{{ changing ? t('order.change.resume') : t('order.change.start') }}</span>
+      </button>
       <!-- Two equal halves keep both buttons on one line, in Spanish and at the largest text too. -->
       <div class="grid grid-cols-2 gap-2">
         <button
           type="button"
-          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold whitespace-nowrap text-brand-text active:bg-brand-tint disabled:opacity-60"
-          :disabled="locked"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 font-semibold whitespace-nowrap disabled:opacity-60"
+          :class="canChange ? 'border border-line active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
+          :disabled="locked || busy"
           @click="emit('orderAgain')"
         >
           <AppIcon name="repeat" :size="20" class="shrink-0" />

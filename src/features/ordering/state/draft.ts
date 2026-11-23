@@ -7,25 +7,30 @@ import type { Thousandths } from '@core/money'
 
 import { randomId, readStored, writeStored } from '@/shared/deviceStorage'
 import type { OfficeRequest } from '../model'
+import type { DraftContents } from '../model/change'
 
 /**
- * The order being prepared, one per location, kept on this device so it survives
+ * The order being prepared, one per location, and beside it a sent order being
+ * changed, kept apart so neither loses the other. Both are kept on this device so they survive
  * a closed app or a lost connection. Prices are never stored here: they are read
  * fresh from the business each time the order is shown. The same order may be open
  * in two tabs: each change starts from what is saved, so neither loses the other's.
  */
+const quantitiesSchema = z.record(z.string(), z.number().int().nonnegative())
+const requestsSchema = z.array(z.object({ id: z.string(), text: z.string(), quantity: z.number().int().nonnegative() }))
+const timeChoiceSchema = z
+  .discriminatedUnion('kind', [
+    z.object({ kind: z.literal('period'), period: z.enum(deliveryPeriods) }),
+    z.object({ kind: z.literal('exact'), at: z.string() }),
+  ])
+  .nullable()
+
 const draftSchema = z.object({
-  quantities: z.record(z.string(), z.number().int().nonnegative()),
-  requests: z.array(z.object({ id: z.string(), text: z.string(), quantity: z.number().int().nonnegative() })),
+  quantities: quantitiesSchema,
+  requests: requestsSchema,
   deliveryDate: z.string().nullable(),
   /** Null is any time. Kept when the day changes. */
-  deliveryTime: z
-    .discriminatedUnion('kind', [
-      z.object({ kind: z.literal('period'), period: z.enum(deliveryPeriods) }),
-      z.object({ kind: z.literal('exact'), at: z.string() }),
-    ])
-    .nullable()
-    .default(null),
+  deliveryTime: timeChoiceSchema.default(null),
   note: z.string(),
   submitKey: z.string(),
   /**
@@ -33,6 +38,24 @@ const draftSchema = z.object({
    * the order is locked, so a retry sends exactly what was sent; it survives a closed app.
    */
   sending: z.boolean().default(false),
+  /** Set when this is a sent order being changed: which, and as it was when the chef last took it in. */
+  change: z
+    .object({
+      reference: z.string(),
+      revision: z.number(),
+      base: z.object({
+        quantities: quantitiesSchema,
+        requests: requestsSchema,
+        deliveryDate: z.string().nullable(),
+        deliveryTime: timeChoiceSchema,
+        note: z.string(),
+      }),
+      /** Someone else changed the order meanwhile, and their changes were taken in. */
+      updated: z.boolean().default(false),
+      /** The new order added to it, by its submit key: done with once this is saved. */
+      adds: z.string().optional(),
+    })
+    .optional(),
 })
 
 export type Draft = z.infer<typeof draftSchema>
@@ -49,6 +72,11 @@ function emptyDraft(): Draft {
   return { quantities: {}, requests: [], deliveryDate: null, deliveryTime: null, note: '', submitKey: randomId(), sending: false }
 }
 
+/** Where a location's order being changed is kept, beside its new order. */
+const CHANGE = '#change'
+const changeKey = (locationId: string) => `${locationId}${CHANGE}`
+
+/** Orders are kept by key: the location's id, or its change key. `keyFor` says which one is in hand. */
 export const useDraftStore = defineStore('order-draft', () => {
   const drafts = ref<Record<string, Draft>>(readStored(storageKey, storedSchema) ?? {})
   /** False when this device refused to save the draft (storage full or blocked). */
@@ -99,84 +127,128 @@ export const useDraftStore = defineStore('order-draft', () => {
   }
 
   /** A location with nothing saved reads as empty, with no submit key until the first change. */
-  function draftFor(locationId: string): Draft {
-    return drafts.value[locationId] ?? { ...unsaved, quantities: {}, requests: [] }
+  function draftFor(key: string): Draft {
+    return drafts.value[key] ?? { ...unsaved, quantities: {}, requests: [] }
   }
 
-  /** Changes the order, unless a send is being checked: then nothing changes until it is known. */
-  function update(locationId: string, change: (draft: Draft) => void) {
-    refresh()
-    if (drafts.value[locationId]?.sending) return
-    write(locationId, change)
+  /** The order in hand at a location: the sent order being changed, or else the new one. */
+  function keyFor(locationId: string): string {
+    return drafts.value[changeKey(locationId)]?.change ? changeKey(locationId) : locationId
   }
 
-  function write(locationId: string, change: (draft: Draft) => void) {
+  /**
+   * Takes up a sent order to change; `contents` differs from it when the location's new order
+   * is added to it. The new order waits, untouched, until this is saved or left.
+   */
+  function startChange(locationId: string, reference: string, revision: number, base: DraftContents, contents = base) {
     refresh()
-    const existing = drafts.value[locationId]
-    // A draft is plain data; copying through JSON also unwraps the store's reactive proxy.
-    const draft: Draft = existing ? JSON.parse(JSON.stringify(existing)) : emptyDraft()
-    change(draft)
-    drafts.value = { ...drafts.value, [locationId]: draft }
+    const adds = contents === base ? undefined : drafts.value[locationId]?.submitKey
+    const draft: Draft = { ...contents, submitKey: randomId(), sending: false, change: { reference, revision, base, updated: false, adds } }
+    drafts.value = { ...drafts.value, [changeKey(locationId)]: JSON.parse(JSON.stringify(draft)) }
     persist()
   }
 
-  function setQuantity(locationId: string, productId: string, quantity: Thousandths) {
-    update(locationId, (draft) => {
+  /** The sent order changed meanwhile: carries on from how it is now. */
+  function rebaseChange(key: string, revision: number, base: DraftContents, contents: DraftContents) {
+    update(key, (draft) => {
+      if (draft.change) Object.assign(draft, contents, { change: { ...draft.change, revision, base, updated: true } })
+    })
+  }
+
+  /** Changes the order, unless a send is being checked: then nothing changes until it is known. */
+  function update(key: string, change: (draft: Draft) => void) {
+    refresh()
+    const held = drafts.value[key]
+    // A change saved or left in another tab is gone: there is nothing to write to.
+    if (held?.sending || (!held && key.endsWith(CHANGE))) return
+    write(key, change)
+  }
+
+  function write(key: string, change: (draft: Draft) => void) {
+    refresh()
+    const existing = drafts.value[key]
+    // A draft is plain data; copying through JSON also unwraps the store's reactive proxy.
+    const draft: Draft = existing ? JSON.parse(JSON.stringify(existing)) : emptyDraft()
+    change(draft)
+    drafts.value = { ...drafts.value, [key]: draft }
+    persist()
+  }
+
+  function setQuantity(key: string, productId: string, quantity: Thousandths) {
+    update(key, (draft) => {
       if (quantity > 0) draft.quantities[productId] = quantity
       else delete draft.quantities[productId]
     })
   }
 
-  function addRequest(locationId: string, text: string): OfficeRequest {
+  function addRequest(key: string, text: string): OfficeRequest {
     const request = { id: randomId(), text: text.trim(), quantity: 1000 }
-    update(locationId, (draft) => draft.requests.push(request))
+    update(key, (draft) => draft.requests.push(request))
     return request
   }
 
   /** Zero is kept while a quantity is being typed; the screen removes the request when the person is done. */
-  function setRequestQuantity(locationId: string, requestId: string, quantity: Thousandths) {
-    update(locationId, (draft) => {
+  function setRequestQuantity(key: string, requestId: string, quantity: Thousandths) {
+    update(key, (draft) => {
       draft.requests = draft.requests.map((request) => (request.id === requestId ? { ...request, quantity } : request))
     })
   }
 
-  function removeRequest(locationId: string, requestId: string) {
-    update(locationId, (draft) => {
+  function removeRequest(key: string, requestId: string) {
+    update(key, (draft) => {
       draft.requests = draft.requests.filter((request) => request.id !== requestId)
     })
   }
 
-  function setDeliveryDate(locationId: string, deliveryDate: string) {
-    update(locationId, (draft) => (draft.deliveryDate = deliveryDate))
+  function setDeliveryDate(key: string, deliveryDate: string) {
+    update(key, (draft) => (draft.deliveryDate = deliveryDate))
   }
 
-  function setDeliveryTime(locationId: string, deliveryTime: DeliveryTimeChoice | null) {
-    update(locationId, (draft) => (draft.deliveryTime = deliveryTime))
+  function setDeliveryTime(key: string, deliveryTime: DeliveryTimeChoice | null) {
+    update(key, (draft) => (draft.deliveryTime = deliveryTime))
   }
 
-  function setNote(locationId: string, note: string) {
-    update(locationId, (draft) => (draft.note = note))
+  function setNote(key: string, note: string) {
+    update(key, (draft) => (draft.note = note))
   }
 
   /** Replaces the products with those of an earlier order. The submit key is kept. */
-  function replaceQuantities(locationId: string, quantities: Record<string, Thousandths>) {
-    update(locationId, (draft) => (draft.quantities = { ...quantities }))
+  function replaceQuantities(key: string, quantities: Record<string, Thousandths>) {
+    update(key, (draft) => (draft.quantities = { ...quantities }))
   }
 
   /** Pressing Send: the order is locked until it is known whether the office got it. */
-  function markSending(locationId: string) {
-    write(locationId, (draft) => (draft.sending = true))
+  function markSending(key: string) {
+    write(key, (draft) => (draft.sending = true))
   }
 
   /** The office did not get it: the same order, same submit key, can be changed and sent again. */
-  function unlock(locationId: string) {
-    write(locationId, (draft) => (draft.sending = false))
+  function unlock(key: string) {
+    write(key, (draft) => (draft.sending = false))
   }
 
-  /** After the office has the order: a fresh draft with a new submit key. */
-  function clear(locationId: string) {
+  /** Leaves a change without saving it: the location's new order is in hand again, as it was. */
+  function leaveChange(key: string) {
     refresh()
-    drafts.value = { ...drafts.value, [locationId]: emptyDraft() }
+    const next = { ...drafts.value }
+    if (key.endsWith(CHANGE)) delete next[key]
+    drafts.value = next
+    persist()
+  }
+
+  /** After the office has the order: a fresh draft with a new submit key. A change is put away, with the new order it took in. */
+  function clear(key: string) {
+    refresh()
+    if (!key.endsWith(CHANGE)) {
+      drafts.value = { ...drafts.value, [key]: emptyDraft() }
+      return persist()
+    }
+    const locationId = key.slice(0, -CHANGE.length)
+    const adds = drafts.value[key]?.change?.adds
+    const next = { ...drafts.value }
+    delete next[key]
+    if (adds && next[locationId]?.submitKey === adds) next[locationId] = emptyDraft()
+    drafts.value = next
     persist()
   }
 
@@ -184,6 +256,10 @@ export const useDraftStore = defineStore('order-draft', () => {
     drafts,
     saved,
     draftFor,
+    keyFor,
+    startChange,
+    rebaseChange,
+    leaveChange,
     sendingElsewhere,
     setQuantity,
     addRequest,

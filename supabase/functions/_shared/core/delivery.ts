@@ -65,18 +65,38 @@ export function halfHours({ from, to }: TimeRange): ClockTime[] {
   return times
 }
 
-export function offeredPeriods(setting: DeliveryTimeSetting): (TimeRange & { period: DeliveryPeriod })[] {
-  return deliveryPeriods
-    .filter((period) => setting.periods[period].offered)
-    .map((period) => ({ period, from: setting.periods[period].from, to: setting.periods[period].to }))
+/** The times of day a chef may ask for. An order being changed may keep its own (`kept`), with the hours it was offered. */
+export function offeredPeriods(setting: DeliveryTimeSetting, kept?: DeliveryTime): (TimeRange & { period: DeliveryPeriod })[] {
+  return deliveryPeriods.flatMap((period) => {
+    if (kept?.kind === 'period' && kept.period === period) return [{ period, from: kept.from, to: kept.to }]
+    const { offered, from, to } = setting.periods[period]
+    return offered ? [{ period, from, to }] : []
+  })
 }
 
-export function offeredExactTimes(setting: DeliveryTimeSetting): ClockTime[] {
-  return setting.exact.offered ? halfHours(setting.exact) : []
+export function offeredExactTimes(setting: DeliveryTimeSetting, kept?: DeliveryTime): ClockTime[] {
+  const times = setting.exact.offered ? halfHours(setting.exact) : []
+  return kept?.kind === 'exact' && !times.includes(kept.at) ? [...times, kept.at].sort() : times
 }
 
-/** The time to keep on the order, or undefined when the office does not offer it (any more). */
-export function deliveryTimeFor(choice: DeliveryTimeChoice, setting: DeliveryTimeSetting): DeliveryTime | undefined {
+/** What a chef would have chosen to get this time. */
+export function choiceOf(time: DeliveryTime | undefined): DeliveryTimeChoice | null {
+  if (!time) return null
+  return time.kind === 'exact' ? { kind: 'exact', at: time.at } : { kind: 'period', period: time.period }
+}
+
+export function sameChoice(a: DeliveryTimeChoice | null, b: DeliveryTimeChoice | null): boolean {
+  if (!a || !b) return a === b
+  if (a.kind === 'exact') return b.kind === 'exact' && a.at === b.at
+  return b.kind === 'period' && a.period === b.period
+}
+
+/**
+ * The time to keep on the order, or undefined when the office does not offer it (any
+ * more). An order being changed may keep the time it already has (`kept`).
+ */
+export function deliveryTimeFor(choice: DeliveryTimeChoice, setting: DeliveryTimeSetting, kept?: DeliveryTime): DeliveryTime | undefined {
+  if (kept && sameChoice(choice, choiceOf(kept))) return kept
   if (choice.kind === 'exact') {
     return offeredExactTimes(setting).includes(choice.at) ? { kind: 'exact', at: choice.at } : undefined
   }

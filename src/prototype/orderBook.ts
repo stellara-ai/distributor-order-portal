@@ -40,35 +40,39 @@ const deliveryTimesSchema = z.object({
   periods: z.object({ morning: offeredRange, afternoon: offeredRange, evening: offeredRange }),
   exact: offeredRange,
 })
+const requestSchema = z.object({
+  id: z.string(),
+  text: z.string(),
+  quantity: z.number(),
+  unitPrice: z.number().nullable().optional(),
+  change: change.optional(),
+})
+const lineSchema = z.object({
+  productId: z.string(),
+  name: localized,
+  unit: localized,
+  unitPrice: z.number().nullable(),
+  quantity: z.number(),
+  change: change.optional(),
+})
+const contents = {
+  deliveryDate: z.string(),
+  deliveryTime: deliveryTimeSchema.optional(),
+  note: z.string(),
+  requests: z.array(requestSchema),
+  lines: z.array(lineSchema),
+}
 const orderSchema = z.object({
   reference: z.string(),
   locationId: z.string(),
   placedBy: z.object({ name: z.string(), email: z.string(), phone: z.string().optional() }),
   sentAt: z.string(),
-  deliveryDate: z.string(),
-  deliveryTime: deliveryTimeSchema.optional(),
   status: z.enum(['sent', 'confirmed', 'delivered']),
+  /** Orders saved before chefs could change them have none. */
+  revision: z.number().default(1),
+  chefChange: z.object({ at: z.string(), by: z.string(), before: z.object(contents) }).optional(),
   deliveredAt: z.string().optional(),
-  note: z.string(),
-  requests: z.array(
-    z.object({
-      id: z.string(),
-      text: z.string(),
-      quantity: z.number(),
-      unitPrice: z.number().nullable().optional(),
-      change: change.optional(),
-    }),
-  ),
-  lines: z.array(
-    z.object({
-      productId: z.string(),
-      name: localized,
-      unit: localized,
-      unitPrice: z.number().nullable(),
-      quantity: z.number(),
-      change: change.optional(),
-    }),
-  ),
+  ...contents,
 })
 
 /**
@@ -104,8 +108,8 @@ export interface OrderBook {
   confirm(reference: string): { order: PastOrder; changed: boolean }
   /** Takes a confirmation back; doing it again changes nothing. */
   undoConfirm(reference: string): { order: PastOrder; changed: boolean }
-  /** Replaces an order's lines and requests with the office's changed ones. */
-  revise(order: PastOrder): void
+  /** Replaces an order with its changed version: the office's, or the chef's with the submit key it was sent with. */
+  revise(order: PastOrder, submitKey?: string): void
   /** Saves a client's price for a product, used by that client's catalog and later orders. */
   savePrice(clientName: string, productId: string, unitPrice: Cents): void
   /** The catalog with a client's saved prices filled in. */
@@ -201,9 +205,13 @@ export function createOrderBook(
       }
       return { order: { ...order, status: result.status }, changed: result.changed }
     },
-    revise(order) {
+    revise(order, submitKey) {
       const current = changes()
-      save({ ...current, revised: { ...current.revised, [order.reference]: JSON.parse(JSON.stringify(order)) } })
+      save({
+        ...current,
+        revised: { ...current.revised, [order.reference]: JSON.parse(JSON.stringify(order)) },
+        submitKeys: submitKey ? { ...current.submitKeys, [submitKey]: order.reference } : current.submitKeys,
+      })
     },
     savePrice(clientName, productId, unitPrice) {
       const current = changes()

@@ -16,13 +16,17 @@ const props = defineProps<{ dataset: DatasetId; failFirstSend: boolean; isOfflin
 const queryClient = useQueryClient()
 provide(
   orderingSourceKey,
-  createPrototypeSource(props.dataset, { failFirstSend: props.failFirstSend, isOffline: props.isOffline }),
+  createPrototypeSource(props.dataset, {
+    failFirstSend: props.failFirstSend,
+    isOffline: props.isOffline,
+    onSaved: () => queryClient.invalidateQueries({ queryKey: ['office'] }),
+  }),
 )
 provide(
   officeSourceKey,
   createOfficePrototypeSource(props.dataset, {
     isOffline: props.isOffline,
-    onDeliveryTimesSaved: () => queryClient.invalidateQueries({ queryKey: ['ordering'] }),
+    onSaved: () => queryClient.invalidateQueries({ queryKey: ['ordering'] }),
   }),
 )
 </script>

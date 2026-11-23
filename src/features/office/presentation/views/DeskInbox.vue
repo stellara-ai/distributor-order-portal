@@ -70,7 +70,7 @@ const { needsReview, goToLook } = useReview()
 async function review(reference: string) {
   await select(reference)
   await nextTick()
-  goToLook(reference)
+  if (selected.value?.reference === reference) goToLook(selected.value)
 }
 
 function toggleSort(key: SortKey) {
@@ -175,7 +175,7 @@ function onKey(event: KeyboardEvent) {
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
     // An order that needs a look is never confirmed blind: Enter goes to the line first,
     // and confirms once the office has seen it.
-    if (needsReview(selected.value)) goToLook(selected.value.reference)
+    if (needsReview(selected.value)) goToLook(selected.value)
     else confirm(selected.value.reference)
     event.preventDefault()
   }
@@ -271,7 +271,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             v-if="selected.status === 'sent' && needsReview(selected)"
             type="button"
             class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-waiting px-6 text-lg font-bold text-ground active:opacity-90"
-            @click="goToLook(selected.reference)"
+            @click="goToLook(selected)"
           >
             {{ t('office.review') }}
           </button>

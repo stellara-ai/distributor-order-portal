@@ -13,6 +13,7 @@ import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
 import { orderNotes, totalIsPartial } from './inbox'
+import ChefChanges from './ChefChanges.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { useReview } from './review'
@@ -39,7 +40,7 @@ const { markReviewed } = useReview()
 
 // Reaching a line without a price, by Review, a tap, Tab or a click, counts as having seen it.
 function onLineReached(row: EditorLine) {
-  if (row.unitPrice === null && row.quantity > 0) markReviewed(props.order.reference)
+  if (row.unitPrice === null && row.quantity > 0) markReviewed(props.order)
 }
 
 const summary = computed(() => summarizeSentOrder(props.order))
@@ -106,6 +107,7 @@ function rowKey(row: EditorLine): string {
       </div>
     </dl>
 
+    <ChefChanges :order="order" />
     <div
       v-if="notes.requests > 0 || notes.unpriced > 0"
       class="mt-4 space-y-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting"

@@ -31,10 +31,10 @@ describe('the office prototype source', () => {
   it('confirms an order once; confirming again returns it unchanged', async () => {
     vi.useFakeTimers()
     const office = createOfficePrototypeSource('demo', online, memoryStorage())
-    const first = office.confirmOrder('1048')
+    const first = office.confirmOrder('1048', 1)
     await vi.runAllTimersAsync()
     expect((await first).status).toBe('confirmed')
-    const again = office.confirmOrder('1048')
+    const again = office.confirmOrder('1048', 1)
     await vi.runAllTimersAsync()
     expect((await again).status).toBe('confirmed')
   })
@@ -42,7 +42,7 @@ describe('the office prototype source', () => {
   it('undoes a confirmation: the order is sent again, and undoing twice changes nothing', async () => {
     vi.useFakeTimers()
     const office = createOfficePrototypeSource('demo', online, memoryStorage())
-    const confirming = office.confirmOrder('1048')
+    const confirming = office.confirmOrder('1048', 1)
     await vi.runAllTimersAsync()
     await confirming
     const undoing = office.undoConfirm('1048')
@@ -90,7 +90,7 @@ describe('the office prototype source', () => {
     await vi.runAllTimersAsync()
     expect((await listing).find((order) => order.reference === sent.reference)?.status).toBe('sent')
 
-    const confirming = office.confirmOrder(sent.reference)
+    const confirming = office.confirmOrder(sent.reference, 1)
     await vi.runAllTimersAsync()
     await confirming
 
@@ -114,7 +114,7 @@ describe('the office prototype source', () => {
     const storage = memoryStorage()
     vi.stubGlobal('localStorage', storage)
     const office = createOfficePrototypeSource('demo', online, storage)
-    const editing = office.editLine('1050', { target: { kind: 'product', productId: 'milk' }, quantity: 20_000 })
+    const editing = office.editLine('1050', 1, { target: { kind: 'product', productId: 'milk' }, quantity: 20_000 })
     await vi.runAllTimersAsync()
     expect((await editing).lines.find((line) => line.productId === 'milk')).toMatchObject({
       quantity: 20_000,
@@ -131,7 +131,7 @@ describe('the office prototype source', () => {
   it('refuses a removal without a reason', async () => {
     vi.useFakeTimers()
     const office = createOfficePrototypeSource('demo', online, memoryStorage())
-    const removing = office.editLine('1050', { target: { kind: 'product', productId: 'milk' }, quantity: 0 })
+    const removing = office.editLine('1050', 1, { target: { kind: 'product', productId: 'milk' }, quantity: 0 })
     const settled = removing.catch((error: unknown) => error)
     await vi.runAllTimersAsync()
     expect(await settled).toBeInstanceOf(Error)
@@ -142,7 +142,7 @@ describe('the office prototype source', () => {
     const storage = memoryStorage()
     vi.stubGlobal('localStorage', storage)
     const office = createOfficePrototypeSource('demo', online, storage)
-    const pricing = office.editLine('1047', {
+    const pricing = office.editLine('1047', 1, {
       target: { kind: 'product', productId: 'coffee' },
       quantity: 2_000,
       unitPrice: 6_450,

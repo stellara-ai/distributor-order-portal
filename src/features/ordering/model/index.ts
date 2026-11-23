@@ -63,6 +63,13 @@ export interface OrderSubmission {
   requests: OfficeRequest[]
 }
 
+/** A change to an order already sent: the order as the chef now wants it, whole. */
+export interface OrderChange extends OrderSubmission {
+  reference: string
+  /** The order's revision as the chef last saw it: the server refuses a change made from an older one. */
+  revision: number
+}
+
 /**
  * What is known about the last press of Send for the location in view.
  *

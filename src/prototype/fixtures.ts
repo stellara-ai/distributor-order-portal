@@ -153,6 +153,7 @@ function pastOrder(
     deliveryDate: daysBefore(today, daysAgo - (options.deliverInDays ?? 1)),
     ...(options.time ? { deliveryTime: options.time } : {}),
     status,
+    revision: 1,
     // A delivered order was signed for mid-morning on its delivery day (15:30 UTC is 10:30 in Miami).
     ...(status === 'delivered' ? { deliveredAt: `${daysBefore(today, daysAgo - (options.deliverInDays ?? 1))}T15:30:00Z` } : {}),
     note: '',

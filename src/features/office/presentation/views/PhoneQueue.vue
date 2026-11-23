@@ -144,7 +144,7 @@ async function confirmNext() {
           v-if="needsReview(current)"
           type="button"
           class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl bg-waiting px-5 text-lg font-bold text-ground active:opacity-90"
-          @click="goToLook(current.reference)"
+          @click="goToLook(current)"
         >
           {{ t('office.review') }}
         </button>

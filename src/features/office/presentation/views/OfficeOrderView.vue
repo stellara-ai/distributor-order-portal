@@ -74,7 +74,7 @@ async function confirm(reference: string) {
         v-if="order.status === 'sent' && needsReview(order)"
         type="button"
         class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-waiting px-5 text-lg font-bold text-ground active:opacity-90"
-        @click="goToLook(order.reference)"
+        @click="goToLook(order)"
       >
         {{ t('office.review') }}
       </button>

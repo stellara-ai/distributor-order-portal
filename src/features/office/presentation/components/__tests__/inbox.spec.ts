@@ -16,6 +16,7 @@ function order(
     sentAt: '2026-11-20T13:00:00Z',
     deliveryDate: '2026-11-21',
     status: 'sent',
+    revision: 1,
     note: '',
     requests: requests.map((quantity, index) => ({ id: `${reference}-${index}`, text: 'Something', quantity })),
     lines: products.map(([unitPrice, quantity], index) => ({

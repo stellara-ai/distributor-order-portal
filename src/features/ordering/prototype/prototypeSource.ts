@@ -1,17 +1,20 @@
-import { deliveryTimeFor, mayDeliverOn } from '@core/delivery'
+import { applyChefChange } from '@core/chefChanges'
+import { type DeliveryTime, deliveryTimeFor, mayDeliverOn } from '@core/delivery'
 import { usualFromHistory } from '@core/usual'
 
 import { miamiDay, pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
 import type { OrderingSource } from '../data/source'
-import type { OrderSubmission, PastOrder } from '../model'
+import type { OrderChange, OrderSubmission, PastOrder, PastOrderLine } from '../model'
 
 export interface PrototypeOptions {
   /** The first attempt to send records the order and then reports a failure, as a lost reply would. */
   failFirstSend: boolean
   /** Read on every call, so the connection can be switched off while a screen is open. */
   isOffline: () => boolean
+  /** After the chef sends or changes an order, so the office's screens in this tab read it. */
+  onSaved?: () => void
 }
 
 /** The chef's screens on invented data, through the order book the office prototype shares. */
@@ -26,6 +29,30 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     return location.clientName
   }
   const failedOnce = new Set<string>()
+
+  /** The price is the business's, read here, never one sent by the screen. */
+  function newLine(locationId: string, productId: string, quantity: number): PastOrderLine | undefined {
+    const product = book.catalogFor(clientOf(locationId)).products.find((item) => item.id === productId)
+    return product && { productId, name: product.name, unit: product.unit, unitPrice: product.unitPrice, quantity }
+  }
+
+  // What the use case will do: the screen's day and time are checked against the business's
+  // own settings. An order being changed may keep the day and the time it has.
+  function checkedTime(sent: OrderSubmission, current?: PastOrder): DeliveryTime | undefined {
+    if (sent.deliveryDate !== current?.deliveryDate && !mayDeliverOn(sent.deliveryDate, todayInMiami(), dataset.deliveryWeekdays)) {
+      throw new Error(`The business does not deliver on ${sent.deliveryDate}.`)
+    }
+    const time = sent.deliveryTime ? deliveryTimeFor(sent.deliveryTime, book.deliveryTimes(), current?.deliveryTime) : undefined
+    if (sent.deliveryTime && !time) throw new Error('The office does not offer that delivery time.')
+    return time
+  }
+
+  function loseFirstAnswer(submitKey: string) {
+    if (options.failFirstSend && !failedOnce.has(submitKey)) {
+      failedOnce.add(submitKey)
+      throw new PrototypeNetworkError()
+    }
+  }
 
   async function call<T>(read: () => T): Promise<T> {
     await pause()
@@ -58,12 +85,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
       // The same submit key always returns the order it first made.
       let order = book.findBySubmitKey(submission.submitKey)
       if (!order) {
-        // What the use case will do: the screen's day and time are checked against the business's own settings.
-        if (!mayDeliverOn(submission.deliveryDate, todayInMiami(), dataset.deliveryWeekdays)) {
-          throw new Error(`The business does not deliver on ${submission.deliveryDate}.`)
-        }
-        const deliveryTime = submission.deliveryTime ? deliveryTimeFor(submission.deliveryTime, book.deliveryTimes()) : undefined
-        if (submission.deliveryTime && !deliveryTime) throw new Error('The office does not offer that delivery time.')
+        const deliveryTime = checkedTime(submission)
         order = {
           reference: book.nextReference(),
           locationId: submission.locationId,
@@ -73,22 +95,47 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
           deliveryDate: submission.deliveryDate,
           ...(deliveryTime ? { deliveryTime } : {}),
           status: 'sent',
+          revision: 1,
           note: submission.note,
           requests: submission.requests,
           lines: submission.lines.map(({ productId, quantity }) => {
-            const product = book.catalogFor(clientOf(submission.locationId)).products.find((item) => item.id === productId)
-            if (!product) throw new Error(`Unknown product ${productId}`)
-            // The price is the business's, read here, never one sent by the screen.
-            return { productId, name: product.name, unit: product.unit, unitPrice: product.unitPrice, quantity }
+            const line = newLine(submission.locationId, productId, quantity)
+            if (!line) throw new Error(`Unknown product ${productId}`)
+            return line
           }),
         } satisfies PastOrder
         book.add(order, submission.submitKey)
+        options.onSaved?.()
       }
+      loseFirstAnswer(submission.submitKey)
+      return structuredClone(order)
+    },
 
-      if (options.failFirstSend && !failedOnce.has(submission.submitKey)) {
-        failedOnce.add(submission.submitKey)
-        throw new PrototypeNetworkError()
+    async changeOrder(sent: OrderChange) {
+      const change: OrderChange = JSON.parse(JSON.stringify(sent))
+      await pause(700)
+      if (options.isOffline()) throw new PrototypeNetworkError()
+
+      let order = book.findBySubmitKey(change.submitKey)
+      if (!order) {
+        const current = book.ordersFor(change.locationId).find((item) => item.reference === change.reference)
+        if (!current) throw new Error(`No order ${change.reference} for this location.`)
+        const deliveryTime = checkedTime(change, current)
+        order = applyChefChange<PastOrderLine, PastOrder['requests'][number], PastOrder>(
+          current,
+          { ...change, deliveryTime },
+          {
+            newLine: (productId, quantity) => newLine(change.locationId, productId, quantity),
+            // Only what the chef wrote: a price for it is the office's to set.
+            newRequest: ({ id, text, quantity }) => ({ id, text, quantity }),
+            at: new Date().toISOString(),
+            by: book.dataset.chef.name,
+          },
+        )
+        book.revise(order, change.submitKey)
+        options.onSaved?.()
       }
+      loseFirstAnswer(change.submitKey)
       return structuredClone(order)
     },
   }

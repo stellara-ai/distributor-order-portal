@@ -1,3 +1,4 @@
+import type { ChefChange } from '@core/chefChanges'
 import type { Cents, Thousandths } from '@core/money'
 import type { DeliveryTime } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
@@ -58,6 +59,10 @@ export interface PastOrder {
   /** The time the chef asked for. Absent means any time that day. */
   deliveryTime?: DeliveryTime
   status: OrderStatus
+  /** Goes up with every change to the order, by the chef or the office. A change or a confirmation names the one it was made from. */
+  revision: number
+  /** Set when a chef changed the order after sending it. */
+  chefChange?: ChefChange<PastOrderLine, OfficeRequest>
   /** When it was delivered, as an ISO timestamp: marked by the driver or the office, or the invoice signed. Only on a delivered order. */
   deliveredAt?: string
   lines: PastOrderLine[]

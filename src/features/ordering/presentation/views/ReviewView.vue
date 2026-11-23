@@ -8,17 +8,19 @@ import type { DeliveryTimeChoice } from '@core/delivery'
 import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
-import { useHistoryQuery, useSubmitOrder } from '../../data/queries'
+import { useHistoryQuery, useSendOrder } from '../../data/queries'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import ConfirmLocationDialog from '../components/ConfirmLocationDialog.vue'
 import DeliveryDayPicker from '../components/DeliveryDayPicker.vue'
 import DeliveryTimePicker from '../components/DeliveryTimePicker.vue'
+import { useHeldNote } from './changeOrder'
 import { ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
+import SameDayNotice from '../components/SameDayNotice.vue'
 import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
@@ -30,8 +32,11 @@ const { fullText } = useDeliveryTime()
 const order = useOrder()
 const retry = useReload()
 const online = useConnection()
-const submit = useSubmitOrder()
+const submit = useSendOrder()
 const sendState = useSendState(order)
+const heldNote = useHeldNote(order)
+/** Nothing here can change while a send is settled, nor once the office confirmed the order being changed. */
+const held = computed(() => sendState.locked.value || order.changeClosed.value)
 
 const editing = ref<string>()
 
@@ -40,7 +45,7 @@ const failed = computed(() => order.session.isError.value || order.catalog.isErr
 
 const note = computed({
   get: () => order.draft.value?.note ?? '',
-  set: (value: string) => order.locationId.value && order.drafts.setNote(order.locationId.value, value),
+  set: (value: string) => order.draftKey.value && order.drafts.setNote(order.draftKey.value, value),
 })
 
 /**
@@ -49,18 +54,27 @@ const note = computed({
  * cooks, or one who forgot, should not double a delivery without seeing it.
  */
 const history = useHistoryQuery(order.locationId)
-const sameDay = computed(() => ordersDueOn(history.data.value ?? [], order.deliveryDate.value))
+/** The order being changed is not another order. */
+const others = computed(() => (history.data.value ?? []).filter((past) => past.reference !== order.change.value?.reference))
+const sameDay = computed(() => ordersDueOn(others.value, order.deliveryDate.value))
 const latestSameDay = computed(() => sameDay.value[0])
 const daysWithOrders = computed(
-  () => new Set((history.data.value ?? []).filter((past) => past.status !== 'delivered').map((past) => past.deliveryDate)),
+  () => new Set(others.value.filter((past) => past.status !== 'delivered').map((past) => past.deliveryDate)),
 )
 
 // While a send is unresolved the frame says so beside the button; the button follows it.
 const actionLabel = computed(() => {
-  if (sendState.state.value === 'sending') return t('order.sending')
+  if (sendState.state.value === 'sending') return order.change.value ? t('order.change.saving') : t('order.sending')
   if (sendState.state.value === 'checking') return t('order.checking')
   if (sendState.state.value === 'checkFailed') return t('order.checkAgain')
+  if (order.change.value) return t('order.change.save')
   return sameDay.value.length > 0 ? t('order.sendAnother') : t('order.send')
+})
+
+const cannotSend = computed(() => {
+  if (order.isEmpty.value || !online.value || order.changeClosed.value) return true
+  if (sendState.locked.value) return false
+  return order.deliveryTimeLost.value || (order.change.value !== undefined && !order.changeMade.value)
 })
 
 const busy = computed(() => sendState.state.value === 'sending' || sendState.state.value === 'checking')
@@ -76,24 +90,27 @@ const confirmDialog = ref<InstanceType<typeof ConfirmLocationDialog>>()
 
 /**
  * The main button: asks again when the check itself failed; otherwise sends. People who
- * can order for several locations confirm the location first. A locked order is never sent again.
+ * can order for several locations confirm the location of a new order first. A locked order is never sent again.
  */
 function send() {
   if (sendState.state.value === 'checkFailed') return void sendState.check()
   if (sendState.locked.value) return
-  if (order.locations.value.length > 1) confirmDialog.value?.open()
+  if (order.locations.value.length > 1 && !order.change.value) confirmDialog.value?.open()
   else sendNow()
 }
 
 function sendNow() {
   const locationId = order.locationId.value
+  const key = order.draftKey.value
   const draft = order.draft.value
   const deliveryDate = order.deliveryDate.value
-  if (!locationId || !draft || !deliveryDate || order.isEmpty.value || order.deliveryTimeLost.value || sendState.locked.value) return
+  if (!locationId || !key || !draft || !deliveryDate || order.isEmpty.value || order.deliveryTimeLost.value || held.value) return
+  if (draft.change && !order.changeMade.value) return
   // Locked from here until the office is known to have it, or known not to.
-  sendState.begin(locationId)
+  sendState.begin(key)
   submit.mutate(
     {
+      ...(draft.change ? { reference: draft.change.reference, revision: draft.change.revision } : {}),
       submitKey: draft.submitKey,
       locationId,
       deliveryDate,
@@ -104,7 +121,7 @@ function sendNow() {
     },
     {
       onSuccess: (sent) => {
-        order.drafts.clear(locationId)
+        order.drafts.clear(key)
         router.replace({ name: 'order-sent', params: { reference: sent.reference } })
       },
     },
@@ -116,14 +133,19 @@ function closeRequest(requestId: string) {
   order.finishRequest(requestId)
 }
 
-/** The order's products, plus one being typed at zero, so its row does not vanish under the finger. */
+/**
+ * The order's products, plus those at zero that still have something to show: one being
+ * typed, so its row does not vanish under the finger, and those the office removed.
+ */
 const shownLines = computed(() => {
-  const typing = editing.value
-  if (!typing || order.lines.value.some((line) => line.product.id === typing)) return order.lines.value
-  const product = order.productsById.value.get(typing)
-  if (!product) return order.lines.value
-  const catalogOrder = order.catalog.data.value?.products.map((item) => item.id) ?? []
-  return [...order.lines.value, { product, quantity: 0 }].sort(
+  const removed = order.changing.value?.lines.filter((line) => line.change && line.quantity === 0).map((line) => line.productId) ?? []
+  const extra = [...new Set([...removed, ...(editing.value ? [editing.value] : [])])].flatMap((id) => {
+    const product = order.productsById.value.get(id)
+    return product && order.quantityOf(id) === 0 ? [{ product, quantity: 0 }] : []
+  })
+  if (extra.length === 0) return order.lines.value
+  const catalogOrder = order.products.value.map((item) => item.id)
+  return [...order.lines.value, ...extra].sort(
     (a, b) => catalogOrder.indexOf(a.product.id) - catalogOrder.indexOf(b.product.id),
   )
 })
@@ -134,20 +156,24 @@ const asksForTime = computed(
 )
 
 function chooseTime(time: DeliveryTimeChoice | null) {
-  if (order.locationId.value) order.drafts.setDeliveryTime(order.locationId.value, time)
+  if (order.draftKey.value) order.drafts.setDeliveryTime(order.draftKey.value, time)
 }
 
 function chooseDay(day: string) {
-  if (order.locationId.value) order.drafts.setDeliveryDate(order.locationId.value, day)
+  if (order.draftKey.value) order.drafts.setDeliveryDate(order.draftKey.value, day)
+}
+
+function addToLatest() {
+  if (latestSameDay.value && order.addTo(latestSameDay.value)) window.scrollTo({ top: 0 })
 }
 </script>
 
 <template>
   <OrderLayout
-    :title="t('order.reviewTitle')"
+    :title="order.change.value ? t('order.change.title', { reference: order.change.value.reference }) : t('order.reviewTitle')"
     :back="{ name: 'order-usual' }"
     :action-label="actionLabel"
-    :action-disabled="order.isEmpty.value || !online || (order.deliveryTimeLost.value && !sendState.locked.value)"
+    :action-disabled="cannotSend"
     :action-busy="busy"
     :action-hint="hint"
     :action-detail="order.location.value?.name"
@@ -155,7 +181,7 @@ function chooseDay(day: string) {
   >
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <div v-else-if="order.isEmpty.value && editing === undefined" class="px-4 py-12 text-center desk:px-0">
-      <p class="text-lg font-semibold">{{ t('order.reviewEmpty') }}</p>
+      <p class="mx-auto max-w-md text-lg font-semibold text-balance">{{ order.change.value ? t('order.change.empty') : t('order.reviewEmpty') }}</p>
       <RouterLink
         :to="{ name: 'order-usual' }"
         class="pressable mt-4 inline-flex h-12 items-center rounded-xl bg-brand px-6 font-bold text-on-brand active:bg-brand-press"
@@ -179,39 +205,26 @@ function chooseDay(day: string) {
           :today="order.session.data.value.today"
           :delivery-weekdays="order.session.data.value.deliveryWeekdays"
           :days-with-orders="daysWithOrders"
-          :locked="sendState.locked.value"
+          :locked="held"
           @choose="chooseDay"
         />
-        <div
+        <SameDayNotice
           v-if="latestSameDay && order.deliveryDate.value"
-          class="mt-3 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting"
-          role="status"
-        >
-          <AppIcon name="alert" :size="20" class="mt-0.5" />
-          <div class="min-w-0 flex-1">
-            <p class="font-semibold">
-              {{
-                sameDay.length === 1
-                  ? t('order.sameDay.one', { reference: latestSameDay.reference, day: format.day(order.deliveryDate.value) })
-                  : t('order.sameDay.many', { count: sameDay.length, day: format.day(order.deliveryDate.value) })
-              }}
-            </p>
-            <p>{{ t('order.sameDay.another') }}</p>
-            <RouterLink
-              :to="{ name: 'order-history', query: { order: latestSameDay.reference } }"
-              class="pressable inline-flex min-h-11 items-center font-bold underline underline-offset-4"
-            >
-              {{ t('order.sameDay.see', { reference: latestSameDay.reference }) }}
-            </RouterLink>
-          </div>
-        </div>
+          class="mt-3"
+          :reference="latestSameDay.reference"
+          :count="sameDay.length"
+          :day="format.day(order.deliveryDate.value)"
+          :changing="order.change.value !== undefined"
+          :can-add="order.canAddTo(latestSameDay)"
+          @add="addToLatest"
+        />
         <template v-if="asksForTime">
           <DeliveryTimePicker
             class="mt-4"
             :chosen="order.deliveryTimeLost.value ? undefined : (order.draft.value?.deliveryTime ?? null)"
             :periods="order.deliveryPeriodChoices.value"
             :exact-times="order.exactTimeChoices.value"
-            :locked="sendState.locked.value"
+            :locked="held"
             @choose="chooseTime"
           />
           <p
@@ -235,11 +248,22 @@ function chooseDay(day: string) {
           :usual-quantity="order.usualQuantities.value.get(line.product.id)"
           :editing="editing === line.product.id"
           :show-photo="order.showPhotos.value"
+          :held-note="heldNote(line.product.id)"
           @change="order.setQuantity(line.product.id, $event)"
           @edit="editing = line.product.id"
           @close="editing = undefined"
         />
       </ul>
+
+      <div v-if="order.change.value && !held" class="px-4 pt-4 desk:px-0">
+        <RouterLink
+          :to="{ name: 'order-usual' }"
+          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 font-semibold active:bg-well"
+        >
+          <AppIcon name="plus" :size="20" />
+          <span>{{ t('order.change.addProducts') }}</span>
+        </RouterLink>
+      </div>
 
       <section v-if="order.requests.value.length > 0" class="mt-2">
         <h2 class="bg-brand-tint px-4 py-1.5 text-xs font-bold tracking-wide uppercase desk:px-3">
@@ -251,6 +275,7 @@ function chooseDay(day: string) {
             :key="request.id"
             :request="request"
             :editing="editing === request.id"
+            :held-note="heldNote(request.id)"
             @change="order.setRequestQuantity(request.id, $event, editing === request.id)"
             @edit="editing = request.id"
             @close="closeRequest(request.id)"
@@ -273,7 +298,7 @@ function chooseDay(day: string) {
           rows="3"
           maxlength="500"
           class="mt-2 block w-full rounded-xl border border-line-strong px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text disabled:opacity-60"
-          :disabled="sendState.locked.value"
+          :disabled="held"
           :placeholder="t('order.notePlaceholder')"
         />
       </label>

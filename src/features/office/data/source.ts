@@ -26,12 +26,12 @@ export interface OfficeSource {
   getSession(): Promise<OfficeSession>
   /** Every order of the business's clients, newest first. */
   listOrders(): Promise<OfficeOrder[]>
-  /** Confirms a sent order. Safe to call again: a confirmed order stays confirmed. */
-  confirmOrder(reference: string): Promise<OfficeOrder>
+  /** Confirms a sent order as the office saw it: refused when it changed since. Safe to call again: a confirmed order stays confirmed. */
+  confirmOrder(reference: string, revision: number): Promise<OfficeOrder>
   /** Takes back a confirmation (the notice's Undo). Safe to call again: a sent order stays sent. */
   undoConfirm(reference: string): Promise<OfficeOrder>
-  /** Changes one line's quantity, removes it with a reason, or prices it. Repeating it gives the same result. */
-  editLine(reference: string, edit: OfficeLineEdit): Promise<OfficeOrder>
+  /** Changes one line's quantity, removes it with a reason, or prices it. Refused when the order changed since the office saw it. */
+  editLine(reference: string, revision: number, edit: OfficeLineEdit): Promise<OfficeOrder>
   /** The times chefs may ask for. One setting for the whole business. */
   getDeliveryTimes(): Promise<DeliveryTimeSetting>
   /** Replaces the setting, whole. Orders already sent keep the time they asked for. */

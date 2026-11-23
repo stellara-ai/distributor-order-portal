@@ -4,7 +4,7 @@ import type { PastOrder } from '../../../model'
 import { ordersDueOn, splitHistory } from '../history'
 
 function order(reference: string, deliveryDate: string, status: PastOrder['status'] = 'delivered', sentAt = `${deliveryDate}T08:00:00Z`): PastOrder {
-  return { reference, locationId: 'kitchen', placedBy: { name: 'Ana Ruiz', email: 'ana@example.com' }, sentAt, deliveryDate, status, note: '', requests: [], lines: [] }
+  return { reference, locationId: 'kitchen', placedBy: { name: 'Ana Ruiz', email: 'ana@example.com' }, sentAt, deliveryDate, status, revision: 1, note: '', requests: [], lines: [] }
 }
 
 const today = '2026-11-20'

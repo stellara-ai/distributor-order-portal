@@ -13,6 +13,7 @@ import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory } from './search'
+import { useHeldNote } from './changeOrder'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -20,6 +21,7 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const order = useOrder()
 const retry = useReload()
+const heldNote = useHeldNote(order)
 
 const editing = ref<string>()
 
@@ -29,7 +31,7 @@ const editing = ref<string>()
  * at zero stays until its pad closes.
  */
 const added = computed(() =>
-  (order.catalog.data.value?.products ?? []).filter(
+  order.products.value.filter(
     (product) =>
       !order.usualQuantities.value.has(product.id) &&
       (order.quantityOf(product.id) > 0 || editing.value === product.id),
@@ -44,7 +46,7 @@ function closeRequest(requestId: string) {
 const groups = computed(() => {
   const catalog = order.catalog.data.value
   if (!catalog) return []
-  const usualProducts = catalog.products.filter((product) => order.usualQuantities.value.has(product.id))
+  const usualProducts = order.products.value.filter((product) => order.usualQuantities.value.has(product.id))
   return groupByCategory(usualProducts, catalog.categories)
 })
 
@@ -96,6 +98,7 @@ watch(
             :quantity="order.quantityOf(product.id)"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
+            :held-note="heldNote(product.id)"
             @change="order.setQuantity(product.id, $event)"
             @edit="editing = product.id"
             @close="editing = undefined"
@@ -105,6 +108,7 @@ watch(
             :key="request.id"
             :request="request"
             :editing="editing === request.id"
+            :held-note="heldNote(request.id)"
             @change="order.setRequestQuantity(request.id, $event, editing === request.id)"
             @edit="editing = request.id"
             @close="closeRequest(request.id)"
@@ -122,6 +126,7 @@ watch(
             :usual-quantity="order.usualQuantities.value.get(product.id)"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
+            :held-note="heldNote(product.id)"
             @change="order.setQuantity(product.id, $event)"
             @edit="editing = product.id"
             @close="editing = undefined"

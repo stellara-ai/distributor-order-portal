@@ -12,6 +12,9 @@ import { needsALook } from './inbox'
  */
 const reviewed = ref(new Set<string>())
 
+/** An order the kitchen changed since is to be looked at again. */
+const asSeen = (order: OfficeOrder) => `${order.reference} ${order.chefChange?.at ?? ''}`
+
 /** The open order's first line without a price: what "needs a look" means. */
 export function firstLineToLook(): HTMLElement | null {
   return document.querySelector<HTMLElement>('[data-line][data-needs-look]')
@@ -19,20 +22,20 @@ export function firstLineToLook(): HTMLElement | null {
 
 export function useReview() {
   function needsReview(order: OfficeOrder): boolean {
-    return needsALook(order) && !reviewed.value.has(order.reference)
+    return needsALook(order) && !reviewed.value.has(asSeen(order))
   }
 
-  function markReviewed(reference: string) {
-    if (!reviewed.value.has(reference)) reviewed.value = new Set(reviewed.value).add(reference)
+  function markReviewed(order: OfficeOrder) {
+    if (!reviewed.value.has(asSeen(order))) reviewed.value = new Set(reviewed.value).add(asSeen(order))
   }
 
   /** Takes the office to the open order's first line without a price, in the middle of the screen, clear of the bars. */
-  function goToLook(reference: string) {
+  function goToLook(order: OfficeOrder) {
     const line = firstLineToLook()
     if (!line) return
     line.scrollIntoView({ block: 'center' })
     line.focus({ preventScroll: true })
-    markReviewed(reference)
+    markReviewed(order)
   }
 
   return { reviewed: readonly(reviewed), needsReview, markReviewed, goToLook }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  choiceOf,
   type DeliveryTimeSetting,
   deliveryTimeFor,
   latestDeliveryDay,
@@ -9,6 +10,7 @@ import {
   offeredExactTimes,
   offeredPeriods,
   rangesToFix,
+  sameChoice,
 } from '../delivery.ts'
 
 const setting: DeliveryTimeSetting = {
@@ -101,5 +103,22 @@ describe('the days an order may ask for', () => {
     ['2027-01-25', false],
   ])('%s: %s', (day, allowed) => {
     expect(mayDeliverOn(day, today, weekdays)).toBe(allowed)
+  })
+})
+
+describe('the time an order already has', () => {
+  const kept = { kind: 'period', period: 'morning', from: '05:00', to: '09:00' } as const
+
+  it('may be kept with its own hours after the office stops offering it', () => {
+    expect(deliveryTimeFor({ kind: 'period', period: 'morning' }, noDeliveryTimes, kept)).toEqual(kept)
+    expect(deliveryTimeFor({ kind: 'period', period: 'evening' }, noDeliveryTimes, kept)).toBeUndefined()
+    expect(offeredPeriods(noDeliveryTimes, kept)).toEqual([{ period: 'morning', from: '05:00', to: '09:00' }])
+    expect(offeredExactTimes(noDeliveryTimes, { kind: 'exact', at: '09:30' })).toEqual(['09:30'])
+  })
+
+  it('is compared by what was chosen, whatever its hours', () => {
+    expect(sameChoice(choiceOf(kept), { kind: 'period', period: 'morning' })).toBe(true)
+    expect(sameChoice(choiceOf(undefined), null)).toBe(true)
+    expect(sameChoice({ kind: 'exact', at: '09:30' }, { kind: 'exact', at: '10:00' })).toBe(false)
   })
 })

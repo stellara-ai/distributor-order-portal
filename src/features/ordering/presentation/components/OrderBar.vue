@@ -43,7 +43,9 @@ const extras = computed(() => {
         class="min-w-0 flex-1 @max-[22rem]/app:flex @max-[22rem]/app:flex-wrap @max-[22rem]/app:items-baseline @max-[22rem]/app:justify-between @max-[22rem]/app:gap-x-3"
         aria-live="polite"
       >
-        <p class="text-sm font-semibold text-muted">{{ t('order.summary.products', order.summary.value.productCount) }}</p>
+        <p class="text-sm font-semibold text-muted">
+          <template v-if="order.change.value">{{ t('order.change.bar', { reference: order.change.value.reference }) }}{{ t('order.summary.separator') }}</template>{{ t('order.summary.products', order.summary.value.productCount) }}
+        </p>
         <p class="tabular text-2xl leading-tight font-bold">{{ format.money(order.summary.value.total) }}</p>
         <p v-if="hint" class="w-full text-sm font-semibold text-problem">{{ hint }}</p>
         <p v-else-if="extras" class="w-full truncate text-xs text-muted">{{ extras }}</p>

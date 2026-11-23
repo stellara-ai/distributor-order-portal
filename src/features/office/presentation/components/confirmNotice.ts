@@ -5,7 +5,8 @@ import { ref } from 'vue'
  * order reads "Main kitchen · Tomorrow"; several, from "Confirm all ready", "4 orders".
  */
 export interface ConfirmedNotice {
-  kind: 'confirmed' | 'failed'
+  /** `changed`: refused, because the kitchen changed the order since the office saw it. */
+  kind: 'confirmed' | 'failed' | 'changed'
   references: string[]
   /** What the second line says, already in the person's language. */
   label: string

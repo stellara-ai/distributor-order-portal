@@ -13,6 +13,7 @@ import ProductRow from '../components/ProductRow.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory, matchesSearch } from './search'
 import { useSendState } from './sendState'
+import { useHeldNote } from './changeOrder'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -22,6 +23,7 @@ const router = useRouter()
 const order = useOrder()
 const retry = useReload()
 const sendState = useSendState(order)
+const heldNote = useHeldNote(order)
 
 const query = ref('')
 const editing = ref<string>()
@@ -33,7 +35,7 @@ const trimmed = computed(() => query.value.trim())
 const groups = computed(() => {
   const catalog = order.catalog.data.value
   if (!catalog) return []
-  const found = catalog.products.filter((product) => matchesSearch(product, query.value))
+  const found = order.products.value.filter((product) => matchesSearch(product, query.value))
   return groupByCategory(found, catalog.categories, locale.value as AppLocale)
 })
 
@@ -45,8 +47,8 @@ const hasUsual = computed(() => (order.usual.data.value?.length ?? 0) > 0)
 
 /** Something not in the catalog goes to the office as a note; it is never priced here. */
 function askOffice() {
-  if (!order.locationId.value || trimmed.value === '' || sendState.locked.value) return
-  order.drafts.addRequest(order.locationId.value, trimmed.value)
+  if (!order.draftKey.value || trimmed.value === '' || sendState.locked.value || order.changeClosed.value) return
+  order.drafts.addRequest(order.draftKey.value, trimmed.value)
   requested.value = trimmed.value
   query.value = ''
   input.value?.focus()
@@ -129,6 +131,7 @@ onMounted(() => {
             :usual-quantity="order.usualQuantities.value.get(product.id)"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
+            :held-note="heldNote(product.id)"
             @change="order.setQuantity(product.id, $event)"
             @edit="editing = product.id"
             @close="editing = undefined"
@@ -141,7 +144,7 @@ onMounted(() => {
         <button
           type="button"
           class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong px-4 py-2 text-left font-semibold active:bg-well disabled:opacity-60 sm:w-auto"
-          :disabled="sendState.locked.value"
+          :disabled="sendState.locked.value || order.changeClosed.value"
           @click="askOffice"
         >
           <AppIcon name="note" :size="20" />

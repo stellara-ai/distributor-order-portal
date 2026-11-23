@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -17,6 +17,7 @@ import HistoryRow from '../components/HistoryRow.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
 import PastOrderLines from '../components/PastOrderLines.vue'
+import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
@@ -46,7 +47,7 @@ const backTo = computed<'order-usual' | 'order-catalog'>(() => {
 const open = ref<string>()
 const showOlder = ref(false)
 const pending = ref<PastOrder>()
-const confirm = ref<HTMLDialogElement>()
+const confirm = useTemplateRef('confirm')
 
 const orders = computed(() => history.data.value ?? [])
 const today = computed(() => order.session.data.value?.today)
@@ -64,24 +65,27 @@ function select(past: PastOrder) {
 }
 
 function orderAgain(past: PastOrder) {
-  if (sendState.locked.value) return
+  if (sendState.locked.value || order.change.value) return
   if (order.isEmpty.value) apply(past)
   else {
     pending.value = past
-    confirm.value?.showModal()
+    confirm.value?.open()
   }
 }
 
+function change(past: PastOrder) {
+  if (order.startChange(past)) router.push({ name: 'order-review' })
+}
+
 function apply(past: PastOrder) {
-  const locationId = order.locationId.value
-  if (!locationId) return
+  const key = order.draftKey.value
+  if (!key || order.change.value) return
   // A product the business no longer lists is left out.
   const quantities: Record<string, Thousandths> = {}
   for (const line of past.lines) {
     if (order.productsById.value.has(line.productId)) quantities[line.productId] = line.quantity
   }
-  order.drafts.replaceQuantities(locationId, quantities)
-  confirm.value?.close()
+  order.drafts.replaceQuantities(key, quantities)
   router.push({ name: backTo.value })
 }
 </script>
@@ -117,9 +121,13 @@ function apply(past: PastOrder) {
             :desk="desk"
             :expanded="open === past.reference"
             :selected="desk && selected?.reference === past.reference"
+            :changing="order.change.value?.reference === past.reference"
+            :can-change="order.canStartChange(past)"
+            :busy="!!order.change.value"
             @toggle="open = open === past.reference ? undefined : past.reference"
             @select="select(past)"
             @order-again="orderAgain(past)"
+            @change="change(past)"
           />
         </ul>
       </section>
@@ -138,9 +146,13 @@ function apply(past: PastOrder) {
               :desk="desk"
               :expanded="open === past.reference"
               :selected="desk && selected?.reference === past.reference"
+              :changing="order.change.value?.reference === past.reference"
+              :can-change="order.canStartChange(past)"
+              :busy="!!order.change.value"
               @toggle="open = open === past.reference ? undefined : past.reference"
               @select="select(past)"
               @order-again="orderAgain(past)"
+              @change="change(past)"
             />
           </ul>
         </template>
@@ -168,13 +180,26 @@ function apply(past: PastOrder) {
           <p class="text-sm text-muted">
             {{ t('order.sentAt', { reference: selected.reference, time: format.dateTime(selected.sentAt) }) }}
           </p>
+          <p v-if="selected.chefChange" class="text-sm text-muted">
+            {{ t('order.change.changedBy', { time: format.dateTime(selected.chefChange.at), name: selected.chefChange.by }) }}
+          </p>
         </div>
         <PastOrderLines :order="selected" class="px-4 py-2" />
-        <div class="shrink-0 border-t border-line p-3">
+        <div class="flex shrink-0 flex-col gap-2 border-t border-line p-3">
+          <button
+            v-if="order.canStartChange(selected)"
+            type="button"
+            class="pressable flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-brand bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
+            @click="change(selected)"
+          >
+            <AppIcon name="edit" :size="20" />
+            <span>{{ order.change.value ? t('order.change.resume') : t('order.change.start') }}</span>
+          </button>
           <button
             type="button"
-            class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-brand bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
-            :disabled="sendState.locked.value"
+            class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 font-semibold disabled:opacity-60"
+            :class="order.canStartChange(selected) ? 'border border-line active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
+            :disabled="sendState.locked.value || !!order.change.value"
             @click="orderAgain(selected)"
           >
             <AppIcon name="repeat" :size="20" />
@@ -185,25 +210,6 @@ function apply(past: PastOrder) {
       <p v-else class="rounded-xl border border-line px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
     </template>
 
-    <dialog
-      ref="confirm"
-      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink backdrop:bg-black/55"
-      :aria-label="t('order.replaceTitle')"
-    >
-      <h2 class="text-lg font-bold">{{ t('order.replaceTitle') }}</h2>
-      <p class="mt-2 text-muted">{{ t('order.replaceBody', order.summary.value.productCount) }}</p>
-      <div class="mt-5 flex flex-col gap-2">
-        <button
-          type="button"
-          class="pressable h-12 rounded-xl bg-brand font-bold text-on-brand active:bg-brand-press"
-          @click="pending && apply(pending)"
-        >
-          {{ t('order.replaceConfirm') }}
-        </button>
-        <button type="button" class="pressable h-12 rounded-xl border border-line-strong font-semibold active:bg-well" @click="confirm?.close()">
-          {{ t('order.keepCurrent') }}
-        </button>
-      </div>
-    </dialog>
+    <ReplaceOrderDialog ref="confirm" :product-count="order.summary.value.productCount" @replace="pending && apply(pending)" />
   </OrderLayout>
 </template>

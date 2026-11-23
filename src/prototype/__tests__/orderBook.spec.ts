@@ -19,6 +19,7 @@ function newOrder(reference: string, locationId = 'demo-main'): PastOrder {
     sentAt: '2026-11-20T15:00:00Z',
     deliveryDate: '2026-11-21',
     status: 'sent',
+    revision: 1,
     note: '',
     requests: [],
     lines: [{ productId: 'milk', name: { en: 'Whole milk', es: 'Leche entera' }, unit: { en: 'Gallon', es: 'Galón' }, unitPrice: 419, quantity: 2000 }],
