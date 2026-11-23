@@ -347,7 +347,7 @@
       "added": "Agregado: {quantity}",
       "removed": "Quitado: {quantity}",
       "day": "Día de entrega",
-      "note": "Nota del chef",
+      "note": "Nota",
       "noteAdded": "Agregada",
       "noteChanged": "Cambiada",
       "noteRemoved": "Quitada"

@@ -347,7 +347,7 @@
       "added": "Added: {quantity}",
       "removed": "Removed: {quantity}",
       "day": "Delivery day",
-      "note": "Chef’s note",
+      "note": "Note",
       "noteAdded": "Added",
       "noteChanged": "Changed",
       "noteRemoved": "Removed"
