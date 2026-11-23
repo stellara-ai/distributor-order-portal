@@ -6,8 +6,8 @@ import { useFormat } from '@/shared/format'
 import { useOrder } from '../views/useOrder'
 
 /**
- * The bar under the thumb: products, running total and the next step. It never
- * moves, though a send being settled opens a notice above it, and the next step is always in the same place. Phones and tablets only;
+ * The bar under the thumb: products, running total and the next step, always in the
+ * same place. A send being settled opens a notice above it. Phones and tablets only;
  * a desktop shows the order summary beside the list instead.
  */
 defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string }>()
@@ -33,7 +33,7 @@ const extras = computed(() => {
     <!-- What became of the last send, above the button it was sent with. -->
     <slot name="notice" />
     <!-- Where large text leaves no room beside the button, the total takes a line of its own above it. -->
-    <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 pt-2.5 @max-[22rem]/app:flex-col @max-[22rem]/app:items-stretch @max-[22rem]/app:gap-2">
+    <div class="mx-auto flex max-w-200 items-center gap-3 px-4 pt-2.5 @max-[22rem]/app:flex-col @max-[22rem]/app:items-stretch @max-[22rem]/app:gap-2">
       <div v-if="!order.ready.value" class="min-w-0 flex-1" aria-hidden="true">
         <span class="block h-4 w-24 animate-pulse rounded bg-well motion-reduce:animate-none" />
         <span class="mt-1.5 block h-7 w-32 animate-pulse rounded bg-well motion-reduce:animate-none" />
@@ -50,7 +50,7 @@ const extras = computed(() => {
       </div>
       <button
         type="button"
-        class="pressable flex min-h-13 max-w-[55%] min-w-32 shrink-0 flex-col @max-[22rem]/app:max-w-none items-center justify-center rounded-xl py-1.5 bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="pressable flex min-h-13 max-w-[55%] min-w-32 shrink-0 flex-col items-center justify-center rounded-xl py-1.5 bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint @max-[22rem]/app:max-w-none"
         :disabled="disabled || busy || !order.ready.value"
         :aria-busy="busy"
         @click="emit('action')"
