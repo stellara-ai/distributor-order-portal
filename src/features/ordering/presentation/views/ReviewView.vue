@@ -47,7 +47,7 @@ const daysWithOrders = computed(
   () => new Set((history.data.value ?? []).filter((past) => past.status !== 'delivered').map((past) => past.deliveryDate)),
 )
 
-// While a send is unresolved the frame says so above the list; the button follows it.
+// While a send is unresolved the frame says so beside the button; the button follows it.
 const actionLabel = computed(() => {
   if (sendState.state.value === 'sending') return t('order.sending')
   if (sendState.state.value === 'checking') return t('order.checking')
@@ -57,7 +57,8 @@ const actionLabel = computed(() => {
 
 const busy = computed(() => sendState.state.value === 'sending' || sendState.state.value === 'checking')
 
-const hint = computed(() => (!online.value ? t('order.sendOffline') : undefined))
+// While a send is being settled, its own notice says there is no connection.
+const hint = computed(() => (!online.value && !sendState.locked.value ? t('order.sendOffline') : undefined))
 
 const confirmDialog = ref<InstanceType<typeof ConfirmLocationDialog>>()
 

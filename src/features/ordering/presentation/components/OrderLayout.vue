@@ -8,6 +8,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import OrderBar from './OrderBar.vue'
 import OrderSummaryPanel from './OrderSummaryPanel.vue'
+import SendNotice from './SendNotice.vue'
 import { orderLockedKey, useResolveSends, useSendState } from '../views/sendState'
 import TopBar from './TopBar.vue'
 import { useOrder } from '../views/useOrder'
@@ -16,9 +17,10 @@ import { useOrder } from '../views/useOrder'
  * The frame of every ordering screen: the brand bar, the connection notice,
  * the list, and the order's next step (a bar on a phone, a panel on a desktop).
  * It also settles a send whose result is unknown, on whichever screen the person
- * is: it says so, holds the order still, and asks the office whether it arrived.
+ * is: it says so beside the next step, holds the order still, and asks the office
+ * whether it arrived.
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     title: string
     /** Hide the title from sight (screen readers still get it) when the switch shows where you are. */
@@ -49,42 +51,25 @@ const send = useSendState(order)
 useResolveSends(send)
 provide(orderLockedKey, send.locked)
 
-const lockMessage = computed(() => {
-  if (send.state.value === 'sending') return t('order.sendingBanner')
-  if (send.state.value === 'waiting') return t('order.sendWaiting')
-  if (send.state.value === 'checkFailed') return t('order.sendCheckFailed')
-  return t('order.sendChecking')
-})
+// Beside the button that was pressed, so the outcome is in sight wherever the list is scrolled.
+const sendNotice = computed(() => ({
+  state: send.state.value,
+  notSent: send.notSent.value,
+  // Review's own button becomes "Check again".
+  offerCheck: props.actionLabel !== t('order.checkAgain'),
+}))
 </script>
 
 <template>
-  <div class="min-h-dvh bg-ground text-ink">
+  <!-- A number pad opened in the list stops short of the bar, which is taller while the notice is open. -->
+  <div class="flex min-h-dvh flex-col bg-ground text-ink" :style="send.notSent.value ? { '--order-bar-room': '14rem' } : undefined">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <TopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" />
 
-    <!-- A send being settled comes first: it is why the order cannot be changed just now. -->
-    <div
-      v-if="send.locked.value"
-      class="flex items-start gap-2 bg-waiting-tint px-4 py-2.5 text-sm text-waiting"
-      role="status"
-    >
-      <AppIcon :name="send.state.value === 'waiting' ? 'offline' : send.state.value === 'checkFailed' ? 'alert' : 'history'" :size="20" class="mt-0.5" />
-      <div class="min-w-0 flex-1">
-        <p class="font-semibold">{{ lockMessage }}</p>
-        <p>{{ t('order.lockedNote') }}</p>
-        <button
-          v-if="send.state.value === 'checkFailed'"
-          type="button"
-          class="pressable mt-1.5 min-h-11 rounded-lg border border-waiting bg-ground px-4 font-bold active:bg-waiting-tint"
-          @click="send.check"
-        >
-          {{ t('order.checkAgain') }}
-        </button>
-      </div>
-    </div>
+    <SendNotice v-if="!actionLabel" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
     <p
-      v-else-if="!online"
+      v-if="!online && !send.locked.value"
       class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting"
       role="status"
     >
@@ -99,29 +84,11 @@ const lockMessage = computed(() => {
       <AppIcon name="alert" :size="20" />
       <span>{{ t('order.notSaved') }}</span>
     </p>
-    <!-- The office is known not to have it: said plainly, until the order is sent again or this is closed. -->
     <div
-      v-else-if="send.notSent.value"
-      class="flex items-start gap-2 bg-waiting-tint py-1 pr-1 pl-4 text-sm font-semibold text-waiting"
-      role="status"
-    >
-      <AppIcon name="alert" :size="20" class="mt-2.5" />
-      <p class="min-w-0 flex-1 py-2">{{ t('order.notSentYet') }}</p>
-      <button
-        type="button"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-ground/60"
-        :aria-label="t('order.close')"
-        @click="send.dismissNotSent"
-      >
-        <AppIcon name="close" :size="20" />
-      </button>
-    </div>
-
-    <div
-      class="mx-auto max-w-6xl desk:px-6 desk:pt-4"
+      class="mx-auto w-full max-w-6xl flex-1 desk:px-6 desk:pt-4"
       :class="
         actionLabel
-          ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 desk:pb-12'
+          ? 'pb-6 desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 desk:pb-12'
           : 'pb-12'
       "
     >
@@ -148,7 +115,11 @@ const lockMessage = computed(() => {
             :hint="actionHint"
             :detail="actionDetail"
             @action="emit('action')"
-          />
+          >
+            <template #notice>
+              <SendNotice v-bind="sendNotice" class="rounded-t-xl" @check="send.check" @dismiss="send.dismissNotSent" />
+            </template>
+          </OrderSummaryPanel>
         </div>
       </aside>
     </div>
@@ -161,6 +132,10 @@ const lockMessage = computed(() => {
       :hint="actionHint"
       :detail="actionDetail"
       @action="emit('action')"
-    />
+    >
+      <template #notice>
+        <SendNotice v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
+      </template>
+    </OrderBar>
   </div>
 </template>

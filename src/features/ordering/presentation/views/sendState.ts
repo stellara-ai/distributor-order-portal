@@ -3,20 +3,14 @@ import { useRouter } from 'vue-router'
 
 import { useConnection } from '@/shared/connection'
 import { useFindSubmitted, useSendsInFlight } from '../../data/queries'
+import type { SendState } from '../../model'
 import type { useOrder } from './useOrder'
 
-/**
- * What is known about the last press of Send for the location in view. From Send
- * until the office is known to have the order, or known not to, the order is locked
- * on the device: a change made in between could never reach the office, because a
- * retry is always the order first sent.
- *
- * - `sending`: the request is in the air.
- * - `checking`: asking the office whether it arrived.
- * - `waiting`: no connection, so it cannot be asked yet.
- * - `checkFailed`: the question itself failed; the person can ask again.
+/*
+ * From Send until the office is known to have the order, or known not to, the order
+ * is locked on the device: a change made in between could never reach the office,
+ * because a retry is always the order first sent.
  */
-export type SendState = 'idle' | 'sending' | 'checking' | 'waiting' | 'checkFailed'
 
 type Order = ReturnType<typeof useOrder>
 

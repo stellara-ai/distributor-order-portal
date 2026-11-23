@@ -57,3 +57,13 @@ export interface OrderSubmission {
   lines: { productId: string; quantity: Thousandths }[]
   requests: OfficeRequest[]
 }
+
+/**
+ * What is known about the last press of Send for the location in view.
+ *
+ * - `sending`: the request is in the air.
+ * - `checking`: asking the office whether it arrived.
+ * - `waiting`: no connection, so it cannot be asked yet.
+ * - `checkFailed`: the question itself failed; the person can ask again.
+ */
+export type SendState = 'idle' | 'sending' | 'checking' | 'waiting' | 'checkFailed'

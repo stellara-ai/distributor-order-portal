@@ -7,7 +7,8 @@ import type { AppLocale } from '@/shared/i18n'
 import { useOrder } from '../views/useOrder'
 
 /**
- * On a desktop, the order beside the list, in place of the bottom bar. Compact leaves
+ * On a desktop, the order beside the list, in place of the bottom bar, with what became
+ * of the last send above it. Compact leaves
  * out the products, for a screen that shows another panel above it.
  */
 defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string; compact?: boolean }>()
@@ -20,6 +21,7 @@ const order = useOrder()
 
 <template>
   <section class="rounded-xl border border-line-strong bg-ground" :aria-label="t('order.summary.title')">
+    <slot name="notice" />
     <div class="border-b border-line px-4 py-3">
       <h2 class="text-lg font-bold">{{ t('order.summary.title') }}</h2>
       <p class="text-sm text-muted">

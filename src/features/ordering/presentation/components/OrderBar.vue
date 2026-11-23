@@ -7,7 +7,7 @@ import { useOrder } from '../views/useOrder'
 
 /**
  * The bar under the thumb: products, running total and the next step. It never
- * moves, and the next step is always in the same place. Phones and tablets only;
+ * moves, though a send being settled opens a notice above it, and the next step is always in the same place. Phones and tablets only;
  * a desktop shows the order summary beside the list instead.
  */
 defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string }>()
@@ -28,9 +28,11 @@ const extras = computed(() => {
 
 <template>
   <div
-    class="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-ground px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
+    class="sticky bottom-0 z-20 border-t border-line-strong bg-ground pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
   >
-    <div class="mx-auto flex max-w-3xl items-center gap-3">
+    <!-- What became of the last send, above the button it was sent with. -->
+    <slot name="notice" />
+    <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 pt-2.5">
       <div v-if="!order.ready.value" class="min-w-0 flex-1" aria-hidden="true">
         <span class="block h-4 w-24 animate-pulse rounded bg-well motion-reduce:animate-none" />
         <span class="mt-1.5 block h-7 w-32 animate-pulse rounded bg-well motion-reduce:animate-none" />
