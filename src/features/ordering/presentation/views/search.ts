@@ -1,4 +1,4 @@
-import type { Category, Product } from '../model'
+import type { Category, Product } from '../../model'
 
 /** Lower case with accents removed, so "platano" finds "Plátanos". */
 export function foldText(text: string): string {

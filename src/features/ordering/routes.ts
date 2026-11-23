@@ -18,14 +18,14 @@ export const orderingScreens: RouteRecordRaw[] = [
   {
     path: '',
     name: 'order-usual',
-    component: () => import('./presentation/UsualView.vue'),
+    component: () => import('./presentation/views/UsualView.vue'),
     beforeEnter: (_to, from) => {
       const name = openingView({ openingTheApp: from === START_LOCATION, startView: usePreferencesStore().startView })
       return name ? { name, replace: true } : true
     },
   },
-  { path: 'catalog', name: 'order-catalog', component: () => import('./presentation/CatalogView.vue') },
-  { path: 'review', name: 'order-review', component: () => import('./presentation/ReviewView.vue') },
-  { path: 'sent/:reference', name: 'order-sent', component: () => import('./presentation/SentView.vue'), props: true },
-  { path: 'history', name: 'order-history', component: () => import('./presentation/HistoryView.vue') },
+  { path: 'catalog', name: 'order-catalog', component: () => import('./presentation/views/CatalogView.vue') },
+  { path: 'review', name: 'order-review', component: () => import('./presentation/views/ReviewView.vue') },
+  { path: 'sent/:reference', name: 'order-sent', component: () => import('./presentation/views/SentView.vue'), props: true },
+  { path: 'history', name: 'order-history', component: () => import('./presentation/views/HistoryView.vue') },
 ]

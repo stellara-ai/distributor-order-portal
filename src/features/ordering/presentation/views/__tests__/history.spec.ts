@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { PastOrder } from '../../model'
+import type { PastOrder } from '../../../model'
 import { ordersDueOn, splitHistory } from '../history'
 
 function order(reference: string, deliveryDate: string, status: PastOrder['status'] = 'delivered', sentAt = `${deliveryDate}T08:00:00Z`): PastOrder {

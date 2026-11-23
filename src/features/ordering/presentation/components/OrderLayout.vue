@@ -8,9 +8,9 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import OrderBar from './OrderBar.vue'
 import OrderSummaryPanel from './OrderSummaryPanel.vue'
-import { orderLockedKey, useResolveSends, useSendState } from './sendState'
+import { orderLockedKey, useResolveSends, useSendState } from '../views/sendState'
 import TopBar from './TopBar.vue'
-import { useOrder } from './useOrder'
+import { useOrder } from '../views/useOrder'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice,

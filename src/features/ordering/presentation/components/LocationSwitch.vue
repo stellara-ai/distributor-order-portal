@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
-import { useOrder } from './useOrder'
+import { useOrder } from '../views/useOrder'
 
 /** The location being ordered for: a button that opens the choice when there is more than one. */
 const emit = defineEmits<{ open: [] }>()

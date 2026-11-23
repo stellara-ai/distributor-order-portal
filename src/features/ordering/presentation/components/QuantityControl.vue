@@ -5,7 +5,7 @@ import type { Thousandths } from '@core/money'
 
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
-import { useOrderLocked } from './sendState'
+import { useOrderLocked } from '../views/sendState'
 
 const props = defineProps<{
   quantity: Thousandths

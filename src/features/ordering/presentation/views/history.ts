@@ -7,7 +7,7 @@
 
 import type { IsoDate } from '@core/ordering'
 
-import type { PastOrder } from '../model'
+import type { PastOrder } from '../../model'
 
 export interface MonthGroup {
   /** YYYY-MM of the delivery day. */

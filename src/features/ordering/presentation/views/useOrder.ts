@@ -4,9 +4,9 @@ import type { Thousandths } from '@core/money'
 import { deliveryDateChoices, summarizeOrder } from '@core/ordering'
 
 import { usePreferencesStore } from '@/shared/preferences'
-import { useCatalogQuery, useSessionQuery, useUsualQuery } from '../data/queries'
-import type { Product } from '../model'
-import { useDraftStore } from '../state/draft'
+import { useCatalogQuery, useSessionQuery, useUsualQuery } from '../../data/queries'
+import type { Product } from '../../model'
+import { useDraftStore } from '../../state/draft'
 
 /** How many delivery days the review screen offers. */
 const DELIVERY_CHOICES = 6

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
-import { useOrder } from './useOrder'
+import { useOrder } from '../views/useOrder'
 
 /**
  * On a desktop, the order beside the list, in place of the bottom bar. Compact leaves

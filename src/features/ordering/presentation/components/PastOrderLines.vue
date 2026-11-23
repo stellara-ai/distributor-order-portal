@@ -8,7 +8,7 @@ import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
-import type { PastOrder } from '../model'
+import type { PastOrder } from '../../model'
 import { removalReasonLabel } from '@/shared/removalReason'
 
 /**

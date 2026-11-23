@@ -3,7 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { Thousandths } from '@core/money'
 
-import type { OfficeRequest } from '../model'
+import type { OfficeRequest } from '../../model'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 

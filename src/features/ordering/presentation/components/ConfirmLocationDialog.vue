@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { Cents } from '@core/money'
 
 import { useFormat } from '@/shared/format'
-import type { Location } from '../model'
+import type { Location } from '../../model'
 
 /**
  * The last check before an order goes, for people who can order for more than

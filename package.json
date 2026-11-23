@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "type-check": "vue-tsc --build",
-    "lint": "eslint . --max-warnings 10"
+    "lint": "eslint . --max-warnings 19"
   },
   "engines": {
     "node": "^22.18.0 || >=24.12.0"

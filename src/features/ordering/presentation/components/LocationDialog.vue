@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
-import type { Location } from '../model'
+import type { Location } from '../../model'
 
 defineProps<{ locations: Location[]; currentId: string | undefined }>()
 const emit = defineEmits<{ choose: [locationId: string] }>()

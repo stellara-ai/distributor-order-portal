@@ -7,9 +7,9 @@ import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
-import type { OrderStatus, PastOrder } from '../model'
+import type { OrderStatus, PastOrder } from '../../model'
 import PastOrderLines from './PastOrderLines.vue'
-import { useOrderLocked } from './sendState'
+import { useOrderLocked } from '../views/sendState'
 
 /**
  * One order in "Your orders". On a phone it opens in place to show its products;

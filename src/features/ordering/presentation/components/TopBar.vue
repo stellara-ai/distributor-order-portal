@@ -7,7 +7,7 @@ import SettingsDialog from '@/shared/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import LocationDialog from './LocationDialog.vue'
 import LocationSwitch from './LocationSwitch.vue'
-import { useOrder } from './useOrder'
+import { useOrder } from '../views/useOrder'
 
 /**
  * The ordering screens' bar. On a phone it is one row: the back arrow when there is

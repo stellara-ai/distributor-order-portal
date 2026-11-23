@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useFormat } from '@/shared/format'
-import { useOrder } from './useOrder'
+import { useOrder } from '../views/useOrder'
 
 /**
  * The bar under the thumb: products, running total and the next step. It never

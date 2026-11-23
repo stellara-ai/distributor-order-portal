@@ -2,7 +2,7 @@ import { computed, inject, type InjectionKey, type Ref, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useConnection } from '@/shared/connection'
-import { useFindSubmitted, useSendsInFlight } from '../data/queries'
+import { useFindSubmitted, useSendsInFlight } from '../../data/queries'
 import type { useOrder } from './useOrder'
 
 /**

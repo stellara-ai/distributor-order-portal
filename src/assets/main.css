@@ -236,7 +236,7 @@ html {
 }
 
 /*
- * The order list's columns (see features/ordering/presentation/rowGrid.ts). Widths
+ * The order list's columns (see features/ordering/presentation/components/rowGrid.ts). Widths
  * are in rem, so they grow with the text size; at larger sizes the columns give
  * way so a product name never breaks mid-word.
  */

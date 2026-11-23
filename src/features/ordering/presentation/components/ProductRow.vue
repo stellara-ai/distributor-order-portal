@@ -6,11 +6,11 @@ import type { Thousandths } from '@core/money'
 
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
-import type { Product } from '../model'
+import type { Product } from '../../model'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 import { rowGrid } from './rowGrid'
-import { useOrderLocked } from './sendState'
+import { useOrderLocked } from '../views/sendState'
 
 /**
  * One product, laid out the same on every screen: usual, search, review.
