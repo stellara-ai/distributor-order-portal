@@ -2,7 +2,7 @@
 
 Bringing this app into its architecture rules (CLAUDE.md, "Frontend architecture") in small steps. Each step is one commit with the app building and its tests passing. This file is the record: read it before continuing, update it with every step.
 
-Started: 2026-11-22 at commit `7381613` · Branch: `frontend-architecture-migration`
+Started: 2026-11-22 at commit `7381613` · Branch: `frontend-architecture-migration` · Part A merged into `main` on 2026-11-22 (merge commit `21d6cb7`)
 
 Assessment this is built from: `stellara-skills/research/2026-11-22-distributor-order-portal-frontend-assessment.md` (made at commit `5a72f6a`).
 
@@ -69,7 +69,7 @@ Proven on 2026-11-22: a new file in `src/shared` importing a feature through the
 
 Status is one of: to do, in progress, done, skipped.
 
-### Part A (approved 2026-11-22)
+### Part A (approved 2026-11-22): done, merged 2026-11-22
 
 | # | Step | Kind | Status | Commit | Notes |
 |---|---|---|---|---|---|
@@ -78,9 +78,9 @@ Status is one of: to do, in progress, done, skipped.
 | 3 | Move `NumberPad.vue`, `keypad.ts`, `removalReason.ts` and the shared order types to `src/shared` | move | done | `9eea7a8` | Untested move, except `keypad.ts`, whose test moved with it. The types both features read (`LocalizedText`, `Location`, `PastOrderLine`, `OfficeRequest`, `OrderPerson`, `PastOrder`) are now in `src/shared/orderTypes.ts`, cut from `ordering/model.ts` unchanged; `ordering/model.ts` re-exports them, so ordering's own files keep their imports. Office's production code no longer imports ordering; the one import left is the office prototype's test, which uses the ordering prototype by decision (FA-EX-003). Ratchet 14 to 9 |
 | 4a | Turn each feature's `model.ts` into a `model/` folder (`model/index.ts`) | move | done | `a0f2b50` | Added with the owner's yes on 2026-11-22, before the sort: lint reads a `model.ts` file as "the feature", so every view and component importing it would have been flagged (20 new warnings in a trial of step 4). No import path changed: `../model` resolves to the folder. Ratchet 9 to 5 |
 | 4b | Sort office's `presentation/` into `views/` and `components/` | move | done | `13f03a0` | Untested move. Moves and import paths only. Views: the three route screens, `DeskInbox.vue` and `PhoneQueue.vue` (the two halves of the inbox), and `useOffice.ts` (wiring, with the views). Components: the rest, with the helpers they use (`inbox.ts` and its test, `review.ts`, `confirmNotice.ts`, `undoKey.ts`). Ratchet raised 5 to 10 with the owner's yes: the move shows 5 imports that were already there, all Part B item B1 (`ConfirmNotice.vue` to `data/` and `useOffice`, `LineEditor.vue` to `data/` twice, `OfficeLayout.vue` to `data/`) |
-| 4c | Sort ordering's `presentation/` into `views/` and `components/` | move | done | see "Where this stands" | Untested move. Moves and import paths only. Views: the five route screens, the wiring (`useOrder.ts`, `sendState.ts`) and the helpers only views use (`history.ts`, `search.ts`, with their tests). Components: the rest, with `rowGrid.ts`. Ratchet raised 10 to 19 with the owner's yes: the move shows 9 imports that were already there, all Part B item B1 (components importing `useOrder` or `sendState`: `HistoryRow`, `LocationSwitch`, `OrderBar`, `OrderLayout` twice, `OrderSummaryPanel`, `ProductRow`, `QuantityControl`, `TopBar`) |
+| 4c | Sort ordering's `presentation/` into `views/` and `components/` | move | done | `8a5fd5e` | Untested move. Moves and import paths only. Views: the five route screens, the wiring (`useOrder.ts`, `sendState.ts`) and the helpers only views use (`history.ts`, `search.ts`, with their tests). Components: the rest, with `rowGrid.ts`. Ratchet raised 10 to 19 with the owner's yes: the move shows 9 imports that were already there, all Part B item B1 (components importing `useOrder` or `sendState`: `HistoryRow`, `LocationSwitch`, `OrderBar`, `OrderLayout` twice, `OrderSummaryPanel`, `ProductRow`, `QuantityControl`, `TopBar`) |
 
-### Part B (not approved, do not start)
+### Part B: to do (not approved, do not start)
 
 These change behaviour, and no test renders a component yet.
 
@@ -93,11 +93,13 @@ These change behaviour, and no test renders a component yet.
 
 ## Where this stands (2026-11-22)
 
-Part A is done on the branch `frontend-architecture-migration`; nothing is merged or pushed. Step 4c is the commit titled "Sort ordering's presentation folder into views and components".
+Part A is done and merged into `main` with a merge commit (`21d6cb7`), so the six steps stay visible in history. Both `main` and `frontend-architecture-migration` are pushed to GitHub. After the merge, on `main`: lint passes with 19 warnings (the ratchet), the type check passes, tests pass (21 files, 163 tests), and the build passes with placeholder settings.
+
+Before merging, the branch was compared with `main` in a browser, at phone, tablet and desktop widths: screenshots of every screen, five behaviour flows, and a wider run across appearances and text sizes, layout, scrolling, product search, every control, the confirm notice, "reviewed", the send lock and every prototype state (2,025 comparisons). Nothing differed beyond rendering noise, proven by comparing each side against itself. The record is in `stellara-skills/research/` (`2026-11-22-distributor-order-portal-frontend-migration-comparison.md`, with its noise proof and video list).
 
 The 19 warnings left: 14 component imports of `data/` or view wiring (Part B, B1), 3 size signals (`DeskInbox.vue`, `ReviewView.vue`, `LineEditor.vue`; Part B, B4), and 2 entry files outside `src/app` (`src/main.ts`, `src/App.vue`).
 
-Next: nothing until the owner approves Part B or the items under "Waiting on the owner".
+Next: Part B is to do. Nothing starts until the owner approves it, or one of the items under "Waiting on the owner".
 
 Left as they were: the saved critiques in `.impeccable/critique/` name files by their old paths. They are records of past reviews.
 
