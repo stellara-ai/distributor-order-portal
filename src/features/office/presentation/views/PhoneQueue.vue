@@ -10,6 +10,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
+import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import type { OfficeOrder } from '../../model'
 import { useOffice } from './useOffice'
@@ -38,7 +39,7 @@ const current = computed(
   () => queue.value.find((order) => !skipped.value.includes(order.reference)) ?? queue.value[0],
 )
 
-const day = computed(() => (office.today.value ? progress(office.all.value, office.today.value) : undefined))
+const day = computed(() => (office.session.data.value ? progress(office.all.value, office.session.data.value.today, office.session.data.value.timeZone) : undefined))
 const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
 
 function skip() {
@@ -138,6 +139,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
     </div>
 
     <template v-if="current" #bar>
+      <OrderTotal :order="current" />
       <!-- "Confirm without price" needs its line: where it cannot share it, Skip goes below. -->
       <div class="flex gap-2" :class="cancelAsked(current) ? 'flex-col-reverse' : needsALook(current) ? '@max-[20rem]/app:flex-col-reverse' : ''">
         <button

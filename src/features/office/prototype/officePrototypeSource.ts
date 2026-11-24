@@ -7,7 +7,7 @@ import { addOfficeLine } from '@core/officeLines'
 import { editLine } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
 
-import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
+import { pause, PrototypeNetworkError, prototypeBrand, prototypeTimeZone, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
 import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderTypes'
@@ -134,7 +134,7 @@ export function createOfficePrototypeSource(
 
   return {
     key: `office-prototype-${datasetId}`,
-    getSession: () => call(() => ({ brand: prototypeBrand, today, deliveryWeekdays: book.dataset.deliveryWeekdays })),
+    getSession: () => call(() => ({ brand: prototypeBrand, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     confirmOrder: (reference, revision) => call(() => confirm(reference, revision), 500),
     undoConfirm: (reference) =>

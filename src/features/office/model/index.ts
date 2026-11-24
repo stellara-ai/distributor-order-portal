@@ -17,6 +17,8 @@ export interface OfficeSession {
   brand?: BusinessBrand
   /** Today in the business's time zone. */
   today: IsoDate
+  /** The business's time zone, which its days are counted in. */
+  timeZone: string
   /** The days of the week the business delivers. */
   deliveryWeekdays: Weekday[]
 }

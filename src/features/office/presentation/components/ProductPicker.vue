@@ -7,6 +7,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { matchesSearch } from '@/shared/productSearch'
+import SearchField from '@/shared/SearchField.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 
 /** A product of the client's catalog, or a new one written in: to add to an order, or to send instead of a line. */
@@ -61,21 +62,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
 <template>
   <SheetDialog ref="sheet" :title="title">
     <div class="px-4 pt-3">
-      <label class="relative block">
-        <span class="sr-only">{{ t('order.searchLabel') }}</span>
-        <AppIcon name="search" :size="20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-        <input
-          ref="input"
-          v-model="query"
-          type="search"
-          maxlength="120"
-          enterkeyhint="search"
-          autocomplete="off"
-          autocorrect="off"
-          :placeholder="t('order.searchAll')"
-          class="h-12 w-full rounded-xl border border-line-strong bg-ground pr-3 pl-10 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text"
-        />
-      </label>
+      <SearchField ref="input" v-model="query" />
       <button
         v-if="typed"
         type="button"

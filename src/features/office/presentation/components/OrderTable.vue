@@ -74,12 +74,9 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
 
 // Where the table is wider than its room, the buttons stay at the right edge and the rest scrolls under them.
 const pinned = 'sticky right-0'
-// A pinned cell covers its part of the row's outline, so it draws that part itself: thin for the open row, thick with the keyboard on it.
-const pinnedOutline =
-  'shadow-[inset_0_1px_var(--brand-text),inset_0_-1px_var(--brand-text),inset_-1px_0_var(--brand-text)] group-has-[.olist-row-open:focus-visible]:shadow-[inset_0_2px_var(--brand-text),inset_0_-2px_var(--brand-text),inset_-2px_0_var(--brand-text)]'
-
+// A dotted line under a heading says it sorts, as it says elsewhere that a word can be pressed; it takes no room of its own.
 const sortButton =
-  'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase active:bg-well'
+  'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase underline decoration-dotted decoration-edge underline-offset-4 hover:text-ink active:bg-well'
 </script>
 
 <template>
@@ -122,12 +119,12 @@ const sortButton =
       </tr>
     </thead>
     <tbody>
-      <!-- The open order has a thin brand outline; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). -->
+      <!-- The open order has a thin brand outline; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). The cells draw it, so the pinned one carries on the same line; the transparent outline is for forced colours, which drop shadows. -->
       <tr
         v-for="order in orders"
         :key="order.reference"
-        class="group cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:outline-2 has-[.olist-row-open:focus-visible]:-outline-offset-2 has-[.olist-row-open:focus-visible]:outline-brand-text"
-        :class="order.reference === selected ? 'bg-brand-tint outline-1 -outline-offset-1 outline-brand-text' : 'hover:bg-well'"
+        class="group cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:row-edge has-[.olist-row-open:focus-visible]:[--row-edge:2px]"
+        :class="order.reference === selected ? 'row-edge bg-brand-tint' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
       >
@@ -176,14 +173,15 @@ const sortButton =
         </td>
         <td class="px-2 py-2">
           <!-- The extra room of a wide screen goes here before the location, so more flags fit on one line. -->
-          <OrderFlags class="wide:min-w-42 widest:min-w-72" :flags="otherFlags(order, today)" />
-          <span v-if="order.deliveredAt" class="tabular mt-0.5 block text-xs text-muted wide:whitespace-nowrap" :class="showDelivered ? 'wider:hidden' : ''">
-            {{ format.dateTime(order.deliveredAt) }}
-          </span>
+          <OrderFlags class="wide:min-w-42 widest:min-w-72" :flags="otherFlags(order, today)">
+            <span v-if="order.deliveredAt" class="tabular block text-xs text-muted wide:whitespace-nowrap" :class="showDelivered ? 'wider:hidden' : ''">
+              {{ format.dateTime(order.deliveredAt) }}
+            </span>
+          </OrderFlags>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td
-          :class="[pinned, order.reference === selected ? ['bg-brand-tint', pinnedOutline] : 'bg-ground group-hover:bg-well']"
+          :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-ground group-hover:bg-well']"
           class="px-2 py-2 text-right"
         >
           <button

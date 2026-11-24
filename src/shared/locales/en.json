@@ -66,6 +66,7 @@
       "switch": "Ordering for {location}. Change location"
     },
     "searchAll": "Search all products",
+    "searchClear": "Clear search",
     "searchLabel": "Search products by English or Spanish name",
     "categoriesLabel": "Jump to a category",
     "noMatches": "Nothing in the list matches “{query}”.",

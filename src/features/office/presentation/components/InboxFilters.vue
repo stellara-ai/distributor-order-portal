@@ -44,7 +44,7 @@ function label(choice: InboxFilter): string {
       @click="filter = choice"
     >
       <span>{{ label(choice) }}</span>
-      <span class="tabular rounded-full bg-line px-1.5 text-xs font-bold text-ink">{{ filterOrders(orders, choice, today).length }}</span>
+      <span class="tabular rounded-full bg-tap px-1.5 text-xs font-bold text-ink">{{ filterOrders(orders, choice, today).length }}</span>
       <span v-if="choice === 'needsLook' && lateCount() > 0" class="tabular rounded-full bg-problem-tint px-1.5 text-xs font-bold text-problem">
         {{ t('office.filters.late', lateCount()) }}
       </span>

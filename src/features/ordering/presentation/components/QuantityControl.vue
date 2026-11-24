@@ -40,7 +40,7 @@ function increase() {
   <div class="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-1">
     <button
       type="button"
-      class="pressable flex size-11 items-center justify-center rounded-lg border border-edge text-ink active:bg-well disabled:border-line disabled:text-line"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-edge text-ink active:bg-well disabled:border-off disabled:text-off"
       :aria-label="t('order.decrease', { product: label })"
       :disabled="quantity === 0 || locked"
       @click="decrease"
@@ -65,7 +65,7 @@ function increase() {
     </button>
     <button
       type="button"
-      class="pressable flex size-11 items-center justify-center rounded-lg border border-edge text-ink active:bg-well disabled:border-line disabled:text-line"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-edge text-ink active:bg-well disabled:border-off disabled:text-off"
       :aria-label="t('order.increase', { product: label })"
       :disabled="locked"
       @click="increase"

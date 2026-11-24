@@ -9,7 +9,8 @@ import type { OrderFlag } from './inbox'
 
 /**
  * What an order is, in a word or two each, the same in the table, the phone's list and
- * the open order. Where it stands is plain text; only what asks the office to act has a colour.
+ * the open order. Where it stands is plain text, with when it got there under it (the
+ * slot); only what asks the office to act has a colour.
  */
 const props = defineProps<{ flags: OrderFlag[] }>()
 
@@ -57,7 +58,10 @@ const icons: Record<Mark, IconName> = {
 
 <template>
   <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-    <span v-if="standing" class="text-xs font-semibold text-muted">{{ standing }}</span>
+    <span v-if="standing" class="text-xs text-muted">
+      <span class="font-semibold">{{ standing }}</span>
+      <slot />
+    </span>
     <span
       v-for="flag in marks"
       :key="flag"

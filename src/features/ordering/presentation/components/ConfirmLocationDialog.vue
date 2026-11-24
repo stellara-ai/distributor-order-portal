@@ -38,10 +38,10 @@ defineExpose({ open })
     aria-labelledby="confirm-location-title"
   >
     <div class="px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
-      <p id="confirm-location-title" class="text-sm font-bold tracking-wide text-muted uppercase">
+      <p id="confirm-location-title" class="text-base text-muted">
         {{ t('order.confirmLocation.title') }}
       </p>
-      <p class="mt-2 text-3xl leading-tight font-bold text-brand-text [overflow-wrap:anywhere]">{{ location.name }}</p>
+      <p class="text-3xl leading-tight font-bold text-brand-text [overflow-wrap:anywhere]">{{ location.name }}</p>
       <p class="mt-1 text-muted [overflow-wrap:anywhere]">{{ location.clientName }}</p>
       <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-4">
         <dt class="text-muted">{{ t('order.deliveryDay') }}</dt>

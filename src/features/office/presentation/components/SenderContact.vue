@@ -78,7 +78,7 @@ async function copy(kind: 'phone' | 'email', value: string) {
 }
 
 const copyClass =
-  'pressable h-11 shrink-0 rounded-md border border-line px-3 text-sm font-semibold hover:bg-well active:bg-well'
+  'pressable h-11 shrink-0 rounded-md border border-edge px-3 text-sm font-semibold hover:bg-well active:bg-well'
 </script>
 
 <template>

@@ -14,7 +14,7 @@ import { withSubstitutes } from '@/shared/lineOrder'
 import { quantityColumn } from '@/shared/quantityColumn'
 import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { OfficeOrder } from '../../model'
-import { orderFlags, totalIsPartial } from './inbox'
+import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import ChefChanges from './ChefChanges.vue'
 import type { DayMove } from './dayMove'
@@ -204,13 +204,6 @@ function rowKey(row: EditorLine): string {
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
-    <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 pr-3">
-      <span class="text-sm whitespace-nowrap text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
-      <span class="ml-auto text-right">
-        <span class="tabular block text-2xl" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-bold'">{{ format.money(summary.total) }}</span>
-        <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm text-muted">{{ t('office.soFar') }}</span>
-      </span>
-    </p>
     <LineEditor ref="editor" :order="order" />
   </article>
 </template>

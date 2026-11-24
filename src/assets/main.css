@@ -47,6 +47,8 @@
   --color-line: #e3e6ea;
   /* The border of a control, such as the plus and minus: seen in glare, where a rule between rows stays light. */
   --color-edge: #7f8793;
+  /* A switched-off plus or minus, pale so it reads as off. */
+  --color-off: #e3e6ea;
   --color-line-strong: #17191c;
   --color-ground: #ffffff;
   --color-well: #f3f5f7;
@@ -81,6 +83,7 @@
   --color-faint: #9aa2ae;
   --color-line: #2e333b;
   --color-edge: #737b88;
+  --color-off: #2e333b;
   --color-line-strong: #9aa2ae;
   --color-ground: #121417;
   --color-well: #1d2126;
@@ -108,6 +111,7 @@
   --color-faint: #1a1d21;
   --color-line: #5b626d;
   --color-edge: #5b626d;
+  --color-off: #c3c9d1;
   --color-line-strong: #000000;
   --color-ground: #ffffff;
   --color-well: #e9ecef;
@@ -371,6 +375,23 @@ html {
   transition: transform 120ms var(--ease-out-quick), background-color 120ms var(--ease-out-quick);
   &:active:not(:disabled) {
     transform: scale(0.97);
+  }
+}
+
+/* A table row's outline, drawn by its cells so a pinned cell carries on the same line. Its width is --row-edge. */
+@utility row-edge {
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+
+  & > td {
+    --row-edge-lines: inset 0 var(--row-edge, 1px) var(--brand-text), inset 0 calc(-1 * var(--row-edge, 1px)) var(--brand-text);
+    box-shadow: var(--row-edge-lines);
+  }
+  & > td:first-child {
+    box-shadow: var(--row-edge-lines), inset var(--row-edge, 1px) 0 var(--brand-text);
+  }
+  & > td:last-child {
+    box-shadow: var(--row-edge-lines), inset calc(-1 * var(--row-edge, 1px)) 0 var(--brand-text);
   }
 }
 

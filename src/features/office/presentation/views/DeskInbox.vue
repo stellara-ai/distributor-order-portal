@@ -12,6 +12,7 @@ import { filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConf
 import KeyboardHelp from '../components/KeyboardHelp.vue'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
+import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
 import { firstToLook, goToLook } from '../components/review'
@@ -285,7 +286,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
-        <div v-if="selected" class="border-t border-line-strong px-6 py-4">
+        <div v-if="selected" class="border-t border-line-strong px-6 pt-3 pb-4">
+          <OrderTotal :order="selected" />
           <OrderActions
             :order="selected"
             :late="isLate(selected, office.today.value)"

@@ -24,6 +24,11 @@ export function deliveryDay(date: IsoDate, tag: string, thisYear: number): strin
   return `${name(at, tag, 'weekday', 'UTC')} ${day}`
 }
 
+/** The calendar day a moment falls on in a time zone, such as the business's. */
+export function dayIn(moment: Date | string, timeZone: string): IsoDate {
+  return new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(moment))
+}
+
 /** The day something happened, where the person is: "Nov 23", "23 nov". */
 export function momentDay(at: Date, tag: string, thisYear: number): string {
   return dayAndMonth(at.getDate(), name(at, tag, 'month'), at.getFullYear(), tag, thisYear)

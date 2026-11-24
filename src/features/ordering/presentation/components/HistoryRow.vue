@@ -110,12 +110,12 @@ function statusLabel(status: OrderStatus): string {
         {{ t('order.cancel.withdraw') }}
       </button>
       <p v-if="withdrawFailed && cancelAsked(order)" class="mb-2 text-center text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
-      <!-- Two equal halves keep both buttons on one line, in Spanish and at the largest text too. -->
-      <div class="grid grid-cols-2 gap-2">
+      <!-- Two equal halves keep both buttons on one line, in Spanish too; the narrowest phone at the largest text stacks them. -->
+      <div class="grid grid-cols-2 gap-2 @max-[17rem]/app:grid-cols-1">
         <button
           type="button"
           class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 font-semibold whitespace-nowrap disabled:opacity-60"
-          :class="canChange ? 'border border-line active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
+          :class="canChange ? 'border border-edge bg-ground active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
           :disabled="locked || busy"
           @click="emit('orderAgain')"
         >
@@ -124,7 +124,7 @@ function statusLabel(status: OrderStatus): string {
         </button>
         <button
           type="button"
-          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-line px-2 font-semibold whitespace-nowrap active:bg-well"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-edge bg-ground px-2 font-semibold whitespace-nowrap active:bg-well"
           :aria-expanded="expanded"
           @click="emit('toggle')"
         >
@@ -133,7 +133,7 @@ function statusLabel(status: OrderStatus): string {
           <AppIcon :name="expanded ? 'chevron-down' : 'chevron-right'" :size="18" />
         </button>
       </div>
-      <PastOrderLines v-if="expanded" :order="order" class="mt-3 rounded-lg bg-well px-3 py-2" />
+      <PastOrderLines v-if="expanded" :order="order" class="mt-3" />
     </div>
   </li>
 </template>

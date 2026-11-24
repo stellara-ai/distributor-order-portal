@@ -7,6 +7,7 @@
 import type { IsoDate } from '@core/ordering'
 
 import type { BusinessBrand } from '@/shared/brand'
+import { dayIn } from '@/shared/dates'
 
 /**
  * The prototype business's brand, from its brand board: Ivory top bar with the
@@ -42,8 +43,10 @@ export function pause(ms = 350): Promise<void> {
 }
 
 /** The calendar day a moment falls on in Miami, the prototype business's time zone. */
+export const prototypeTimeZone = 'America/New_York'
+
 export function miamiDay(moment: Date | string): IsoDate {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(moment))
+  return dayIn(moment, prototypeTimeZone)
 }
 
 export function todayInMiami(): IsoDate {

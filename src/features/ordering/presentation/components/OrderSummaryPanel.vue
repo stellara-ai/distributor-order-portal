@@ -68,7 +68,7 @@ const order = useOrder()
         @click="emit('action')"
       >
         <span>{{ actionLabel }}</span>
-        <span v-if="detail" class="block max-w-full truncate text-sm leading-tight font-semibold">{{ detail }}</span>
+        <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
       </button>
     </div>
   </section>

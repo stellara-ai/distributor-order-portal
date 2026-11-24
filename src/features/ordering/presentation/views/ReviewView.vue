@@ -211,8 +211,8 @@ function addToLatest() {
     </div>
     <template v-else>
       <section class="border-b border-line px-4 py-3 desk:px-0 desk:py-4" aria-labelledby="delivery-heading">
-        <p class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryTo') }}</p>
-        <h2 id="delivery-heading" class="mt-1 text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+        <h2 id="delivery-heading" class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+          <span class="block text-base font-normal text-muted">{{ t('order.deliveryTo') }}</span>
           {{ order.location.value?.name }}
         </h2>
         <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.value?.clientName }}</p>

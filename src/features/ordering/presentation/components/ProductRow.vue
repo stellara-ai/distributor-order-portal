@@ -100,9 +100,9 @@ function toggleEditing() {
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</p>
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
-          <p class="olist-unit-inline mt-0.5 flex flex-wrap gap-x-2 text-sm leading-snug text-muted [overflow-wrap:anywhere]">
+          <p class="olist-unit-inline mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-snug text-muted sm:text-sm [overflow-wrap:anywhere]">
             <span class="min-w-0">{{ unit }}</span>
-            <span class="olist-price-inline tabular whitespace-nowrap sm:hidden" :class="priced ? 'font-semibold text-ink' : ''">{{ price }}</span>
+            <span class="olist-price-inline tabular text-[0.9375rem] whitespace-nowrap sm:hidden" :class="priced ? 'font-semibold text-ink' : ''">{{ price }}</span>
           </p>
           <p v-if="heldNote" class="text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
           <!-- Large text on a phone: the usual quantity moves here so the name keeps its room. -->

@@ -14,7 +14,7 @@ import ConfirmNotice from './ConfirmNotice.vue'
 /**
  * The frame of the office's order screens: the brand bar with the screen's title
  * and settings, the connection notice, the screen, and on a phone an action bar
- * fixed under the thumb (the `bar` slot). The notice after Confirm sits just above
+ * held under the thumb (the `bar` slot), which takes its own room after the screen. The notice after Confirm sits just above
  * that bar, or floats at the bottom where there is none.
  */
 const props = defineProps<{
@@ -47,7 +47,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
         >
           <AppIcon name="chevron-left" />
         </RouterLink>
-        <h1 class="min-w-0 flex-1 truncate px-1 text-lg font-bold">{{ title }}</h1>
+        <h1 class="min-w-0 flex-1 truncate text-lg font-bold" :class="back ? 'px-1' : 'px-2 desk:px-0'">{{ title }}</h1>
         <slot name="actions" />
         <button
           type="button"
@@ -85,13 +85,13 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       <span>{{ t('office.offline') }}</span>
     </p>
 
-    <main class="min-h-0 flex-1" :class="$slots.bar ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] @max-[20rem]/app:pb-[calc(9.5rem+env(safe-area-inset-bottom,0px))] desk:pb-0' : ''">
+    <main class="min-h-0 flex-1">
       <slot />
     </main>
 
     <div
       v-if="$slots.bar"
-      class="fixed inset-x-0 bottom-0 z-20 border-t border-line-strong bg-ground px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
+      class="sticky inset-x-0 bottom-0 z-20 border-t desk:fixed border-line-strong bg-ground px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
     >
       <ConfirmNotice :floating="false" />
       <slot name="bar" />

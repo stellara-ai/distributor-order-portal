@@ -40,9 +40,9 @@ export function useOffice() {
     return format.day(date)
   }
 
-  /** How a notice names one order: "Main kitchen · Tomorrow". */
+  /** How a notice names one order: "Main kitchen · Tomorrow". The day never splits over two lines. */
   function orderLabel({ location, deliveryDate }: OfficeOrder): string {
-    return `${location.name}${t('order.summary.separator')}${deliveryLabel(deliveryDate)}`
+    return `${location.name}${t('order.summary.separator')}${deliveryLabel(deliveryDate).replaceAll(' ', '\u00a0')}`
   }
 
   /** The order being confirmed right now. */

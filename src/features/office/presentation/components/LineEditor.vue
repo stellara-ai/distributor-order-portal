@@ -309,7 +309,7 @@ defineExpose({ open, choose })
           class="mt-3"
           :value="field === 'quantity' ? quantity : price"
           :max-digits="field === 'price' ? MAX_PRICE_DIGITS : undefined"
-          :done-label="adding ? t('office.edit.add') : t('office.edit.save')"
+          :done-label="!adding ? t('office.edit.save') : replaced ? t('office.edit.substitute') : t('office.edit.add')"
           :busy-label="busy ? t('office.edit.saving') : undefined"
           @change="type"
           @done="save"

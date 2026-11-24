@@ -58,7 +58,7 @@ const format = useFormat()
       <button
         type="button"
         class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 font-semibold disabled:opacity-60"
-        :class="canChange ? 'border border-line active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
+        :class="canChange ? 'border border-edge active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
         :disabled="!canOrderAgain"
         @click="emit('orderAgain')"
       >

@@ -8,6 +8,7 @@ import { useDesk } from '@/shared/useDesk'
 import { isLate, nextToConfirm, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
+import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import { useOffice } from './useOffice'
 
@@ -67,6 +68,7 @@ async function confirm(reference: string) {
     </div>
 
     <template v-if="order" #bar>
+      <OrderTotal :order="order" />
       <OrderActions
         :order="order"
         :late="isLate(order, office.today.value)"

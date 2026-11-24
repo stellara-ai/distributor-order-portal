@@ -32,6 +32,8 @@ function order(
 
 const refs = (orders: OfficeOrder[]) => orders.map((item) => item.reference)
 
+const zone = 'America/New_York'
+
 describe('what an order needs the office to notice', () => {
   it('counts requests to the office and products without a price', () => {
     expect(orderNotes(order('a', { products: [[null, 2000], [100, 1000]], requests: [1000, 2000] }))).toEqual({
@@ -183,7 +185,7 @@ describe('the day’s progress', () => {
       order('c'),
       order('old', { deliveryDate: '2026-11-15', status: 'delivered' }),
     ]
-    expect(progress(list, '2026-11-20')).toEqual({ confirmed: 1, total: 3 })
+    expect(progress(list, '2026-11-20', zone)).toEqual({ confirmed: 1, total: 3 })
   })
 })
 
@@ -284,7 +286,7 @@ describe('an order the kitchen asked to cancel', () => {
     const canceled = order('a', { status: 'canceled', products: [[null, 1000]], note: 'Back door' })
     expect(orderFlags(canceled, today)).toEqual(['canceled'])
     expect(refs(filterOrders([canceled], 'all', today))).toEqual(['a'])
-    expect(progress([canceled, order('b')], today)).toEqual({ confirmed: 0, total: 1 })
+    expect(progress([canceled, order('b')], today, zone)).toEqual({ confirmed: 0, total: 1 })
   })
 })
 
@@ -330,7 +332,14 @@ describe('an order invoiced without a price', () => {
 describe('the progress of a day with a late order', () => {
   it('counts it, so the bar is never full while one waits', () => {
     const list = [order('late', { deliveryDate: '2026-11-18' }), order('done', { status: 'confirmed' })]
-    expect(progress(list, '2026-11-20')).toEqual({ confirmed: 1, total: 2 })
+    expect(progress(list, '2026-11-20', zone)).toEqual({ confirmed: 1, total: 2 })
+  })
+
+  it('keeps it the business’s day it is confirmed, so the count moves on, and not after', () => {
+    // Nine in the evening of the 20th in Miami, already the 21st elsewhere.
+    const late = order('late', { deliveryDate: '2026-11-18', status: 'confirmed', confirmedAt: '2026-11-21T02:00:00.000Z' })
+    expect(progress([late, order('next')], '2026-11-20', zone)).toEqual({ confirmed: 1, total: 2 })
+    expect(progress([late, order('next', { deliveryDate: '2026-11-21' })], '2026-11-21', zone)).toEqual({ confirmed: 0, total: 1 })
   })
 })
 

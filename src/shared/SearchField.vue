@@ -1,0 +1,49 @@
+<script setup lang="ts">
+import { useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import AppIcon from './AppIcon.vue'
+
+/** The product search, with its own clear button: the browser's is small and in a colour of its own. */
+const query = defineModel<string>({ required: true })
+
+const { t } = useI18n()
+const input = useTemplateRef('input')
+
+function clear() {
+  query.value = ''
+  input.value?.focus()
+}
+
+defineExpose({ focus: () => input.value?.focus() })
+</script>
+
+<template>
+  <div class="relative">
+    <label class="block">
+      <span class="sr-only">{{ t('order.searchLabel') }}</span>
+      <AppIcon name="search" :size="20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+      <input
+        ref="input"
+        v-model="query"
+        type="search"
+        maxlength="120"
+        enterkeyhint="search"
+        autocomplete="off"
+        autocorrect="off"
+        :placeholder="t('order.searchAll')"
+        class="h-12 w-full rounded-xl border border-line-strong bg-ground pl-10 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text [&::-webkit-search-cancel-button]:appearance-none"
+        :class="query ? 'pr-12' : 'pr-3'"
+      />
+    </label>
+    <button
+      v-if="query"
+      type="button"
+      class="pressable absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink active:bg-well"
+      :aria-label="t('order.searchClear')"
+      @click="clear"
+    >
+      <AppIcon name="close" :size="20" />
+    </button>
+  </div>
+</template>

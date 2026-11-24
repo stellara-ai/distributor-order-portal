@@ -30,7 +30,7 @@ const languages: { value: AppLocale; label: string }[] = [
 const option =
   'pressable flex min-h-12 flex-1 items-center justify-center rounded-lg px-3 text-[0.9375rem] font-semibold leading-tight'
 const chosen = 'bg-brand text-on-brand'
-const notChosen = 'bg-ground text-ink border border-line active:bg-well'
+const notChosen = 'bg-ground text-ink border border-edge active:bg-well'
 
 const appearanceChoices: Appearance[] = ['auto', 'light', 'dark', 'contrast']
 function appearanceLabel(choice: Appearance): string {

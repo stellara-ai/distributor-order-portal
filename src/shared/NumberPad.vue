@@ -18,6 +18,9 @@ const emit = defineEmits<{ change: [value: number]; done: []; cancel: [] }>()
 
 const { t } = useI18n()
 
+/** A last-key label longer than this, such as "Substitute", is set smaller so it fits a narrow phone's key. */
+const LONG_LABEL = 8
+
 let state = openKeypad(props.value, props.maxDigits)
 const root = ref<HTMLElement>()
 
@@ -113,7 +116,8 @@ const keyClass =
     </button>
     <button
       type="button"
-      class="pressable flex h-12 items-center justify-center rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press"
+      class="pressable flex h-12 items-center justify-center rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press"
+      :class="(doneLabel ?? '').length > LONG_LABEL ? 'text-base @max-[18rem]/app:text-sm' : 'text-lg'"
       :aria-label="busyLabel"
       :aria-disabled="busyLabel ? true : undefined"
       @click="done"

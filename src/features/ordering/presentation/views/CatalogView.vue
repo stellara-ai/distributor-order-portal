@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { closeMatches, matchesSearch } from '@/shared/productSearch'
+import SearchField from '@/shared/SearchField.vue'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import ListStatus from '../components/ListStatus.vue'
@@ -29,7 +30,7 @@ const heldNote = useHeldNote(order)
 const query = ref('')
 const editing = ref<string>()
 const requested = ref<string>()
-const input = ref<HTMLInputElement>()
+const input = useTemplateRef('input')
 
 const trimmed = computed(() => query.value.trim())
 
@@ -80,20 +81,7 @@ onMounted(() => {
   >
     <div class="px-4 py-3 desk:px-0">
       <ViewSwitch v-if="hasUsual" current="all" class="mb-3" />
-      <label class="relative block">
-        <span class="sr-only">{{ t('order.searchLabel') }}</span>
-        <AppIcon name="search" :size="20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-        <input
-          ref="input"
-          v-model="query"
-          type="search"
-          enterkeyhint="search"
-          autocomplete="off"
-          autocorrect="off"
-          :placeholder="t('order.searchAll')"
-          class="h-12 w-full rounded-xl border border-line-strong bg-ground pr-3 pl-10 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text"
-        />
-      </label>
+      <SearchField ref="input" v-model="query" />
       <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
       <p v-if="requested" class="mt-3 flex items-start gap-2 rounded-lg bg-ok-tint px-3 py-2 text-sm font-semibold text-ok" role="status">
         <AppIcon name="check" :size="20" />
