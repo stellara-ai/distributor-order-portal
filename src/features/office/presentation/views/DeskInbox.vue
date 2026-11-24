@@ -261,7 +261,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <div v-if="selected" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
           <OrderDetail
             :order="selected"
-            :delivery-label="office.deliveryLabel(selected.deliveryDate, 'long')"
+            :delivery-label="office.deliveryLabel(selected.deliveryDate)"
             :today="office.today.value"
           />
         </div>

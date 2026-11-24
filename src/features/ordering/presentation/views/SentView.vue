@@ -44,7 +44,7 @@ function change() {
       </span>
       <h2 class="mt-4 text-2xl font-bold">{{ sent.chefChange ? t('order.change.savedHeading') : t('order.sentHeading') }}</h2>
       <p class="mt-2 text-lg [overflow-wrap:anywhere]">
-        {{ t('order.sentFor', { location: order.location.value?.name ?? '', day: format.day(sent.deliveryDate, 'long') }) }}
+        {{ t('order.sentFor', { location: order.location.value?.name ?? '', day: format.day(sent.deliveryDate) }) }}
       </p>
       <dl class="mx-auto mt-6 grid max-w-xs grid-cols-[auto_auto] gap-x-4 gap-y-2 text-left">
         <template v-if="sent.deliveryTime">

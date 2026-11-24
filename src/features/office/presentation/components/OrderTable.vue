@@ -168,9 +168,9 @@ const sortButton =
           <span v-if="totalIsPartial(order)" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
         </td>
         <td class="px-2 py-2">
-          <OrderFlags compact :flags="showStatus ? orderFlags(order, today) : otherFlags(order, today)" />
+          <OrderFlags class="wide:min-w-42" :flags="showStatus ? orderFlags(order, today) : otherFlags(order, today)" />
           <span v-if="order.deliveredAt" class="tabular mt-0.5 block text-xs text-muted wide:whitespace-nowrap" :class="showDelivered ? 'wider:hidden' : ''">
-            {{ format.shortDateTime(order.deliveredAt) }}
+            {{ format.dateTime(order.deliveredAt) }}
           </span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->

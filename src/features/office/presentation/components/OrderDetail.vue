@@ -10,8 +10,8 @@ import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { quantityColumn } from '@/shared/quantityColumn'
-import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
+import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { OfficeOrder } from '../../model'
 import { orderFlags, orderNotes, totalIsPartial } from './inbox'
 import ChefChanges from './ChefChanges.vue'
@@ -86,7 +86,7 @@ function rowKey(row: EditorLine): string {
         </p>
         <SenderContact :order="order" />
         <OrderFlags class="mt-2" :flags="flags" />
-        <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ format.shortDateTime(order.deliveredAt) }}</p>
+        <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ format.dateTime(order.deliveredAt) }}</p>
       </div>
     </header>
 
@@ -188,10 +188,7 @@ function rowKey(row: EditorLine): string {
                 {{ row.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(row.unitPrice, row.quantity)) }}
               </span>
             </span>
-            <span v-if="row.change?.reason" class="mt-0.5 block text-sm font-semibold text-problem">
-              {{ t('order.changes.removed', { reason: removalReasonLabel(t, row.change.reason) }) }}
-            </span>
-            <span v-else-if="row.change" class="mt-0.5 block text-sm font-semibold text-waiting">{{ t('order.changes.changed') }}</span>
+            <LineChangeFlag v-if="row.change" :change="row.change" class="mt-1" />
           </span>
         </component>
       </li>

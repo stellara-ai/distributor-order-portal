@@ -82,7 +82,7 @@ const withNote = computed(() => view.value.filter(hasChefNote).length)
               :class="isLate(order, office.today.value) ? 'font-semibold text-problem' : ''"
             >
               <template v-if="order.status === 'delivered' && order.deliveredAt">
-                {{ format.shortDateTime(order.deliveredAt) }}
+                {{ format.dateTime(order.deliveredAt) }}
               </template>
               <template v-else>
                 {{ office.deliveryLabel(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}{{ shortText(order.deliveryTime) }}</template>

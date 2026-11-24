@@ -157,6 +157,11 @@
       "other": "Other"
     },
     "changes": {
+      "flag": {
+        "office": "Office",
+        "client": "Client",
+        "removed": "Removed"
+      },
       "changed": "Changed by the office",
       "removed": "Removed: {reason}",
       "notice": "The office changed this order."
@@ -236,10 +241,10 @@
       "unpriced": "No price",
       "request": "Request",
       "note": "Note",
-      "clientChanged": "Client changed",
-      "officeChanged": "Office changed",
-      "client": "Client",
-      "office": "Office"
+      "clientChanged": "Client",
+      "clientChangedFull": "Changed by the client",
+      "officeChanged": "Office",
+      "officeChangedFull": "Changed by the office"
     },
     "orderRef": "Order {reference}",
     "due": "Due",

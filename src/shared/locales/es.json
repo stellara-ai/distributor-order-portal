@@ -157,6 +157,11 @@
       "other": "Otro"
     },
     "changes": {
+      "flag": {
+        "office": "Oficina",
+        "client": "Cliente",
+        "removed": "Quitado"
+      },
       "changed": "Cambiado por la oficina",
       "removed": "Quitado: {reason}",
       "notice": "La oficina cambió este pedido."
@@ -236,10 +241,10 @@
       "unpriced": "Sin precio",
       "request": "Solicitud",
       "note": "Nota",
-      "clientChanged": "Cambiado cliente",
-      "officeChanged": "Cambiado oficina",
-      "client": "Cliente",
-      "office": "Oficina"
+      "clientChanged": "Cliente",
+      "clientChangedFull": "Cambiado por el cliente",
+      "officeChanged": "Oficina",
+      "officeChangedFull": "Cambiado por la oficina"
     },
     "orderRef": "Pedido {reference}",
     "due": "Para",

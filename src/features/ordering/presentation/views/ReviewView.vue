@@ -307,7 +307,7 @@ function addToLatest() {
         v-if="order.location.value && order.deliveryDate.value"
         ref="confirmDialog"
         :location="order.location.value"
-        :delivery-day="format.day(order.deliveryDate.value, 'long')"
+        :delivery-day="format.day(order.deliveryDate.value)"
         :delivery-time="order.deliveryTime.value ? fullText(order.deliveryTime.value) : undefined"
         :product-count="order.summary.value.productCount + order.orderedRequests.value.length"
         :total="order.summary.value.total"

@@ -109,7 +109,7 @@ async function confirmNext() {
           v-if="current"
           :key="current.reference"
           :order="current"
-          :delivery-label="office.deliveryLabel(current.deliveryDate, 'long')"
+          :delivery-label="office.deliveryLabel(current.deliveryDate)"
           :today="office.today.value"
         />
         <div v-else class="py-12 text-center">

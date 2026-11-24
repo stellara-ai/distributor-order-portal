@@ -60,7 +60,7 @@ async function confirm(reference: string) {
       <OrderDetail
         v-else-if="order"
         :order="order"
-        :delivery-label="office.deliveryLabel(order.deliveryDate, 'long')"
+        :delivery-label="office.deliveryLabel(order.deliveryDate)"
         :today="office.today.value"
       />
       <p v-else class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>

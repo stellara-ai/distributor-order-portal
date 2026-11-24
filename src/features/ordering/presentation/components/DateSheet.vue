@@ -77,7 +77,7 @@ function choose(day: IsoDate) {
 }
 
 function label(day: IsoDate): string {
-  const parts = [format.day(day, 'long')]
+  const parts = [format.spokenDay(day)]
   if (daysBetween(props.today, day) === 0) parts.push(t('order.otherDate.today'))
   if (props.daysWithOrders.has(day)) parts.push(t('order.sameDay.tile'))
   return parts.join(', ')

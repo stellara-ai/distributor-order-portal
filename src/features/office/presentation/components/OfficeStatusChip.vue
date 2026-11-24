@@ -32,6 +32,6 @@ const style: Record<OrderStatus, string> = {
     <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold whitespace-nowrap" :class="style[status]">
       {{ label }}
     </span>
-    <span v-if="status === 'delivered' && deliveredAt" class="tabular text-xs whitespace-nowrap text-muted">{{ format.shortDateTime(deliveredAt) }}</span>
+    <span v-if="status === 'delivered' && deliveredAt" class="tabular text-xs whitespace-nowrap text-muted">{{ format.dateTime(deliveredAt) }}</span>
   </span>
 </template>

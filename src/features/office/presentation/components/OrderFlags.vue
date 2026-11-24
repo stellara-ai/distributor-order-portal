@@ -5,11 +5,7 @@ import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import type { OrderFlag } from './inbox'
 
 /** What an order is, in a word or two each: the same flags, in the same colours, in the table, the phone's list and the open order. */
-defineProps<{
-  flags: OrderFlag[]
-  /** In a table with little room, who changed it stands for "Changed by…": the pencil says the rest, and a screen reader hears it in full. */
-  compact?: boolean
-}>()
+defineProps<{ flags: OrderFlag[] }>()
 
 const { t } = useI18n()
 
@@ -25,9 +21,10 @@ function label(flag: OrderFlag): string {
   return t('office.flags.officeChanged')
 }
 
-function shortLabel(flag: OrderFlag): string | undefined {
-  if (flag === 'clientChanged') return t('office.flags.client')
-  return flag === 'officeChanged' ? t('office.flags.office') : undefined
+/** Who changed it is one word beside the pencil; a screen reader hears the rest. */
+function spoken(flag: OrderFlag): string | undefined {
+  if (flag === 'clientChanged') return t('office.flags.clientChangedFull')
+  return flag === 'officeChanged' ? t('office.flags.officeChangedFull') : undefined
 }
 
 const style: Record<OrderFlag, string> = {
@@ -42,7 +39,15 @@ const style: Record<OrderFlag, string> = {
   officeChanged: 'bg-by-office-tint text-by-office',
 }
 
-const icons: Partial<Record<OrderFlag, IconName>> = { note: 'note', clientChanged: 'edit', officeChanged: 'edit' }
+// Only what needs attention has an icon, so where the order stands reads apart from it.
+const icons: Partial<Record<OrderFlag, IconName>> = {
+  late: 'clock',
+  unpriced: 'tag',
+  request: 'chat',
+  note: 'note',
+  clientChanged: 'edit',
+  officeChanged: 'edit',
+}
 </script>
 
 <template>
@@ -54,8 +59,8 @@ const icons: Partial<Record<OrderFlag, IconName>> = { note: 'note', clientChange
       :class="style[flag]"
     >
       <AppIcon v-if="icons[flag]" :name="icons[flag]" :size="14" class="shrink-0" />
-      <span :class="compact && shortLabel(flag) ? 'max-wide:sr-only' : ''">{{ label(flag) }}</span>
-      <span v-if="compact && shortLabel(flag)" class="wide:hidden" aria-hidden="true">{{ shortLabel(flag) }}</span>
+      <span :aria-hidden="spoken(flag) ? true : undefined">{{ label(flag) }}</span>
+      <span v-if="spoken(flag)" class="sr-only">{{ spoken(flag) }}</span>
     </span>
   </span>
 </template>

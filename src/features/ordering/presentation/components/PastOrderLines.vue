@@ -7,10 +7,10 @@ import type { LineChange } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
+import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { AppLocale } from '@/shared/i18n'
 import { quantityColumn } from '@/shared/quantityColumn'
 import type { PastOrder } from '../../model'
-import { removalReasonLabel } from '@/shared/removalReason'
 
 /**
  * What a past order held: each product with its quantity and amount, requests, and
@@ -82,10 +82,7 @@ const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.
             <span class="text-muted">{{ row.detail }}</span>
             <span v-if="row.quantity > 0 && row.amount" class="tabular ml-auto" :class="row.unpriced ? 'text-muted' : ''">{{ row.amount }}</span>
           </span>
-          <span v-if="row.change?.reason" class="mt-0.5 block text-sm font-semibold text-problem">
-            {{ t('order.changes.removed', { reason: removalReasonLabel(t, row.change.reason) }) }}
-          </span>
-          <span v-else-if="row.change" class="mt-0.5 block text-sm font-semibold text-waiting">{{ t('order.changes.changed') }}</span>
+          <LineChangeFlag v-if="row.change" :change="row.change" class="mt-1" />
         </span>
       </li>
     </ul>

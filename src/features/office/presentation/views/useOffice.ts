@@ -27,13 +27,13 @@ export function useOffice() {
   const failed = computed(() => session.isError.value || orders.isError.value)
 
   /** "Today", "Tomorrow", or the date. */
-  function deliveryLabel(date: IsoDate, style: 'short' | 'long' = 'short'): string {
+  function deliveryLabel(date: IsoDate): string {
     if (today.value) {
       const days = daysBetween(today.value, date)
       if (days === 0) return t('office.today')
       if (days === 1) return t('office.tomorrow')
     }
-    return format.day(date, style)
+    return format.day(date)
   }
 
   /** The order being confirmed right now. */

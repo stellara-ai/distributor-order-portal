@@ -5,6 +5,7 @@ import { type Cents, formatCents, type Thousandths } from '@core/money'
 import type { ClockTime } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 
+import { clock, deliveryDay, momentDay } from './dates'
 import type { AppLocale } from './i18n'
 
 /** Businesses on the platform are in the United States: dollars, and US number style in both languages. */
@@ -25,14 +26,17 @@ export function useFormat() {
     return new Intl.NumberFormat(tag.value, { maximumFractionDigits: 3 }).format(amount / 1000)
   }
 
-  // A calendar day is formatted at noon UTC so no time zone can move it to another day.
-  function day(date: IsoDate, style: 'short' | 'long' = 'short'): string {
-    return new Intl.DateTimeFormat(tag.value, {
-      weekday: style,
-      day: 'numeric',
-      month: style === 'short' ? 'short' : 'long',
-      timeZone: 'UTC',
-    }).format(new Date(`${date}T12:00:00Z`))
+  // The device's own year, as everything here is read where the person is.
+  const thisYear = () => new Date().getFullYear()
+
+  /** A delivery day: "Thu Nov 26". */
+  function day(date: IsoDate): string {
+    return deliveryDay(date, tag.value, thisYear())
+  }
+
+  /** A delivery day read aloud, where only a screen reader hears it: "Thursday, November 26". Noon UTC, so no time zone can move it. */
+  function spokenDay(date: IsoDate): string {
+    return new Intl.DateTimeFormat(tag.value, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`))
   }
 
   function weekday(date: IsoDate): string {
@@ -54,28 +58,22 @@ export function useFormat() {
     return text.charAt(0).toLocaleUpperCase(tag.value) + text.slice(1)
   }
 
+  /** When something happened: "Nov 23, 7:58 AM". */
   function dateTime(timestamp: string): string {
-    return new Intl.DateTimeFormat(tag.value, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(timestamp))
+    const { date, time: at } = dateAndTime(timestamp)
+    return `${date}, ${at}`
   }
 
-  /** A moment this year, short: "Nov 19, 10:30 AM". */
-  function shortDateTime(timestamp: string): string {
-    return new Intl.DateTimeFormat(tag.value, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(timestamp))
-  }
-
-  /** A moment as two short parts, for a narrow column: "Nov 19" and "10:30 AM". */
+  /** The same as two short parts, for a narrow column: "Nov 23" and "7:58 AM". */
   function dateAndTime(timestamp: string): { date: string; time: string } {
     const moment = new Date(timestamp)
-    return {
-      date: new Intl.DateTimeFormat(tag.value, { month: 'short', day: 'numeric' }).format(moment),
-      time: new Intl.DateTimeFormat(tag.value, { hour: 'numeric', minute: '2-digit' }).format(moment),
-    }
+    return { date: momentDay(moment, tag.value, thisYear()), time: clock(moment, tag.value) }
   }
 
   /** A time of day without a date: "9:30 AM". Formatted in UTC, so no time zone can move it. */
   function time(at: ClockTime): string {
-    return new Intl.DateTimeFormat(tag.value, { hour: 'numeric', minute: '2-digit', timeZone: 'UTC' }).format(new Date(`2026-01-01T${at}:00Z`))
+    return clock(new Date(`2026-01-01T${at}:00Z`), tag.value, 'UTC')
   }
 
-  return { time, money, quantity, day, weekday, dayOfMonth, month, dateTime, shortDateTime, dateAndTime }
+  return { time, money, quantity, day, spokenDay, weekday, dayOfMonth, month, dateTime, dateAndTime }
 }

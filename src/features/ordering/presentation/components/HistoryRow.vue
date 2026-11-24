@@ -52,10 +52,10 @@ const statusLabel = computed(() => {
       <span class="block text-lg font-bold">{{ t('order.forDay', { day: format.day(order.deliveryDate) }) }}</span>
       <span v-if="order.deliveryTime" class="block text-base font-semibold"><DeliveryTimeText :time="order.deliveryTime" /></span>
       <span class="block text-sm text-muted">
-        {{ t('order.sentAt', { reference: order.reference, time: format.shortDateTime(order.sentAt) }) }}
+        {{ t('order.sentAt', { reference: order.reference, time: format.dateTime(order.sentAt) }) }}
       </span>
       <span v-if="order.chefChange" class="block text-sm text-muted">
-        {{ t('order.change.changedBy', { time: format.shortDateTime(order.chefChange.at), name: order.chefChange.by }) }}
+        {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
       </span>
       <span v-if="orderHasChanges(order)" class="block text-sm font-semibold text-waiting">{{ t('order.changes.notice') }}</span>
       <span class="tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -67,7 +67,7 @@ const statusLabel = computed(() => {
           </span>
           <!-- When it was delivered: marked by the driver or the office, or the invoice signed. -->
           <span v-if="order.status === 'delivered' && order.deliveredAt" class="text-sm font-normal whitespace-nowrap text-muted">
-            {{ format.shortDateTime(order.deliveredAt) }}
+            {{ format.dateTime(order.deliveredAt) }}
           </span>
         </span>
       </span>
