@@ -219,10 +219,10 @@
     },
     "columns": {
       "location": "Local",
-      "placed": "Enviado",
-      "due": "Entrega",
+      "placed": "Pedido",
+      "due": "Para",
       "delivered": "Entregado",
-      "products": "Productos",
+      "products": "Cant.",
       "total": "Total",
       "notes": "Notas",
       "status": "Estado",
@@ -242,7 +242,7 @@
       "office": "Oficina"
     },
     "orderRef": "Pedido {reference}",
-    "due": "Entrega",
+    "due": "Para",
     "productsLabel": "Productos",
     "lines": {
       "quantity": "Cant.",
