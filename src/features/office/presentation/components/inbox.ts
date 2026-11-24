@@ -4,6 +4,7 @@
  * work: soonest delivery first, then new before confirmed, then the oldest sent.
  */
 
+import { type Cents, sumCents } from '@core/money'
 import { summarizeOrder, summarizeSentOrder } from '@core/ordering'
 import { cancelAsked } from '@core/cancelRequest'
 import { hasSomethingToInvoice } from '@core/invoicing'
@@ -57,6 +58,7 @@ export function needsPrice(order: OfficeOrder): boolean {
  * Ready can be confirmed as it is, all at once; Needs a look has something unpriced,
  * was asked to be canceled, or is late and may need a call first,
  * and is confirmed one at a time. An invoiced order still without a price is there too.
+ * Confirmed holds every invoiced order, the delivered ones included.
  */
 export const inboxFilters = ['ready', 'needsLook', 'confirmed', 'all'] as const
 export type InboxFilter = (typeof inboxFilters)[number]
@@ -69,7 +71,7 @@ export function isReady(order: OfficeOrder, today: IsoDate | undefined): boolean
 export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter, today: IsoDate | undefined): OfficeOrder[] {
   if (filter === 'ready') return orders.filter((order) => isReady(order, today))
   if (filter === 'needsLook') return orders.filter((order) => (order.status === 'sent' && !isReady(order, today)) || needsPrice(order))
-  if (filter === 'confirmed') return orders.filter((order) => order.status === 'confirmed')
+  if (filter === 'confirmed') return orders.filter((order) => order.status === 'confirmed' || order.status === 'delivered')
   return [...orders]
 }
 
@@ -140,14 +142,22 @@ export function nextToConfirm(view: readonly OfficeOrder[], afterReference: stri
   return view.slice(index + 1).find(waiting) ?? view.slice(0, Math.max(index, 0)).find(waiting)
 }
 
+/** What "Confirm all" takes: the total of its orders, and how many clients they are for. Only ready orders, so nothing is left out for lack of a price. */
+export function batchTotals(orders: readonly OfficeOrder[]): { total: Cents; clients: number } {
+  return {
+    total: sumCents(orders.map((order) => summarizeSentOrder(order).total)),
+    clients: new Set(orders.map((order) => order.location.clientName)).size,
+  }
+}
+
 /** The orders still to be delivered, late ones included, and how many of them the office has confirmed. */
 export function progress(orders: readonly OfficeOrder[], today: IsoDate): { confirmed: number; total: number } {
   const ahead = orders.filter((order) => order.status !== 'delivered' && order.status !== 'canceled' && (order.deliveryDate >= today || isLate(order, today)))
   return { confirmed: ahead.filter((order) => order.status === 'confirmed').length, total: ahead.length }
 }
 
-/** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, who changed it. */
-export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'unpriced' | 'request' | 'note' | 'clientChanged' | 'officeChanged'
+/** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, whether it was changed. */
+export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'unpriced' | 'request' | 'note' | 'changed'
 
 export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
   const notes = orderNotes(order)
@@ -162,14 +172,21 @@ export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): Orde
     ['unpriced', notes.unpriced > 0 && order.status !== 'canceled'],
     ['request', notes.requests > 0 && order.status !== 'canceled'],
     ['note', hasChefNote(order)],
-    // The client's change is news until the office confirms the order; the office's own matters until it is delivered.
-    ['clientChanged', order.chefChange !== undefined && order.status === 'sent'],
-    ['officeChanged', orderHasChanges(order) && (order.status === 'sent' || order.status === 'confirmed')],
+    ['changed', wasChanged(order)],
   ]
   return flags.filter(([, applies]) => applies).map(([flag]) => flag)
 }
 
-/** The flags without New, for a list where every order not yet invoiced is new. */
+/**
+ * The client's change is news until the office confirms the order; the office's own, of the
+ * lines or the day, matters until it is delivered. The open order says who changed what.
+ */
+function wasChanged(order: OfficeOrder): boolean {
+  if (order.status === 'sent' && order.chefChange !== undefined) return true
+  return (order.status === 'sent' || order.status === 'confirmed') && (orderHasChanges(order) || order.moved !== undefined)
+}
+
+/** The flags without New, for the lists: a row's Invoice or Review already says it. */
 export function otherFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
   return orderFlags(order, today).filter((flag) => flag !== 'sent')
 }

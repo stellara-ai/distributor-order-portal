@@ -1,75 +1,73 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+
+import { type OrderStatus, orderStatuses } from '@core/orderStatus'
 
 import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import type { OrderFlag } from './inbox'
 
-/** What an order is, in a word or two each: the same flags, in the same colours, in the table, the phone's list and the open order. */
-defineProps<{ flags: OrderFlag[] }>()
+/**
+ * What an order is, in a word or two each, the same in the table, the phone's list and
+ * the open order. Where it stands is plain text; only what asks the office to act has a colour.
+ */
+const props = defineProps<{ flags: OrderFlag[] }>()
 
 const { t } = useI18n()
 
-function label(flag: OrderFlag): string {
-  if (flag === 'sent') return t('office.status.sent')
-  if (flag === 'confirmed') return t('office.status.confirmed')
-  if (flag === 'delivered') return t('office.status.delivered')
-  if (flag === 'canceled') return t('office.status.canceled')
+type Mark = Exclude<OrderFlag, OrderStatus>
+const isStatus = (flag: OrderFlag): flag is OrderStatus => (orderStatuses as readonly string[]).includes(flag)
+
+// A delivered order is invoiced too, and says both.
+const standing = computed(() => props.flags.filter(isStatus).map(statusLabel).join(t('order.summary.separator')))
+const marks = computed(() => props.flags.filter((flag): flag is Mark => !isStatus(flag)))
+
+function statusLabel(status: OrderStatus): string {
+  if (status === 'sent') return t('office.status.sent')
+  if (status === 'confirmed') return t('office.status.confirmed')
+  return status === 'delivered' ? t('office.status.delivered') : t('office.status.canceled')
+}
+
+function label(flag: Mark): string {
   if (flag === 'cancelAsked') return t('office.flags.cancelAsked')
   if (flag === 'late') return t('office.flags.late')
   if (flag === 'unpriced') return t('office.flags.unpriced')
   if (flag === 'request') return t('office.flags.request')
-  if (flag === 'note') return t('office.flags.note')
-  if (flag === 'clientChanged') return t('office.flags.clientChanged')
-  return t('office.flags.officeChanged')
+  return flag === 'note' ? t('office.flags.note') : t('office.flags.changed')
 }
 
-/** Who changed it is one word beside the pencil; a screen reader hears the rest. */
-function spoken(flag: OrderFlag): string | undefined {
-  if (flag === 'cancelAsked') return t('office.flags.cancelAskedFull')
-  if (flag === 'clientChanged') return t('office.flags.clientChangedFull')
-  return flag === 'officeChanged' ? t('office.flags.officeChangedFull') : undefined
-}
-
-const style: Record<OrderFlag, string> = {
-  sent: 'bg-new-tint text-new',
-  confirmed: 'bg-ok-tint text-ok',
-  delivered: 'bg-well text-ink',
-  canceled: 'bg-well text-muted',
+const style: Record<Mark, string> = {
   cancelAsked: 'bg-problem text-ground',
   late: 'bg-problem-tint text-problem',
   unpriced: 'bg-waiting-tint text-waiting',
   request: 'bg-waiting-tint text-waiting',
   note: 'bg-tap text-ink',
-  clientChanged: 'bg-by-client-tint text-by-client',
-  officeChanged: 'bg-by-office-tint text-by-office',
+  changed: 'bg-tap text-ink',
 }
 
-const icons: Record<OrderFlag, IconName> = {
-  sent: 'inbox',
-  confirmed: 'check',
-  delivered: 'truck',
-  canceled: 'close',
+const icons: Record<Mark, IconName> = {
   cancelAsked: 'close',
   late: 'clock',
   unpriced: 'tag',
   request: 'chat',
   note: 'note',
-  clientChanged: 'edit',
-  officeChanged: 'edit',
+  changed: 'edit',
 }
 </script>
 
 <template>
-  <span class="flex flex-wrap gap-1">
+  <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+    <span v-if="standing" class="text-xs font-semibold text-muted">{{ standing }}</span>
     <span
-      v-for="flag in flags"
+      v-for="flag in marks"
       :key="flag"
       class="relative inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap"
       :class="style[flag]"
     >
       <AppIcon :name="icons[flag]" :size="14" class="shrink-0" />
-      <span :aria-hidden="spoken(flag) ? true : undefined">{{ label(flag) }}</span>
-      <span v-if="spoken(flag)" class="sr-only">{{ spoken(flag) }}</span>
+      <!-- "Cancel" in a row is a request, not a button; a screen reader hears it in full. -->
+      <span :aria-hidden="flag === 'cancelAsked' ? true : undefined">{{ label(flag) }}</span>
+      <span v-if="flag === 'cancelAsked'" class="sr-only">{{ t('office.flags.cancelAskedFull') }}</span>
     </span>
   </span>
 </template>

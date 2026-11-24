@@ -2,6 +2,7 @@ import type { CancelRequest } from '@core/cancelRequest'
 import type { ChefChange } from '@core/chefChanges'
 import type { Cents, Thousandths } from '@core/money'
 import type { DeliveryTime } from '@core/delivery'
+import type { MovedByOffice } from '@core/deliveryMove'
 import type { IsoDate } from '@core/ordering'
 import type { AddedByOffice, LineChange } from '@core/orderChanges'
 import type { OrderStatus } from '@core/orderStatus'
@@ -61,6 +62,8 @@ export interface PastOrder {
   /** When it was sent, as an ISO timestamp. */
   sentAt: string
   deliveryDate: IsoDate
+  /** Set when the office moved it to this day: the day the chef asked for is kept here. */
+  moved?: MovedByOffice
   /** The time the chef asked for. Absent means any time that day. */
   deliveryTime?: DeliveryTime
   status: OrderStatus

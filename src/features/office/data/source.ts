@@ -2,6 +2,7 @@ import { inject, type InjectionKey } from 'vue'
 
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { Cents, Thousandths } from '@core/money'
+import type { IsoDate } from '@core/ordering'
 import type { LineTarget } from '@core/officeLines'
 import type { LineEdit } from '@core/orderChanges'
 
@@ -50,6 +51,8 @@ export interface OfficeSource {
   addLine(reference: string, revision: number, line: OfficeNewLine): Promise<OfficeOrder>
   /** Answers the kitchen's cancel request: cancels the order or keeps it. Refused when the order changed since the office saw it. */
   answerCancel(reference: string, revision: number, cancel: boolean): Promise<OfficeOrder>
+  /** Moves an order not yet invoiced to another delivery day. Refused when the order changed since the office saw it, or while the kitchen asks to cancel it. */
+  moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
   /** The catalog at the prices of the location's client. */
   getCatalog(locationId: string): Promise<Catalog>
   /** The times chefs may ask for. One setting for the whole business. */

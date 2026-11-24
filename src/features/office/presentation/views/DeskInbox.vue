@@ -3,19 +3,19 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { cancelAsked } from '@core/cancelRequest'
-import { hasSomethingToInvoice } from '@core/invoicing'
+import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
-import AppIcon from '@/shared/AppIcon.vue'
+import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterOrders, hasChefNote, type InboxFilter, isLate, needsALook, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
+import { filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
+import KeyboardHelp from '../components/KeyboardHelp.vue'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
-import { firstLineToLook, goToLook } from '../components/review'
-import { undoKeyLabel } from '../components/undoKey'
+import { firstToLook, goToLook } from '../components/review'
+import type { OfficeOrder } from '../../model'
 import { useOffice } from './useOffice'
 
 /**
@@ -64,7 +64,7 @@ function select(reference: string) {
   return router.replace({ query: { ...route.query, order: reference } })
 }
 
-/** Review: open the order at the line that needs a look, ready to price it. */
+/** Review: open the order at what needs a look. */
 async function review(reference: string) {
   await select(reference)
   await nextTick()
@@ -80,8 +80,6 @@ function toggleSort(key: SortKey) {
 
 /** What "Confirm all" takes: the Ready view, exactly as listed. */
 const ready = computed(() => (filter.value === 'ready' ? view.value : []))
-/** Said beside "Confirm all": how many of the orders it takes have a note from the chef. */
-const withNote = computed(() => ready.value.filter(hasChefNote).length)
 const needingLook = computed(() => filterOrders(office.all.value, 'needsLook', office.today.value).length)
 
 async function confirmReady() {
@@ -110,6 +108,11 @@ async function confirm(reference: string) {
   if (selectedReference.value) focusRow(selectedReference.value)
 }
 
+/** The order may leave this view with its new day: the keyboard goes on from the row then open. */
+async function moveDay(order: OfficeOrder, day: IsoDate) {
+  if ((await office.moveDay(order, day)) && selectedReference.value) focusRow(selectedReference.value)
+}
+
 const tableArea = ref<HTMLElement>()
 
 async function focusRow(reference: string) {
@@ -121,12 +124,12 @@ function detailLines(): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>('[data-line]')]
 }
 
-// Opening an order that needs a look brings that line into view; focus stays in the
+// Opening an order that needs a look brings it into view; focus stays in the
 // list, so the arrows keep moving between orders.
 watch(
   () => selected.value?.reference,
   () => {
-    if (selected.value && (needsALook(selected.value) || needsPrice(selected.value))) firstLineToLook()?.scrollIntoView({ block: 'nearest' })
+    if (selected.value && (selected.value.status === 'sent' || needsPrice(selected.value))) firstToLook()?.scrollIntoView({ block: 'nearest' })
   },
   { flush: 'post' },
 )
@@ -149,13 +152,18 @@ function onLineKey(event: KeyboardEvent, line: HTMLElement) {
 // from the open order, and right moves into its lines. They stay out of the way of
 // typing, dialogs and shortcuts, and Enter on any other button presses that button.
 function onKey(event: KeyboardEvent) {
+  // Enter held down acts once: its repeats would press whatever it has just moved to.
+  if (event.key === 'Enter' && event.repeat) return event.preventDefault()
   if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
   const target = event.target as HTMLElement
   if (target.closest('input, textarea, select, [contenteditable="true"], dialog')) return
   const line = target.closest<HTMLElement>('[data-line]')
   if (line) return onLineKey(event, line)
   const onRow = target.classList.contains('olist-row-open')
-  if (event.key === 'ArrowRight') {
+  if ((event.key === 'ArrowLeft' || event.key === 'Escape') && target.closest('aside') && selectedReference.value) {
+    focusRow(selectedReference.value)
+    event.preventDefault()
+  } else if (event.key === 'ArrowRight') {
     const first = detailLines()[0]
     if (first) {
       first.focus()
@@ -173,9 +181,9 @@ function onKey(event: KeyboardEvent) {
     // One confirmation at a time, a batch included: an Enter pressed while one runs could land on another order.
     event.preventDefault()
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
-    // Down, down, Enter must not confirm an order without a price, nor one asked to be canceled: Enter goes to that line, and only the buttons act.
-    if (needsALook(selected.value) || cancelAsked(selected.value)) goToLook()
-    else if (hasSomethingToInvoice(selected.value)) confirm(selected.value.reference)
+    // Down, down, Enter must not confirm an order without a price, a late one, nor one asked to be canceled: Enter goes to what to look at, and only the buttons act.
+    if (isReady(selected.value, office.today.value)) confirm(selected.value.reference)
+    else goToLook()
     event.preventDefault()
   }
 }
@@ -191,7 +199,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
         <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
           <InboxFilters :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
-          <p class="text-xs text-muted">{{ t('office.keyboardHint', { undo: undoKeyLabel() }) }}</p>
+          <KeyboardHelp />
         </div>
 
         <div ref="tableArea" class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
@@ -231,7 +239,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :show-status="filter === 'confirmed' || filter === 'all'"
             :online="office.online.value"
             :batching="office.confirmingMany.value"
-            :show-delivered="filter === 'all'"
+            :show-delivered="filter === 'confirmed' || filter === 'all'"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"
@@ -242,12 +250,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             Confirms: reaching it means passing every order it will confirm.
           -->
           <div v-if="ready.length > 1 && !office.loading.value && !office.failed.value" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 pt-3">
-            <p v-if="withNote > 0" id="confirm-all-notes" class="flex items-center gap-1.5 text-sm font-semibold">
-              <AppIcon name="note" :size="16" class="shrink-0" />{{ t('office.withNote', withNote) }}
-            </p>
+            <BatchSummary id="confirm-all" :orders="ready" />
             <button
               type="button"
-              :aria-describedby="withNote > 0 ? 'confirm-all-notes' : undefined"
+              aria-describedby="confirm-all"
               class="pressable min-h-11 rounded-lg border border-brand bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
               :disabled="office.confirmingMany.value || !office.online.value"
               @click="confirmReady"
@@ -264,6 +270,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :order="selected"
             :delivery-label="office.deliveryLabel(selected.deliveryDate)"
             :today="office.today.value"
+            :day-move="office.dayMove.value"
+            @move="moveDay(selected, $event)"
           />
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
@@ -271,6 +279,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <div v-if="selected" class="border-t border-line-strong px-6 py-4">
           <OrderActions
             :order="selected"
+            :late="isLate(selected, office.today.value)"
             :confirming="office.confirming.value === selected.reference"
             :disabled="office.confirmingMany.value || !office.online.value"
             :answering="office.answering.value"

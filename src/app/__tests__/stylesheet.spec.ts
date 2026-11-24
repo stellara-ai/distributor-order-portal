@@ -62,7 +62,7 @@ describe('the colours of a control', () => {
   it.each(['light', 'dark', 'contrast'] as const)('keep every flag of an order readable in the %s appearance', (name) => {
     const colours = theme(name)
     const least = name === 'contrast' ? 7 : 4.5
-    const flags = ['new', 'ok', 'problem', 'waiting', 'by-client', 'by-office']
+    const flags = ['new', 'ok', 'problem', 'waiting', 'by-office']
     expect(flags.filter((flag) => contrast(colours[flag] as string, colours[`${flag}-tint`] as string) < least)).toEqual([])
   })
 })

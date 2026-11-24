@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
 import { useDesk } from '@/shared/useDesk'
-import { nextToConfirm, sortOrders } from '../components/inbox'
+import { isLate, nextToConfirm, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderDetail from '../components/OrderDetail.vue'
@@ -59,6 +59,9 @@ async function confirm(reference: string) {
         :order="order"
         :delivery-label="office.deliveryLabel(order.deliveryDate)"
         :today="office.today.value"
+        :day-move="office.dayMove.value"
+        number-in-title
+        @move="office.moveDay(order, $event)"
       />
       <p v-else class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
     </div>
@@ -66,6 +69,7 @@ async function confirm(reference: string) {
     <template v-if="order" #bar>
       <OrderActions
         :order="order"
+        :late="isLate(order, office.today.value)"
         :confirming="office.confirming.value === order.reference"
         :disabled="!office.online.value"
         :answering="office.answering.value"

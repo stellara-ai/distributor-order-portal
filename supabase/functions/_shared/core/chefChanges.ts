@@ -1,12 +1,14 @@
 /**
  * A chef's change to an order already sent, allowed until the office confirms it.
  * The order keeps how it was first sent, so the office sees what changed. A line
- * the office changed or added is the office's: the chef's change never touches it. Pure,
- * no I/O; the browser and the use cases share these rules.
+ * the office changed or added is the office's: the chef's change never touches it. A day
+ * the office chose is the office's too, until the chef chooses another. Pure, no I/O;
+ * the browser and the use cases share these rules.
  */
 
 import { type CancelRequest, cancelAsked } from './cancelRequest.ts'
 import type { DeliveryTime } from './delivery.ts'
+import { askedDay, type MovedByOffice } from './deliveryMove.ts'
 import type { Cents, Thousandths } from './money.ts'
 import type { AddedByOffice, LineChange } from './orderChanges.ts'
 import type { IsoDate } from './ordering.ts'
@@ -31,6 +33,8 @@ interface RequestLine {
 /** What a chef decides about an order. */
 export interface OrderContents<L, R> {
   deliveryDate: IsoDate
+  /** Set when the day is the office's, not the chef's. */
+  moved?: MovedByOffice
   /** Absent means any time that day. */
   deliveryTime?: DeliveryTime
   note: string
@@ -95,8 +99,9 @@ export function asked(line: { quantity: Thousandths; change?: LineChange; added?
   return line.added ? 0 : line.change?.originalQuantity ?? line.quantity
 }
 
-function contentsOf<L, R>({ deliveryDate, deliveryTime, note, lines, requests }: OrderContents<L, R>): OrderContents<L, R> {
-  return { deliveryDate, ...(deliveryTime ? { deliveryTime } : {}), note, lines, requests }
+function contentsOf<L, R>(order: OrderContents<L, R>): OrderContents<L, R> {
+  const { deliveryTime, note, lines, requests } = order
+  return { deliveryDate: askedDay(order), ...(deliveryTime ? { deliveryTime } : {}), note, lines, requests }
 }
 
 export function sameDeliveryTime(a: DeliveryTime | undefined, b: DeliveryTime | undefined): boolean {
@@ -140,7 +145,7 @@ export function orderDifferences<L extends ProductLine, R extends RequestLine>(
   return {
     lines: quantityDifferences(before.lines, after.lines, (line) => line.productId).map(({ item, ...rest }) => ({ line: item, ...rest })),
     requests: quantityDifferences(before.requests, after.requests, (request) => request.id).map(({ item, ...rest }) => ({ request: item, ...rest })),
-    ...(before.deliveryDate === after.deliveryDate ? {} : { day: { from: before.deliveryDate, to: after.deliveryDate } }),
+    ...(askedDay(before) === askedDay(after) ? {} : { day: { from: askedDay(before), to: askedDay(after) } }),
     ...(sameDeliveryTime(before.deliveryTime, after.deliveryTime) ? {} : { time: { from: before.deliveryTime, to: after.deliveryTime } }),
     note: before.note !== after.note,
   }
@@ -203,6 +208,7 @@ export function applyChefChange<L extends ProductLine, R extends RequestLine, O 
 
   const contents: OrderContents<L, R> = {
     deliveryDate: wanted.deliveryDate,
+    ...(order.moved && wanted.deliveryDate === order.deliveryDate ? { moved: order.moved } : {}),
     ...(wanted.deliveryTime ? { deliveryTime: wanted.deliveryTime } : {}),
     note: wanted.note,
     lines: [...held, ...added],
@@ -211,11 +217,12 @@ export function applyChefChange<L extends ProductLine, R extends RequestLine, O 
   if (![...contents.lines, ...contents.requests].some((line) => line.quantity > 0)) {
     throw new ChefChangeError('An order needs at least one product or request.')
   }
-  if (!anyDifference(orderDifferences(order, contents))) return order
+  if (order.deliveryDate === contents.deliveryDate && !anyDifference(orderDifferences(order, contents))) return order
 
   const before = order.chefChange?.before ?? contentsOf(order)
   const changed: O = { ...order, ...contents, revision: order.revision + 1 }
   if (!wanted.deliveryTime) delete changed.deliveryTime
+  if (!contents.moved) delete changed.moved
   // Back to how it was first sent: there is nothing left to point out.
   if (anyDifference(orderDifferences(before, contents))) changed.chefChange = { at, by, before }
   else delete changed.chefChange

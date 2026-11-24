@@ -2,24 +2,24 @@
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { latestDeliveryDay, mayDeliverOn } from '@core/delivery'
-import { daysBetween, type IsoDate, type Weekday } from '@core/ordering'
+import { latestDeliveryDay } from '@core/delivery'
+import { daysBetween, type IsoDate } from '@core/ordering'
 
-import AppIcon from '@/shared/AppIcon.vue'
-import { monthWeeks, shiftDay, shiftMonth } from '@/shared/calendar'
-import { useFormat } from '@/shared/format'
-import SheetDialog from '@/shared/SheetDialog.vue'
+import AppIcon from './AppIcon.vue'
+import { monthWeeks, shiftDay, shiftMonth } from './calendar'
+import { useFormat } from './format'
+import SheetDialog from './SheetDialog.vue'
 
 /**
- * A month at a time, for a delivery day further off than the tiles. A tap chooses and
- * closes. Days the business does not deliver, or too far ahead, are switched off. The
- * arrow keys move between the days that can be chosen.
+ * A month at a time, to choose a delivery day. A tap chooses and closes. Days that are
+ * not allowed are switched off. The arrow keys move between the days that can be chosen.
  */
 const props = defineProps<{
   chosen: IsoDate
   today: IsoDate
-  deliveryWeekdays: Weekday[]
-  daysWithOrders: ReadonlySet<IsoDate>
+  allowed: (day: IsoDate) => boolean
+  /** Marked with a dot. */
+  daysWithOrders?: ReadonlySet<IsoDate>
 }>()
 const emit = defineEmits<{ choose: [day: IsoDate] }>()
 
@@ -35,11 +35,17 @@ const current = ref<IsoDate>('')
 const weeks = computed(() => (month.value ? monthWeeks(month.value) : []))
 const hasPrevious = computed(() => month.value > props.today.slice(0, 7))
 const hasNext = computed(() => month.value < latestDeliveryDay(props.today).slice(0, 7))
-const allowed = (day: IsoDate) => mayDeliverOn(day, props.today, props.deliveryWeekdays)
+
+/** Where the calendar opens: on the chosen day, or on the first that can be chosen when that one no longer can. */
+function start(): IsoDate {
+  if (props.allowed(props.chosen)) return props.chosen
+  for (let day = props.today; day <= latestDeliveryDay(props.today); day = shiftDay(day, 1)) if (props.allowed(day)) return day
+  return props.today
+}
 
 async function open() {
-  month.value = props.chosen.slice(0, 7)
-  current.value = props.chosen
+  current.value = start()
+  month.value = current.value.slice(0, 7)
   sheet.value?.open()
   await focusCurrent()
 }
@@ -53,7 +59,7 @@ async function focusCurrent() {
 function showMonth(next: string) {
   month.value = next
   // Tab still finds a day in the month now shown.
-  current.value = weeks.value.flat().find((day) => day !== null && allowed(day)) ?? current.value
+  current.value = weeks.value.flat().find((day) => day !== null && props.allowed(day)) ?? current.value
 }
 
 const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
@@ -64,8 +70,8 @@ function onKeydown(event: KeyboardEvent) {
   event.preventDefault()
   let day = shiftDay(current.value, step)
   // Past a day that is switched off, to the next one that is not.
-  while (!allowed(day) && day > props.today && day <= latestDeliveryDay(props.today)) day = shiftDay(day, step)
-  if (!allowed(day)) return
+  while (!props.allowed(day) && day > props.today && day <= latestDeliveryDay(props.today)) day = shiftDay(day, step)
+  if (!props.allowed(day)) return
   current.value = day
   month.value = day.slice(0, 7)
   focusCurrent()
@@ -79,7 +85,7 @@ function choose(day: IsoDate) {
 function label(day: IsoDate): string {
   const parts = [format.spokenDay(day)]
   if (daysBetween(props.today, day) === 0) parts.push(t('order.otherDate.today'))
-  if (props.daysWithOrders.has(day)) parts.push(t('order.sameDay.tile'))
+  if (props.daysWithOrders?.has(day)) parts.push(t('order.sameDay.tile'))
   return parts.join(', ')
 }
 </script>
@@ -124,7 +130,7 @@ function label(day: IsoDate): string {
                 v-if="day"
                 type="button"
                 class="pressable tabular relative flex h-11 w-full items-center justify-center rounded-lg text-base font-semibold disabled:font-normal disabled:text-faint disabled:opacity-60"
-                :class="day === chosen ? 'bg-brand text-on-brand' : 'active:bg-well'"
+                :class="day !== chosen ? 'active:bg-well' : allowed(day) ? 'bg-brand text-on-brand' : 'border border-edge'"
                 :aria-label="label(day)"
                 :aria-pressed="day === chosen"
                 :disabled="!allowed(day)"
@@ -132,7 +138,7 @@ function label(day: IsoDate): string {
                 @click="choose(day)"
               >
                 <span :class="day === today ? 'border-b-2 border-current' : ''">{{ Number(day.slice(8)) }}</span>
-                <span v-if="daysWithOrders.has(day)" class="absolute bottom-1 size-1.5 rounded-full bg-current" aria-hidden="true" />
+                <span v-if="daysWithOrders?.has(day)" class="absolute bottom-1 size-1.5 rounded-full bg-current" aria-hidden="true" />
               </button>
             </td>
           </tr>

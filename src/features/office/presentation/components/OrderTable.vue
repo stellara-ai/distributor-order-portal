@@ -2,8 +2,6 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { cancelAsked } from '@core/cancelRequest'
-import { hasSomethingToInvoice } from '@core/invoicing'
 import { summarizeSentOrder } from '@core/ordering'
 
 import type { IsoDate } from '@core/ordering'
@@ -12,14 +10,14 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
-import { isLate, needsALook, needsPrice, orderFlags, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
+import { isLate, isReady, needsPrice, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 
 /**
  * The desk's order table: one row per order, sortable by any column. The last
- * column is what to do: a new order with no notes shows Confirm, one that needs a
- * look shows Review, which opens it at the line to look at, as does one invoiced without a price. Only the views that mix
- * statuses (Confirmed, All) show the other orders' status there, under a Status heading.
+ * column is what to do: a new order that is ready shows Confirm; any other new one, a
+ * late one included, shows Review, which opens it at what to look at, as does one
+ * invoiced without a price. New is never said: its button says it.
  */
 const props = defineProps<{
   orders: OfficeOrder[]
@@ -29,13 +27,13 @@ const props = defineProps<{
   deliveryLabel: (date: IsoDate) => string
   /** Today in the business's time zone, to mark orders whose delivery day has passed unconfirmed. */
   today: IsoDate | undefined
-  /** True in the views that mix statuses; otherwise every row is new and the column only holds actions. */
+  /** True in the views that mix statuses: the Notes heading then sorts by it. */
   showStatus: boolean
   /** Without a connection a row's Confirm is off, as the open order's is. */
   online: boolean
   /** "Confirm all" is running: the rows wait for it. */
   batching: boolean
-  /** Under All: a Delivered column, on a wide screen. */
+  /** Under Confirmed and All: a Delivered column, on a wide screen. */
   showDelivered: boolean
 }>()
 
@@ -57,8 +55,8 @@ const widerHidden = 'max-wider:hidden'
 
 /**
  * Placed and Products need a wide screen (80rem: about 1300 points at standard
- * text), Delivered a little more (90rem, about 1440), and only under All, the one
- * view with delivered orders.
+ * text), Delivered a little more (90rem, about 1440), and only under Confirmed and
+ * All, the views with delivered orders.
  */
 const columns = computed<{ key: SortKey; label: () => string; align?: 'right'; hideBelow?: string }[]>(() => [
   { key: 'location', label: () => t('office.columns.location') },
@@ -166,11 +164,12 @@ const sortButton =
         <td class="tabular px-2 py-2 text-right" :class="narrowHidden">{{ summarizeSentOrder(order).productCount }}</td>
         <!-- A total that leaves out an unpriced product or request says "so far". -->
         <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">
-          <span class="block">{{ format.money(summarizeSentOrder(order).total) }}</span>
-          <span v-if="totalIsPartial(order)" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
+          <!-- A canceled order's total is not money coming in. -->
+          <span class="block" :class="order.status === 'canceled' ? 'font-normal text-muted line-through' : ''">{{ format.money(summarizeSentOrder(order).total) }}</span>
+          <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
         </td>
         <td class="px-2 py-2">
-          <OrderFlags class="wide:min-w-42" :flags="showStatus ? orderFlags(order, today) : otherFlags(order, today)" />
+          <OrderFlags class="wide:min-w-42" :flags="otherFlags(order, today)" />
           <span v-if="order.deliveredAt" class="tabular mt-0.5 block text-xs text-muted wide:whitespace-nowrap" :class="showDelivered ? 'wider:hidden' : ''">
             {{ format.dateTime(order.deliveredAt) }}
           </span>
@@ -178,7 +177,7 @@ const sortButton =
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td class="px-2 py-2 text-right">
           <button
-            v-if="order.status === 'sent' && !needsALook(order) && !cancelAsked(order) && hasSomethingToInvoice(order)"
+            v-if="isReady(order, today)"
             type="button"
             class="pressable min-h-11 min-w-24 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference || batching || !online"

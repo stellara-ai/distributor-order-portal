@@ -62,6 +62,7 @@ function statusLabel(status: OrderStatus): string {
       <span class="block text-sm text-muted">
         {{ t('order.sentAt', { reference: order.reference, time: format.dateTime(order.sentAt) }) }}
       </span>
+      <span v-if="order.moved" class="block text-sm font-semibold text-waiting">{{ t('order.changes.day', { day: format.day(order.moved.from) }) }}</span>
       <span v-if="order.chefChange" class="block text-sm text-muted">
         {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
       </span>
@@ -69,7 +70,7 @@ function statusLabel(status: OrderStatus): string {
       <span v-if="orderHasChanges(order)" class="block text-sm font-semibold text-waiting">{{ t('order.changes.notice') }}</span>
       <span class="tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
-        <span class="text-lg font-bold">{{ format.money(summary.total) }}</span>
+        <span class="text-lg" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-bold'">{{ format.money(summary.total) }}</span>
         <span class="ml-auto flex flex-col items-end gap-0.5">
           <span class="flex flex-wrap justify-end gap-1">
             <span

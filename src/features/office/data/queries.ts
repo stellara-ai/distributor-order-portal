@@ -3,6 +3,7 @@ import { computed, type Ref } from 'vue'
 
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
+import type { IsoDate } from '@core/ordering'
 
 import { type OfficeLineEdit, type OfficeNewLine, useOfficeSource } from './source'
 
@@ -103,6 +104,19 @@ export function useAnswerCancel() {
       source.answerCancel(reference, revision, cancel),
     retry: 0,
     onError: (error) => console.error('Answering the cancel request failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
+/** Never retried on its own; moving an order to the day it is already on changes nothing. */
+export function useMoveDelivery() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, revision, day }: { reference: string; revision: number; day: IsoDate }) =>
+      source.moveDelivery(reference, revision, day),
+    retry: 0,
+    onError: (error) => console.error('Changing the delivery day failed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }

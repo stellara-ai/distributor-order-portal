@@ -1,12 +1,12 @@
 import { ref } from 'vue'
 
 /**
- * What the notice after Confirm says: whether it worked, and for which orders. One
+ * What the notice after Confirm, or after a new delivery day, says: whether it worked, and for which orders. One
  * order reads "Main kitchen · Tomorrow"; several, from "Confirm all ready", "4 orders".
  */
 export interface ConfirmedNotice {
-  /** `changed`: refused, because the kitchen changed the order since the office saw it. */
-  kind: 'confirmed' | 'failed' | 'changed'
+  /** `changed`: refused, because the kitchen changed the order since the office saw it. `moved`: its delivery day was changed. */
+  kind: 'confirmed' | 'failed' | 'changed' | 'moved'
   references: string[]
   /** What the second line says, already in the person's language. */
   label: string

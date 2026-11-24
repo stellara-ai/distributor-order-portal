@@ -29,6 +29,7 @@ const format = useFormat()
       <p class="text-sm text-muted">
         {{ t('order.sentAt', { reference: order.reference, time: format.dateTime(order.sentAt) }) }}
       </p>
+      <p v-if="order.moved" class="text-sm font-semibold text-waiting">{{ t('order.changes.day', { day: format.day(order.moved.from) }) }}</p>
       <p v-if="order.chefChange" class="text-sm text-muted">
         {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
       </p>

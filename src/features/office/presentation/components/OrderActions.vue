@@ -20,6 +20,8 @@ import { firstLineToLook } from './review'
  */
 const props = defineProps<{
   order: OfficeOrder
+  /** Its delivery day has passed: what to do first is above, so invoicing it steps back. */
+  late: boolean
   confirming: boolean
   /** No connection, or a batch is running. */
   disabled: boolean
@@ -39,6 +41,10 @@ const label = computed(() => {
   if (unpriced.value) return t('office.confirmWithoutPrice')
   return orderHasChanges(props.order) ? t('office.confirmWithChanges') : t('office.confirmShort')
 })
+const style = computed(() => {
+  if (unpriced.value) return `${props.late ? 'border-2 border-waiting bg-ground text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'} @max-[22rem]/app:text-base`
+  return props.late ? 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'
+})
 const spoken = computed(() =>
   props.confirming || orderHasChanges(props.order) || unpriced.value ? undefined : t('office.confirmNext'),
 )
@@ -51,6 +57,7 @@ const spoken = computed(() =>
       <div class="flex gap-2 @max-[22rem]/app:flex-col">
         <button
           type="button"
+          data-answer
           class="pressable min-h-13 flex-1 rounded-xl border border-line-strong px-3 text-base font-bold active:bg-well disabled:opacity-60"
           :disabled="answering || disabled"
           @click="emit('answer', false)"
@@ -73,7 +80,7 @@ const spoken = computed(() =>
       <button
         type="button"
         class="pressable flex min-h-13 w-full items-center justify-center rounded-xl px-3 text-lg font-bold whitespace-nowrap disabled:bg-well disabled:text-faint"
-        :class="unpriced ? 'bg-waiting text-ground active:opacity-90 @max-[22rem]/app:text-base' : 'bg-brand text-on-brand active:bg-brand-press'"
+        :class="style"
         :disabled="confirming || disabled || nothing"
         :aria-label="spoken"
         @click="emit('confirm')"

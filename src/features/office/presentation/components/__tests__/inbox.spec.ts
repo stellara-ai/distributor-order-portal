@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, otherFlags, progress, sortOrders } from '../inbox'
+import { batchTotals, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, otherFlags, progress, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -153,8 +153,8 @@ describe('the filters', () => {
     expect(ready.filter((reference) => look.includes(reference))).toEqual([])
   })
 
-  it('shows confirmed orders, and everything', () => {
-    expect(refs(filterOrders(list, 'confirmed', today))).toEqual(['confirmed'])
+  it('shows as invoiced the delivered orders too, and everything under All', () => {
+    expect(refs(filterOrders(list, 'confirmed', today))).toEqual(['confirmed', 'delivered'])
     expect(filterOrders(list, 'all', today)).toHaveLength(5)
   })
 })
@@ -250,13 +250,16 @@ describe("an order's flags", () => {
     expect(otherFlags(busy, today)).toEqual(['late', 'unpriced', 'request', 'note'])
   })
 
-  it('tell who changed it: the client until it is confirmed, the office until it is delivered', () => {
+  it('say once that it was changed: by the client until it is invoiced, by the office until it is delivered', () => {
     const base = order('a')
     const before = { deliveryDate: base.deliveryDate, note: '', lines: base.lines, requests: [] }
     const lines = base.lines.map((line) => ({ ...line, change: { originalQuantity: 2000, changedAt: '2026-11-20T15:00:00Z' } }))
     const changed = { lines, chefChange: { at: '2026-11-20T14:00:00Z', by: 'Ana Ruiz', before } }
-    expect(otherFlags(order('a', changed), today)).toEqual(['clientChanged', 'officeChanged'])
-    expect(otherFlags(order('a', { ...changed, status: 'confirmed' }), today)).toEqual(['confirmed', 'officeChanged'])
+    expect(otherFlags(order('a', changed), today)).toEqual(['changed'])
+    expect(otherFlags(order('a', { chefChange: changed.chefChange }), today)).toEqual(['changed'])
+    expect(otherFlags(order('a', { chefChange: changed.chefChange, status: 'confirmed' }), today)).toEqual(['confirmed'])
+    expect(otherFlags(order('a', { moved: { from: '2026-11-19', at: '2026-11-20T15:00:00Z' } }), today)).toEqual(['changed'])
+    expect(otherFlags(order('a', { ...changed, status: 'confirmed' }), today)).toEqual(['confirmed', 'changed'])
     expect(otherFlags(order('a', { ...changed, status: 'delivered' }), today)).toEqual(['confirmed', 'delivered'])
   })
 })
@@ -321,5 +324,17 @@ describe('the progress of a day with a late order', () => {
   it('counts it, so the bar is never full while one waits', () => {
     const list = [order('late', { deliveryDate: '2026-11-18' }), order('done', { status: 'confirmed' })]
     expect(progress(list, '2026-11-20')).toEqual({ confirmed: 1, total: 2 })
+  })
+})
+
+describe('what invoicing several orders takes', () => {
+  it('adds their totals and counts their clients, one with two kitchens once', () => {
+    const at = (id: string, clientName: string) => ({ id, name: id, clientName })
+    const list = [
+      order('a', { products: [[100, 2000]], location: at('main', 'Hospital') }),
+      order('b', { products: [[250, 1000]], location: at('cafe', 'Hospital') }),
+      order('c', { products: [[50, 1000]], location: at('banquets', 'Hotel') }),
+    ]
+    expect(batchTotals(list)).toEqual({ total: 500, clients: 2 })
   })
 })

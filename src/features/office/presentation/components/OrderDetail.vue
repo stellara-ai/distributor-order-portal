@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lineAmount } from '@core/money'
@@ -17,6 +17,8 @@ import type { OfficeOrder } from '../../model'
 import { orderFlags, totalIsPartial } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import ChefChanges from './ChefChanges.vue'
+import type { DayMove } from './dayMove'
+import DeliveryNotice from './DeliveryNotice.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFlags from './OrderFlags.vue'
 import SenderContact from './SenderContact.vue'
@@ -32,11 +34,16 @@ const props = defineProps<{
   deliveryLabel: string
   /** Today in the business's time zone, to tell an order whose delivery day passed while it waited to be confirmed. */
   today: IsoDate | undefined
+  dayMove: DayMove
+  /** The screen's title already says the order's number. */
+  numberInTitle?: boolean
 }>()
+const emit = defineEmits<{ move: [day: IsoDate] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
 const editor = ref<InstanceType<typeof LineEditor>>()
+const contact = useTemplateRef('contact')
 
 const summary = computed(() => summarizeSentOrder(props.order))
 const flags = computed(() => orderFlags(props.order, props.today))
@@ -90,14 +97,15 @@ function rowKey(row: EditorLine): string {
           {{ order.location.name }}
         </h2>
         <p class="text-muted [overflow-wrap:anywhere]">
-          {{ order.location.clientName }}{{ t('order.summary.separator') }}{{ t('office.orderRef', { reference: order.reference }) }}
+          {{ order.location.clientName }}<template v-if="!numberInTitle">{{ t('order.summary.separator') }}{{ t('office.orderRef', { reference: order.reference }) }}</template>
         </p>
-        <SenderContact :order="order" />
+        <SenderContact ref="contact" :order="order" />
         <OrderFlags class="mt-2" :flags="flags" />
         <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ format.dateTime(order.deliveredAt) }}</p>
       </div>
     </header>
 
+    <DeliveryNotice :order="order" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
     <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
       <div>
         <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.due') }}</dt>
@@ -193,8 +201,8 @@ function rowKey(row: EditorLine): string {
     <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 pr-3">
       <span class="text-sm whitespace-nowrap text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
       <span class="ml-auto text-right">
-        <span class="tabular block text-2xl font-bold">{{ format.money(summary.total) }}</span>
-        <span v-if="totalIsPartial(order)" class="block text-sm text-muted">{{ t('office.soFar') }}</span>
+        <span class="tabular block text-2xl" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-bold'">{{ format.money(summary.total) }}</span>
+        <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm text-muted">{{ t('office.soFar') }}</span>
       </span>
     </p>
     <LineEditor ref="editor" :order="order" />

@@ -1,5 +1,5 @@
 import type { ContactDetails } from '@core/contacts'
-import type { IsoDate } from '@core/ordering'
+import type { IsoDate, Weekday } from '@core/ordering'
 
 import type { BusinessBrand } from '@/shared/brand'
 import type { Location, PastOrder } from '@/shared/orderTypes'
@@ -17,4 +17,6 @@ export interface OfficeSession {
   brand?: BusinessBrand
   /** Today in the business's time zone. */
   today: IsoDate
+  /** The days of the week the business delivers. */
+  deliveryWeekdays: Weekday[]
 }

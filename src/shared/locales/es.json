@@ -170,7 +170,8 @@
       "added": "Agregado por la oficina",
       "insteadOf": "por {product}",
       "removed": "Quitado: {reason}",
-      "notice": "La oficina cambió este pedido."
+      "notice": "La oficina cambió este pedido.",
+      "day": "La oficina cambió el día. Era {day}."
     },
     "cancel": {
       "ask": "Solicitar cancelación",
@@ -273,10 +274,7 @@
       "unpriced": "Sin precio",
       "request": "Solicitud",
       "note": "Nota",
-      "clientChanged": "Cliente",
-      "clientChangedFull": "Cambiado por el cliente",
-      "officeChanged": "Oficina",
-      "officeChangedFull": "Cambiado por la oficina"
+      "changed": "Cambios"
     },
     "orderRef": "Pedido {reference}",
     "due": "Para",
@@ -299,7 +297,6 @@
     "emptyFilter": "No hay pedidos aquí.",
     "choose": "Elija un pedido para verlo aquí.",
     "back": "Atrás",
-    "keyboardHint": "Las flechas arriba y abajo recorren los pedidos y la derecha entra en las líneas. Enter factura el pedido, abre una línea o lleva a la que hay que revisar. {undo} deshace la última factura.",
     "offline": "Sin conexión. La lista puede no estar al día; podrá facturar al volver la conexión.",
     "status": {
       "sent": "Nuevo",
@@ -368,7 +365,8 @@
       "keepConfirmed": "Mantener facturado",
       "undoConfirm": "Deshacer factura",
       "changed": "No facturado. El pedido cambió.",
-      "see": "Ver pedido"
+      "see": "Ver pedido",
+      "moved": "Día cambiado"
     },
     "soFar": "por ahora",
     "confirmAll": "Facturar 1 | Facturar los {n}",
@@ -401,7 +399,23 @@
       "noteAdded": "Agregada",
       "noteChanged": "Cambiada",
       "noteRemoved": "Quitada"
-    }
+    },
+    "keyboard": {
+      "title": "Atajos de teclado",
+      "move": "Recorrer pedidos o líneas",
+      "lines": "Entrar en las líneas",
+      "back": "Volver a la lista",
+      "enter": "Facturar, abrir una línea o ir a lo que hay que revisar",
+      "undo": "Deshacer la última factura",
+      "help": "Ver esta lista"
+    },
+    "day": {
+      "late": "Era para el {day} y no se facturó. ¿Se entregó o cambia de día?",
+      "moved": "La oficina cambió el día. Era {day}.",
+      "change": "Cambiar día",
+      "failed": "No se guardó. Inténtelo de nuevo."
+    },
+    "clients": "1 cliente | {n} clientes"
   },
   "prototype": {
     "title": "Prototipo",

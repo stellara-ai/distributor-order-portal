@@ -10,8 +10,9 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
+import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterOrders, hasChefNote, type InboxFilter, inboxFilters, isLate, orderFlags, otherFlags, sortOrders } from '../components/inbox'
+import { filterOrders, type InboxFilter, inboxFilters, isLate, otherFlags, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderFlags from '../components/OrderFlags.vue'
 import { useOffice } from './useOffice'
@@ -40,12 +41,6 @@ const view = computed(() =>
     office.today.value,
   ),
 )
-
-/** Ready and Needs a look hold only new orders: their flags leave that out. */
-const mixed = computed(() => filter.value === 'all' || filter.value === 'confirmed')
-
-/** Said beside "Confirm all": how many of the orders it takes have a note from the chef. */
-const withNote = computed(() => view.value.filter(hasChefNote).length)
 </script>
 
 <template>
@@ -89,21 +84,20 @@ const withNote = computed(() => view.value.filter(hasChefNote).length)
               </template>
             </span>
           </span>
-          <span class="tabular self-start font-semibold">{{ format.money(summarizeSentOrder(order).total) }}</span>
+          <!-- A canceled order's total is not money coming in. -->
+          <span class="tabular self-start" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-semibold'">{{ format.money(summarizeSentOrder(order).total) }}</span>
           <AppIcon name="chevron-right" :size="20" class="col-start-3 row-span-2 row-start-1 text-muted" />
-          <OrderFlags class="col-span-2 mt-1.5" :flags="mixed ? orderFlags(order, office.today.value) : otherFlags(order, office.today.value)" />
+          <OrderFlags class="col-span-2 mt-1.5" :flags="otherFlags(order, office.today.value)" />
         </RouterLink>
       </li>
     </ul>
 
     <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
     <div v-if="filter === 'ready' && view.length > 1 && !office.loading.value && !office.failed.value" class="px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-      <p v-if="withNote > 0" id="confirm-all-notes" class="mb-2 flex items-center justify-center gap-1.5 text-sm font-semibold">
-        <AppIcon name="note" :size="16" class="shrink-0" />{{ t('office.withNote', withNote) }}
-      </p>
+      <BatchSummary id="confirm-all" class="mb-2 justify-center" :orders="view" />
       <button
         type="button"
-        :aria-describedby="withNote > 0 ? 'confirm-all-notes' : undefined"
+        aria-describedby="confirm-all"
         class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="office.confirmingMany.value || !office.online.value"
         @click="office.confirmMany(view.map((order) => order.reference))"

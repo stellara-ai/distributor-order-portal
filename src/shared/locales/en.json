@@ -170,7 +170,8 @@
       "added": "Added by the office",
       "insteadOf": "for {product}",
       "removed": "Removed: {reason}",
-      "notice": "The office changed this order."
+      "notice": "The office changed this order.",
+      "day": "The office changed the day. It was {day}."
     },
     "cancel": {
       "ask": "Request cancellation",
@@ -273,10 +274,7 @@
       "unpriced": "No price",
       "request": "Request",
       "note": "Note",
-      "clientChanged": "Client",
-      "clientChangedFull": "Changed by the client",
-      "officeChanged": "Office",
-      "officeChangedFull": "Changed by the office"
+      "changed": "Changes"
     },
     "orderRef": "Order {reference}",
     "due": "Due",
@@ -299,7 +297,6 @@
     "emptyFilter": "No orders here.",
     "choose": "Choose an order to see it here.",
     "back": "Back",
-    "keyboardHint": "Up and down arrows move between orders, right arrow moves into the order's lines. Enter invoices the order, opens a line, or goes to the line to review. {undo} undoes the last invoice.",
     "offline": "No connection. The list may be out of date, and orders can be invoiced once you are back online.",
     "status": {
       "sent": "New",
@@ -368,7 +365,8 @@
       "keepConfirmed": "Keep invoiced",
       "undoConfirm": "Undo invoice",
       "changed": "Not invoiced. The order changed.",
-      "see": "See order"
+      "see": "See order",
+      "moved": "Day changed"
     },
     "soFar": "so far",
     "confirmAll": "Invoice 1 | Invoice all {n}",
@@ -401,7 +399,23 @@
       "noteAdded": "Added",
       "noteChanged": "Changed",
       "noteRemoved": "Removed"
-    }
+    },
+    "keyboard": {
+      "title": "Keyboard shortcuts",
+      "move": "Move between orders or lines",
+      "lines": "Go into the order’s lines",
+      "back": "Go back to the list",
+      "enter": "Invoice, open a line, or go to what needs review",
+      "undo": "Undo the last invoice",
+      "help": "Show this list"
+    },
+    "day": {
+      "late": "Due {day} and not invoiced. Was it delivered, or does it move to another day?",
+      "moved": "The office changed the day. It was {day}.",
+      "change": "Change day",
+      "failed": "Not saved. Try again."
+    },
+    "clients": "1 client | {n} clients"
   },
   "prototype": {
     "title": "Prototype",

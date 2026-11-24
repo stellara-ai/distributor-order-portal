@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { StaleOrderError } from '@core/chefChanges'
+
 import { createPrototypeSource } from '@/features/ordering/prototype/prototypeSource'
 import { createOfficePrototypeSource } from '../officePrototypeSource'
 
@@ -54,6 +56,20 @@ describe('the office prototype source', () => {
     const listing = office.listOrders()
     await vi.runAllTimersAsync()
     expect((await listing).find((order) => order.reference === '1048')?.status).toBe('sent')
+  })
+
+  it('moves a late order to another day, which the chef sees, and refuses one seen before a change', async () => {
+    vi.useFakeTimers({ now: new Date('2026-11-24T15:00:00Z') })
+    const storage = memoryStorage()
+    const office = createOfficePrototypeSource('demo', online, storage)
+    const moving = office.moveDelivery('1042', 1, '2026-11-25')
+    await vi.runAllTimersAsync()
+    expect(await moving).toMatchObject({ deliveryDate: '2026-11-25', moved: { from: '2026-11-23' }, revision: 2 })
+    const listing = createOfficePrototypeSource('demo', online, storage).listOrders()
+    await vi.runAllTimersAsync()
+    expect((await listing).find((order) => order.reference === '1042')).toMatchObject({ deliveryDate: '2026-11-25', moved: { from: '2026-11-23' } })
+    const [stale] = await Promise.all([office.moveDelivery('1042', 1, '2026-11-26').catch((error: unknown) => error), vi.runAllTimersAsync()])
+    expect(stale).toBeInstanceOf(StaleOrderError)
   })
 
   it('undoes an order confirmed before this device saw it', async () => {

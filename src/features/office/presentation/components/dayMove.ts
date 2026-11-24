@@ -1,0 +1,12 @@
+import type { Weekday } from '@core/ordering'
+
+/** Moving an order to another delivery day, as the screens show it: which days, and how the last try went. */
+export interface DayMove {
+  deliveryWeekdays: readonly Weekday[]
+  /** The order being moved right now. */
+  saving: string | undefined
+  /** The order that could not be moved. */
+  failed: string | undefined
+  /** No connection. */
+  disabled: boolean
+}

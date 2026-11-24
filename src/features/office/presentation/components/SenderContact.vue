@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
@@ -29,6 +29,7 @@ const reachable = computed(() => reach.value.phone !== undefined || reach.value.
 
 const cardOpen = ref(false)
 const sheet = ref<HTMLDialogElement>()
+const card = useTemplateRef('card')
 const copied = ref<'phone' | 'email'>()
 const problem = ref<string>()
 let copiedTimer: ReturnType<typeof setTimeout> | undefined
@@ -47,6 +48,15 @@ function openContact() {
   if (desk.value) cardOpen.value = !cardOpen.value
   else sheet.value?.showModal()
 }
+
+/** From the notice on a late order: opens it, and takes the keyboard there. */
+async function open() {
+  if (!desk.value || !cardOpen.value) openContact()
+  await nextTick()
+  card.value?.scrollIntoView({ block: 'nearest' })
+  card.value?.querySelector<HTMLElement>('a')?.focus()
+}
+defineExpose({ open })
 
 function whose(kind: 'phone' | 'email', by: ReachBy): string | undefined {
   if (!by.fromLocation) return undefined
@@ -68,7 +78,7 @@ async function copy(kind: 'phone' | 'email', value: string) {
 }
 
 const copyClass =
-  'pressable h-9 shrink-0 rounded-md border border-line px-3 text-sm font-semibold hover:bg-well active:bg-well'
+  'pressable h-11 shrink-0 rounded-md border border-line px-3 text-sm font-semibold hover:bg-well active:bg-well'
 </script>
 
 <template>
@@ -96,6 +106,7 @@ const copyClass =
     <div
       v-if="desk && cardOpen"
       :id="cardId"
+      ref="card"
       role="group"
       :aria-label="t('office.contact.open', { name: person.name })"
       class="mt-2 space-y-2.5 rounded-lg border border-line p-3"

@@ -60,6 +60,7 @@ const lineSchema = z.object({
 })
 const contents = {
   deliveryDate: z.string(),
+  moved: z.object({ from: z.string(), at: z.string() }).optional(),
   deliveryTime: deliveryTimeSchema.optional(),
   note: z.string(),
   requests: z.array(requestSchema),

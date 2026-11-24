@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import { useUndoConfirm } from '../../data/queries'
-import { useConfirmNotice } from './confirmNotice'
+import { type ConfirmedNotice, useConfirmNotice } from './confirmNotice'
 import { undoKeyLabel } from './undoKey'
 import UndoQuestion from './UndoQuestion.vue'
 import { useOffice } from '../views/useOffice'
@@ -40,9 +40,11 @@ const askingOpen = ref(false)
 const undoFailed = ref(false)
 let timer: ReturnType<typeof setTimeout> | undefined
 
+const settled = (notice: ConfirmedNotice) => notice.kind === 'confirmed' || notice.kind === 'moved'
+
 function arm() {
   clearTimeout(timer)
-  if (!current.value || current.value.kind !== 'confirmed' || held.value || askingOpen.value || undoFailed.value || undoConfirm.isPending.value) return
+  if (!current.value || !settled(current.value) || held.value || askingOpen.value || undoFailed.value || undoConfirm.isPending.value) return
   timer = setTimeout(dismiss, SHOWN_MS)
 }
 
@@ -106,6 +108,7 @@ async function undo() {
 
 function title(): string {
   if (current.value?.kind === 'failed') return t('office.notice.failed')
+  if (current.value?.kind === 'moved') return t('office.notice.moved')
   if (current.value?.kind === 'changed') return t('office.notice.changed')
   return undoFailed.value ? t('office.notice.undoFailed') : t('office.notice.confirmed')
 }
@@ -150,7 +153,7 @@ const retrying = () =>
     >
       <!-- When the text is large or the words long, Undo and Close move to a line of their own. -->
       <p class="flex min-w-[min(100%,11rem)] flex-1 items-start gap-2 py-1">
-        <AppIcon :name="current.kind !== 'confirmed' || undoFailed ? 'alert' : 'check'" :size="20" class="mt-0.5" />
+        <AppIcon :name="!settled(current) || undoFailed ? 'alert' : 'check'" :size="20" class="mt-0.5" />
         <span class="min-w-0">
           <span class="block font-bold">{{ title() }}</span>
           <span class="block text-sm opacity-80 [overflow-wrap:anywhere]">{{ current.label }}</span>
@@ -177,7 +180,7 @@ const retrying = () =>
           </button>
         </template>
         <button
-          v-else
+          v-else-if="current.kind === 'confirmed'"
           type="button"
           class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15 disabled:opacity-60"
           :disabled="undoConfirm.isPending.value"

@@ -9,7 +9,7 @@ import { filterOrders, type InboxFilter, inboxFilters, isLate } from './inbox'
 /**
  * Which orders the list shows, each choice with its count. Needs a look also says,
  * in red, how many of its orders are late, so they are seen without opening it.
- * Scrolls sideways on a narrow phone.
+ * Two rows of two on a phone; one row where there is room.
  */
 const props = defineProps<{ orders: OfficeOrder[]; today: IsoDate | undefined }>()
 const filter = defineModel<InboxFilter>({ required: true })
@@ -30,7 +30,7 @@ function label(choice: InboxFilter): string {
 
 <template>
   <div
-    class="flex gap-1 overflow-x-auto overscroll-x-contain rounded-xl bg-well p-1 [scrollbar-width:none]"
+    class="grid grid-cols-2 gap-1 rounded-xl bg-well p-1 @min-[36rem]/app:flex"
     role="group"
     :aria-label="t('office.filters.label')"
   >
@@ -38,7 +38,7 @@ function label(choice: InboxFilter): string {
       v-for="choice in inboxFilters"
       :key="choice"
       type="button"
-      class="pressable flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[0.9375rem] font-semibold whitespace-nowrap"
+      class="pressable flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-x-1.5 rounded-lg px-2 py-1 text-[0.9375rem] font-semibold whitespace-nowrap @min-[36rem]/app:px-3"
       :class="filter === choice ? 'bg-ground text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]' : 'text-muted active:bg-line'"
       :aria-pressed="filter === choice"
       @click="filter = choice"

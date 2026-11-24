@@ -5,13 +5,15 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
-import { isStale, useAnswerCancel, useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
+import { isStale, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import { useConfirmNotice } from '../components/confirmNotice'
+import type { DayMove } from '../components/dayMove'
 
 /**
  * What every office order screen needs: the orders, today, labels for delivery
- * days, and Confirm with its in-progress and failed states. Call once per screen.
+ * days, and Confirm, the answer to a cancel request and a new delivery day, with
+ * their in-progress and failed states. Call once per screen.
  */
 export function useOffice() {
   const { t } = useI18n()
@@ -102,10 +104,38 @@ export function useOffice() {
     }
   }
 
+  const move = useMoveDelivery()
+  const moving = ref<string>()
+  const moveFailed = ref<string>()
+  const dayMove = computed<DayMove>(() => ({
+    deliveryWeekdays: session.data.value?.deliveryWeekdays ?? [],
+    saving: moving.value,
+    failed: moveFailed.value,
+    disabled: !online.value,
+  }))
+
+  /** Moves the order, as the office sees it, to another delivery day; resolves to whether it worked. A failure is said on the order. */
+  async function moveDay({ reference, revision, location }: OfficeOrder, day: IsoDate): Promise<boolean> {
+    if (moving.value) return false
+    moving.value = reference
+    moveFailed.value = undefined
+    try {
+      await move.mutateAsync({ reference, revision, day })
+      notice.show({ kind: 'moved', references: [reference], label: `${location.name}${t('order.summary.separator')}${deliveryLabel(day)}` })
+      return true
+    } catch {
+      // Its cause is logged where it is sent.
+      moveFailed.value = reference
+      return false
+    } finally {
+      moving.value = undefined
+    }
+  }
+
   function retry() {
     session.refetch()
     orders.refetch()
   }
 
-  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, retry }
+  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, dayMove, moveDay, retry }
 }

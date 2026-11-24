@@ -1,9 +1,11 @@
 import { cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
+import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
 import { editLine } from '@core/orderChanges'
+import type { IsoDate } from '@core/ordering'
 
 import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
@@ -111,6 +113,13 @@ export function createOfficePrototypeSource(
     return saved(cancel ? cancelOrder(order) : keepOrder(order, new Date().toISOString()))
   }
 
+  function move(reference: string, revision: number, day: IsoDate): OfficeOrder {
+    const order = book.allOrders().find((item) => item.reference === reference)
+    if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    assertSeen(order, revision)
+    return saved(moveDelivery(order, day, { today, deliveryWeekdays: book.dataset.deliveryWeekdays, at: new Date().toISOString() }))
+  }
+
   function saved(order: PastOrder): OfficeOrder {
     book.revise(order)
     options.onSaved?.()
@@ -125,7 +134,7 @@ export function createOfficePrototypeSource(
 
   return {
     key: `office-prototype-${datasetId}`,
-    getSession: () => call(() => ({ brand: prototypeBrand, today })),
+    getSession: () => call(() => ({ brand: prototypeBrand, today, deliveryWeekdays: book.dataset.deliveryWeekdays })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     confirmOrder: (reference, revision) => call(() => confirm(reference, revision), 500),
     undoConfirm: (reference) =>
@@ -137,6 +146,7 @@ export function createOfficePrototypeSource(
     editLine: (reference, revision, edit) => call(() => changeLine(reference, revision, edit), 400),
     addLine: (reference, revision, line) => call(() => add(reference, revision, line), 400),
     answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
+    moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
     getCatalog: (locationId) =>
       call(() => {
         const location = locations.get(locationId)

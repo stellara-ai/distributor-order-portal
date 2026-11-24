@@ -105,7 +105,7 @@ const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.
     </ul>
     <p class="mt-2 flex shrink-0 items-baseline justify-between gap-3 border-t border-line-strong pt-2">
       <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
-      <span class="tabular text-xl font-bold">{{ format.money(summary.total) }}</span>
+      <span class="tabular text-xl" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-bold'">{{ format.money(summary.total) }}</span>
     </p>
   </div>
 </template>

@@ -2,11 +2,12 @@
 import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { mayDeliverOn } from '@core/delivery'
 import type { IsoDate, Weekday } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import DateSheet from '@/shared/DateSheet.vue'
 import { useFormat } from '@/shared/format'
-import DateSheet from './DateSheet.vue'
 
 /** The next delivery days as tiles, and any later one from a calendar. */
 const props = defineProps<{
@@ -64,7 +65,7 @@ const later = computed(() => !props.choices.includes(props.chosen))
       ref="sheet"
       :chosen="chosen"
       :today="today"
-      :delivery-weekdays="deliveryWeekdays"
+      :allowed="(day) => mayDeliverOn(day, today, deliveryWeekdays)"
       :days-with-orders="daysWithOrders"
       @choose="emit('choose', $event)"
     />

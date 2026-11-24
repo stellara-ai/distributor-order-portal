@@ -3,13 +3,15 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { cancelAsked } from '@core/cancelRequest'
+import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import { filterOrders, needsALook, progress, sortOrders } from '../components/inbox'
+import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderDetail from '../components/OrderDetail.vue'
+import type { OfficeOrder } from '../../model'
 import { useOffice } from './useOffice'
 
 /**
@@ -52,6 +54,11 @@ async function confirmNext() {
   if (!current.value) return
   const ok = await office.confirmOne(current.value.reference)
   if (ok) window.scrollTo({ top: 0 })
+}
+
+/** With its new day the order takes its new place, and the next one fills the screen from the top. */
+async function moveDay(order: OfficeOrder, day: IsoDate) {
+  if (await office.moveDay(order, day)) window.scrollTo({ top: 0 })
 }
 </script>
 
@@ -112,6 +119,8 @@ async function confirmNext() {
           :order="current"
           :delivery-label="office.deliveryLabel(current.deliveryDate)"
           :today="office.today.value"
+          :day-move="office.dayMove.value"
+          @move="moveDay(current, $event)"
         />
         <div v-else class="py-12 text-center">
           <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-ok-tint text-ok">
@@ -142,6 +151,7 @@ async function confirmNext() {
         <OrderActions
           class="min-w-0 flex-1"
           :order="current"
+          :late="isLate(current, office.today.value)"
           :confirming="office.confirming.value === current.reference"
           :disabled="!office.online.value"
           :answering="office.answering.value"
