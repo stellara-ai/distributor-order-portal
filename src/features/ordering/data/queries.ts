@@ -1,7 +1,7 @@
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
-import type { OrderChange, OrderSubmission } from '../model'
+import type { CancelAsk, OrderChange, OrderSubmission } from '../model'
 import { useOrderingSource } from './source'
 
 const root = 'ordering'
@@ -86,6 +86,18 @@ export function useSendOrder() {
     },
     onSuccess: (order) =>
       queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', order.locationId] }),
+  })
+}
+
+/** Never retried on its own; pressing it again is safe. Whatever the answer, the orders are read again. */
+export function useAskToCancel() {
+  const source = useOrderingSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (ask: CancelAsk) => source.askToCancel(ask),
+    retry: 0,
+    onError: (error) => console.error('Asking to cancel the order failed', error),
+    onSettled: (_order, _error, ask) => queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', ask.locationId] }),
   })
 }
 

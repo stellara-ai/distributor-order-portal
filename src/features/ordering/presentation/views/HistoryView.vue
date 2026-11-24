@@ -5,10 +5,8 @@ import { useRoute, useRouter } from 'vue-router'
 
 import type { Thousandths } from '@core/money'
 
-import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import { usePreferencesStore } from '@/shared/preferences'
-import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import { useHistoryQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
@@ -16,10 +14,11 @@ import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
-import PastOrderLines from '../components/PastOrderLines.vue'
+import PastOrderPanel from '../components/PastOrderPanel.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
 import { useAskedOrder } from './useAskedOrder'
+import { useCancelRequest } from './useCancelRequest'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -29,6 +28,7 @@ const router = useRouter()
 const format = useFormat()
 const order = useOrder()
 const retry = useReload()
+const cancel = useCancelRequest(order)
 const sendState = useSendState(order)
 const history = useHistoryQuery(order.locationId)
 // The orders wait on the session: if it never arrived, they never will.
@@ -92,6 +92,7 @@ function apply(past: PastOrder) {
     :back="{ name: backTo }"
     :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
   >
+    <p v-if="cancel.failed.value" class="bg-problem-tint px-4 py-2.5 text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
     <ListStatus
       v-if="history.isPending.value || failed || !split"
       :failed="failed"
@@ -123,6 +124,7 @@ function apply(past: PastOrder) {
             @select="select(past)"
             @order-again="orderAgain(past)"
             @change="change(past)"
+            @withdraw="cancel.withdraw(past)"
           />
         </ul>
       </section>
@@ -150,6 +152,7 @@ function apply(past: PastOrder) {
               @select="select(past)"
               @order-again="orderAgain(past)"
               @change="change(past)"
+              @withdraw="cancel.withdraw(past)"
             />
           </ul>
         </template>
@@ -166,44 +169,16 @@ function apply(past: PastOrder) {
     </template>
 
     <template v-if="desk && split && orders.length > 0" #aside>
-      <section
+      <PastOrderPanel
         v-if="selected"
-        class="flex min-h-72 flex-col rounded-xl border border-line-strong bg-ground"
-        :aria-label="t('order.forDay', { day: format.day(selected.deliveryDate) })"
-      >
-        <div class="shrink-0 border-b border-line px-4 py-3">
-          <h2 class="text-lg font-bold">{{ t('order.forDay', { day: format.day(selected.deliveryDate) }) }}</h2>
-          <p v-if="selected.deliveryTime" class="font-semibold"><DeliveryTimeText :time="selected.deliveryTime" /></p>
-          <p class="text-sm text-muted">
-            {{ t('order.sentAt', { reference: selected.reference, time: format.dateTime(selected.sentAt) }) }}
-          </p>
-          <p v-if="selected.chefChange" class="text-sm text-muted">
-            {{ t('order.change.changedBy', { time: format.dateTime(selected.chefChange.at), name: selected.chefChange.by }) }}
-          </p>
-        </div>
-        <PastOrderLines :order="selected" class="px-4 py-2" />
-        <div class="flex shrink-0 flex-col gap-2 border-t border-line p-3">
-          <button
-            v-if="order.canStartChange(selected)"
-            type="button"
-            class="pressable flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border-2 border-brand bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
-            @click="change(selected)"
-          >
-            <AppIcon name="edit" :size="20" />
-            <span>{{ order.change.value ? t('order.change.resume') : t('order.change.start') }}</span>
-          </button>
-          <button
-            type="button"
-            class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 font-semibold disabled:opacity-60"
-            :class="order.canStartChange(selected) ? 'border border-line active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
-            :disabled="sendState.locked.value || !!order.change.value"
-            @click="orderAgain(selected)"
-          >
-            <AppIcon name="repeat" :size="20" />
-            <span>{{ t('order.orderAgain') }}</span>
-          </button>
-        </div>
-      </section>
+        :order="selected"
+        :changing="!!order.change.value"
+        :can-change="order.canStartChange(selected)"
+        :can-order-again="!sendState.locked.value && !order.change.value"
+        @change="change(selected)"
+        @withdraw="cancel.withdraw(selected)"
+        @order-again="orderAgain(selected)"
+      />
       <p v-else class="rounded-xl border border-line px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
     </template>
 

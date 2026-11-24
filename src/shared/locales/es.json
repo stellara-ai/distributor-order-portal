@@ -137,7 +137,8 @@
     "status": {
       "sent": "Enviado",
       "confirmed": "Facturado",
-      "delivered": "Entregado"
+      "delivered": "Entregado",
+      "canceled": "Cancelado"
     },
     "orderAgain": "Repetir",
     "showProducts": "Productos",
@@ -159,13 +160,32 @@
     },
     "changes": {
       "flag": {
+        "added": "Agregado",
+        "substitute": "Sustituto",
         "office": "Oficina",
         "client": "Cliente",
         "removed": "Quitado"
       },
       "changed": "Cambiado por la oficina",
+      "added": "Agregado por la oficina",
+      "insteadOf": "por {product}",
       "removed": "Quitado: {reason}",
       "notice": "La oficina cambió este pedido."
+    },
+    "cancel": {
+      "ask": "Solicitar cancelación",
+      "askTitle": "¿Solicitar la cancelación del pedido {reference}?",
+      "askBody": "La oficina decide. Hasta entonces, el pedido sigue en pie.",
+      "askUnsaved": "Se pierden los cambios sin guardar.",
+      "asking": "Enviando…",
+      "keep": "Mantener pedido",
+      "failed": "No se envió. Revise la conexión e inténtelo de nuevo.",
+      "asked": "Cancelación solicitada {time} por {name}",
+      "withdraw": "Retirar solicitud",
+      "kept": "La oficina mantuvo este pedido. Para cancelarlo, llame a la oficina.",
+      "allZero": "Todo está en cero. Solicite la cancelación o agregue productos.",
+      "closed": "Se solicitó cancelarlo. Ya no se puede cambiar aquí.",
+      "closedUnsaved": "Se solicitó cancelarlo. Sus cambios no se guardaron."
     },
     "change": {
       "start": "Cambiar pedido",
@@ -237,7 +257,18 @@
     "sortBy": "Ordenar por {column}",
     "today": "Hoy",
     "tomorrow": "Mañana",
+    "cancel": {
+      "asked": "{name} pidió cancelar este pedido, {time}",
+      "keep": "Mantener pedido",
+      "cancel": "Cancelar pedido",
+      "title": "¿Cancelar el pedido {reference}?",
+      "body": "No se puede deshacer. La cocina lo verá como Cancelado.",
+      "failed": "No se guardó. Inténtelo de nuevo."
+    },
+    "nothingToInvoice": "Nada que facturar: falta al menos un precio.",
     "flags": {
+      "cancelAsked": "Cancelar",
+      "cancelAskedFull": "El cliente pide cancelarlo",
       "late": "Atrasado",
       "unpriced": "Sin precio",
       "request": "Solicitud",
@@ -273,7 +304,8 @@
     "status": {
       "sent": "Nuevo",
       "confirmed": "Facturado",
-      "delivered": "Entregado"
+      "delivered": "Entregado",
+      "canceled": "Cancelado"
     },
     "loading": "Cargando pedidos…",
     "openOrder": "Pedido abierto",
@@ -282,7 +314,17 @@
     "confirmWithChanges": "Facturar con cambios",
     "notInCatalog": "Fuera del catálogo",
     "changeLine": "Cambiar {product}",
+    "picker": {
+      "add": "Agregar producto",
+      "substitute": "En lugar de {product}",
+      "onOrder": "En el pedido",
+      "new": "Agregar «{name}» como producto nuevo",
+      "newHint": "¿No está en la lista? Escriba su nombre."
+    },
     "edit": {
+      "add": "Agregar",
+      "chooseSubstitute": "Elegir sustituto",
+      "insteadOf": "En lugar de {product}",
       "ordered": "El chef pidió {quantity}",
       "quantity": "Cantidad",
       "unitPrice": "Precio por unidad",

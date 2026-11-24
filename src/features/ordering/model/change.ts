@@ -89,11 +89,11 @@ export function addContents(order: DraftContents, more: DraftContents): DraftCon
   }
 }
 
-/** The products and requests the office changed on the order, by id. The chef's change leaves them as they are. */
+/** The products and requests the office changed or added on the order, by id. The chef's change leaves them as they are. */
 export function heldByOffice(order: PastOrder): string[] {
   return [
-    ...order.lines.filter((line) => line.change).map((line) => line.productId),
-    ...order.requests.filter((request) => request.change).map((request) => request.id),
+    ...order.lines.filter((line) => line.change || line.added).map((line) => line.productId),
+    ...order.requests.filter((request) => request.change || request.added).map((request) => request.id),
   ]
 }
 

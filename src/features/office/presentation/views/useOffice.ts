@@ -5,7 +5,8 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
-import { isStale, useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
+import { isStale, useAnswerCancel, useConfirmOrder, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
+import type { OfficeOrder } from '../../model'
 import { useConfirmNotice } from '../components/confirmNotice'
 
 /**
@@ -89,10 +90,22 @@ export function useOffice() {
     notice.show({ kind, references: affected, label: t('office.notice.orders', affected.length) })
   }
 
+  const answer = useAnswerCancel()
+
+  /** Answers the kitchen's cancel request on the order as the office sees it. A failure is said beside the buttons. */
+  async function answerCancel({ reference, revision }: OfficeOrder, cancel: boolean): Promise<void> {
+    if (answer.isPending.value) return
+    try {
+      await answer.mutateAsync({ reference, revision, cancel })
+    } catch {
+      // Kept by the mutation for the screen; its cause is logged where it is sent.
+    }
+  }
+
   function retry() {
     session.refetch()
     orders.refetch()
   }
 
-  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, confirmingMany, confirmMany, retry }
+  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, retry }
 }

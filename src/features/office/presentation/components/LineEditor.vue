@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { type Cents, lineAmount, type Thousandths } from '@core/money'
-import { type LineChange, type RemovalReason, removalReasons } from '@core/orderChanges'
+import { type AddedByOffice, type LineChange, type RemovalReason, removalReasons } from '@core/orderChanges'
 
 import { useFormat } from '@/shared/format'
+import type { AppLocale } from '@/shared/i18n'
 import { MAX_PRICE_DIGITS } from '@/shared/keypad'
 import NumberPad from '@/shared/NumberPad.vue'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
-import { isStale, useEditLine } from '../../data/queries'
-import type { LineTarget } from '../../data/source'
+import type { Product } from '@/shared/catalogTypes'
+import { isStale, useAddLine, useEditLine, useOfficeCatalogQuery } from '../../data/queries'
+import type { LineTarget, OfficeNewLine } from '../../data/source'
 import type { OfficeOrder } from '../../model'
+import ProductPicker from './ProductPicker.vue'
 
 /** One line as the editor shows it: a catalog product or a request, with what the chef ordered. */
 export interface EditorLine {
@@ -23,22 +26,38 @@ export interface EditorLine {
   quantity: Thousandths
   unitPrice: Cents | null
   change?: LineChange
+  added?: AddedByOffice
 }
 
 type Field = 'quantity' | 'price'
 
 /**
- * Changes one line of an order: its quantity, a price when it has none, or its
- * removal with a reason. The chef's number pad types into the field chosen above
+ * Changes one line of an order: its quantity, a price when it has none, its removal
+ * with a reason, or another product sent instead; and adds a product. The chef's number pad types into the field chosen above
  * it; a price fills from the right like a cash register, so 1, 2, 5, 0 is $12.50.
  * On a phone it rises from the bottom, under the thumb. The change is checked by
  * the shared rules where it is saved.
  */
 const props = defineProps<{ order: OfficeOrder }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const lang = computed(() => locale.value as AppLocale)
 const format = useFormat()
 const editLine = useEditLine()
+const addLine = useAddLine()
+const busy = computed(() => editLine.isPending.value || addLine.isPending.value)
+
+/** The product being added, instead of changing a line that is there. */
+const adding = ref<OfficeNewLine['product']>()
+/** The line a product is being chosen or added instead of. */
+const replaced = ref<EditorLine>()
+const picker = useTemplateRef('picker')
+const picking = ref(false)
+const catalog = useOfficeCatalogQuery(
+  computed(() => props.order.locationId),
+  picking,
+)
+const taken = computed(() => new Set(props.order.lines.map((item) => item.productId)))
 
 const dialog = ref<HTMLDialogElement>()
 const line = ref<EditorLine>()
@@ -63,17 +82,46 @@ const unitPrice = computed(() => (needsPrice.value ? (price.value > 0 ? price.va
 const amount = computed(() => (unitPrice.value === undefined ? undefined : lineAmount(unitPrice.value, quantity.value * 1000)))
 
 function open(target: EditorLine) {
-  line.value = target
+  adding.value = undefined
+  replaced.value = undefined
   revision.value = props.order.revision
+  show(target)
+}
+
+/** Chooses a product to add, or to send instead of a line. */
+function choose(instead?: EditorLine) {
+  replaced.value = instead
+  revision.value = props.order.revision
+  picking.value = true
+  picker.value?.open()
+}
+
+function pick(product: Product) {
+  add({ kind: 'catalog', productId: product.id }, { target: { kind: 'product', productId: product.id }, name: product.name[lang.value], unit: product.unit[lang.value], unitPrice: product.unitPrice })
+}
+
+function pickNew(name: string) {
+  add({ kind: 'new', name }, { target: { kind: 'request', requestId: '' }, name, unitPrice: null })
+}
+
+function add(product: OfficeNewLine['product'], shown: Omit<EditorLine, 'quantity'>) {
+  picker.value?.close()
+  adding.value = product
+  show({ ...shown, quantity: replaced.value?.quantity ?? 1000 })
+}
+
+function show(target: EditorLine) {
+  line.value = target
   quantity.value = Math.round((target.quantity === 0 ? original.value : target.quantity) / 1000)
   price.value = 0
   // A line without a price is opened to price it, so the pad starts there.
-  field.value = target.unitPrice === null ? 'price' : 'quantity'
+  field.value = target.unitPrice === null && !(adding.value && !replaced.value) ? 'price' : 'quantity'
   saveForClient.value = false
   removing.value = false
   reason.value = undefined
   problem.value = undefined
   editLine.reset()
+  addLine.reset()
   opened.value += 1
   isOpen.value = true
   dialog.value?.showModal()
@@ -90,7 +138,7 @@ function type(value: number) {
 }
 
 async function send(next: Thousandths, extra: { reason?: RemovalReason; unitPrice?: Cents } = {}) {
-  if (!line.value || editLine.isPending.value) return
+  if (!line.value || busy.value) return
   try {
     await editLine.mutateAsync({
       reference: props.order.reference,
@@ -108,18 +156,46 @@ async function send(next: Thousandths, extra: { reason?: RemovalReason; unitPric
   }
 }
 
+async function saveAdded(product: OfficeNewLine['product']) {
+  if (busy.value || quantity.value === 0) return
+  try {
+    await addLine.mutateAsync({
+      reference: props.order.reference,
+      revision: revision.value,
+      line: {
+        product,
+        quantity: quantity.value * 1000,
+        ...(needsPrice.value && unitPrice.value !== undefined ? { unitPrice: unitPrice.value } : {}),
+        savePriceForClient: product.kind === 'catalog' && saveForClient.value,
+        ...(replaced.value ? { substitutes: replaced.value.target } : {}),
+      },
+    })
+    close()
+  } catch (error) {
+    problem.value = isStale(error) ? t('office.edit.stale') : t('office.edit.failed')
+  }
+}
+
 function save() {
   problem.value = undefined
+  if (adding.value) return saveAdded(adding.value)
   // A quantity of zero is a removal, which needs its reason.
-  if (quantity.value === 0) {
-    removing.value = true
-    return
-  }
+  if (quantity.value === 0) return startRemoving()
   send(quantity.value * 1000, needsPrice.value && unitPrice.value !== undefined ? { unitPrice: unitPrice.value } : {})
 }
 
+/** A line the kitchen asked for needs a reason; the office's own just goes. */
+function startRemoving() {
+  if (line.value?.added) send(0)
+  else removing.value = true
+}
+
 function remove() {
-  if (reason.value) send(0, { reason: reason.value })
+  if (reason.value === 'substitution' && line.value) {
+    const instead = line.value
+    close()
+    choose(instead)
+  } else if (reason.value) send(0, { reason: reason.value })
 }
 
 const tileClass = 'pressable flex min-h-18 min-w-0 flex-col justify-center rounded-xl border-2 px-3 py-2 text-left'
@@ -127,7 +203,7 @@ function tileState(which: Field) {
   return field.value === which ? 'border-brand bg-brand-tint' : 'border-line active:bg-well'
 }
 
-defineExpose({ open })
+defineExpose({ open, choose })
 </script>
 
 <template>
@@ -145,7 +221,8 @@ defineExpose({ open })
           <p class="mt-1 text-sm text-muted">
             <span v-if="line.unit">{{ line.unit }}{{ t('order.summary.separator') }}</span>
             <span v-if="line.target.kind === 'request'">{{ t('office.notInCatalog') }}{{ t('order.summary.separator') }}</span>
-            <span>{{ t('office.edit.ordered', { quantity: format.quantity(original) }) }}</span>
+            <span v-if="adding && replaced">{{ t('office.edit.insteadOf', { product: replaced.name }) }}</span>
+            <span v-else-if="!adding && !line.added">{{ t('office.edit.ordered', { quantity: format.quantity(original) }) }}</span>
           </p>
         </div>
         <button
@@ -198,15 +275,15 @@ defineExpose({ open })
           class="mt-3"
           :value="field === 'quantity' ? quantity : price"
           :max-digits="field === 'price' ? MAX_PRICE_DIGITS : undefined"
-          :done-label="t('office.edit.save')"
-          :busy-label="editLine.isPending.value ? t('office.edit.saving') : undefined"
+          :done-label="adding ? t('office.edit.add') : t('office.edit.save')"
+          :busy-label="busy ? t('office.edit.saving') : undefined"
           @change="type"
           @done="save"
           @cancel="close"
         />
 
         <button
-          v-if="isRemoved"
+          v-if="isRemoved && !adding"
           type="button"
           class="pressable mt-2 h-12 w-full rounded-xl font-semibold text-brand-text active:bg-brand-tint"
           @click="send(original)"
@@ -214,10 +291,10 @@ defineExpose({ open })
           {{ t('office.edit.putBack', { quantity: format.quantity(original) }) }}
         </button>
         <button
-          v-else
+          v-else-if="!adding"
           type="button"
           class="pressable mt-2 h-12 w-full rounded-xl font-semibold text-problem active:bg-problem-tint"
-          @click="removing = true"
+          @click="startRemoving"
         >
           {{ t('office.edit.remove') }}
         </button>
@@ -235,10 +312,11 @@ defineExpose({ open })
         <div class="mt-5 flex flex-col gap-2">
           <button
             type="submit"
-            class="pressable h-12 rounded-xl bg-problem font-bold text-ground active:opacity-90 disabled:opacity-50"
-            :disabled="!reason || editLine.isPending.value"
+            class="pressable h-12 rounded-xl font-bold active:opacity-90 disabled:opacity-50"
+            :class="reason === 'substitution' ? 'bg-brand text-on-brand' : 'bg-problem text-ground'"
+            :disabled="!reason || busy"
           >
-            {{ editLine.isPending.value ? t('office.edit.saving') : t('office.edit.removeConfirm') }}
+            {{ busy ? t('office.edit.saving') : reason === 'substitution' ? t('office.edit.chooseSubstitute') : t('office.edit.removeConfirm') }}
           </button>
           <button type="button" class="pressable h-12 rounded-xl font-semibold text-muted active:bg-well" @click="removing = false">
             {{ t('office.edit.cancel') }}
@@ -247,4 +325,14 @@ defineExpose({ open })
       </form>
     </template>
   </dialog>
+  <ProductPicker
+    ref="picker"
+    :title="replaced ? t('office.picker.substitute', { product: replaced.name }) : t('office.picker.add')"
+    :products="catalog.data.value?.products"
+    :failed="catalog.isError.value"
+    :taken="taken"
+    @pick="pick"
+    @pick-new="pickNew"
+    @retry="catalog.refetch"
+  />
 </template>

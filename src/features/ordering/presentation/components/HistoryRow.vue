@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { cancelAsked } from '@core/cancelRequest'
 import { orderHasChanges } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
@@ -9,6 +10,7 @@ import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import type { OrderStatus, PastOrder } from '../../model'
+import CancelState from './CancelState.vue'
 import PastOrderLines from './PastOrderLines.vue'
 import { useOrderLocked } from '../views/sendState'
 
@@ -18,7 +20,7 @@ import { useOrderLocked } from '../views/sendState'
  * Until the office confirms it, an order can be changed.
  */
 const props = defineProps<{ order: PastOrder; desk: boolean; expanded: boolean; selected: boolean; changing: boolean; canChange: boolean; /** Any order is being changed: ordering another again waits. */ busy: boolean }>()
-const emit = defineEmits<{ toggle: []; select: []; orderAgain: []; change: [] }>()
+const emit = defineEmits<{ toggle: []; select: []; orderAgain: []; change: []; withdraw: [] }>()
 // An order whose send is being settled cannot be replaced; the frame above says why.
 const locked = useOrderLocked()
 
@@ -30,15 +32,19 @@ const statusStyle: Record<OrderStatus, string> = {
   sent: 'bg-waiting-tint text-waiting',
   confirmed: 'bg-ok-tint text-ok',
   delivered: 'bg-well text-ink',
+  canceled: 'bg-well text-muted',
 }
 
-const statusIcon: Record<OrderStatus, IconName> = { sent: 'send', confirmed: 'check', delivered: 'truck' }
+const statusIcon: Record<OrderStatus, IconName> = { sent: 'send', confirmed: 'check', delivered: 'truck', canceled: 'close' }
 
-const statusLabel = computed(() => {
-  if (props.order.status === 'sent') return t('order.status.sent')
-  if (props.order.status === 'confirmed') return t('order.status.confirmed')
-  return t('order.status.delivered')
-})
+// A delivered order is invoiced too, and says both.
+const statuses = computed<OrderStatus[]>(() => (props.order.status === 'delivered' ? ['confirmed', 'delivered'] : [props.order.status]))
+
+function statusLabel(status: OrderStatus): string {
+  if (status === 'sent') return t('order.status.sent')
+  if (status === 'confirmed') return t('order.status.confirmed')
+  return status === 'delivered' ? t('order.status.delivered') : t('order.status.canceled')
+}
 </script>
 
 <template>
@@ -59,14 +65,22 @@ const statusLabel = computed(() => {
       <span v-if="order.chefChange" class="block text-sm text-muted">
         {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
       </span>
+      <CancelState :order="order" />
       <span v-if="orderHasChanges(order)" class="block text-sm font-semibold text-waiting">{{ t('order.changes.notice') }}</span>
       <span class="tabular mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
         <span class="text-lg font-bold">{{ format.money(summary.total) }}</span>
         <span class="ml-auto flex flex-col items-end gap-0.5">
-          <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap" :class="statusStyle[order.status]">
-            <AppIcon :name="statusIcon[order.status]" :size="16" class="shrink-0" />
-            <span>{{ statusLabel }}</span>
+          <span class="flex flex-wrap justify-end gap-1">
+            <span
+              v-for="status in statuses"
+              :key="status"
+              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap"
+              :class="statusStyle[status]"
+            >
+              <AppIcon :name="statusIcon[status]" :size="16" class="shrink-0" />
+              <span>{{ statusLabel(status) }}</span>
+            </span>
           </span>
           <!-- When it was delivered: marked by the driver or the office, or the invoice signed. -->
           <span v-if="order.status === 'delivered' && order.deliveredAt" class="text-sm font-normal whitespace-nowrap text-muted">
@@ -85,6 +99,14 @@ const statusLabel = computed(() => {
       >
         <AppIcon name="edit" :size="20" />
         <span>{{ changing ? t('order.change.resume') : t('order.change.start') }}</span>
+      </button>
+      <button
+        v-if="cancelAsked(order)"
+        type="button"
+        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
+        @click="emit('withdraw')"
+      >
+        {{ t('order.cancel.withdraw') }}
       </button>
       <!-- Two equal halves keep both buttons on one line, in Spanish and at the largest text too. -->
       <div class="grid grid-cols-2 gap-2">

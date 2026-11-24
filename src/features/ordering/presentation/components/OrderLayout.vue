@@ -76,6 +76,7 @@ const sendNotice = computed(() => ({
   state: send.state.value,
   notSent: send.notSent.value,
   change: changeState.value,
+  canceled: order.changeCanceled.value,
   // Review's own button becomes "Check again".
   offerCheck: props.actionLabel !== t('order.checkAgain'),
 }))
@@ -94,6 +95,7 @@ const sendNotice = computed(() => ({
       :made="order.changeMade.value"
       :updated="order.change.value.updated"
       :closed="order.changeClosed.value"
+      :canceled="order.changeCanceled.value"
       :locked="send.locked.value"
       @leave="leaveChange"
     />

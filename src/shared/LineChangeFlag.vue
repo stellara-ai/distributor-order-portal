@@ -2,36 +2,45 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { LineChange } from '@core/orderChanges'
+import type { AddedByOffice, LineChange } from '@core/orderChanges'
 
-import AppIcon from './AppIcon.vue'
+import AppIcon, { type IconName } from './AppIcon.vue'
 import { removalReasonLabel } from './removalReason'
 
-/** What the office did to a line: changed it, or removed it and why. A screen reader hears it in full. */
-const props = defineProps<{ change: LineChange }>()
+/** What the office did to a line: changed it, removed it and why, or added it, perhaps instead of another. A screen reader hears it in full. */
+const props = defineProps<{
+  change?: LineChange
+  added?: AddedByOffice
+  /** The name of the product an added one is sent instead of. */
+  instead?: string
+}>()
 
 const { t } = useI18n()
 
-const reason = computed(() => props.change.reason)
-const label = computed(() => {
-  if (!reason.value) return t('order.changes.flag.office')
+const flag = computed<{ icon: IconName; label: string; spoken: string; removed: boolean }>(() => {
+  if (props.added) {
+    const label = props.added.substitutes ? t('order.changes.flag.substitute') : t('order.changes.flag.added')
+    return { icon: props.added.substitutes ? 'repeat' : 'plus', label, spoken: t('order.changes.added'), removed: false }
+  }
+  const reason = props.change?.reason
+  if (!reason) return { icon: 'edit', label: t('order.changes.flag.office'), spoken: t('order.changes.changed'), removed: false }
+  const why = removalReasonLabel(t, reason)
   // Asked for by the client, or no reason that helps: the cross already says it was removed.
-  if (reason.value === 'chefAsked') return t('order.changes.flag.client')
-  if (reason.value === 'other') return t('order.changes.flag.removed')
-  return removalReasonLabel(t, reason.value)
+  const label = reason === 'chefAsked' ? t('order.changes.flag.client') : reason === 'other' ? t('order.changes.flag.removed') : why
+  return { icon: 'close', label, spoken: t('order.changes.removed', { reason: why }), removed: true }
 })
-const spoken = computed(() =>
-  reason.value ? t('order.changes.removed', { reason: removalReasonLabel(t, reason.value) }) : t('order.changes.changed'),
-)
 </script>
 
 <template>
-  <span
-    class="relative inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap"
-    :class="reason ? 'bg-problem-tint text-problem' : 'bg-by-office-tint text-by-office'"
-  >
-    <AppIcon :name="reason ? 'close' : 'edit'" :size="14" class="shrink-0" />
-    <span aria-hidden="true">{{ label }}</span>
-    <span class="sr-only">{{ spoken }}</span>
+  <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+    <span
+      class="relative inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap"
+      :class="flag.removed ? 'bg-problem-tint text-problem' : 'bg-by-office-tint text-by-office'"
+    >
+      <AppIcon :name="flag.icon" :size="14" class="shrink-0" />
+      <span aria-hidden="true">{{ flag.label }}</span>
+      <span class="sr-only">{{ flag.spoken }}</span>
+    </span>
+    <span v-if="instead" class="min-w-0 text-sm text-muted [overflow-wrap:anywhere]">{{ t('order.changes.insteadOf', { product: instead }) }}</span>
   </span>
 </template>

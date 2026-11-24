@@ -1,9 +1,10 @@
 /**
  * Where an order is in its life, and which moves are allowed. Pure, no I/O.
- * Phase 1A uses sent and confirmed; delivered arrives with the driver screens.
+ * Phase 1A uses sent, confirmed and canceled (see `cancelRequest.ts`); delivered arrives
+ * with the driver screens, and is invoiced as well.
  */
 
-export const orderStatuses = ['sent', 'confirmed', 'delivered'] as const
+export const orderStatuses = ['sent', 'confirmed', 'delivered', 'canceled'] as const
 export type OrderStatus = (typeof orderStatuses)[number]
 
 export class OrderStatusError extends Error {

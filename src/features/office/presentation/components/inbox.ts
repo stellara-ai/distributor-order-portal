@@ -5,9 +5,11 @@
  */
 
 import { summarizeOrder, summarizeSentOrder } from '@core/ordering'
+import { cancelAsked } from '@core/cancelRequest'
+import { hasSomethingToInvoice } from '@core/invoicing'
 import { orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
-import type { OrderStatus } from '@core/orderStatus'
+import { type OrderStatus, orderStatuses } from '@core/orderStatus'
 
 import type { AppLocale } from '@/shared/i18n'
 import type { OfficeOrder } from '../../model'
@@ -29,7 +31,7 @@ export function orderNotes(order: OfficeOrder): OrderNotes {
 
 /** The order carries a note from the chef that still matters: until it is delivered. Said in the lists, where an order can be confirmed without opening it. */
 export function hasChefNote(order: OfficeOrder): boolean {
-  return order.note !== '' && order.status !== 'delivered'
+  return order.note !== '' && order.status !== 'delivered' && order.status !== 'canceled'
 }
 
 /** The order's total leaves something out: a product or request with no price yet. */
@@ -48,14 +50,14 @@ export function needsALook(order: OfficeOrder): boolean {
 /**
  * The office's four views. Every new order is in exactly one of Ready and Needs a look:
  * Ready can be confirmed as it is, all at once; Needs a look has something unpriced,
- * or is late and may need a call first, and is confirmed one at a time.
+ * was asked to be canceled, or is late and may need a call first, and is confirmed one at a time.
  */
 export const inboxFilters = ['ready', 'needsLook', 'confirmed', 'all'] as const
 export type InboxFilter = (typeof inboxFilters)[number]
 
-/** New, with nothing unpriced, and not late: safe to confirm with the others. */
+/** New, with nothing unpriced, not late, and not asked to be canceled: safe to confirm with the others. */
 export function isReady(order: OfficeOrder, today: IsoDate | undefined): boolean {
-  return order.status === 'sent' && !needsALook(order) && !isLate(order, today)
+  return order.status === 'sent' && !needsALook(order) && !isLate(order, today) && !cancelAsked(order) && hasSomethingToInvoice(order)
 }
 
 export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter, today: IsoDate | undefined): OfficeOrder[] {
@@ -71,7 +73,7 @@ export interface Sort {
   direction: 'asc' | 'desc'
 }
 
-const statusRank: Record<OfficeOrder['status'], number> = { sent: 0, confirmed: 1, delivered: 2 }
+const statusRank: Record<OfficeOrder['status'], number> = { sent: 0, confirmed: 1, delivered: 2, canceled: 3 }
 
 /** Still waiting to be confirmed after its delivery day has passed: the most urgent kind of order. */
 export function isLate(order: OfficeOrder, today: IsoDate | undefined): boolean {
@@ -134,29 +136,35 @@ export function nextToConfirm(view: readonly OfficeOrder[], afterReference: stri
 
 /** The orders still to be delivered, and how many of them the office has confirmed. */
 export function progress(orders: readonly OfficeOrder[], today: IsoDate): { confirmed: number; total: number } {
-  const ahead = orders.filter((order) => order.status !== 'delivered' && order.deliveryDate >= today)
+  const ahead = orders.filter((order) => order.status !== 'delivered' && order.status !== 'canceled' && order.deliveryDate >= today)
   return { confirmed: ahead.filter((order) => order.status === 'confirmed').length, total: ahead.length }
 }
 
 /** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, who changed it. */
-export type OrderFlag = OrderStatus | 'late' | 'unpriced' | 'request' | 'note' | 'clientChanged' | 'officeChanged'
+export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'unpriced' | 'request' | 'note' | 'clientChanged' | 'officeChanged'
 
 export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
   const notes = orderNotes(order)
   const flags: [OrderFlag, boolean][] = [
-    [order.status, true],
+    // A delivered order is invoiced too, and says both.
+    ['sent', order.status === 'sent'],
+    ['confirmed', order.status === 'confirmed' || order.status === 'delivered'],
+    ['delivered', order.status === 'delivered'],
+    ['canceled', order.status === 'canceled'],
+    ['cancelAsked', cancelAsked(order)],
     ['late', isLate(order, today)],
-    ['unpriced', notes.unpriced > 0],
-    ['request', notes.requests > 0],
+    ['unpriced', notes.unpriced > 0 && order.status !== 'canceled'],
+    ['request', notes.requests > 0 && order.status !== 'canceled'],
     ['note', hasChefNote(order)],
     // The client's change is news until the office confirms the order; the office's own matters until it is delivered.
     ['clientChanged', order.chefChange !== undefined && order.status === 'sent'],
-    ['officeChanged', orderHasChanges(order) && order.status !== 'delivered'],
+    ['officeChanged', orderHasChanges(order) && (order.status === 'sent' || order.status === 'confirmed')],
   ]
   return flags.filter(([, applies]) => applies).map(([flag]) => flag)
 }
 
 /** The flags without where the order stands, for a list of orders that all stand in the same place. */
 export function otherFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
-  return orderFlags(order, today).slice(1)
+  const standing: readonly OrderFlag[] = orderStatuses
+  return orderFlags(order, today).filter((flag) => !standing.includes(flag))
 }

@@ -3,14 +3,15 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { orderHasChanges } from '@core/orderChanges'
+import { cancelAsked } from '@core/cancelRequest'
+import { hasSomethingToInvoice } from '@core/invoicing'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterOrders, hasChefNote, type InboxFilter, isLate, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
-import OfficeStatusChip from '../components/OfficeStatusChip.vue'
+import OrderActions from '../components/OrderActions.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
 import { firstLineToLook, goToLook } from '../components/review'
@@ -172,9 +173,9 @@ function onKey(event: KeyboardEvent) {
     // One confirmation at a time, a batch included: an Enter pressed while one runs could land on another order.
     event.preventDefault()
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
-    // Down, down, Enter must not confirm an order without a price: Enter goes to that line, and only the button confirms it.
-    if (needsALook(selected.value)) goToLook()
-    else confirm(selected.value.reference)
+    // Down, down, Enter must not confirm an order without a price, nor one asked to be canceled: Enter goes to that line, and only the buttons act.
+    if (needsALook(selected.value) || cancelAsked(selected.value)) goToLook()
+    else if (hasSomethingToInvoice(selected.value)) confirm(selected.value.reference)
     event.preventDefault()
   }
 }
@@ -268,26 +269,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
         <div v-if="selected" class="border-t border-line-strong px-6 py-4">
-          <button
-            v-if="selected.status === 'sent'"
-            type="button"
-            class="pressable flex min-h-13 w-full items-center justify-center rounded-xl px-6 text-lg font-bold disabled:bg-well disabled:text-faint"
-            :class="needsALook(selected) ? 'bg-waiting text-ground active:opacity-90' : 'bg-brand text-on-brand active:bg-brand-press'"
-            :disabled="office.confirming.value === selected.reference || office.confirmingMany.value || !office.online.value"
-            :aria-label="office.confirming.value === selected.reference || orderHasChanges(selected) || needsALook(selected) ? undefined : t('office.confirmNext')"
-            @click="confirm(selected.reference)"
-          >
-            <template v-if="office.confirming.value === selected.reference">{{ t('office.confirming') }}</template>
-            <!-- The arrow says "and next": confirming moves to the next order, as on the phone. -->
-            <template v-else>
-              <!-- Without a price, the button says so, in amber, rather than asking "Are you sure?". -->
-              {{ needsALook(selected) ? t('office.confirmWithoutPrice') : orderHasChanges(selected) ? t('office.confirmWithChanges') : t('office.confirmShort') }}
-              <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
-            </template>
-          </button>
-          <p v-else class="flex min-h-13 items-center justify-center gap-2">
-            <OfficeStatusChip :status="selected.status" :delivered-at="selected.deliveredAt" />
-          </p>
+          <OrderActions
+            :order="selected"
+            :confirming="office.confirming.value === selected.reference"
+            :disabled="office.confirmingMany.value || !office.online.value"
+            :answering="office.answering.value"
+            :answer-failed="office.answerFailed.value"
+            @confirm="confirm(selected.reference)"
+            @answer="office.answerCancel(selected, $event)"
+          />
         </div>
       </aside>
     </div>

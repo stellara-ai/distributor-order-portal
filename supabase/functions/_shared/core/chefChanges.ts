@@ -1,13 +1,14 @@
 /**
  * A chef's change to an order already sent, allowed until the office confirms it.
  * The order keeps how it was first sent, so the office sees what changed. A line
- * the office changed is the office's: the chef's change never touches it. Pure,
+ * the office changed or added is the office's: the chef's change never touches it. Pure,
  * no I/O; the browser and the use cases share these rules.
  */
 
+import { type CancelRequest, cancelAsked } from './cancelRequest.ts'
 import type { DeliveryTime } from './delivery.ts'
 import type { Cents, Thousandths } from './money.ts'
-import type { LineChange } from './orderChanges.ts'
+import type { AddedByOffice, LineChange } from './orderChanges.ts'
 import type { IsoDate } from './ordering.ts'
 import { type OrderStatus, OrderStatusError } from './orderStatus.ts'
 
@@ -16,6 +17,7 @@ interface ProductLine {
   unitPrice: Cents | null
   quantity: Thousandths
   change?: LineChange
+  added?: AddedByOffice
 }
 
 interface RequestLine {
@@ -23,6 +25,7 @@ interface RequestLine {
   text: string
   quantity: Thousandths
   change?: LineChange
+  added?: AddedByOffice
 }
 
 /** What a chef decides about an order. */
@@ -49,6 +52,7 @@ export interface ChangeableOrder<L, R> extends OrderContents<L, R> {
   /** Goes up with every change to the order, by the chef or the office. */
   revision: number
   chefChange?: ChefChange<L, R>
+  cancelRequest?: CancelRequest
 }
 
 /** What the chef wants the order to be. Prices are never part of it. */
@@ -87,8 +91,8 @@ export function canChefChange(status: OrderStatus): boolean {
 }
 
 /** What the chef asked for on a line, whatever the office made of it. */
-function asked(line: { quantity: Thousandths; change?: LineChange }): Thousandths {
-  return line.change?.originalQuantity ?? line.quantity
+function asked(line: { quantity: Thousandths; change?: LineChange; added?: AddedByOffice }): Thousandths {
+  return line.added ? 0 : line.change?.originalQuantity ?? line.quantity
 }
 
 function contentsOf<L, R>({ deliveryDate, deliveryTime, note, lines, requests }: OrderContents<L, R>): OrderContents<L, R> {
@@ -111,7 +115,7 @@ export interface OrderDifferences<L, R> {
   note: boolean
 }
 
-function quantityDifferences<T extends { quantity: Thousandths; change?: LineChange }>(
+function quantityDifferences<T extends { quantity: Thousandths; change?: LineChange; added?: AddedByOffice }>(
   before: readonly T[],
   after: readonly T[],
   idOf: (item: T) => string,
@@ -165,7 +169,7 @@ export function applyChefChange<L extends ProductLine, R extends RequestLine, O 
     by: string
   },
 ): O {
-  if (!canChefChange(order.status)) throw new OrderStatusError(order.status, 'changed by the chef')
+  if (!canChefChange(order.status) || cancelAsked(order)) throw new OrderStatusError(order.status, 'changed by the chef')
   assertSeen(order, wanted.revision)
   for (const { quantity } of [...wanted.lines, ...wanted.requests]) {
     if (!Number.isSafeInteger(quantity) || quantity < 0) throw new ChefChangeError('A quantity must be whole thousandths, zero or more.')
@@ -173,7 +177,7 @@ export function applyChefChange<L extends ProductLine, R extends RequestLine, O 
 
   const lineQuantities = new Map(wanted.lines.map((line) => [line.productId, line.quantity]))
   const held = order.lines.flatMap((line): L[] => {
-    if (line.change) return [line]
+    if (line.change || line.added) return [line]
     const quantity = lineQuantities.get(line.productId) ?? 0
     if (quantity === 0) return []
     return [{ ...line, quantity, unitPrice: line.unitPrice ?? newLine(line.productId, quantity)?.unitPrice ?? null }]
@@ -188,7 +192,7 @@ export function applyChefChange<L extends ProductLine, R extends RequestLine, O 
 
   const wantedRequests = new Map(wanted.requests.map((request) => [request.id, request]))
   const heldRequests = order.requests.flatMap((request): R[] => {
-    if (request.change) return [request]
+    if (request.change || request.added) return [request]
     const quantity = wantedRequests.get(request.id)?.quantity ?? 0
     return quantity === 0 ? [] : [{ ...request, quantity }]
   })

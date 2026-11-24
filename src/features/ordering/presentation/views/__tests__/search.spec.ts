@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
 import type { Product } from '../../../model'
-import { groupByCategory, matchesSearch } from '../search'
+import { matchesSearch } from '@/shared/productSearch'
+
+import { groupByCategory } from '../search'
 
 const onion: Product = {
   id: 'onion',

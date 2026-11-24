@@ -14,8 +14,10 @@ const props = defineProps<{
   made: boolean
   /** Someone else changed the order meanwhile, and their changes were taken in. */
   updated: boolean
-  /** The office confirmed it: nothing more can be saved. */
+  /** The office confirmed it, or it was asked to be canceled: nothing more can be saved. */
   closed: boolean
+  /** It closed because of a cancellation. */
+  canceled: boolean
   /** A save is being settled. */
   locked: boolean
 }>()
@@ -26,7 +28,7 @@ const dialog = useTemplateRef('dialog')
 
 const message = computed(() => {
   // What was lost is said beside the Save button; here, only that this is over.
-  if (props.closed) return t('order.change.closed')
+  if (props.closed) return props.canceled ? t('order.cancel.closed') : t('order.change.closed')
   if (props.updated) return t('order.change.updated')
   return props.made ? t('order.change.unsaved') : t('order.change.unchanged')
 })

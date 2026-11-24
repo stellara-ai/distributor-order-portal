@@ -6,13 +6,16 @@ import { lineAmount } from '@core/money'
 import { canChangeOrder } from '@core/orderChanges'
 import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
+import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
+import { withSubstitutes } from '@/shared/lineOrder'
 import { quantityColumn } from '@/shared/quantityColumn'
 import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { OfficeOrder } from '../../model'
 import { orderFlags, totalIsPartial } from './inbox'
+import CancelAsked from './CancelAsked.vue'
 import ChefChanges from './ChefChanges.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFlags from './OrderFlags.vue'
@@ -40,26 +43,34 @@ const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
 const editable = computed(() => canChangeOrder(props.order.status))
 
-// Products first, then requests; a request the chef left at zero was never ordered.
-const rows = computed<EditorLine[]>(() => [
-  ...props.order.lines.map((line) => ({
-    target: { kind: 'product' as const, productId: line.productId },
-    name: line.name[lang.value],
-    unit: line.unit[lang.value],
-    quantity: line.quantity,
-    unitPrice: line.unitPrice,
-    change: line.change,
-  })),
-  ...props.order.requests
-    .filter((request) => request.quantity > 0 || request.change)
-    .map((request) => ({
-      target: { kind: 'request' as const, requestId: request.id },
-      name: request.text,
-      quantity: request.quantity,
-      unitPrice: request.unitPrice ?? null,
-      change: request.change,
+// Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
+const rows = computed<(EditorLine & { id: string; instead?: string })[]>(() => {
+  const all: (EditorLine & { id: string })[] = [
+    ...props.order.lines.map((line) => ({
+      target: { kind: 'product' as const, productId: line.productId },
+      id: line.productId,
+      name: line.name[lang.value],
+      unit: line.unit[lang.value],
+      quantity: line.quantity,
+      unitPrice: line.unitPrice,
+      change: line.change,
+      added: line.added,
     })),
-])
+    ...props.order.requests
+      .filter((request) => request.quantity > 0 || request.change)
+      .map((request) => ({
+        target: { kind: 'request' as const, requestId: request.id },
+        id: request.id,
+        name: request.text,
+        quantity: request.quantity,
+        unitPrice: request.unitPrice ?? null,
+        change: request.change,
+        added: request.added,
+      })),
+  ]
+  const names = new Map(all.map((row) => [row.id, row.name]))
+  return withSubstitutes(all).map((row) => ({ ...row, instead: row.added?.substitutes && names.get(row.added.substitutes) }))
+})
 
 const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 3)} minmax(0, 1fr)`)
 
@@ -106,6 +117,7 @@ function rowKey(row: EditorLine): string {
       </div>
     </dl>
 
+    <CancelAsked :order="order" />
     <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"
@@ -162,11 +174,21 @@ function rowKey(row: EditorLine): string {
                 {{ row.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(row.unitPrice, row.quantity)) }}
               </span>
             </span>
-            <LineChangeFlag v-if="row.change" :change="row.change" class="mt-1" />
+            <LineChangeFlag v-if="row.change || row.added" :change="row.change" :added="row.added" :instead="row.instead" class="mt-1" />
           </span>
         </component>
       </li>
     </ul>
+
+    <button
+      v-if="editable"
+      type="button"
+      class="pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-edge px-3 font-semibold active:bg-well"
+      @click="editor?.choose()"
+    >
+      <AppIcon name="plus" :size="20" />
+      <span>{{ t('office.picker.add') }}</span>
+    </button>
 
     <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 pr-3">
       <span class="text-sm whitespace-nowrap text-muted">{{ t('order.summary.products', summary.productCount) }}</span>

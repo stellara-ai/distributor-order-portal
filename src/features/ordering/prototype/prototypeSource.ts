@@ -1,3 +1,4 @@
+import { askToCancel, withdrawCancel } from '@core/cancelRequest'
 import { applyChefChange } from '@core/chefChanges'
 import { type DeliveryTime, deliveryTimeFor, mayDeliverOn } from '@core/delivery'
 import { usualFromHistory } from '@core/usual'
@@ -6,7 +7,7 @@ import { miamiDay, pause, PrototypeNetworkError, prototypeBrand, todayInMiami } 
 import type { DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
 import type { OrderingSource } from '../data/source'
-import type { OrderChange, OrderSubmission, PastOrder, PastOrderLine } from '../model'
+import type { CancelAsk, OrderChange, OrderSubmission, PastOrder, PastOrderLine } from '../model'
 
 export interface PrototypeOptions {
   /** The first attempt to send records the order and then reports a failure, as a lost reply would. */
@@ -69,11 +70,20 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     getUsual: (locationId) =>
       call(() =>
         usualFromHistory(
-          book.ordersFor(locationId).map((order) => ({ orderedOn: miamiDay(order.sentAt), lines: order.lines })),
+          book.ordersFor(locationId).filter((order) => order.status !== 'canceled').map((order) => ({ orderedOn: miamiDay(order.sentAt), lines: order.lines.filter((line) => !line.added) })),
           today,
         ),
       ),
     getHistory: (locationId) => call(() => book.ordersFor(locationId)),
+    askToCancel: ({ locationId, reference, cancel }: CancelAsk) =>
+      call(() => {
+        const current = book.ordersFor(locationId).find((item) => item.reference === reference)
+        if (!current) throw new Error(`No order ${reference} for this location.`)
+        const order = cancel ? askToCancel(current, { at: new Date().toISOString(), by: dataset.chef.name }) : withdrawCancel(current)
+        book.revise(order)
+        options.onSaved?.()
+        return order
+      }),
     findSubmitted: (submitKey) => call(() => book.findBySubmitKey(submitKey) ?? null),
 
     async submitOrder(sent: OrderSubmission) {

@@ -2,12 +2,13 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { orderHasChanges } from '@core/orderChanges'
+import { cancelAsked } from '@core/cancelRequest'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { filterOrders, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
+import OrderActions from '../components/OrderActions.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import { useOffice } from './useOffice'
 
@@ -129,7 +130,7 @@ async function confirmNext() {
 
     <template v-if="current" #bar>
       <!-- "Confirm without price" needs its line: where it cannot share it, Skip goes below. -->
-      <div class="flex gap-2" :class="needsALook(current) ? '@max-[20rem]/app:flex-col-reverse' : ''">
+      <div class="flex gap-2" :class="cancelAsked(current) ? 'flex-col-reverse' : needsALook(current) ? '@max-[20rem]/app:flex-col-reverse' : ''">
         <button
           v-if="queue.length > 1"
           type="button"
@@ -138,23 +139,16 @@ async function confirmNext() {
         >
           {{ t('office.skip') }}
         </button>
-        <button
-          type="button"
-          class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl px-3 text-lg font-bold whitespace-nowrap disabled:bg-well disabled:text-faint"
-          :class="needsALook(current) ? 'bg-waiting text-ground active:opacity-90 @max-[22rem]/app:text-base' : 'bg-brand text-on-brand active:bg-brand-press'"
-          :disabled="office.confirming.value === current.reference || !office.online.value"
-          :aria-label="office.confirming.value === current.reference || needsALook(current) ? undefined : t('office.confirmNext')"
-          @click="confirmNext"
-        >
-          <template v-if="office.confirming.value === current.reference">{{ t('office.confirming') }}</template>
-          <!-- The arrow says "and next". A phone has room only for the short label; a tablet says the order was changed. -->
-          <template v-else-if="needsALook(current)">{{ t('office.confirmWithoutPrice') }}<AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" /></template>
-          <template v-else>
-            <span v-if="orderHasChanges(current)" class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
-            <span :class="orderHasChanges(current) ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
-            <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
-          </template>
-        </button>
+        <OrderActions
+          class="min-w-0 flex-1"
+          :order="current"
+          :confirming="office.confirming.value === current.reference"
+          :disabled="!office.online.value"
+          :answering="office.answering.value"
+          :answer-failed="office.answerFailed.value"
+          @confirm="confirmNext"
+          @answer="office.answerCancel(current, $event)"
+        />
       </div>
     </template>
   </OfficeLayout>

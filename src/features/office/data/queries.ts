@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { computed, type Ref } from 'vue'
 
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
 
-import { type OfficeLineEdit, useOfficeSource } from './source'
+import { type OfficeLineEdit, type OfficeNewLine, useOfficeSource } from './source'
 
 const root = 'office'
 
@@ -69,6 +70,50 @@ export function useEditLine() {
       if (isStale(error)) return queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
+/** Like changing a line, never retried on its own. */
+export function useAddLine() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, revision, line }: { reference: string; revision: number; line: OfficeNewLine }) =>
+      source.addLine(reference, revision, line),
+    retry: 0,
+    onError: (error) => {
+      console.error('Adding to the order failed', error)
+      if (isStale(error)) return queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
+    // A price saved for the client changes the catalog too.
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+        queryClient.invalidateQueries({ queryKey: [root, source.key, 'catalog'] }),
+      ]),
+  })
+}
+
+/** Never retried on its own; pressing it again is safe. */
+export function useAnswerCancel() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, revision, cancel }: { reference: string; revision: number; cancel: boolean }) =>
+      source.answerCancel(reference, revision, cancel),
+    retry: 0,
+    onError: (error) => console.error('Answering the cancel request failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
+/** A client's catalog, read only once the office asks for a product. */
+export function useOfficeCatalogQuery(locationId: Ref<string>, wanted: Ref<boolean>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: [root, source.key, 'catalog', locationId],
+    queryFn: () => source.getCatalog(locationId.value),
+    enabled: computed(() => wanted.value),
   })
 }
 

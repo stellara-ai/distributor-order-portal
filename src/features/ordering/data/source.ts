@@ -1,6 +1,6 @@
 import { inject, type InjectionKey } from 'vue'
 
-import type { Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
+import type { CancelAsk, Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
 
 /**
  * Everything the ordering screens read and the writes they make. The screens
@@ -22,6 +22,8 @@ export interface OrderingSource {
    * submit key. Refused once confirmed, or when the order changed since it was seen.
    */
   changeOrder(change: OrderChange): Promise<PastOrder>
+  /** Asks the office to cancel a sent order, or takes that back. Safe to repeat. Refused once the office invoiced or answered. */
+  askToCancel(ask: CancelAsk): Promise<PastOrder>
   /** Whether a send reached the office: the order made or changed with that submit key, or null when none was. */
   findSubmitted(submitKey: string): Promise<PastOrder | null>
 }

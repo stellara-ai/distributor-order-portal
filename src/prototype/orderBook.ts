@@ -11,7 +11,7 @@
 import { deliveryPeriods, type DeliveryTimeSetting } from '@core/delivery'
 import type { Cents } from '@core/money'
 import { removalReasons } from '@core/orderChanges'
-import { confirmOrder, undoConfirm } from '@core/orderStatus'
+import { confirmOrder, orderStatuses, undoConfirm } from '@core/orderStatus'
 import type { IsoDate } from '@core/ordering'
 import * as z from 'zod'
 
@@ -40,12 +40,14 @@ const deliveryTimesSchema = z.object({
   periods: z.object({ morning: offeredRange, afternoon: offeredRange, evening: offeredRange }),
   exact: offeredRange,
 })
+const added = z.object({ at: z.string(), substitutes: z.string().optional() })
 const requestSchema = z.object({
   id: z.string(),
   text: z.string(),
   quantity: z.number(),
   unitPrice: z.number().nullable().optional(),
   change: change.optional(),
+  added: added.optional(),
 })
 const lineSchema = z.object({
   productId: z.string(),
@@ -54,6 +56,7 @@ const lineSchema = z.object({
   unitPrice: z.number().nullable(),
   quantity: z.number(),
   change: change.optional(),
+  added: added.optional(),
 })
 const contents = {
   deliveryDate: z.string(),
@@ -67,10 +70,11 @@ const orderSchema = z.object({
   locationId: z.string(),
   placedBy: z.object({ name: z.string(), email: z.string(), phone: z.string().optional() }),
   sentAt: z.string(),
-  status: z.enum(['sent', 'confirmed', 'delivered']),
+  status: z.enum(orderStatuses),
   /** Orders saved before chefs could change them have none. */
   revision: z.number().default(1),
   chefChange: z.object({ at: z.string(), by: z.string(), before: z.object(contents) }).optional(),
+  cancelRequest: z.object({ at: z.string(), by: z.string(), keptAt: z.string().optional() }).optional(),
   deliveredAt: z.string().optional(),
   ...contents,
 })

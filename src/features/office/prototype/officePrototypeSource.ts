@@ -1,13 +1,19 @@
+import { cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
+import { assertInvoiceable } from '@core/invoicing'
+import { addOfficeLine } from '@core/officeLines'
 import { editLine } from '@core/orderChanges'
 
 import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
-import type { PastOrder } from '@/shared/orderTypes'
-import type { OfficeLineEdit, OfficeSource } from '../data/source'
+import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderTypes'
+import type { OfficeLineEdit, OfficeNewLine, OfficeSource } from '../data/source'
 import type { OfficeOrder } from '../model'
+
+/** A line the office added and took back to zero leaves the order. */
+const stillThere = (line: { quantity: number; added?: unknown }) => line.quantity > 0 || line.added === undefined
 
 export interface OfficePrototypeOptions {
   /** Read on every call, so the connection can be switched off while a screen is open. */
@@ -39,7 +45,10 @@ export function createOfficePrototypeSource(
   // What the use case will do: confirm only what the office has seen. Confirming again is harmless.
   function confirm(reference: string, revision: number): OfficeOrder {
     const current = book.allOrders().find((item) => item.reference === reference)
-    if (current?.status === 'sent') assertSeen(current, revision)
+    if (current?.status === 'sent') {
+      assertSeen(current, revision)
+      assertInvoiceable(current)
+    }
     const { order } = book.confirm(reference)
     options.onSaved?.()
     return withLocation(order)
@@ -58,7 +67,7 @@ export function createOfficePrototypeSource(
       if (!line) throw new Error(`Order ${reference} has no product ${target.productId}.`)
       revised = {
         ...order,
-        lines: order.lines.map((item) => (item === line ? editLine(order.status, item, change, at) : item)),
+        lines: order.lines.map((item) => (item === line ? editLine(order.status, item, change, at) : item)).filter(stillThere),
       }
       if (savePriceForClient && change.unitPrice !== undefined) {
         book.savePrice(withLocation(order).location.clientName, target.productId, change.unitPrice)
@@ -68,13 +77,44 @@ export function createOfficePrototypeSource(
       if (!request) throw new Error(`Order ${reference} has no request ${target.requestId}.`)
       revised = {
         ...order,
-        requests: order.requests.map((item) => (item === request ? editLine(order.status, item, change, at) : item)),
+        requests: order.requests.map((item) => (item === request ? editLine(order.status, item, change, at) : item)).filter(stillThere),
       }
     }
-    revised.revision = order.revision + 1
-    book.revise(revised)
+    return saved({ ...revised, revision: order.revision + 1 })
+  }
+
+  // What the use case will do: the price is the business's, read here; the office may set only one that is missing.
+  function add(reference: string, revision: number, { product, quantity, unitPrice, savePriceForClient, substitutes }: OfficeNewLine): OfficeOrder {
+    const order = book.allOrders().find((item) => item.reference === reference)
+    if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    assertSeen(order, revision)
+    const { clientName } = withLocation(order).location
+    let line: PastOrderLine | undefined
+    let request: OfficeRequest | undefined
+    if (product.kind === 'catalog') {
+      const found = book.catalogFor(clientName).products.find((item) => item.id === product.productId)
+      if (!found) throw new Error(`The business does not list the product ${product.productId}.`)
+      if (found.unitPrice !== null && unitPrice !== undefined) throw new Error('This product already has the business’s price.')
+      line = { productId: found.id, name: found.name, unit: found.unit, unitPrice: found.unitPrice ?? unitPrice ?? null, quantity }
+    } else {
+      request = { id: crypto.randomUUID(), text: product.name, quantity, ...(unitPrice === undefined ? {} : { unitPrice }) }
+    }
+    const added = addOfficeLine<PastOrderLine, OfficeRequest, PastOrder>(order, { line, request, quantity, substitutes }, new Date().toISOString())
+    if (product.kind === 'catalog' && savePriceForClient && unitPrice !== undefined) book.savePrice(clientName, product.productId, unitPrice)
+    return saved({ ...added, revision: order.revision + 1 })
+  }
+
+  function answer(reference: string, revision: number, cancel: boolean): OfficeOrder {
+    const order = book.allOrders().find((item) => item.reference === reference)
+    if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    assertSeen(order, revision)
+    return saved(cancel ? cancelOrder(order) : keepOrder(order, new Date().toISOString()))
+  }
+
+  function saved(order: PastOrder): OfficeOrder {
+    book.revise(order)
     options.onSaved?.()
-    return withLocation(revised)
+    return withLocation(order)
   }
 
   async function call<T>(work: () => T, ms?: number): Promise<T> {
@@ -95,6 +135,14 @@ export function createOfficePrototypeSource(
         return withLocation(order)
       }, 400),
     editLine: (reference, revision, edit) => call(() => changeLine(reference, revision, edit), 400),
+    addLine: (reference, revision, line) => call(() => add(reference, revision, line), 400),
+    answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
+    getCatalog: (locationId) =>
+      call(() => {
+        const location = locations.get(locationId)
+        if (!location) throw new Error(`Unknown location ${locationId}`)
+        return book.catalogFor(location.clientName)
+      }),
     getDeliveryTimes: () => call(() => book.deliveryTimes()),
     saveDeliveryTimes: (setting) =>
       call(() => {

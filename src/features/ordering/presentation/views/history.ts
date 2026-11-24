@@ -1,6 +1,6 @@
 /**
  * A location's orders as the chef reads them: what is on its way, then what came
- * before. Upcoming is anything not yet delivered, soonest first. Past is newest
+ * before. Upcoming is anything not yet delivered nor canceled, soonest first. Past is newest
  * first, by month, and starts with the last two months; older orders wait behind
  * "Show older".
  */
@@ -24,13 +24,18 @@ export interface SplitHistory {
 
 const MONTHS_SHOWN = 2
 
+/** Still to be delivered. */
+export function isOpen(order: PastOrder): boolean {
+  return order.status !== 'delivered' && order.status !== 'canceled'
+}
+
 function monthsBefore(today: IsoDate, months: number): IsoDate {
   const [year, month, day] = today.split('-').map(Number) as [number, number, number]
   return new Date(Date.UTC(year, month - 1 - months, day)).toISOString().slice(0, 10)
 }
 
 export function splitHistory(orders: readonly PastOrder[], today: IsoDate, options: { showOlder?: boolean } = {}): SplitHistory {
-  const isUpcoming = (order: PastOrder) => order.status !== 'delivered' && order.deliveryDate >= today
+  const isUpcoming = (order: PastOrder) => isOpen(order) && order.deliveryDate >= today
 
   const upcoming = orders
     .filter(isUpcoming)
@@ -62,6 +67,6 @@ export function splitHistory(orders: readonly PastOrder[], today: IsoDate, optio
 export function ordersDueOn(history: readonly PastOrder[], day: IsoDate | undefined): PastOrder[] {
   if (!day) return []
   return history
-    .filter((order) => order.deliveryDate === day && order.status !== 'delivered')
+    .filter((order) => order.deliveryDate === day && isOpen(order))
     .sort((a, b) => b.sentAt.localeCompare(a.sentAt))
 }

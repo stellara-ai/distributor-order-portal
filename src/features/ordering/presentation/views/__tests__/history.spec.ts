@@ -63,3 +63,13 @@ describe('orders the office already has for a day', () => {
     expect(ordersDueOn(history, undefined)).toEqual([])
   })
 })
+
+describe('a canceled order', () => {
+  it('is past, and not an order due on its day', () => {
+    const canceled = order('gone', '2026-11-30', 'canceled')
+    const split = splitHistory([canceled, order('next', '2026-11-30', 'sent')], '2026-11-23')
+    expect(split.upcoming.map((item) => item.reference)).toEqual(['next'])
+    expect(split.pastMonths[0]?.orders.map((item) => item.reference)).toEqual(['gone'])
+    expect(ordersDueOn([canceled], '2026-11-30')).toEqual([])
+  })
+})

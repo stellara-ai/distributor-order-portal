@@ -1,5 +1,6 @@
 import { computed, watch } from 'vue'
 
+import { cancelAsked } from '@core/cancelRequest'
 import { canChefChange } from '@core/chefChanges'
 import { deliveryTimeFor, mayDeliverOn, offeredExactTimes, offeredPeriods } from '@core/delivery'
 import type { Thousandths } from '@core/money'
@@ -45,11 +46,13 @@ export function useOrder() {
   const changing = computed(() =>
     change.value ? history.data.value?.find((past) => past.reference === change.value?.reference) : undefined,
   )
-  /** The office confirmed it meanwhile: nothing more can be changed from here. */
+  /** The office confirmed it meanwhile, or someone asked to cancel it: nothing more can be changed from here. */
   const changeClosed = computed(() => {
     if (!change.value || draft.value?.sending || !history.data.value) return false
-    return !changing.value || !canChefChange(changing.value.status)
+    return !changing.value || !canChefChange(changing.value.status) || cancelAsked(changing.value)
   })
+  /** It closed because someone asked to cancel it, or the office canceled it. */
+  const changeCanceled = computed(() => changeClosed.value && changing.value !== undefined && (cancelAsked(changing.value) || changing.value.status === 'canceled'))
   const changeMade = computed(() => Boolean(draft.value && change.value && !sameContents(draft.value, change.value.base)))
 
   /** The business's products. While a sent order is changed, what is on it keeps the price it was ordered at. */
@@ -144,7 +147,7 @@ export function useOrder() {
 
   /** Whether this order can be taken up to change: not confirmed, and no other being changed or sent. */
   function canStartChange(past: PastOrder): boolean {
-    if (!canChefChange(past.status) || draft.value?.sending) return false
+    if (!canChefChange(past.status) || cancelAsked(past) || draft.value?.sending) return false
     return !change.value || change.value.reference === past.reference
   }
 
@@ -185,6 +188,7 @@ export function useOrder() {
     change,
     changing,
     changeClosed,
+    changeCanceled,
     changeMade,
     canStartChange,
     startChange,

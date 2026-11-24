@@ -10,11 +10,12 @@ import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery, useSendOrder } from '../../data/queries'
 import ColumnHeader from '../components/ColumnHeader.vue'
+import CancelRequestDialog from '../components/CancelRequestDialog.vue'
 import ConfirmLocationDialog from '../components/ConfirmLocationDialog.vue'
 import DeliveryDayPicker from '../components/DeliveryDayPicker.vue'
 import DeliveryTimePicker from '../components/DeliveryTimePicker.vue'
 import { useHeldNote } from './changeOrder'
-import { ordersDueOn } from './history'
+import { isOpen, ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
@@ -22,6 +23,7 @@ import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
 import SameDayNotice from '../components/SameDayNotice.vue'
 import { useSendState } from './sendState'
+import { useCancelRequest } from './useCancelRequest'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -35,6 +37,9 @@ const online = useConnection()
 const submit = useSendOrder()
 const sendState = useSendState(order)
 const heldNote = useHeldNote(order)
+const cancel = useCancelRequest(order)
+/** A change that leaves nothing on the order asks to cancel it instead of saving. */
+const asksToCancel = computed(() => order.change.value !== undefined && order.isEmpty.value && cancel.canAsk(order.changing.value))
 /** Nothing here can change while a send is settled, nor once the office confirmed the order being changed. */
 const held = computed(() => sendState.locked.value || order.changeClosed.value)
 
@@ -59,7 +64,7 @@ const others = computed(() => (history.data.value ?? []).filter((past) => past.r
 const sameDay = computed(() => ordersDueOn(others.value, order.deliveryDate.value))
 const latestSameDay = computed(() => sameDay.value[0])
 const daysWithOrders = computed(
-  () => new Set(others.value.filter((past) => past.status !== 'delivered').map((past) => past.deliveryDate)),
+  () => new Set(others.value.filter(isOpen).map((past) => past.deliveryDate)),
 )
 
 // While a send is unresolved the frame says so beside the button; the button follows it.
@@ -67,12 +72,14 @@ const actionLabel = computed(() => {
   if (sendState.state.value === 'sending') return order.change.value ? t('order.change.saving') : t('order.sending')
   if (sendState.state.value === 'checking') return t('order.checking')
   if (sendState.state.value === 'checkFailed') return t('order.checkAgain')
+  if (asksToCancel.value) return t('order.cancel.ask')
   if (order.change.value) return t('order.change.save')
   return sameDay.value.length > 0 ? t('order.sendAnother') : t('order.send')
 })
 
 const cannotSend = computed(() => {
-  if (order.isEmpty.value || !online.value || order.changeClosed.value) return true
+  if (!online.value || order.changeClosed.value) return true
+  if (order.isEmpty.value) return !asksToCancel.value
   if (sendState.locked.value) return false
   return order.deliveryTimeLost.value || (order.change.value !== undefined && !order.changeMade.value)
 })
@@ -95,6 +102,7 @@ const confirmDialog = ref<InstanceType<typeof ConfirmLocationDialog>>()
 function send() {
   if (sendState.state.value === 'checkFailed') return void sendState.check()
   if (sendState.locked.value) return
+  if (asksToCancel.value) return cancel.open()
   if (order.locations.value.length > 1 && !order.change.value) confirmDialog.value?.open()
   else sendNow()
 }
@@ -182,7 +190,7 @@ function addToLatest() {
   >
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <div v-else-if="order.isEmpty.value && editing === undefined" class="px-4 py-12 text-center desk:px-0">
-      <p class="mx-auto max-w-md text-lg font-semibold text-balance">{{ order.change.value ? t('order.change.empty') : t('order.reviewEmpty') }}</p>
+      <p class="mx-auto max-w-md text-lg font-semibold text-balance">{{ asksToCancel ? t('order.cancel.allZero') : order.change.value ? t('order.change.empty') : t('order.reviewEmpty') }}</p>
       <RouterLink
         :to="{ name: 'order-usual' }"
         class="pressable mt-4 inline-flex h-12 items-center rounded-xl bg-brand px-6 font-bold text-on-brand active:bg-brand-press"
@@ -304,6 +312,18 @@ function addToLatest() {
         />
       </label>
 
+      <p v-if="order.change.value && order.changing.value?.cancelRequest?.keptAt" class="px-4 pt-4 text-sm text-muted desk:px-0">{{ t('order.cancel.kept') }}</p>
+      <div v-else-if="order.change.value && !held && cancel.canAsk(order.changing.value)" class="px-4 pt-4 desk:px-0">
+        <button
+          type="button"
+          class="pressable flex min-h-12 w-full items-center justify-center rounded-xl px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
+          :disabled="!online"
+          @click="cancel.open"
+        >
+          {{ t('order.cancel.ask') }}
+        </button>
+      </div>
+
       <ConfirmLocationDialog
         v-if="order.location.value && order.deliveryDate.value"
         ref="confirmDialog"
@@ -315,5 +335,14 @@ function addToLatest() {
         @confirm="sendNow"
       />
     </template>
+    <CancelRequestDialog
+      v-if="order.changing.value"
+      ref="cancelDialog"
+      :reference="order.changing.value.reference"
+      :unsaved="order.changeMade.value"
+      :busy="cancel.busy.value"
+      :failed="cancel.failed.value"
+      @ask="order.changing.value && cancel.ask(order.changing.value)"
+    />
   </OrderLayout>
 </template>

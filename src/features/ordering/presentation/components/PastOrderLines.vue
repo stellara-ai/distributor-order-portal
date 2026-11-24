@@ -3,12 +3,13 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lineAmount } from '@core/money'
-import type { LineChange } from '@core/orderChanges'
+import type { AddedByOffice, LineChange } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { AppLocale } from '@/shared/i18n'
+import { withSubstitutes } from '@/shared/lineOrder'
 import { quantityColumn } from '@/shared/quantityColumn'
 import type { PastOrder } from '../../model'
 
@@ -25,7 +26,7 @@ const lang = computed(() => locale.value as AppLocale)
 const summary = computed(() => summarizeSentOrder(props.order))
 
 interface Row {
-  key: string
+  id: string
   name: string
   /** Under the name: the unit, or what a request means for its price. */
   detail: string
@@ -34,33 +35,39 @@ interface Row {
   amount: string
   unpriced: boolean
   change?: LineChange
+  added?: AddedByOffice
 }
 
-const rows = computed<Row[]>(() => [
+const all = computed<Row[]>(() => [
   ...props.order.lines.map((line) => ({
-    key: `p-${line.productId}`,
+    id: line.productId,
     name: line.name[lang.value],
     detail: line.unit[lang.value],
     quantity: line.quantity,
     amount: line.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(line.unitPrice, line.quantity)),
     unpriced: line.unitPrice === null,
     change: line.change,
+    added: line.added,
   })),
   ...props.order.requests
     .filter((request) => request.quantity > 0 || request.change)
     .map((request) => {
       const price = request.unitPrice ?? null
       return {
-        key: `r-${request.id}`,
+        id: request.id,
         name: request.text,
         detail: price === null ? t('order.request.notPriced') : t('order.request.short'),
         quantity: request.quantity,
         amount: price === null ? '' : format.money(lineAmount(price, request.quantity)),
         unpriced: price === null,
         change: request.change,
+        added: request.added,
       }
     }),
 ])
+
+const names = computed(() => new Map(all.value.map((row) => [row.id, row.name])))
+const rows = computed(() => withSubstitutes(all.value))
 
 const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 2.5)} minmax(0, 1fr)`)
 </script>
@@ -69,7 +76,7 @@ const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.
   <!-- In a panel of fixed height the products scroll and the total stays in view. -->
   <div class="flex min-h-0 flex-col">
     <ul class="min-h-0 overflow-y-auto overscroll-contain">
-      <li v-for="row in rows" :key="row.key" :style="{ gridTemplateColumns: columns }" class="grid gap-x-3 border-b border-line py-2 last:border-0">
+      <li v-for="row in rows" :key="row.id" :style="{ gridTemplateColumns: columns }" class="grid gap-x-3 border-b border-line py-2 last:border-0">
         <span class="tabular text-right">
           <span class="block font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">{{ format.quantity(row.quantity) }}</span>
           <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
@@ -82,7 +89,13 @@ const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.
             <span class="text-muted">{{ row.detail }}</span>
             <span v-if="row.quantity > 0 && row.amount" class="tabular ml-auto" :class="row.unpriced ? 'text-muted' : ''">{{ row.amount }}</span>
           </span>
-          <LineChangeFlag v-if="row.change" :change="row.change" class="mt-1" />
+          <LineChangeFlag
+            v-if="row.change || row.added"
+            class="mt-1"
+            :change="row.change"
+            :added="row.added"
+            :instead="row.added?.substitutes && names.get(row.added.substitutes)"
+          />
         </span>
       </li>
       <li v-if="order.note" class="py-2">

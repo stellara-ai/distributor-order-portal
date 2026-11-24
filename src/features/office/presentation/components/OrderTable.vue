@@ -2,6 +2,8 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { cancelAsked } from '@core/cancelRequest'
+import { hasSomethingToInvoice } from '@core/invoicing'
 import { summarizeSentOrder } from '@core/ordering'
 
 import type { IsoDate } from '@core/ordering'
@@ -176,7 +178,7 @@ const sortButton =
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td class="px-2 py-2 text-right">
           <button
-            v-if="order.status === 'sent' && !needsALook(order)"
+            v-if="order.status === 'sent' && !needsALook(order) && !cancelAsked(order) && hasSomethingToInvoice(order)"
             type="button"
             class="pressable min-h-11 min-w-24 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference || batching || !online"

@@ -260,3 +260,40 @@ describe("an order's flags", () => {
     expect(otherFlags(order('a', { ...changed, status: 'delivered' }), today)).toEqual([])
   })
 })
+
+describe('an order the kitchen asked to cancel', () => {
+  const today = '2026-11-20'
+  const asked = order('a', { cancelRequest: { at: '2026-11-20T14:00:00Z', by: 'Ana Ruiz' } })
+
+  it('is never ready, and says so first', () => {
+    expect(refs(filterOrders([asked, order('b')], 'ready', today))).toEqual(['b'])
+    expect(refs(filterOrders([asked, order('b')], 'needsLook', today))).toEqual(['a'])
+    expect(orderFlags(asked, today)).toEqual(['sent', 'cancelAsked'])
+  })
+
+  it('is ready again once the office keeps it', () => {
+    const kept = { ...asked, cancelRequest: { at: '2026-11-20T14:00:00Z', by: 'Ana Ruiz', keptAt: '2026-11-20T15:00:00Z' } }
+    expect(refs(filterOrders([kept], 'ready', today))).toEqual(['a'])
+    expect(orderFlags(kept, today)).toEqual(['sent'])
+  })
+
+  it('is out of the way once canceled', () => {
+    const canceled = order('a', { status: 'canceled', products: [[null, 1000]], note: 'Back door' })
+    expect(orderFlags(canceled, today)).toEqual(['canceled'])
+    expect(refs(filterOrders([canceled], 'all', today))).toEqual(['a'])
+    expect(progress([canceled, order('b')], today)).toEqual({ confirmed: 0, total: 1 })
+  })
+})
+
+describe('an order with nothing to invoice', () => {
+  it('is not ready, even with every line removed', () => {
+    const removed = order('a', { products: [[100, 0]] })
+    expect(refs(filterOrders([removed], 'ready', '2026-11-20'))).toEqual([])
+  })
+})
+
+describe('a delivered order', () => {
+  it('says it was invoiced too', () => {
+    expect(orderFlags(order('a', { status: 'delivered' }), '2026-11-20')).toEqual(['confirmed', 'delivered'])
+  })
+})

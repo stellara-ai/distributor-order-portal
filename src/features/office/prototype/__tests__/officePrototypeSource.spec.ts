@@ -156,4 +156,61 @@ describe('the office prototype source', () => {
     await vi.runAllTimersAsync()
     expect((await catalog).products.find((product) => product.id === 'coffee')?.unitPrice).toBe(6_450)
   })
+
+  async function done<T>(work: Promise<T>): Promise<T> {
+    // A refusal is the answer some tests want: it is read below, not left unhandled.
+    work.catch(() => undefined)
+    await vi.runAllTimersAsync()
+    return work
+  }
+
+  it('refuses to confirm an order with no price at all', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const line = { target: { kind: 'product' as const, productId: 'milk' }, quantity: 0, reason: 'outOfStock' as const }
+    let order = (await done(office.listOrders())).find((item) => item.reference === '1048')
+    for (const productId of order?.lines.map((item) => item.productId) ?? []) {
+      order = await done(office.editLine('1048', order?.revision ?? 0, { ...line, target: { kind: 'product', productId } }))
+    }
+    await expect(done(office.confirmOrder('1048', order?.revision ?? 0))).rejects.toThrow('No line of this order has a price.')
+  })
+
+  it('sends a product instead of another at the client’s price, and takes it off again', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const added = await done(
+      office.addLine('1048', 1, { product: { kind: 'catalog', productId: 'butter' }, quantity: 2000, unitPrice: undefined, substitutes: { kind: 'product', productId: 'milk' } }),
+    )
+    expect(added.revision).toBe(2)
+    expect(added.lines.find((line) => line.productId === 'milk')).toMatchObject({ quantity: 0, change: { reason: 'substitution' } })
+    expect(added.lines.find((line) => line.productId === 'butter')).toMatchObject({ unitPrice: 9840, quantity: 2000, added: { substitutes: 'milk' } })
+    const without = await done(office.editLine('1048', 2, { target: { kind: 'product', productId: 'butter' }, quantity: 0 }))
+    expect(without.lines.some((line) => line.productId === 'butter')).toBe(false)
+  })
+
+  it('adds a product written in, and keeps a price the business has', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const added = await done(office.addLine('1048', 1, { product: { kind: 'new', name: 'Oat cream' }, quantity: 1000, unitPrice: 700 }))
+    expect(added.requests.at(-1)).toMatchObject({ text: 'Oat cream', quantity: 1000, unitPrice: 700, added: {} })
+    await expect(done(office.addLine('1048', 2, { product: { kind: 'catalog', productId: 'butter' }, quantity: 1000, unitPrice: 1 }))).rejects.toThrow('already has')
+    await expect(done(office.addLine('1048', 1, { product: { kind: 'new', name: 'Late' }, quantity: 1000 }))).rejects.toThrow('changed since')
+  })
+
+  it('answers the chef’s cancel request, and cannot confirm meanwhile', async () => {
+    vi.useFakeTimers()
+    const storage = memoryStorage()
+    vi.stubGlobal('localStorage', storage)
+    const office = createOfficePrototypeSource('demo', online, storage)
+    const chef = createPrototypeSource('demo', { failFirstSend: false, isOffline: () => false })
+    const ask = { locationId: 'demo-main', reference: '1050' }
+    const asked = await done(chef.askToCancel({ ...ask, cancel: true }))
+    expect(asked.cancelRequest).toMatchObject({ by: 'María López' })
+    await expect(done(office.confirmOrder('1050', asked.revision))).rejects.toThrow('asked to cancel')
+    await expect(done(office.answerCancel('1050', 1, true))).rejects.toThrow('changed since')
+    const canceled = await done(office.answerCancel('1050', asked.revision, true))
+    expect(canceled.status).toBe('canceled')
+    expect((await done(chef.getHistory('demo-main'))).find((order) => order.reference === '1050')?.status).toBe('canceled')
+    await expect(done(chef.askToCancel({ ...ask, cancel: false }))).rejects.toThrow('canceled')
+  })
 })

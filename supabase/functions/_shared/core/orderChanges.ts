@@ -25,12 +25,20 @@ export interface LineChange {
   changedAt: string
 }
 
+/** A line the office added: when, and the id of the line it is sent instead of. */
+export interface AddedByOffice {
+  at: string
+  substitutes?: string
+}
+
 /** A product line or a request: anything with a quantity the office can change. */
 export interface EditableLine {
   quantity: Thousandths
   /** Null or absent until someone prices it. */
   unitPrice?: Cents | null
   change?: LineChange
+  /** Set when the office added the line: the kitchen never asked for it. */
+  added?: AddedByOffice
 }
 
 export interface LineEdit {
@@ -58,7 +66,7 @@ export function editLine<L extends EditableLine>(status: OrderStatus, line: L, e
   if (!Number.isSafeInteger(edit.quantity) || edit.quantity < 0) {
     throw new LineEditError('A quantity must be whole thousandths, zero or more.')
   }
-  if (edit.quantity === 0 && !edit.reason) throw new LineEditError('A removed line needs a reason.')
+  if (edit.quantity === 0 && !edit.reason && !line.added) throw new LineEditError('A removed line needs a reason.')
   if (edit.unitPrice !== undefined) {
     if (line.unitPrice !== null && line.unitPrice !== undefined) {
       throw new LineEditError('This line already has the business’s price.')
@@ -71,12 +79,13 @@ export function editLine<L extends EditableLine>(status: OrderStatus, line: L, e
   const originalQuantity = line.change?.originalQuantity ?? line.quantity
   const edited: L = { ...line, quantity: edit.quantity, ...(edit.unitPrice === undefined ? {} : { unitPrice: edit.unitPrice }) }
   delete edited.change
-  if (edit.quantity === originalQuantity) return edited
+  // The office's own line has no original to keep; at zero the caller takes it off the order.
+  if (line.added || edit.quantity === originalQuantity) return edited
   const change: LineChange =
     edit.quantity === 0 ? { originalQuantity, reason: edit.reason, changedAt } : { originalQuantity, changedAt }
   return { ...edited, change } as L
 }
 
 export function orderHasChanges(order: { lines: readonly EditableLine[]; requests: readonly EditableLine[] }): boolean {
-  return [...order.lines, ...order.requests].some((line) => line.change !== undefined)
+  return [...order.lines, ...order.requests].some((line) => line.change !== undefined || line.added !== undefined)
 }

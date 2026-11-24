@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { applyChefChange, assertSeen, ChefChangeError, type ChangeableOrder, orderDifferences, StaleOrderError, type WantedOrder } from '../chefChanges'
-import { editLine, type LineChange } from '../orderChanges'
+import { type AddedByOffice, editLine, type LineChange } from '../orderChanges'
 import { OrderStatusError } from '../orderStatus'
 
 interface Line {
@@ -9,6 +9,7 @@ interface Line {
   unitPrice: number | null
   quantity: number
   change?: LineChange
+  added?: AddedByOffice
 }
 interface Request {
   id: string
@@ -16,6 +17,7 @@ interface Request {
   quantity: number
   unitPrice?: number | null
   change?: LineChange
+  added?: AddedByOffice
 }
 type Order = ChangeableOrder<Line, Request>
 
@@ -156,5 +158,26 @@ describe('what the chef changed', () => {
     const before = order()
     const after = order({ lines: [editLine('sent', before.lines[0] as Line, { quantity: 20000 }, 'x'), before.lines[1] as Line] })
     expect(orderDifferences(before, after)).toEqual({ lines: [], requests: [], note: false })
+  })
+})
+
+describe('a line the office added', () => {
+  const added = { productId: 'lime', unitPrice: 300, quantity: 2000, added: { at: '2026-11-23T16:00:00Z', substitutes: 'milk' } }
+  const from = order({ lines: [...order().lines, added] })
+
+  it('stays as the office left it, whatever the chef asks for', () => {
+    const changed = change(from, { lines: [{ productId: 'milk', quantity: 30000 }, { productId: 'lime', quantity: 9000 }] })
+    expect(changed.lines.find((line) => line.productId === 'lime')).toEqual(added)
+  })
+
+  it('is not something the chef changed', () => {
+    expect(orderDifferences(order(), from).lines).toEqual([])
+  })
+})
+
+describe('an order the chef asked to cancel', () => {
+  it('cannot be changed until the office answers', () => {
+    const asked = order({ cancelRequest: { at: '2026-11-23T16:00:00Z', by: 'Ana Ruiz' } })
+    expect(() => change(asked, { note: 'Back door' })).toThrow(OrderStatusError)
   })
 })

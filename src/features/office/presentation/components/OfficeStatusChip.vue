@@ -18,14 +18,15 @@ const format = useFormat()
 const label = computed(() => {
   if (props.status === 'sent') return t('office.status.sent')
   if (props.status === 'confirmed') return t('office.status.confirmed')
-  return t('office.status.delivered')
+  return props.status === 'delivered' ? t('office.status.delivered') : t('office.status.canceled')
 })
 
-const icons: Record<OrderStatus, IconName> = { sent: 'inbox', confirmed: 'check', delivered: 'truck' }
+const icons: Record<OrderStatus, IconName> = { sent: 'inbox', confirmed: 'check', delivered: 'truck', canceled: 'close' }
 const style: Record<OrderStatus, string> = {
   sent: 'bg-new-tint text-new',
   confirmed: 'bg-ok-tint text-ok',
   delivered: 'bg-well text-ink',
+  canceled: 'bg-well text-muted',
 }
 </script>
 

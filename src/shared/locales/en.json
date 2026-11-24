@@ -137,7 +137,8 @@
     "status": {
       "sent": "Sent",
       "confirmed": "Invoiced",
-      "delivered": "Delivered"
+      "delivered": "Delivered",
+      "canceled": "Canceled"
     },
     "orderAgain": "Order again",
     "showProducts": "Products",
@@ -159,13 +160,32 @@
     },
     "changes": {
       "flag": {
+        "added": "Added",
+        "substitute": "Substitute",
         "office": "Office",
         "client": "Client",
         "removed": "Removed"
       },
       "changed": "Changed by the office",
+      "added": "Added by the office",
+      "insteadOf": "for {product}",
       "removed": "Removed: {reason}",
       "notice": "The office changed this order."
+    },
+    "cancel": {
+      "ask": "Request cancellation",
+      "askTitle": "Request cancellation of order {reference}?",
+      "askBody": "The office decides. Until then, the order stands.",
+      "askUnsaved": "Changes you have not saved are lost.",
+      "asking": "Sending…",
+      "keep": "Keep order",
+      "failed": "Not sent. Check the connection and try again.",
+      "asked": "Cancellation requested {time} by {name}",
+      "withdraw": "Withdraw request",
+      "kept": "The office kept this order. To cancel it, call the office.",
+      "allZero": "Everything is at zero. Request cancellation, or add products.",
+      "closed": "Cancellation was requested. It can no longer be changed here.",
+      "closedUnsaved": "Cancellation was requested. Your changes were not saved."
     },
     "change": {
       "start": "Change order",
@@ -237,7 +257,18 @@
     "sortBy": "Sort by {column}",
     "today": "Today",
     "tomorrow": "Tomorrow",
+    "cancel": {
+      "asked": "{name} asked to cancel this order, {time}",
+      "keep": "Keep order",
+      "cancel": "Cancel order",
+      "title": "Cancel order {reference}?",
+      "body": "This cannot be undone. The kitchen will see it as Canceled.",
+      "failed": "Not saved. Try again."
+    },
+    "nothingToInvoice": "Nothing to invoice: at least one product needs a price.",
     "flags": {
+      "cancelAsked": "Cancel",
+      "cancelAskedFull": "The client asks to cancel it",
       "late": "Late",
       "unpriced": "No price",
       "request": "Request",
@@ -273,7 +304,8 @@
     "status": {
       "sent": "New",
       "confirmed": "Invoiced",
-      "delivered": "Delivered"
+      "delivered": "Delivered",
+      "canceled": "Canceled"
     },
     "loading": "Loading orders…",
     "openOrder": "Open order",
@@ -282,7 +314,17 @@
     "confirmWithChanges": "Invoice with changes",
     "notInCatalog": "Not in the catalog",
     "changeLine": "Change {product}",
+    "picker": {
+      "add": "Add product",
+      "substitute": "Instead of {product}",
+      "onOrder": "On the order",
+      "new": "Add “{name}” as a new product",
+      "newHint": "Not in the list? Type its name."
+    },
     "edit": {
+      "add": "Add",
+      "chooseSubstitute": "Choose substitute",
+      "insteadOf": "Instead of {product}",
       "ordered": "The chef ordered {quantity}",
       "quantity": "Quantity",
       "unitPrice": "Price per unit",

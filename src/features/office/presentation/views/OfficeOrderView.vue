@@ -3,14 +3,11 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import { orderHasChanges } from '@core/orderChanges'
-
 import type { AppLocale } from '@/shared/i18n'
-import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import { needsALook, nextToConfirm, sortOrders } from '../components/inbox'
+import { nextToConfirm, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
-import OfficeStatusChip from '../components/OfficeStatusChip.vue'
+import OrderActions from '../components/OrderActions.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import { useOffice } from './useOffice'
 
@@ -67,27 +64,15 @@ async function confirm(reference: string) {
     </div>
 
     <template v-if="order" #bar>
-      <button
-        v-if="order.status === 'sent'"
-        type="button"
-        class="pressable flex min-h-13 w-full items-center justify-center rounded-xl px-5 text-lg font-bold disabled:bg-well disabled:text-faint"
-        :class="needsALook(order) ? 'bg-waiting text-ground active:opacity-90' : 'bg-brand text-on-brand active:bg-brand-press'"
-        :disabled="office.confirming.value === order.reference || !office.online.value"
-        :aria-label="office.confirming.value === order.reference || needsALook(order) ? undefined : t('office.confirmNext')"
-        @click="confirm(order.reference)"
-      >
-        <template v-if="office.confirming.value === order.reference">{{ t('office.confirming') }}</template>
-        <!-- The arrow says "and next". A phone has room only for the short label; a tablet says the order was changed. -->
-        <template v-else-if="needsALook(order)">{{ t('office.confirmWithoutPrice') }}<AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" /></template>
-        <template v-else>
-          <span v-if="orderHasChanges(order)" class="max-sm:hidden">{{ t('office.confirmWithChanges') }}</span>
-          <span :class="orderHasChanges(order) ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
-          <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
-        </template>
-      </button>
-      <p v-else class="flex min-h-13 items-center justify-center">
-        <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
-      </p>
+      <OrderActions
+        :order="order"
+        :confirming="office.confirming.value === order.reference"
+        :disabled="!office.online.value"
+        :answering="office.answering.value"
+        :answer-failed="office.answerFailed.value"
+        @confirm="confirm(order.reference)"
+        @answer="office.answerCancel(order, $event)"
+      />
     </template>
   </OfficeLayout>
 </template>

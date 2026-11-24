@@ -80,14 +80,14 @@ Status is one of: to do, in progress, done, skipped.
 | 4b | Sort office's `presentation/` into `views/` and `components/` | move | done | `13f03a0` | Untested move. Moves and import paths only. Views: the three route screens, `DeskInbox.vue` and `PhoneQueue.vue` (the two halves of the inbox), and `useOffice.ts` (wiring, with the views). Components: the rest, with the helpers they use (`inbox.ts` and its test, `review.ts`, `confirmNotice.ts`, `undoKey.ts`). Ratchet raised 5 to 10 with the owner's yes: the move shows 5 imports that were already there, all Part B item B1 (`ConfirmNotice.vue` to `data/` and `useOffice`, `LineEditor.vue` to `data/` twice, `OfficeLayout.vue` to `data/`) |
 | 4c | Sort ordering's `presentation/` into `views/` and `components/` | move | done | `8a5fd5e` | Untested move. Moves and import paths only. Views: the five route screens, the wiring (`useOrder.ts`, `sendState.ts`) and the helpers only views use (`history.ts`, `search.ts`, with their tests). Components: the rest, with `rowGrid.ts`. Ratchet raised 10 to 19 with the owner's yes: the move shows 9 imports that were already there, all Part B item B1 (components importing `useOrder` or `sendState`: `HistoryRow`, `LocationSwitch`, `OrderBar`, `OrderLayout` twice, `OrderSummaryPanel`, `ProductRow`, `QuantityControl`, `TopBar`) |
 
-### Part B: to do (not approved, do not start)
+### Part B: to do (B1 and B2 approved 2026-11-23, to be done together before task 1.7; B3 and B4 as those files are touched)
 
 These change behaviour, and no test renders a component yet.
 
 | # | Step | Kind | Status | Notes |
 |---|---|---|---|---|
 | B1 | Components that read a query, a store or the route take props instead | change | to do | All in `presentation/components/`. Office: `ConfirmNotice.vue`, `LineEditor.vue`, `OfficeLayout.vue`. Ordering: `OrderLayout.vue`, `TopBar.vue`, `LocationSwitch.vue`, `OrderBar.vue`, `OrderSummaryPanel.vue`. Through the send lock: `ProductRow.vue`, `QuantityControl.vue`, `HistoryRow.vue`. Clears the 14 import warnings; reading the route (`useRoute`, `useRouter`) is not seen by lint and is checked by review |
-| B2 | The three module-level stores become Pinia stores | change | to do | `office/presentation/components/confirmNotice.ts`, `office/presentation/components/review.ts`, `ordering/presentation/views/sendState.ts`; each becomes a store in its feature's `state/` |
+| B2 | The three module-level stores become Pinia stores | change | to do | `office/presentation/components/confirmNotice.ts`, `ordering/presentation/views/sendState.ts` (`review.ts` no longer holds state since 2026-11-23); each becomes a store in its feature's `state/` |
 | B3 | Filters, tab and sort move into the URL | change | to do | In `presentation/views/`: `DeskInbox.vue` (tab, sort), `OfficeListView.vue` (`?view` read once, never written back), `CatalogView.vue` (search text) |
 | B4 | Splitting the oversized components | change | to do | `DeskInbox.vue`, `ReviewView.vue`, `LineEditor.vue`, `ConfirmNotice.vue`, `OrderLayout.vue`; one job but long: `OrderTable.vue`, `OrderDetail.vue`, `PhoneQueue.vue`, `SenderContact.vue`; borderline: `HistoryView.vue` |
 

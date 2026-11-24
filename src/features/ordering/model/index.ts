@@ -1,29 +1,13 @@
 import type { DeliveryTimeChoice, DeliveryTimeSetting } from '@core/delivery'
-import type { Cents, Thousandths } from '@core/money'
+import type { Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/shared/brand'
-import type { LocalizedText, Location, OfficeRequest } from '@/shared/orderTypes'
+import type { Location, OfficeRequest } from '@/shared/orderTypes'
 
+export type { Catalog, Category, Product } from '@/shared/catalogTypes'
 export type { LocalizedText, Location, OfficeRequest, OrderPerson, PastOrder, PastOrderLine } from '@/shared/orderTypes'
-
-export interface Category {
-  id: string
-  name: LocalizedText
-}
-
-export interface Product {
-  id: string
-  name: LocalizedText
-  /** How it is sold, such as "Case · 24 ct". */
-  unit: LocalizedText
-  categoryId: string
-  /** This client's price. Null when the business has not priced it yet. */
-  unitPrice: Cents | null
-  /** A photo the business uploaded. Optional: the name and unit identify the product. */
-  photo?: string
-}
 
 /** What the signed-in user may order for, and the business's delivery settings. */
 export interface OrderingSession {
@@ -35,12 +19,6 @@ export interface OrderingSession {
   deliveryTimes: DeliveryTimeSetting
   /** Today in the business's time zone. */
   today: IsoDate
-}
-
-export interface Catalog {
-  /** In the order the business lists them. */
-  categories: Category[]
-  products: Product[]
 }
 
 /** A product this location orders, with the quantity it orders most often. */
@@ -61,6 +39,14 @@ export interface OrderSubmission {
   note: string
   lines: { productId: string; quantity: Thousandths }[]
   requests: OfficeRequest[]
+}
+
+/** Asking to cancel a sent order, or taking that back. */
+export interface CancelAsk {
+  locationId: string
+  reference: string
+  /** True to ask; false to take it back. */
+  cancel: boolean
 }
 
 /** A change to an order already sent: the order as the chef now wants it, whole. */

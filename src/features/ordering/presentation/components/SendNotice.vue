@@ -15,6 +15,8 @@ const props = defineProps<{
   notSent: boolean
   /** For a sent order being changed: whether someone else changed it meanwhile, or the office confirmed it, with changes unsaved or not. */
   change?: 'open' | 'updated' | 'closed' | 'closedUnsaved'
+  /** With a change closed: because of a cancellation. */
+  canceled?: boolean
   /** False where the main button already offers to check again. */
   offerCheck: boolean
 }>()
@@ -25,6 +27,7 @@ const { t } = useI18n()
 const closed = computed(() => props.change === 'closed' || props.change === 'closedUnsaved')
 
 const message = computed(() => {
+  if (closed.value && props.canceled) return props.change === 'closed' ? t('order.cancel.closed') : t('order.cancel.closedUnsaved')
   if (closed.value) return props.change === 'closed' ? t('order.change.closed') : t('order.change.closedUnsaved')
   if (props.state === 'idle') {
     if (props.change === 'updated') return t('order.change.notSavedUpdated')

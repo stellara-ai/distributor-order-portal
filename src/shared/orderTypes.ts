@@ -1,8 +1,9 @@
+import type { CancelRequest } from '@core/cancelRequest'
 import type { ChefChange } from '@core/chefChanges'
 import type { Cents, Thousandths } from '@core/money'
 import type { DeliveryTime } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
-import type { LineChange } from '@core/orderChanges'
+import type { AddedByOffice, LineChange } from '@core/orderChanges'
 import type { OrderStatus } from '@core/orderStatus'
 
 // The order as both the chef's screens and the office's screens read it.
@@ -27,11 +28,14 @@ export interface PastOrderLine {
   quantity: Thousandths
   /** Set when the office changed the quantity or removed the line. */
   change?: LineChange
+  /** Set when the office added the line. */
+  added?: AddedByOffice
 }
 
 /**
  * Something asked for that is not in the catalog: a note to the office. The chef
- * never prices it; the office may, for that order only.
+ * never prices it; the office may, for that order only. The office may also add one,
+ * as a product that is not in the catalog.
  */
 export interface OfficeRequest {
   id: string
@@ -39,6 +43,7 @@ export interface OfficeRequest {
   quantity: Thousandths
   unitPrice?: Cents | null
   change?: LineChange
+  added?: AddedByOffice
 }
 
 /** Who sent an order: a user of the client, with what the office needs to reach them. */
@@ -63,6 +68,8 @@ export interface PastOrder {
   revision: number
   /** Set when a chef changed the order after sending it. */
   chefChange?: ChefChange<PastOrderLine, OfficeRequest>
+  /** Set when a chef asked the office to cancel it. */
+  cancelRequest?: CancelRequest
   /** When it was delivered, as an ISO timestamp: marked by the driver or the office, or the invoice signed. Only on a delivered order. */
   deliveredAt?: string
   lines: PastOrderLine[]

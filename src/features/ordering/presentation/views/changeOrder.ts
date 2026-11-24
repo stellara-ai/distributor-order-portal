@@ -13,11 +13,12 @@ export function useHeldNote(order: Order) {
     const past = order.changing.value
     if (!past) return new Map<string, string>()
     const held = [
-      ...past.lines.map((line) => ({ id: line.productId, change: line.change })),
-      ...past.requests.map((request) => ({ id: request.id, change: request.change })),
+      ...past.lines.map((line) => ({ id: line.productId, change: line.change, added: line.added })),
+      ...past.requests.map((request) => ({ id: request.id, change: request.change, added: request.added })),
     ]
     return new Map(
-      held.flatMap(({ id, change }): [string, string][] => {
+      held.flatMap(({ id, change, added }): [string, string][] => {
+        if (added) return [[id, t('order.changes.added')]]
         if (!change) return []
         return [[id, change.reason ? t('order.changes.removed', { reason: removalReasonLabel(t, change.reason) }) : t('order.changes.changed')]]
       }),

@@ -13,6 +13,8 @@ function label(flag: OrderFlag): string {
   if (flag === 'sent') return t('office.status.sent')
   if (flag === 'confirmed') return t('office.status.confirmed')
   if (flag === 'delivered') return t('office.status.delivered')
+  if (flag === 'canceled') return t('office.status.canceled')
+  if (flag === 'cancelAsked') return t('office.flags.cancelAsked')
   if (flag === 'late') return t('office.flags.late')
   if (flag === 'unpriced') return t('office.flags.unpriced')
   if (flag === 'request') return t('office.flags.request')
@@ -23,6 +25,7 @@ function label(flag: OrderFlag): string {
 
 /** Who changed it is one word beside the pencil; a screen reader hears the rest. */
 function spoken(flag: OrderFlag): string | undefined {
+  if (flag === 'cancelAsked') return t('office.flags.cancelAskedFull')
   if (flag === 'clientChanged') return t('office.flags.clientChangedFull')
   return flag === 'officeChanged' ? t('office.flags.officeChangedFull') : undefined
 }
@@ -31,6 +34,8 @@ const style: Record<OrderFlag, string> = {
   sent: 'bg-new-tint text-new',
   confirmed: 'bg-ok-tint text-ok',
   delivered: 'bg-well text-ink',
+  canceled: 'bg-well text-muted',
+  cancelAsked: 'bg-problem text-ground',
   late: 'bg-problem-tint text-problem',
   unpriced: 'bg-waiting-tint text-waiting',
   request: 'bg-waiting-tint text-waiting',
@@ -43,6 +48,8 @@ const icons: Record<OrderFlag, IconName> = {
   sent: 'inbox',
   confirmed: 'check',
   delivered: 'truck',
+  canceled: 'close',
+  cancelAsked: 'close',
   late: 'clock',
   unpriced: 'tag',
   request: 'chat',
