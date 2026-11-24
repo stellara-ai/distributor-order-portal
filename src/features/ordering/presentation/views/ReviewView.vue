@@ -12,11 +12,13 @@ import { useHistoryQuery, useSendOrder } from '../../data/queries'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import CancelRequestDialog from '../components/CancelRequestDialog.vue'
 import ConfirmLocationDialog from '../components/ConfirmLocationDialog.vue'
+import DeliveryFold from '../components/DeliveryFold.vue'
 import DeliveryDayPicker from '../components/DeliveryDayPicker.vue'
 import DeliveryTimePicker from '../components/DeliveryTimePicker.vue'
 import { useHeldNote } from './changeOrder'
 import { isOpen, ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
+import { useDesk } from '@/shared/useDesk'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
@@ -30,10 +32,11 @@ import { useReload } from './useReload'
 const { t } = useI18n()
 const router = useRouter()
 const format = useFormat()
-const { fullText } = useDeliveryTime()
+const { fullText, shortText } = useDeliveryTime()
 const order = useOrder()
 const retry = useReload()
 const online = useConnection()
+const desk = useDesk()
 const submit = useSendOrder()
 const sendState = useSendState(order)
 const heldNote = useHeldNote(order)
@@ -163,6 +166,14 @@ const asksForTime = computed(
   () => order.deliveryPeriodChoices.value.length > 0 || order.exactTimeChoices.value.length > 0 || order.deliveryTimeLost.value,
 )
 
+/** "Wed Nov 25 · Any time"; only the day where the office offers no times. */
+const deliverySummary = computed(() => {
+  const day = order.deliveryDate.value ? format.day(order.deliveryDate.value) : ''
+  if (!asksForTime.value) return day
+  const time = order.deliveryTime.value ? shortText(order.deliveryTime.value) : t('deliveryTime.any')
+  return `${day}${t('order.summary.separator')}${time}`
+})
+
 function chooseTime(time: DeliveryTimeChoice | null) {
   if (order.draftKey.value) order.drafts.setDeliveryTime(order.draftKey.value, time)
 }
@@ -199,24 +210,44 @@ function addToLatest() {
       </RouterLink>
     </div>
     <template v-else>
-      <section class="border-b border-line px-4 py-4 desk:px-0" aria-labelledby="delivery-heading">
+      <section class="border-b border-line px-4 py-3 desk:px-0 desk:py-4" aria-labelledby="delivery-heading">
         <p class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryTo') }}</p>
         <h2 id="delivery-heading" class="mt-1 text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
           {{ order.location.value?.name }}
         </h2>
         <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.value?.clientName }}</p>
-        <p class="mt-4 text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryDay') }}</p>
-        <DeliveryDayPicker
-          v-if="order.session.data.value && order.deliveryDate.value"
-          class="mt-2"
-          :choices="order.deliveryChoices.value"
-          :chosen="order.deliveryDate.value"
-          :today="order.session.data.value.today"
-          :delivery-weekdays="order.session.data.value.deliveryWeekdays"
-          :days-with-orders="daysWithOrders"
-          :locked="held"
-          @choose="chooseDay"
-        />
+        <DeliveryFold class="mt-3" :summary="deliverySummary" :needed="order.deliveryTimeLost.value" :desk="desk">
+          <p class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryDay') }}</p>
+          <DeliveryDayPicker
+            v-if="order.session.data.value && order.deliveryDate.value"
+            class="mt-2"
+            :choices="order.deliveryChoices.value"
+            :chosen="order.deliveryDate.value"
+            :today="order.session.data.value.today"
+            :delivery-weekdays="order.session.data.value.deliveryWeekdays"
+            :days-with-orders="daysWithOrders"
+            :locked="held"
+            @choose="chooseDay"
+          />
+          <template v-if="asksForTime">
+            <DeliveryTimePicker
+              class="mt-4"
+              :chosen="order.deliveryTimeLost.value ? undefined : (order.draft.value?.deliveryTime ?? null)"
+              :periods="order.deliveryPeriodChoices.value"
+              :exact-times="order.exactTimeChoices.value"
+              :locked="held"
+              @choose="chooseTime"
+            />
+            <p
+              v-if="order.deliveryTimeLost.value"
+              class="mt-3 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm font-semibold text-waiting"
+              role="status"
+            >
+              <AppIcon name="alert" :size="20" />
+              <span>{{ t('deliveryTime.gone') }}</span>
+            </p>
+          </template>
+        </DeliveryFold>
         <SameDayNotice
           v-if="latestSameDay && order.deliveryDate.value"
           class="mt-3"
@@ -227,24 +258,6 @@ function addToLatest() {
           :can-add="order.canAddTo(latestSameDay)"
           @add="addToLatest"
         />
-        <template v-if="asksForTime">
-          <DeliveryTimePicker
-            class="mt-4"
-            :chosen="order.deliveryTimeLost.value ? undefined : (order.draft.value?.deliveryTime ?? null)"
-            :periods="order.deliveryPeriodChoices.value"
-            :exact-times="order.exactTimeChoices.value"
-            :locked="held"
-            @choose="chooseTime"
-          />
-          <p
-            v-if="order.deliveryTimeLost.value"
-            class="mt-3 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm font-semibold text-waiting"
-            role="status"
-          >
-            <AppIcon name="alert" :size="20" />
-            <span>{{ t('deliveryTime.gone') }}</span>
-          </p>
-        </template>
       </section>
 
       <ColumnHeader v-if="shownLines.length > 0" />

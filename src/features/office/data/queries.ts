@@ -59,8 +59,12 @@ export function useUndoConfirm() {
   return useMutation({
     mutationFn: (reference: string) => source.undoConfirm(reference),
     retry: 0,
-    onError: (error) => console.error('Undoing the confirmation failed', error),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+    onError: (error) => {
+      console.error('Undoing the confirmation failed', error)
+      // Not waited for: without a connection the list's own retries would hold back the message.
+      void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }
 
@@ -109,8 +113,12 @@ export function useAnswerCancel() {
     mutationFn: ({ reference, revision, cancel }: { reference: string; revision: number; cancel: boolean }) =>
       source.answerCancel(reference, revision, cancel),
     retry: 0,
-    onError: (error) => console.error('Answering the cancel request failed', error),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+    onError: (error) => {
+      console.error('Answering the cancel request failed', error)
+      // Not waited for: without a connection the list's own retries would hold back the message.
+      void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }
 
@@ -122,8 +130,12 @@ export function useMoveDelivery() {
     mutationFn: ({ reference, revision, day }: { reference: string; revision: number; day: IsoDate }) =>
       source.moveDelivery(reference, revision, day),
     retry: 0,
-    onError: (error) => console.error('Changing the delivery day failed', error),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+    onError: (error) => {
+      console.error('Changing the delivery day failed', error)
+      // Not waited for: without a connection the list's own retries would hold back the message.
+      void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }
 

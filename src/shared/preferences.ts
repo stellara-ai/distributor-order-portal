@@ -18,6 +18,7 @@ const schema = z.object({
   startView: z.enum(startViews).optional(),
   appearance: z.enum(appearances).optional(),
   textSize: z.enum(textSizes).optional(),
+  usualHintSeen: z.boolean().optional(),
 })
 
 const darkQuery = '(prefers-color-scheme: dark)'
@@ -34,6 +35,8 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const startView = ref<StartView>(stored.startView ?? 'usual')
   const appearance = ref<Appearance>(stored.appearance ?? 'auto')
   const textSize = ref<TextSize>(stored.textSize ?? 'standard')
+  /** The line that explains the usual quantity has been read, once. */
+  const usualHintSeen = ref(stored.usualHintSeen ?? false)
 
   // "Automatic" follows the phone, including when the phone switches at sunset.
   const media = globalThis.matchMedia?.(darkQuery)
@@ -42,7 +45,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const theme = computed(() => resolveTheme(appearance.value, phoneIsDark.value))
 
   watch(
-    [locale, locationId, startView, appearance, textSize],
+    [locale, locationId, startView, appearance, textSize, usualHintSeen],
     () => {
       i18n.global.locale.value = locale.value
       writeStored(storageKey, {
@@ -51,6 +54,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
         startView: startView.value,
         appearance: appearance.value,
         textSize: textSize.value,
+        usualHintSeen: usualHintSeen.value,
       })
     },
     { immediate: true },
@@ -66,5 +70,5 @@ export const usePreferencesStore = defineStore('preferences', () => {
     { immediate: true },
   )
 
-  return { locale, locationId, startView, appearance, textSize, theme }
+  return { locale, locationId, startView, appearance, textSize, usualHintSeen, theme }
 })

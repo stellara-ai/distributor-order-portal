@@ -19,7 +19,7 @@ import { useOrderLocked } from '../views/sendState'
  * on a desk the whole row selects it for the panel beside the list.
  * Until the office confirms it, an order can be changed.
  */
-const props = defineProps<{ order: PastOrder; desk: boolean; expanded: boolean; selected: boolean; changing: boolean; canChange: boolean; /** Any order is being changed: ordering another again waits. */ busy: boolean }>()
+const props = defineProps<{ order: PastOrder; desk: boolean; expanded: boolean; selected: boolean; changing: boolean; canChange: boolean; /** Any order is being changed: ordering another again waits. */ busy: boolean; withdrawFailed: boolean }>()
 const emit = defineEmits<{ toggle: []; select: []; orderAgain: []; change: []; withdraw: [] }>()
 // An order whose send is being settled cannot be replaced; the frame above says why.
 const locked = useOrderLocked()
@@ -29,7 +29,7 @@ const format = useFormat()
 const summary = computed(() => summarizeSentOrder(props.order))
 
 const statusStyle: Record<OrderStatus, string> = {
-  sent: 'bg-waiting-tint text-waiting',
+  sent: 'bg-new-tint text-new',
   confirmed: 'bg-ok-tint text-ok',
   delivered: 'bg-well text-ink',
   canceled: 'bg-well text-muted',
@@ -109,6 +109,7 @@ function statusLabel(status: OrderStatus): string {
       >
         {{ t('order.cancel.withdraw') }}
       </button>
+      <p v-if="withdrawFailed && cancelAsked(order)" class="mb-2 text-center text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
       <!-- Two equal halves keep both buttons on one line, in Spanish and at the largest text too. -->
       <div class="grid grid-cols-2 gap-2">
         <button

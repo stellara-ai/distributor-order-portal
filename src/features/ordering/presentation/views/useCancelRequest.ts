@@ -1,4 +1,4 @@
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { canAskToCancel } from '@core/cancelRequest'
@@ -44,5 +44,8 @@ export function useCancelRequest(order: ReturnType<typeof useOrder>) {
     router.push({ name: 'order-history', query: { order: past.reference } })
   }
 
-  return { canAsk, open, ask, withdraw: (past: PastOrder) => send(past, false), busy: mutation.isPending, failed: mutation.isError }
+  /** The order whose request could not be taken back, to say it beside its button. */
+  const withdrawFailed = computed(() => (mutation.isError.value && mutation.variables.value?.cancel === false ? mutation.variables.value.reference : undefined))
+
+  return { canAsk, open, withdrawFailed, ask, withdraw: (past: PastOrder) => send(past, false), busy: mutation.isPending, failed: mutation.isError }
 }

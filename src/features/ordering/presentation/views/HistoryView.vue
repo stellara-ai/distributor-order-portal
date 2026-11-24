@@ -88,7 +88,6 @@ function apply(past: PastOrder) {
     :back="{ name: backTo }"
     :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
   >
-    <p v-if="cancel.failed.value" class="bg-problem-tint px-4 py-2.5 text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
     <ListStatus
       v-if="history.isPending.value || failed || !split"
       :failed="failed"
@@ -116,6 +115,7 @@ function apply(past: PastOrder) {
             :changing="order.change.value?.reference === past.reference"
             :can-change="order.canStartChange(past)"
             :busy="!!order.change.value"
+            :withdraw-failed="cancel.withdrawFailed.value === past.reference"
             @toggle="toggle(past.reference)"
             @select="select(past)"
             @order-again="orderAgain(past)"
@@ -144,6 +144,7 @@ function apply(past: PastOrder) {
               :changing="order.change.value?.reference === past.reference"
               :can-change="order.canStartChange(past)"
               :busy="!!order.change.value"
+              :withdraw-failed="cancel.withdrawFailed.value === past.reference"
               @toggle="toggle(past.reference)"
               @select="select(past)"
               @order-again="orderAgain(past)"
@@ -170,6 +171,7 @@ function apply(past: PastOrder) {
         :order="selected"
         :changing="!!order.change.value"
         :can-change="order.canStartChange(selected)"
+        :withdraw-failed="cancel.withdrawFailed.value === selected.reference"
         :can-order-again="!sendState.locked.value && !order.change.value"
         @change="change(selected)"
         @withdraw="cancel.withdraw(selected)"

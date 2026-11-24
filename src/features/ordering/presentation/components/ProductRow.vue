@@ -79,11 +79,11 @@ function toggleEditing() {
 
 <template>
   <li
-    class="border-b border-line px-4 py-2 desk:px-3"
+    class="border-b border-line px-4 py-1 sm:py-2 desk:px-3"
     :class="editing ? 'bg-brand-tint' : 'bg-ground hover:bg-well'"
   >
     <div :class="rowGrid" class="min-h-11">
-      <div class="olist-name flex min-w-0 items-start gap-3 py-1 md:items-center">
+      <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center">
         <span v-if="showPhoto" class="mt-0.5 hidden size-12 shrink-0 overflow-hidden rounded-lg bg-well sm:block">
           <img
             v-if="product.photo && !photoFailed"
@@ -99,13 +99,10 @@ function toggleEditing() {
         </span>
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</p>
-          <p class="olist-unit-inline mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
-          <!-- On a phone the price always has its own line, so every row reads the same way. -->
-          <p
-            class="olist-price-inline tabular text-[0.9375rem] leading-snug sm:hidden"
-            :class="priced ? 'font-semibold text-ink' : 'text-muted'"
-          >
-            {{ price }}
+          <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
+          <p class="olist-unit-inline mt-0.5 flex flex-wrap gap-x-2 text-sm leading-snug text-muted [overflow-wrap:anywhere]">
+            <span class="min-w-0">{{ unit }}</span>
+            <span class="olist-price-inline tabular whitespace-nowrap sm:hidden" :class="priced ? 'font-semibold text-ink' : ''">{{ price }}</span>
           </p>
           <p v-if="heldNote" class="text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
           <!-- Large text on a phone: the usual quantity moves here so the name keeps its room. -->

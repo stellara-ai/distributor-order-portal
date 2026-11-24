@@ -80,10 +80,13 @@ const cart = computed(() => {
       <RouterLink
         v-slot="{ isExactActive }"
         :to="{ name: 'order-history' }"
-        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press desk:-mr-2.5"
+        class="pressable relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg active:bg-bar-press @min-[23rem]/app:px-2 desk:-mr-2"
+        :class="cart && showCart ? '@max-[30rem]/app:px-0' : ''"
         :aria-label="t('order.historyTitle')"
       >
         <AppIcon name="history" />
+        <!-- The word where there is room for it beside the location, and no cart. -->
+        <span class="hidden text-sm font-semibold @min-[23rem]/app:inline" :class="cart && showCart ? '@max-[30rem]/app:hidden' : ''">{{ t('order.historyShort') }}</span>
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-full bg-on-bar" aria-hidden="true" />
       </RouterLink>
     </div>

@@ -6,6 +6,7 @@ import { type RouteLocationRaw, useRouter } from 'vue-router'
 import { applyBrand } from '@/shared/brand'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
+import { usePageTitle } from '@/shared/pageTitle'
 import ChangeStrip from './ChangeStrip.vue'
 import OrderBar from './OrderBar.vue'
 import OrderSummaryPanel from './OrderSummaryPanel.vue'
@@ -46,6 +47,7 @@ const { t } = useI18n()
 const router = useRouter()
 const online = useConnection()
 const order = useOrder()
+usePageTitle(() => props.title)
 
 // The business's colours replace Stellara's defaults once the session arrives.
 watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })

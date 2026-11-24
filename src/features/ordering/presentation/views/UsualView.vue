@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
+import { usePreferencesStore } from '@/shared/preferences'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import ListStatus from '../components/ListStatus.vue'
@@ -22,6 +23,7 @@ const router = useRouter()
 const order = useOrder()
 const retry = useReload()
 const heldNote = useHeldNote(order)
+const preferences = usePreferencesStore()
 
 const editing = ref<string>()
 
@@ -62,7 +64,12 @@ watch(
   { immediate: true },
 )
 
-
+// How the usual quantity is used, the first time this list is open. It stays for that visit, so nothing moves under a finger.
+const firstTime = !preferences.usualHintSeen
+const showHint = computed(() => firstTime && !loading.value && !failed.value && groups.value.length > 0)
+watch(showHint, (shown) => {
+  if (shown) preferences.usualHintSeen = true
+})
 </script>
 
 <template>
@@ -73,15 +80,26 @@ watch(
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
-    <div class="space-y-3 px-4 py-3 desk:px-0">
-      <ViewSwitch current="usual" />
+    <!-- A phone keeps its rows for products: search is an icon beside the switch. Wider, it is a field of its own. -->
+    <div class="px-4 py-2 sm:space-y-3 sm:py-3 desk:px-0">
+      <div class="flex items-center gap-2">
+        <ViewSwitch class="min-w-0 flex-1" current="usual" />
+        <RouterLink
+          :to="{ name: 'order-catalog', query: { search: '1' } }"
+          class="pressable flex size-[52px] shrink-0 items-center justify-center rounded-xl border border-edge active:bg-well sm:hidden"
+          :aria-label="t('order.searchAll')"
+        >
+          <AppIcon name="search" />
+        </RouterLink>
+      </div>
       <RouterLink
         :to="{ name: 'order-catalog', query: { search: '1' } }"
-        class="pressable flex h-12 items-center gap-2 rounded-xl border border-line-strong px-3 text-base text-muted active:bg-well"
+        class="pressable hidden h-12 sm:flex items-center gap-2 rounded-xl border border-line-strong px-3 text-base text-muted active:bg-well"
       >
         <AppIcon name="search" :size="20" />
         <span>{{ t('order.searchAll') }}</span>
       </RouterLink>
+      <p v-if="showHint" class="pt-2 text-sm text-muted sm:pt-0">{{ t('order.usualHint') }}</p>
     </div>
     <ColumnHeader />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />

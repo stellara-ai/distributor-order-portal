@@ -20,7 +20,7 @@ function toggleEditing() {
 </script>
 
 <template>
-  <li class="border-b border-line px-4 py-2 desk:px-3" :class="editing ? 'bg-brand-tint' : 'bg-ground'">
+  <li class="border-b border-line px-4 py-1 sm:py-2 desk:px-3" :class="editing ? 'bg-brand-tint' : 'bg-ground'">
     <div class="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-x-2">
       <div class="min-w-0 py-1">
         <p class="font-semibold [overflow-wrap:anywhere]">{{ request.text }}</p>

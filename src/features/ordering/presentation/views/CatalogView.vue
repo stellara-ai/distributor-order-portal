@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import { matchesSearch } from '@/shared/productSearch'
+import { closeMatches, matchesSearch } from '@/shared/productSearch'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import ListStatus from '../components/ListStatus.vue'
@@ -41,6 +41,8 @@ const groups = computed(() => {
 })
 
 const noMatches = computed(() => trimmed.value !== '' && groups.value.length === 0)
+/** A typo must not become a request the office has to read and price. */
+const meant = computed(() => (noMatches.value ? closeMatches(order.products.value, trimmed.value) : []))
 const loading = computed(() => order.session.isPending.value || order.catalog.isPending.value)
 const failed = computed(() => order.session.isError.value || order.catalog.isError.value)
 const hasUsual = computed(() => (order.usual.data.value?.length ?? 0) > 0)
@@ -113,7 +115,7 @@ onMounted(() => {
         {{ group.category.name[locale as AppLocale] }}
       </button>
     </nav>
-    <ColumnHeader v-if="loading || failed || groups.length > 0" />
+    <ColumnHeader v-if="loading || failed || groups.length > 0 || meant.length > 0" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
       <section
@@ -139,9 +141,27 @@ onMounted(() => {
           />
         </ul>
       </section>
+      <section v-if="meant.length > 0" aria-labelledby="meant-heading">
+        <h2 id="meant-heading" class="px-4 py-2.5 font-bold desk:px-3" role="status">{{ t('order.didYouMean') }}</h2>
+        <ul class="border-t border-line">
+          <ProductRow
+            v-for="product in meant"
+            :key="product.id"
+            :product="product"
+            :quantity="order.quantityOf(product.id)"
+            :usual-quantity="order.usualQuantities.value.get(product.id)"
+            :editing="editing === product.id"
+            :show-photo="order.showPhotos.value"
+            :held-note="heldNote(product.id)"
+            @change="order.setQuantity(product.id, $event)"
+            @edit="editing = product.id"
+            @close="editing = undefined"
+          />
+        </ul>
+      </section>
       <div v-if="trimmed !== ''" class="px-4 py-5 desk:px-0">
-        <p v-if="noMatches" class="font-semibold">{{ t('order.noMatches', { query: trimmed }) }}</p>
-        <p class="text-sm text-muted" :class="noMatches ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
+        <p v-if="noMatches && meant.length === 0" class="font-semibold">{{ t('order.noMatches', { query: trimmed }) }}</p>
+        <p class="text-sm text-muted" :class="noMatches && meant.length === 0 ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
         <button
           type="button"
           class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong px-4 py-2 text-left font-semibold active:bg-well disabled:opacity-60 sm:w-auto"

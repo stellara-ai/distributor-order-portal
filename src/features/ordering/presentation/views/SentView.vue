@@ -46,6 +46,7 @@ function change() {
       <p class="mt-2 text-lg [overflow-wrap:anywhere]">
         {{ t('order.sentFor', { location: order.location.value?.name ?? '', day: format.day(sent.deliveryDate) }) }}
       </p>
+      <p class="mx-auto mt-2 max-w-sm text-balance text-muted">{{ t('order.sentNext') }}</p>
       <dl class="mx-auto mt-6 grid max-w-xs grid-cols-[auto_auto] gap-x-4 gap-y-2 text-left">
         <template v-if="sent.deliveryTime">
           <dt class="text-muted">{{ t('deliveryTime.label') }}</dt>

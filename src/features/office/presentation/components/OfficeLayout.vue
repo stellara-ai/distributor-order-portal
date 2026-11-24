@@ -7,6 +7,7 @@ import { applyBrand } from '@/shared/brand'
 import SettingsDialog from '@/shared/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
+import { usePageTitle } from '@/shared/pageTitle'
 import { useOfficeSessionQuery } from '../../data/queries'
 import ConfirmNotice from './ConfirmNotice.vue'
 
@@ -16,7 +17,7 @@ import ConfirmNotice from './ConfirmNotice.vue'
  * fixed under the thumb (the `bar` slot). The notice after Confirm sits just above
  * that bar, or floats at the bottom where there is none.
  */
-defineProps<{
+const props = defineProps<{
   title: string
   /** Where the back arrow goes. No arrow when absent. */
   back?: RouteLocationRaw
@@ -25,6 +26,7 @@ defineProps<{
 const { t } = useI18n()
 const online = useConnection()
 const session = useOfficeSessionQuery()
+usePageTitle(() => props.title)
 const settings = ref<InstanceType<typeof SettingsDialog>>()
 
 // The business's colours replace Stellara's defaults once the session arrives.

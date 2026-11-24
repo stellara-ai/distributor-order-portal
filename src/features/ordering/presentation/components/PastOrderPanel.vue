@@ -11,7 +11,7 @@ import CancelState from './CancelState.vue'
 import PastOrderLines from './PastOrderLines.vue'
 
 /** On a desk, the order chosen in "Your orders", beside the list. */
-defineProps<{ order: PastOrder; changing: boolean; canChange: boolean; canOrderAgain: boolean }>()
+defineProps<{ order: PastOrder; changing: boolean; canChange: boolean; canOrderAgain: boolean; withdrawFailed: boolean }>()
 const emit = defineEmits<{ change: []; withdraw: []; orderAgain: [] }>()
 
 const { t } = useI18n()
@@ -54,6 +54,7 @@ const format = useFormat()
       >
         {{ t('order.cancel.withdraw') }}
       </button>
+      <p v-if="withdrawFailed && cancelAsked(order)" class="text-center text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
       <button
         type="button"
         class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 font-semibold disabled:opacity-60"

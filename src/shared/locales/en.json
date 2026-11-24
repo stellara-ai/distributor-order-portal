@@ -219,6 +219,14 @@
       "checkFailed": "We could not check whether the office got your changes.",
       "notSavedUpdated": "Not saved: the order changed while you had it open. Those changes are in. Check it and save again.",
       "notSaved": "Not saved yet. The office did not get these changes. You can save them again."
+    },
+    "didYouMean": "Did you mean…?",
+    "usualHint": "Tap the usual number to order it.",
+    "historyShort": "Orders",
+    "sentNext": "Next, the office checks it and invoices it.",
+    "delivery": {
+      "change": "Change",
+      "close": "Done"
     }
   },
   "deliveryTime": {

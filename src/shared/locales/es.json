@@ -219,6 +219,14 @@
       "checkFailed": "No pudimos comprobar si la oficina recibió sus cambios.",
       "notSavedUpdated": "No se guardó: el pedido cambió mientras lo tenía abierto. Esos cambios ya están aquí. Revíselo y guarde de nuevo.",
       "notSaved": "Aún no se guardó. La oficina no recibió estos cambios. Puede guardarlos de nuevo."
+    },
+    "didYouMean": "¿Quiso decir…?",
+    "usualHint": "Toque el número usual para pedirlo.",
+    "historyShort": "Pedidos",
+    "sentNext": "Ahora la oficina lo revisa y lo factura.",
+    "delivery": {
+      "change": "Cambiar",
+      "close": "Listo"
     }
   },
   "deliveryTime": {

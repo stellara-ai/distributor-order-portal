@@ -96,8 +96,12 @@ export function useAskToCancel() {
   return useMutation({
     mutationFn: (ask: CancelAsk) => source.askToCancel(ask),
     retry: 0,
-    onError: (error) => console.error('Asking to cancel the order failed', error),
-    onSettled: (_order, _error, ask) => queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', ask.locationId] }),
+    onError: (error, ask) => {
+      console.error('Asking to cancel the order failed', error)
+      // Not waited for: without a connection the list's own retries would hold back the message.
+      void queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', ask.locationId] })
+    },
+    onSuccess: (_order, ask) => queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', ask.locationId] }),
   })
 }
 
