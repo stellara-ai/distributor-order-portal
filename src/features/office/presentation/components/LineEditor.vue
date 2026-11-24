@@ -3,7 +3,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { type Cents, lineAmount, type Thousandths } from '@core/money'
-import { type AddedByOffice, type LineChange, type RemovalReason, removalReasons } from '@core/orderChanges'
+import { type AddedByOffice, canChangeOrder, type LineChange, type RemovalReason, removalReasons } from '@core/orderChanges'
 
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
@@ -36,6 +36,7 @@ type Field = 'quantity' | 'price'
  * Changes one line of an order: its quantity, a price when it has none, its removal
  * with a reason, or another product sent instead; and adds a product. The chef's number pad types into the field chosen above
  * it; a price fills from the right like a cash register, so 1, 2, 5, 0 is $12.50.
+ * On a delivered order it only sets a price that is missing.
  * On a phone it rises from the bottom, under the thumb. The change is checked by
  * the shared rules where it is saved.
  */
@@ -83,11 +84,13 @@ const removing = ref(false)
 const reason = ref<RemovalReason>()
 const problem = ref<string>()
 
+/** Delivered: a missing price can still be set, and nothing else. */
+const priceOnly = computed(() => !adding.value && !canChangeOrder(props.order))
 const original = computed(() => line.value?.change?.originalQuantity ?? line.value?.quantity ?? 0)
 const needsPrice = computed(() => line.value?.unitPrice === null)
 const isRemoved = computed(() => line.value?.quantity === 0)
 const unitPrice = computed(() => (needsPrice.value ? (price.value > 0 ? price.value : undefined) : (line.value?.unitPrice ?? undefined)))
-const amount = computed(() => (unitPrice.value === undefined ? undefined : lineAmount(unitPrice.value, quantity.value * 1000)))
+const amount = computed(() => (unitPrice.value === undefined ? undefined : lineAmount(unitPrice.value, priceOnly.value ? (line.value?.quantity ?? 0) : quantity.value * 1000)))
 
 function open(target: EditorLine) {
   adding.value = undefined
@@ -195,6 +198,11 @@ async function saveAdded(product: OfficeNewLine['product']) {
 function save() {
   problem.value = undefined
   if (adding.value) return saveAdded(adding.value)
+  if (priceOnly.value) {
+    if (unitPrice.value === undefined) problem.value = t('office.edit.priceNeeded')
+    else if (line.value) send(line.value.quantity, { unitPrice: unitPrice.value })
+    return
+  }
   // A quantity of zero is a removal, which needs its reason.
   if (quantity.value === 0) return startRemoving()
   send(quantity.value * 1000, needsPrice.value && unitPrice.value !== undefined ? { unitPrice: unitPrice.value } : {})
@@ -257,8 +265,8 @@ defineExpose({ open, choose })
       </div>
 
       <template v-if="!removing">
-        <div class="mt-4 grid gap-2" :class="needsPrice ? 'grid-cols-2' : 'grid-cols-1'">
-          <button type="button" :class="[tileClass, tileState('quantity')]" :aria-pressed="field === 'quantity'" @click="field = 'quantity'">
+        <div class="mt-4 grid gap-2" :class="needsPrice && !priceOnly ? 'grid-cols-2' : 'grid-cols-1'">
+          <button v-if="!priceOnly" type="button" :class="[tileClass, tileState('quantity')]" :aria-pressed="field === 'quantity'" @click="field = 'quantity'">
             <span class="text-sm font-semibold text-muted">{{ t('office.edit.quantity') }}</span>
             <span class="tabular text-2xl font-bold">{{ format.quantity(quantity * 1000) }}</span>
           </button>
@@ -309,14 +317,14 @@ defineExpose({ open, choose })
         />
 
         <button
-          v-if="isRemoved && !adding"
+          v-if="isRemoved && !adding && !priceOnly"
           type="button"
           class="pressable mt-2 h-12 w-full rounded-xl font-semibold text-brand-text active:bg-brand-tint"
           @click="send(original)"
         >
           {{ t('office.edit.putBack', { quantity: format.quantity(original) }) }}
         </button>
-        <div v-else-if="!adding" class="mt-2 flex gap-2">
+        <div v-else-if="!adding && !priceOnly" class="mt-2 flex gap-2">
           <!-- The office's own line stands for nothing the kitchen asked for: it just goes. -->
           <button
             v-if="!line.added"

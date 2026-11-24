@@ -69,7 +69,7 @@ export function createOfficePrototypeSource(
       if (!line) throw new Error(`Order ${reference} has no product ${target.productId}.`)
       revised = {
         ...order,
-        lines: order.lines.map((item) => (item === line ? editLine(order.status, item, change, at) : item)).filter(stillThere),
+        lines: order.lines.map((item) => (item === line ? editLine(order, item, change, at) : item)).filter(stillThere),
       }
       if (savePriceForClient && change.unitPrice !== undefined) {
         book.savePrice(withLocation(order).location.clientName, target.productId, change.unitPrice)
@@ -79,7 +79,7 @@ export function createOfficePrototypeSource(
       if (!request) throw new Error(`Order ${reference} has no request ${target.requestId}.`)
       revised = {
         ...order,
-        requests: order.requests.map((item) => (item === request ? editLine(order.status, item, change, at) : item)).filter(stillThere),
+        requests: order.requests.map((item) => (item === request ? editLine(order, item, change, at) : item)).filter(stillThere),
       }
     }
     return saved({ ...revised, revision: order.revision + 1 })

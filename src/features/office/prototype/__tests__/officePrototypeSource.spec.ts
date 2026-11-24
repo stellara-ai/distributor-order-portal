@@ -195,6 +195,17 @@ describe('the office prototype source', () => {
     return work
   }
 
+  it('prices a delivered order’s line that had none, and changes nothing else on it', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const coffee = { target: { kind: 'product' as const, productId: 'coffee' } }
+    await expect(done(office.editLine('1019', 1, { ...coffee, quantity: 1000, unitPrice: 6450 }))).rejects.toThrow('cannot be changed')
+    const priced = await done(office.editLine('1019', 1, { ...coffee, quantity: 2000, unitPrice: 6450 }))
+    expect(priced.lines.find((line) => line.productId === 'coffee')).toMatchObject({ quantity: 2000, unitPrice: 6450 })
+    expect(priced.status).toBe('delivered')
+    await expect(done(office.addLine('1019', 2, { product: { kind: 'new', name: 'Cream' }, quantity: 1000 }))).rejects.toThrow('cannot be changed')
+  })
+
   it('refuses to confirm an order with no price at all', async () => {
     vi.useFakeTimers()
     const office = createOfficePrototypeSource('demo', online, memoryStorage())
@@ -238,6 +249,8 @@ describe('the office prototype source', () => {
     const asked = await done(chef.askToCancel({ ...ask, cancel: true }))
     expect(asked.cancelRequest).toMatchObject({ by: 'María López' })
     await expect(done(office.confirmOrder('1050', asked.revision))).rejects.toThrow('asked to cancel')
+    await expect(done(office.editLine('1050', asked.revision, { target: { kind: 'product', productId: 'milk' }, quantity: 1000 }))).rejects.toThrow('cannot be changed')
+    await expect(done(office.addLine('1050', asked.revision, { product: { kind: 'new', name: 'Cream' }, quantity: 1000 }))).rejects.toThrow('cannot be changed')
     await expect(done(office.answerCancel('1050', 1, true))).rejects.toThrow('changed since')
     const canceled = await done(office.answerCancel('1050', asked.revision, true))
     expect(canceled.status).toBe('canceled')

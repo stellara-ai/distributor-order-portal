@@ -312,11 +312,18 @@ describe('an order invoiced without a price', () => {
     expect(otherFlags(unpriced, today)).toEqual(['confirmed', 'unpriced'])
   })
 
+  it('stays once delivered too', () => {
+    const delivered = order('a', { status: 'delivered', products: [[100, 1000], [null, 2000]] })
+    expect(needsPrice(delivered)).toBe(true)
+    expect(refs(filterOrders([delivered], 'needsLook', today))).toEqual(['a'])
+    expect(otherFlags(delivered, today)).toEqual(['confirmed', 'delivered', 'unpriced'])
+  })
+
   it('leaves once every line has one, and a request counts too', () => {
     const priced = order('a', { status: 'confirmed' })
     expect(refs(filterOrders([priced], 'needsLook', today))).toEqual([])
     expect(needsPrice(order('b', { status: 'confirmed', requests: [1000] }))).toBe(true)
-    expect(needsPrice(order('c', { status: 'delivered', products: [[null, 1000]] }))).toBe(false)
+    expect(needsPrice(order('c', { status: 'canceled', products: [[null, 1000]] }))).toBe(false)
   })
 })
 

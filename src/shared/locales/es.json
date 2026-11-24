@@ -272,7 +272,8 @@
       "cancel": "Cancelar pedido",
       "title": "¿Cancelar el pedido {reference}?",
       "body": "No se puede deshacer. La cocina lo verá como Cancelado.",
-      "failed": "No se guardó. Inténtelo de nuevo."
+      "failed": "No se guardó. Inténtelo de nuevo.",
+      "linesWait": "Responda antes de cambiar las líneas."
     },
     "nothingToInvoice": "Nada que facturar: falta al menos un precio.",
     "flags": {
@@ -354,7 +355,8 @@
       "more": "{amount} más",
       "less": "{amount} menos",
       "quantityNeeded": "Escriba la cantidad: la unidad es otra.",
-      "times": "{quantity} × {unit}"
+      "times": "{quantity} × {unit}",
+      "priceNeeded": "Escriba el precio."
     },
     "sentAt": "Enviado {time}",
     "sentBy": "por {name}",

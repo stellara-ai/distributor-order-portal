@@ -5,6 +5,7 @@
  * Pure, no I/O; the browser and the use cases share these rules.
  */
 
+import { type CancelRequest, cancelAsked } from './cancelRequest.ts'
 import type { Cents, Thousandths } from './money.ts'
 import { type OrderStatus, OrderStatusError } from './orderStatus.ts'
 
@@ -56,13 +57,28 @@ export class LineEditError extends Error {
   }
 }
 
-/** The office may change an order until it is delivered; after that, changes go through a credit memo. */
-export function canChangeOrder(status: OrderStatus): boolean {
-  return status === 'sent' || status === 'confirmed'
+interface Order {
+  status: OrderStatus
+  cancelRequest?: CancelRequest
 }
 
-export function editLine<L extends EditableLine>(status: OrderStatus, line: L, edit: LineEdit, changedAt: string): L {
-  if (!canChangeOrder(status)) throw new OrderStatusError(status, 'changed')
+/**
+ * The office may change an order until it is delivered, but not while the kitchen asks
+ * to cancel it; after delivery, changes go through a credit memo.
+ */
+export function canChangeOrder(order: Order): boolean {
+  return (order.status === 'sent' && !cancelAsked(order)) || order.status === 'confirmed'
+}
+
+/** A line sent without a price may be given one even after delivery: no amount was ever agreed. */
+export function canPriceLine(order: Order, line: Pick<EditableLine, 'quantity' | 'unitPrice'>): boolean {
+  const lacksPrice = line.quantity > 0 && (line.unitPrice === null || line.unitPrice === undefined)
+  return lacksPrice && (canChangeOrder(order) || order.status === 'delivered')
+}
+
+export function editLine<L extends EditableLine>(order: Order, line: L, edit: LineEdit, changedAt: string): L {
+  const onlyPrices = edit.unitPrice !== undefined && edit.quantity === line.quantity
+  if (!canChangeOrder(order) && !(onlyPrices && canPriceLine(order, line))) throw new OrderStatusError(order.status, 'changed')
   if (!Number.isSafeInteger(edit.quantity) || edit.quantity < 0) {
     throw new LineEditError('A quantity must be whole thousandths, zero or more.')
   }
@@ -81,6 +97,8 @@ export function editLine<L extends EditableLine>(status: OrderStatus, line: L, e
   delete edited.change
   // The office's own line has no original to keep; at zero the caller takes it off the order.
   if (line.added || edit.quantity === originalQuantity) return edited
+  // Only priced: the change already kept stands as it was made.
+  if (line.change && edit.quantity > 0 && edit.quantity === line.quantity) return { ...edited, change: line.change } as L
   const change: LineChange =
     edit.quantity === 0 ? { originalQuantity, reason: edit.reason, changedAt } : { originalQuantity, changedAt }
   return { ...edited, change } as L

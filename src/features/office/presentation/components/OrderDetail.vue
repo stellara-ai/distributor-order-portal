@@ -3,7 +3,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lineAmount } from '@core/money'
-import { canChangeOrder } from '@core/orderChanges'
+import { canChangeOrder, canPriceLine } from '@core/orderChanges'
 import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
@@ -26,8 +26,9 @@ import SenderContact from './SenderContact.vue'
 /**
  * One order as the office reads it, the same on a phone and a desk: where it goes
  * and when, what needs a look, then every line and request with its price and
- * amount. Until the order is delivered, each line opens to change its quantity,
- * price it, or remove it; what the chef ordered stays beside any change.
+ * amount. Until the order is delivered, and unless the kitchen asks to cancel it, each
+ * line opens to change its quantity, price it, or remove it; what the chef ordered stays
+ * beside any change. After delivery a line without a price still opens, to price it.
  */
 const props = defineProps<{
   order: OfficeOrder
@@ -48,10 +49,10 @@ const contact = useTemplateRef('contact')
 const summary = computed(() => summarizeSentOrder(props.order))
 const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
-const editable = computed(() => canChangeOrder(props.order.status))
+const editable = computed(() => canChangeOrder(props.order))
 
 // Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
-const rows = computed<(EditorLine & { id: string; instead?: string })[]>(() => {
+const rows = computed<(EditorLine & { id: string; instead?: string; opens: boolean })[]>(() => {
   const all: (EditorLine & { id: string })[] = [
     ...props.order.lines.map((line) => ({
       target: { kind: 'product' as const, productId: line.productId },
@@ -76,7 +77,12 @@ const rows = computed<(EditorLine & { id: string; instead?: string })[]>(() => {
       })),
   ]
   const names = new Map(all.map((row) => [row.id, row.name]))
-  return withSubstitutes(all).map((row) => ({ ...row, instead: row.added?.substitutes && names.get(row.added.substitutes) }))
+  return withSubstitutes(all).map((row) => ({
+    ...row,
+    instead: row.added?.substitutes && names.get(row.added.substitutes),
+    // After delivery only a line still without a price opens, to price it.
+    opens: editable.value || canPriceLine(props.order, row),
+  }))
 })
 
 const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 3)} minmax(0, 1fr)`)
@@ -145,18 +151,18 @@ function rowKey(row: EditorLine): string {
       -->
       <li v-for="row in rows" :key="rowKey(row)" class="border-b border-line">
         <component
-          :is="editable ? 'button' : 'div'"
-          :type="editable ? 'button' : undefined"
-          :data-line="editable ? '' : undefined"
-          :data-needs-look="editable && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
+          :is="row.opens ? 'button' : 'div'"
+          :type="row.opens ? 'button' : undefined"
+          :data-line="row.opens ? '' : undefined"
+          :data-needs-look="row.opens && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
           :style="{ gridTemplateColumns: columns }"
           class="grid w-full items-baseline gap-x-3 py-2.5 pr-3 text-left"
           :class="[
-            editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
+            row.opens ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
             row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
           ]"
-          :aria-label="editable ? t('office.changeLine', { product: row.name }) : undefined"
-          @click="editable && editor?.open(row)"
+          :aria-label="row.opens ? t('office.changeLine', { product: row.name }) : undefined"
+          @click="row.opens && editor?.open(row)"
         >
           <span class="tabular text-right">
             <span class="block text-lg font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">

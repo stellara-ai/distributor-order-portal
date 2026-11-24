@@ -4,6 +4,7 @@
  * the added line says what it stands for. Pure, no I/O.
  */
 
+import type { CancelRequest } from './cancelRequest.ts'
 import type { Cents, Thousandths } from './money.ts'
 import { type AddedByOffice, canChangeOrder, type EditableLine, editLine, LineEditError } from './orderChanges.ts'
 import { type OrderStatus, OrderStatusError } from './orderStatus.ts'
@@ -20,6 +21,7 @@ interface RequestLine extends EditableLine {
 
 interface Order<L, R> {
   status: OrderStatus
+  cancelRequest?: CancelRequest
   lines: L[]
   requests: R[]
 }
@@ -50,7 +52,7 @@ export function addOfficeLine<L extends ProductLine, R extends RequestLine, O ex
   { line, request, quantity, substitutes }: NewOfficeLine<L, R>,
   at: string,
 ): O {
-  if (!canChangeOrder(order.status)) throw new OrderStatusError(order.status, 'changed')
+  if (!canChangeOrder(order)) throw new OrderStatusError(order.status, 'changed')
   if (!Number.isSafeInteger(quantity) || quantity <= 0) throw new LineEditError('A quantity must be whole thousandths above zero.')
   if ((line === undefined) === (request === undefined)) throw new LineEditError('One product is added at a time.')
   if (line && order.lines.some((item) => item.productId === line.productId)) {
@@ -69,7 +71,7 @@ export function addOfficeLine<L extends ProductLine, R extends RequestLine, O ex
     throw new LineEditError('The line to substitute is not on the order.')
   }
   const without = <T extends L | R>(items: T[]): T[] =>
-    items.map((item) => (isReplaced(item) ? editLine(order.status, item, { quantity: 0, reason: 'substitution' }, at) : item))
+    items.map((item) => (isReplaced(item) ? editLine(order, item, { quantity: 0, reason: 'substitution' }, at) : item))
 
   const added: AddedByOffice = { at, ...(replaced ? { substitutes: replaced } : {}) }
   return {

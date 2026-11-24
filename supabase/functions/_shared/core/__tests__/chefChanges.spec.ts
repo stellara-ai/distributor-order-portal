@@ -82,8 +82,8 @@ describe('changing a sent order', () => {
   })
 
   it('leaves the lines the office changed as the office left them', () => {
-    const milk = editLine('sent', order().lines[0] as Line, { quantity: 20000 }, '2026-11-23T14:00:00Z')
-    const eggs = editLine('sent', order().lines[1] as Line, { quantity: 0, reason: 'outOfStock' }, '2026-11-23T14:00:00Z')
+    const milk = editLine({ status: 'sent' }, order().lines[0] as Line, { quantity: 20000 }, '2026-11-23T14:00:00Z')
+    const eggs = editLine({ status: 'sent' }, order().lines[1] as Line, { quantity: 0, reason: 'outOfStock' }, '2026-11-23T14:00:00Z')
     const changed = change(order({ lines: [milk, eggs] }), { lines: [{ productId: 'milk', quantity: 50000 }, { productId: 'eggs', quantity: 9000 }], note: 'Back door' })
     expect(changed.lines).toEqual([milk, eggs])
     expect(changed.note).toBe('Back door')
@@ -156,7 +156,7 @@ describe('what the chef changed', () => {
 
   it('does not count what the office changed', () => {
     const before = order()
-    const after = order({ lines: [editLine('sent', before.lines[0] as Line, { quantity: 20000 }, 'x'), before.lines[1] as Line] })
+    const after = order({ lines: [editLine({ status: 'sent' }, before.lines[0] as Line, { quantity: 20000 }, 'x'), before.lines[1] as Line] })
     expect(orderDifferences(before, after)).toEqual({ lines: [], requests: [], note: false })
   })
 })

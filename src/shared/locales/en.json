@@ -272,7 +272,8 @@
       "cancel": "Cancel order",
       "title": "Cancel order {reference}?",
       "body": "This cannot be undone. The kitchen will see it as Canceled.",
-      "failed": "Not saved. Try again."
+      "failed": "Not saved. Try again.",
+      "linesWait": "Answer before changing its lines."
     },
     "nothingToInvoice": "Nothing to invoice: at least one product needs a price.",
     "flags": {
@@ -354,7 +355,8 @@
       "more": "{amount} more",
       "less": "{amount} less",
       "quantityNeeded": "Type the quantity: it is sold in another unit.",
-      "times": "{quantity} × {unit}"
+      "times": "{quantity} × {unit}",
+      "priceNeeded": "Type the price."
     },
     "sentAt": "Sent {time}",
     "sentBy": "by {name}",

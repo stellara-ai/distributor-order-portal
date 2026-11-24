@@ -41,7 +41,7 @@ describe("the office's answer", () => {
     expect(() => confirmOrder('canceled')).toThrow(OrderStatusError)
     expect(() => undoConfirm({ status: 'canceled' }, '2026-11-24T15:00:00Z')).toThrow(OrderStatusError)
     expect(canChefChange('canceled')).toBe(false)
-    expect(canChangeOrder('canceled')).toBe(false)
+    expect(canChangeOrder({ status: 'canceled' })).toBe(false)
   })
 
   it('or keeps it; the chef may not ask or take back again', () => {

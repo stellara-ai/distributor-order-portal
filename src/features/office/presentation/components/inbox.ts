@@ -48,9 +48,9 @@ export function needsALook(order: OfficeOrder): boolean {
   return notes.requests > 0 || notes.unpriced > 0
 }
 
-/** Invoiced while something on it had no price: it waits for that price until the office sets it. */
+/** Invoiced while something on it had no price, delivered or not: it waits for that price until the office sets it. */
 export function needsPrice(order: OfficeOrder): boolean {
-  return order.status === 'confirmed' && totalIsPartial(order)
+  return (order.status === 'confirmed' || order.status === 'delivered') && totalIsPartial(order)
 }
 
 /**

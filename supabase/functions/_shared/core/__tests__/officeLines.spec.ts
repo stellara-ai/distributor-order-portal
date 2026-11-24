@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import type { CancelRequest } from '../cancelRequest.ts'
 import { addOfficeLine } from '../officeLines.ts'
 import { type EditableLine, editLine, LineEditError, orderHasChanges } from '../orderChanges.ts'
 import { type OrderStatus, OrderStatusError } from '../orderStatus.ts'
@@ -10,6 +11,7 @@ interface Order {
   status: OrderStatus
   lines: Line[]
   requests: Request[]
+  cancelRequest?: CancelRequest
 }
 
 const at = '2026-11-24T14:00:00Z'
@@ -46,6 +48,10 @@ describe('a product the office adds', () => {
     expect(after.lines[1]?.added).toEqual({ at, substitutes: 'r1' })
   })
 
+  it('waits for the office’s answer while the kitchen asks to cancel the order', () => {
+    expect(() => add({ ...order(), cancelRequest: { at, by: 'Ana Ruiz' } }, { line: oat, quantity: 1000 })).toThrow(OrderStatusError)
+  })
+
   it('is refused when it makes no sense', () => {
     const refused = (line: Parameters<typeof add>[1], to = order()) => expect(() => add(to, line)).toThrow(LineEditError)
     refused({ line: milk, quantity: 1000 })
@@ -68,8 +74,8 @@ describe('a product the office adds', () => {
 
   it('changes without an original to keep, down to zero without a reason', () => {
     const line: Line = { ...oat, quantity: 6000, added: { at } }
-    expect(editLine('sent', line, { quantity: 8000 }, at)).toEqual({ ...line, quantity: 8000 })
-    expect(editLine('sent', line, { quantity: 0 }, at)).toEqual({ ...line, quantity: 0 })
-    expect(editLine('sent', { ...line, unitPrice: null }, { quantity: 6000, unitPrice: 500 }, at)).toEqual({ ...line, unitPrice: 500 })
+    expect(editLine({ status: 'sent' }, line, { quantity: 8000 }, at)).toEqual({ ...line, quantity: 8000 })
+    expect(editLine({ status: 'sent' }, line, { quantity: 0 }, at)).toEqual({ ...line, quantity: 0 })
+    expect(editLine({ status: 'sent' }, { ...line, unitPrice: null }, { quantity: 6000, unitPrice: 500 }, at)).toEqual({ ...line, unitPrice: 500 })
   })
 })
