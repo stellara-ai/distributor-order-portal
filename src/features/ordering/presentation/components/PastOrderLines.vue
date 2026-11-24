@@ -85,6 +85,10 @@ const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.
           <LineChangeFlag v-if="row.change" :change="row.change" class="mt-1" />
         </span>
       </li>
+      <li v-if="order.note" class="py-2">
+        <span class="block text-sm text-muted">{{ t('order.note') }}</span>
+        <span class="block whitespace-pre-line [overflow-wrap:anywhere]">{{ order.note }}</span>
+      </li>
     </ul>
     <p class="mt-2 flex shrink-0 items-baseline justify-between gap-3 border-t border-line-strong pt-2">
       <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>

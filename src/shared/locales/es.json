@@ -131,6 +131,7 @@
       "notPriced": "La oficina pone el precio"
     },
     "reviewEmpty": "Su pedido está vacío.",
+    "note": "Nota",
     "noteLabel": "Nota para la oficina",
     "notePlaceholder": "Instrucciones de entrega, sustituciones que acepta…",
     "status": {

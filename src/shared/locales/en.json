@@ -131,6 +131,7 @@
       "notPriced": "The office sets the price"
     },
     "reviewEmpty": "Your order is empty.",
+    "note": "Note",
     "noteLabel": "Note to the office",
     "notePlaceholder": "Delivery instructions, substitutions you accept…",
     "status": {
