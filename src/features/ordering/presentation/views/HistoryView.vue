@@ -19,6 +19,7 @@ import OrderLayout from '../components/OrderLayout.vue'
 import PastOrderLines from '../components/PastOrderLines.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
+import { useAskedOrder } from './useAskedOrder'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -43,21 +44,17 @@ const backTo = computed<'order-usual' | 'order-catalog'>(() => {
   return preferences.startView === 'all' ? 'order-catalog' : 'order-usual'
 })
 
-const open = ref<string>()
 const showOlder = ref(false)
 const pending = ref<PastOrder>()
 const confirm = useTemplateRef('confirm')
 
 const orders = computed(() => history.data.value ?? [])
 const today = computed(() => order.session.data.value?.today)
+const { asked, open, marked, toggle } = useAskedOrder({ orders, today, showOlder })
 const split = computed(() => (today.value ? splitHistory(orders.value, today.value, { showOlder: showOlder.value }) : undefined))
 
 // On a desk the open order lives in the address, so a refresh keeps it; it starts on the next delivery.
-const selected = computed<PastOrder | undefined>(() => {
-  const reference = route.query.order
-  const chosen = typeof reference === 'string' ? orders.value.find((item) => item.reference === reference) : undefined
-  return chosen ?? split.value?.upcoming[0] ?? split.value?.pastMonths[0]?.orders[0]
-})
+const selected = computed<PastOrder | undefined>(() => asked.value ?? split.value?.upcoming[0] ?? split.value?.pastMonths[0]?.orders[0])
 
 function select(past: PastOrder) {
   router.replace({ query: { ...route.query, order: past.reference } })
@@ -116,11 +113,13 @@ function apply(past: PastOrder) {
             :order="past"
             :desk="desk"
             :expanded="open === past.reference"
-            :selected="desk && selected?.reference === past.reference"
+            :data-order="past.reference"
+            tabindex="-1"
+            :selected="(desk ? selected?.reference : marked) === past.reference"
             :changing="order.change.value?.reference === past.reference"
             :can-change="order.canStartChange(past)"
             :busy="!!order.change.value"
-            @toggle="open = open === past.reference ? undefined : past.reference"
+            @toggle="toggle(past.reference)"
             @select="select(past)"
             @order-again="orderAgain(past)"
             @change="change(past)"
@@ -141,11 +140,13 @@ function apply(past: PastOrder) {
               :order="past"
               :desk="desk"
               :expanded="open === past.reference"
-              :selected="desk && selected?.reference === past.reference"
+              :data-order="past.reference"
+              tabindex="-1"
+              :selected="(desk ? selected?.reference : marked) === past.reference"
               :changing="order.change.value?.reference === past.reference"
               :can-change="order.canStartChange(past)"
               :busy="!!order.change.value"
-              @toggle="open = open === past.reference ? undefined : past.reference"
+              @toggle="toggle(past.reference)"
               @select="select(past)"
               @order-again="orderAgain(past)"
               @change="change(past)"
