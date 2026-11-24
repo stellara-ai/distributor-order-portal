@@ -218,7 +218,7 @@
       "label": "Mostrar",
       "ready": "Listos",
       "needsLook": "Por revisar",
-      "confirmed": "Confirmados",
+      "confirmed": "Facturados",
       "all": "Todos",
       "late": "1 atrasado | {n} atrasados"
     },
@@ -256,7 +256,6 @@
       "price": "Precio",
       "amount": "Importe"
     },
-    "requestsNote": "Solicitudes a la oficina: no están en el catálogo. Ponga su precio antes de facturar.",
     "confirm": "Confirmar pedido",
     "confirmShort": "Confirmar",
     "confirmNext": "Confirmar y seguir",
@@ -275,7 +274,7 @@
     "offline": "Sin conexión. La lista puede no estar al día; podrá confirmar al volver la conexión.",
     "status": {
       "sent": "Nuevo",
-      "confirmed": "Confirmado",
+      "confirmed": "Facturado",
       "delivered": "Entregado"
     },
     "loading": "Cargando pedidos…",

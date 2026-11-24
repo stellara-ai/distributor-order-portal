@@ -10,14 +10,12 @@ import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { quantityColumn } from '@/shared/quantityColumn'
-import AppIcon from '@/shared/AppIcon.vue'
 import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { OfficeOrder } from '../../model'
-import { orderFlags, orderNotes, totalIsPartial } from './inbox'
+import { orderFlags, totalIsPartial } from './inbox'
 import ChefChanges from './ChefChanges.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFlags from './OrderFlags.vue'
-import { goToLook } from './review'
 import SenderContact from './SenderContact.vue'
 
 /**
@@ -38,7 +36,6 @@ const format = useFormat()
 const editor = ref<InstanceType<typeof LineEditor>>()
 
 const summary = computed(() => summarizeSentOrder(props.order))
-const notes = computed(() => orderNotes(props.order))
 const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
 const editable = computed(() => canChangeOrder(props.order.status))
@@ -110,21 +107,6 @@ function rowKey(row: EditorLine): string {
     </dl>
 
     <ChefChanges :order="order" />
-    <!-- What a request is, before the lines; while the order can change, pressing it goes to the first line without a price. A product without one needs no notice: its flag and its line say so. -->
-    <component
-      :is="editable ? 'button' : 'div'"
-      v-if="notes.requests > 0"
-      :type="editable ? 'button' : undefined"
-      class="mt-4 flex min-h-11 w-full items-center gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-left text-sm font-semibold text-waiting"
-      :class="editable ? 'pressable cursor-pointer active:opacity-80' : ''"
-      :role="editable ? undefined : 'note'"
-      @click="editable && goToLook()"
-    >
-      <AppIcon name="chat" :size="18" class="shrink-0" />
-      <span class="min-w-0 flex-1">{{ t('office.requestsNote') }}</span>
-      <AppIcon v-if="editable" name="chevron-down" :size="20" class="shrink-0" />
-    </component>
-
     <div
       :style="{ gridTemplateColumns: columns }"
       class="mt-5 grid gap-x-3 border-b border-line-strong pr-3 pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"

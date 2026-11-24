@@ -218,7 +218,7 @@
       "label": "Show",
       "ready": "Ready",
       "needsLook": "Needs a look",
-      "confirmed": "Confirmed",
+      "confirmed": "Invoiced",
       "all": "All",
       "late": "1 late | {n} late"
     },
@@ -256,7 +256,6 @@
       "price": "Price",
       "amount": "Amount"
     },
-    "requestsNote": "Requests to the office: not in the catalog. Set their price before invoicing.",
     "confirm": "Confirm order",
     "confirmShort": "Confirm",
     "confirmNext": "Confirm and next",
@@ -275,7 +274,7 @@
     "offline": "No connection. The list may be out of date, and orders can be confirmed once you are back online.",
     "status": {
       "sent": "New",
-      "confirmed": "Confirmed",
+      "confirmed": "Invoiced",
       "delivered": "Delivered"
     },
     "loading": "Loading orders…",
