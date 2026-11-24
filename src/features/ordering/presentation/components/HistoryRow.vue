@@ -7,7 +7,7 @@ import { summarizeSentOrder } from '@core/ordering'
 
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
-import AppIcon from '@/shared/AppIcon.vue'
+import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import type { OrderStatus, PastOrder } from '../../model'
 import PastOrderLines from './PastOrderLines.vue'
 import { useOrderLocked } from '../views/sendState'
@@ -31,6 +31,8 @@ const statusStyle: Record<OrderStatus, string> = {
   confirmed: 'bg-ok-tint text-ok',
   delivered: 'bg-well text-ink',
 }
+
+const statusIcon: Record<OrderStatus, IconName> = { sent: 'send', confirmed: 'check', delivered: 'truck' }
 
 const statusLabel = computed(() => {
   if (props.order.status === 'sent') return t('order.status.sent')
@@ -62,8 +64,9 @@ const statusLabel = computed(() => {
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
         <span class="text-lg font-bold">{{ format.money(summary.total) }}</span>
         <span class="ml-auto flex flex-col items-end gap-0.5">
-          <span class="rounded-full px-3 py-1 text-sm font-semibold whitespace-nowrap" :class="statusStyle[order.status]">
-            {{ statusLabel }}
+          <span class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap" :class="statusStyle[order.status]">
+            <AppIcon :name="statusIcon[order.status]" :size="16" class="shrink-0" />
+            <span>{{ statusLabel }}</span>
           </span>
           <!-- When it was delivered: marked by the driver or the office, or the invoice signed. -->
           <span v-if="order.status === 'delivered' && order.deliveredAt" class="text-sm font-normal whitespace-nowrap text-muted">

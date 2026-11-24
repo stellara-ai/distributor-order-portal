@@ -79,7 +79,7 @@ const withNote = computed(() => view.value.filter(hasChefNote).length)
             <!-- One date per row: when a delivered order arrived (its flag says Delivered), otherwise the day it is due. -->
             <span
               class="tabular mt-0.5 block text-sm"
-              :class="isLate(order, office.today.value) ? 'font-semibold text-problem' : ''"
+              :class="isLate(order, office.today.value) ? 'text-problem' : ''"
             >
               <template v-if="order.status === 'delivered' && order.deliveredAt">
                 {{ format.dateTime(order.deliveredAt) }}

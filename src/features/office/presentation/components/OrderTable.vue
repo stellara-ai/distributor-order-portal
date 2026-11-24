@@ -152,7 +152,7 @@ const sortButton =
           <span class="block text-muted">{{ format.dateAndTime(order.sentAt).time }}</span>
         </td>
         <td class="px-2 py-2 whitespace-nowrap">
-          <span class="block" :class="isLate(order, today) ? 'font-semibold text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
+          <span class="block" :class="isLate(order, today) ? 'text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
           <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>
         </td>
         <td v-if="showDelivered" class="tabular px-2 py-2 text-sm whitespace-nowrap" :class="widerHidden">

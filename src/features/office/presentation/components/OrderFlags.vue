@@ -39,8 +39,10 @@ const style: Record<OrderFlag, string> = {
   officeChanged: 'bg-by-office-tint text-by-office',
 }
 
-// Only what needs attention has an icon, so where the order stands reads apart from it.
-const icons: Partial<Record<OrderFlag, IconName>> = {
+const icons: Record<OrderFlag, IconName> = {
+  sent: 'inbox',
+  confirmed: 'check',
+  delivered: 'truck',
   late: 'clock',
   unpriced: 'tag',
   request: 'chat',
@@ -58,7 +60,7 @@ const icons: Partial<Record<OrderFlag, IconName>> = {
       class="relative inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap"
       :class="style[flag]"
     >
-      <AppIcon v-if="icons[flag]" :name="icons[flag]" :size="14" class="shrink-0" />
+      <AppIcon :name="icons[flag]" :size="14" class="shrink-0" />
       <span :aria-hidden="spoken(flag) ? true : undefined">{{ label(flag) }}</span>
       <span v-if="spoken(flag)" class="sr-only">{{ spoken(flag) }}</span>
     </span>
