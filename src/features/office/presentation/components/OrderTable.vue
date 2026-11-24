@@ -175,7 +175,8 @@ const sortButton =
           <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
         </td>
         <td class="px-2 py-2">
-          <OrderFlags class="wide:min-w-42" :flags="otherFlags(order, today)" />
+          <!-- The extra room of a wide screen goes here before the location, so more flags fit on one line. -->
+          <OrderFlags class="wide:min-w-42 widest:min-w-72" :flags="otherFlags(order, today)" />
           <span v-if="order.deliveredAt" class="tabular mt-0.5 block text-xs text-muted wide:whitespace-nowrap" :class="showDelivered ? 'wider:hidden' : ''">
             {{ format.dateTime(order.deliveredAt) }}
           </span>

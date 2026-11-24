@@ -38,7 +38,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
     <!-- Paints the brand colour under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <header class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
-      <div class="mx-auto flex min-h-14 max-w-[90rem] items-center gap-2 desk:px-6">
+      <div class="mx-auto flex min-h-14 max-w-[112.5rem] items-center gap-2 desk:px-6">
         <RouterLink
           v-if="back"
           :to="back"

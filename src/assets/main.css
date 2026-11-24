@@ -190,6 +190,13 @@ html {
   }
 }
 
+/* A wide screen, about 1760 points: the office table's flags get the room to share a line. */
+@custom-variant widest {
+  @container app (width >= 110rem) {
+    @slot;
+  }
+}
+
 /* The platform floor for a phone (mobile-native): no tap flash, no zoom on inputs, no page bounce. */
 @layer base {
   html {
