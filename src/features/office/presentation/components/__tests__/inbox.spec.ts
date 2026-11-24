@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { filterOrders, hasChefNote, isLate, needsALook, totalIsPartial, nextToConfirm, orderFlags, orderNotes, otherFlags, progress, sortOrders } from '../inbox'
+import { filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, otherFlags, progress, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -256,8 +256,8 @@ describe("an order's flags", () => {
     const lines = base.lines.map((line) => ({ ...line, change: { originalQuantity: 2000, changedAt: '2026-11-20T15:00:00Z' } }))
     const changed = { lines, chefChange: { at: '2026-11-20T14:00:00Z', by: 'Ana Ruiz', before } }
     expect(otherFlags(order('a', changed), today)).toEqual(['clientChanged', 'officeChanged'])
-    expect(otherFlags(order('a', { ...changed, status: 'confirmed' }), today)).toEqual(['officeChanged'])
-    expect(otherFlags(order('a', { ...changed, status: 'delivered' }), today)).toEqual([])
+    expect(otherFlags(order('a', { ...changed, status: 'confirmed' }), today)).toEqual(['confirmed', 'officeChanged'])
+    expect(otherFlags(order('a', { ...changed, status: 'delivered' }), today)).toEqual(['confirmed', 'delivered'])
   })
 })
 
@@ -295,5 +295,31 @@ describe('an order with nothing to invoice', () => {
 describe('a delivered order', () => {
   it('says it was invoiced too', () => {
     expect(orderFlags(order('a', { status: 'delivered' }), '2026-11-20')).toEqual(['confirmed', 'delivered'])
+  })
+})
+
+describe('an order invoiced without a price', () => {
+  const today = '2026-11-20'
+  const unpriced = order('a', { status: 'confirmed', products: [[100, 1000], [null, 2000]] })
+
+  it('stays to be looked at until it is priced, and is still invoiced', () => {
+    expect(needsPrice(unpriced)).toBe(true)
+    expect(refs(filterOrders([unpriced], 'needsLook', today))).toEqual(['a'])
+    expect(refs(filterOrders([unpriced], 'confirmed', today))).toEqual(['a'])
+    expect(otherFlags(unpriced, today)).toEqual(['confirmed', 'unpriced'])
+  })
+
+  it('leaves once every line has one, and a request counts too', () => {
+    const priced = order('a', { status: 'confirmed' })
+    expect(refs(filterOrders([priced], 'needsLook', today))).toEqual([])
+    expect(needsPrice(order('b', { status: 'confirmed', requests: [1000] }))).toBe(true)
+    expect(needsPrice(order('c', { status: 'delivered', products: [[null, 1000]] }))).toBe(false)
+  })
+})
+
+describe('the progress of a day with a late order', () => {
+  it('counts it, so the bar is never full while one waits', () => {
+    const list = [order('late', { deliveryDate: '2026-11-18' }), order('done', { status: 'confirmed' })]
+    expect(progress(list, '2026-11-20')).toEqual({ confirmed: 1, total: 2 })
   })
 })

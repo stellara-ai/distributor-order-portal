@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { PastOrder } from '../index'
-import { addContents, contentsOf, type DraftContents, heldByOffice, mergeContents, productsWithOrder, sameContents } from '../change'
+import { addContents, askedQuantities, contentsOf, type DraftContents, heldByOffice, mergeContents, productsWithOrder, sameContents } from '../change'
 
 const name = { en: 'Milk', es: 'Leche' }
 const unit = { en: 'Gallon', es: 'Galón' }
@@ -90,5 +90,20 @@ describe('the products while an order is changed', () => {
     ]
     const shown = productsWithOrder(products, order({ lines: [line('milk', 1000, 400), line('queso', 1000, null), line('gone', 1000, 700)] }))
     expect(shown.map((product) => [product.id, product.unitPrice])).toEqual([['milk', 400], ['queso', 1200], ['gone', 700]])
+  })
+})
+
+describe('ordering again', () => {
+  it('repeats what the chef asked for, whatever the office made of it', () => {
+    const changedAt = '2026-11-23T15:00:00Z'
+    const past = order({
+      lines: [
+        { ...line('romaine', 0), change: { originalQuantity: 2000, reason: 'substitution', changedAt } },
+        { ...line('milk', 12000), change: { originalQuantity: 24000, changedAt } },
+        { ...line('lime', 2000), added: { at: changedAt, substitutes: 'romaine' } },
+        line('eggs', 2000),
+      ],
+    })
+    expect(askedQuantities(past)).toEqual({ romaine: 2000, milk: 24000, eggs: 2000 })
   })
 })

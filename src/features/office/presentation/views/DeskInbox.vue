@@ -9,7 +9,7 @@ import { hasSomethingToInvoice } from '@core/invoicing'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterOrders, hasChefNote, type InboxFilter, isLate, needsALook, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
+import { filterOrders, hasChefNote, type InboxFilter, isLate, needsALook, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderDetail from '../components/OrderDetail.vue'
@@ -126,7 +126,7 @@ function detailLines(): HTMLElement[] {
 watch(
   () => selected.value?.reference,
   () => {
-    if (selected.value && needsALook(selected.value)) firstLineToLook()?.scrollIntoView({ block: 'nearest' })
+    if (selected.value && (needsALook(selected.value) || needsPrice(selected.value))) firstLineToLook()?.scrollIntoView({ block: 'nearest' })
   },
   { flush: 'post' },
 )

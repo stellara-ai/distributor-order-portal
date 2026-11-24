@@ -12,13 +12,13 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
-import { isLate, needsALook, orderFlags, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
+import { isLate, needsALook, needsPrice, orderFlags, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 
 /**
  * The desk's order table: one row per order, sortable by any column. The last
  * column is what to do: a new order with no notes shows Confirm, one that needs a
- * look shows Review, which opens it at the line to look at. Only the views that mix
+ * look shows Review, which opens it at the line to look at, as does one invoiced without a price. Only the views that mix
  * statuses (Confirmed, All) show the other orders' status there, under a Status heading.
  */
 const props = defineProps<{
@@ -188,7 +188,7 @@ const sortButton =
             {{ confirming === order.reference ? t('office.confirming') : t('office.confirmShort') }}
           </button>
           <button
-            v-else-if="order.status === 'sent'"
+            v-else-if="order.status === 'sent' || needsPrice(order)"
             type="button"
             class="pressable min-h-11 min-w-24 rounded-lg border border-waiting bg-ground px-3 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
             :aria-label="`${t('office.review')}: ${order.location.name}`"

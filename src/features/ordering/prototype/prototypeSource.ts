@@ -1,5 +1,5 @@
 import { askToCancel, withdrawCancel } from '@core/cancelRequest'
-import { applyChefChange } from '@core/chefChanges'
+import { applyChefChange, asked } from '@core/chefChanges'
 import { type DeliveryTime, deliveryTimeFor, mayDeliverOn } from '@core/delivery'
 import { usualFromHistory } from '@core/usual'
 
@@ -70,7 +70,14 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     getUsual: (locationId) =>
       call(() =>
         usualFromHistory(
-          book.ordersFor(locationId).filter((order) => order.status !== 'canceled').map((order) => ({ orderedOn: miamiDay(order.sentAt), lines: order.lines.filter((line) => !line.added) })),
+          // What the chef asked for, never what the office made of it.
+          book
+            .ordersFor(locationId)
+            .filter((order) => order.status !== 'canceled')
+            .map((order) => ({
+              orderedOn: miamiDay(order.sentAt),
+              lines: order.lines.map((line) => ({ productId: line.productId, quantity: asked(line) })),
+            })),
           today,
         ),
       ),

@@ -90,8 +90,8 @@ export function canChefChange(status: OrderStatus): boolean {
   return status === 'sent'
 }
 
-/** What the chef asked for on a line, whatever the office made of it. */
-function asked(line: { quantity: Thousandths; change?: LineChange; added?: AddedByOffice }): Thousandths {
+/** What the chef asked for on a line, whatever the office made of it: nothing, on a line the office added. */
+export function asked(line: { quantity: Thousandths; change?: LineChange; added?: AddedByOffice }): Thousandths {
   return line.added ? 0 : line.change?.originalQuantity ?? line.quantity
 }
 

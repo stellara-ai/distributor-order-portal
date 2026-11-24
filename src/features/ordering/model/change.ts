@@ -3,6 +3,7 @@
  * whether the chef changed anything, and how the chef's changes meet someone else's.
  */
 
+import { asked } from '@core/chefChanges'
 import { choiceOf, type DeliveryTimeChoice, sameChoice } from '@core/delivery'
 import type { Thousandths } from '@core/money'
 
@@ -26,6 +27,11 @@ export function contentsOf(order: PastOrder): DraftContents {
     deliveryTime: choiceOf(order.deliveryTime),
     note: order.note,
   }
+}
+
+/** The products a chef asked for on an order and how many, as the chef sent it: what "Order again" repeats, whatever the office changed, removed or sent instead. */
+export function askedQuantities(order: PastOrder): Record<string, Thousandths> {
+  return Object.fromEntries(order.lines.map((line) => [line.productId, asked(line)]).filter(([, quantity]) => quantity !== 0))
 }
 
 const requestQuantities = (contents: DraftContents): Record<string, Thousandths> =>

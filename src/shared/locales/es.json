@@ -375,6 +375,7 @@
     "withNote": "1 tiene una nota | {n} tienen notas",
     "readyEmpty": "Nada listo. 1 pedido por revisar. | Nada listo. {n} pedidos por revisar.",
     "showThem": "Verlo | Verlos",
+    "setPrice": "Poner precio",
     "confirmWithoutPrice": "Facturar sin precio",
     "readyToConfirm": "1 listo para facturar | {n} listos para facturar",
     "deliveryTimes": {

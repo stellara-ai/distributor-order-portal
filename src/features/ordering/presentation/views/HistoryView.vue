@@ -3,13 +3,12 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import type { Thousandths } from '@core/money'
-
 import { useFormat } from '@/shared/format'
 import { usePreferencesStore } from '@/shared/preferences'
 import { useDesk } from '@/shared/useDesk'
 import { useHistoryQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
+import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
 import ListStatus from '../components/ListStatus.vue'
@@ -77,11 +76,8 @@ function apply(past: PastOrder) {
   const key = order.draftKey.value
   if (!key || order.change.value) return
   // A product the business no longer lists is left out.
-  const quantities: Record<string, Thousandths> = {}
-  for (const line of past.lines) {
-    if (order.productsById.value.has(line.productId)) quantities[line.productId] = line.quantity
-  }
-  order.drafts.replaceQuantities(key, quantities)
+  const listed = Object.entries(askedQuantities(past)).filter(([productId]) => order.productsById.value.has(productId))
+  order.drafts.replaceQuantities(key, Object.fromEntries(listed))
   router.push({ name: backTo.value })
 }
 </script>

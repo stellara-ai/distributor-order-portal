@@ -9,13 +9,14 @@ import { orderHasChanges } from '@core/orderChanges'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
 import CancelQuestion from './CancelQuestion.vue'
-import { needsALook } from './inbox'
+import { needsALook, needsPrice } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
+import { firstLineToLook } from './review'
 
 /**
  * What the office can do with the open order, the same on every screen: invoice it, in
  * one press that says when a price is missing; or answer the kitchen's cancel request
- * first. Otherwise, where the order stands.
+ * first. An invoiced order still without a price asks for it. Otherwise, where the order stands.
  */
 const props = defineProps<{
   order: OfficeOrder
@@ -86,6 +87,15 @@ const spoken = computed(() =>
         </template>
       </button>
     </template>
+    <button
+      v-else-if="needsPrice(order)"
+      type="button"
+      class="pressable flex min-h-13 w-full items-center justify-center rounded-xl border-2 border-waiting bg-ground px-3 text-lg font-bold text-waiting active:bg-waiting-tint disabled:opacity-60"
+      :disabled="disabled"
+      @click="firstLineToLook()?.click()"
+    >
+      {{ t('office.setPrice') }}
+    </button>
     <p v-else class="flex min-h-13 items-center justify-center">
       <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
     </p>

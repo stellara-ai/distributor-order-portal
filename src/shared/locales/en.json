@@ -375,6 +375,7 @@
     "withNote": "1 has a note | {n} have notes",
     "readyEmpty": "Nothing ready. 1 order to review. | Nothing ready. {n} orders to review.",
     "showThem": "Show it | Show them",
+    "setPrice": "Set price",
     "confirmWithoutPrice": "Invoice without price",
     "readyToConfirm": "1 ready to invoice | {n} ready to invoice",
     "deliveryTimes": {
