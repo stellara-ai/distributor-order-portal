@@ -76,7 +76,7 @@
       "usual": "Usual",
       "quantity": "Cant."
     },
-    "noPrice": "Sin precio aún",
+    "noPrice": "Sin precio",
     "usualInline": "Usual: {quantity}",
     "useUsual": "{product}: usar la cantidad usual, {quantity}",
     "decrease": "Uno menos: {product}",
@@ -248,7 +248,7 @@
       "amount": "Importe"
     },
     "requestsNote": "Solicitudes a la oficina: no están en el catálogo. Ponga su precio antes de facturar.",
-    "unpricedNote": "{n} producto sin precio. Póngalo antes de facturar. | {n} productos sin precio. Póngalos antes de facturar.",
+    "unpricedNote": "{n} producto sin precio | {n} productos sin precio",
     "confirm": "Confirmar pedido",
     "confirmShort": "Confirmar",
     "confirmNext": "Confirmar y seguir",

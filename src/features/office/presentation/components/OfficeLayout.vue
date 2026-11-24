@@ -83,7 +83,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       <span>{{ t('office.offline') }}</span>
     </p>
 
-    <main class="min-h-0 flex-1" :class="$slots.bar ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] desk:pb-0' : ''">
+    <main class="min-h-0 flex-1" :class="$slots.bar ? 'pb-[calc(7rem+env(safe-area-inset-bottom,0px))] @max-[20rem]/app:pb-[calc(9.5rem+env(safe-area-inset-bottom,0px))] desk:pb-0' : ''">
       <slot />
     </main>
 

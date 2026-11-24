@@ -128,19 +128,20 @@ async function confirmNext() {
     </div>
 
     <template v-if="current" #bar>
-      <div class="flex gap-3">
+      <!-- "Confirm without price" needs its line: where it cannot share it, Skip goes below. -->
+      <div class="flex gap-2" :class="needsALook(current) ? '@max-[20rem]/app:flex-col-reverse' : ''">
         <button
           v-if="queue.length > 1"
           type="button"
-          class="pressable min-h-13 rounded-xl border border-line-strong px-5 font-semibold active:bg-well"
+          class="pressable min-h-13 rounded-xl border border-line-strong px-3.5 font-semibold active:bg-well"
           @click="skip"
         >
           {{ t('office.skip') }}
         </button>
         <button
           type="button"
-          class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl px-5 text-lg font-bold disabled:bg-well disabled:text-faint"
-          :class="needsALook(current) ? 'bg-waiting text-ground active:opacity-90' : 'bg-brand text-on-brand active:bg-brand-press'"
+          class="pressable flex min-h-13 flex-1 items-center justify-center rounded-xl px-3 text-lg font-bold whitespace-nowrap disabled:bg-well disabled:text-faint"
+          :class="needsALook(current) ? 'bg-waiting text-ground active:opacity-90 @max-[22rem]/app:text-base' : 'bg-brand text-on-brand active:bg-brand-press'"
           :disabled="office.confirming.value === current.reference || !office.online.value"
           :aria-label="office.confirming.value === current.reference || needsALook(current) ? undefined : t('office.confirmNext')"
           @click="confirmNext"

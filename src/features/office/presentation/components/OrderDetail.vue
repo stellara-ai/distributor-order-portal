@@ -9,6 +9,7 @@ import { summarizeSentOrder } from '@core/ordering'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
+import { quantityColumn } from '@/shared/quantityColumn'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
@@ -61,6 +62,8 @@ const rows = computed<EditorLine[]>(() => [
       change: request.change,
     })),
 ])
+
+const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 3)} minmax(0, 1fr)`)
 
 function rowKey(row: EditorLine): string {
   return row.target.kind === 'product' ? `p-${row.target.productId}` : `r-${row.target.requestId}`
@@ -130,7 +133,8 @@ function rowKey(row: EditorLine): string {
     </component>
 
     <div
-      class="mt-5 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-3 border-b border-line-strong pr-3 pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"
+      :style="{ gridTemplateColumns: columns }"
+      class="mt-5 grid gap-x-3 border-b border-line-strong pr-3 pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"
     >
       <span class="text-right">{{ t('office.lines.quantity') }}</span>
       <span class="flex justify-between gap-3">
@@ -150,7 +154,8 @@ function rowKey(row: EditorLine): string {
           :type="editable ? 'button' : undefined"
           :data-line="editable ? '' : undefined"
           :data-needs-look="editable && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
-          class="grid w-full grid-cols-[3rem_minmax(0,1fr)] items-baseline gap-x-3 py-2.5 pr-3 text-left"
+          :style="{ gridTemplateColumns: columns }"
+          class="grid w-full items-baseline gap-x-3 py-2.5 pr-3 text-left"
           :class="[
             editable ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
             row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
@@ -170,8 +175,9 @@ function rowKey(row: EditorLine): string {
             </span>
             <span class="flex flex-wrap items-baseline justify-between gap-x-3">
               <span class="text-sm text-muted">
-                {{ row.unit ?? t('office.notInCatalog')
-                }}<template v-if="row.unitPrice !== null">{{ t('order.summary.separator') }}{{ format.money(row.unitPrice) }}</template>
+                <!-- The dot stays with the price when it goes to a second line. -->
+                {{ row.unit ?? t('office.notInCatalog') }}
+                <span v-if="row.unitPrice !== null" class="whitespace-nowrap">{{ t('order.summary.separator').trim() }} {{ format.money(row.unitPrice) }}</span>
               </span>
               <span
                 v-if="row.quantity > 0"
@@ -190,9 +196,9 @@ function rowKey(row: EditorLine): string {
       </li>
     </ul>
 
-    <p class="mt-3 flex items-baseline justify-between gap-3 pr-3">
-      <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
-      <span class="text-right">
+    <p class="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 pr-3">
+      <span class="text-sm whitespace-nowrap text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
+      <span class="ml-auto text-right">
         <span class="tabular block text-2xl font-bold">{{ format.money(summary.total) }}</span>
         <span v-if="totalIsPartial(order)" class="block text-sm text-muted">{{ t('office.soFar') }}</span>
       </span>

@@ -76,7 +76,7 @@
       "usual": "Usual",
       "quantity": "Qty"
     },
-    "noPrice": "No price yet",
+    "noPrice": "No price",
     "usualInline": "Usual: {quantity}",
     "useUsual": "{product}: use the usual quantity, {quantity}",
     "decrease": "One less: {product}",
@@ -248,7 +248,7 @@
       "amount": "Amount"
     },
     "requestsNote": "Requests to the office: not in the catalog. Set their price before invoicing.",
-    "unpricedNote": "{n} product has no price yet. Price it before invoicing. | {n} products have no price yet. Price them before invoicing.",
+    "unpricedNote": "{n} product without a price | {n} products without a price",
     "confirm": "Confirm order",
     "confirmShort": "Confirm",
     "confirmNext": "Confirm and next",

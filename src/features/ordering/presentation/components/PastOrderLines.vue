@@ -8,6 +8,7 @@ import { summarizeSentOrder } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
+import { quantityColumn } from '@/shared/quantityColumn'
 import type { PastOrder } from '../../model'
 import { removalReasonLabel } from '@/shared/removalReason'
 
@@ -29,7 +30,7 @@ interface Row {
   /** Under the name: the unit, or what a request means for its price. */
   detail: string
   quantity: number
-  /** The amount, or "No price yet"; empty for a request the office has not priced. */
+  /** The amount, or "No price"; empty for a request the office has not priced. */
   amount: string
   unpriced: boolean
   change?: LineChange
@@ -60,13 +61,15 @@ const rows = computed<Row[]>(() => [
       }
     }),
 ])
+
+const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 2.5)} minmax(0, 1fr)`)
 </script>
 
 <template>
   <!-- In a panel of fixed height the products scroll and the total stays in view. -->
   <div class="flex min-h-0 flex-col">
     <ul class="min-h-0 overflow-y-auto overscroll-contain">
-      <li v-for="row in rows" :key="row.key" class="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-3 border-b border-line py-2 last:border-0">
+      <li v-for="row in rows" :key="row.key" :style="{ gridTemplateColumns: columns }" class="grid gap-x-3 border-b border-line py-2 last:border-0">
         <span class="tabular text-right">
           <span class="block font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">{{ format.quantity(row.quantity) }}</span>
           <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
