@@ -231,11 +231,15 @@
     "sortBy": "Sort by {column}",
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "notes": {
-      "requests": "{n} request | {n} requests",
-      "unpriced": "{n} no price | {n} no price",
-      "chefChanged": "Changed",
-      "chefNote": "Note"
+    "flags": {
+      "late": "Late",
+      "unpriced": "No price",
+      "request": "Request",
+      "note": "Note",
+      "clientChanged": "Client changed",
+      "officeChanged": "Office changed",
+      "client": "Client",
+      "office": "Office"
     },
     "orderRef": "Order {reference}",
     "due": "Due",
@@ -295,7 +299,8 @@
       "saving": "Saving…",
       "stale": "Not saved. This order has changed. Close this and look at it again."
     },
-    "sentBy": "Sent {time} by {name}",
+    "sentAt": "Sent {time}",
+    "sentBy": "by {name}",
     "contact": {
       "open": "How to reach {name}",
       "call": "Call",
@@ -322,7 +327,6 @@
       "changed": "Not confirmed. The order changed.",
       "see": "See order"
     },
-    "late": "Late",
     "soFar": "so far",
     "confirmAll": "Confirm 1 | Confirm all {n}",
     "withNote": "1 has a note | {n} have notes",

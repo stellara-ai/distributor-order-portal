@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { filterOrders, hasChefNote, isLate, needsALook, totalIsPartial, nextToConfirm, orderNotes, progress, sortOrders } from '../inbox'
+import { filterOrders, hasChefNote, isLate, needsALook, totalIsPartial, nextToConfirm, orderFlags, orderNotes, otherFlags, progress, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -233,5 +233,30 @@ describe('a note from the chef', () => {
   it('leaves the order where it was: Ready when nothing else needs a look', () => {
     expect(needsALook(order('a', { note: 'Back door' }))).toBe(false)
     expect(refs(filterOrders([order('a', { note: 'Back door' })], 'ready', '2026-11-20'))).toEqual(['a'])
+  })
+})
+
+describe("an order's flags", () => {
+  const today = '2026-11-21'
+
+  it('start with where the order stands', () => {
+    expect(orderFlags(order('a'), today)).toEqual(['sent'])
+    expect(orderFlags(order('b', { status: 'confirmed' }), today)).toEqual(['confirmed'])
+    expect(otherFlags(order('c'), today)).toEqual([])
+  })
+
+  it('say each thing that qualifies it, once', () => {
+    const busy = order('a', { deliveryDate: '2026-11-20', products: [[null, 1000], [null, 2000]], requests: [1000, 1000], note: 'Back door' })
+    expect(otherFlags(busy, today)).toEqual(['late', 'unpriced', 'request', 'note'])
+  })
+
+  it('tell who changed it: the client until it is confirmed, the office until it is delivered', () => {
+    const base = order('a')
+    const before = { deliveryDate: base.deliveryDate, note: '', lines: base.lines, requests: [] }
+    const lines = base.lines.map((line) => ({ ...line, change: { originalQuantity: 2000, changedAt: '2026-11-20T15:00:00Z' } }))
+    const changed = { lines, chefChange: { at: '2026-11-20T14:00:00Z', by: 'Ana Ruiz', before } }
+    expect(otherFlags(order('a', changed), today)).toEqual(['clientChanged', 'officeChanged'])
+    expect(otherFlags(order('a', { ...changed, status: 'confirmed' }), today)).toEqual(['officeChanged'])
+    expect(otherFlags(order('a', { ...changed, status: 'delivered' }), today)).toEqual([])
   })
 })

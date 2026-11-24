@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { lineAmount } from '@core/money'
 import { canChangeOrder } from '@core/orderChanges'
-import { summarizeSentOrder } from '@core/ordering'
+import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
@@ -13,10 +13,10 @@ import { quantityColumn } from '@/shared/quantityColumn'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
-import { orderNotes, totalIsPartial } from './inbox'
+import { orderFlags, orderNotes, totalIsPartial } from './inbox'
 import ChefChanges from './ChefChanges.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
-import OfficeStatusChip from './OfficeStatusChip.vue'
+import OrderFlags from './OrderFlags.vue'
 import { goToLook } from './review'
 import SenderContact from './SenderContact.vue'
 
@@ -29,8 +29,8 @@ import SenderContact from './SenderContact.vue'
 const props = defineProps<{
   order: OfficeOrder
   deliveryLabel: string
-  /** Its delivery day passed while it waited to be confirmed. */
-  late: boolean
+  /** Today in the business's time zone, to tell an order whose delivery day passed while it waited to be confirmed. */
+  today: IsoDate | undefined
 }>()
 
 const { t, locale } = useI18n()
@@ -39,6 +39,7 @@ const editor = ref<InstanceType<typeof LineEditor>>()
 
 const summary = computed(() => summarizeSentOrder(props.order))
 const notes = computed(() => orderNotes(props.order))
+const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
 const editable = computed(() => canChangeOrder(props.order.status))
 
@@ -74,9 +75,9 @@ function rowKey(row: EditorLine): string {
   <article :aria-labelledby="`order-${order.reference}`">
     <!-- On a desk the order's name stays in view while its lines scroll, so a jump to a line never loses which order it is. -->
     <header
-      class="flex flex-wrap items-start justify-between gap-x-3 gap-y-1 desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:bg-ground desk:px-6 desk:pt-5 desk:pb-3"
+      class="desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:bg-ground desk:px-6 desk:pt-5 desk:pb-3"
     >
-      <div class="min-w-0">
+      <div>
         <h2 :id="`order-${order.reference}`" class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
           {{ order.location.name }}
         </h2>
@@ -84,17 +85,17 @@ function rowKey(row: EditorLine): string {
           {{ order.location.clientName }}{{ t('order.summary.separator') }}{{ t('office.orderRef', { reference: order.reference }) }}
         </p>
         <SenderContact :order="order" />
+        <OrderFlags class="mt-2" :flags="flags" />
+        <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ format.shortDateTime(order.deliveredAt) }}</p>
       </div>
-      <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" class="mt-1" />
     </header>
 
     <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
       <div>
         <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.due') }}</dt>
-        <dd class="font-semibold" :class="late ? 'text-problem' : ''">
+        <dd class="font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">
           <span class="block">{{ deliveryLabel }}</span>
           <span v-if="order.deliveryTime" class="block"><DeliveryTimeText :time="order.deliveryTime" /></span>
-          <span v-if="late" class="block text-sm">{{ t('office.late') }}</span>
         </dd>
       </div>
       <div>

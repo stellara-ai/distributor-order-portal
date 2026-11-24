@@ -59,6 +59,13 @@
   --color-ok-tint: #dff5e6;
   --color-problem: #b42318;
   --color-problem-tint: #fde8e6;
+  /* An order's flags: new, and changed by the client or by the office. */
+  --color-new: #0b4f9e;
+  --color-new-tint: #e0edfb;
+  --color-by-client: #6b21a8;
+  --color-by-client-tint: #f1e4fb;
+  --color-by-office: #0f5f66;
+  --color-by-office-tint: #d9f2f2;
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
 }
@@ -86,6 +93,12 @@
   --color-ok-tint: #11301e;
   --color-problem: #ff9b91;
   --color-problem-tint: #3a1613;
+  --color-new: #8ec5ff;
+  --color-new-tint: #10294a;
+  --color-by-client: #d3b3ff;
+  --color-by-client-tint: #2c1a45;
+  --color-by-office: #7fdbe0;
+  --color-by-office-tint: #0d3134;
 
   --brand-text: color-mix(in oklab, var(--brand-primary) 55%, white);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 20%, var(--color-ground));
@@ -106,6 +119,9 @@
   --color-waiting: #5c3200;
   --color-ok: #0b4424;
   --color-problem: #8a130b;
+  --color-new: #073570;
+  --color-by-client: #4a1478;
+  --color-by-office: #0a4146;
 
   --brand-action: color-mix(in oklab, var(--brand-primary) 62%, black);
   --brand-text: color-mix(in oklab, var(--brand-primary) 62%, black);

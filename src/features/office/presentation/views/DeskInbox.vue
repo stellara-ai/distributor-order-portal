@@ -262,7 +262,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <OrderDetail
             :order="selected"
             :delivery-label="office.deliveryLabel(selected.deliveryDate, 'long')"
-            :late="isLate(selected, office.today.value)"
+            :today="office.today.value"
           />
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>

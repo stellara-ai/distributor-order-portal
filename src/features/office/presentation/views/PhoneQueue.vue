@@ -6,7 +6,7 @@ import { orderHasChanges } from '@core/orderChanges'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
-import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
+import { filterOrders, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import { useOffice } from './useOffice'
@@ -110,7 +110,7 @@ async function confirmNext() {
           :key="current.reference"
           :order="current"
           :delivery-label="office.deliveryLabel(current.deliveryDate, 'long')"
-          :late="isLate(current, office.today.value)"
+          :today="office.today.value"
         />
         <div v-else class="py-12 text-center">
           <span class="mx-auto flex size-14 items-center justify-center rounded-full bg-ok-tint text-ok">

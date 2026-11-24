@@ -10,8 +10,8 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
-import { hasChefNote, isLate, needsALook, orderNotes, type Sort, type SortKey, totalIsPartial } from './inbox'
-import OfficeStatusChip from './OfficeStatusChip.vue'
+import { isLate, needsALook, orderFlags, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
+import OrderFlags from './OrderFlags.vue'
 
 /**
  * The desk's order table: one row per order, sortable by any column. The last
@@ -72,16 +72,6 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
   return props.sort.direction === 'asc' ? 'ascending' : 'descending'
 }
 
-/** Each note on its own line and never broken inside, so "1 without price" stays whole. */
-function noteLines(order: OfficeOrder): string[] {
-  const notes = orderNotes(order)
-  const lines: string[] = []
-  if (notes.requests > 0) lines.push(t('office.notes.requests', notes.requests))
-  if (notes.unpriced > 0) lines.push(t('office.notes.unpriced', notes.unpriced))
-  return lines
-}
-
-
 const sortButton =
   'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase active:bg-well'
 </script>
@@ -108,21 +98,21 @@ const sortButton =
             <AppIcon v-if="sort.key === column.key" :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" :size="14" class="text-ink" />
           </button>
         </th>
-        <th scope="col" class="px-2 text-left text-xs font-bold tracking-wide text-muted uppercase">
-          {{ t('office.columns.notes') }}
-        </th>
-        <th v-if="!showStatus" scope="col" class="px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
-        <th v-else scope="col" class="px-2 text-right" :aria-sort="ariaSort('status')">
+        <!-- Where statuses mix, the flags start with the status, and the heading sorts by it. -->
+        <th scope="col" class="px-2 text-left text-xs font-bold tracking-wide text-muted uppercase" :aria-sort="showStatus ? ariaSort('status') : undefined">
           <button
+            v-if="showStatus"
             type="button"
             :class="sortButton"
             :aria-label="t('office.sortBy', { column: t('office.columns.status') })"
             @click="emit('sort', 'status')"
           >
-            <span>{{ t('office.columns.status') }}</span>
+            <span>{{ t('office.columns.notes') }}</span>
             <AppIcon v-if="sort.key === 'status'" :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" :size="14" class="text-ink" />
           </button>
+          <template v-else>{{ t('office.columns.notes') }}</template>
         </th>
+        <th scope="col" class="px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
       </tr>
     </thead>
     <tbody>
@@ -164,7 +154,6 @@ const sortButton =
         <td class="px-2 py-2 whitespace-nowrap">
           <span class="block" :class="isLate(order, today) ? 'font-semibold text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
           <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>
-          <span v-if="isLate(order, today)" class="block text-sm font-semibold text-problem">{{ t('office.late') }}</span>
         </td>
         <td v-if="showDelivered" class="tabular px-2 py-2 text-sm whitespace-nowrap" :class="widerHidden">
           <template v-if="order.deliveredAt">
@@ -178,12 +167,11 @@ const sortButton =
           <span class="block">{{ format.money(summarizeSentOrder(order).total) }}</span>
           <span v-if="totalIsPartial(order)" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
         </td>
-        <td class="px-2 py-2 text-sm font-semibold text-waiting">
-          <span v-if="order.chefChange && order.status === 'sent'" class="block whitespace-nowrap text-ink">{{ t('office.notes.chefChanged') }}</span>
-          <span v-if="hasChefNote(order)" class="flex items-center gap-1 whitespace-nowrap text-ink">
-            <AppIcon name="note" :size="16" class="shrink-0" />{{ t('office.notes.chefNote') }}
+        <td class="px-2 py-2">
+          <OrderFlags compact :flags="showStatus ? orderFlags(order, today) : otherFlags(order, today)" />
+          <span v-if="order.deliveredAt" class="tabular mt-0.5 block text-xs text-muted wide:whitespace-nowrap" :class="showDelivered ? 'wider:hidden' : ''">
+            {{ format.shortDateTime(order.deliveredAt) }}
           </span>
-          <span v-for="line in noteLines(order)" :key="line" class="block whitespace-nowrap">{{ line }}</span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
         <td class="px-2 py-2 text-right">
@@ -206,7 +194,6 @@ const sortButton =
           >
             {{ t('office.review') }}
           </button>
-          <OfficeStatusChip v-else :status="order.status" :delivered-at="order.deliveredAt" :time-class="showDelivered ? 'wider:hidden' : ''" />
         </td>
       </tr>
     </tbody>

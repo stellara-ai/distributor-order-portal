@@ -5,7 +5,9 @@
  */
 
 import { summarizeOrder, summarizeSentOrder } from '@core/ordering'
+import { orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
+import type { OrderStatus } from '@core/orderStatus'
 
 import type { AppLocale } from '@/shared/i18n'
 import type { OfficeOrder } from '../../model'
@@ -134,4 +136,27 @@ export function nextToConfirm(view: readonly OfficeOrder[], afterReference: stri
 export function progress(orders: readonly OfficeOrder[], today: IsoDate): { confirmed: number; total: number } {
   const ahead = orders.filter((order) => order.status !== 'delivered' && order.deliveryDate >= today)
   return { confirmed: ahead.filter((order) => order.status === 'confirmed').length, total: ahead.length }
+}
+
+/** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, who changed it. */
+export type OrderFlag = OrderStatus | 'late' | 'unpriced' | 'request' | 'note' | 'clientChanged' | 'officeChanged'
+
+export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
+  const notes = orderNotes(order)
+  const flags: [OrderFlag, boolean][] = [
+    [order.status, true],
+    ['late', isLate(order, today)],
+    ['unpriced', notes.unpriced > 0],
+    ['request', notes.requests > 0],
+    ['note', hasChefNote(order)],
+    // The client's change is news until the office confirms the order; the office's own matters until it is delivered.
+    ['clientChanged', order.chefChange !== undefined && order.status === 'sent'],
+    ['officeChanged', orderHasChanges(order) && order.status !== 'delivered'],
+  ]
+  return flags.filter(([, applies]) => applies).map(([flag]) => flag)
+}
+
+/** The flags without where the order stands, for a list of orders that all stand in the same place. */
+export function otherFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
+  return orderFlags(order, today).slice(1)
 }

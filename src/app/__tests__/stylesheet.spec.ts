@@ -58,4 +58,11 @@ describe('the colours of a control', () => {
     expect(contrast(colours.tap as string, colours.well as string)).toBeGreaterThanOrEqual(1.15)
     expect(contrast(colours.ink as string, colours.tap as string)).toBeGreaterThanOrEqual(7)
   })
+
+  it.each(['light', 'dark', 'contrast'] as const)('keep every flag of an order readable in the %s appearance', (name) => {
+    const colours = theme(name)
+    const least = name === 'contrast' ? 7 : 4.5
+    const flags = ['new', 'ok', 'problem', 'waiting', 'by-client', 'by-office']
+    expect(flags.filter((flag) => contrast(colours[flag] as string, colours[`${flag}-tint`] as string) < least)).toEqual([])
+  })
 })

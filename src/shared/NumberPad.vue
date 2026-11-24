@@ -11,6 +11,8 @@ const props = defineProps<{
   maxDigits?: number
   /** The last key's label; "Done" unless the screen says otherwise. */
   doneLabel?: string
+  /** What is being done, such as "Saving…": the last key shows a spinner, whose width never changes, and says this aloud. */
+  busyLabel?: string
 }>()
 const emit = defineEmits<{ change: [value: number]; done: []; cancel: [] }>()
 
@@ -22,6 +24,10 @@ const root = ref<HTMLElement>()
 function press(key: string) {
   state = pressKey(state, key)
   emit('change', state.value)
+}
+
+function done() {
+  if (!props.busyLabel) emit('done')
 }
 
 /** The row or dialog the pad belongs to: keys pressed outside it are not the pad's. */
@@ -47,7 +53,7 @@ function onKey(event: KeyboardEvent) {
   const action = keypadAction(event, focusFor(event.target))
   if (action === undefined) return
   event.preventDefault()
-  if (action === 'done') emit('done')
+  if (action === 'done') done()
   else if (action === 'cancel') emit('cancel')
   else press(action.press)
 }
@@ -108,9 +114,17 @@ const keyClass =
     <button
       type="button"
       class="pressable flex h-12 items-center justify-center rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press"
-      @click="emit('done')"
+      :aria-label="busyLabel"
+      :aria-disabled="busyLabel ? true : undefined"
+      @click="done"
     >
-      {{ doneLabel ?? t('order.pad.done') }}
+      <template v-if="busyLabel">
+        <span class="size-6 animate-spin rounded-full border-3 border-on-brand/35 border-t-on-brand motion-reduce:hidden" aria-hidden="true" />
+        <!-- Where motion is off, a still ring would not read as busy. -->
+        <AppIcon name="more" class="hidden motion-reduce:block" />
+      </template>
+      <template v-else>{{ doneLabel ?? t('order.pad.done') }}</template>
     </button>
+    <span class="sr-only" role="status">{{ busyLabel }}</span>
   </div>
 </template>

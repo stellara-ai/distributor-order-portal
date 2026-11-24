@@ -231,11 +231,15 @@
     "sortBy": "Ordenar por {column}",
     "today": "Hoy",
     "tomorrow": "Mañana",
-    "notes": {
-      "requests": "{n} solicitud | {n} solicitudes",
-      "unpriced": "{n} sin precio | {n} sin precio",
-      "chefChanged": "Cambiado",
-      "chefNote": "Nota"
+    "flags": {
+      "late": "Atrasado",
+      "unpriced": "Sin precio",
+      "request": "Solicitud",
+      "note": "Nota",
+      "clientChanged": "Cambiado cliente",
+      "officeChanged": "Cambiado oficina",
+      "client": "Cliente",
+      "office": "Oficina"
     },
     "orderRef": "Pedido {reference}",
     "due": "Entrega",
@@ -295,7 +299,8 @@
       "saving": "Guardando…",
       "stale": "No se guardó. Este pedido cambió. Cierre esto y revíselo de nuevo."
     },
-    "sentBy": "Enviado {time} por {name}",
+    "sentAt": "Enviado {time}",
+    "sentBy": "por {name}",
     "contact": {
       "open": "Cómo contactar a {name}",
       "call": "Llamar",
@@ -322,7 +327,6 @@
       "changed": "No confirmado. El pedido cambió.",
       "see": "Ver pedido"
     },
-    "late": "Atrasado",
     "soFar": "por ahora",
     "confirmAll": "Confirmar 1 | Confirmar los {n}",
     "withNote": "1 tiene una nota | {n} tienen notas",

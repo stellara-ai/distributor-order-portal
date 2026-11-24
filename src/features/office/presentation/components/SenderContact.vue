@@ -10,7 +10,7 @@ import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../../model'
 
 /**
- * "Sent … by María López", where the name opens how to reach her: on a phone, a
+ * "Sent …", and under it "by María López", where the name opens how to reach her: on a phone, a
  * sheet with Call and Email under the thumb; on a desk, a small card under the
  * line with the number and address written out to read or copy, since a desk
  * computer seldom places calls. Where she has no phone or email of her own, her
@@ -73,14 +73,14 @@ const copyClass =
 
 <template>
   <div>
-    <p class="text-sm text-muted">
+    <p class="text-sm whitespace-nowrap text-muted">{{ t('office.sentAt', { time: format.dateTime(order.sentAt) }) }}</p>
+    <p class="flex items-baseline gap-1 text-sm text-muted">
       <i18n-t keypath="office.sentBy" scope="global">
-        <template #time>{{ format.dateTime(order.sentAt) }}</template>
         <template #name>
           <button
             v-if="reachable"
             type="button"
-            class="-my-2 py-2 text-left font-semibold text-brand-text underline decoration-dotted underline-offset-4 [overflow-wrap:anywhere] hover:decoration-solid"
+            class="-my-3 min-w-0 py-3 text-left font-semibold text-brand-text underline decoration-dotted underline-offset-4 [overflow-wrap:anywhere] hover:decoration-solid"
             :aria-label="t('office.contact.open', { name: person.name })"
             :aria-expanded="desk ? cardOpen : undefined"
             :aria-controls="desk ? cardId : undefined"

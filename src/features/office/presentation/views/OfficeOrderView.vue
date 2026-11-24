@@ -8,7 +8,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import { isLate, needsALook, nextToConfirm, sortOrders } from '../components/inbox'
+import { needsALook, nextToConfirm, sortOrders } from '../components/inbox'
 import OfficeLayout from '../components/OfficeLayout.vue'
 import OfficeStatusChip from '../components/OfficeStatusChip.vue'
 import OrderDetail from '../components/OrderDetail.vue'
@@ -61,7 +61,7 @@ async function confirm(reference: string) {
         v-else-if="order"
         :order="order"
         :delivery-label="office.deliveryLabel(order.deliveryDate, 'long')"
-        :late="isLate(order, office.today.value)"
+        :today="office.today.value"
       />
       <p v-else class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
     </div>
