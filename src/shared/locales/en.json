@@ -316,7 +316,8 @@
       "substitute": "Instead of {product}",
       "onOrder": "On the order",
       "new": "Add “{name}” as a new product",
-      "newHint": "Not in the list? Type its name."
+      "newHint": "Not in the list? Type its name.",
+      "others": "Other products"
     },
     "edit": {
       "add": "Add",
@@ -337,7 +338,15 @@
       "putBack": "Put back {quantity}",
       "failed": "Not saved. Check the connection and try again.",
       "saving": "Saving…",
-      "stale": "Not saved. This order has changed. Close this and look at it again."
+      "stale": "Not saved. This order has changed. Close this and look at it again.",
+      "substitute": "Substitute",
+      "before": "Before",
+      "now": "Now",
+      "difference": "Difference",
+      "more": "{amount} more",
+      "less": "{amount} less",
+      "quantityNeeded": "Type the quantity: it is sold in another unit.",
+      "times": "{quantity} × {unit}"
     },
     "sentAt": "Sent {time}",
     "sentBy": "by {name}",

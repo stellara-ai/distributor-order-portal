@@ -16,6 +16,7 @@ import { isStale, useAddLine, useEditLine, useOfficeCatalogQuery } from '../../d
 import type { LineTarget, OfficeNewLine } from '../../data/source'
 import type { OfficeOrder } from '../../model'
 import ProductPicker from './ProductPicker.vue'
+import SubstituteCompare from './SubstituteCompare.vue'
 
 /** One line as the editor shows it: a catalog product or a request, with what the chef ordered. */
 export interface EditorLine {
@@ -57,6 +58,13 @@ const catalog = useOfficeCatalogQuery(
   computed(() => props.order.locationId),
   picking,
 )
+/** What the line being replaced is listed under: its own kind of product is offered first. */
+const category = computed(() => {
+  const target = replaced.value?.target
+  if (target?.kind !== 'product') return undefined
+  const categoryId = catalog.data.value?.products.find((product) => product.id === target.productId)?.categoryId
+  return catalog.data.value?.categories.find((item) => item.id === categoryId)
+})
 const taken = computed(() => new Set(props.order.lines.map((item) => item.productId)))
 
 const dialog = ref<HTMLDialogElement>()
@@ -107,15 +115,18 @@ function pickNew(name: string) {
 function add(product: OfficeNewLine['product'], shown: Omit<EditorLine, 'quantity'>) {
   picker.value?.close()
   adding.value = product
-  show({ ...shown, quantity: replaced.value?.quantity ?? 1000 })
+  // Four cases of 24 are not four cases of 40 lb: only the same unit keeps the quantity.
+  const instead = replaced.value
+  const sameUnit = instead?.unit !== undefined && instead.unit === shown.unit
+  show({ ...shown, quantity: instead ? (sameUnit ? instead.quantity : 0) : 1000 })
 }
 
 function show(target: EditorLine) {
   line.value = target
   quantity.value = Math.round((target.quantity === 0 ? original.value : target.quantity) / 1000)
   price.value = 0
-  // A line without a price is opened to price it, so the pad starts there.
-  field.value = target.unitPrice === null && !(adding.value && !replaced.value) ? 'price' : 'quantity'
+  // A line without a price is opened to price it, so the pad starts there, unless the quantity is still to be asked.
+  field.value = target.unitPrice === null && quantity.value > 0 && !(adding.value && !replaced.value) ? 'price' : 'quantity'
   saveForClient.value = false
   removing.value = false
   reason.value = undefined
@@ -157,7 +168,12 @@ async function send(next: Thousandths, extra: { reason?: RemovalReason; unitPric
 }
 
 async function saveAdded(product: OfficeNewLine['product']) {
-  if (busy.value || quantity.value === 0) return
+  if (busy.value) return
+  if (quantity.value === 0) {
+    field.value = 'quantity'
+    problem.value = t('office.edit.quantityNeeded')
+    return
+  }
   try {
     await addLine.mutateAsync({
       reference: props.order.reference,
@@ -191,11 +207,16 @@ function startRemoving() {
 }
 
 function remove() {
-  if (reason.value === 'substitution' && line.value) {
-    const instead = line.value
-    close()
-    choose(instead)
-  } else if (reason.value) send(0, { reason: reason.value })
+  if (reason.value === 'substitution') substitute()
+  else if (reason.value) send(0, { reason: reason.value })
+}
+
+/** Nothing changes until a product is chosen and added. */
+function substitute() {
+  const instead = line.value
+  if (!instead) return
+  close()
+  choose(instead)
 }
 
 const tileClass = 'pressable flex min-h-18 min-w-0 flex-col justify-center rounded-xl border-2 px-3 py-2 text-left'
@@ -262,7 +283,12 @@ defineExpose({ open, choose })
           <p v-else class="mt-2 text-sm text-muted">{{ t('office.edit.requestPriceNote') }}</p>
         </template>
 
-        <p class="mt-3 flex items-baseline justify-between border-t border-line pt-3">
+        <SubstituteCompare
+          v-if="adding && replaced"
+          :before="replaced"
+          :now="{ quantity: quantity * 1000, unit: line.unit, unitPrice: unitPrice ?? null }"
+        />
+        <p v-else class="mt-3 flex items-baseline justify-between border-t border-line pt-3">
           <span class="text-sm text-muted">{{ t('office.edit.amount') }}</span>
           <span class="tabular text-xl font-bold">{{ amount === undefined ? t('order.noPrice') : format.money(amount) }}</span>
         </p>
@@ -290,14 +316,27 @@ defineExpose({ open, choose })
         >
           {{ t('office.edit.putBack', { quantity: format.quantity(original) }) }}
         </button>
-        <button
-          v-else-if="!adding"
-          type="button"
-          class="pressable mt-2 h-12 w-full rounded-xl font-semibold text-problem active:bg-problem-tint"
-          @click="startRemoving"
-        >
-          {{ t('office.edit.remove') }}
-        </button>
+        <div v-else-if="!adding" class="mt-2 flex gap-2">
+          <!-- The office's own line stands for nothing the kitchen asked for: it just goes. -->
+          <button
+            v-if="!line.added"
+            type="button"
+            class="pressable flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 font-semibold text-brand-text active:bg-brand-tint"
+            :disabled="busy"
+            @click="substitute"
+          >
+            <AppIcon name="repeat" :size="20" class="shrink-0" />
+            <span>{{ t('office.edit.substitute') }}</span>
+          </button>
+          <button
+            type="button"
+            class="pressable min-h-12 flex-1 rounded-xl px-2 font-semibold text-problem active:bg-problem-tint"
+            :disabled="busy"
+            @click="startRemoving"
+          >
+            {{ t('office.edit.remove') }}
+          </button>
+        </div>
       </template>
 
       <form v-else class="mt-5" @submit.prevent="remove">
@@ -331,6 +370,7 @@ defineExpose({ open, choose })
     :products="catalog.data.value?.products"
     :failed="catalog.isError.value"
     :taken="taken"
+    :category="category"
     @pick="pick"
     @pick-new="pickNew"
     @retry="catalog.refetch"

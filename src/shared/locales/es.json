@@ -316,7 +316,8 @@
       "substitute": "En lugar de {product}",
       "onOrder": "En el pedido",
       "new": "Agregar «{name}» como producto nuevo",
-      "newHint": "¿No está en la lista? Escriba su nombre."
+      "newHint": "¿No está en la lista? Escriba su nombre.",
+      "others": "Otros productos"
     },
     "edit": {
       "add": "Agregar",
@@ -337,7 +338,15 @@
       "putBack": "Volver a poner {quantity}",
       "failed": "No se guardó. Revise la conexión e inténtelo de nuevo.",
       "saving": "Guardando…",
-      "stale": "No se guardó. Este pedido cambió. Cierre esto y revíselo de nuevo."
+      "stale": "No se guardó. Este pedido cambió. Cierre esto y revíselo de nuevo.",
+      "substitute": "Sustituir",
+      "before": "Antes",
+      "now": "Ahora",
+      "difference": "Diferencia",
+      "more": "{amount} más",
+      "less": "{amount} menos",
+      "quantityNeeded": "Escriba la cantidad: la unidad es otra.",
+      "times": "{quantity} × {unit}"
     },
     "sentAt": "Enviado {time}",
     "sentBy": "por {name}",
