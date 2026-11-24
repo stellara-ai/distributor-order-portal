@@ -257,7 +257,6 @@
       "amount": "Amount"
     },
     "requestsNote": "Requests to the office: not in the catalog. Set their price before invoicing.",
-    "unpricedNote": "{n} product without a price | {n} products without a price",
     "confirm": "Confirm order",
     "confirmShort": "Confirm",
     "confirmNext": "Confirm and next",

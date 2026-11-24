@@ -257,7 +257,6 @@
       "amount": "Importe"
     },
     "requestsNote": "Solicitudes a la oficina: no están en el catálogo. Ponga su precio antes de facturar.",
-    "unpricedNote": "{n} producto sin precio | {n} productos sin precio",
     "confirm": "Confirmar pedido",
     "confirmShort": "Confirmar",
     "confirmNext": "Confirmar y seguir",

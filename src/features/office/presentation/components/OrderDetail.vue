@@ -110,26 +110,18 @@ function rowKey(row: EditorLine): string {
     </dl>
 
     <ChefChanges :order="order" />
-    <!-- Before the lines, so it is read before Confirm; while the order can change, pressing it goes to the first line without a price. -->
+    <!-- What a request is, before the lines; while the order can change, pressing it goes to the first line without a price. A product without one needs no notice: its flag and its line say so. -->
     <component
       :is="editable ? 'button' : 'div'"
-      v-if="notes.requests > 0 || notes.unpriced > 0"
+      v-if="notes.requests > 0"
       :type="editable ? 'button' : undefined"
       class="mt-4 flex min-h-11 w-full items-center gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-left text-sm font-semibold text-waiting"
       :class="editable ? 'pressable cursor-pointer active:opacity-80' : ''"
       :role="editable ? undefined : 'note'"
       @click="editable && goToLook()"
     >
-      <span class="min-w-0 flex-1 space-y-2">
-        <span v-if="notes.requests > 0" class="flex items-start gap-2">
-          <AppIcon name="note" :size="18" class="mt-0.5 shrink-0" />
-          <span>{{ t('office.requestsNote') }}</span>
-        </span>
-        <span v-if="notes.unpriced > 0" class="flex items-start gap-2">
-          <AppIcon name="alert" :size="18" class="mt-0.5 shrink-0" />
-          <span>{{ t('office.unpricedNote', notes.unpriced) }}</span>
-        </span>
-      </span>
+      <AppIcon name="chat" :size="18" class="shrink-0" />
+      <span class="min-w-0 flex-1">{{ t('office.requestsNote') }}</span>
       <AppIcon v-if="editable" name="chevron-down" :size="20" class="shrink-0" />
     </component>
 
