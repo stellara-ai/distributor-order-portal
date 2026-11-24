@@ -61,7 +61,7 @@ defineExpose({ open })
           class="pressable min-h-13 rounded-xl bg-brand px-4 py-2 text-lg leading-tight font-bold text-on-brand [overflow-wrap:anywhere] active:bg-brand-press"
           @click="confirm"
         >
-          {{ t('order.confirmLocation.send', { location: location.name }) }}
+          {{ t('order.confirmLocation.send') }}
         </button>
         <!-- Focus starts here, so a second press of Enter on a keyboard cannot send without reading. -->
         <button
