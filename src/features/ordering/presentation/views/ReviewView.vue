@@ -170,6 +170,7 @@ function addToLatest() {
 
 <template>
   <OrderLayout
+    class="group/note"
     :title="order.change.value ? t('order.change.title', { reference: order.change.value.reference }) : t('order.reviewTitle')"
     :back="{ name: 'order-usual' }"
     :action-label="actionLabel"

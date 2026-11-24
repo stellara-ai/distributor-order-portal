@@ -27,8 +27,9 @@ const extras = computed(() => {
 </script>
 
 <template>
+  <!-- On touch, it stops sticking while a note is typed on a screen marked `group/note`: beside the on-screen keyboard it would cover the note. -->
   <div
-    class="sticky bottom-0 z-20 border-t border-line-strong bg-ground pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
+    class="sticky bottom-0 z-20 pointer-coarse:group-has-[textarea:focus]/note:static border-t border-line-strong bg-ground pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
   >
     <!-- What became of the last send, above the button it was sent with. -->
     <slot name="notice" />
