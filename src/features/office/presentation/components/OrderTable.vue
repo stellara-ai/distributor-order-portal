@@ -72,6 +72,12 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
   return props.sort.direction === 'asc' ? 'ascending' : 'descending'
 }
 
+// Where the table is wider than its room, the buttons stay at the right edge and the rest scrolls under them.
+const pinned = 'sticky right-0'
+// A pinned cell covers its part of the row's outline, so it draws that part itself: thin for the open row, thick with the keyboard on it.
+const pinnedOutline =
+  'shadow-[inset_0_1px_var(--brand-text),inset_0_-1px_var(--brand-text),inset_-1px_0_var(--brand-text)] group-has-[.olist-row-open:focus-visible]:shadow-[inset_0_2px_var(--brand-text),inset_0_-2px_var(--brand-text),inset_-2px_0_var(--brand-text)]'
+
 const sortButton =
   'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase active:bg-well'
 </script>
@@ -112,7 +118,7 @@ const sortButton =
           </button>
           <template v-else>{{ t('office.columns.notes') }}</template>
         </th>
-        <th scope="col" class="px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
+        <th scope="col" :class="pinned" class="bg-ground px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
       </tr>
     </thead>
     <tbody>
@@ -120,7 +126,7 @@ const sortButton =
       <tr
         v-for="order in orders"
         :key="order.reference"
-        class="cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:outline-2 has-[.olist-row-open:focus-visible]:-outline-offset-2 has-[.olist-row-open:focus-visible]:outline-brand-text"
+        class="group cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:outline-2 has-[.olist-row-open:focus-visible]:-outline-offset-2 has-[.olist-row-open:focus-visible]:outline-brand-text"
         :class="order.reference === selected ? 'bg-brand-tint outline-1 -outline-offset-1 outline-brand-text' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
@@ -175,7 +181,10 @@ const sortButton =
           </span>
         </td>
         <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
-        <td class="px-2 py-2 text-right">
+        <td
+          :class="[pinned, order.reference === selected ? ['bg-brand-tint', pinnedOutline] : 'bg-ground group-hover:bg-well']"
+          class="px-2 py-2 text-right"
+        >
           <button
             v-if="isReady(order, today)"
             type="button"
