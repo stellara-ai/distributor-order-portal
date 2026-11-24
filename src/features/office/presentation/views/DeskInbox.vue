@@ -16,6 +16,7 @@ import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
+import { movedOn } from './pressGuard'
 import { useOffice } from './useOffice'
 
 /**
@@ -113,6 +114,11 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
   if ((await office.moveDay(order, day)) && selectedReference.value) focusRow(selectedReference.value)
 }
 
+/** Taken back, the order may leave this view: the keyboard goes on from the row then open. */
+async function undo(order: OfficeOrder) {
+  if ((await office.undo({ references: [order.reference], label: office.orderLabel(order) })) && selectedReference.value) focusRow(selectedReference.value)
+}
+
 const tableArea = ref<HTMLElement>()
 
 async function focusRow(reference: string) {
@@ -183,7 +189,10 @@ function onKey(event: KeyboardEvent) {
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
     // Down, down, Enter must not confirm an order without a price, a late one, nor one asked to be canceled: Enter goes to what to look at, and only the buttons act.
     if (isReady(selected.value, office.today.value)) confirm(selected.value.reference)
-    else goToLook()
+    else {
+      goToLook()
+      movedOn()
+    }
     event.preventDefault()
   }
 }
@@ -284,8 +293,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :disabled="office.confirmingMany.value || !office.online.value"
             :answering="office.answering.value"
             :answer-failed="office.answerFailed.value"
+            :undoing="office.undoing.value"
             @confirm="confirm(selected.reference)"
             @answer="office.answerCancel(selected, $event)"
+            @undo="undo(selected)"
           />
         </div>
       </aside>

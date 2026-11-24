@@ -5,8 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import { useUndoConfirm } from '../../data/queries'
-import { type ConfirmedNotice, useConfirmNotice } from './confirmNotice'
+import { type ConfirmedNotice, type Undoable, useConfirmNotice } from './confirmNotice'
 import { undoKeyLabel } from './undoKey'
 import UndoQuestion from './UndoQuestion.vue'
 import { useOffice } from '../views/useOffice'
@@ -14,7 +13,8 @@ import { useOffice } from '../views/useOffice'
 /**
  * "Confirmed · Main kitchen · Tomorrow", with Undo, after each confirmation. It goes
  * by itself after a few seconds, but never while the pointer or the keyboard is on
- * it, nor after a failure. Undo takes the order back to new and returns to it. A
+ * it, nor after a failure; Undo stays on the order itself for as long as it is allowed.
+ * Undo takes the order back to new and returns to it. A
  * confirmation that failed says "Not confirmed" with Try again, and stays until it
  * is tried again or closed, whichever screen or row the Confirm came from. One refused
  * because the kitchen changed the order says so, and opens it.
@@ -28,8 +28,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const desk = useDesk()
-const { current, dismiss } = useConfirmNotice()
-const undoConfirm = useUndoConfirm()
+const { current, dismiss, undoable } = useConfirmNotice()
 const office = useOffice()
 
 const SHOWN_MS = 6000
@@ -37,43 +36,43 @@ const held = ref(false)
 const asking = useTemplateRef('asking')
 // The notice stays while the question is open.
 const askingOpen = ref(false)
-const undoFailed = ref(false)
+/** The confirmation the question is about. */
+const asked = ref<Undoable>()
 let timer: ReturnType<typeof setTimeout> | undefined
 
-const settled = (notice: ConfirmedNotice) => notice.kind === 'confirmed' || notice.kind === 'moved'
+const settled = ({ kind }: ConfirmedNotice) => kind === 'confirmed' || kind === 'moved' || kind === 'undone'
 
 function arm() {
   clearTimeout(timer)
-  if (!current.value || !settled(current.value) || held.value || askingOpen.value || undoFailed.value || undoConfirm.isPending.value) return
+  if (!current.value || !settled(current.value) || held.value || askingOpen.value || office.undoing.value) return
   timer = setTimeout(dismiss, SHOWN_MS)
 }
 
 watch(
   () => current.value?.id,
-  () => {
-    undoFailed.value = false
-    arm()
-  },
+  arm,
   { immediate: true },
 )
 watch([held, askingOpen], arm)
 
 /** Undo asks first: the order may already be on its way. */
-function askUndo() {
-  if (!current.value || current.value.kind !== 'confirmed' || undoConfirm.isPending.value) return
+function askUndo(target: Undoable) {
+  if (office.undoing.value) return
+  asked.value = target
   askingOpen.value = true
   asking.value?.open()
 }
 
-// Ctrl+Z (⌘Z on a Mac) while a confirmation can be undone; never while typing or in another window.
+// Ctrl+Z (⌘Z on a Mac) while the latest confirmation can be undone, its notice gone or not; never while typing or in another window.
 function onKey(event: KeyboardEvent) {
   if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== 'z') return
   const target = event.target as HTMLElement
   if (target.closest('input, textarea, select, [contenteditable="true"]')) return
   if (document.querySelector('dialog[open]')) return
-  if (current.value?.kind !== 'confirmed') return
+  const latest = undoable()
+  if (!latest) return
   event.preventDefault()
-  askUndo()
+  askUndo(latest)
 }
 
 onMounted(() => window.addEventListener('keydown', onKey))
@@ -83,34 +82,30 @@ onBeforeUnmount(() => {
 })
 
 async function undo() {
-  const notice = current.value
-  if (!notice) return
+  const target = asked.value
+  if (!target) return
   clearTimeout(timer)
-  undoFailed.value = false
-  try {
-    // Undo is safe to repeat, so a batch that half-fails can simply be undone again.
-    for (const reference of notice.references) await undoConfirm.mutateAsync(reference)
-    dismiss()
-    // One order: go back to it. A batch goes back to the list as it was.
-    const [only] = notice.references
-    if (notice.references.length !== 1 || !only) return
-    if (route.name === 'office-order') router.replace({ name: 'office-order', params: { reference: only } })
-    else if (route.name === 'office-inbox' && desk.value) {
-      await router.replace({ query: { ...route.query, order: only } })
-      // The Undo button has gone; the keyboard carries on from the order brought back.
-      await nextTick()
-      document.querySelector<HTMLElement>(`[data-reference="${only}"]`)?.focus()
-    }
-  } catch {
-    undoFailed.value = true
+  if (!(await office.undo(target))) return
+  // One order: go back to it. A batch goes back to the list as it was.
+  const [only] = target.references
+  if (target.references.length !== 1 || !only) return
+  if (route.name === 'office-order') router.replace({ name: 'office-order', params: { reference: only } })
+  else if (route.name === 'office-inbox' && desk.value) {
+    await router.replace({ query: { ...route.query, order: only } })
+    // The Undo button has gone; the keyboard carries on from the order brought back.
+    await nextTick()
+    document.querySelector<HTMLElement>(`[data-reference="${only}"]`)?.focus()
   }
 }
 
 function title(): string {
-  if (current.value?.kind === 'failed') return t('office.notice.failed')
-  if (current.value?.kind === 'moved') return t('office.notice.moved')
-  if (current.value?.kind === 'changed') return t('office.notice.changed')
-  return undoFailed.value ? t('office.notice.undoFailed') : t('office.notice.confirmed')
+  const kind = current.value?.kind
+  if (kind === 'failed') return t('office.notice.failed')
+  if (kind === 'moved') return t('office.notice.moved')
+  if (kind === 'changed') return t('office.notice.changed')
+  if (kind === 'undone') return t('office.notice.undone')
+  if (kind === 'undoFailed') return t('office.notice.undoFailed')
+  return kind === 'undoExpired' ? t('office.notice.undoExpired') : t('office.notice.confirmed')
 }
 
 /** Opens the order as it is now. */
@@ -153,7 +148,7 @@ const retrying = () =>
     >
       <!-- When the text is large or the words long, Undo and Close move to a line of their own. -->
       <p class="flex min-w-[min(100%,11rem)] flex-1 items-start gap-2 py-1">
-        <AppIcon :name="!settled(current) || undoFailed ? 'alert' : 'check'" :size="20" class="mt-0.5" />
+        <AppIcon :name="!settled(current) ? 'alert' : 'check'" :size="20" class="mt-0.5" />
         <span class="min-w-0">
           <span class="block font-bold">{{ title() }}</span>
           <span class="block text-sm opacity-80 [overflow-wrap:anywhere]">{{ current.label }}</span>
@@ -180,14 +175,14 @@ const retrying = () =>
           </button>
         </template>
         <button
-          v-else-if="current.kind === 'confirmed'"
+          v-else-if="current.kind === 'confirmed' || current.kind === 'undoFailed'"
           type="button"
           class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15 disabled:opacity-60"
-          :disabled="undoConfirm.isPending.value"
+          :disabled="office.undoing.value"
           :aria-keyshortcuts="undoKeyLabel() === '⌘Z' ? 'Meta+Z' : 'Control+Z'"
-          @click="askUndo"
+          @click="askUndo(current)"
         >
-          {{ undoConfirm.isPending.value ? t('office.notice.undoing') : t('office.notice.undo') }}
+          {{ office.undoing.value ? t('office.notice.undoing') : t('office.notice.undo') }}
         </button>
         <button
           type="button"
@@ -200,6 +195,6 @@ const retrying = () =>
       </span>
     </div>
 
-    <UndoQuestion ref="asking" :label="current?.label ?? ''" @undo="undo" @close="askingOpen = false" />
+    <UndoQuestion ref="asking" :label="asked?.label ?? ''" @undo="undo" @close="askingOpen = false" />
   </div>
 </template>

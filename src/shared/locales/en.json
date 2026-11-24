@@ -366,7 +366,9 @@
       "undoConfirm": "Undo invoice",
       "changed": "Not invoiced. The order changed.",
       "see": "See order",
-      "moved": "Day changed"
+      "moved": "Day changed",
+      "undone": "Invoice undone",
+      "undoExpired": "Too late to undo."
     },
     "soFar": "so far",
     "confirmAll": "Invoice 1 | Invoice all {n}",

@@ -73,6 +73,8 @@ export interface PastOrder {
   chefChange?: ChefChange<PastOrderLine, OfficeRequest>
   /** Set when a chef asked the office to cancel it. */
   cancelRequest?: CancelRequest
+  /** When the office confirmed it, as an ISO timestamp: it can be taken back for a while after. */
+  confirmedAt?: string
   /** When it was delivered, as an ISO timestamp: marked by the driver or the office, or the invoice signed. Only on a delivered order. */
   deliveredAt?: string
   lines: PastOrderLine[]

@@ -24,13 +24,37 @@ export function confirmOrder(status: OrderStatus): { status: OrderStatus; change
   throw new OrderStatusError(status, 'confirmed')
 }
 
+/** How long the office may take a confirmation back. The invoice gets its number when it closes. */
+export const UNDO_MS = 120_000
+
+export class UndoExpiredError extends Error {
+  constructor() {
+    super('The time to undo this confirmation has passed.')
+    this.name = 'UndoExpiredError'
+  }
+}
+
+interface Confirmable {
+  status: OrderStatus
+  /** When it was confirmed, as an ISO timestamp. */
+  confirmedAt?: string
+}
+
+/** Until when a confirmation can be taken back; undefined when there is none to take back. */
+export function undoUntil({ status, confirmedAt }: Confirmable): string | undefined {
+  if (status !== 'confirmed' || confirmedAt === undefined) return undefined
+  return new Date(Date.parse(confirmedAt) + UNDO_MS).toISOString()
+}
+
 /**
- * The office takes back a confirmation it just made (the Undo on the notice that
- * follows Confirm). Like confirming, doing it again is harmless. A delivered order
- * is past undoing: changes to it go through a credit memo.
+ * The office takes back a confirmation it just made. Like confirming, doing it again is
+ * harmless. Once the time has passed, or the order is delivered, it is past undoing:
+ * changes go through its invoice.
  */
-export function undoConfirm(status: OrderStatus): { status: OrderStatus; changed: boolean } {
-  if (status === 'confirmed') return { status: 'sent', changed: true }
-  if (status === 'sent') return { status, changed: false }
-  throw new OrderStatusError(status, 'unconfirmed')
+export function undoConfirm(order: Confirmable, now: string): { status: OrderStatus; changed: boolean } {
+  if (order.status === 'sent') return { status: 'sent', changed: false }
+  if (order.status !== 'confirmed') throw new OrderStatusError(order.status, 'unconfirmed')
+  const until = undoUntil(order)
+  if (until === undefined || Date.parse(now) > Date.parse(until)) throw new UndoExpiredError()
+  return { status: 'sent', changed: true }
 }

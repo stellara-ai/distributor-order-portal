@@ -5,14 +5,15 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
-import { isStale, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery } from '../../data/queries'
+import { isStale, isUndoExpired, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
-import { useConfirmNotice } from '../components/confirmNotice'
+import { type Undoable, useConfirmNotice } from '../components/confirmNotice'
 import type { DayMove } from '../components/dayMove'
+import { movedOn, tooSoon } from './pressGuard'
 
 /**
  * What every office order screen needs: the orders, today, labels for delivery
- * days, and Confirm, the answer to a cancel request and a new delivery day, with
+ * days, and Confirm and its Undo, the answer to a cancel request and a new delivery day, with
  * their in-progress and failed states. Call once per screen.
  */
 export function useOffice() {
@@ -39,6 +40,11 @@ export function useOffice() {
     return format.day(date)
   }
 
+  /** How a notice names one order: "Main kitchen · Tomorrow". */
+  function orderLabel({ location, deliveryDate }: OfficeOrder): string {
+    return `${location.name}${t('order.summary.separator')}${deliveryLabel(deliveryDate)}`
+  }
+
   /** The order being confirmed right now. */
   const confirming = ref<string>()
 
@@ -48,12 +54,14 @@ export function useOffice() {
    * confirmed with Try again, so a failure on a row that is not open is never missed.
    */
   async function confirmOne(reference: string): Promise<boolean> {
+    if (tooSoon()) return false
     confirming.value = reference
     const order = all.value.find((item) => item.reference === reference)
-    const label = order ? `${order.location.name}${t('order.summary.separator')}${deliveryLabel(order.deliveryDate)}` : ''
+    const label = order ? orderLabel(order) : ''
     try {
       await confirm.mutateAsync({ reference, revision: order?.revision ?? 0 })
       notice.show({ kind: 'confirmed', references: [reference], label })
+      movedOn()
       return true
     } catch (error) {
       notice.show({ kind: isStale(error) ? 'changed' : 'failed', references: [reference], label })
@@ -72,6 +80,7 @@ export function useOffice() {
    * Each is confirmed as it was listed; one the kitchen changed meanwhile stays in the list.
    */
   async function confirmMany(references: string[]): Promise<void> {
+    if (tooSoon()) return
     confirmingMany.value = true
     const listed = references.map((reference) => ({
       reference,
@@ -87,6 +96,7 @@ export function useOffice() {
       }
     }
     confirmingMany.value = false
+    movedOn()
     const kind = failed.length > 0 ? 'failed' : changed.length > 0 ? 'changed' : 'confirmed'
     const affected = { failed, changed, confirmed: references }[kind]
     notice.show({ kind, references: affected, label: t('office.notice.orders', affected.length) })
@@ -96,11 +106,31 @@ export function useOffice() {
 
   /** Answers the kitchen's cancel request on the order as the office sees it. A failure is said beside the buttons. */
   async function answerCancel({ reference, revision }: OfficeOrder, cancel: boolean): Promise<void> {
-    if (answer.isPending.value) return
+    if (answer.isPending.value || tooSoon()) return
     try {
       await answer.mutateAsync({ reference, revision, cancel })
+      movedOn()
     } catch {
       // Kept by the mutation for the screen; its cause is logged where it is sent.
+    }
+  }
+
+  const undoConfirm = useUndoConfirm()
+
+  /**
+   * Takes confirmations back (one order's, or a batch's, in turn); resolves to whether it
+   * worked. A notice follows either way. Safe to repeat, so a batch that half-fails can be undone again.
+   */
+  async function undo({ references, label }: Undoable): Promise<boolean> {
+    if (undoConfirm.isPending.value) return false
+    try {
+      for (const reference of references) await undoConfirm.mutateAsync(reference)
+      notice.show({ kind: 'undone', references, label })
+      movedOn()
+      return true
+    } catch (error) {
+      notice.show({ kind: isUndoExpired(error) ? 'undoExpired' : 'undoFailed', references, label })
+      return false
     }
   }
 
@@ -115,13 +145,15 @@ export function useOffice() {
   }))
 
   /** Moves the order, as the office sees it, to another delivery day; resolves to whether it worked. A failure is said on the order. */
-  async function moveDay({ reference, revision, location }: OfficeOrder, day: IsoDate): Promise<boolean> {
+  async function moveDay(order: OfficeOrder, day: IsoDate): Promise<boolean> {
+    const { reference, revision } = order
     if (moving.value) return false
     moving.value = reference
     moveFailed.value = undefined
     try {
       await move.mutateAsync({ reference, revision, day })
-      notice.show({ kind: 'moved', references: [reference], label: `${location.name}${t('order.summary.separator')}${deliveryLabel(day)}` })
+      notice.show({ kind: 'moved', references: [reference], label: orderLabel({ ...order, deliveryDate: day }) })
+      movedOn()
       return true
     } catch {
       // Its cause is logged where it is sent.
@@ -137,5 +169,5 @@ export function useOffice() {
     orders.refetch()
   }
 
-  return { session, orders, all, today, loading, failed, online, deliveryLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, dayMove, moveDay, retry }
+  return { session, orders, all, today, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
 }

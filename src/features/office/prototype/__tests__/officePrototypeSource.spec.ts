@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { StaleOrderError } from '@core/chefChanges'
+import { UndoExpiredError } from '@core/orderStatus'
 
 import { createPrototypeSource } from '@/features/ordering/prototype/prototypeSource'
 import { createOfficePrototypeSource } from '../officePrototypeSource'
@@ -72,15 +73,29 @@ describe('the office prototype source', () => {
     expect(stale).toBeInstanceOf(StaleOrderError)
   })
 
-  it('undoes an order confirmed before this device saw it', async () => {
+  it('undoes one the office changed after confirming it, and refuses once two minutes have passed', async () => {
     vi.useFakeTimers()
     const office = createOfficePrototypeSource('demo', online, memoryStorage())
-    const undoing = office.undoConfirm('1040')
-    await vi.runAllTimersAsync()
-    expect((await undoing).status).toBe('sent')
-    const listing = office.listOrders()
-    await vi.runAllTimersAsync()
-    expect((await listing).find((order) => order.reference === '1040')?.status).toBe('sent')
+    await Promise.all([office.confirmOrder('1048', 1), vi.runAllTimersAsync()])
+    await Promise.all([office.editLine('1048', 1, { target: { kind: 'product', productId: 'milk' }, quantity: 3000 }), vi.runAllTimersAsync()])
+    const [undone] = await Promise.all([office.undoConfirm('1048'), vi.runAllTimersAsync()])
+    expect(undone.status).toBe('sent')
+    const [orders] = await Promise.all([office.listOrders(), vi.runAllTimersAsync()])
+    const again = orders.find((order) => order.reference === '1048')
+    expect(again?.status).toBe('sent')
+    expect(again?.confirmedAt).toBeUndefined()
+
+    await Promise.all([office.confirmOrder('1050', 1), vi.runAllTimersAsync()])
+    vi.setSystemTime(Date.now() + 121_000)
+    const [late] = await Promise.all([office.undoConfirm('1050').catch((error: unknown) => error), vi.runAllTimersAsync()])
+    expect(late).toBeInstanceOf(UndoExpiredError)
+  })
+
+  it('refuses to undo an order confirmed before this device saw it', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const [error] = await Promise.all([office.undoConfirm('1040').catch((cause: unknown) => cause), vi.runAllTimersAsync()])
+    expect(error).toBeInstanceOf(UndoExpiredError)
   })
 
   it('shows an order a chef sends, and the chef sees the confirmation', async () => {

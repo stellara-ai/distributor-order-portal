@@ -366,7 +366,9 @@
       "undoConfirm": "Deshacer factura",
       "changed": "No facturado. El pedido cambió.",
       "see": "Ver pedido",
-      "moved": "Día cambiado"
+      "moved": "Día cambiado",
+      "undone": "Factura deshecha",
+      "undoExpired": "Ya no se puede deshacer."
     },
     "soFar": "por ahora",
     "confirmAll": "Facturar 1 | Facturar los {n}",

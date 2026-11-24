@@ -74,8 +74,10 @@ async function confirm(reference: string) {
         :disabled="!office.online.value"
         :answering="office.answering.value"
         :answer-failed="office.answerFailed.value"
+        :undoing="office.undoing.value"
         @confirm="confirm(order.reference)"
         @answer="office.answerCancel(order, $event)"
+        @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
       />
     </template>
   </OfficeLayout>

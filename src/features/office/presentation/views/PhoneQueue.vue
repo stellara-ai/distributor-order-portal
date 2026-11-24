@@ -156,8 +156,10 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           :disabled="!office.online.value"
           :answering="office.answering.value"
           :answer-failed="office.answerFailed.value"
+          :undoing="office.undoing.value"
           @confirm="confirmNext"
           @answer="office.answerCancel(current, $event)"
+          @undo="office.undo({ references: [current.reference], label: office.orderLabel(current) })"
         />
       </div>
     </template>

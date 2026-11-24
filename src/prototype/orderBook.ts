@@ -76,19 +76,21 @@ const orderSchema = z.object({
   revision: z.number().default(1),
   chefChange: z.object({ at: z.string(), by: z.string(), before: z.object(contents) }).optional(),
   cancelRequest: z.object({ at: z.string(), by: z.string(), keptAt: z.string().optional() }).optional(),
+  confirmedAt: z.string().optional(),
   deliveredAt: z.string().optional(),
   ...contents,
 })
 
 /**
  * What this device has added to one data set: new orders, their submit keys,
- * confirmations, orders the office changed (kept whole, by reference), the prices
+ * confirmations and when they were made, orders the office changed (kept whole, by reference), the prices
  * the office saved, by client and product, and its delivery times.
  */
 const changesSchema = z.object({
   added: z.array(orderSchema),
   submitKeys: z.record(z.string(), z.string()),
   confirmed: z.array(z.string()),
+  confirmedAt: z.record(z.string(), z.string()).default({}),
   revised: z.record(z.string(), orderSchema).default({}),
   prices: z.record(z.string(), z.record(z.string(), z.number())).default({}),
   deliveryTimes: deliveryTimesSchema.optional(),
@@ -97,7 +99,7 @@ type Changes = z.infer<typeof changesSchema>
 const storedSchema = z.record(z.string(), changesSchema)
 
 function noChanges(): Changes {
-  return { added: [], submitKeys: {}, confirmed: [], revised: {}, prices: {} }
+  return { added: [], submitKeys: {}, confirmed: [], confirmedAt: {}, revised: {}, prices: {} }
 }
 
 export interface OrderBook {
@@ -155,10 +157,10 @@ export function createOrderBook(
   }
 
   function allOrders(): PastOrder[] {
-    const { added, confirmed, revised } = changes()
+    const { added, confirmed, confirmedAt, revised } = changes()
     return [...added, ...invented]
       .map((order) => revised[order.reference] ?? order)
-      .map((order) => (confirmed.includes(order.reference) ? { ...order, status: 'confirmed' as const } : order))
+      .map((order) => (confirmed.includes(order.reference) ? { ...order, status: 'confirmed' as const, confirmedAt: confirmedAt[order.reference] } : order))
       .sort((a, b) => b.sentAt.localeCompare(a.sentAt))
       .map((order) => structuredClone(order))
   }
@@ -189,26 +191,28 @@ export function createOrderBook(
       const result = confirmOrder(order.status)
       if (result.changed) {
         const current = changes()
-        save({ ...current, confirmed: [...current.confirmed, reference] })
+        const at = new Date().toISOString()
+        save({ ...current, confirmed: [...current.confirmed, reference], confirmedAt: { ...current.confirmedAt, [reference]: at } })
+        return { order: { ...order, status: result.status, confirmedAt: at }, changed: true }
       }
-      return { order: { ...order, status: result.status }, changed: result.changed }
+      return { order, changed: false }
     },
     undoConfirm(reference) {
       const find = () => allOrders().find((item) => item.reference === reference)
       const order = find()
       if (!order) throw new Error(`No order ${reference} in the prototype.`)
-      const result = undoConfirm(order.status)
+      const result = undoConfirm(order, new Date().toISOString())
       if (result.changed) {
         const current = changes()
         save({ ...current, confirmed: current.confirmed.filter((item) => item !== reference) })
-        // Confirmed in the invented data, or changed by the office after confirming: store it as sent.
+        // Changed by the office after confirming: store it as sent.
         const after = find()
         if (after?.status === 'confirmed') {
           const latest = changes()
-          save({ ...latest, revised: { ...latest.revised, [reference]: { ...after, status: 'sent' } } })
+          save({ ...latest, revised: { ...latest.revised, [reference]: { ...after, status: 'sent', confirmedAt: undefined } } })
         }
       }
-      return { order: { ...order, status: result.status }, changed: result.changed }
+      return { order: { ...order, status: result.status, confirmedAt: undefined }, changed: result.changed }
     },
     revise(order, submitKey) {
       const current = changes()

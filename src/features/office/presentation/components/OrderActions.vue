@@ -12,11 +12,13 @@ import CancelQuestion from './CancelQuestion.vue'
 import { needsALook, needsPrice } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { firstLineToLook } from './review'
+import UndoQuestion from './UndoQuestion.vue'
+import { useUndoWindow } from './useUndoWindow'
 
 /**
  * What the office can do with the open order, the same on every screen: invoice it, in
  * one press that says when a price is missing; or answer the kitchen's cancel request
- * first. An invoiced order still without a price asks for it. Otherwise, where the order stands.
+ * first. An invoiced order can be taken back for a while, and asks for a price it lacks. Otherwise, where the order stands.
  */
 const props = defineProps<{
   order: OfficeOrder
@@ -27,11 +29,14 @@ const props = defineProps<{
   disabled: boolean
   answering: boolean
   answerFailed: boolean
+  undoing: boolean
 }>()
-const emit = defineEmits<{ confirm: []; answer: [cancel: boolean] }>()
+const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: [] }>()
 
 const { t } = useI18n()
 const question = useTemplateRef('question')
+const undoQuestion = useTemplateRef('undoQuestion')
+const undoable = useUndoWindow(() => props.order)
 
 const asked = computed(() => cancelAsked(props.order))
 const unpriced = computed(() => needsALook(props.order))
@@ -94,17 +99,30 @@ const spoken = computed(() =>
         </template>
       </button>
     </template>
-    <button
-      v-else-if="needsPrice(order)"
-      type="button"
-      class="pressable flex min-h-13 w-full items-center justify-center rounded-xl border-2 border-waiting bg-ground px-3 text-lg font-bold text-waiting active:bg-waiting-tint disabled:opacity-60"
-      :disabled="disabled"
-      @click="firstLineToLook()?.click()"
-    >
-      {{ t('office.setPrice') }}
-    </button>
-    <p v-else class="flex min-h-13 items-center justify-center">
-      <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
-    </p>
+    <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
+      <template v-if="undoable">
+        <button
+          type="button"
+          class="pressable min-h-13 rounded-xl border border-line-strong px-3.5 font-semibold active:bg-well disabled:opacity-60"
+          :disabled="undoing || disabled"
+          @click="undoQuestion?.open()"
+        >
+          {{ undoing ? t('office.notice.undoing') : t('office.notice.undo') }}
+        </button>
+        <UndoQuestion ref="undoQuestion" :label="order.location.name" @undo="emit('undo')" />
+      </template>
+      <button
+        v-if="needsPrice(order)"
+        type="button"
+        class="pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-xl border-2 border-waiting bg-ground px-3 text-lg font-bold whitespace-nowrap text-waiting active:bg-waiting-tint disabled:opacity-60"
+        :disabled="disabled"
+        @click="firstLineToLook()?.click()"
+      >
+        {{ t('office.setPrice') }}
+      </button>
+      <p v-else class="flex min-h-13 min-w-0 flex-1 items-center justify-center">
+        <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
+      </p>
+    </div>
   </div>
 </template>

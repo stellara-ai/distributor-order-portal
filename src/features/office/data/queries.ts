@@ -4,6 +4,7 @@ import { computed, type Ref } from 'vue'
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
+import { UndoExpiredError } from '@core/orderStatus'
 
 import { type OfficeLineEdit, type OfficeNewLine, useOfficeSource } from './source'
 
@@ -27,6 +28,11 @@ export function useOfficeOrdersQuery() {
 /** Refused because the order changed since the office saw it. */
 export function isStale(error: unknown): boolean {
   return error instanceof StaleOrderError
+}
+
+/** Refused because the time to undo has passed. */
+export function isUndoExpired(error: unknown): boolean {
+  return error instanceof UndoExpiredError
 }
 
 /** Confirming is never retried on its own: the person sees a failure and taps again, which is safe. */
@@ -54,7 +60,7 @@ export function useUndoConfirm() {
     mutationFn: (reference: string) => source.undoConfirm(reference),
     retry: 0,
     onError: (error) => console.error('Undoing the confirmation failed', error),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
   })
 }
 
