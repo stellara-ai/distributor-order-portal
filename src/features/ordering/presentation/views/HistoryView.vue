@@ -21,6 +21,7 @@ import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
 import { useAskedOrder } from './useAskedOrder'
 import { useCancelRequest } from './useCancelRequest'
+import { useHistoryKeys } from './useHistoryKeys'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -105,6 +106,9 @@ function openOrder(past: PastOrder) {
   if (desk.value) void router.replace({ query: { ...route.query, view: view.value, order: past.reference } })
   else toggle(past.reference)
 }
+
+const listed = computed(() => groups.value.flatMap((group) => group.orders))
+useHistoryKeys({ listed, selected, desk, select: openOrder })
 
 /** What the chef may do with an order, wherever it is open. */
 function offers(past: PastOrder) {
@@ -193,7 +197,7 @@ function apply(past: PastOrder) {
     </div>
 
     <template v-if="desk && split && orders.length > 0" #aside>
-      <section v-if="selected" class="ui-card flex min-h-72 flex-col overflow-hidden rounded-lg" :aria-labelledby="`${headingId}-open`">
+      <section v-if="selected" data-open-order class="ui-card flex min-h-72 flex-col overflow-hidden rounded-lg" :aria-labelledby="`${headingId}-open`">
         <PastOrderContent
           v-bind="offers(selected)"
           :heading-id="`${headingId}-open`"

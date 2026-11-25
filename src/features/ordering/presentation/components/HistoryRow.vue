@@ -35,7 +35,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
     <!-- A phone: number and total, then what it is and where it stands, each wrapping when it must. Where the list is wide enough, one line of columns. -->
     <button
       type="button"
-      class="pressable flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3 text-left max-sm:px-3 @min-[45rem]/olist:grid"
+      class="pressable flex w-full focus-visible:-outline-offset-3 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 py-3 text-left max-sm:px-3 @min-[45rem]/olist:grid"
       :class="[
         showDay ? '@min-[45rem]/olist:grid-cols-[6.5rem_minmax(0,1fr)_minmax(7.5rem,auto)_14.5rem]' : '@min-[45rem]/olist:grid-cols-[6.5rem_minmax(0,1fr)_minmax(7.5rem,auto)_9rem]',
         selected ? 'bg-brand-tint shadow-[inset_3px_0_0_var(--brand-text)] hc:outline-1 hc:-outline-offset-1 hc:outline-brand-text' : '',
