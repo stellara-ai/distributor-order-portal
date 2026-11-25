@@ -11,6 +11,7 @@ const DESK_REM = 62.5
 
 const desk = ref(false)
 let watching = false
+let measureFrame: number | undefined
 
 function measure() {
   const app = document.getElementById('app')
@@ -19,15 +20,25 @@ function measure() {
   desk.value = width >= DESK_REM * rem
 }
 
+// ResizeObserver callbacks run during layout. Measuring on the next frame avoids
+// feeding synchronous root-style changes back into the same observer cycle.
+function scheduleMeasure() {
+  if (measureFrame !== undefined) return
+  measureFrame = requestAnimationFrame(() => {
+    measureFrame = undefined
+    measure()
+  })
+}
+
 // One set of observers for the whole app: the app's width, and the text size on the root.
 function watch() {
   if (watching || typeof document === 'undefined') return
   watching = true
   measure()
   const app = document.getElementById('app')
-  if (app && typeof ResizeObserver !== 'undefined') new ResizeObserver(measure).observe(app)
-  else globalThis.addEventListener('resize', measure)
-  new MutationObserver(measure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size', 'style'] })
+  if (app && typeof ResizeObserver !== 'undefined') new ResizeObserver(scheduleMeasure).observe(app)
+  else globalThis.addEventListener('resize', scheduleMeasure)
+  new MutationObserver(scheduleMeasure).observe(document.documentElement, { attributes: true, attributeFilter: ['data-text-size', 'style'] })
 }
 
 export function useDesk(): Readonly<Ref<boolean>> {

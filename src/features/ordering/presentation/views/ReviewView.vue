@@ -204,7 +204,7 @@ function addToLatest() {
       <p class="mx-auto max-w-md text-lg font-semibold text-balance">{{ asksToCancel ? t('order.cancel.allZero') : order.change.value ? t('order.change.empty') : t('order.reviewEmpty') }}</p>
       <RouterLink
         :to="{ name: 'order-usual' }"
-        class="pressable mt-4 inline-flex h-12 items-center rounded-xl bg-brand px-6 font-bold text-on-brand active:bg-brand-press"
+        class="pressable mt-4 inline-flex h-12 items-center rounded-lg bg-brand px-6 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
       >
         {{ t('order.backToUsual') }}
       </RouterLink>
@@ -261,7 +261,7 @@ function addToLatest() {
       </section>
 
       <ColumnHeader v-if="shownLines.length > 0" />
-      <ul>
+      <ul v-if="shownLines.length > 0" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0">
         <ProductRow
           v-for="line in shownLines"
           :key="line.product.id"
@@ -280,7 +280,7 @@ function addToLatest() {
       <div v-if="order.change.value && !held" class="px-4 pt-4 desk:px-0">
         <RouterLink
           :to="{ name: 'order-usual' }"
-          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-key-edge bg-key px-4 font-semibold active:bg-tap"
+          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
         >
           <AppIcon name="plus" :size="20" />
           <span>{{ t('order.change.addProducts') }}</span>
@@ -319,7 +319,7 @@ function addToLatest() {
           v-model="note"
           rows="3"
           maxlength="500"
-          class="mt-2 block w-full rounded-xl border border-edge px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text disabled:opacity-60"
+          class="mt-2 block w-full rounded-lg border border-edge px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text disabled:opacity-60"
           :disabled="held"
           :placeholder="t('order.notePlaceholder')"
         />
@@ -329,7 +329,7 @@ function addToLatest() {
       <div v-else-if="order.change.value && !held && cancel.canAsk(order.changing.value)" class="px-4 pt-4 desk:px-0">
         <button
           type="button"
-          class="pressable flex min-h-12 w-full items-center justify-center rounded-xl px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
+          class="pressable flex min-h-12 w-full items-center justify-center rounded-lg px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
           :disabled="!online"
           @click="cancel.open"
         >

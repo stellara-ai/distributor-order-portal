@@ -227,7 +227,7 @@ function substitute() {
   choose(instead)
 }
 
-const tileClass = 'pressable flex min-h-18 min-w-0 flex-col justify-center rounded-xl border-2 px-3 py-2 text-left'
+const tileClass = 'pressable flex min-h-18 min-w-0 flex-col justify-center rounded-lg border-2 px-3 py-2 text-left'
 function tileState(which: Field) {
   return field.value === which ? 'border-brand bg-brand-tint' : 'border-line active:bg-well'
 }
@@ -238,7 +238,7 @@ defineExpose({ open, choose })
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto max-h-[94dvh] w-full max-w-none rounded-t-2xl bg-ground px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] text-ink outline-none shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl sm:p-5"
+    class="m-0 mt-auto max-h-[94dvh] w-full max-w-none rounded-t-lg bg-ground px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] text-ink outline-none shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-lg sm:p-5"
     :aria-label="line?.name"
     @close="isOpen = false"
     @click.self="close"
@@ -319,7 +319,7 @@ defineExpose({ open, choose })
         <button
           v-if="isRemoved && !adding && !priceOnly"
           type="button"
-          class="pressable mt-2 h-12 w-full rounded-xl font-semibold text-brand-text active:bg-brand-tint"
+          class="pressable mt-2 h-12 w-full rounded-lg font-semibold text-brand-text active:bg-brand-tint"
           @click="send(original)"
         >
           {{ t('office.edit.putBack', { quantity: format.quantity(original) }) }}
@@ -329,7 +329,7 @@ defineExpose({ open, choose })
           <button
             v-if="!line.added"
             type="button"
-            class="pressable flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl px-2 font-semibold text-brand-text active:bg-brand-tint"
+            class="pressable flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 font-semibold text-brand-text active:bg-brand-tint"
             :disabled="busy"
             @click="substitute"
           >
@@ -338,7 +338,7 @@ defineExpose({ open, choose })
           </button>
           <button
             type="button"
-            class="pressable min-h-12 flex-1 rounded-xl px-2 font-semibold text-problem active:bg-problem-tint"
+            class="pressable min-h-12 flex-1 rounded-lg px-2 font-semibold text-problem active:bg-problem-tint"
             :disabled="busy"
             @click="startRemoving"
           >
@@ -359,13 +359,13 @@ defineExpose({ open, choose })
         <div class="mt-5 flex flex-col gap-2">
           <button
             type="submit"
-            class="pressable h-12 rounded-xl font-bold active:opacity-90 disabled:opacity-50"
+            class="pressable h-12 rounded-lg font-bold active:opacity-90 disabled:opacity-50"
             :class="reason === 'substitution' ? 'bg-brand text-on-brand' : 'bg-problem text-ground'"
             :disabled="!reason || busy"
           >
             {{ busy ? t('office.edit.saving') : reason === 'substitution' ? t('office.edit.chooseSubstitute') : t('office.edit.removeConfirm') }}
           </button>
-          <button type="button" class="pressable h-12 rounded-xl font-semibold text-muted active:bg-well" @click="removing = false">
+          <button type="button" class="pressable h-12 rounded-lg font-semibold text-muted active:bg-well" @click="removing = false">
             {{ t('office.edit.cancel') }}
           </button>
         </div>

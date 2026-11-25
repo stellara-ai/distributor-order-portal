@@ -41,7 +41,7 @@ function increase() {
     <button
       type="button"
       class="pressable flex size-11 items-center justify-center rounded-lg border border-key-edge text-ink active:bg-tap disabled:border-transparent disabled:bg-transparent disabled:text-off"
-      :class="editing ? 'bg-ground' : 'bg-key'"
+      :class="editing ? 'bg-chosen' : 'bg-key'"
       :aria-label="t('order.decrease', { product: label })"
       :disabled="quantity === 0 || locked"
       @click="decrease"
@@ -55,7 +55,7 @@ function increase() {
         // 1,000 and up: a fixed size that always fits between the buttons, at every text size.
         quantity >= 1_000_000 ? 'text-[17px] tracking-tight' : 'text-xl',
         quantity > 0 ? 'font-strong text-brand-text' : 'font-medium text-faint',
-        editing ? 'bg-ground ring-2 ring-brand-text' : 'active:bg-well',
+        editing ? 'bg-chosen ring-2 ring-brand-text' : 'active:bg-well',
       ]"
       :aria-label="t('order.typeQuantity', { product: label, quantity: format.quantity(quantity) })"
       :aria-expanded="editing"
@@ -67,7 +67,7 @@ function increase() {
     <button
       type="button"
       class="pressable flex size-11 items-center justify-center rounded-lg border border-key-edge text-ink active:bg-tap disabled:border-transparent disabled:bg-transparent disabled:text-off"
-      :class="editing ? 'bg-ground' : 'bg-key'"
+      :class="editing ? 'bg-chosen' : 'bg-key'"
       :aria-label="t('order.increase', { product: label })"
       :disabled="locked"
       @click="increase"

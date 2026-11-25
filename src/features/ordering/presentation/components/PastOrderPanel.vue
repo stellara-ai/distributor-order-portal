@@ -20,7 +20,7 @@ const format = useFormat()
 
 <template>
   <section
-    class="flex min-h-72 flex-col rounded-2xl border border-line bg-ground"
+    class="flex min-h-72 flex-col rounded-lg border border-line bg-ground"
     :aria-label="t('order.forDay', { day: format.day(order.deliveryDate) })"
   >
     <div class="shrink-0 border-b border-line px-4 py-3">
@@ -40,7 +40,7 @@ const format = useFormat()
       <button
         v-if="canChange"
         type="button"
-        class="pressable flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-edge bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
+        class="pressable flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-brand-edge bg-chosen px-4 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
         @click="emit('change')"
       >
         <AppIcon name="edit" :size="20" />
@@ -49,7 +49,7 @@ const format = useFormat()
       <button
         v-if="cancelAsked(order)"
         type="button"
-        class="pressable flex min-h-11 w-full items-center justify-center rounded-lg border border-brand-edge bg-ground px-4 font-semibold text-brand-text active:bg-brand-tint"
+        class="pressable flex min-h-11 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
         @click="emit('withdraw')"
       >
         {{ t('order.cancel.withdraw') }}
@@ -58,7 +58,7 @@ const format = useFormat()
       <button
         type="button"
         class="pressable flex h-11 w-full items-center justify-center gap-2 rounded-lg px-4 font-semibold disabled:opacity-60"
-        :class="canChange ? 'border border-key-edge bg-key active:bg-tap' : 'border border-brand-edge bg-ground text-brand-text active:bg-brand-tint'"
+        :class="canChange ? 'border border-key-edge bg-key active:bg-tap' : 'border border-brand-edge bg-chosen text-brand-text active:bg-brand-tint'"
         :disabled="!canOrderAgain"
         @click="emit('orderAgain')"
       >

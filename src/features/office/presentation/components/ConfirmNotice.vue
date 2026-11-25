@@ -139,7 +139,7 @@ const retrying = () =>
   >
     <div
       v-if="current"
-      class="pointer-events-auto flex flex-wrap items-center gap-x-2 rounded-xl bg-ink py-1.5 pr-1.5 pl-4 text-ground shadow-float"
+      class="ui-motion-enter pointer-events-auto flex flex-wrap items-center gap-x-2 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-ground shadow-float"
       :class="floating ? '' : 'mb-2.5'"
       @mouseenter="held = true"
       @mouseleave="held = false"

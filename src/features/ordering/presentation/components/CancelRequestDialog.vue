@@ -22,7 +22,7 @@ defineExpose({ open, close: () => dialog.value?.close() })
 <template>
   <dialog
     ref="dialog"
-    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none shadow-float backdrop:bg-black/45"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg bg-ground p-5 text-ink outline-none shadow-float backdrop:bg-black/45"
     :aria-label="t('order.cancel.askTitle', { reference })"
   >
     <h2 class="text-lg font-bold">{{ t('order.cancel.askTitle', { reference }) }}</h2>
@@ -33,14 +33,14 @@ defineExpose({ open, close: () => dialog.value?.close() })
       <button
         ref="keepButton"
         type="button"
-        class="pressable min-h-12 rounded-xl bg-brand px-4 font-bold text-on-brand active:bg-brand-press"
+        class="pressable min-h-12 rounded-lg bg-brand px-4 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
         @click="dialog?.close()"
       >
         {{ t('order.cancel.keep') }}
       </button>
       <button
         type="button"
-        class="pressable min-h-12 rounded-xl border border-problem px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
+        class="pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
         :disabled="busy"
         @click="emit('ask')"
       >

@@ -48,7 +48,7 @@ const icon = computed(() => {
 <template>
   <div
     v-if="state !== 'idle' || notSent || closed"
-    class="flex max-h-[45dvh] items-start gap-2 overflow-y-auto overscroll-contain bg-waiting-tint px-4 py-2.5 text-sm text-waiting"
+    class="ui-motion-enter flex max-h-[45dvh] items-start gap-2 overflow-y-auto overscroll-contain bg-waiting-tint px-4 py-2.5 text-sm text-waiting"
     role="status"
   >
     <AppIcon :name="icon" :size="20" class="mt-0.5 shrink-0" />
@@ -58,7 +58,7 @@ const icon = computed(() => {
       <button
         v-if="state === 'checkFailed' && offerCheck"
         type="button"
-        class="pressable mt-1.5 min-h-11 rounded-lg border border-waiting-edge bg-ground px-4 font-bold active:bg-waiting-tint"
+        class="pressable mt-1.5 min-h-11 rounded-lg border border-waiting-edge bg-chosen px-4 font-bold active:bg-waiting-tint"
         @click="emit('check')"
       >
         {{ t('order.checkAgain') }}

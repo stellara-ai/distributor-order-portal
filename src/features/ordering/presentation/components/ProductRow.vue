@@ -65,7 +65,7 @@ const useUsualLabel = computed(() =>
  * button, which is the target. On a tablet and a desk, the number is underlined text.
  */
 const usualPill =
-  'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-disabled:text-faint group-disabled:no-underline max-sm:rounded-full max-sm:group-enabled:bg-pill max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
+  'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-disabled:text-faint group-disabled:no-underline max-sm:rounded-lg max-sm:group-enabled:bg-pill max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
 
 function useUsual() {
   if (usual.value !== undefined && canUseUsual.value) emit('change', usual.value)
@@ -79,12 +79,12 @@ function toggleEditing() {
 
 <template>
   <li
-    class="border-b border-line px-4 py-1 sm:py-2 desk:px-3"
-    :class="editing ? 'bg-brand-tint' : 'bg-ground hover:bg-well'"
+    class="ui-product-row border-b border-line px-4 py-2 max-sm:px-2.5 max-sm:py-1 last:border-b-0 sm:py-3 desk:px-4"
+    :class="editing ? 'bg-brand-tint' : ''"
   >
     <div :class="rowGrid" class="min-h-11">
       <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center">
-        <span v-if="showPhoto" class="mt-0.5 hidden size-12 shrink-0 overflow-hidden rounded-lg bg-well sm:block">
+        <span v-if="showPhoto" class="mt-0.5 hidden size-12 shrink-0 overflow-hidden rounded-lg bg-well ring-1 ring-line sm:block">
           <img
             v-if="product.photo && !photoFailed"
             :src="product.photo"
@@ -98,9 +98,9 @@ function toggleEditing() {
           />
         </span>
         <div class="min-w-0 flex-1">
-          <p class="text-base leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</p>
+          <p class="text-base leading-snug font-semibold max-sm:text-[1rem] max-sm:leading-snug [overflow-wrap:anywhere]">{{ name }}</p>
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
-          <p class="olist-unit-inline mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-snug text-muted sm:text-sm [overflow-wrap:anywhere]">
+          <p class="olist-unit-inline mt-0.5 flex flex-wrap items-baseline gap-x-2 max-sm:gap-x-1.5 max-sm:tracking-[-0.02em] text-[0.8125rem] leading-snug text-muted sm:text-sm [overflow-wrap:anywhere]">
             <span class="min-w-0">{{ unit }}</span>
             <span class="olist-price-inline tabular text-[0.9375rem] whitespace-nowrap sm:hidden" :class="priced ? 'font-figure text-ink' : ''">{{ price }}</span>
           </p>

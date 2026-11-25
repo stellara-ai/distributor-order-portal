@@ -35,7 +35,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   <div>
     <button
       type="button"
-      class="pressable flex size-11 items-center justify-center rounded-lg border border-key-edge bg-key text-base font-semibold text-muted hover:bg-tap active:bg-tap"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-key-edge bg-key text-base font-normal hc:font-semibold text-muted hover:bg-tap active:bg-tap"
       :aria-label="t('office.keyboard.title')"
       :title="t('office.keyboard.title')"
       aria-haspopup="dialog"
@@ -48,7 +48,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <dl class="px-4 py-2">
         <div v-for="row in rows" :key="row.text" class="grid grid-cols-[6rem_minmax(0,1fr)] items-baseline gap-x-3 border-b border-line py-2.5 last:border-0">
           <dt class="flex flex-wrap gap-1">
-            <kbd v-for="key in row.keys" :key="key" class="rounded-md border border-edge px-2 py-0.5 font-sans text-sm font-bold whitespace-nowrap">{{ key }}</kbd>
+            <kbd v-for="key in row.keys" :key="key" class="rounded-lg border border-edge px-2 py-0.5 font-sans text-sm font-bold whitespace-nowrap">{{ key }}</kbd>
           </dt>
           <dd>{{ row.text }}</dd>
         </div>

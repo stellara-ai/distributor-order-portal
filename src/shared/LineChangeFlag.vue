@@ -34,7 +34,7 @@ const flag = computed<{ icon: IconName; label: string; spoken: string; removed: 
 <template>
   <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
     <span
-      class="relative inline-flex items-center gap-1 rounded-full py-0.5 text-xs font-semibold hc:px-2 whitespace-nowrap"
+      class="relative inline-flex items-center gap-1 rounded-lg py-0.5 text-xs font-semibold hc:px-2 whitespace-nowrap"
       :class="flag.removed ? 'text-problem hc:bg-problem-tint' : 'text-by-office hc:bg-by-office-tint'"
     >
       <AppIcon :name="flag.icon" :size="14" class="shrink-0" />

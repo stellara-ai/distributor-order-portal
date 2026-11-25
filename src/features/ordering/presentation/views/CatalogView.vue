@@ -79,7 +79,7 @@ onMounted(() => {
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
-    <div class="px-4 py-3 desk:px-0 desk:pt-0">
+    <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
         <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:flex-1" />
         <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" />
@@ -99,7 +99,8 @@ onMounted(() => {
         v-for="group in groups"
         :key="group.category.id"
         type="button"
-        class="pressable h-11 shrink-0 rounded-full border border-key-edge bg-key px-4 text-sm font-semibold whitespace-nowrap text-ink active:bg-tap"
+        class="pressable h-11 max-w-72 shrink-0 overflow-hidden rounded-lg border border-key-edge bg-key px-4 text-sm font-semibold text-ellipsis whitespace-nowrap text-ink active:bg-tap"
+        :title="group.category.name[locale as AppLocale]"
         @click="jumpTo(group.category.id)"
       >
         {{ group.category.name[locale as AppLocale] }}
@@ -112,7 +113,7 @@ onMounted(() => {
         v-for="group in groups"
         :id="`category-${group.category.id}`"
         :key="group.category.id"
-        class="scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))]"
+        class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))] sm:mx-0"
       >
         <CategoryBand :name="group.category.name[locale as AppLocale]" />
         <ul>
@@ -131,8 +132,8 @@ onMounted(() => {
           />
         </ul>
       </section>
-      <section v-if="meant.length > 0" aria-labelledby="meant-heading">
-        <h2 id="meant-heading" class="px-4 py-2.5 font-bold desk:px-3" role="status">{{ t('order.didYouMean') }}</h2>
+      <section v-if="meant.length > 0" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0" aria-labelledby="meant-heading">
+        <h2 id="meant-heading" class="px-4 py-2.5 font-bold max-sm:px-2.5 desk:px-3" role="status">{{ t('order.didYouMean') }}</h2>
         <ul class="border-t border-line">
           <ProductRow
             v-for="product in meant"
@@ -154,7 +155,7 @@ onMounted(() => {
         <p class="text-sm text-muted" :class="noMatches && meant.length === 0 ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
         <button
           type="button"
-          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-key-edge bg-key px-4 py-2 text-left font-semibold active:bg-tap disabled:opacity-60 sm:w-auto"
+          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-4 py-2 text-left font-normal hc:font-semibold active:bg-tap disabled:opacity-60 sm:w-auto"
           :disabled="sendState.locked.value || order.changeClosed.value"
           @click="askOffice"
         >

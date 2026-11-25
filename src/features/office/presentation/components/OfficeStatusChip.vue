@@ -23,16 +23,16 @@ const label = computed(() => {
 
 const icons: Record<OrderStatus, IconName> = { sent: 'inbox', confirmed: 'check', delivered: 'truck', canceled: 'close' }
 const style: Record<OrderStatus, string> = {
-  sent: 'text-new hc:bg-new-tint',
-  confirmed: 'text-ok hc:bg-ok-tint',
-  delivered: 'text-ink hc:bg-well',
-  canceled: 'text-muted hc:bg-well',
+  sent: 'bg-new-tint text-new',
+  confirmed: 'bg-ok-tint text-ok',
+  delivered: 'bg-well text-ink',
+  canceled: 'bg-well text-muted',
 }
 </script>
 
 <template>
   <span class="inline-flex flex-col items-end gap-0.5">
-    <span class="inline-flex items-center gap-1 rounded-full py-0.5 text-xs font-semibold hc:px-2.5 whitespace-nowrap" :class="style[status]">
+    <span class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap" :class="style[status]">
       <AppIcon :name="icons[status]" :size="14" class="shrink-0" />
       <span>{{ label }}</span>
     </span>

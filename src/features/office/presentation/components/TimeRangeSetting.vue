@@ -41,11 +41,11 @@ function setEnd(end: 'from' | 'to', event: Event) {
         <span v-if="hint" class="block text-sm text-muted">{{ hint }}</span>
       </span>
       <span
-        class="flex h-7 w-12 shrink-0 items-center rounded-full border-2 px-0.5"
+        class="flex h-7 w-12 shrink-0 items-center rounded-lg border-2 px-0.5"
         :class="range.offered ? 'justify-end border-brand bg-brand' : 'justify-start border-edge bg-well'"
         aria-hidden="true"
       >
-        <span class="size-5 rounded-full" :class="range.offered ? 'bg-on-brand' : 'bg-edge'" />
+        <span class="size-5 rounded-sm" :class="range.offered ? 'bg-on-brand' : 'bg-edge'" />
       </span>
     </button>
     <div v-if="range.offered" class="grid grid-cols-2 gap-3 pt-1 pb-2 @max-[19rem]/app:grid-cols-1">

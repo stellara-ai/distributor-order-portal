@@ -96,7 +96,7 @@ function rowKey(row: EditorLine): string {
   <article :aria-labelledby="`order-${order.reference}`">
     <!-- On a desk the order's name stays in view while its lines scroll, so a jump to a line never loses which order it is. -->
     <header
-      class="desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:bg-ground desk:px-6 desk:pt-5 desk:pb-3 wider:-top-6 wider:-mx-8 wider:-mt-6 wider:px-8 wider:pt-6 wider:pb-4"
+      class="ui-detail-header desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:px-6 desk:pt-5 desk:pb-3 wider:-top-6 wider:-mx-8 wider:-mt-6 wider:px-8 wider:pt-6 wider:pb-4"
     >
       <div>
         <h2 :id="`order-${order.reference}`" class="text-2xl leading-tight font-strong [overflow-wrap:anywhere] wider:text-[1.75rem]">
@@ -112,7 +112,7 @@ function rowKey(row: EditorLine): string {
     </header>
 
     <DeliveryNotice :order="order" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
-    <dl class="mt-4 grid grid-cols-2 gap-y-3 max-desk:border-t max-desk:border-line max-desk:pt-4">
+    <dl class="mt-4 grid grid-cols-2 gap-y-3 rounded-lg bg-well p-4 max-sm:mt-2 max-sm:px-3 max-sm:py-2">
       <div>
         <dt class="quiet-label">{{ t('office.due') }}</dt>
         <dd class="mt-0.5 text-lg leading-snug font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">
@@ -135,7 +135,7 @@ function rowKey(row: EditorLine): string {
     <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"
-      class="mt-5 grid gap-x-3 border-b border-line-strong pr-3 pb-1.5 wider:mt-6 wider:pb-2 quiet-label"
+      class="mt-5 max-sm:mt-2 max-sm:pb-0 grid gap-x-3 pr-3 pb-1.5 wider:mt-6 wider:pb-2 quiet-label"
     >
       <span class="text-right">{{ t('office.lines.quantity') }}</span>
       <span class="flex justify-between gap-3">
@@ -143,22 +143,22 @@ function rowKey(row: EditorLine): string {
         <span>{{ t('office.lines.amount') }}</span>
       </span>
     </div>
-    <ul>
+    <ul class="ui-line-list mt-2 max-sm:mt-1">
       <!--
         The name gets the full width; unit, price and amount share the line below it.
         A changed quantity shows what the chef ordered under it, crossed out; a removed
         line is crossed out with its reason. The keyboard moves between lines with the arrows.
       -->
-      <li v-for="row in rows" :key="rowKey(row)" class="border-b border-line">
+      <li v-for="row in rows" :key="rowKey(row)" class="border-b border-line last:border-b-0">
         <component
           :is="row.opens ? 'button' : 'div'"
           :type="row.opens ? 'button' : undefined"
           :data-line="row.opens ? '' : undefined"
           :data-needs-look="row.opens && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
           :style="{ gridTemplateColumns: columns }"
-          class="grid w-full items-baseline gap-x-3 py-2.5 pr-3 wider:py-3 text-left"
+          class="grid w-full items-baseline gap-x-3 px-3 py-3 max-sm:px-2 max-sm:py-2 wider:py-3.5 text-left"
           :class="[
-            row.opens ? 'cursor-pointer rounded-sm transition-colors duration-150 hover:bg-well active:bg-tap focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
+            row.opens ? 'cursor-pointer rounded-lg transition-colors duration-150 hover:bg-well active:bg-tap focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
             row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
           ]"
           :aria-label="row.opens ? t('office.changeLine', { product: row.name }) : undefined"
@@ -197,7 +197,7 @@ function rowKey(row: EditorLine): string {
     <button
       v-if="editable"
       type="button"
-      class="pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-semibold active:bg-tap"
+      class="pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
       @click="editor?.choose()"
     >
       <AppIcon name="plus" :size="20" />

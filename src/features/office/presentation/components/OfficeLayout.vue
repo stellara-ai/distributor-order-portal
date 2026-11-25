@@ -42,7 +42,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
   <div :class="{ 'office-desk': desk }" class="flex min-h-dvh flex-col bg-ground text-ink desk:h-[calc(100dvh-var(--prototype-strip,0px))] desk:min-h-0">
     <!-- Paints the brand colour under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <header class="border-b border-transparent bg-bar hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
+    <header class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
       <div class="mx-auto flex min-h-14 max-w-[112.5rem] items-center gap-2 desk:px-6 wider:px-8">
         <RouterLink
           v-if="back"
@@ -74,7 +74,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
             <h3 id="business-settings" class="quiet-label">{{ t('settings.business') }}</h3>
             <RouterLink
               :to="{ name: 'office-delivery-times' }"
-              class="pressable mt-2 flex min-h-12 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 font-semibold active:bg-tap"
+              class="pressable mt-2 flex min-h-12 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
               @click="close"
             >
               <AppIcon name="clock" :size="20" />
@@ -95,13 +95,13 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       <span>{{ t('office.offline') }}</span>
     </p>
 
-    <main class="min-h-0 flex-1">
+    <main class="isolate min-h-0 flex-1">
       <slot />
     </main>
 
     <div
       v-if="$slots.bar"
-      class="sticky inset-x-0 bottom-0 z-20 border-t desk:fixed border-line bg-ground shadow-bar px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
+      class="ui-bottom-bar sticky inset-x-0 bottom-0 z-20 border-t desk:fixed border-line shadow-bar px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
     >
       <div class="mx-auto max-w-[46rem]">
         <ConfirmNotice :floating="false" />

@@ -206,8 +206,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 <template>
   <OfficeLayout :title="t('office.title')" title-in-page>
     <!-- The open order takes about a third of the width, 22 to 30rem, so the table fits from where the desk layout starts. On a wide screen it all grows to 112.5rem (1800 points at standard text), and the table takes the extra. -->
-    <div class="mx-auto grid h-full max-w-[112.5rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)]">
-      <section class="flex min-h-0 flex-col px-6 pt-4 wider:px-8" :aria-label="t('office.title')">
+    <div class="ui-card overflow-hidden rounded-lg mx-auto grid h-[calc(100%-2rem)] max-w-[112.5rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)] my-4">
+      <section class="flex min-h-0 flex-col px-5 pt-5 wider:px-6" :aria-label="t('office.title')">
         <!-- One line, so the rows keep the height. Where it has no room, the title stays in the bar and the search goes. -->
         <div class="flex items-center gap-x-6 gap-y-2 pb-3 max-wide:flex-wrap">
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
@@ -224,7 +224,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <p class="font-semibold">{{ t('order.loadFailed') }}</p>
             <button
               type="button"
-              class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-semibold active:bg-tap"
+              class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
               @click="office.retry"
             >
               {{ t('order.retry') }}
@@ -235,7 +235,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <p class="text-muted">{{ t('office.readyEmpty', needingLook) }}</p>
             <button
               type="button"
-              class="pressable mt-3 min-h-11 rounded-lg border border-waiting-edge bg-ground px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+              class="pressable mt-3 min-h-11 rounded-lg border border-waiting-edge bg-chosen px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
               @click="pick('needsLook')"
             >
               {{ t('office.showThem', needingLook) }}
@@ -270,7 +270,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <button
               type="button"
               aria-describedby="confirm-all"
-              class="pressable min-h-11 rounded-lg border border-brand-edge bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
+              class="pressable min-h-11 rounded-lg border border-brand-edge bg-chosen px-4 text-sm font-normal hc:font-semibold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
               :disabled="office.confirmingMany.value || !office.online.value"
               @click="confirmReady"
             >
@@ -280,7 +280,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </div>
       </section>
 
-      <aside class="flex min-h-0 flex-col border-l border-line" :aria-label="t('office.openOrder')">
+      <aside class="flex min-h-0 flex-col overflow-hidden border-l border-line" :aria-label="t('office.openOrder')">
         <div v-if="selected" class="scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 pr-[calc(1.5rem-var(--scroll-lane))] pl-6 [scrollbar-gutter:stable] wider:py-6 wider:pr-[calc(2rem-var(--scroll-lane))] wider:pl-8">
           <OrderDetail
             :order="selected"

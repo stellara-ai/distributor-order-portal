@@ -59,7 +59,7 @@ function chooseExact(at: ClockTime) {
 }
 
 const tile =
-  'pressable relative flex min-w-0 flex-col items-center justify-center rounded-xl border px-1.5 py-1.5 text-center leading-tight'
+  'pressable relative flex min-w-0 flex-col items-center justify-center rounded-lg border px-1.5 py-1.5 text-center leading-tight'
 const on = 'border-brand bg-brand text-on-brand'
 const off = 'border-key-edge bg-key text-ink active:bg-tap'
 </script>
@@ -96,7 +96,7 @@ const off = 'border-key-edge bg-key text-ink active:bg-tap'
           v-for="at in exactTimes"
           :key="at"
           type="button"
-          class="pressable tabular flex min-h-12 items-center justify-center rounded-xl border px-1 text-base leading-tight font-semibold"
+          class="pressable tabular flex min-h-12 items-center justify-center rounded-lg border px-1 text-base leading-tight font-semibold"
           :class="at === exactAt ? on : off"
           :aria-pressed="at === exactAt"
           @click="chooseExact(at)"

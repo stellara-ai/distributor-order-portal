@@ -53,18 +53,18 @@ const view = computed(() =>
       <p class="font-semibold">{{ t('order.loadFailed') }}</p>
       <button
         type="button"
-        class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-semibold active:bg-tap"
+        class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
         @click="office.retry"
       >
         {{ t('order.retry') }}
       </button>
     </div>
     <p v-else-if="view.length === 0" class="px-4 py-10 text-center text-muted">{{ t('office.emptyFilter') }}</p>
-    <ul v-else>
-      <li v-for="order in view" :key="order.reference" class="border-b border-line">
+    <ul v-else class="space-y-3 px-4 pb-6 max-sm:space-y-1.5 max-sm:px-2">
+      <li v-for="order in view" :key="order.reference" class="ui-card overflow-hidden rounded-lg">
         <RouterLink
           :to="{ name: 'office-order', params: { reference: order.reference } }"
-          class="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-3 hover:bg-well active:bg-well"
+          class="pressable grid min-h-20 max-sm:min-h-16 max-sm:px-2.5 max-sm:py-2 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-4 hover:bg-well active:bg-tap"
         >
           <span class="min-w-0">
             <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'">
@@ -83,7 +83,7 @@ const view = computed(() =>
                 {{ office.deliveryLabel(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}{{ shortText(order.deliveryTime) }}</template>
               </template>
             </span>
-          </span>
+        </span>
           <!-- A canceled order's total is not money coming in. -->
           <span class="tabular self-start" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-figure'">{{ format.money(summarizeSentOrder(order).total) }}</span>
           <AppIcon name="chevron-right" :size="20" class="col-start-3 row-span-2 row-start-1 text-muted" />
@@ -98,7 +98,7 @@ const view = computed(() =>
       <button
         type="button"
         aria-describedby="confirm-all"
-        class="pressable flex min-h-13 w-full items-center justify-center rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="pressable flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="office.confirmingMany.value || !office.online.value"
         @click="office.confirmMany(view.map((order) => order.reference))"
       >

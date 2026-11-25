@@ -67,7 +67,7 @@ function discard() {
     </div>
     <dialog
       ref="dialog"
-      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink shadow-float backdrop:bg-black/45"
+      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg bg-ground p-5 text-ink shadow-float backdrop:bg-black/45"
       :aria-label="t('order.change.discardTitle')"
     >
       <h2 class="text-lg font-bold">{{ t('order.change.discardTitle') }}</h2>
@@ -77,14 +77,14 @@ function discard() {
         <button
           type="button"
           autofocus
-          class="pressable min-h-12 rounded-xl bg-brand px-4 font-bold text-on-brand active:bg-brand-press"
+          class="pressable min-h-12 rounded-lg bg-brand px-4 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
           @click="dialog?.close()"
         >
           {{ t('order.change.keep') }}
         </button>
         <button
           type="button"
-          class="pressable min-h-12 rounded-xl border border-problem px-4 font-semibold text-problem active:bg-problem-tint"
+          class="pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint"
           @click="discard"
         >
           {{ t('order.change.discardConfirm') }}

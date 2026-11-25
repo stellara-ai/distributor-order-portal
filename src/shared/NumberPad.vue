@@ -93,7 +93,7 @@ onBeforeUnmount(() => {
 const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 const zero = '0'
 const keyClass =
-  'pressable tabular flex h-12 items-center justify-center rounded-lg border border-key-edge bg-ground text-xl font-semibold text-ink shadow-chosen active:bg-tap'
+  'pressable tabular flex h-12 items-center justify-center rounded-lg border border-key-edge bg-chosen text-xl font-semibold text-ink shadow-chosen active:bg-tap'
 </script>
 
 <template>
@@ -116,7 +116,7 @@ const keyClass =
     </button>
     <button
       type="button"
-      class="pressable flex h-12 items-center justify-center rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press"
+      class="pressable flex h-12 items-center justify-center rounded-lg bg-brand font-normal hc:font-semibold text-on-brand active:bg-brand-press"
       :class="(doneLabel ?? '').length > LONG_LABEL ? 'text-base @max-[18rem]/app:text-sm' : 'text-lg'"
       :aria-label="busyLabel"
       :aria-disabled="busyLabel ? true : undefined"

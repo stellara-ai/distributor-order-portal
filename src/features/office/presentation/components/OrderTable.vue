@@ -76,12 +76,12 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
 const pinned = 'sticky right-0'
 // A dotted line under a heading says it sorts, as it says elsewhere that a word can be pressed; it takes no room of its own.
 const sortButton =
-  'pressable inline-flex min-h-11 items-center gap-1 rounded-md quiet-label decoration-dotted decoration-edge underline-offset-4 hover:text-ink hover:underline hc:underline active:bg-well'
+  'pressable inline-flex min-h-11 items-center gap-1 rounded-lg quiet-label decoration-dotted decoration-edge underline-offset-4 hover:text-ink hover:underline hc:underline active:bg-well'
 </script>
 
 <template>
   <table class="w-full border-separate border-spacing-0 text-[0.9375rem]">
-    <thead class="sticky top-0 z-10 bg-ground">
+    <thead class="sticky top-0 z-10 bg-chosen">
       <tr class="[&>th]:border-b [&>th]:border-line-strong">
         <th
           v-for="column in columns"
@@ -115,16 +115,16 @@ const sortButton =
           </button>
           <template v-else>{{ t('office.columns.notes') }}</template>
         </th>
-        <th scope="col" :class="pinned" class="bg-ground px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
+        <th scope="col" :class="pinned" class="bg-chosen px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
       </tr>
     </thead>
     <tbody>
-      <!-- The open order is a soft rounded fill, and has a thin brand outline in high contrast; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). The cells draw it, so the pinned one carries on the same line; the transparent outline is for forced colours, which drop shadows. -->
+      <!-- The open order is tinted, with a mark on its left edge, and has a thin brand outline in high contrast; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). The cells draw it, so the pinned one carries on the same line; the transparent outline is for forced colours, which drop shadows. -->
       <tr
         v-for="order in orders"
         :key="order.reference"
         class="group cursor-pointer [&>td]:border-b [&>td]:border-line has-[.olist-row-open:focus-visible]:row-edge has-[.olist-row-open:focus-visible]:[--row-edge:2px] has-[.olist-row-open:focus-visible]:[--row-edge-color:var(--brand-text)]"
-        :class="order.reference === selected ? '[&>td]:border-transparent [&>td]:bg-brand-tint [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl hc:row-edge hc:[&>td:first-child]:rounded-l-none hc:[&>td:last-child]:rounded-r-none' : 'hover:bg-well'"
+        :class="order.reference === selected ? 'ui-chosen-row [&>td]:border-transparent [&>td]:bg-brand-tint hc:row-edge' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
       >
@@ -179,31 +179,31 @@ const sortButton =
             </span>
           </OrderFlags>
         </td>
-        <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. Words alone until the row is pointed at or open, so the column does not outweigh the orders. -->
+        <!-- Confirm and Review share one quiet trailing column. A chevron makes it read as the row's next step without turning every row into a card. -->
         <td
-          :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-ground group-hover:bg-well']"
+          :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-chosen group-hover:bg-well']"
           class="px-2 py-2 text-right"
         >
           <button
             v-if="isReady(order, today)"
             type="button"
-            class="pressable min-h-11 min-w-24 rounded-lg border px-3 text-sm font-bold text-brand-text group-hover:border-brand-edge group-hover:bg-ground active:bg-brand-tint disabled:opacity-60"
-            :class="order.reference === selected ? 'border-brand-edge bg-ground' : 'border-quiet-brand'"
+            class="pressable inline-flex min-h-11 min-w-24 items-center justify-end gap-1 rounded-lg px-2 text-sm font-normal hc:font-semibold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference || batching || !online"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
           >
             {{ confirming === order.reference ? t('office.confirming') : t('office.confirmShort') }}
+            <AppIcon name="chevron-right" :size="16" class="shrink-0" />
           </button>
           <button
             v-else-if="order.status === 'sent' || needsPrice(order)"
             type="button"
-            class="pressable min-h-11 min-w-24 rounded-lg border px-3 text-sm font-bold text-waiting group-hover:border-waiting-edge group-hover:bg-ground hover:bg-waiting-tint! active:bg-waiting-tint"
-            :class="order.reference === selected ? 'border-waiting-edge bg-ground' : 'border-quiet-waiting'"
+            class="pressable inline-flex min-h-11 min-w-24 items-center justify-end gap-1 rounded-lg px-2 text-sm font-normal hc:font-semibold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
             :aria-label="`${t('office.review')}: ${order.location.name}`"
             @click.stop="emit('review', order.reference)"
           >
             {{ t('office.review') }}
+            <AppIcon name="chevron-right" :size="16" class="shrink-0" />
           </button>
         </td>
       </tr>

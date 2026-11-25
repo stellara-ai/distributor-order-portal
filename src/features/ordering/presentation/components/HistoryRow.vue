@@ -11,11 +11,10 @@ import { useFormat } from '@/shared/format'
 import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import type { OrderStatus, PastOrder } from '../../model'
 import CancelState from './CancelState.vue'
-import PastOrderLines from './PastOrderLines.vue'
 import { useOrderLocked } from '../views/sendState'
 
 /**
- * One order in "Your orders". On a phone it opens in place to show its products;
+ * One order in "Your orders". On a phone its products open in a drawer;
  * on a desk the whole row selects it for the panel beside the list.
  * Until the office confirms it, an order can be changed.
  */
@@ -48,7 +47,7 @@ function statusLabel(status: OrderStatus): string {
 </script>
 
 <template>
-  <li class="scroll-my-3 border-b border-line" :class="selected ? 'rounded-xl border-transparent bg-brand-tint hc:rounded-none hc:border-line hc:outline-1 hc:-outline-offset-1 hc:outline-brand-text' : ''">
+  <li class="scroll-my-3 border-b border-line" :class="selected ? 'rounded-lg border-transparent bg-brand-tint hc:rounded-none hc:border-line hc:outline-1 hc:-outline-offset-1 hc:outline-brand-text' : ''">
     <component
       :is="desk ? 'button' : 'div'"
       :type="desk ? 'button' : undefined"
@@ -76,7 +75,7 @@ function statusLabel(status: OrderStatus): string {
             <span
               v-for="status in statuses"
               :key="status"
-              class="inline-flex items-center gap-1 rounded-full py-1 text-sm font-semibold hc:px-2.5 whitespace-nowrap"
+              class="inline-flex items-center gap-1 rounded-lg py-1 text-sm font-semibold hc:px-2.5 whitespace-nowrap"
               :class="statusStyle[status]"
             >
               <AppIcon :name="statusIcon[status]" :size="16" class="shrink-0" />
@@ -95,7 +94,7 @@ function statusLabel(status: OrderStatus): string {
       <button
         v-if="canChange"
         type="button"
-        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-brand-edge bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
+        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-brand-edge bg-chosen px-2 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
         @click="emit('change')"
       >
         <AppIcon name="edit" :size="20" />
@@ -104,7 +103,7 @@ function statusLabel(status: OrderStatus): string {
       <button
         v-if="cancelAsked(order)"
         type="button"
-        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-brand-edge bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
+        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-brand-edge bg-chosen px-2 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
         @click="emit('withdraw')"
       >
         {{ t('order.cancel.withdraw') }}
@@ -114,8 +113,8 @@ function statusLabel(status: OrderStatus): string {
       <div class="grid grid-cols-2 gap-2 @max-[17rem]/app:grid-cols-1">
         <button
           type="button"
-          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 font-semibold whitespace-nowrap disabled:opacity-60"
-          :class="canChange ? 'border border-key-edge bg-key active:bg-tap' : 'border border-brand-edge bg-ground text-brand-text active:bg-brand-tint'"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 font-normal hc:font-semibold whitespace-nowrap disabled:opacity-60"
+          :class="canChange ? 'border border-key-edge bg-key active:bg-tap' : 'border border-brand-edge bg-chosen text-brand-text active:bg-brand-tint'"
           :disabled="locked || busy"
           @click="emit('orderAgain')"
         >
@@ -124,8 +123,9 @@ function statusLabel(status: OrderStatus): string {
         </button>
         <button
           type="button"
-          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-key-edge bg-key px-2 font-semibold whitespace-nowrap active:bg-tap"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-key-edge bg-key px-2 font-normal hc:font-semibold whitespace-nowrap active:bg-tap"
           :aria-expanded="expanded"
+          aria-haspopup="dialog"
           @click="emit('toggle')"
         >
           <!-- The arrow and aria-expanded say whether it is open; one short label fits beside "Order again". -->
@@ -133,7 +133,6 @@ function statusLabel(status: OrderStatus): string {
           <AppIcon :name="expanded ? 'chevron-down' : 'chevron-right'" :size="18" />
         </button>
       </div>
-      <PastOrderLines v-if="expanded" :order="order" class="mt-3" />
     </div>
   </li>
 </template>

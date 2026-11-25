@@ -34,7 +34,7 @@ defineExpose({ open })
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl"
+    class="m-0 mt-auto w-full max-w-none rounded-t-lg bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-lg"
     aria-labelledby="confirm-location-title"
   >
     <div class="px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
@@ -58,7 +58,7 @@ defineExpose({ open })
       <div class="mt-5 flex flex-col gap-2">
         <button
           type="button"
-          class="pressable min-h-13 rounded-xl bg-brand px-4 py-2 text-lg leading-tight font-bold text-on-brand [overflow-wrap:anywhere] active:bg-brand-press"
+          class="pressable min-h-13 rounded-lg bg-brand px-4 py-2 text-base leading-tight font-normal hc:font-semibold text-on-brand [overflow-wrap:anywhere] active:bg-brand-press"
           @click="confirm"
         >
           {{ t('order.confirmLocation.send') }}
@@ -67,7 +67,7 @@ defineExpose({ open })
         <button
           type="button"
           autofocus
-          class="pressable h-12 rounded-xl border border-key-edge bg-key font-semibold active:bg-tap"
+          class="pressable h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap"
           @click="dialog?.close()"
         >
           {{ t('order.confirmLocation.back') }}

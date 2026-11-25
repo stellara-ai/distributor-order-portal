@@ -66,7 +66,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
       <button
         v-if="typed"
         type="button"
-        class="pressable mt-2 flex min-h-12 w-full items-center gap-2 rounded-xl border border-key-edge bg-key px-3 py-2 text-left font-semibold [overflow-wrap:anywhere] active:bg-tap"
+        class="pressable mt-2 flex min-h-12 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-3 py-2 text-left font-normal hc:font-semibold [overflow-wrap:anywhere] active:bg-tap"
         @click="emit('pickNew', typed)"
       >
         <AppIcon name="plus" :size="20" class="shrink-0" />
@@ -77,7 +77,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
 
     <div v-if="failed" class="px-4 py-8 text-center" role="alert">
       <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-      <button type="button" class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-semibold active:bg-tap" @click="emit('retry')">
+      <button type="button" class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap" @click="emit('retry')">
         {{ t('order.retry') }}
       </button>
     </div>

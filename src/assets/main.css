@@ -8,18 +8,18 @@
  * var(--brand-*) directly, so the values follow the appearance and the business.
  */
 :root {
-  --brand-primary: var(--business-primary, #7c3aed);
+  --brand-primary: var(--business-primary, #5b4cd9);
   --brand-contrast: var(--business-on-primary, #ffffff);
   /* The colour of main buttons. */
   --brand-action: var(--brand-primary);
   /* Brand-coloured text and numbers (entered quantities) on the page's ground. */
   --brand-text: var(--brand-primary);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 7%, var(--color-ground));
-  /* The border of a button in the business's colour: finer than the words in it. */
-  --brand-edge: color-mix(in oklab, var(--brand-text) 55%, var(--color-ground));
-  /* The top bar, which may be lighter than the actions (a business whose logo is made for light backgrounds). */
-  --brand-bar: var(--business-bar, var(--brand-primary));
-  --brand-on-bar: var(--business-on-bar, var(--brand-contrast));
+  /* The border of a button in the business's colour. */
+  --brand-edge: var(--brand-text);
+  /* The top bar: the page's own ground until a business sets a colour for it. */
+  --brand-bar: var(--business-bar, var(--color-ground));
+  --brand-on-bar: var(--business-on-bar, var(--color-ink));
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
 }
 
@@ -46,27 +46,30 @@
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-ink: #262724;
-  --color-muted: #656963;
-  --color-faint: #6a6e67;
-  --color-line: #f1efeb;
+  --color-ink: #1d1d1f;
+  --color-muted: #68686d;
+  --color-faint: #68686d;
+  --color-line: #e8e8ed;
   /* The border of a field that is typed in: seen in glare, where a rule between rows stays faint. */
-  --color-edge: #8d8c85;
+  --color-edge: #86868b;
   /* A switched-off plus or minus, pale so it reads as off. */
-  --color-off: #e6e4df;
+  --color-off: #d2d2d7;
   /* The rule under column headings and between the facts of an order. */
-  --color-line-strong: #dfddd7;
-  --color-ground: #ffffff;
-  --color-well: #f6f5f2;
+  --color-line-strong: #d2d2d7;
+  --color-ground: #f5f5f7;
+  --color-well: #eeeef1;
   /* The fill of a small control in a row, such as the usual quantity: a step past `well`, so it shows on a hovered row. */
-  --color-tap: #e4e2dc;
+  --color-tap: #d2d2d7;
 
-  /* The raised half of a switch. */
+  /* A card, and the raised half of a switch. */
   --color-chosen: #ffffff;
+  /* The track of a switch, and the half of it that is chosen. */
+  --color-track: #e8e8ed;
+  --color-thumb: #ffffff;
   /* A plus or minus: a soft fill without a line, its sign in ink. High contrast draws the line too. */
-  --color-key: #f0eee9;
+  --color-key: #e8e8ed;
   /* The usual quantity on a phone, which a tap orders. */
-  --color-pill: #ebe9e3;
+  --color-pill: #e8e8ed;
   --color-key-edge: transparent;
   /* What to do in an office row: the words alone, until the row is pointed at or open. High contrast always draws the line. */
   --color-quiet-brand: transparent;
@@ -86,26 +89,40 @@
 
   /* Printed labels breathe a little more, and big figures and names sit tighter. */
   --tracking-wide: 0.06em;
-  --text-lg--letter-spacing: -0.01em;
-  --text-xl--letter-spacing: -0.012em;
-  --text-2xl--letter-spacing: -0.02em;
-  --text-3xl--letter-spacing: -0.025em;
-  /* Few weights, and bold means something: `strong` is for names, totals and what has been entered. High contrast raises them all. */
-  --font-weight-figure: 450;
-  --font-weight-semibold: 500;
-  --font-weight-bold: 550;
+  /* Sizes over line heights. The system font spaces its reading sizes itself; headings sit a little tighter. */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.125rem;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.5625rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.4375rem;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.5625rem;
+  --text-xl--letter-spacing: -0.006em;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.75rem;
+  --text-2xl--letter-spacing: -0.006em;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 2rem;
+  --text-3xl--letter-spacing: -0.008em;
+  /* Two weights: 400 to read, 600 for names, totals and what has been entered. High contrast raises them. */
+  --font-weight-figure: 400;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
   --font-weight-strong: 600;
 
-  --radius-lg: 0.625rem;
-  --radius-xl: 0.75rem;
-  --radius-2xl: 1.25rem;
-
-  /* Depth is for what floats over the page, and nothing else. */
-  --shadow-chosen: 0 1px 3px rgb(27 28 26 / 0.1), 0 0 0 0.5px rgb(27 28 26 / 0.06);
-  --shadow-bar: 0 -8px 24px -16px rgb(27 28 26 / 0.18);
-  --shadow-float: 0 2px 6px rgb(27 28 26 / 0.12), 0 16px 40px -12px rgb(27 28 26 / 0.3);
+  /* Depth: a soft shadow under a card, a deeper one under what floats over the page. */
+  --shadow-chosen: 0 1px 2px rgb(0 0 0 / 0.12);
+  --shadow-bar: 0 -1px 0 rgb(0 0 0 / 0.08);
+  --shadow-card: 2px 4px 12px rgb(0 0 0 / 0.08);
+  --shadow-float: 3px 5px 30px rgb(0 0 0 / 0.22);
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 120ms;
+  --motion-enter: 220ms;
 }
 
 /*
@@ -116,19 +133,21 @@
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-ink: #f0efec;
-  --color-muted: #b7b6b0;
-  --color-faint: #a09f99;
-  --color-line: #262624;
-  --color-edge: #7c7b75;
-  --color-off: #31312e;
-  --color-line-strong: #3b3b38;
-  --color-ground: #141413;
-  --color-well: #1f1f1d;
-  --color-tap: #3d3c38;
-  --color-chosen: #2d2d2a;
-  --color-key: #2b2b28;
-  --color-pill: #383733;
+  --color-ink: #f5f5f7;
+  --color-muted: #a1a1a6;
+  --color-faint: #a1a1a6;
+  --color-line: #333336;
+  --color-edge: #86868b;
+  --color-off: #424245;
+  --color-line-strong: #424245;
+  --color-ground: #000000;
+  --color-well: #161617;
+  --color-tap: #424245;
+  --color-chosen: #1d1d1f;
+  --color-track: #161617;
+  --color-thumb: #333336;
+  --color-key: #333336;
+  --color-pill: #333336;
   --color-waiting: #f6c46e;
   --color-waiting-tint: #33270f;
   --color-ok: #7fdc9d;
@@ -141,9 +160,9 @@
   --color-by-office-tint: #0d3134;
 
   --brand-text: color-mix(in oklab, var(--brand-primary) 55%, white);
-  --brand-tint: color-mix(in oklab, var(--brand-primary) 20%, var(--color-ground));
-  --brand-bar: var(--business-bar-dark, #12172a);
-  --brand-on-bar: var(--business-on-bar-dark, #eef0f3);
+  --brand-tint: color-mix(in oklab, var(--brand-primary) 24%, var(--color-chosen));
+  --brand-bar: var(--business-bar-dark, var(--color-ground));
+  --brand-on-bar: var(--business-on-bar-dark, var(--color-ink));
 }
 
 :root[data-theme="contrast"] {
@@ -153,6 +172,8 @@
   --color-line: #62625d;
   --color-edge: #5f5f5a;
   --color-off: #c9c7c1;
+  --color-track: #edece8;
+  --color-thumb: #ffffff;
   --color-line-strong: #000000;
   --color-ground: #ffffff;
   --color-well: #edece8;
@@ -208,6 +229,18 @@
  */
 html {
   scrollbar-gutter: stable;
+}
+
+/*
+ * Phones keep their platform's vertical edge elasticity. Horizontal chaining
+ * stays suppressed so a sideways route push never drags the document itself.
+ * Desk panes continue to contain their own scrolling.
+ */
+@media (hover: none) and (pointer: coarse) {
+  html:not(:has(.office-desk)) {
+    overscroll-behavior-x: none;
+    overscroll-behavior-y: auto;
+  }
 }
 
 /* The office's desk never scrolls as a page (its panes do), so it keeps no room and its bar reaches the edge. */
@@ -388,6 +421,12 @@ html:has(.office-desk) {
   [role="button"] {
     user-select: none;
     -webkit-user-select: none;
+    transition: scale var(--motion-fast) var(--ease-out-quick);
+  }
+
+  button:active:not(:disabled),
+  [role="button"]:active:not([aria-disabled="true"]) {
+    scale: 0.985;
   }
 
   :focus-visible {
@@ -442,6 +481,34 @@ html:has(.office-desk) {
   }
   :root:not([data-text-size="large"], [data-text-size="largest"]) .olist-unit-inline {
     display: none;
+  }
+}
+
+/* A 320-point phone cannot give a readable name and 44-point quantity keys one
+ * line each. Give the product the full first line and keep controls together
+ * beneath it; larger phones retain the denser single-row layout. */
+@media (max-width: 359px) {
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .ui-product-row .olist-grid {
+    grid-template-columns: minmax(0, 1fr) auto 9rem;
+    row-gap: 0.25rem;
+  }
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .ui-product-row .olist-name {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .ui-product-row .olist-usual {
+    grid-area: 2 / 2;
+  }
+  :root:not([data-text-size="large"], [data-text-size="largest"]) .ui-product-row .olist-quantity {
+    grid-area: 2 / 3;
+  }
+
+  :root[data-text-size="large"] .ui-product-row .olist-name {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+  :root[data-text-size="large"] .ui-product-row .olist-quantity {
+    grid-area: 2 / 1 / 3 / -1;
+    width: 160px;
+    justify-self: end;
   }
 }
 
@@ -536,13 +603,168 @@ html:has(.office-desk) {
 /* Press feedback that lands with the finger, not on release (emil-design-eng). */
 @utility pressable {
   transition:
-    transform 120ms var(--ease-out-quick),
-    background-color 120ms var(--ease-out-quick),
+    scale var(--motion-fast) var(--ease-out-quick),
+    background-color var(--motion-fast) var(--ease-out-quick),
     border-color 150ms ease,
     color 150ms ease;
   &:active:not(:disabled) {
-    transform: scale(0.97);
+    scale: 0.985;
   }
+}
+
+/*
+ * Motion is quiet and purposeful: controls compress by a fraction and overlays
+ * arrive from the direction they occupy. Filters and tabs change at once.
+ * Only opacity, scale and transform animate, so lists never reflow.
+ */
+@keyframes ui-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+}
+
+@keyframes ui-sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.995);
+  }
+}
+
+@keyframes ui-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes ui-notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes ui-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+
+dialog[open] {
+  transform-origin: center;
+  animation: ui-dialog-in var(--motion-enter) var(--ease-out-premium) both;
+}
+
+dialog[open]::backdrop {
+  animation: ui-backdrop-in 180ms ease-out both;
+}
+
+dialog[open].ui-order-drawer {
+  transform-origin: right center;
+  animation: ui-drawer-in 260ms var(--ease-out-premium) both;
+}
+
+@media (max-width: 639px) {
+  dialog[open] {
+    transform-origin: center bottom;
+    animation-name: ui-sheet-in;
+  }
+
+  dialog[open].ui-order-drawer {
+    transform-origin: right center;
+    animation-name: ui-drawer-in;
+  }
+}
+
+.ui-motion-enter {
+  animation: ui-notice-in var(--motion-enter) var(--ease-out-premium) both;
+}
+
+/*
+ * Screen changes travel as one surface rather than animating every
+ * row. This keeps long product and order lists compositor-only and inexpensive.
+ */
+.ui-route-slide-enter-active {
+  transition:
+    opacity var(--motion-enter) var(--ease-out-premium),
+    transform var(--motion-enter) var(--ease-out-premium);
+  will-change: opacity, transform;
+}
+
+.ui-route-slide-leave-active {
+  transition:
+    opacity 80ms ease-out,
+    transform 80ms ease-out;
+}
+
+.ui-route-slide-enter-from {
+  opacity: 0;
+  transform: translateX(14px);
+}
+
+.ui-route-slide-leave-to {
+  opacity: 0;
+  transform: translateX(-4px);
+}
+
+/*
+ * A phone order behaves like a native pushed screen: the detail owns the full
+ * viewport as it arrives from the trailing edge, and Back reveals the list
+ * beneath it. The outgoing screen is fixed only for the brief overlap, so the
+ * incoming route immediately occupies normal document space.
+ */
+.ui-phone-push-forward-enter-active:not(.office-desk),
+.ui-phone-push-forward-leave-active:not(.office-desk),
+.ui-phone-push-back-enter-active:not(.office-desk),
+.ui-phone-push-back-leave-active:not(.office-desk) {
+  transition: transform 260ms var(--ease-out-premium);
+  will-change: transform;
+}
+
+.ui-phone-push-forward-leave-active:not(.office-desk),
+.ui-phone-push-back-leave-active:not(.office-desk) {
+  position: fixed;
+  z-index: 20;
+  inset: var(--prototype-strip, 0px) 0 0;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Its parts keep their height, so it can be scrolled inside to where it was on the page. */
+.ui-phone-push-forward-leave-active:not(.office-desk) > *,
+.ui-phone-push-back-leave-active:not(.office-desk) > * {
+  flex: none;
+}
+
+/* The screen that slides in starts off to the side, which must not make the page wider. */
+#app:has(> .ui-phone-push-forward-enter-active, > .ui-phone-push-back-enter-active) {
+  overflow-x: clip;
+}
+
+.ui-phone-push-forward-enter-active:not(.office-desk) {
+  position: relative;
+  z-index: 21;
+  box-shadow: -12px 0 30px -24px rgb(0 0 0 / 0.32);
+}
+
+.ui-phone-push-forward-enter-from:not(.office-desk) {
+  transform: translateX(100%);
+}
+
+.ui-phone-push-forward-leave-to:not(.office-desk),
+.ui-phone-push-back-enter-from:not(.office-desk) {
+  transform: translateX(-18%);
+}
+
+.ui-phone-push-back-leave-active:not(.office-desk) {
+  z-index: 21;
+  box-shadow: -12px 0 30px -24px rgb(0 0 0 / 0.32);
+}
+
+.ui-phone-push-back-leave-to:not(.office-desk) {
+  transform: translateX(100%);
 }
 
 /* A table row's outline, drawn by its cells so a pinned cell carries on the same line. Its width is --row-edge. */
@@ -574,4 +796,69 @@ html:has(.office-desk) {
 
 @utility tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * Surfaces. They sit in the components layer, so a class on the element itself
+ * (a business's bar colour, the tint of a row being edited) always wins.
+ */
+@layer components {
+  .ui-card {
+    background: var(--color-chosen);
+    box-shadow: var(--shadow-card);
+  }
+
+  .ui-segmented {
+    background: var(--color-track);
+  }
+
+  .ui-bottom-bar {
+    background: color-mix(in oklab, var(--color-ground) 92%, transparent);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .ui-detail-header {
+    background: color-mix(in oklab, var(--color-chosen) 95%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+  }
+
+  .ui-line-list {
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-lg);
+    background: var(--color-chosen);
+  }
+
+  .ui-product-row {
+    background: var(--color-chosen);
+    transition: background-color 140ms ease;
+  }
+
+  /* The open order's mark, inside its first cell so the text does not move. */
+  .ui-chosen-row > td:first-child {
+    box-shadow: inset 3px 0 0 var(--brand-text);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ui-product-row:hover {
+      background: var(--color-well);
+    }
+
+    /* In dark, a card is lighter than the page: lift a hovered row toward the text colour. */
+    :root[data-theme="dark"] .ui-product-row:hover {
+      background: color-mix(in oklab, var(--color-chosen) 88%, var(--color-ink));
+    }
+  }
+
+  /* Without the soft shadow, a line. */
+  :root[data-theme="contrast"] :is(.ui-card, .ui-segmented) {
+    border: 1px solid var(--color-line);
+    box-shadow: none;
+  }
+
+  :root[data-theme="contrast"] :is(.ui-bottom-bar, .ui-detail-header) {
+    background: var(--color-ground);
+  }
 }

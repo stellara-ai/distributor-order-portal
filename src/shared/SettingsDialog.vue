@@ -55,7 +55,7 @@ function startViewLabel(view: StartView): string {
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl"
+    class="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-lg bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-lg"
     aria-labelledby="settings-title"
     @click.self="dialog?.close()"
   >

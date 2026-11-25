@@ -51,8 +51,8 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
         type="button"
         :data-look="late ? '' : undefined"
         aria-haspopup="dialog"
-        class="pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 text-base font-bold whitespace-nowrap disabled:opacity-60"
-        :class="late ? 'border-brand bg-brand text-on-brand active:bg-brand-press' : 'border-key-edge bg-ground text-ink active:bg-tap'"
+        class="pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:opacity-60"
+        :class="late ? 'border-brand bg-brand text-on-brand active:bg-brand-press' : 'border-key-edge bg-chosen text-ink active:bg-tap'"
         :disabled="saving || dayMove.disabled"
         @click="sheet?.open()"
       >
@@ -62,7 +62,7 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
       <button
         v-if="late && (reach.phone || reach.email)"
         type="button"
-        class="pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 text-base font-bold whitespace-nowrap text-ink active:bg-tap"
+        class="pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 text-base font-normal hc:font-semibold whitespace-nowrap text-ink active:bg-tap"
         @click="emit('call')"
       >
         <AppIcon :name="reach.phone ? 'phone' : 'mail'" :size="20" />

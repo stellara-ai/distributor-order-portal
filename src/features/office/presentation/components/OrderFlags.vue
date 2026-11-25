@@ -65,7 +65,7 @@ const icons: Record<Mark, IconName> = {
     <span
       v-for="flag in marks"
       :key="flag"
-      class="relative inline-flex items-center gap-1 rounded-full py-0.5 text-xs font-semibold whitespace-nowrap hc:px-2"
+      class="relative inline-flex items-center gap-1 rounded-lg py-0.5 text-xs font-semibold whitespace-nowrap hc:px-2"
       :class="style[flag]"
     >
       <AppIcon :name="icons[flag]" :size="14" class="shrink-0" />

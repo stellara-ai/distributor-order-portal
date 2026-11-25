@@ -36,7 +36,7 @@ const later = computed(() => !props.choices.includes(props.chosen))
         type="button"
         role="radio"
         :aria-checked="day === chosen"
-        class="pressable relative flex min-h-14 flex-col items-center justify-center rounded-xl border px-1 py-1.5 disabled:opacity-60"
+        class="pressable relative flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1.5 disabled:opacity-60"
         :class="day === chosen ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key text-ink active:bg-tap'"
         :disabled="locked"
         @click="emit('choose', day)"
@@ -53,7 +53,7 @@ const later = computed(() => !props.choices.includes(props.chosen))
     <button
       type="button"
       aria-haspopup="dialog"
-      class="pressable mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border px-3 py-1.5 text-base leading-tight font-semibold disabled:opacity-60"
+      class="pressable mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border px-3 py-1.5 text-base leading-tight font-semibold disabled:opacity-60"
       :class="later ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key text-ink active:bg-tap'"
       :disabled="locked"
       @click="sheet?.open()"

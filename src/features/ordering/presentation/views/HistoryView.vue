@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -13,6 +13,7 @@ import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
+import PastOrderDrawer from '../components/PastOrderDrawer.vue'
 import PastOrderPanel from '../components/PastOrderPanel.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
@@ -51,6 +52,22 @@ const orders = computed(() => history.data.value ?? [])
 const today = computed(() => order.session.data.value?.today)
 const { asked, open, marked, toggle } = useAskedOrder({ orders, today, showOlder })
 const split = computed(() => (today.value ? splitHistory(orders.value, today.value, { showOlder: showOlder.value }) : undefined))
+const drawerOrder = computed(() => orders.value.find((item) => item.reference === open.value))
+const drawer = useTemplateRef<InstanceType<typeof PastOrderDrawer>>('drawer')
+
+watch(
+  [drawerOrder, desk],
+  async ([past, isDesk]) => {
+    await nextTick()
+    if (past && !isDesk) drawer.value?.open()
+    else drawer.value?.close()
+  },
+  { flush: 'post' },
+)
+
+function closeDrawer() {
+  if (open.value) toggle(open.value)
+}
 
 // On a desk the open order lives in the address, so a refresh keeps it; it starts on the next delivery.
 const selected = computed<PastOrder | undefined>(() => asked.value ?? split.value?.upcoming[0] ?? split.value?.pastMonths[0]?.orders[0])
@@ -156,7 +173,7 @@ function apply(past: PastOrder) {
         <div v-if="split.olderCount > 0" class="px-4 pt-4 desk:px-3">
           <button
             type="button"
-            class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap"
+            class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
             @click="showOlder = true"
           >
             {{ t('order.historyShowOlder', { n: split.olderCount }) }}
@@ -177,9 +194,10 @@ function apply(past: PastOrder) {
         @withdraw="cancel.withdraw(selected)"
         @order-again="orderAgain(selected)"
       />
-      <p v-else class="rounded-xl border border-line px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
+      <p v-else class="rounded-lg border border-line px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
     </template>
 
     <ReplaceOrderDialog ref="confirm" :product-count="order.summary.value.productCount" @replace="pending && apply(pending)" />
+    <PastOrderDrawer v-if="drawerOrder" ref="drawer" :order="drawerOrder" @close="closeDrawer" />
   </OrderLayout>
 </template>

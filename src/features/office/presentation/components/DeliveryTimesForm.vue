@@ -55,7 +55,7 @@ function setPeriod(period: DeliveryPeriod, range: OfferedRange) {
     <p v-if="nothingOn" class="mt-3 text-sm text-muted">{{ t('office.deliveryTimes.none') }}</p>
     <button
       type="submit"
-      class="pressable mt-5 min-h-13 w-full rounded-xl bg-brand px-5 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+      class="pressable mt-5 min-h-13 w-full rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
       :disabled="!changed || toFix.length > 0 || saving || !online"
     >
       {{ saving ? t('office.deliveryTimes.saving') : t('office.deliveryTimes.save') }}

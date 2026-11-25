@@ -10,9 +10,9 @@ export interface BusinessBrand {
   /** Shown at the start of the bar on a desk. */
   name?: string
   /** Main actions and entered quantities. */
-  primary: string
+  primary?: string
   /** Text and icons on the primary colour. */
-  onPrimary: string
+  onPrimary?: string
   /** The top bar in light appearances, when it should differ from the primary colour. */
   bar?: string
   onBar?: string

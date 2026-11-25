@@ -19,7 +19,7 @@ const order = useOrder()
 </script>
 
 <template>
-  <section class="rounded-2xl border border-line bg-ground" :aria-label="t('order.summary.title')">
+  <section class="ui-card overflow-hidden rounded-lg" :aria-label="t('order.summary.title')">
     <slot name="notice" />
     <div class="border-b border-line px-5 py-4">
       <h2 class="text-lg font-bold">
@@ -30,7 +30,7 @@ const order = useOrder()
       </p>
     </div>
     <div v-if="!order.ready.value" class="h-24 px-4 py-6" aria-hidden="true">
-      <span class="block h-4 w-40 animate-pulse rounded bg-well motion-reduce:animate-none" />
+      <span class="block h-4 w-40 animate-pulse rounded-lg bg-well motion-reduce:animate-none" />
     </div>
     <p v-else-if="order.isEmpty.value" class="px-5 py-8 text-sm text-muted">{{ t('order.summary.empty') }}</p>
     <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
@@ -62,7 +62,7 @@ const order = useOrder()
       <p v-if="hint" class="mt-2 text-sm font-semibold text-problem">{{ hint }}</p>
       <button
         type="button"
-        class="pressable mt-4 flex min-h-13 w-full flex-col items-center justify-center rounded-xl py-1.5 bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="pressable mt-4 flex min-h-13 w-full flex-col items-center justify-center rounded-lg py-1.5 bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="disabled || busy || !order.ready.value"
         :aria-busy="busy"
         @click="emit('action')"

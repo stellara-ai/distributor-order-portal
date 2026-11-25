@@ -86,14 +86,14 @@ watch(showHint, (shown) => {
         <ViewSwitch class="min-w-0 flex-1 sm:flex-none md:flex-1" current="usual" />
         <RouterLink
           :to="{ name: 'order-catalog', query: { search: '1' } }"
-          class="pressable flex size-[52px] shrink-0 items-center justify-center rounded-xl border border-key-edge bg-key active:bg-tap sm:hidden"
+          class="pressable flex size-[52px] shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap sm:hidden"
           :aria-label="t('order.searchAll')"
         >
           <AppIcon name="search" />
         </RouterLink>
         <RouterLink
           :to="{ name: 'order-catalog', query: { search: '1' } }"
-          class="pressable hidden min-h-13 min-w-0 items-center gap-2 rounded-xl border border-key-edge bg-key px-3 text-base text-muted active:bg-tap sm:flex md:flex-1"
+          class="pressable hidden min-h-13 min-w-0 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 text-base text-muted active:bg-tap sm:flex md:flex-1"
         >
           <AppIcon name="search" :size="20" />
           <span>{{ t('order.searchAll') }}</span>
@@ -104,8 +104,8 @@ watch(showHint, (shown) => {
     <ColumnHeader />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
-      <section v-if="added.length > 0 || order.requests.value.length > 0" aria-labelledby="added-heading">
-        <h2 id="added-heading" class="quiet-label px-4 pt-2.5 pb-1 font-semibold hc:bg-brand-tint hc:py-1.5 hc:text-ink desk:px-3">
+      <section v-if="added.length > 0 || order.requests.value.length > 0" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0" aria-labelledby="added-heading">
+        <h2 id="added-heading" class="quiet-label px-4 pt-2.5 pb-1 max-sm:px-2.5 font-semibold hc:bg-brand-tint hc:py-1.5 hc:text-ink desk:px-3">
           {{ t('order.addedHeading') }}
         </h2>
         <ul>
@@ -133,7 +133,7 @@ watch(showHint, (shown) => {
           />
         </ul>
       </section>
-      <section v-for="group in groups" :key="group.category.id">
+      <section v-for="group in groups" :key="group.category.id" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0">
         <CategoryBand :name="group.category.name[locale as AppLocale]" />
         <ul>
           <ProductRow
@@ -154,7 +154,7 @@ watch(showHint, (shown) => {
       <div class="px-4 py-6 desk:px-0">
         <RouterLink
           :to="{ name: 'order-catalog' }"
-          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-key-edge bg-key px-4 font-semibold active:bg-tap"
+          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
         >
           <AppIcon name="search" :size="20" />
           <span>{{ t('order.browseAll') }}</span>
