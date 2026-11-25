@@ -78,7 +78,7 @@ async function copy(kind: 'phone' | 'email', value: string) {
 }
 
 const copyClass =
-  'pressable h-11 shrink-0 rounded-md border border-edge px-3 text-sm font-semibold hover:bg-well active:bg-well'
+  'pressable h-11 shrink-0 rounded-md border border-key-edge bg-key px-3 text-sm font-semibold hover:bg-tap active:bg-tap'
 </script>
 
 <template>
@@ -90,7 +90,7 @@ const copyClass =
           <button
             v-if="reachable"
             type="button"
-            class="-my-3 min-w-0 py-3 text-left font-semibold text-brand-text underline decoration-dotted underline-offset-4 [overflow-wrap:anywhere] hover:decoration-solid"
+            class="-my-3 min-w-0 py-3 text-left font-semibold text-brand-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
             :aria-label="t('office.contact.open', { name: person.name })"
             :aria-expanded="desk ? cardOpen : undefined"
             :aria-controls="desk ? cardId : undefined"
@@ -139,7 +139,7 @@ const copyClass =
     <dialog
       v-if="!desk"
       ref="sheet"
-      class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink outline-none backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-2xl"
+      class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink outline-none shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl"
       :aria-label="t('office.contact.open', { name: person.name })"
       @click.self="sheet?.close()"
     >
@@ -161,7 +161,7 @@ const copyClass =
         <a
           v-if="reach.phone"
           :href="`tel:${reach.phone.value}`"
-          class="pressable flex min-h-16 items-center gap-3 rounded-xl border border-line-strong px-4 py-2 active:bg-well"
+          class="pressable flex min-h-16 items-center gap-3 rounded-xl border border-key-edge bg-key px-4 py-2 active:bg-tap"
         >
           <AppIcon name="phone" class="text-brand-text" />
           <span class="min-w-0 flex-1">
@@ -173,7 +173,7 @@ const copyClass =
         <a
           v-if="reach.email"
           :href="`mailto:${reach.email.value}`"
-          class="pressable flex min-h-16 items-center gap-3 rounded-xl border border-line-strong px-4 py-2 active:bg-well"
+          class="pressable flex min-h-16 items-center gap-3 rounded-xl border border-key-edge bg-key px-4 py-2 active:bg-tap"
         >
           <AppIcon name="mail" class="text-brand-text" />
           <span class="min-w-0 flex-1">

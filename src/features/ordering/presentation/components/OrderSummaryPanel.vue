@@ -19,9 +19,9 @@ const order = useOrder()
 </script>
 
 <template>
-  <section class="rounded-xl border border-line-strong bg-ground" :aria-label="t('order.summary.title')">
+  <section class="rounded-2xl border border-line bg-ground" :aria-label="t('order.summary.title')">
     <slot name="notice" />
-    <div class="border-b border-line px-4 py-3">
+    <div class="border-b border-line px-5 py-4">
       <h2 class="text-lg font-bold">
         {{ order.change.value ? t('order.change.bar', { reference: order.change.value.reference }) : t('order.summary.title') }}
       </h2>
@@ -32,8 +32,8 @@ const order = useOrder()
     <div v-if="!order.ready.value" class="h-24 px-4 py-6" aria-hidden="true">
       <span class="block h-4 w-40 animate-pulse rounded bg-well motion-reduce:animate-none" />
     </div>
-    <p v-else-if="order.isEmpty.value" class="px-4 py-6 text-sm text-muted">{{ t('order.summary.empty') }}</p>
-    <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain px-4 py-2">
+    <p v-else-if="order.isEmpty.value" class="px-5 py-8 text-sm text-muted">{{ t('order.summary.empty') }}</p>
+    <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
       <li v-for="line in order.lines.value" :key="line.product.id" class="flex gap-3 py-1.5 text-sm">
         <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ line.product.name[locale as AppLocale] }}</span>
@@ -51,10 +51,10 @@ const order = useOrder()
         <span class="shrink-0 text-muted">{{ t('order.request.short') }}</span>
       </li>
     </ul>
-    <div class="border-t border-line px-4 py-3" aria-live="polite">
+    <div class="border-t border-line px-5 pt-4 pb-5" aria-live="polite">
       <div class="flex items-baseline justify-between">
         <span class="text-sm font-semibold text-muted">{{ t('order.summary.products', order.summary.value.productCount) }}</span>
-        <span class="tabular text-2xl font-bold">{{ format.money(order.summary.value.total) }}</span>
+        <span class="tabular text-2xl font-strong">{{ format.money(order.summary.value.total) }}</span>
       </div>
       <p v-if="order.summary.value.unpricedCount > 0" class="mt-1 text-xs text-muted">
         {{ t('order.summary.unpricedNote', order.summary.value.unpricedCount) }}
@@ -62,7 +62,7 @@ const order = useOrder()
       <p v-if="hint" class="mt-2 text-sm font-semibold text-problem">{{ hint }}</p>
       <button
         type="button"
-        class="pressable mt-3 flex min-h-13 w-full flex-col items-center justify-center rounded-xl py-1.5 bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="pressable mt-4 flex min-h-13 w-full flex-col items-center justify-center rounded-xl py-1.5 bg-brand px-6 text-lg font-bold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="disabled || busy || !order.ready.value"
         :aria-busy="busy"
         @click="emit('action')"

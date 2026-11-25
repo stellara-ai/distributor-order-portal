@@ -75,13 +75,13 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
       </RouterLink>
     </template>
 
-    <div class="px-4 py-4">
+    <div class="mx-auto max-w-3xl px-4 py-4">
       <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
       <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
         <p class="font-semibold">{{ t('order.loadFailed') }}</p>
         <button
           type="button"
-          class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+          class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-semibold active:bg-tap"
           @click="office.retry"
         >
           {{ t('order.retry') }}
@@ -106,7 +106,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           <RouterLink
             v-if="readyCount > 1"
             :to="{ name: 'office-all', query: { view: 'ready' } }"
-            class="pressable mt-3 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-brand px-3 font-semibold text-brand-text active:bg-brand-tint"
+            class="pressable mt-3 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-brand-edge px-3 font-semibold text-brand-text active:bg-brand-tint"
           >
             <span>{{ t('office.readyToConfirm', readyCount) }}</span>
             <AppIcon name="chevron-right" :size="20" class="shrink-0" />
@@ -130,7 +130,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           <p class="mt-4 text-lg font-semibold">{{ t('office.allCaughtUp') }}</p>
           <RouterLink
             :to="{ name: 'office-all' }"
-            class="pressable mt-5 inline-flex min-h-12 items-center rounded-xl border border-line-strong px-5 font-semibold active:bg-well"
+            class="pressable mt-5 inline-flex min-h-12 items-center rounded-xl border border-key-edge bg-key px-5 font-semibold active:bg-tap"
           >
             {{ t('office.allOrders') }}
           </RouterLink>
@@ -145,7 +145,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         <button
           v-if="queue.length > 1"
           type="button"
-          class="pressable min-h-13 rounded-xl border border-line-strong px-3.5 font-semibold active:bg-well"
+          class="pressable min-h-13 rounded-xl border border-key-edge bg-key px-3.5 font-semibold active:bg-tap"
           @click="skip"
         >
           {{ t('office.skip') }}

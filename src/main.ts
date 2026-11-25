@@ -8,6 +8,7 @@ import App from './App.vue'
 import { parseAppEnv } from './app/env'
 import { i18n } from './shared/i18n'
 import { router } from './app/router'
+import { markScrolling } from './app/scrollbars'
 
 // Stops here, naming the setting, if this copy of the app was built without one.
 parseAppEnv(import.meta.env)
@@ -20,5 +21,7 @@ const queryClient = new QueryClient({
     mutations: { networkMode: 'always' },
   },
 })
+
+markScrolling(document)
 
 createApp(App).use(createPinia()).use(i18n).use(router).use(VueQueryPlugin, { queryClient }).mount('#app')

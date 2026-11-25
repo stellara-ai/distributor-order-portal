@@ -48,14 +48,14 @@ const { t } = useI18n()
 const format = useFormat()
 const { shortText } = useDeliveryTime()
 
-// Below 80rem of width (about 1300 points at standard text) Placed, Delivered and the product count go: the open order shows them.
+// Below 81rem of width (about 1300 points at standard text) Placed, Delivered and the product count go: the open order shows them.
 const narrowHidden = 'max-wide:hidden'
-// The Delivered column needs a little more width still (90rem, about 1440 points).
+// The Delivered column needs a little more width still (91rem, about 1456 points).
 const widerHidden = 'max-wider:hidden'
 
 /**
- * Placed and Products need a wide screen (80rem: about 1300 points at standard
- * text), Delivered a little more (90rem, about 1440), and only under Confirmed and
+ * Placed and Products need a wide screen (81rem: about 1300 points at standard
+ * text), Delivered a little more (91rem, about 1456), and only under Confirmed and
  * All, the views with delivered orders.
  */
 const columns = computed<{ key: SortKey; label: () => string; align?: 'right'; hideBelow?: string }[]>(() => [
@@ -76,13 +76,13 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
 const pinned = 'sticky right-0'
 // A dotted line under a heading says it sorts, as it says elsewhere that a word can be pressed; it takes no room of its own.
 const sortButton =
-  'pressable inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-bold tracking-wide text-muted uppercase underline decoration-dotted decoration-edge underline-offset-4 hover:text-ink active:bg-well'
+  'pressable inline-flex min-h-11 items-center gap-1 rounded-md quiet-label decoration-dotted decoration-edge underline-offset-4 hover:text-ink hover:underline hc:underline active:bg-well'
 </script>
 
 <template>
-  <table class="w-full border-collapse text-[0.9375rem]">
+  <table class="w-full border-separate border-spacing-0 text-[0.9375rem]">
     <thead class="sticky top-0 z-10 bg-ground">
-      <tr class="border-b border-line-strong">
+      <tr class="[&>th]:border-b [&>th]:border-line-strong">
         <th
           v-for="column in columns"
           :key="column.key"
@@ -102,7 +102,7 @@ const sortButton =
           </button>
         </th>
         <!-- Where statuses mix, the flags start with the status, and the heading sorts by it. -->
-        <th scope="col" class="px-2 text-left text-xs font-bold tracking-wide text-muted uppercase" :aria-sort="showStatus ? ariaSort('status') : undefined">
+        <th scope="col" class="px-2 text-left font-normal quiet-label" :aria-sort="showStatus ? ariaSort('status') : undefined">
           <button
             v-if="showStatus"
             type="button"
@@ -119,12 +119,12 @@ const sortButton =
       </tr>
     </thead>
     <tbody>
-      <!-- The open order has a thin brand outline; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). The cells draw it, so the pinned one carries on the same line; the transparent outline is for forced colours, which drop shadows. -->
+      <!-- The open order is a soft rounded fill, and has a thin brand outline in high contrast; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). The cells draw it, so the pinned one carries on the same line; the transparent outline is for forced colours, which drop shadows. -->
       <tr
         v-for="order in orders"
         :key="order.reference"
-        class="group cursor-pointer border-b border-line has-[.olist-row-open:focus-visible]:row-edge has-[.olist-row-open:focus-visible]:[--row-edge:2px]"
-        :class="order.reference === selected ? 'row-edge bg-brand-tint' : 'hover:bg-well'"
+        class="group cursor-pointer [&>td]:border-b [&>td]:border-line has-[.olist-row-open:focus-visible]:row-edge has-[.olist-row-open:focus-visible]:[--row-edge:2px] has-[.olist-row-open:focus-visible]:[--row-edge-color:var(--brand-text)]"
+        :class="order.reference === selected ? '[&>td]:border-transparent [&>td]:bg-brand-tint [&>td:first-child]:rounded-l-xl [&>td:last-child]:rounded-r-xl hc:row-edge hc:[&>td:first-child]:rounded-l-none hc:[&>td:last-child]:rounded-r-none' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
       >
@@ -139,7 +139,7 @@ const sortButton =
             <!-- The location may take two lines, so names that differ only at the end stay apart; client and sender take one. -->
             <span
               class="line-clamp-2 leading-snug [overflow-wrap:anywhere]"
-              :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'"
+              :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'"
               :title="order.location.name"
             >
               {{ order.location.name }}
@@ -166,7 +166,7 @@ const sortButton =
         </td>
         <td class="tabular px-2 py-2 text-right" :class="narrowHidden">{{ summarizeSentOrder(order).productCount }}</td>
         <!-- A total that leaves out an unpriced product or request says "so far". -->
-        <td class="tabular px-2 py-2 text-right font-semibold whitespace-nowrap">
+        <td class="tabular px-2 py-2 text-right font-figure whitespace-nowrap">
           <!-- A canceled order's total is not money coming in. -->
           <span class="block" :class="order.status === 'canceled' ? 'font-normal text-muted line-through' : ''">{{ format.money(summarizeSentOrder(order).total) }}</span>
           <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
@@ -179,7 +179,7 @@ const sortButton =
             </span>
           </OrderFlags>
         </td>
-        <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. -->
+        <!-- Confirm and Review share one width (the longer word, "Confirmar"), so the column keeps a straight edge; colour tells them apart. Words alone until the row is pointed at or open, so the column does not outweigh the orders. -->
         <td
           :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-ground group-hover:bg-well']"
           class="px-2 py-2 text-right"
@@ -187,7 +187,8 @@ const sortButton =
           <button
             v-if="isReady(order, today)"
             type="button"
-            class="pressable min-h-11 min-w-24 rounded-lg border border-brand bg-ground px-3 text-sm font-bold text-brand-text active:bg-brand-tint disabled:opacity-60"
+            class="pressable min-h-11 min-w-24 rounded-lg border px-3 text-sm font-bold text-brand-text group-hover:border-brand-edge group-hover:bg-ground active:bg-brand-tint disabled:opacity-60"
+            :class="order.reference === selected ? 'border-brand-edge bg-ground' : 'border-quiet-brand'"
             :disabled="confirming === order.reference || batching || !online"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
@@ -197,7 +198,8 @@ const sortButton =
           <button
             v-else-if="order.status === 'sent' || needsPrice(order)"
             type="button"
-            class="pressable min-h-11 min-w-24 rounded-lg border border-waiting bg-ground px-3 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+            class="pressable min-h-11 min-w-24 rounded-lg border px-3 text-sm font-bold text-waiting group-hover:border-waiting-edge group-hover:bg-ground hover:bg-waiting-tint! active:bg-waiting-tint"
+            :class="order.reference === selected ? 'border-waiting-edge bg-ground' : 'border-quiet-waiting'"
             :aria-label="`${t('office.review')}: ${order.location.name}`"
             @click.stop="emit('review', order.reference)"
           >

@@ -59,6 +59,18 @@ describe('the colours of a control', () => {
     expect(contrast(colours.ink as string, colours.tap as string)).toBeGreaterThanOrEqual(7)
   })
 
+  it.each(['light', 'dark'] as const)('tell a plus or minus from the row by its fill, with its sign readable, in the %s appearance', (name) => {
+    const colours = theme(name)
+    expect(contrast(colours.key as string, colours.ground as string)).toBeGreaterThanOrEqual(1.12)
+    expect(contrast(colours.ink as string, colours.key as string)).toBeGreaterThanOrEqual(7)
+  })
+
+  it('draw the line of a plus or minus in high contrast', () => {
+    const colours = theme('contrast')
+    expect(contrast(colours['key-edge'] as string, colours.ground as string)).toBeGreaterThanOrEqual(3)
+    expect(contrast(colours['key-edge'] as string, colours.well as string)).toBeGreaterThanOrEqual(3)
+  })
+
   it.each(['light', 'dark', 'contrast'] as const)('keep every flag of an order readable in the %s appearance', (name) => {
     const colours = theme(name)
     const least = name === 'contrast' ? 7 : 4.5

@@ -14,10 +14,13 @@
   --brand-action: var(--brand-primary);
   /* Brand-coloured text and numbers (entered quantities) on the page's ground. */
   --brand-text: var(--brand-primary);
-  --brand-tint: color-mix(in oklab, var(--brand-primary) 9%, var(--color-ground));
+  --brand-tint: color-mix(in oklab, var(--brand-primary) 7%, var(--color-ground));
+  /* The border of a button in the business's colour: finer than the words in it. */
+  --brand-edge: color-mix(in oklab, var(--brand-text) 55%, var(--color-ground));
   /* The top bar, which may be lighter than the actions (a business whose logo is made for light backgrounds). */
   --brand-bar: var(--business-bar, var(--brand-primary));
   --brand-on-bar: var(--business-on-bar, var(--brand-contrast));
+  --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
 }
 
 @theme inline {
@@ -25,6 +28,8 @@
   --color-brand-text: var(--brand-text);
   --color-on-brand: var(--brand-contrast);
   --color-brand-tint: var(--brand-tint);
+  --color-brand-edge: var(--brand-edge);
+  --color-waiting-edge: var(--waiting-edge);
   --color-brand-press: color-mix(in oklab, var(--brand-action) 82%, black);
   --color-bar: var(--brand-bar);
   --color-on-bar: var(--brand-on-bar);
@@ -41,19 +46,31 @@
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-ink: #17191c;
-  --color-muted: #586170;
-  --color-faint: #6b7280;
-  --color-line: #e3e6ea;
-  /* The border of a control, such as the plus and minus: seen in glare, where a rule between rows stays light. */
-  --color-edge: #7f8793;
+  --color-ink: #262724;
+  --color-muted: #656963;
+  --color-faint: #6a6e67;
+  --color-line: #f1efeb;
+  /* The border of a field that is typed in: seen in glare, where a rule between rows stays faint. */
+  --color-edge: #8d8c85;
   /* A switched-off plus or minus, pale so it reads as off. */
-  --color-off: #e3e6ea;
-  --color-line-strong: #17191c;
+  --color-off: #e6e4df;
+  /* The rule under column headings and between the facts of an order. */
+  --color-line-strong: #dfddd7;
   --color-ground: #ffffff;
-  --color-well: #f3f5f7;
+  --color-well: #f6f5f2;
   /* The fill of a small control in a row, such as the usual quantity: a step past `well`, so it shows on a hovered row. */
-  --color-tap: #dfe4ea;
+  --color-tap: #e4e2dc;
+
+  /* The raised half of a switch. */
+  --color-chosen: #ffffff;
+  /* A plus or minus: a soft fill without a line, its sign in ink. High contrast draws the line too. */
+  --color-key: #f0eee9;
+  /* The usual quantity on a phone, which a tap orders. */
+  --color-pill: #ebe9e3;
+  --color-key-edge: transparent;
+  /* What to do in an office row: the words alone, until the row is pointed at or open. High contrast always draws the line. */
+  --color-quiet-brand: transparent;
+  --color-quiet-waiting: transparent;
 
   --color-waiting: #8a4b00;
   --color-waiting-tint: #fff3d6;
@@ -67,6 +84,27 @@
   --color-by-office: #0f5f66;
   --color-by-office-tint: #d9f2f2;
 
+  /* Printed labels breathe a little more, and big figures and names sit tighter. */
+  --tracking-wide: 0.06em;
+  --text-lg--letter-spacing: -0.01em;
+  --text-xl--letter-spacing: -0.012em;
+  --text-2xl--letter-spacing: -0.02em;
+  --text-3xl--letter-spacing: -0.025em;
+  /* Few weights, and bold means something: `strong` is for names, totals and what has been entered. High contrast raises them all. */
+  --font-weight-figure: 450;
+  --font-weight-semibold: 500;
+  --font-weight-bold: 550;
+  --font-weight-strong: 600;
+
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1.25rem;
+
+  /* Depth is for what floats over the page, and nothing else. */
+  --shadow-chosen: 0 1px 3px rgb(27 28 26 / 0.1), 0 0 0 0.5px rgb(27 28 26 / 0.06);
+  --shadow-bar: 0 -8px 24px -16px rgb(27 28 26 / 0.18);
+  --shadow-float: 0 2px 6px rgb(27 28 26 / 0.12), 0 16px 40px -12px rgb(27 28 26 / 0.3);
+
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
@@ -78,16 +116,19 @@
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-ink: #eef0f3;
-  --color-muted: #b3bac5;
-  --color-faint: #9aa2ae;
-  --color-line: #2e333b;
-  --color-edge: #737b88;
-  --color-off: #2e333b;
-  --color-line-strong: #9aa2ae;
-  --color-ground: #121417;
-  --color-well: #1d2126;
-  --color-tap: #343b45;
+  --color-ink: #f0efec;
+  --color-muted: #b7b6b0;
+  --color-faint: #a09f99;
+  --color-line: #262624;
+  --color-edge: #7c7b75;
+  --color-off: #31312e;
+  --color-line-strong: #3b3b38;
+  --color-ground: #141413;
+  --color-well: #1f1f1d;
+  --color-tap: #3d3c38;
+  --color-chosen: #2d2d2a;
+  --color-key: #2b2b28;
+  --color-pill: #383733;
   --color-waiting: #f6c46e;
   --color-waiting-tint: #33270f;
   --color-ok: #7fdc9d;
@@ -109,13 +150,18 @@
   --color-ink: #000000;
   --color-muted: #1a1d21;
   --color-faint: #1a1d21;
-  --color-line: #5b626d;
-  --color-edge: #5b626d;
-  --color-off: #c3c9d1;
+  --color-line: #62625d;
+  --color-edge: #5f5f5a;
+  --color-off: #c9c7c1;
   --color-line-strong: #000000;
   --color-ground: #ffffff;
-  --color-well: #e9ecef;
-  --color-tap: #cbd1d9;
+  --color-well: #edece8;
+  --color-tap: #d1cfc9;
+  --color-key: #ffffff;
+  --color-pill: #d1cfc9;
+  --color-key-edge: #5f5f5a;
+  --color-quiet-brand: var(--brand-text);
+  --color-quiet-waiting: var(--color-waiting);
   --color-waiting: #5c3200;
   --color-ok: #0b4424;
   --color-problem: #8a130b;
@@ -125,6 +171,13 @@
   --brand-action: color-mix(in oklab, var(--brand-primary) 62%, black);
   --brand-text: color-mix(in oklab, var(--brand-primary) 62%, black);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 14%, white);
+  --brand-edge: var(--brand-text);
+  --waiting-edge: var(--color-waiting);
+
+  --font-weight-figure: 600;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 650;
+  --font-weight-strong: 650;
 }
 
 /* Text size, chosen in settings. Every size and row height is in rem, so all of it grows together. */
@@ -138,7 +191,7 @@
 
 /*
  * The desk layout (two panes, the table) starts at 62.5rem of app width, and the
- * widest one (the table's Products column) at 80rem. A container query is measured
+ * widest one (the table's Products column) at 81rem. A container query is measured
  * in the chosen text size, unlike a screen-width media query, so with larger text the
  * desk starts later: about 1000 points at standard, 1125 at Large, 1250 at Largest,
  * so a 1024 screen keeps the desk at standard text. The same width is read in code
@@ -157,6 +210,93 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* The office's desk never scrolls as a page (its panes do), so it keeps no room and its bar reaches the edge. */
+html:has(.office-desk) {
+  scrollbar-gutter: auto;
+}
+
+/*
+ * Scroll bars, where there is a mouse: a slim rounded thumb and no track, shown while
+ * its list scrolls (`src/app/scrollbars.ts` marks it) and, fainter, while the mouse is
+ * over it, so it can be found and dragged. High contrast always shows it. Touch screens
+ * keep their own, which already come and go. The lane is always reserved, so nothing
+ * moves; a pane takes it out of its own margin with --scroll-lane.
+ */
+:root {
+  --scroll-lane: 0px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  @supports selector(::-webkit-scrollbar) {
+    :root {
+      --scroll-lane: 10px;
+    }
+
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 9999px;
+      background: var(--scroll-thumb) padding-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover,
+    ::-webkit-scrollbar-thumb:active {
+      background-color: var(--color-edge);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+
+  /* Each scroller sets its own, so one that is scrolling does not light up another inside it. */
+  :where(html, dialog, textarea, [class*="overflow-y-"], [class*="overflow-x-auto"]) {
+    --scroll-thumb: transparent;
+  }
+  :where(dialog, textarea, [class*="overflow-y-"], [class*="overflow-x-auto"]):hover {
+    --scroll-thumb: var(--color-tap);
+  }
+  :where(html, dialog, textarea, [class*="overflow-y-"], [class*="overflow-x-auto"])[data-scrolling] {
+    --scroll-thumb: color-mix(in oklab, var(--color-edge) 75%, var(--color-ground));
+  }
+  :root[data-theme="contrast"],
+  :root[data-theme="contrast"] :where(dialog, textarea, [class*="overflow-y-"], [class*="overflow-x-auto"]) {
+    --scroll-thumb: var(--color-edge);
+  }
+}
+
+/*
+ * The foot of a scrolling pane fades while there is more below, as its scroll bar is
+ * usually out of sight. Driven by the scrolling itself; a pane with nothing to scroll,
+ * and a browser without scroll timelines, has no fade. High contrast has none.
+ */
+@property --scroll-fade {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@keyframes scroll-fade {
+  from {
+    --scroll-fade: 2.5rem;
+  }
+  to {
+    --scroll-fade: 0px;
+  }
+}
+
 @custom-variant desk {
   @container app (width >= 62.5rem) {
     @slot;
@@ -170,26 +310,26 @@ html {
 }
 
 @custom-variant wide {
-  @container app (width >= 80rem) {
+  @container app (width >= 81rem) {
     @slot;
   }
 }
 
 @custom-variant max-wide {
-  @container app (width < 80rem) {
+  @container app (width < 81rem) {
     @slot;
   }
 }
 
-/* The office table's Delivered column, under All, needs a little more: 90rem, about 1440 points. */
+/* The office table's Delivered column, under All, needs a little more: 91rem, about 1456 points. */
 @custom-variant wider {
-  @container app (width >= 90rem) {
+  @container app (width >= 91rem) {
     @slot;
   }
 }
 
 @custom-variant max-wider {
-  @container app (width < 90rem) {
+  @container app (width < 91rem) {
     @slot;
   }
 }
@@ -255,6 +395,11 @@ html {
     outline-offset: 2px;
   }
 
+  /* On the bar, the ring takes the bar's own text colour: the business's colour may be the bar itself. */
+  .bg-bar :focus-visible:not(dialog *) {
+    outline-color: var(--brand-on-bar);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -287,7 +432,8 @@ html {
   }
 }
 
-@media (min-width: 768px) {
+/* The unit gets its column where the list itself has room for it beside a name, whatever the screen: beside the order panel it may not. */
+@container olist (width >= 44rem) {
   :root:not([data-text-size="large"], [data-text-size="largest"]) .olist-grid {
     grid-template-columns: minmax(0, 1fr) 9rem 5.5rem 3.5rem 9rem;
   }
@@ -370,9 +516,30 @@ html {
   }
 }
 
+/* High contrast only: the bold labels, lines and boxes the calm appearances leave out. */
+@custom-variant hc (&:where(:root[data-theme="contrast"] *));
+
+/* A label over a column, a field or a group: plain and quiet, printed capitals in high contrast. */
+@utility quiet-label {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+
+  :root[data-theme="contrast"] & {
+    font-size: 0.75rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+}
+
 /* Press feedback that lands with the finger, not on release (emil-design-eng). */
 @utility pressable {
-  transition: transform 120ms var(--ease-out-quick), background-color 120ms var(--ease-out-quick);
+  transition:
+    transform 120ms var(--ease-out-quick),
+    background-color 120ms var(--ease-out-quick),
+    border-color 150ms ease,
+    color 150ms ease;
   &:active:not(:disabled) {
     transform: scale(0.97);
   }
@@ -384,14 +551,24 @@ html {
   outline-offset: -1px;
 
   & > td {
-    --row-edge-lines: inset 0 var(--row-edge, 1px) var(--brand-text), inset 0 calc(-1 * var(--row-edge, 1px)) var(--brand-text);
+    --row-edge-lines: inset 0 var(--row-edge, 1px) var(--row-edge-color, var(--brand-edge)), inset 0 calc(-1 * var(--row-edge, 1px)) var(--row-edge-color, var(--brand-edge));
     box-shadow: var(--row-edge-lines);
   }
   & > td:first-child {
-    box-shadow: var(--row-edge-lines), inset var(--row-edge, 1px) 0 var(--brand-text);
+    box-shadow: var(--row-edge-lines), inset var(--row-edge, 1px) 0 var(--row-edge-color, var(--brand-edge));
   }
   & > td:last-child {
-    box-shadow: var(--row-edge-lines), inset calc(-1 * var(--row-edge, 1px)) 0 var(--brand-text);
+    box-shadow: var(--row-edge-lines), inset calc(-1 * var(--row-edge, 1px)) 0 var(--row-edge-color, var(--brand-edge));
+  }
+}
+
+/* A pane whose foot fades while there is more below. */
+@utility scroll-fade {
+  :root:not([data-theme="contrast"]) & {
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--scroll-fade)), transparent);
+    animation: scroll-fade auto linear both;
+    animation-timeline: scroll(self);
+    animation-range: calc(100% - 2.5rem) 100%;
   }
 }
 

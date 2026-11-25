@@ -29,12 +29,12 @@ const extras = computed(() => {
 <template>
   <!-- On touch, it stops sticking while a note is typed on a screen marked `group/note`: beside the on-screen keyboard it would cover the note. -->
   <div
-    class="sticky bottom-0 z-20 pointer-coarse:group-has-[textarea:focus]/note:static border-t border-line-strong bg-ground pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
+    class="sticky bottom-0 z-20 pointer-coarse:group-has-[textarea:focus]/note:static border-t border-line bg-ground shadow-bar pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
   >
     <!-- What became of the last send, above the button it was sent with. -->
     <slot name="notice" />
     <!-- Where large text leaves no room beside the button, the total takes a line of its own above it. -->
-    <div class="mx-auto flex max-w-200 items-center gap-3 px-4 pt-2.5 @max-[22rem]/app:flex-col @max-[22rem]/app:items-stretch @max-[22rem]/app:gap-2">
+    <div class="mx-auto flex items-center gap-3 px-4 pt-2.5 @max-[22rem]/app:flex-col @max-[22rem]/app:items-stretch @max-[22rem]/app:gap-2">
       <div v-if="!order.ready.value" class="min-w-0 flex-1" aria-hidden="true">
         <span class="block h-4 w-24 animate-pulse rounded bg-well motion-reduce:animate-none" />
         <span class="mt-1.5 block h-7 w-32 animate-pulse rounded bg-well motion-reduce:animate-none" />
@@ -47,7 +47,7 @@ const extras = computed(() => {
         <p class="text-sm font-semibold text-muted">
           <template v-if="order.change.value">{{ t('order.change.bar', { reference: order.change.value.reference }) }}{{ t('order.summary.separator') }}</template>{{ t('order.summary.products', order.summary.value.productCount) }}
         </p>
-        <p class="tabular text-2xl leading-tight font-bold">{{ format.money(order.summary.value.total) }}</p>
+        <p class="tabular text-2xl leading-tight font-strong">{{ format.money(order.summary.value.total) }}</p>
         <p v-if="hint" class="w-full text-sm font-semibold text-problem">{{ hint }}</p>
         <p v-else-if="extras" class="w-full truncate text-xs text-muted">{{ extras }}</p>
       </div>

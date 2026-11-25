@@ -24,6 +24,6 @@ const canceled = computed(() => props.order.status === 'canceled')
       <template v-if="totalIsPartial(order) && !canceled">{{ t('office.soFar') }}</template>
     </span>
     <!-- A canceled order's total is not money coming in. -->
-    <span class="tabular ml-auto text-2xl leading-tight" :class="canceled ? 'text-muted line-through' : 'font-bold'">{{ format.money(summary.total) }}</span>
+    <span class="tabular ml-auto text-2xl leading-tight wider:text-[1.75rem]" :class="canceled ? 'text-muted line-through' : 'font-strong'">{{ format.money(summary.total) }}</span>
   </p>
 </template>

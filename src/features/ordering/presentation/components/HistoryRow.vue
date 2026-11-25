@@ -29,10 +29,10 @@ const format = useFormat()
 const summary = computed(() => summarizeSentOrder(props.order))
 
 const statusStyle: Record<OrderStatus, string> = {
-  sent: 'bg-new-tint text-new',
-  confirmed: 'bg-ok-tint text-ok',
-  delivered: 'bg-well text-ink',
-  canceled: 'bg-well text-muted',
+  sent: 'text-new hc:bg-new-tint',
+  confirmed: 'text-ok hc:bg-ok-tint',
+  delivered: 'text-ink hc:bg-well',
+  canceled: 'text-muted hc:bg-well',
 }
 
 const statusIcon: Record<OrderStatus, IconName> = { sent: 'send', confirmed: 'check', delivered: 'truck', canceled: 'close' }
@@ -48,7 +48,7 @@ function statusLabel(status: OrderStatus): string {
 </script>
 
 <template>
-  <li class="scroll-my-3 border-b border-line" :class="selected ? 'bg-brand-tint outline-1 -outline-offset-1 outline-brand-text' : ''">
+  <li class="scroll-my-3 border-b border-line" :class="selected ? 'rounded-xl border-transparent bg-brand-tint hc:rounded-none hc:border-line hc:outline-1 hc:-outline-offset-1 hc:outline-brand-text' : ''">
     <component
       :is="desk ? 'button' : 'div'"
       :type="desk ? 'button' : undefined"
@@ -72,11 +72,11 @@ function statusLabel(status: OrderStatus): string {
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
         <span class="text-lg" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-bold'">{{ format.money(summary.total) }}</span>
         <span class="ml-auto flex flex-col items-end gap-0.5">
-          <span class="flex flex-wrap justify-end gap-1">
+          <span class="flex flex-wrap justify-end gap-x-3 gap-y-1 hc:gap-x-1">
             <span
               v-for="status in statuses"
               :key="status"
-              class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-sm font-semibold whitespace-nowrap"
+              class="inline-flex items-center gap-1 rounded-full py-1 text-sm font-semibold hc:px-2.5 whitespace-nowrap"
               :class="statusStyle[status]"
             >
               <AppIcon :name="statusIcon[status]" :size="16" class="shrink-0" />
@@ -95,7 +95,7 @@ function statusLabel(status: OrderStatus): string {
       <button
         v-if="canChange"
         type="button"
-        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
+        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-brand-edge bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
         @click="emit('change')"
       >
         <AppIcon name="edit" :size="20" />
@@ -104,7 +104,7 @@ function statusLabel(status: OrderStatus): string {
       <button
         v-if="cancelAsked(order)"
         type="button"
-        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border-2 border-brand bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
+        class="pressable mb-2 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-brand-edge bg-ground px-2 font-semibold text-brand-text active:bg-brand-tint"
         @click="emit('withdraw')"
       >
         {{ t('order.cancel.withdraw') }}
@@ -115,7 +115,7 @@ function statusLabel(status: OrderStatus): string {
         <button
           type="button"
           class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 font-semibold whitespace-nowrap disabled:opacity-60"
-          :class="canChange ? 'border border-edge bg-ground active:bg-well' : 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint'"
+          :class="canChange ? 'border border-key-edge bg-key active:bg-tap' : 'border border-brand-edge bg-ground text-brand-text active:bg-brand-tint'"
           :disabled="locked || busy"
           @click="emit('orderAgain')"
         >
@@ -124,7 +124,7 @@ function statusLabel(status: OrderStatus): string {
         </button>
         <button
           type="button"
-          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-edge bg-ground px-2 font-semibold whitespace-nowrap active:bg-well"
+          class="pressable flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border border-key-edge bg-key px-2 font-semibold whitespace-nowrap active:bg-tap"
           :aria-expanded="expanded"
           @click="emit('toggle')"
         >

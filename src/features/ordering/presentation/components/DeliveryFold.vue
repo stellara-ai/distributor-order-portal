@@ -34,7 +34,7 @@ const open = computed(() => props.desk || props.needed || opened.value)
     <button
       v-if="!desk && !needed"
       type="button"
-      class="pressable flex min-h-12 w-full items-center gap-2 rounded-xl border border-edge px-3 py-1.5 text-left leading-tight active:bg-well"
+      class="pressable flex min-h-12 w-full items-center gap-2 rounded-xl border border-key-edge bg-key px-3 py-1.5 text-left leading-tight active:bg-tap"
       :aria-expanded="opened"
       :aria-controls="id"
       @click="opened = !opened"

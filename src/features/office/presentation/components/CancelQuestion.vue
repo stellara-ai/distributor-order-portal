@@ -27,7 +27,7 @@ defineExpose({ open })
 <template>
   <dialog
     ref="dialog"
-    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none backdrop:bg-black/55"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none shadow-float backdrop:bg-black/45"
     :aria-label="t('office.cancel.title', { reference })"
   >
     <h2 class="text-lg font-bold">{{ t('office.cancel.title', { reference }) }}</h2>
@@ -36,7 +36,7 @@ defineExpose({ open })
       <button
         ref="keepButton"
         type="button"
-        class="pressable min-h-12 rounded-xl border border-line-strong font-semibold active:bg-well"
+        class="pressable min-h-12 rounded-xl border border-key-edge bg-key font-semibold active:bg-tap"
         @click="dialog?.close()"
       >
         {{ t('order.back') }}

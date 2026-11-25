@@ -22,7 +22,7 @@ defineExpose({ open, close: () => dialog.value?.close() })
 <template>
   <dialog
     ref="dialog"
-    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none backdrop:bg-black/55"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none shadow-float backdrop:bg-black/45"
     :aria-label="t('order.cancel.askTitle', { reference })"
   >
     <h2 class="text-lg font-bold">{{ t('order.cancel.askTitle', { reference }) }}</h2>

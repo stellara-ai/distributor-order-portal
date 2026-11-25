@@ -245,6 +245,7 @@
   },
   "office": {
     "title": "Orders",
+    "search": "Search",
     "filters": {
       "label": "Show",
       "ready": "Ready",
@@ -342,7 +343,7 @@
       "requestPriceNote": "Priced for this order only.",
       "save": "Save",
       "cancel": "Cancel",
-      "remove": "Remove from order",
+      "remove": "Remove",
       "removeWhy": "Why is it removed?",
       "removeConfirm": "Remove",
       "putBack": "Put back {quantity}",

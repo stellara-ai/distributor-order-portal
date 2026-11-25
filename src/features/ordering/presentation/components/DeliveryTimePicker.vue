@@ -61,12 +61,12 @@ function chooseExact(at: ClockTime) {
 const tile =
   'pressable relative flex min-w-0 flex-col items-center justify-center rounded-xl border px-1.5 py-1.5 text-center leading-tight'
 const on = 'border-brand bg-brand text-on-brand'
-const off = 'border-edge text-ink active:bg-well'
+const off = 'border-key-edge bg-key text-ink active:bg-tap'
 </script>
 
 <template>
   <fieldset :disabled="locked" class="disabled:opacity-60">
-    <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('deliveryTime.label') }}</legend>
+    <legend class="quiet-label">{{ t('deliveryTime.label') }}</legend>
     <!-- An odd number of tiles: Any time takes the first line, so the rest pair up. -->
     <div class="mt-2 grid grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
       <label

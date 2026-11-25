@@ -75,7 +75,7 @@ const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.
 <template>
   <!-- In a panel of fixed height the products scroll and the total stays in view. -->
   <div class="flex min-h-0 flex-col">
-    <ul class="min-h-0 overflow-y-auto overscroll-contain">
+    <ul class="-mr-(--scroll-lane) min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
       <li v-for="row in rows" :key="row.id" :style="{ gridTemplateColumns: columns }" class="grid gap-x-3 border-b border-line py-2 last:border-0">
         <span class="tabular text-right">
           <span class="block font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">{{ format.quantity(row.quantity) }}</span>

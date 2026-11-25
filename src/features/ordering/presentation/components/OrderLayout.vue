@@ -120,14 +120,14 @@ const sendNotice = computed(() => ({
       <span>{{ t('order.notSaved') }}</span>
     </p>
     <div
-      class="mx-auto w-full max-w-6xl flex-1 desk:px-6 desk:pt-4"
+      class="mx-auto w-full max-w-[88rem] flex-1 desk:px-8 desk:pt-6"
       :class="
         actionLabel || $slots.aside
-          ? 'pb-6 desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 desk:pb-12'
+          ? 'pb-6 desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 wide:grid-cols-[minmax(0,1fr)_26rem] wide:gap-12 desk:pb-12'
           : 'pb-12'
       "
     >
-      <main class="min-w-0">
+      <main class="@container/olist min-w-0">
         <slot />
       </main>
       <aside v-if="actionLabel || $slots.aside" class="hidden desk:block">
@@ -151,7 +151,7 @@ const sendNotice = computed(() => ({
             @action="emit('action')"
           >
             <template #notice>
-              <SendNotice v-bind="sendNotice" class="rounded-t-xl" @check="send.check" @dismiss="send.dismissNotSent" />
+              <SendNotice v-bind="sendNotice" class="rounded-t-2xl" @check="send.check" @dismiss="send.dismissNotSent" />
             </template>
           </OrderSummaryPanel>
         </div>

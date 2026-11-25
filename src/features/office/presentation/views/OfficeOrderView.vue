@@ -43,13 +43,13 @@ async function confirm(reference: string) {
 
 <template>
   <OfficeLayout :title="t('office.orderRef', { reference })" :back="{ name: 'office-all' }">
-    <div class="px-4 py-4">
+    <div class="mx-auto max-w-3xl px-4 py-4">
       <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
       <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
         <p class="font-semibold">{{ t('order.loadFailed') }}</p>
         <button
           type="button"
-          class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+          class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-semibold active:bg-tap"
           @click="office.retry"
         >
           {{ t('order.retry') }}

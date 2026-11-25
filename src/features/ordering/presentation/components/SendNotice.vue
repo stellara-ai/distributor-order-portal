@@ -58,7 +58,7 @@ const icon = computed(() => {
       <button
         v-if="state === 'checkFailed' && offerCheck"
         type="button"
-        class="pressable mt-1.5 min-h-11 rounded-lg border border-waiting bg-ground px-4 font-bold active:bg-waiting-tint"
+        class="pressable mt-1.5 min-h-11 rounded-lg border border-waiting-edge bg-ground px-4 font-bold active:bg-waiting-tint"
         @click="emit('check')"
       >
         {{ t('order.checkAgain') }}

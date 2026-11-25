@@ -8,12 +8,12 @@ const { t } = useI18n()
 
 const segment =
   'pressable flex min-h-11 flex-1 items-center justify-center rounded-lg px-1.5 text-[0.9375rem] sm:px-3 font-semibold text-center leading-tight'
-const active = 'bg-ground text-ink shadow-[0_1px_3px_rgb(0_0_0/0.12)]'
-const idle = 'text-muted active:bg-line'
+const active = 'bg-key text-ink hc:bg-chosen hc:shadow-chosen'
+const idle = 'text-muted hover:text-ink active:bg-well'
 </script>
 
 <template>
-  <nav class="flex gap-1 rounded-xl bg-well p-1" :aria-label="t('order.views')">
+  <nav class="flex gap-1 rounded-xl py-1 hc:bg-well hc:px-1" :aria-label="t('order.views')">
     <RouterLink
       :to="{ name: 'order-usual' }"
       :class="[segment, current === 'usual' ? active : idle]"

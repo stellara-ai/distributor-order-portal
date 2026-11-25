@@ -211,13 +211,13 @@ function addToLatest() {
     </div>
     <template v-else>
       <section class="border-b border-line px-4 py-3 desk:px-0 desk:py-4" aria-labelledby="delivery-heading">
-        <h2 id="delivery-heading" class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+        <h2 id="delivery-heading" class="text-2xl leading-tight font-strong [overflow-wrap:anywhere]">
           <span class="block text-base font-normal text-muted">{{ t('order.deliveryTo') }}</span>
           {{ order.location.value?.name }}
         </h2>
         <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.value?.clientName }}</p>
         <DeliveryFold class="mt-3" :summary="deliverySummary" :needed="order.deliveryTimeLost.value" :desk="desk">
-          <p class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.deliveryDay') }}</p>
+          <p class="quiet-label">{{ t('order.deliveryDay') }}</p>
           <DeliveryDayPicker
             v-if="order.session.data.value && order.deliveryDate.value"
             class="mt-2"
@@ -280,7 +280,7 @@ function addToLatest() {
       <div v-if="order.change.value && !held" class="px-4 pt-4 desk:px-0">
         <RouterLink
           :to="{ name: 'order-usual' }"
-          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 font-semibold active:bg-well"
+          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-key-edge bg-key px-4 font-semibold active:bg-tap"
         >
           <AppIcon name="plus" :size="20" />
           <span>{{ t('order.change.addProducts') }}</span>
@@ -288,7 +288,7 @@ function addToLatest() {
       </div>
 
       <section v-if="order.requests.value.length > 0" class="mt-2">
-        <h2 class="bg-brand-tint px-4 py-1.5 text-xs font-bold tracking-wide uppercase desk:px-3">
+        <h2 class="quiet-label px-4 pt-2.5 pb-1 font-semibold hc:bg-brand-tint hc:py-1.5 hc:text-ink desk:px-3">
           {{ t('order.request.heading') }}
         </h2>
         <ul>
@@ -314,12 +314,12 @@ function addToLatest() {
       </p>
 
       <label class="mt-4 block px-4 desk:px-0">
-        <span class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('order.noteLabel') }}</span>
+        <span class="quiet-label">{{ t('order.noteLabel') }}</span>
         <textarea
           v-model="note"
           rows="3"
           maxlength="500"
-          class="mt-2 block w-full rounded-xl border border-line-strong px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text disabled:opacity-60"
+          class="mt-2 block w-full rounded-xl border border-edge px-3 py-2 text-base focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text disabled:opacity-60"
           :disabled="held"
           :placeholder="t('order.notePlaceholder')"
         />

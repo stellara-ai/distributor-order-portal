@@ -35,7 +35,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   <div>
     <button
       type="button"
-      class="pressable flex size-11 items-center justify-center rounded-lg border border-edge text-base font-bold text-muted hover:bg-well active:bg-well"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-key-edge bg-key text-base font-semibold text-muted hover:bg-tap active:bg-tap"
       :aria-label="t('office.keyboard.title')"
       :title="t('office.keyboard.title')"
       aria-haspopup="dialog"

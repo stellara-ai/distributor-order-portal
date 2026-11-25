@@ -81,31 +81,31 @@ watch(showHint, (shown) => {
     @action="router.push({ name: 'order-review' })"
   >
     <!-- A phone keeps its rows for products: search is an icon beside the switch. Wider, it is a field of its own. -->
-    <div class="px-4 py-2 sm:space-y-3 sm:py-3 desk:px-0">
-      <div class="flex items-center gap-2">
-        <ViewSwitch class="min-w-0 flex-1" current="usual" />
+    <div class="px-4 py-2 sm:py-3 desk:px-0 desk:pt-0">
+      <div class="flex items-center gap-2 sm:flex-col sm:items-stretch sm:gap-3 md:flex-row md:items-center">
+        <ViewSwitch class="min-w-0 flex-1 sm:flex-none md:flex-1" current="usual" />
         <RouterLink
           :to="{ name: 'order-catalog', query: { search: '1' } }"
-          class="pressable flex size-[52px] shrink-0 items-center justify-center rounded-xl border border-edge active:bg-well sm:hidden"
+          class="pressable flex size-[52px] shrink-0 items-center justify-center rounded-xl border border-key-edge bg-key active:bg-tap sm:hidden"
           :aria-label="t('order.searchAll')"
         >
           <AppIcon name="search" />
         </RouterLink>
+        <RouterLink
+          :to="{ name: 'order-catalog', query: { search: '1' } }"
+          class="pressable hidden min-h-13 min-w-0 items-center gap-2 rounded-xl border border-key-edge bg-key px-3 text-base text-muted active:bg-tap sm:flex md:flex-1"
+        >
+          <AppIcon name="search" :size="20" />
+          <span>{{ t('order.searchAll') }}</span>
+        </RouterLink>
       </div>
-      <RouterLink
-        :to="{ name: 'order-catalog', query: { search: '1' } }"
-        class="pressable hidden h-12 sm:flex items-center gap-2 rounded-xl border border-line-strong px-3 text-base text-muted active:bg-well"
-      >
-        <AppIcon name="search" :size="20" />
-        <span>{{ t('order.searchAll') }}</span>
-      </RouterLink>
-      <p v-if="showHint" class="pt-2 text-sm text-muted sm:pt-0">{{ t('order.usualHint') }}</p>
+      <p v-if="showHint" class="pt-2 text-sm text-muted sm:pt-3">{{ t('order.usualHint') }}</p>
     </div>
     <ColumnHeader />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
       <section v-if="added.length > 0 || order.requests.value.length > 0" aria-labelledby="added-heading">
-        <h2 id="added-heading" class="bg-brand-tint px-4 py-1.5 text-xs font-bold tracking-wide text-ink uppercase desk:px-3">
+        <h2 id="added-heading" class="quiet-label px-4 pt-2.5 pb-1 font-semibold hc:bg-brand-tint hc:py-1.5 hc:text-ink desk:px-3">
           {{ t('order.addedHeading') }}
         </h2>
         <ul>
@@ -154,7 +154,7 @@ watch(showHint, (shown) => {
       <div class="px-4 py-6 desk:px-0">
         <RouterLink
           :to="{ name: 'order-catalog' }"
-          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-4 font-semibold active:bg-well"
+          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-xl border border-key-edge bg-key px-4 font-semibold active:bg-tap"
         >
           <AppIcon name="search" :size="20" />
           <span>{{ t('order.browseAll') }}</span>

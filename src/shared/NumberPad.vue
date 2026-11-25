@@ -93,13 +93,13 @@ onBeforeUnmount(() => {
 const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const
 const zero = '0'
 const keyClass =
-  'pressable tabular flex h-12 items-center justify-center rounded-lg border border-edge bg-ground text-xl font-semibold text-ink active:bg-well'
+  'pressable tabular flex h-12 items-center justify-center rounded-lg border border-key-edge bg-ground text-xl font-semibold text-ink shadow-chosen active:bg-tap'
 </script>
 
 <template>
   <div
     ref="root"
-    class="grid grid-cols-3 gap-1.5 rounded-lg outline-offset-4"
+    class="grid grid-cols-3 gap-1.5 rounded-lg outline-offset-4 pointer-coarse:outline-none"
     role="group"
     tabindex="-1"
     :aria-label="t('order.pad.label')"

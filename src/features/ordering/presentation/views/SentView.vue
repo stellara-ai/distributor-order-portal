@@ -66,7 +66,7 @@ function change() {
       <div v-if="order.canStartChange(sent)" class="mt-6">
         <button
           type="button"
-          class="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border-2 border-brand bg-ground px-6 font-semibold text-brand-text active:bg-brand-tint"
+          class="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-brand-edge bg-ground px-6 font-semibold text-brand-text active:bg-brand-tint"
           @click="change"
         >
           <AppIcon name="edit" :size="20" />
@@ -83,7 +83,7 @@ function change() {
         </RouterLink>
         <RouterLink
           :to="{ name: 'order-history' }"
-          class="pressable flex h-12 items-center justify-center rounded-xl border border-line-strong px-6 font-semibold active:bg-well"
+          class="pressable flex h-12 items-center justify-center rounded-xl border border-key-edge bg-key px-6 font-semibold active:bg-tap"
         >
           {{ t('order.seeOrders') }}
         </RouterLink>

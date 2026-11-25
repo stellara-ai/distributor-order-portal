@@ -79,9 +79,11 @@ onMounted(() => {
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
-    <div class="px-4 py-3 desk:px-0">
-      <ViewSwitch v-if="hasUsual" current="all" class="mb-3" />
-      <SearchField ref="input" v-model="query" />
+    <div class="px-4 py-3 desk:px-0 desk:pt-0">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center">
+        <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:flex-1" />
+        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" />
+      </div>
       <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
       <p v-if="requested" class="mt-3 flex items-start gap-2 rounded-lg bg-ok-tint px-3 py-2 text-sm font-semibold text-ok" role="status">
         <AppIcon name="check" :size="20" />
@@ -97,7 +99,7 @@ onMounted(() => {
         v-for="group in groups"
         :key="group.category.id"
         type="button"
-        class="pressable h-11 shrink-0 rounded-full border border-edge px-4 text-sm font-semibold whitespace-nowrap text-ink active:bg-well"
+        class="pressable h-11 shrink-0 rounded-full border border-key-edge bg-key px-4 text-sm font-semibold whitespace-nowrap text-ink active:bg-tap"
         @click="jumpTo(group.category.id)"
       >
         {{ group.category.name[locale as AppLocale] }}
@@ -152,7 +154,7 @@ onMounted(() => {
         <p class="text-sm text-muted" :class="noMatches && meant.length === 0 ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
         <button
           type="button"
-          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-line-strong px-4 py-2 text-left font-semibold active:bg-well disabled:opacity-60 sm:w-auto"
+          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-key-edge bg-key px-4 py-2 text-left font-semibold active:bg-tap disabled:opacity-60 sm:w-auto"
           :disabled="sendState.locked.value || order.changeClosed.value"
           @click="askOffice"
         >

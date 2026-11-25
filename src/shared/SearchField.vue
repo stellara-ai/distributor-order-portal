@@ -32,7 +32,7 @@ defineExpose({ focus: () => input.value?.focus() })
         autocomplete="off"
         autocorrect="off"
         :placeholder="t('order.searchAll')"
-        class="h-12 w-full rounded-xl border border-line-strong bg-ground pl-10 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text [&::-webkit-search-cancel-button]:appearance-none"
+        class="h-12 w-full rounded-xl border border-key-edge bg-key pl-10 md:h-13 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text [&::-webkit-search-cancel-button]:appearance-none"
         :class="query ? 'pr-12' : 'pr-3'"
       />
     </label>

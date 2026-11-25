@@ -7,6 +7,8 @@
  */
 
 export interface BusinessBrand {
+  /** Shown at the start of the bar on a desk. */
+  name?: string
   /** Main actions and entered quantities. */
   primary: string
   /** Text and icons on the primary colour. */

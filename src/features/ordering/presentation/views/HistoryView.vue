@@ -96,7 +96,7 @@ function apply(past: PastOrder) {
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
     <template v-else>
       <section aria-labelledby="history-upcoming">
-        <h2 id="history-upcoming" class="px-4 pt-5 pb-2 text-sm font-bold tracking-wide text-muted uppercase desk:px-3">
+        <h2 id="history-upcoming" class="px-4 pt-5 pb-2 quiet-label desk:px-3">
           {{ t('order.historyUpcoming') }}
         </h2>
         <p v-if="split.upcoming.length === 0" class="border-b border-line px-4 pb-4 text-muted desk:px-3">
@@ -126,7 +126,7 @@ function apply(past: PastOrder) {
       </section>
 
       <section v-if="split.pastMonths.length > 0 || split.olderCount > 0" aria-labelledby="history-past">
-        <h2 id="history-past" class="px-4 pt-6 pb-1 text-sm font-bold tracking-wide text-muted uppercase desk:px-3">
+        <h2 id="history-past" class="px-4 pt-6 pb-1 quiet-label desk:px-3">
           {{ t('order.historyPast') }}
         </h2>
         <template v-for="group in split.pastMonths" :key="group.month">
@@ -156,7 +156,7 @@ function apply(past: PastOrder) {
         <div v-if="split.olderCount > 0" class="px-4 pt-4 desk:px-3">
           <button
             type="button"
-            class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-line-strong px-4 font-semibold active:bg-well"
+            class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap"
             @click="showOlder = true"
           >
             {{ t('order.historyShowOlder', { n: split.olderCount }) }}

@@ -27,7 +27,7 @@ defineExpose({ open })
 <template>
   <dialog
     ref="dialog"
-    class="pointer-events-auto m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none backdrop:bg-black/55"
+    class="pointer-events-auto m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink outline-none shadow-float backdrop:bg-black/45"
     :aria-label="t('office.notice.undoTitle')"
     @close="emit('close')"
   >

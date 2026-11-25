@@ -96,14 +96,14 @@ function rowKey(row: EditorLine): string {
   <article :aria-labelledby="`order-${order.reference}`">
     <!-- On a desk the order's name stays in view while its lines scroll, so a jump to a line never loses which order it is. -->
     <header
-      class="desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:bg-ground desk:px-6 desk:pt-5 desk:pb-3"
+      class="desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:bg-ground desk:px-6 desk:pt-5 desk:pb-3 wider:-top-6 wider:-mx-8 wider:-mt-6 wider:px-8 wider:pt-6 wider:pb-4"
     >
       <div>
-        <h2 :id="`order-${order.reference}`" class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">
+        <h2 :id="`order-${order.reference}`" class="text-2xl leading-tight font-strong [overflow-wrap:anywhere] wider:text-[1.75rem]">
           {{ order.location.name }}
         </h2>
-        <p class="text-muted [overflow-wrap:anywhere]">
-          {{ order.location.clientName }}<template v-if="!numberInTitle">{{ t('order.summary.separator') }}{{ t('office.orderRef', { reference: order.reference }) }}</template>
+        <p class="mb-0.5 text-muted wider:mt-0.5 wider:mb-1.5 [overflow-wrap:anywhere]">
+          {{ order.location.clientName }}<template v-if="!numberInTitle">{{ t('order.summary.separator') }}<span class="font-strong whitespace-nowrap text-ink">{{ t('office.orderRef', { reference: order.reference }) }}</span></template>
         </p>
         <SenderContact ref="contact" :order="order" />
         <OrderFlags class="mt-2" :flags="flags" />
@@ -112,22 +112,22 @@ function rowKey(row: EditorLine): string {
     </header>
 
     <DeliveryNotice :order="order" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
-    <dl class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2">
+    <dl class="mt-4 grid grid-cols-2 gap-y-3 max-desk:border-t max-desk:border-line max-desk:pt-4">
       <div>
-        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.due') }}</dt>
-        <dd class="font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">
+        <dt class="quiet-label">{{ t('office.due') }}</dt>
+        <dd class="mt-0.5 text-lg leading-snug font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">
           <span class="block">{{ deliveryLabel }}</span>
           <span v-if="order.deliveryTime" class="block"><DeliveryTimeText :time="order.deliveryTime" /></span>
         </dd>
       </div>
-      <div>
-        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.productsLabel') }}</dt>
-        <dd class="tabular font-semibold">{{ summary.productCount }}</dd>
+      <div class="border-l border-line-strong pl-5">
+        <dt class="quiet-label">{{ t('office.productsLabel') }}</dt>
+        <dd class="tabular mt-0.5 text-lg leading-snug font-semibold">{{ summary.productCount }}</dd>
       </div>
       <!-- In the chef's own words and line breaks, before the lines: it may say where to deliver or what to substitute. -->
-      <div v-if="order.note" class="col-span-2">
-        <dt class="text-xs font-semibold text-muted uppercase">{{ t('office.chef.note') }}</dt>
-        <dd class="max-w-prose font-semibold whitespace-pre-line [overflow-wrap:anywhere]">{{ order.note }}</dd>
+      <div v-if="order.note" class="col-span-2 border-t border-line-strong pt-3">
+        <dt class="quiet-label">{{ t('office.chef.note') }}</dt>
+        <dd class="mt-0.5 max-w-prose whitespace-pre-line [overflow-wrap:anywhere]">{{ order.note }}</dd>
       </div>
     </dl>
 
@@ -135,7 +135,7 @@ function rowKey(row: EditorLine): string {
     <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"
-      class="mt-5 grid gap-x-3 border-b border-line-strong pr-3 pb-1.5 text-xs font-bold tracking-wide text-muted uppercase"
+      class="mt-5 grid gap-x-3 border-b border-line-strong pr-3 pb-1.5 wider:mt-6 wider:pb-2 quiet-label"
     >
       <span class="text-right">{{ t('office.lines.quantity') }}</span>
       <span class="flex justify-between gap-3">
@@ -156,22 +156,22 @@ function rowKey(row: EditorLine): string {
           :data-line="row.opens ? '' : undefined"
           :data-needs-look="row.opens && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
           :style="{ gridTemplateColumns: columns }"
-          class="grid w-full items-baseline gap-x-3 py-2.5 pr-3 text-left"
+          class="grid w-full items-baseline gap-x-3 py-2.5 pr-3 wider:py-3 text-left"
           :class="[
-            row.opens ? 'pressable cursor-pointer rounded-sm hover:bg-well active:bg-well focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
+            row.opens ? 'cursor-pointer rounded-sm transition-colors duration-150 hover:bg-well active:bg-tap focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
             row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
           ]"
           :aria-label="row.opens ? t('office.changeLine', { product: row.name }) : undefined"
           @click="row.opens && editor?.open(row)"
         >
           <span class="tabular text-right">
-            <span class="block text-lg font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">
+            <span class="block text-lg font-semibold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">
               {{ format.quantity(row.quantity) }}
             </span>
             <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
           </span>
           <span class="min-w-0">
-            <span class="block font-semibold [overflow-wrap:anywhere]" :class="row.quantity === 0 ? 'text-muted line-through' : ''">
+            <span class="block font-figure [overflow-wrap:anywhere]" :class="row.quantity === 0 ? 'text-muted line-through' : ''">
               {{ row.name }}
             </span>
             <span class="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -182,7 +182,7 @@ function rowKey(row: EditorLine): string {
               </span>
               <span
                 v-if="row.quantity > 0"
-                class="tabular ml-auto font-semibold"
+                class="tabular ml-auto font-figure"
                 :class="row.unitPrice === null ? 'text-waiting' : ''"
               >
                 {{ row.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(row.unitPrice, row.quantity)) }}
@@ -197,7 +197,7 @@ function rowKey(row: EditorLine): string {
     <button
       v-if="editable"
       type="button"
-      class="pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-edge px-3 font-semibold active:bg-well"
+      class="pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-semibold active:bg-tap"
       @click="editor?.choose()"
     >
       <AppIcon name="plus" :size="20" />

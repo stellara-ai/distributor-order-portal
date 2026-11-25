@@ -50,7 +50,7 @@ function discard() {
     :class="closed || updated ? 'border-waiting bg-waiting-tint text-waiting' : 'border-line bg-brand-tint text-ink'"
     :aria-label="t('order.change.strip', { reference })"
   >
-    <div class="mx-auto flex max-w-6xl items-center gap-2 py-1.5 pr-2 pl-4 desk:px-6">
+    <div class="mx-auto flex max-w-[88rem] items-center gap-2 py-1.5 pr-2 pl-4 desk:px-8">
       <AppIcon :name="closed || updated ? 'alert' : 'edit'" :size="20" />
       <div class="min-w-0 flex-1 py-1" role="status">
         <p class="leading-snug font-bold">{{ t('order.change.strip', { reference }) }}</p>
@@ -67,7 +67,7 @@ function discard() {
     </div>
     <dialog
       ref="dialog"
-      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink backdrop:bg-black/55"
+      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink shadow-float backdrop:bg-black/45"
       :aria-label="t('order.change.discardTitle')"
     >
       <h2 class="text-lg font-bold">{{ t('order.change.discardTitle') }}</h2>

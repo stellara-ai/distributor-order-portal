@@ -35,8 +35,8 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
 <template>
   <section
     v-if="late || order.moved"
-    class="mt-4 rounded-lg px-3 py-2.5 text-sm"
-    :class="late ? 'bg-problem-tint text-problem' : 'bg-well'"
+    class="mt-4 rounded-lg py-2.5 text-sm"
+    :class="late ? 'text-problem hc:bg-problem-tint hc:px-3' : 'bg-well px-3'"
     role="note"
   >
     <p class="flex items-start gap-2 font-bold">
@@ -52,7 +52,7 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
         :data-look="late ? '' : undefined"
         aria-haspopup="dialog"
         class="pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 text-base font-bold whitespace-nowrap disabled:opacity-60"
-        :class="late ? 'border-brand bg-brand text-on-brand active:bg-brand-press' : 'border-edge bg-ground text-ink active:bg-well'"
+        :class="late ? 'border-brand bg-brand text-on-brand active:bg-brand-press' : 'border-key-edge bg-ground text-ink active:bg-tap'"
         :disabled="saving || dayMove.disabled"
         @click="sheet?.open()"
       >
@@ -62,7 +62,7 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
       <button
         v-if="late && (reach.phone || reach.email)"
         type="button"
-        class="pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-edge bg-ground px-3 text-base font-bold whitespace-nowrap text-ink active:bg-well"
+        class="pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 text-base font-bold whitespace-nowrap text-ink active:bg-tap"
         @click="emit('call')"
       >
         <AppIcon :name="reach.phone ? 'phone' : 'mail'" :size="20" />

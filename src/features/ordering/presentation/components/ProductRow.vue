@@ -65,7 +65,7 @@ const useUsualLabel = computed(() =>
  * button, which is the target. On a tablet and a desk, the number is underlined text.
  */
 const usualPill =
-  'tabular inline-flex items-center justify-center px-2 text-muted underline decoration-dotted underline-offset-4 group-active:bg-brand-tint group-disabled:text-faint group-disabled:no-underline max-sm:rounded-full max-sm:group-enabled:bg-tap max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
+  'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-disabled:text-faint group-disabled:no-underline max-sm:rounded-full max-sm:group-enabled:bg-pill max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
 
 function useUsual() {
   if (usual.value !== undefined && canUseUsual.value) emit('change', usual.value)
@@ -102,7 +102,7 @@ function toggleEditing() {
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
           <p class="olist-unit-inline mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[0.8125rem] leading-snug text-muted sm:text-sm [overflow-wrap:anywhere]">
             <span class="min-w-0">{{ unit }}</span>
-            <span class="olist-price-inline tabular text-[0.9375rem] whitespace-nowrap sm:hidden" :class="priced ? 'font-semibold text-ink' : ''">{{ price }}</span>
+            <span class="olist-price-inline tabular text-[0.9375rem] whitespace-nowrap sm:hidden" :class="priced ? 'font-figure text-ink' : ''">{{ price }}</span>
           </p>
           <p v-if="heldNote" class="text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
           <!-- Large text on a phone: the usual quantity moves here so the name keeps its room. -->
@@ -121,7 +121,7 @@ function toggleEditing() {
       <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
       <p
         class="olist-price-column tabular hidden text-right text-[0.9375rem] leading-snug sm:block"
-        :class="priced ? 'font-semibold text-ink' : 'text-muted'"
+        :class="priced ? 'font-figure text-ink' : 'text-muted'"
       >
         {{ price }}
       </p>

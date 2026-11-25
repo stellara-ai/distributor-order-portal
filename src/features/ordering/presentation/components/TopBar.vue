@@ -5,6 +5,7 @@ import type { RouteLocationRaw } from 'vue-router'
 
 import SettingsDialog from '@/shared/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
+import BusinessName from '@/shared/BusinessName.vue'
 import CartLink from './CartLink.vue'
 import LocationDialog from './LocationDialog.vue'
 import LocationSwitch from './LocationSwitch.vue'
@@ -47,10 +48,11 @@ const cart = computed(() => {
 
 <template>
   <header
-    class="border-b border-bar-edge bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0"
-    :class="titleHidden ? 'pb-1' : 'pb-1 desk:pb-3'"
+    class="border-b border-transparent bg-bar hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0"
+    :class="titleHidden ? 'pb-1 desk:pt-1.5 desk:pb-1.5' : 'pb-1 desk:pt-1.5 desk:pb-3.5'"
   >
-    <div class="mx-auto flex max-w-6xl items-center gap-1 desk:px-6">
+    <div class="mx-auto flex max-w-[88rem] items-center gap-1 desk:px-8">
+      <BusinessName class="mr-1 shrink-0 border-r border-bar-edge py-2 pr-5 max-desk:hidden" :name="order.session.data.value?.brand?.name" />
       <!-- A desk shows the way back on the title line instead, when it has a name. -->
       <RouterLink
         v-if="back"
@@ -74,7 +76,7 @@ const cart = computed(() => {
         :aria-label="t('settings.title')"
         @click="settings?.open()"
       >
-        <AppIcon name="settings" />
+        <AppIcon name="settings" :size="22" />
       </button>
       <!-- On "Your orders" a short bar under the icon shows you are there, like a chosen tab; it is announced as the current page. -->
       <RouterLink
@@ -84,7 +86,7 @@ const cart = computed(() => {
         :class="cart && showCart ? '@max-[30rem]/app:px-0' : ''"
         :aria-label="t('order.historyTitle')"
       >
-        <AppIcon name="history" />
+        <AppIcon name="history" :size="22" />
         <!-- The word where there is room for it beside the location, and no cart. -->
         <span class="hidden text-sm font-semibold @min-[23rem]/app:inline" :class="cart && showCart ? '@max-[30rem]/app:hidden' : ''">{{ t('order.historyShort') }}</span>
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-full bg-on-bar" aria-hidden="true" />
@@ -92,7 +94,7 @@ const cart = computed(() => {
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
     <!-- A phone's bar is one row: the title is read aloud there but not shown. -->
-    <div v-else class="mx-auto mt-1 flex max-w-6xl items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold max-desk:sr-only desk:px-6">
+    <div v-else class="mx-auto mt-1 flex max-w-[88rem] items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold max-desk:sr-only desk:px-8">
       <template v-if="back && backLabel">
         <RouterLink
           :to="back"

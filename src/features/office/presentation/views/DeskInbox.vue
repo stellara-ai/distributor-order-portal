@@ -15,6 +15,7 @@ import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
+import SearchPlaceholder from '../components/SearchPlaceholder.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
@@ -203,22 +204,27 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.title')">
+  <OfficeLayout :title="t('office.title')" title-in-page>
     <!-- The open order takes about a third of the width, 22 to 30rem, so the table fits from where the desk layout starts. On a wide screen it all grows to 112.5rem (1800 points at standard text), and the table takes the extra. -->
     <div class="mx-auto grid h-full max-w-[112.5rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)]">
-      <section class="flex min-h-0 flex-col px-6 pt-4" :aria-label="t('office.title')">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3">
-          <InboxFilters :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
-          <KeyboardHelp />
+      <section class="flex min-h-0 flex-col px-6 pt-4 wider:px-8" :aria-label="t('office.title')">
+        <!-- One line, so the rows keep the height. Where it has no room, the title stays in the bar and the search goes. -->
+        <div class="flex items-center gap-x-6 gap-y-2 pb-3 max-wide:flex-wrap">
+          <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
+          <InboxFilters class="shrink-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
+          <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+            <SearchPlaceholder class="hidden max-w-60 min-w-0 flex-1 @min-[86rem]/app:block" />
+            <KeyboardHelp />
+          </div>
         </div>
 
-        <div ref="tableArea" class="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-6">
+        <div ref="tableArea" class="scroll-fade -mr-(--scroll-lane) min-h-0 flex-1 overflow-x-auto overflow-y-scroll overscroll-contain pb-6">
           <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
           <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
             <p class="font-semibold">{{ t('order.loadFailed') }}</p>
             <button
               type="button"
-              class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+              class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-semibold active:bg-tap"
               @click="office.retry"
             >
               {{ t('order.retry') }}
@@ -229,7 +235,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <p class="text-muted">{{ t('office.readyEmpty', needingLook) }}</p>
             <button
               type="button"
-              class="pressable mt-3 min-h-11 rounded-lg border border-waiting bg-ground px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+              class="pressable mt-3 min-h-11 rounded-lg border border-waiting-edge bg-ground px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
               @click="pick('needsLook')"
             >
               {{ t('office.showThem', needingLook) }}
@@ -264,7 +270,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <button
               type="button"
               aria-describedby="confirm-all"
-              class="pressable min-h-11 rounded-lg border border-brand bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
+              class="pressable min-h-11 rounded-lg border border-brand-edge bg-ground px-4 text-sm font-bold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
               :disabled="office.confirmingMany.value || !office.online.value"
               @click="confirmReady"
             >
@@ -275,7 +281,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       </section>
 
       <aside class="flex min-h-0 flex-col border-l border-line" :aria-label="t('office.openOrder')">
-        <div v-if="selected" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-5">
+        <div v-if="selected" class="scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 pr-[calc(1.5rem-var(--scroll-lane))] pl-6 [scrollbar-gutter:stable] wider:py-6 wider:pr-[calc(2rem-var(--scroll-lane))] wider:pl-8">
           <OrderDetail
             :order="selected"
             :delivery-label="office.deliveryLabel(selected.deliveryDate)"
@@ -286,7 +292,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
-        <div v-if="selected" class="border-t border-line-strong px-6 pt-3 pb-4">
+        <div v-if="selected" class="border-t border-line px-6 pt-3 pb-4 wider:px-8 wider:pt-4 wider:pb-5">
           <OrderTotal :order="selected" />
           <OrderActions
             :order="selected"

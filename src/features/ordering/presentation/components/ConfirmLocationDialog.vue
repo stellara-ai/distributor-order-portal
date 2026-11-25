@@ -34,14 +34,14 @@ defineExpose({ open })
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-2xl"
+    class="m-0 mt-auto w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl"
     aria-labelledby="confirm-location-title"
   >
     <div class="px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
       <p id="confirm-location-title" class="text-base text-muted">
         {{ t('order.confirmLocation.title') }}
       </p>
-      <p class="text-3xl leading-tight font-bold text-brand-text [overflow-wrap:anywhere]">{{ location.name }}</p>
+      <p class="text-3xl leading-tight font-strong text-brand-text [overflow-wrap:anywhere]">{{ location.name }}</p>
       <p class="mt-1 text-muted [overflow-wrap:anywhere]">{{ location.clientName }}</p>
       <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-4">
         <dt class="text-muted">{{ t('order.deliveryDay') }}</dt>
@@ -67,7 +67,7 @@ defineExpose({ open })
         <button
           type="button"
           autofocus
-          class="pressable h-12 rounded-xl border border-line-strong font-semibold active:bg-well"
+          class="pressable h-12 rounded-xl border border-key-edge bg-key font-semibold active:bg-tap"
           @click="dialog?.close()"
         >
           {{ t('order.confirmLocation.back') }}

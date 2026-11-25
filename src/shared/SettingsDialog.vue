@@ -30,7 +30,7 @@ const languages: { value: AppLocale; label: string }[] = [
 const option =
   'pressable flex min-h-12 flex-1 items-center justify-center rounded-lg px-3 text-[0.9375rem] font-semibold leading-tight'
 const chosen = 'bg-brand text-on-brand'
-const notChosen = 'bg-ground text-ink border border-edge active:bg-well'
+const notChosen = 'border border-key-edge bg-key text-ink active:bg-tap'
 
 const appearanceChoices: Appearance[] = ['auto', 'light', 'dark', 'contrast']
 function appearanceLabel(choice: Appearance): string {
@@ -55,7 +55,7 @@ function startViewLabel(view: StartView): string {
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-ground p-0 text-ink backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-2xl"
+    class="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-2xl bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl"
     aria-labelledby="settings-title"
     @click.self="dialog?.close()"
   >
@@ -72,7 +72,7 @@ function startViewLabel(view: StartView): string {
     </div>
     <div class="space-y-6 px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <fieldset>
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.language') }}</legend>
+        <legend class="quiet-label">{{ t('settings.language') }}</legend>
         <div class="mt-2 flex gap-2">
           <button
             v-for="language in languages"
@@ -88,7 +88,7 @@ function startViewLabel(view: StartView): string {
         </div>
       </fieldset>
       <fieldset>
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.appearance') }}</legend>
+        <legend class="quiet-label">{{ t('settings.appearance') }}</legend>
         <div class="mt-2 grid grid-cols-2 gap-2">
           <button
             v-for="choice in appearanceChoices"
@@ -104,7 +104,7 @@ function startViewLabel(view: StartView): string {
         <p class="mt-2 text-sm text-muted">{{ t('settings.appearanceHint') }}</p>
       </fieldset>
       <fieldset>
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.textSize') }}</legend>
+        <legend class="quiet-label">{{ t('settings.textSize') }}</legend>
         <div class="mt-2 flex gap-2">
           <button
             v-for="(size, index) in textSizeChoices"
@@ -120,7 +120,7 @@ function startViewLabel(view: StartView): string {
         </div>
       </fieldset>
       <fieldset v-if="showStartView">
-        <legend class="text-sm font-bold tracking-wide text-muted uppercase">{{ t('settings.openOn') }}</legend>
+        <legend class="quiet-label">{{ t('settings.openOn') }}</legend>
         <div class="mt-2 flex gap-2">
           <button
             v-for="view in (['usual', 'all'] as const)"

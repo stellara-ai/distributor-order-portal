@@ -238,7 +238,7 @@ defineExpose({ open, choose })
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto max-h-[94dvh] w-full max-w-none rounded-t-2xl bg-ground px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] text-ink outline-none backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-2xl sm:p-5"
+    class="m-0 mt-auto max-h-[94dvh] w-full max-w-none rounded-t-2xl bg-ground px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] text-ink outline-none shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl sm:p-5"
     :aria-label="line?.name"
     @close="isOpen = false"
     @click.self="close"
@@ -280,11 +280,11 @@ defineExpose({ open, choose })
           <fieldset v-if="line.target.kind === 'product'" class="mt-2">
             <legend class="sr-only">{{ t('office.edit.unitPrice') }}</legend>
             <label class="flex min-h-11 items-center gap-3">
-              <input v-model="saveForClient" type="radio" :value="false" class="size-5 accent-brand" />
+              <input v-model="saveForClient" type="radio" :value="false" class="size-5 shrink-0 accent-brand" />
               <span>{{ t('office.edit.thisOrderOnly') }}</span>
             </label>
             <label class="flex min-h-11 items-center gap-3">
-              <input v-model="saveForClient" type="radio" :value="true" class="size-5 accent-brand" />
+              <input v-model="saveForClient" type="radio" :value="true" class="size-5 shrink-0 accent-brand" />
               <span class="[overflow-wrap:anywhere]">{{ t('office.edit.saveForClient', { client: order.location.clientName }) }}</span>
             </label>
           </fieldset>
@@ -351,7 +351,7 @@ defineExpose({ open, choose })
         <fieldset>
           <legend class="text-sm font-semibold">{{ t('office.edit.removeWhy') }}</legend>
           <label v-for="option in removalReasons" :key="option" class="mt-1 flex min-h-11 items-center gap-3">
-            <input v-model="reason" type="radio" name="removal-reason" :value="option" class="size-5 accent-brand" />
+            <input v-model="reason" type="radio" name="removal-reason" :value="option" class="size-5 shrink-0 accent-brand" />
             <span>{{ removalReasonLabel(t, option) }}</span>
           </label>
         </fieldset>

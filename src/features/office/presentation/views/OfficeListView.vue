@@ -53,7 +53,7 @@ const view = computed(() =>
       <p class="font-semibold">{{ t('order.loadFailed') }}</p>
       <button
         type="button"
-        class="pressable mt-3 h-11 rounded-lg border border-line-strong px-5 font-semibold active:bg-well"
+        class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-semibold active:bg-tap"
         @click="office.retry"
       >
         {{ t('order.retry') }}
@@ -67,7 +67,7 @@ const view = computed(() =>
           class="grid min-h-16 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-3 hover:bg-well active:bg-well"
         >
           <span class="min-w-0">
-            <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-bold' : 'font-semibold'">
+            <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'">
               {{ order.location.name }}
             </span>
             <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
@@ -85,7 +85,7 @@ const view = computed(() =>
             </span>
           </span>
           <!-- A canceled order's total is not money coming in. -->
-          <span class="tabular self-start" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-semibold'">{{ format.money(summarizeSentOrder(order).total) }}</span>
+          <span class="tabular self-start" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-figure'">{{ format.money(summarizeSentOrder(order).total) }}</span>
           <AppIcon name="chevron-right" :size="20" class="col-start-3 row-span-2 row-start-1 text-muted" />
           <OrderFlags class="col-span-2 mt-1.5" :flags="otherFlags(order, office.today.value)" />
         </RouterLink>

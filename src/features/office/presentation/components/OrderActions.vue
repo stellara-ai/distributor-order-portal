@@ -47,8 +47,8 @@ const label = computed(() => {
   return orderHasChanges(props.order) ? t('office.confirmWithChanges') : t('office.confirmShort')
 })
 const style = computed(() => {
-  if (unpriced.value) return `${props.late ? 'border-2 border-waiting bg-ground text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'} @max-[22rem]/app:text-base`
-  return props.late ? 'border-2 border-brand bg-ground text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'
+  if (unpriced.value) return `${props.late ? 'border border-waiting-edge bg-ground text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'} @max-[22rem]/app:text-base`
+  return props.late ? 'border border-brand-edge bg-ground text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'
 })
 const spoken = computed(() =>
   props.confirming || orderHasChanges(props.order) || unpriced.value ? undefined : t('office.confirmNext'),
@@ -63,7 +63,7 @@ const spoken = computed(() =>
         <button
           type="button"
           data-answer
-          class="pressable min-h-13 flex-1 rounded-xl border border-line-strong px-3 text-base font-bold active:bg-well disabled:opacity-60"
+          class="pressable min-h-13 flex-1 rounded-xl border border-key-edge bg-key px-3 text-base font-bold active:bg-tap disabled:opacity-60"
           :disabled="answering || disabled"
           @click="emit('answer', false)"
         >
@@ -103,7 +103,7 @@ const spoken = computed(() =>
       <template v-if="undoable">
         <button
           type="button"
-          class="pressable min-h-13 rounded-xl border border-line-strong px-3.5 font-semibold active:bg-well disabled:opacity-60"
+          class="pressable min-h-13 rounded-xl border border-key-edge bg-key px-3.5 font-semibold active:bg-tap disabled:opacity-60"
           :disabled="undoing || disabled"
           @click="undoQuestion?.open()"
         >
@@ -114,7 +114,7 @@ const spoken = computed(() =>
       <button
         v-if="needsPrice(order)"
         type="button"
-        class="pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-xl border-2 border-waiting bg-ground px-3 text-lg font-bold whitespace-nowrap text-waiting active:bg-waiting-tint disabled:opacity-60"
+        class="pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-xl border border-waiting-edge bg-ground px-3 text-lg font-bold whitespace-nowrap text-waiting active:bg-waiting-tint disabled:opacity-60"
         :disabled="disabled"
         @click="firstLineToLook()?.click()"
       >

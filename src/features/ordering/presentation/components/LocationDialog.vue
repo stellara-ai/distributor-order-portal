@@ -26,7 +26,7 @@ defineExpose({ open })
 <template>
   <dialog
     ref="dialog"
-    class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink backdrop:bg-black/55 sm:m-auto sm:max-w-md sm:rounded-2xl"
+    class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-2xl bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-2xl"
     :aria-label="t('order.location.choose')"
     @click.self="dialog?.close()"
   >

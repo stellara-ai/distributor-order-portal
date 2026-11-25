@@ -245,6 +245,7 @@
   },
   "office": {
     "title": "Pedidos",
+    "search": "Buscar",
     "filters": {
       "label": "Mostrar",
       "ready": "Listos",
@@ -342,7 +343,7 @@
       "requestPriceNote": "Precio solo para este pedido.",
       "save": "Guardar",
       "cancel": "Cancelar",
-      "remove": "Quitar del pedido",
+      "remove": "Quitar",
       "removeWhy": "¿Por qué se quita?",
       "removeConfirm": "Quitar",
       "putBack": "Volver a poner {quantity}",

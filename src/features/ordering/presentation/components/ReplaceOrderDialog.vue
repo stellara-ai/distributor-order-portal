@@ -20,7 +20,7 @@ defineExpose({ open: () => dialog.value?.showModal() })
 <template>
   <dialog
     ref="dialog"
-    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink backdrop:bg-black/55"
+    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl bg-ground p-5 text-ink shadow-float backdrop:bg-black/45"
     :aria-label="t('order.replaceTitle')"
   >
     <h2 class="text-lg font-bold">{{ t('order.replaceTitle') }}</h2>
@@ -29,7 +29,7 @@ defineExpose({ open: () => dialog.value?.showModal() })
       <button type="button" class="pressable h-12 rounded-xl bg-brand font-bold text-on-brand active:bg-brand-press" @click="replace">
         {{ t('order.replaceConfirm') }}
       </button>
-      <button type="button" class="pressable h-12 rounded-xl border border-line-strong font-semibold active:bg-well" @click="dialog?.close()">
+      <button type="button" class="pressable h-12 rounded-xl border border-key-edge bg-key font-semibold active:bg-tap" @click="dialog?.close()">
         {{ t('order.keepCurrent') }}
       </button>
     </div>

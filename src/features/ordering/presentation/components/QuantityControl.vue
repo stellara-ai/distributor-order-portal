@@ -40,7 +40,8 @@ function increase() {
   <div class="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-1">
     <button
       type="button"
-      class="pressable flex size-11 items-center justify-center rounded-lg border border-edge text-ink active:bg-well disabled:border-off disabled:text-off"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-key-edge text-ink active:bg-tap disabled:border-transparent disabled:bg-transparent disabled:text-off"
+      :class="editing ? 'bg-ground' : 'bg-key'"
       :aria-label="t('order.decrease', { product: label })"
       :disabled="quantity === 0 || locked"
       @click="decrease"
@@ -53,7 +54,7 @@ function increase() {
       :class="[
         // 1,000 and up: a fixed size that always fits between the buttons, at every text size.
         quantity >= 1_000_000 ? 'text-[17px] tracking-tight' : 'text-xl',
-        quantity > 0 ? 'font-bold text-brand-text' : 'font-medium text-faint',
+        quantity > 0 ? 'font-strong text-brand-text' : 'font-medium text-faint',
         editing ? 'bg-ground ring-2 ring-brand-text' : 'active:bg-well',
       ]"
       :aria-label="t('order.typeQuantity', { product: label, quantity: format.quantity(quantity) })"
@@ -65,7 +66,8 @@ function increase() {
     </button>
     <button
       type="button"
-      class="pressable flex size-11 items-center justify-center rounded-lg border border-edge text-ink active:bg-well disabled:border-off disabled:text-off"
+      class="pressable flex size-11 items-center justify-center rounded-lg border border-key-edge text-ink active:bg-tap disabled:border-transparent disabled:bg-transparent disabled:text-off"
+      :class="editing ? 'bg-ground' : 'bg-key'"
       :aria-label="t('order.increase', { product: label })"
       :disabled="locked"
       @click="increase"

@@ -16,6 +16,7 @@ import { dayIn } from '@/shared/dates'
  * The logo files are kept on this computer only (git ignores the folder).
  */
 export const prototypeBrand: BusinessBrand = {
+  name: 'Mercado',
   primary: '#527A38',
   onPrimary: '#FFFFFF',
   bar: '#F1F0E5',
