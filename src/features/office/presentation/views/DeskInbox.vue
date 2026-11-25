@@ -299,7 +299,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
         <div v-if="selected" class="border-t border-line px-6 pt-3 pb-4 wider:px-8 wider:pt-4 wider:pb-5">
-          <OrderTotal :order="selected" />
+          <!-- The invoice's button says the total itself. -->
+          <OrderTotal v-if="!invoice.state.value" :order="selected" />
           <OrderActions
             :order="selected"
             :late="isLate(selected, office.today.value)"

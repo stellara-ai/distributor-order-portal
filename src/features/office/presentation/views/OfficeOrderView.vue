@@ -75,7 +75,8 @@ async function confirm(reference: string) {
     </div>
 
     <template v-if="order" #bar>
-      <OrderTotal :order="order" />
+      <!-- The invoice's button says the total itself. -->
+      <OrderTotal v-if="!invoice.state.value" :order="order" />
       <OrderActions
         :order="order"
         :late="isLate(order, office.today.value)"
