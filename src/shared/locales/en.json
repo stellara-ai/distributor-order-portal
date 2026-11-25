@@ -151,6 +151,11 @@
     "historyShowOlder": "Show older orders ({n})",
     "historyChoose": "Choose an order to see it here.",
     "historyEmpty": "No orders yet for this location.",
+    "clear": {
+      "action": "Clear order",
+      "title": "Clear this order?",
+      "body": "Nothing to remove. | {n} item is removed. | {n} items are removed."
+    },
     "replaceTitle": "Replace your current order?",
     "replaceBody": "Your order has no products. | Your order has {n} product. It is replaced by this order's products. | Your order has {n} products. They are replaced by this order's products.",
     "replaceConfirm": "Replace",
@@ -183,7 +188,7 @@
       "askUnsaved": "Changes you have not saved are lost.",
       "asking": "Sending…",
       "keep": "Keep order",
-      "failed": "Not sent. Check the connection and try again.",
+      "failed": "Not sent. Try again.",
       "asked": "Cancellation requested {time} by {name}",
       "withdraw": "Withdraw request",
       "kept": "The office kept this order. To cancel it, call the office.",
@@ -350,7 +355,8 @@
       "removeWhy": "Why is it removed?",
       "removeConfirm": "Remove",
       "putBack": "Put back {quantity}",
-      "failed": "Not saved. Check the connection and try again.",
+      "failed": "Not saved. Try again.",
+      "offline": "Not saved. Check the connection and try again.",
       "saving": "Saving…",
       "stale": "Not saved. This order has changed. Close this and look at it again.",
       "substitute": "Substitute",
@@ -392,6 +398,8 @@
       "see": "See order",
       "moved": "Day changed",
       "undone": "Invoice undone",
+      "undoUnknown": "No answer. Check whether it was undone.",
+      "undoChanged": "Not undone. The order changed.",
       "undoExpired": "Too late to undo."
     },
     "soFar": "so far",
@@ -442,6 +450,19 @@
       "failed": "Not saved. Try again."
     },
     "clients": "1 client | {n} clients",
+    "problems": {
+      "notIssued": "Order {reference} has no invoice yet",
+      "notPrinted": "Invoice {number} was not sent to the printer"
+    },
+    "print": {
+      "local": "Local printing",
+      "remote": "Remote printers",
+      "default": "Default",
+      "sending": "Sending…",
+      "sent": "Sent",
+      "failed": "Not sent. Try again.",
+      "offline": "Not sent. Check the connection."
+    },
     "invoice": {
       "open": "Invoice {number}",
       "print": "Print",
@@ -494,6 +515,10 @@
     "notSent": "Not sent. Try again.",
     "offline": "No connection. Try again."
   },
+  "profile": {
+    "title": "Profile",
+    "open": "Profile: {name}"
+  },
   "session": {
     "roles": {
       "admin": "Office",
@@ -502,6 +527,9 @@
     },
     "loading": "Loading…",
     "noAccess": "No business has given you access yet.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "unsentErased": "Nothing unsent. | {n} unsent order will be erased. | {n} unsent orders will be erased.",
+    "eraseAndSignOut": "Erase and sign out",
+    "stay": "Stay"
   }
 }

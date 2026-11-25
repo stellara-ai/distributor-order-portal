@@ -303,4 +303,43 @@ describe('a sent order being changed', () => {
     drafts.setQuantity(key, 'milk', 1000)
     expect(drafts.drafts).not.toHaveProperty([key])
   })
+
+  it('can be emptied before it is sent, and starts again with a new submit key', () => {
+    const drafts = useDraftStore()
+    drafts.setQuantity('kitchen', 'milk', 1000)
+    drafts.addRequest('kitchen', 'Saffron')
+    drafts.setNote('kitchen', 'Back door')
+    const key = drafts.draftFor('kitchen').submitKey
+    drafts.discard('kitchen')
+    expect(drafts.draftFor('kitchen')).toMatchObject({ quantities: {}, requests: [], note: '', deliveryTime: null })
+    expect(drafts.draftFor('kitchen').submitKey).not.toBe(key)
+  })
+
+  it('cannot be emptied while its send is being settled, nor when it is a sent order being changed', () => {
+    const drafts = useDraftStore()
+    drafts.setQuantity('kitchen', 'milk', 1000)
+    drafts.markSending('kitchen')
+    drafts.discard('kitchen')
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ milk: 1000 })
+    const base = { quantities: { milk: 1000 }, requests: [], deliveryDate: '2026-12-01', deliveryTime: null, note: '' }
+    drafts.startChange('cafeteria', '1001', 1, base)
+    drafts.discard(drafts.keyFor('cafeteria'))
+    expect(drafts.draftFor(drafts.keyFor('cafeteria')).quantities).toEqual({ milk: 1000 })
+  })
+
+  it('goes with the person who signs out, except one the office may already have', () => {
+    const drafts = useDraftStore()
+    expect(drafts.unsent).toBe(0)
+    drafts.setQuantity('kitchen', 'milk', 1000)
+    drafts.setQuantity('cafeteria', 'eggs', 1000)
+    drafts.setQuantity('bakery', 'flour', 1000)
+    drafts.setQuantity('emptied', 'milk', 1000)
+    drafts.setQuantity('emptied', 'milk', 0)
+    drafts.markSending('bakery')
+    expect(drafts.unsent).toBe(2)
+    drafts.eraseUnsent()
+    expect(drafts.unsent).toBe(0)
+    expect(drafts.draftFor('kitchen').quantities).toEqual({})
+    expect(drafts.draftFor('bakery')).toMatchObject({ sending: true, quantities: { flour: 1000 } })
+  })
 })

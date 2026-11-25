@@ -13,15 +13,22 @@ import type { Product } from '../../model'
 /** The current Chef order, opened from the touch order bar as a right-side drawer. */
 defineProps<{
   empty: boolean
+  clearable: boolean
   lines: { product: Product; quantity: Thousandths }[]
   requests: OfficeRequest[]
   summary: { productCount: number; total: Cents; unpricedCount: number }
 }>()
+const emit = defineEmits<{ clear: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
 const titleId = useId()
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+
+function clear() {
+  dialog.value?.close()
+  emit('clear')
+}
 
 defineExpose({
   open: () => dialog.value?.showModal(),
@@ -75,6 +82,14 @@ defineExpose({
         <p v-if="summary.unpricedCount > 0" class="mt-1 text-xs text-muted">
           {{ t('order.summary.unpricedNote', summary.unpricedCount) }}
         </p>
+        <button
+          v-if="clearable"
+          type="button"
+          class="pressable mt-3 min-h-12 w-full rounded-lg border border-key-edge bg-key px-4 font-semibold text-problem active:bg-problem-tint"
+          @click="clear"
+        >
+          {{ t('order.clear.action') }}
+        </button>
       </footer>
     </div>
   </dialog>

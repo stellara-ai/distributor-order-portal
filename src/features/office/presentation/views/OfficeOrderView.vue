@@ -4,9 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
-import { printPdf } from '@/shared/printPdf'
 import { useDesk } from '@/shared/useDesk'
 import { isLate, nextToConfirm, sortOrders } from '../components/inbox'
+import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
@@ -48,6 +48,9 @@ async function confirm(reference: string) {
 
 <template>
   <OfficeLayout :title="t('office.orderRef', { reference })" :back="{ name: 'office-all' }">
+    <template v-if="invoice.state.value?.kind === 'ready'" #actions>
+      <InvoicePrinting :key="reference" :reference="reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
+    </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
       <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
@@ -89,7 +92,6 @@ async function confirm(reference: string) {
         @confirm="confirm(order.reference)"
         @answer="office.answerCancel(order, $event)"
         @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
-        @print="printPdf"
         @retry-invoice="invoice.retry"
       />
     </template>

@@ -1,0 +1,83 @@
+import type { CancelRequest } from './cancelRequest.ts'
+import type { ChefChange } from './chefChanges.ts'
+import type { Cents, Thousandths } from './money.ts'
+import type { DeliveryTime } from './delivery.ts'
+import type { MovedByOffice } from './deliveryMove.ts'
+import type { IsoDate } from './ordering.ts'
+import type { AddedByOffice, LineChange } from './orderChanges.ts'
+import type { OrderStatus } from './orderStatus.ts'
+
+// The order as both the chef's screens and the office's screens read it.
+
+/** Text the business enters in both languages: product, unit and category names. */
+export interface LocalizedText {
+  en: string
+  es: string
+}
+
+export interface Location {
+  id: string
+  name: string
+  clientName: string
+}
+
+export interface PastOrderLine {
+  productId: string
+  name: LocalizedText
+  unit: LocalizedText
+  unitPrice: Cents | null
+  quantity: Thousandths
+  /** Set when the office changed the quantity or removed the line. */
+  change?: LineChange
+  /** Set when the office added the line. */
+  added?: AddedByOffice
+}
+
+/**
+ * Something asked for that is not in the catalog: a note to the office. The chef
+ * never prices it; the office may, for that order only. The office may also add one,
+ * as a product that is not in the catalog.
+ */
+export interface OfficeRequest {
+  id: string
+  text: string
+  quantity: Thousandths
+  unitPrice?: Cents | null
+  change?: LineChange
+  added?: AddedByOffice
+}
+
+/** Who sent an order: a user of the client, with what the office needs to reach them. */
+export interface OrderPerson {
+  name: string
+  email: string
+  /** Optional; the office enters it when it invites the person. */
+  phone?: string
+}
+
+export interface PastOrder {
+  reference: string
+  locationId: string
+  placedBy: OrderPerson
+  /** When it was sent, as an ISO timestamp. */
+  sentAt: string
+  deliveryDate: IsoDate
+  /** Set when the office moved it to this day: the day the chef asked for is kept here. */
+  moved?: MovedByOffice
+  /** The time the chef asked for. Absent means any time that day. */
+  deliveryTime?: DeliveryTime
+  status: OrderStatus
+  /** Goes up with every change to the order, by the chef or the office. A change or a confirmation names the one it was made from. */
+  revision: number
+  /** Set when a chef changed the order after sending it. */
+  chefChange?: ChefChange<PastOrderLine, OfficeRequest>
+  /** Set when a chef asked the office to cancel it. */
+  cancelRequest?: CancelRequest
+  /** When the office confirmed it, as an ISO timestamp: it can be taken back for a while after. */
+  confirmedAt?: string
+  /** When it was delivered, as an ISO timestamp: marked by the driver or the office, or the invoice signed. Only on a delivered order. */
+  deliveredAt?: string
+  lines: PastOrderLine[]
+  requests: OfficeRequest[]
+  note: string
+}

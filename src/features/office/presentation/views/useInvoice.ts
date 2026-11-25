@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, type Ref, ref, watch } from 'vue'
 
-import { canBeIssued } from '@core/invoicing'
+import { canBeIssued, isOverdue } from '@core/invoicing'
 
 import { useInvoiceQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
@@ -30,7 +30,9 @@ export function useInvoice(order: Ref<OfficeOrder | undefined>) {
   const state = computed<InvoiceState | undefined>(() => {
     if (!issued.value) return undefined
     if (query.data.value && url.value) return { kind: 'ready', number: query.data.value.number, url: url.value }
-    return query.isError.value ? { kind: 'failed' } : { kind: 'loading' }
+    if (query.isError.value) return { kind: 'failed' }
+    // Still not issued: late is the server's to settle, and the inbox says so.
+    return query.data.value === null && isOverdue(issued.value, query.dataUpdatedAt.value) ? { kind: 'failed' } : { kind: 'loading' }
   })
 
   return { state, retry: () => void query.refetch() }

@@ -19,7 +19,7 @@ defineProps<{
   hint?: string
   detail?: string
 }>()
-const emit = defineEmits<{ action: [] }>()
+const emit = defineEmits<{ action: []; clear: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -76,6 +76,14 @@ const format = useFormat()
       >
         <span>{{ actionLabel }}</span>
         <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
+      </button>
+      <button
+        v-if="order.clearable"
+        type="button"
+        class="pressable mt-2 min-h-11 w-full rounded-lg px-4 font-semibold text-problem active:bg-problem-tint"
+        @click="emit('clear')"
+      >
+        {{ t('order.clear.action') }}
       </button>
     </div>
   </section>

@@ -68,6 +68,7 @@ async function openApp() {
   const source: OrderingSource = {
     key: 'test',
     getSession: async () => ({
+        person: { name: 'Ana', email: 'ana@example.com' },
       locations: [
         { id: 'kitchen', name: 'Main kitchen', clientName: 'The hospital group' },
         { id: 'cafeteria', name: 'Staff cafeteria', clientName: 'The hospital group' },

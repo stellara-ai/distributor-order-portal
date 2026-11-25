@@ -6,11 +6,11 @@ import { useRoute, useRouter } from 'vue-router'
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
-import { printPdf } from '@/shared/printPdf'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import KeyboardHelp from '../components/KeyboardHelp.vue'
+import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
@@ -67,6 +67,7 @@ const selectedReference = computed(() => {
 const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
 const editing = useLineEditing(selected)
 const invoice = useInvoice(selected)
+const printing = ref<InstanceType<typeof InvoicePrinting>>()
 
 function select(reference: string) {
   return router.replace({ query: { ...route.query, order: reference } })
@@ -313,8 +314,16 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             @confirm="confirm(selected.reference)"
             @answer="office.answerCancel(selected, $event)"
             @undo="undo(selected)"
-            @print="printPdf"
+            @print="printing?.press()"
             @retry-invoice="invoice.retry"
+          />
+          <InvoicePrinting
+            v-if="invoice.state.value?.kind === 'ready'"
+            :key="selected.reference"
+            ref="printing"
+            :reference="selected.reference"
+            :number="invoice.state.value.number"
+            :url="invoice.state.value.url"
           />
         </div>
       </aside>

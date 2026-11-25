@@ -28,9 +28,10 @@ async function visit(path: string, current: Promise<User>) {
       { path: '/orders', component: screen },
     ],
   })
-  guard(router, source)
+  const forget = vi.fn()
+  guard(router, source, forget)
   await router.push(path)
-  return { router, change: (user: User) => changed(user) }
+  return { router, forget, change: (user: User) => changed(user) }
 }
 
 describe('who may open a screen', () => {
@@ -50,6 +51,17 @@ describe('who may open a screen', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     const { router } = await visit('/orders', Promise.reject(new Error('storage')))
     expect(router.currentRoute.value.name).toBe('sign-in')
+  })
+
+  it('never shows one person what another read', async () => {
+    const { forget, change } = await visit('/orders', Promise.resolve(ana))
+    expect(forget).not.toHaveBeenCalled()
+    change({ ...ana })
+    expect(forget).not.toHaveBeenCalled()
+    change({ id: 'luis', email: 'luis@example.com' })
+    expect(forget).toHaveBeenCalledTimes(1)
+    change(undefined)
+    expect(forget).toHaveBeenCalledTimes(2)
   })
 
   it('ends at once when they sign out in another tab', async () => {

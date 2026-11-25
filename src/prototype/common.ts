@@ -7,6 +7,7 @@
 import type { IsoDate } from '@core/ordering'
 
 import type { BusinessBrand } from '@/shared/brand'
+import { ConnectionError } from '@/shared/connectionError'
 import { dayIn } from '@/shared/dates'
 
 /** The prototype business: it sets no colours, so it shows the base every business starts from (`src/assets/main.css`). */
@@ -14,7 +15,10 @@ export const prototypeBrand: BusinessBrand = {
   name: 'Mercado',
 }
 
-export class PrototypeNetworkError extends Error {
+/** The invented person at the office. */
+export const prototypeOfficePerson = { name: 'Luis Ortega', email: 'luis@mercado.example.com' }
+
+export class PrototypeNetworkError extends ConnectionError {
   constructor() {
     super('The prototype is set to have no connection.')
     this.name = 'PrototypeNetworkError'

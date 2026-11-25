@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import { applyBrand } from '@/shared/brand'
-import SettingsDialog from '@/shared/SettingsDialog.vue'
+import ProfileMenu from '@/shared/ProfileMenu.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import BusinessName from '@/shared/BusinessName.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import { useDesk } from '@/shared/useDesk'
 import { useOfficeSessionQuery } from '../../data/queries'
+import InvoiceProblems from './InvoiceProblems.vue'
 import OfficeNotice from './OfficeNotice.vue'
 
 /**
  * The frame of the office's order screens: the brand bar with the screen's title
- * and settings, the connection notice, the screen, and on a phone an action bar
+ * and the person signed in, the connection notice, the screen, and on a phone an action bar
  * held under the thumb (the `bar` slot), which takes its own room after the screen. The notice after Confirm sits just above
  * that bar, or floats at the bottom where there is none.
  */
@@ -32,7 +33,6 @@ const online = useConnection()
 const desk = useDesk()
 const session = useOfficeSessionQuery()
 usePageTitle(() => props.title)
-const settings = ref<InstanceType<typeof SettingsDialog>>()
 
 // The business's colours replace Stellara's defaults once the session arrives.
 watch(() => session.data.value?.brand, applyBrand, { immediate: true })
@@ -59,17 +59,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
         </template>
         <h1 v-else class="min-w-0 flex-1 truncate text-lg font-bold" :class="back ? 'px-1' : 'px-2 desk:px-0'">{{ title }}</h1>
         <slot name="actions" />
-        <button
-          type="button"
-          class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press desk:-mr-2.5"
-          :aria-label="t('settings.title')"
-          @click="settings?.open()"
-        >
-          <AppIcon name="settings" :size="22" />
-        </button>
-      </div>
-      <SettingsDialog ref="settings">
-        <template #default="{ close }">
+        <ProfileMenu v-slot="{ close }" class="desk:-mr-1" :person="session.data.value?.person">
           <section aria-labelledby="business-settings">
             <h3 id="business-settings" class="quiet-label">{{ t('settings.business') }}</h3>
             <RouterLink
@@ -82,8 +72,8 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
               <AppIcon name="chevron-right" :size="20" class="text-muted" />
             </RouterLink>
           </section>
-        </template>
-      </SettingsDialog>
+        </ProfileMenu>
+      </div>
     </header>
 
     <p
@@ -94,6 +84,8 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       <AppIcon name="offline" :size="20" />
       <span>{{ t('office.offline') }}</span>
     </p>
+
+    <InvoiceProblems />
 
     <main class="isolate min-h-0 flex-1">
       <slot />

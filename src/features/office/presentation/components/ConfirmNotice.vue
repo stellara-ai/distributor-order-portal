@@ -29,6 +29,8 @@ function title(kind: ConfirmedNotice['kind']): string {
   if (kind === 'changed') return t('office.notice.changed')
   if (kind === 'undone') return t('office.notice.undone')
   if (kind === 'undoFailed') return t('office.notice.undoFailed')
+  if (kind === 'undoUnknown') return t('office.notice.undoUnknown')
+  if (kind === 'undoChanged') return t('office.notice.undoChanged')
   return kind === 'undoExpired' ? t('office.notice.undoExpired') : t('office.notice.confirmed')
 }
 </script>

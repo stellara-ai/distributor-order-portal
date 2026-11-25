@@ -48,6 +48,7 @@ const asksToCancel = computed(() => order.change.value !== undefined && order.is
 /** Nothing here can change while a send is settled, nor once the office confirmed the order being changed. */
 const held = sendState.held
 
+const layout = ref<InstanceType<typeof OrderLayout>>()
 const editing = ref<string>()
 
 const loading = computed(() => order.session.isPending.value || order.catalog.isPending.value)
@@ -191,6 +192,7 @@ function addToLatest() {
 
 <template>
   <OrderLayout
+    ref="layout"
     class="group/note"
     :title="order.change.value ? t('order.change.title', { reference: order.change.value.reference }) : t('order.reviewTitle')"
     :back="{ name: backTo }"
@@ -325,6 +327,13 @@ function addToLatest() {
           <AppIcon name="plus" :size="20" />
           <span>{{ t('order.addProduct') }}</span>
         </RouterLink>
+      </div>
+
+      <!-- On a desk, beside the list instead, under Send. -->
+      <div v-if="order.clearable.value" class="px-4 pt-2 desk:hidden">
+        <button type="button" class="pressable min-h-12 w-full rounded-lg px-4 font-semibold text-problem active:bg-problem-tint" @click="layout?.askToClear()">
+          {{ t('order.clear.action') }}
+        </button>
       </div>
 
       <p v-if="order.change.value && order.changing.value?.cancelRequest?.keptAt" class="px-4 pt-4 text-sm text-muted desk:px-0">{{ t('order.cancel.kept') }}</p>

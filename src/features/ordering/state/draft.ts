@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { onScopeDispose, ref } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import * as z from 'zod'
 
 import { type DeliveryTimeChoice, deliveryPeriods } from '@core/delivery'
@@ -252,9 +252,35 @@ export const useDraftStore = defineStore('order-draft', () => {
     persist()
   }
 
+  /** Empties a new order not sent. One whose send is being settled, or a sent order being changed, is left alone. */
+  function discard(key: string) {
+    refresh()
+    if (drafts.value[key]?.sending || key.endsWith(CHANGE)) return
+    drafts.value = { ...drafts.value, [key]: emptyDraft() }
+    persist()
+  }
+
+  /** A send being settled is left out: the office may have it. */
+  const erasable = computed(() => Object.entries(drafts.value).filter(([, { sending }]) => !sending))
+
+  /** How many orders, new or being changed, hold something the office does not have. */
+  const unsent = computed(
+    () => erasable.value.filter(([, draft]) => draft.change || draft.requests.length > 0 || Object.keys(draft.quantities).length > 0).length,
+  )
+
+  /** Another person takes over the device. */
+  function eraseUnsent() {
+    refresh()
+    drafts.value = Object.fromEntries(Object.entries(drafts.value).filter(([, { sending }]) => sending))
+    persist()
+  }
+
   return {
     drafts,
     saved,
+    unsent,
+    discard,
+    eraseUnsent,
     draftFor,
     keyFor,
     startChange,

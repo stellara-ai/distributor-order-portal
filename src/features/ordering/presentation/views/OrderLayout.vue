@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
@@ -7,6 +7,7 @@ import { applyBrand } from '@/shared/brand'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
+import ClearOrderDialog from '../components/ClearOrderDialog.vue'
 import ChangeStrip from '../components/ChangeStrip.vue'
 import OrderBar from '../components/OrderBar.vue'
 import OrderSummaryPanel from '../components/OrderSummaryPanel.vue'
@@ -63,9 +64,14 @@ function leaveChange() {
   router.push({ name: 'order-history', query: { order: reference } })
 }
 
+const clearDialog = useTemplateRef('clearDialog')
+const askToClear = () => clearDialog.value?.open()
+defineExpose({ askToClear })
+
 const inHand = computed<OrderInHand>(() => ({
   ready: order.ready.value,
   empty: order.isEmpty.value,
+  clearable: order.clearable.value,
   lines: order.lines.value,
   requests: order.orderedRequests.value,
   summary: order.summary.value,
@@ -113,6 +119,7 @@ const sendNotice = computed(() => ({
       :back="back"
       :back-label="backLabel"
       :business-name="order.session.data.value?.brand?.name"
+      :person="order.session.data.value?.person"
       :locations="order.locations.value"
       :location="order.location.value"
       :cart="cart"
@@ -179,6 +186,7 @@ const sendNotice = computed(() => ({
             :hint="actionHint"
             :detail="actionDetail"
             @action="emit('action')"
+            @clear="askToClear"
           >
             <template #notice>
               <SendNotice v-bind="sendNotice" class="rounded-t-lg" @check="send.check" @dismiss="send.dismissNotSent" />
@@ -197,10 +205,12 @@ const sendNotice = computed(() => ({
       :hint="actionHint"
       :detail="actionDetail"
       @action="emit('action')"
+      @clear="askToClear"
     >
       <template #notice>
         <SendNotice v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
       </template>
     </OrderBar>
+    <ClearOrderDialog ref="clearDialog" :item-count="order.summary.value.productCount + order.orderedRequests.value.length" @clear="order.clear" />
   </div>
 </template>

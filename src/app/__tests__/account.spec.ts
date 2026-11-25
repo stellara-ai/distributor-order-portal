@@ -1,0 +1,45 @@
+// @vitest-environment happy-dom
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import { useDraftStore } from '@/features/ordering'
+import { type SessionSource, useSessionStore } from '@/features/session'
+import { createAccount } from '../account'
+
+const screen = { render: () => null }
+
+async function signedIn(signOut: () => Promise<void>) {
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/sign-in', name: 'sign-in', component: screen },
+      { path: '/order', component: screen },
+    ],
+  })
+  await router.push('/order')
+  useSessionStore().set({ id: 'ana', email: 'ana@example.com' })
+  return { router, account: createAccount(router, { signOut } as Partial<SessionSource> as SessionSource) }
+}
+
+describe('signing out', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+  })
+
+  it('takes the orders not sent, and does not bring the next person back to this screen', async () => {
+    const { router, account } = await signedIn(async () => undefined)
+    useDraftStore().setQuantity('kitchen', 'milk', 1000)
+    expect([account.email.value, account.unsent.value]).toEqual(['ana@example.com', 1])
+    await account.signOut()
+    expect([account.email.value, account.unsent.value]).toEqual([undefined, 0])
+    expect(router.currentRoute.value.fullPath).toBe('/sign-in')
+  })
+
+  it('erases nothing when it fails', async () => {
+    const { account } = await signedIn(vi.fn().mockRejectedValue(new Error('storage')))
+    useDraftStore().setQuantity('kitchen', 'milk', 1000)
+    await expect(account.signOut()).rejects.toThrow('storage')
+    expect([account.email.value, account.unsent.value]).toEqual(['ana@example.com', 1])
+  })
+})
