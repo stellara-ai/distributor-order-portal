@@ -1,0 +1,75 @@
+// @vitest-environment happy-dom
+import { createPinia, setActivePinia } from 'pinia'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
+
+import type { SessionSource } from '@/features/session'
+import { isDemo } from '../demo'
+import { guard } from '../session'
+
+type User = Awaited<ReturnType<SessionSource['currentUser']>>
+const ana = { id: 'ana', email: 'ana@example.com' }
+const screen = { render: () => null }
+
+async function visit(path: string, current: Promise<User>) {
+  let changed: (user: User) => void = () => undefined
+  const source = {
+    currentUser: () => current,
+    onChange: (listen) => {
+      changed = listen
+      return () => undefined
+    },
+  } as Partial<SessionSource> as SessionSource
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: [
+      { path: '/sign-in', name: 'sign-in', component: screen, meta: { public: true } },
+      { path: '/', name: 'home', component: screen },
+      { path: '/orders', component: screen },
+    ],
+  })
+  guard(router, source)
+  await router.push(path)
+  return { router, change: (user: User) => changed(user) }
+}
+
+describe('who may open a screen', () => {
+  beforeEach(() => setActivePinia(createPinia()))
+
+  it('is nobody signed out: they sign in first and come back', async () => {
+    const { router } = await visit('/orders', Promise.resolve(undefined))
+    expect(router.currentRoute.value.fullPath).toBe('/sign-in?redirect=/orders')
+  })
+
+  it('is whoever is signed in, who has no need of the sign-in screen', async () => {
+    expect((await visit('/orders', Promise.resolve(ana))).router.currentRoute.value.path).toBe('/orders')
+    expect((await visit('/sign-in', Promise.resolve(ana))).router.currentRoute.value.path).toBe('/')
+  })
+
+  it('is nobody when the session cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const { router } = await visit('/orders', Promise.reject(new Error('storage')))
+    expect(router.currentRoute.value.name).toBe('sign-in')
+  })
+
+  it('ends at once when they sign out in another tab', async () => {
+    const { router, change } = await visit('/orders', Promise.resolve(ana))
+    change(undefined)
+    await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('sign-in'))
+  })
+})
+
+describe('the demo', () => {
+  const storage = () => {
+    const items = new Map<string, string>()
+    return { getItem: (key: string) => items.get(key) ?? null, setItem: (key: string, value: string) => void items.set(key, value) }
+  }
+
+  it('starts with a link, lasts as long as the tab, and is never in production', () => {
+    const tab = storage()
+    expect(isDemo('development', '', tab)).toBe(false)
+    expect(isDemo('development', '?data=demo', tab)).toBe(true)
+    expect(isDemo('staging', '', tab)).toBe(true)
+    expect(isDemo('production', '?data=demo', tab)).toBe(false)
+  })
+})
