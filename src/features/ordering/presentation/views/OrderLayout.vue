@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
@@ -7,13 +7,14 @@ import { applyBrand } from '@/shared/brand'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
-import ChangeStrip from './ChangeStrip.vue'
-import OrderBar from './OrderBar.vue'
-import OrderSummaryPanel from './OrderSummaryPanel.vue'
-import SendNotice from './SendNotice.vue'
-import { orderLockedKey, useResolveSends, useSendState } from '../views/sendState'
-import TopBar from './TopBar.vue'
-import { useKeepChangeCurrent, useOrder } from '../views/useOrder'
+import ChangeStrip from '../components/ChangeStrip.vue'
+import OrderBar from '../components/OrderBar.vue'
+import OrderSummaryPanel from '../components/OrderSummaryPanel.vue'
+import SendNotice from '../components/SendNotice.vue'
+import type { OrderInHand } from '../../model'
+import { useResolveSends, useSendState } from './sendState'
+import TopBar from '../components/TopBar.vue'
+import { useKeepChangeCurrent, useOrder } from './useOrder'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice,
@@ -55,17 +56,34 @@ watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
 const send = useSendState(order)
 useResolveSends(send)
 useKeepChangeCurrent(order)
-provide(
-  orderLockedKey,
-  computed(() => send.locked.value || order.changeClosed.value),
-)
-
 /** Out of the change, to the order as the office has it. */
 function leaveChange() {
   const reference = order.change.value?.reference
   order.leaveChange()
   router.push({ name: 'order-history', query: { order: reference } })
 }
+
+const inHand = computed<OrderInHand>(() => ({
+  ready: order.ready.value,
+  empty: order.isEmpty.value,
+  lines: order.lines.value,
+  requests: order.orderedRequests.value,
+  summary: order.summary.value,
+  changing: order.change.value?.reference,
+}))
+
+// Where there is no order bar, an order being prepared shows as a cart. While a sent order is
+// being changed, the order in hand is that one, and the strip below speaks for it.
+const cart = computed(() => {
+  if (props.actionLabel || order.change.value || order.isEmpty.value) return undefined
+  const products = order.summary.value.productCount
+  const requests = order.orderedRequests.value.length
+  const contents = [
+    ...(products > 0 ? [t('order.summary.products', products)] : []),
+    ...(requests > 0 ? [t('order.summary.requests', requests)] : []),
+  ]
+  return { count: products + requests, label: t('order.cart', { contents: contents.join(', ') }) }
+})
 
 const changeState = computed(() => {
   if (!order.change.value) return undefined
@@ -89,7 +107,17 @@ const sendNotice = computed(() => ({
   <div class="flex min-h-dvh flex-col bg-ground text-ink" :style="send.notSent.value ? { '--order-bar-room': '14rem' } : undefined">
     <!-- Paints the brand colour under the status bar of an installed app while the list scrolls. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <TopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" :show-cart="!actionLabel" />
+    <TopBar
+      :title="title"
+      :title-hidden="titleHidden"
+      :back="back"
+      :back-label="backLabel"
+      :business-name="order.session.data.value?.brand?.name"
+      :locations="order.locations.value"
+      :location="order.location.value"
+      :cart="cart"
+      @choose-location="order.setLocation"
+    />
 
     <ChangeStrip
       v-if="order.change.value"
@@ -143,6 +171,8 @@ const sendNotice = computed(() => ({
           <OrderSummaryPanel
             v-if="actionLabel"
             class="shrink-0"
+            :order="inHand"
+            :location="order.location.value?.name"
             :action-label="actionLabel"
             :disabled="actionDisabled"
             :busy="actionBusy"
@@ -160,6 +190,7 @@ const sendNotice = computed(() => ({
 
     <OrderBar
       v-if="actionLabel"
+      :order="inHand"
       :action-label="actionLabel"
       :disabled="actionDisabled"
       :busy="actionBusy"

@@ -1,29 +1,24 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Thousandths } from '@core/money'
 
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
-import { useOrderLocked } from '../views/sendState'
 
 const props = defineProps<{
   quantity: Thousandths
   /** What is being counted, for screen readers: a product or a request. */
   label: string
   editing?: boolean
-  /** This line alone cannot be changed here. */
-  held?: boolean
+  /** It cannot change: a send is being settled, the order is closed, or this line is the office's. */
+  locked?: boolean
 }>()
 
 const emit = defineEmits<{ change: [quantity: Thousandths]; type: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
-// While a send is being settled the order cannot change; the frame above says why.
-const orderLocked = useOrderLocked()
-const locked = computed(() => orderLocked.value || props.held)
 
 const step = 1000
 

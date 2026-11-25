@@ -10,7 +10,7 @@ import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import KeyboardHelp from '../components/KeyboardHelp.vue'
-import OfficeLayout from '../components/OfficeLayout.vue'
+import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
@@ -19,6 +19,7 @@ import SearchPlaceholder from '../components/SearchPlaceholder.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
+import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 
 /**
@@ -62,6 +63,7 @@ const selectedReference = computed(() => {
   return view.value[0]?.reference
 })
 const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
+const editing = useLineEditing(selected)
 
 function select(reference: string) {
   return router.replace({ query: { ...route.query, order: reference } })
@@ -287,6 +289,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :delivery-label="office.deliveryLabel(selected.deliveryDate)"
             :today="office.today.value"
             :day-move="office.dayMove.value"
+            :editing="editing"
             @move="moveDay(selected, $event)"
           />
         </div>

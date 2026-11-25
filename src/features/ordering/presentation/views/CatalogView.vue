@@ -10,7 +10,7 @@ import SearchField from '@/shared/SearchField.vue'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import ListStatus from '../components/ListStatus.vue'
-import OrderLayout from '../components/OrderLayout.vue'
+import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory } from './search'
@@ -123,6 +123,7 @@ onMounted(() => {
             :product="product"
             :quantity="order.quantityOf(product.id)"
             :usual-quantity="order.usualQuantities.value.get(product.id)"
+            :locked="sendState.held.value"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
             :held-note="heldNote(product.id)"
@@ -141,6 +142,7 @@ onMounted(() => {
             :product="product"
             :quantity="order.quantityOf(product.id)"
             :usual-quantity="order.usualQuantities.value.get(product.id)"
+            :locked="sendState.held.value"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
             :held-note="heldNote(product.id)"

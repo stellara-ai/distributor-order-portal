@@ -11,7 +11,7 @@ import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery } from '../../data/queries'
 import ListStatus from '../components/ListStatus.vue'
-import OrderLayout from '../components/OrderLayout.vue'
+import OrderLayout from './OrderLayout.vue'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 

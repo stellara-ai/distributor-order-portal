@@ -12,9 +12,8 @@ import NumberPad from '@/shared/NumberPad.vue'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { Product } from '@/shared/catalogTypes'
-import { isStale, useAddLine, useEditLine, useOfficeCatalogQuery } from '../../data/queries'
-import type { LineTarget, OfficeNewLine } from '../../data/source'
 import type { OfficeOrder } from '../../model'
+import type { LineEditing, LineSaved, LineTarget, OfficeNewLine } from '../../model/lines'
 import ProductPicker from './ProductPicker.vue'
 import SubstituteCompare from './SubstituteCompare.vue'
 
@@ -40,31 +39,24 @@ type Field = 'quantity' | 'price'
  * On a phone it rises from the bottom, under the thumb. The change is checked by
  * the shared rules where it is saved.
  */
-const props = defineProps<{ order: OfficeOrder }>()
+const props = defineProps<{ order: OfficeOrder; editing: LineEditing }>()
 
 const { t, locale } = useI18n()
 const lang = computed(() => locale.value as AppLocale)
 const format = useFormat()
-const editLine = useEditLine()
-const addLine = useAddLine()
-const busy = computed(() => editLine.isPending.value || addLine.isPending.value)
+const busy = computed(() => props.editing.saving)
 
 /** The product being added, instead of changing a line that is there. */
 const adding = ref<OfficeNewLine['product']>()
 /** The line a product is being chosen or added instead of. */
 const replaced = ref<EditorLine>()
 const picker = useTemplateRef('picker')
-const picking = ref(false)
-const catalog = useOfficeCatalogQuery(
-  computed(() => props.order.locationId),
-  picking,
-)
 /** What the line being replaced is listed under: its own kind of product is offered first. */
 const category = computed(() => {
   const target = replaced.value?.target
   if (target?.kind !== 'product') return undefined
-  const categoryId = catalog.data.value?.products.find((product) => product.id === target.productId)?.categoryId
-  return catalog.data.value?.categories.find((item) => item.id === categoryId)
+  const categoryId = props.editing.catalog?.products.find((product) => product.id === target.productId)?.categoryId
+  return props.editing.catalog?.categories.find((item) => item.id === categoryId)
 })
 const taken = computed(() => new Set(props.order.lines.map((item) => item.productId)))
 
@@ -103,7 +95,7 @@ function open(target: EditorLine) {
 function choose(instead?: EditorLine) {
   replaced.value = instead
   revision.value = props.order.revision
-  picking.value = true
+  props.editing.wantCatalog()
   picker.value?.open()
 }
 
@@ -134,8 +126,6 @@ function show(target: EditorLine) {
   removing.value = false
   reason.value = undefined
   problem.value = undefined
-  editLine.reset()
-  addLine.reset()
   opened.value += 1
   isOpen.value = true
   dialog.value?.showModal()
@@ -151,23 +141,22 @@ function type(value: number) {
   else price.value = value
 }
 
+/** Done, or why not. */
+function settle(result: LineSaved) {
+  if (result === 'saved') close()
+  else problem.value = result === 'stale' ? t('office.edit.stale') : t('office.edit.failed')
+}
+
 async function send(next: Thousandths, extra: { reason?: RemovalReason; unitPrice?: Cents } = {}) {
   if (!line.value || busy.value) return
-  try {
-    await editLine.mutateAsync({
-      reference: props.order.reference,
-      revision: revision.value,
-      edit: {
-        target: line.value.target,
-        quantity: next,
-        ...extra,
-        savePriceForClient: extra.unitPrice !== undefined && line.value.target.kind === 'product' && saveForClient.value,
-      },
-    })
-    close()
-  } catch (error) {
-    problem.value = isStale(error) ? t('office.edit.stale') : t('office.edit.failed')
-  }
+  settle(
+    await props.editing.edit(revision.value, {
+      target: line.value.target,
+      quantity: next,
+      ...extra,
+      savePriceForClient: extra.unitPrice !== undefined && line.value.target.kind === 'product' && saveForClient.value,
+    }),
+  )
 }
 
 async function saveAdded(product: OfficeNewLine['product']) {
@@ -177,22 +166,15 @@ async function saveAdded(product: OfficeNewLine['product']) {
     problem.value = t('office.edit.quantityNeeded')
     return
   }
-  try {
-    await addLine.mutateAsync({
-      reference: props.order.reference,
-      revision: revision.value,
-      line: {
-        product,
-        quantity: quantity.value * 1000,
-        ...(needsPrice.value && unitPrice.value !== undefined ? { unitPrice: unitPrice.value } : {}),
-        savePriceForClient: product.kind === 'catalog' && saveForClient.value,
-        ...(replaced.value ? { substitutes: replaced.value.target } : {}),
-      },
-    })
-    close()
-  } catch (error) {
-    problem.value = isStale(error) ? t('office.edit.stale') : t('office.edit.failed')
-  }
+  settle(
+    await props.editing.add(revision.value, {
+      product,
+      quantity: quantity.value * 1000,
+      ...(needsPrice.value && unitPrice.value !== undefined ? { unitPrice: unitPrice.value } : {}),
+      savePriceForClient: product.kind === 'catalog' && saveForClient.value,
+      ...(replaced.value ? { substitutes: replaced.value.target } : {}),
+    }),
+  )
 }
 
 function save() {
@@ -375,12 +357,12 @@ defineExpose({ open, choose })
   <ProductPicker
     ref="picker"
     :title="replaced ? t('office.picker.substitute', { product: replaced.name }) : t('office.picker.add')"
-    :products="catalog.data.value?.products"
-    :failed="catalog.isError.value"
+    :products="editing.catalog?.products"
+    :failed="editing.catalogFailed"
     :taken="taken"
     :category="category"
     @pick="pick"
     @pick-new="pickNew"
-    @retry="catalog.refetch"
+    @retry="editing.retryCatalog"
   />
 </template>

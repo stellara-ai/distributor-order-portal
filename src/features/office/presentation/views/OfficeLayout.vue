@@ -11,7 +11,7 @@ import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import { useDesk } from '@/shared/useDesk'
 import { useOfficeSessionQuery } from '../../data/queries'
-import ConfirmNotice from './ConfirmNotice.vue'
+import OfficeNotice from './OfficeNotice.vue'
 
 /**
  * The frame of the office's order screens: the brand bar with the screen's title
@@ -104,10 +104,10 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       class="ui-bottom-bar sticky inset-x-0 bottom-0 z-20 border-t desk:fixed border-line shadow-bar px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
     >
       <div class="mx-auto max-w-[46rem]">
-        <ConfirmNotice :floating="false" />
+        <OfficeNotice :floating="false" />
         <slot name="bar" />
       </div>
     </div>
-    <ConfirmNotice v-else :floating="true" />
+    <OfficeNotice v-else :floating="true" />
   </div>
 </template>

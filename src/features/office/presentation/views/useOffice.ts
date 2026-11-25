@@ -7,7 +7,8 @@ import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
 import { isStale, isUndoExpired, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
-import { type Undoable, useConfirmNotice } from '../components/confirmNotice'
+import type { Undoable } from '../../model/notice'
+import { useNoticeStore } from '../../state/notice'
 import type { DayMove } from '../components/dayMove'
 import { movedOn, tooSoon } from './pressGuard'
 
@@ -23,7 +24,7 @@ export function useOffice() {
   const session = useOfficeSessionQuery()
   const orders = useOfficeOrdersQuery()
   const confirm = useConfirmOrder()
-  const notice = useConfirmNotice()
+  const notice = useNoticeStore()
 
   const today = computed(() => session.data.value?.today)
   const all = computed(() => orders.data.value ?? [])

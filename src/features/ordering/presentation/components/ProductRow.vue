@@ -10,7 +10,6 @@ import type { Product } from '../../model'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 import { rowGrid } from './rowGrid'
-import { useOrderLocked } from '../views/sendState'
 
 /**
  * One product, laid out the same on every screen: usual, search, review.
@@ -25,6 +24,8 @@ const props = defineProps<{
   editing: boolean
   /** True once the business has photos: every row then keeps a photo slot so names line up. Tablets and desktops only; a phone keeps its room for the name. */
   showPhoto?: boolean
+  /** While a send is being settled, or once the office invoiced it, the order cannot change; the frame above says why. */
+  locked: boolean
   /** Why this line cannot be changed here: the office changed it on the order being changed. */
   heldNote?: string
 }>()
@@ -33,7 +34,6 @@ const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] 
 
 const { t, locale } = useI18n()
 const format = useFormat()
-const locked = useOrderLocked()
 
 const name = computed(() => props.product.name[locale.value as AppLocale])
 const unit = computed(() => props.product.unit[locale.value as AppLocale])
@@ -54,7 +54,7 @@ watch(
  * once the quantity is already the usual, and while a send is being settled.
  */
 const usual = computed(() => (props.usualQuantity !== undefined && props.usualQuantity > 0 ? props.usualQuantity : undefined))
-const canUseUsual = computed(() => usual.value !== undefined && props.quantity !== usual.value && !locked.value && !props.heldNote)
+const canUseUsual = computed(() => usual.value !== undefined && props.quantity !== usual.value && !props.locked && !props.heldNote)
 const useUsualLabel = computed(() =>
   usual.value === undefined ? undefined : t('order.useUsual', { product: name.value, quantity: format.quantity(usual.value) }),
 )
@@ -142,7 +142,7 @@ function toggleEditing() {
         :quantity="quantity"
         :label="name"
         :editing="editing"
-        :held="!!heldNote"
+        :locked="locked || !!heldNote"
         @change="emit('change', $event)"
         @type="toggleEditing"
       />

@@ -8,11 +8,12 @@ import type { IsoDate } from '@core/ordering'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
-import OfficeLayout from '../components/OfficeLayout.vue'
+import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import type { OfficeOrder } from '../../model'
+import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 
 /**
@@ -38,6 +39,7 @@ const skipped = ref<string[]>([])
 const current = computed(
   () => queue.value.find((order) => !skipped.value.includes(order.reference)) ?? queue.value[0],
 )
+const editing = useLineEditing(current)
 
 const day = computed(() => (office.session.data.value ? progress(office.all.value, office.session.data.value.today, office.session.data.value.timeZone) : undefined))
 const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
@@ -122,6 +124,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           :delivery-label="office.deliveryLabel(current.deliveryDate)"
           :today="office.today.value"
           :day-move="office.dayMove.value"
+          :editing="editing"
           @move="moveDay(current, $event)"
         />
         <div v-else class="py-12 text-center">

@@ -4,27 +4,33 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
+import type { OrderInHand } from '../../model'
 import CurrentOrderDrawer from './CurrentOrderDrawer.vue'
-import { useOrder } from '../views/useOrder'
 
 /**
  * The bar under the thumb: products, running total and the next step, always in the
  * same place. A send being settled opens a notice above it. Phones and tablets only;
  * a desktop shows the order summary beside the list instead.
  */
-defineProps<{ actionLabel: string; disabled?: boolean; busy?: boolean; hint?: string; detail?: string }>()
+const props = defineProps<{
+  order: OrderInHand
+  actionLabel: string
+  disabled?: boolean
+  busy?: boolean
+  hint?: string
+  detail?: string
+}>()
 const emit = defineEmits<{ action: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
-const order = useOrder()
 const drawer = useTemplateRef<InstanceType<typeof CurrentOrderDrawer>>('drawer')
 
 const extras = computed(() => {
   const parts: string[] = []
-  const { unpricedCount } = order.summary.value
+  const { unpricedCount } = props.order.summary
   if (unpricedCount > 0) parts.push(t('order.summary.withoutPrice', unpricedCount))
-  if (order.orderedRequests.value.length > 0) parts.push(t('order.summary.requests', order.orderedRequests.value.length))
+  if (props.order.requests.length > 0) parts.push(t('order.summary.requests', props.order.requests.length))
   return parts.join(t('order.summary.separator'))
 })
 </script>
@@ -38,7 +44,7 @@ const extras = computed(() => {
     <slot name="notice" />
     <!-- Where large text leaves no room beside the button, the total takes a line of its own above it. -->
     <div class="mx-auto flex items-center gap-3 px-4 pt-2.5 @max-[22rem]/app:flex-col @max-[22rem]/app:items-stretch @max-[22rem]/app:gap-2">
-      <div v-if="!order.ready.value" class="min-w-0 flex-1" aria-hidden="true">
+      <div v-if="!order.ready" class="min-w-0 flex-1" aria-hidden="true">
         <span class="block h-4 w-24 animate-pulse rounded-lg bg-well motion-reduce:animate-none" />
         <span class="mt-1.5 block h-7 w-32 animate-pulse rounded-lg bg-well motion-reduce:animate-none" />
       </div>
@@ -53,17 +59,17 @@ const extras = computed(() => {
           aria-haspopup="dialog"
           @click="drawer?.open()"
         >
-          <template v-if="order.change.value">{{ t('order.change.bar', { reference: order.change.value.reference }) }}{{ t('order.summary.separator') }}</template>{{ t('order.summary.products', order.summary.value.productCount) }}
+          <template v-if="order.changing">{{ t('order.change.bar', { reference: order.changing }) }}{{ t('order.summary.separator') }}</template>{{ t('order.summary.products', order.summary.productCount) }}
           <AppIcon name="chevron-right" :size="16" />
         </button>
-        <p class="tabular text-2xl leading-tight font-strong">{{ format.money(order.summary.value.total) }}</p>
+        <p class="tabular text-2xl leading-tight font-strong">{{ format.money(order.summary.total) }}</p>
         <p v-if="hint" class="w-full text-sm font-semibold text-problem">{{ hint }}</p>
         <p v-else-if="extras" class="w-full truncate text-xs text-muted">{{ extras }}</p>
       </div>
       <button
         type="button"
         class="pressable flex min-h-13 max-w-[55%] min-w-32 shrink-0 flex-col items-center justify-center rounded-lg py-1.5 bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint @max-[22rem]/app:max-w-none"
-        :disabled="disabled || busy || !order.ready.value"
+        :disabled="disabled || busy || !order.ready"
         :aria-busy="busy"
         @click="emit('action')"
       >
@@ -73,10 +79,10 @@ const extras = computed(() => {
     </div>
     <CurrentOrderDrawer
       ref="drawer"
-      :empty="order.isEmpty.value"
-      :lines="order.lines.value"
-      :requests="order.orderedRequests.value"
-      :summary="order.summary.value"
+      :empty="order.empty"
+      :lines="order.lines"
+      :requests="order.requests"
+      :summary="order.summary"
     />
   </div>
 </template>
