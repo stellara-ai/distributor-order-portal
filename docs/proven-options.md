@@ -64,7 +64,9 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Sign-in email | Supabase Send Email hook to an Edge Function | Proven | Hook signature verified, unsigned requests rejected, codes delivered to people outside the Supabase team, 2026-11-15. Repeated in a product project: a real sign-in, unsigned and forged requests refused, 2026-11-25 |
 | Sender | Votel `POST /api/emails/send` with a template | Rejected | Template variables did not render on this route, 2026-11-15 |
 | Sender | Votel `POST /api/emails/test` with the whole email as raw content, behind an `EmailSender` interface | Proven, production support Open | Codes arrived, including for contacts who unsubscribed from marketing, 2026-11-15 and 2026-11-16. A client's sub-account, with its own key, its own domain and a $0 wallet on a free plan, delivered codes through the agency's app address, one in about 7 seconds, 2026-11-25. Named a test endpoint; Votel support asked whether it is supported for production; sends leave no trace in Votel's log |
-| Email attachments through Votel | `attachments` field on the send endpoint | Open | The field exists; its format is not documented. To test |
+| Email attachments through Votel | `attachments` on `POST /api/emails/test`, each a link to a PDF that soon ends, with its file name | Proven | A PDF in a private bucket, by a signed link, arrived attached under its own file name, 2026-11-25. Sent with the keys `url`, `filename`, `name` and `content_type`; which ones Votel reads was not separated |
+| Work on a schedule | `pg_cron` and `pg_net` in the database call an Edge Function every minute, with a secret the database makes in Vault and the function checks through a database function | Proven | It issued an invoice, kept its PDF and emailed it with no app open, 2026-11-25. Nobody types or sees the secret |
+| Drawing a PDF in an Edge Function | `@pdfme/pdf-lib` from esm.sh, mapped in the function's `deno.json` | Proven | Short invoices drawn, stored and emailed; a whole call took 2.7 s, 2026-11-25. A long document was not timed |
 
 ## Documents, AI and devices
 
@@ -77,7 +79,7 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Approval page address for outside apps | One shared address (Supabase has one Site URL per project) | Chosen | Per-business approval addresses are not possible on one project |
 | Signatures on a phone | Canvas signature pad in the web app, uploaded by the user's device under access rules | Proven | Signed on an iPhone over the local network, uploaded, saved and printed on the PDF, 2026-11-19. Plain `http` pages lack `crypto.randomUUID()`; use `crypto.getRandomValues()` |
 | Multi-step saves | One `security definer` database function that checks membership itself and writes everything in one transaction | Proven | Delivery, lines, optional credit and alerts saved together; signed-out callers refused, 2026-11-19 |
-| Printing | Email the PDF to the printer's own email address (Epson Connect, Brother) | Proven | Both printers printed the invoice PDF emailed from two accounts, 2026-11-17 and 2026-11-18. Automated sending through Votel waits on the attachment format |
+| Printing | Email the PDF to the printer's own email address (Epson Connect, Brother) | Proven | Both printers printed the invoice PDF emailed from two accounts, 2026-11-17 and 2026-11-18. Sending a PDF from the app through Votel reached an inbox with its attachment, and a printer's address accepted one, 2026-11-25; whether that printed is not confirmed |
 | Printing | Print service app on a computer beside the printer | Documented | For printers without email print |
 | Supabase plan for production | Pro | Chosen | Free projects pause after about a week of low activity; Pro adds backups and session controls. Quotas are not the constraint at a small distributor's volume |
 

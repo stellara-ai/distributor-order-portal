@@ -54,6 +54,11 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 
 - The host is the agency's white-label app address, `https://app.stellarasystems.com`, for a sub-account too. The key is made inside the sub-account with the Admin role. Codes sent this way carried the sub-account's own sender.
 
+**Attachments (verified 2026-11-25)**
+
+- `POST /api/emails/test` takes `attachments`: an array of objects, each with a link Votel fetches. The format is not in the API reference. Objects with `url`, `filename`, `name` and `content_type` arrived attached under their file name; which keys it reads was not separated.
+- The link was a signed one, good for 15 minutes, to a private file.
+
 ## UNVERIFIED
 
 - How the send endpoint chooses the sender when the template does not set one.
