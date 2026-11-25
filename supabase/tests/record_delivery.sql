@@ -61,6 +61,15 @@ select pg_temp.expect('a second one', pg_temp.sign(2, '1001', 11, 'all_received'
 select pg_temp.expect('never signed in the future', (select signed_at <= now() from public.deliveries where order_id = '00000000-0000-4000-f000-000000000001'), true);
 select pg_temp.expect('the name is remembered', (select count(*) from public.location_contacts where name = 'Rosa' and location_id = '00000000-0000-4000-d000-0000000000a1'), 1::bigint);
 
+-- A user of the location, chosen on the office's device
+select pg_temp.expect('a user of another location', pg_temp.sign(1, '1005', 12, 'all_received', '{"signer_contact_id":"00000000-0000-4000-e000-000000000003"}'), 'not_allowed');
+select pg_temp.expect('the office''s own user', pg_temp.sign(1, '1005', 13, 'all_received', '{"signer_contact_id":"00000000-0000-4000-e000-000000000001"}'), 'not_allowed');
+insert into public.membership_locations values ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-d000-0000000000a2', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-b000-00000000000a');
+select pg_temp.expect('a user of it', pg_temp.sign(1, '1005', 14, 'all_received', '{"signer_contact_id":"00000000-0000-4000-e000-000000000003"}'), 'saved');
+delete from public.membership_locations where location_id = '00000000-0000-4000-d000-0000000000a2';
+select pg_temp.expect('recorded as that user', (select signer_name || signer_membership_id::text from public.deliveries where order_id = '00000000-0000-4000-f000-000000000005'), 'Chef00000000-0000-4000-e000-000000000003');
+select pg_temp.expect('who is not a new name', (select count(*) from public.office_alerts where order_id = '00000000-0000-4000-f000-000000000005'), 0::bigint);
+
 -- Problems
 select pg_temp.expect('no line named', pg_temp.sign(2, '1002', 20, 'exceptions', '{"items":[]}'), 'not_allowed');
 select pg_temp.expect('a line of another invoice', pg_temp.sign(2, '1002', 21, 'exceptions', '{"items":[{"invoice_item_id":"00000000-0000-4000-8000-000000000031","problem":"refused","delivered_quantity":0}]}'), 'not_allowed');
@@ -79,10 +88,12 @@ select pg_temp.expect('what arrived, before its day', pg_temp.sign(3, '1004', 41
 select pg_temp.expect('on paper', pg_temp.sign(3, '1004', 42, 'signed_on_paper'), 'not_allowed');
 select pg_temp.expect('early', pg_temp.sign(3, '1004', 43, 'signed_early'), 'saved');
 select pg_temp.expect('it is not delivered by that', pg_temp.status('1004'), 'confirmed');
+select pg_temp.expect('as themselves, whatever name was sent', (select signer_name || (signer_contact_id is null)::text from public.deliveries where order_id = '00000000-0000-4000-f000-000000000004'), 'Cheftrue');
 select pg_temp.expect('early twice', pg_temp.sign(3, '1004', 44, 'signed_early'), 'closed');
 select pg_temp.expect('the office signs nothing early', pg_temp.sign(1, '1006', 45, 'signed_early'), 'not_allowed');
 select pg_temp.expect('at the door, under that signature', pg_temp.sign(2, '1004', 46, 'all_received', '{"use_early":true,"signature_path":null,"signer_name":null}'), 'saved');
 select pg_temp.expect('now it is delivered', pg_temp.status('1004'), 'delivered');
+select pg_temp.expect('the same user signed', (select count(*) from public.deliveries where order_id = '00000000-0000-4000-f000-000000000004' and signer_membership_id = '00000000-0000-4000-e000-000000000003'), 2::bigint);
 select pg_temp.expect('early, on its day', pg_temp.sign(3, '1006', 47, 'signed_early'), 'not_allowed');
 select pg_temp.expect('what arrived, on its day', pg_temp.sign(3, '1006', 48, 'all_received'), 'saved');
 update public.clients set client_signing = false where id = '00000000-0000-4000-c000-0000000000a1';

@@ -33,12 +33,16 @@ end $$;
 create function pg_temp.expect(what text, got text, wanted text) returns void language plpgsql as $$
 begin if got is distinct from wanted then raise exception 'FAILED %: got %, wanted %', what, got, wanted; end if; end $$;
 
-select pg_temp.expect('the office', pg_temp.names(1, 'a1'), 'Rosa');
-select pg_temp.expect('a chef of it', pg_temp.names(2, 'a1'), 'Rosa');
+select pg_temp.expect('the office', pg_temp.names(1, 'a1'), 'Chef,Rosa');
+select pg_temp.expect('a chef of it', pg_temp.names(2, 'a1'), 'Chef,Rosa');
 select pg_temp.expect('a chef of another location', pg_temp.names(2, 'a2'), '');
+select pg_temp.expect('a location no user has', pg_temp.names(1, 'a2'), 'Other kitchen');
 select pg_temp.expect('another business', pg_temp.names(3, 'a1'), '');
 select pg_temp.expect('a chef whose access was removed', pg_temp.names(4, 'a1'), '');
 select pg_temp.expect('a stranger', pg_temp.names(5, 'a1'), '');
+insert into public.location_contacts (business_id, location_id, name, role, approved_signer) values
+  ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-d000-0000000000a1', ' chef', 'receives', true);
+select pg_temp.expect('a contact with a user''s name', pg_temp.names(1, 'a1'), 'Chef,Rosa');
 do $$ begin
   if has_function_privilege('anon', 'public.location_signers(uuid)', 'execute') then raise exception 'FAILED: signed out may call it'; end if;
 end $$;
