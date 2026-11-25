@@ -1,11 +1,13 @@
 <script setup lang="ts">
+import { storeToRefs } from 'pinia'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
-import { type ConfirmedNotice, type Undoable, useConfirmNotice } from './confirmNotice'
+import type { ConfirmedNotice, Undoable } from '../../model/notice'
+import { useNoticeStore } from '../../state/notice'
 import { undoKeyLabel } from './undoKey'
 import UndoQuestion from './UndoQuestion.vue'
 import { useOffice } from '../views/useOffice'
@@ -28,7 +30,9 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const desk = useDesk()
-const { current, dismiss, undoable } = useConfirmNotice()
+const notices = useNoticeStore()
+const { current } = storeToRefs(notices)
+const { dismiss, undoable } = notices
 const office = useOffice()
 
 const SHOWN_MS = 6000

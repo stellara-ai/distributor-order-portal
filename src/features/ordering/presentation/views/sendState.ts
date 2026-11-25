@@ -1,9 +1,11 @@
+import { storeToRefs } from 'pinia'
 import { computed, inject, type InjectionKey, type Ref, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useConnection } from '@/shared/connection'
 import { useFindSubmitted, useSendsInFlight } from '../../data/queries'
 import type { SendState } from '../../model'
+import { useSendsStore } from '../../state/sends'
 import type { useOrder } from './useOrder'
 
 /*
@@ -13,12 +15,6 @@ import type { useOrder } from './useOrder'
  */
 
 type Order = ReturnType<typeof useOrder>
-
-// One answer for every ordering screen: a check started on one screen is seen on the next.
-const checking = ref(false)
-const checkFailed = ref(false)
-/** The order, by its draft key, whose last send is known not to have arrived, until it sends again or closes the notice. */
-const notSentAt = ref<string>()
 
 /** Provided by the ordering frame, so each row's controls know to hold still. */
 export const orderLockedKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('order-locked')
@@ -33,6 +29,7 @@ export function useSendState(order: Order) {
   const online = useConnection()
   const inFlight = useSendsInFlight()
   const findSubmitted = useFindSubmitted()
+  const { checking, checkFailed, notSentAt } = storeToRefs(useSendsStore())
 
   const locked = computed(() => order.draft.value?.sending === true)
   /** Another tab pressed Send and is settling it. */
@@ -99,6 +96,7 @@ export function useSendState(order: Order) {
 export function useResolveSends(send: ReturnType<typeof useSendState>) {
   const online = useConnection()
   const inFlight = useSendsInFlight()
+  const { checkFailed } = storeToRefs(useSendsStore())
   // A check that failed while the connection was down is asked again when it returns;
   // "Check again" is for a check that fails with the connection up.
   watch(online, (isOnline) => {
