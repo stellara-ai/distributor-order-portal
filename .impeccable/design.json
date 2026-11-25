@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-24T19:13:50.977Z",
+  "generatedAt": "2026-11-25T15:32:30.000Z",
   "title": "Design System: Distributor Order Portal",
   "extensions": {
     "colorMeta": {
@@ -8,178 +8,492 @@
         "role": "primary",
         "displayName": "On brand",
         "canonical": "#ffffff",
-        "tonalRamp": ["oklch(15% 0.000 0)", "oklch(26% 0.000 0)", "oklch(38% 0.000 0)", "oklch(49% 0.000 0)", "oklch(61% 0.000 0)", "oklch(72% 0.000 0)", "oklch(84% 0.000 0)", "oklch(95% 0.000 0)"]
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ]
       },
       "brand": {
         "role": "primary",
-        "displayName": "Business colour (fallback: Stellara violet)",
-        "canonical": "var(--brand-action, #7c3aed)",
-        "tonalRamp": ["oklch(15% 0.089 293)", "oklch(26% 0.164 293)", "oklch(38% 0.218 293)", "oklch(49% 0.243 293)", "oklch(61% 0.243 293)", "oklch(72% 0.218 293)", "oklch(84% 0.164 293)", "oklch(95% 0.089 293)"],
+        "displayName": "Business colour (base: Stellara indigo)",
+        "canonical": "var(--brand-action, #5b4cd9)",
+        "tonalRamp": [
+          "oklch(15% 0.076 281)",
+          "oklch(26% 0.139 281)",
+          "oklch(38% 0.185 281)",
+          "oklch(49% 0.206 281)",
+          "oklch(61% 0.206 281)",
+          "oklch(72% 0.185 281)",
+          "oklch(84% 0.139 281)",
+          "oklch(95% 0.076 281)"
+        ],
         "appearances": {
-          "contrast": "color-mix(in oklab, #7c3aed 62%, black)"
+          "contrast": "color-mix(in oklab, #5b4cd9 62%, black)"
         }
       },
       "brand-text": {
         "role": "primary",
         "displayName": "Business text",
-        "canonical": "var(--brand-text, #7c3aed)",
-        "tonalRamp": ["oklch(15% 0.089 293)", "oklch(26% 0.164 293)", "oklch(38% 0.218 293)", "oklch(49% 0.243 293)", "oklch(61% 0.243 293)", "oklch(72% 0.218 293)", "oklch(84% 0.164 293)", "oklch(95% 0.089 293)"],
+        "canonical": "var(--brand-text, #5b4cd9)",
+        "tonalRamp": [
+          "oklch(15% 0.076 281)",
+          "oklch(26% 0.139 281)",
+          "oklch(38% 0.185 281)",
+          "oklch(49% 0.206 281)",
+          "oklch(61% 0.206 281)",
+          "oklch(72% 0.185 281)",
+          "oklch(84% 0.139 281)",
+          "oklch(95% 0.076 281)"
+        ],
         "appearances": {
-          "dark": "color-mix(in oklab, #7c3aed 55%, white)",
-          "contrast": "color-mix(in oklab, #7c3aed 62%, black)"
+          "dark": "color-mix(in oklab, #5b4cd9 55%, white)",
+          "contrast": "color-mix(in oklab, #5b4cd9 62%, black)"
+        }
+      },
+      "brand-edge": {
+        "role": "primary",
+        "displayName": "Outlined action",
+        "canonical": "var(--brand-edge, #5b4cd9)",
+        "tonalRamp": [
+          "oklch(15% 0.076 281)",
+          "oklch(26% 0.139 281)",
+          "oklch(38% 0.185 281)",
+          "oklch(49% 0.206 281)",
+          "oklch(61% 0.206 281)",
+          "oklch(72% 0.185 281)",
+          "oklch(84% 0.139 281)",
+          "oklch(95% 0.076 281)"
+        ],
+        "appearances": {
+          "dark": "color-mix(in oklab, #5b4cd9 55%, white)",
+          "contrast": "color-mix(in oklab, #5b4cd9 62%, black)"
         }
       },
       "brand-tint": {
         "role": "primary",
         "displayName": "Business tint",
         "canonical": "var(--brand-tint)",
-        "tonalRamp": ["oklch(15% 0.008 293)", "oklch(26% 0.015 293)", "oklch(38% 0.020 293)", "oklch(49% 0.022 293)", "oklch(61% 0.022 293)", "oklch(72% 0.020 293)", "oklch(84% 0.015 293)", "oklch(95% 0.008 293)"],
+        "tonalRamp": [
+          "oklch(15% 0.006 282)",
+          "oklch(26% 0.011 282)",
+          "oklch(38% 0.015 282)",
+          "oklch(49% 0.017 282)",
+          "oklch(61% 0.017 282)",
+          "oklch(72% 0.015 282)",
+          "oklch(84% 0.011 282)",
+          "oklch(95% 0.006 282)"
+        ],
         "appearances": {
-          "dark": "color-mix(in oklab, #7c3aed 20%, #121417)",
-          "contrast": "color-mix(in oklab, #7c3aed 14%, white)"
+          "dark": "color-mix(in oklab, #5b4cd9 24%, #1d1d1f)",
+          "contrast": "color-mix(in oklab, #5b4cd9 14%, white)"
         }
       },
       "brand-press": {
         "role": "primary",
         "displayName": "Pressed action",
-        "canonical": "color-mix(in oklab, #7c3aed 82%, black)",
-        "tonalRamp": ["oklch(15% 0.073 293)", "oklch(26% 0.134 293)", "oklch(38% 0.179 293)", "oklch(49% 0.199 293)", "oklch(61% 0.199 293)", "oklch(72% 0.179 293)", "oklch(84% 0.134 293)", "oklch(95% 0.073 293)"]
+        "canonical": "color-mix(in oklab, #5b4cd9 82%, black)",
+        "tonalRamp": [
+          "oklch(15% 0.062 281)",
+          "oklch(26% 0.114 281)",
+          "oklch(38% 0.152 281)",
+          "oklch(49% 0.169 281)",
+          "oklch(61% 0.169 281)",
+          "oklch(72% 0.152 281)",
+          "oklch(84% 0.114 281)",
+          "oklch(95% 0.062 281)"
+        ]
       },
       "bar": {
         "role": "primary",
-        "displayName": "Top bar (fallback: the primary)",
-        "canonical": "var(--brand-bar, #7c3aed)",
-        "tonalRamp": ["oklch(15% 0.089 293)", "oklch(26% 0.164 293)", "oklch(38% 0.218 293)", "oklch(49% 0.243 293)", "oklch(61% 0.243 293)", "oklch(72% 0.218 293)", "oklch(84% 0.164 293)", "oklch(95% 0.089 293)"],
+        "displayName": "Top bar (base: the page's ground)",
+        "canonical": "var(--brand-bar, #f5f5f7)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.002 286)",
+          "oklch(38% 0.002 286)",
+          "oklch(49% 0.003 286)",
+          "oklch(61% 0.003 286)",
+          "oklch(72% 0.002 286)",
+          "oklch(84% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ],
         "appearances": {
-          "dark": "#12172a"
+          "dark": "#000000",
+          "contrast": "#ffffff"
         }
       },
       "on-bar": {
         "role": "primary",
-        "displayName": "On bar",
-        "canonical": "var(--brand-on-bar)",
-        "tonalRamp": ["oklch(15% 0.000 0)", "oklch(26% 0.000 0)", "oklch(38% 0.000 0)", "oklch(49% 0.000 0)", "oklch(61% 0.000 0)", "oklch(72% 0.000 0)", "oklch(84% 0.000 0)", "oklch(95% 0.000 0)"],
+        "displayName": "On bar (base: ink)",
+        "canonical": "var(--brand-on-bar, #1d1d1f)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.003 286)",
+          "oklch(38% 0.003 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.003 286)",
+          "oklch(84% 0.003 286)",
+          "oklch(95% 0.001 286)"
+        ],
         "appearances": {
-          "dark": "#eef0f3"
+          "dark": "#f5f5f7",
+          "contrast": "#000000"
         }
       },
       "bar-press": {
         "role": "primary",
         "displayName": "Pressed bar control",
-        "canonical": "color-mix(in oklab, #7c3aed 86%, black)",
-        "tonalRamp": ["oklch(15% 0.076 293)", "oklch(26% 0.141 293)", "oklch(38% 0.188 293)", "oklch(49% 0.209 293)", "oklch(61% 0.209 293)", "oklch(72% 0.188 293)", "oklch(84% 0.141 293)", "oklch(95% 0.076 293)"]
+        "canonical": "color-mix(in oklab, #f5f5f7 86%, black)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.002 286)",
+          "oklch(38% 0.002 286)",
+          "oklch(49% 0.002 286)",
+          "oklch(61% 0.002 286)",
+          "oklch(72% 0.002 286)",
+          "oklch(84% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ]
       },
       "bar-edge": {
         "role": "primary",
-        "displayName": "Line under the bar",
-        "canonical": "color-mix(in oklab, #7c3aed 90%, #17191c)",
-        "tonalRamp": ["oklch(15% 0.080 293)", "oklch(26% 0.148 293)", "oklch(38% 0.197 293)", "oklch(49% 0.219 293)", "oklch(61% 0.219 293)", "oklch(72% 0.197 293)", "oklch(84% 0.148 293)", "oklch(95% 0.080 293)"]
+        "displayName": "Divider in the bar",
+        "canonical": "color-mix(in oklab, #f5f5f7 90%, #1d1d1f)",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.002 286)",
+          "oklch(38% 0.002 286)",
+          "oklch(49% 0.003 286)",
+          "oklch(61% 0.003 286)",
+          "oklch(72% 0.002 286)",
+          "oklch(84% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ]
       },
       "ink": {
         "role": "neutral",
         "displayName": "Ink",
-        "canonical": "#17191c",
-        "tonalRamp": ["oklch(15% 0.002 258)", "oklch(26% 0.004 258)", "oklch(38% 0.006 258)", "oklch(49% 0.007 258)", "oklch(61% 0.007 258)", "oklch(72% 0.006 258)", "oklch(84% 0.004 258)", "oklch(95% 0.002 258)"],
+        "canonical": "#1d1d1f",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.003 286)",
+          "oklch(38% 0.003 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.003 286)",
+          "oklch(84% 0.003 286)",
+          "oklch(95% 0.001 286)"
+        ],
         "appearances": {
-          "dark": "#eef0f3",
+          "dark": "#f5f5f7",
           "contrast": "#000000"
         }
       },
       "muted": {
         "role": "neutral",
         "displayName": "Muted",
-        "canonical": "#586170",
-        "tonalRamp": ["oklch(15% 0.010 261)", "oklch(26% 0.018 261)", "oklch(38% 0.023 261)", "oklch(49% 0.026 261)", "oklch(61% 0.026 261)", "oklch(72% 0.023 261)", "oklch(84% 0.018 261)", "oklch(95% 0.010 261)"],
+        "canonical": "#68686d",
+        "tonalRamp": [
+          "oklch(15% 0.003 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.008 286)",
+          "oklch(61% 0.008 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.003 286)"
+        ],
         "appearances": {
-          "dark": "#b3bac5",
+          "dark": "#a1a1a6",
           "contrast": "#1a1d21"
         }
       },
       "faint": {
         "role": "neutral",
         "displayName": "Faint",
-        "canonical": "#6b7280",
-        "tonalRamp": ["oklch(15% 0.008 264)", "oklch(26% 0.016 264)", "oklch(38% 0.021 264)", "oklch(49% 0.023 264)", "oklch(61% 0.023 264)", "oklch(72% 0.021 264)", "oklch(84% 0.016 264)", "oklch(95% 0.008 264)"],
+        "canonical": "#68686d",
+        "tonalRamp": [
+          "oklch(15% 0.003 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.008 286)",
+          "oklch(61% 0.008 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.003 286)"
+        ],
         "appearances": {
-          "dark": "#9aa2ae",
+          "dark": "#a1a1a6",
           "contrast": "#1a1d21"
         }
       },
       "line": {
         "role": "neutral",
         "displayName": "Row rule",
-        "canonical": "#e3e6ea",
-        "tonalRamp": ["oklch(15% 0.002 255)", "oklch(26% 0.004 255)", "oklch(38% 0.006 255)", "oklch(49% 0.006 255)", "oklch(61% 0.006 255)", "oklch(72% 0.006 255)", "oklch(84% 0.004 255)", "oklch(95% 0.002 255)"],
+        "canonical": "#e8e8ed",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
         "appearances": {
-          "dark": "#2e333b",
-          "contrast": "#5b626d"
-        }
-      },
-      "line-strong": {
-        "role": "neutral",
-        "displayName": "Strong line",
-        "canonical": "#17191c",
-        "tonalRamp": ["oklch(15% 0.002 258)", "oklch(26% 0.004 258)", "oklch(38% 0.006 258)", "oklch(49% 0.007 258)", "oklch(61% 0.007 258)", "oklch(72% 0.006 258)", "oklch(84% 0.004 258)", "oklch(95% 0.002 258)"],
-        "appearances": {
-          "dark": "#9aa2ae",
-          "contrast": "#000000"
+          "dark": "#333336",
+          "contrast": "#62625d"
         }
       },
       "edge": {
         "role": "neutral",
-        "displayName": "Control edge",
-        "canonical": "#7f8793",
-        "tonalRamp": ["oklch(15% 0.007 258)", "oklch(26% 0.014 258)", "oklch(38% 0.018 258)", "oklch(49% 0.020 258)", "oklch(61% 0.020 258)", "oklch(72% 0.018 258)", "oklch(84% 0.014 258)", "oklch(95% 0.007 258)"],
+        "displayName": "Field edge",
+        "canonical": "#86868b",
+        "tonalRamp": [
+          "oklch(15% 0.003 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.007 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.007 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.003 286)"
+        ],
         "appearances": {
-          "dark": "#737b88",
-          "contrast": "#5b626d"
+          "dark": "#86868b",
+          "contrast": "#5f5f5a"
         }
       },
       "off": {
         "role": "neutral",
         "displayName": "Switched off",
-        "canonical": "#e3e6ea",
-        "tonalRamp": ["oklch(15% 0.002 255)", "oklch(26% 0.004 255)", "oklch(38% 0.006 255)", "oklch(49% 0.006 255)", "oklch(61% 0.006 255)", "oklch(72% 0.006 255)", "oklch(84% 0.004 255)", "oklch(95% 0.002 255)"],
+        "canonical": "#d2d2d7",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
         "appearances": {
-          "dark": "#2e333b",
-          "contrast": "#c3c9d1"
+          "dark": "#424245",
+          "contrast": "#c9c7c1"
+        }
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong line",
+        "canonical": "#d2d2d7",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
+        "appearances": {
+          "dark": "#424245",
+          "contrast": "#000000"
         }
       },
       "ground": {
         "role": "neutral",
         "displayName": "Ground",
-        "canonical": "#ffffff",
-        "tonalRamp": ["oklch(15% 0.000 0)", "oklch(26% 0.000 0)", "oklch(38% 0.000 0)", "oklch(49% 0.000 0)", "oklch(61% 0.000 0)", "oklch(72% 0.000 0)", "oklch(84% 0.000 0)", "oklch(95% 0.000 0)"],
+        "canonical": "#f5f5f7",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.002 286)",
+          "oklch(38% 0.002 286)",
+          "oklch(49% 0.003 286)",
+          "oklch(61% 0.003 286)",
+          "oklch(72% 0.002 286)",
+          "oklch(84% 0.002 286)",
+          "oklch(95% 0.001 286)"
+        ],
         "appearances": {
-          "dark": "#121417",
+          "dark": "#000000",
           "contrast": "#ffffff"
         }
       },
       "well": {
         "role": "neutral",
         "displayName": "Well",
-        "canonical": "#f3f5f7",
-        "tonalRamp": ["oklch(15% 0.000 0)", "oklch(26% 0.000 0)", "oklch(38% 0.000 0)", "oklch(49% 0.000 0)", "oklch(61% 0.000 0)", "oklch(72% 0.000 0)", "oklch(84% 0.000 0)", "oklch(95% 0.000 0)"],
+        "canonical": "#eeeef1",
+        "tonalRamp": [
+          "oklch(15% 0.001 286)",
+          "oklch(26% 0.003 286)",
+          "oklch(38% 0.004 286)",
+          "oklch(49% 0.004 286)",
+          "oklch(61% 0.004 286)",
+          "oklch(72% 0.004 286)",
+          "oklch(84% 0.003 286)",
+          "oklch(95% 0.001 286)"
+        ],
         "appearances": {
-          "dark": "#1d2126",
-          "contrast": "#e9ecef"
+          "dark": "#161617",
+          "contrast": "#edece8"
         }
       },
       "tap": {
         "role": "neutral",
-        "displayName": "Tap",
-        "canonical": "#dfe4ea",
-        "tonalRamp": ["oklch(15% 0.004 253)", "oklch(26% 0.006 253)", "oklch(38% 0.009 253)", "oklch(49% 0.010 253)", "oklch(61% 0.010 253)", "oklch(72% 0.009 253)", "oklch(84% 0.006 253)", "oklch(95% 0.004 253)"],
+        "displayName": "Pressed neutral",
+        "canonical": "#d2d2d7",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
         "appearances": {
-          "dark": "#343b45",
-          "contrast": "#cbd1d9"
+          "dark": "#424245",
+          "contrast": "#d1cfc9"
+        }
+      },
+      "chosen": {
+        "role": "neutral",
+        "displayName": "Card",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ],
+        "appearances": {
+          "dark": "#1d1d1f"
+        }
+      },
+      "card-line": {
+        "role": "neutral",
+        "displayName": "Card line",
+        "canonical": "#e4e4e9",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
+        "appearances": {
+          "dark": "#333336",
+          "contrast": "#62625d"
+        }
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Switch track",
+        "canonical": "#e8e8ed",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
+        "appearances": {
+          "dark": "#161617",
+          "contrast": "#edece8"
+        }
+      },
+      "thumb": {
+        "role": "neutral",
+        "displayName": "Filter thumb",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 0)",
+          "oklch(26% 0.000 0)",
+          "oklch(38% 0.000 0)",
+          "oklch(49% 0.000 0)",
+          "oklch(61% 0.000 0)",
+          "oklch(72% 0.000 0)",
+          "oklch(84% 0.000 0)",
+          "oklch(95% 0.000 0)"
+        ],
+        "appearances": {
+          "dark": "#333336",
+          "contrast": "#ffffff"
+        }
+      },
+      "key": {
+        "role": "neutral",
+        "displayName": "Soft fill",
+        "canonical": "#e8e8ed",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
+        "appearances": {
+          "dark": "#333336",
+          "contrast": "#ffffff"
+        }
+      },
+      "pill": {
+        "role": "neutral",
+        "displayName": "Usual quantity",
+        "canonical": "#e8e8ed",
+        "tonalRamp": [
+          "oklch(15% 0.002 286)",
+          "oklch(26% 0.005 286)",
+          "oklch(38% 0.006 286)",
+          "oklch(49% 0.007 286)",
+          "oklch(61% 0.007 286)",
+          "oklch(72% 0.006 286)",
+          "oklch(84% 0.005 286)",
+          "oklch(95% 0.002 286)"
+        ],
+        "appearances": {
+          "dark": "#333336",
+          "contrast": "#d1cfc9"
         }
       },
       "waiting": {
         "role": "state",
         "displayName": "Waiting amber",
         "canonical": "#8a4b00",
-        "tonalRamp": ["oklch(15% 0.040 60)", "oklch(26% 0.075 60)", "oklch(38% 0.099 60)", "oklch(49% 0.111 60)", "oklch(61% 0.111 60)", "oklch(72% 0.099 60)", "oklch(84% 0.075 60)", "oklch(95% 0.040 60)"],
+        "tonalRamp": [
+          "oklch(15% 0.041 60)",
+          "oklch(26% 0.076 60)",
+          "oklch(38% 0.101 60)",
+          "oklch(49% 0.112 60)",
+          "oklch(61% 0.112 60)",
+          "oklch(72% 0.101 60)",
+          "oklch(84% 0.076 60)",
+          "oklch(95% 0.041 60)"
+        ],
         "appearances": {
           "dark": "#f6c46e",
           "contrast": "#5c3200"
@@ -189,16 +503,34 @@
         "role": "state",
         "displayName": "Waiting tint",
         "canonical": "#fff3d6",
-        "tonalRamp": ["oklch(15% 0.014 88)", "oklch(26% 0.027 88)", "oklch(38% 0.035 88)", "oklch(49% 0.039 88)", "oklch(61% 0.039 88)", "oklch(72% 0.035 88)", "oklch(84% 0.027 88)", "oklch(95% 0.014 88)"],
+        "tonalRamp": [
+          "oklch(15% 0.015 88)",
+          "oklch(26% 0.027 88)",
+          "oklch(38% 0.036 88)",
+          "oklch(49% 0.040 88)",
+          "oklch(61% 0.040 88)",
+          "oklch(72% 0.036 88)",
+          "oklch(84% 0.027 88)",
+          "oklch(95% 0.015 88)"
+        ],
         "appearances": {
           "dark": "#33270f"
         }
       },
       "ok": {
         "role": "state",
-        "displayName": "OK green",
+        "displayName": "Invoiced green",
         "canonical": "#17663a",
-        "tonalRamp": ["oklch(15% 0.037 154)", "oklch(26% 0.069 154)", "oklch(38% 0.091 154)", "oklch(49% 0.102 154)", "oklch(61% 0.102 154)", "oklch(72% 0.091 154)", "oklch(84% 0.069 154)", "oklch(95% 0.037 154)"],
+        "tonalRamp": [
+          "oklch(15% 0.038 154)",
+          "oklch(26% 0.070 154)",
+          "oklch(38% 0.093 154)",
+          "oklch(49% 0.103 154)",
+          "oklch(61% 0.103 154)",
+          "oklch(72% 0.093 154)",
+          "oklch(84% 0.070 154)",
+          "oklch(95% 0.038 154)"
+        ],
         "appearances": {
           "dark": "#7fdc9d",
           "contrast": "#0b4424"
@@ -206,9 +538,18 @@
       },
       "ok-tint": {
         "role": "state",
-        "displayName": "OK tint",
+        "displayName": "Invoiced tint",
         "canonical": "#dff5e6",
-        "tonalRamp": ["oklch(15% 0.011 156)", "oklch(26% 0.020 156)", "oklch(38% 0.027 156)", "oklch(49% 0.030 156)", "oklch(61% 0.030 156)", "oklch(72% 0.027 156)", "oklch(84% 0.020 156)", "oklch(95% 0.011 156)"],
+        "tonalRamp": [
+          "oklch(15% 0.011 156)",
+          "oklch(26% 0.021 156)",
+          "oklch(38% 0.027 156)",
+          "oklch(49% 0.031 156)",
+          "oklch(61% 0.031 156)",
+          "oklch(72% 0.027 156)",
+          "oklch(84% 0.021 156)",
+          "oklch(95% 0.011 156)"
+        ],
         "appearances": {
           "dark": "#11301e"
         }
@@ -217,7 +558,16 @@
         "role": "state",
         "displayName": "Problem red",
         "canonical": "#b42318",
-        "tonalRamp": ["oklch(15% 0.066 30)", "oklch(26% 0.121 30)", "oklch(38% 0.161 30)", "oklch(49% 0.179 30)", "oklch(61% 0.179 30)", "oklch(72% 0.161 30)", "oklch(84% 0.121 30)", "oklch(95% 0.066 30)"],
+        "tonalRamp": [
+          "oklch(15% 0.067 30)",
+          "oklch(26% 0.123 30)",
+          "oklch(38% 0.163 30)",
+          "oklch(49% 0.182 30)",
+          "oklch(61% 0.182 30)",
+          "oklch(72% 0.163 30)",
+          "oklch(84% 0.123 30)",
+          "oklch(95% 0.067 30)"
+        ],
         "appearances": {
           "dark": "#ff9b91",
           "contrast": "#8a130b"
@@ -227,7 +577,16 @@
         "role": "state",
         "displayName": "Problem tint",
         "canonical": "#fde8e6",
-        "tonalRamp": ["oklch(15% 0.008 24)", "oklch(26% 0.015 24)", "oklch(38% 0.020 24)", "oklch(49% 0.023 24)", "oklch(61% 0.023 24)", "oklch(72% 0.020 24)", "oklch(84% 0.015 24)", "oklch(95% 0.008 24)"],
+        "tonalRamp": [
+          "oklch(15% 0.008 24)",
+          "oklch(26% 0.016 24)",
+          "oklch(38% 0.021 24)",
+          "oklch(49% 0.023 24)",
+          "oklch(61% 0.023 24)",
+          "oklch(72% 0.021 24)",
+          "oklch(84% 0.016 24)",
+          "oklch(95% 0.008 24)"
+        ],
         "appearances": {
           "dark": "#3a1613"
         }
@@ -236,7 +595,16 @@
         "role": "state",
         "displayName": "New blue",
         "canonical": "#0b4f9e",
-        "tonalRamp": ["oklch(15% 0.052 256)", "oklch(26% 0.095 256)", "oklch(38% 0.127 256)", "oklch(49% 0.141 256)", "oklch(61% 0.141 256)", "oklch(72% 0.127 256)", "oklch(84% 0.095 256)", "oklch(95% 0.052 256)"],
+        "tonalRamp": [
+          "oklch(15% 0.052 256)",
+          "oklch(26% 0.097 256)",
+          "oklch(38% 0.128 256)",
+          "oklch(49% 0.143 256)",
+          "oklch(61% 0.143 256)",
+          "oklch(72% 0.128 256)",
+          "oklch(84% 0.097 256)",
+          "oklch(95% 0.052 256)"
+        ],
         "appearances": {
           "dark": "#8ec5ff",
           "contrast": "#073570"
@@ -246,7 +614,16 @@
         "role": "state",
         "displayName": "New tint",
         "canonical": "#e0edfb",
-        "tonalRamp": ["oklch(15% 0.008 250)", "oklch(26% 0.016 250)", "oklch(38% 0.021 250)", "oklch(49% 0.023 250)", "oklch(61% 0.023 250)", "oklch(72% 0.021 250)", "oklch(84% 0.016 250)", "oklch(95% 0.008 250)"],
+        "tonalRamp": [
+          "oklch(15% 0.009 250)",
+          "oklch(26% 0.016 250)",
+          "oklch(38% 0.021 250)",
+          "oklch(49% 0.024 250)",
+          "oklch(61% 0.024 250)",
+          "oklch(72% 0.021 250)",
+          "oklch(84% 0.016 250)",
+          "oklch(95% 0.009 250)"
+        ],
         "appearances": {
           "dark": "#10294a"
         }
@@ -255,7 +632,16 @@
         "role": "state",
         "displayName": "By office teal",
         "canonical": "#0f5f66",
-        "tonalRamp": ["oklch(15% 0.026 204)", "oklch(26% 0.047 204)", "oklch(38% 0.063 204)", "oklch(49% 0.070 204)", "oklch(61% 0.070 204)", "oklch(72% 0.063 204)", "oklch(84% 0.047 204)", "oklch(95% 0.026 204)"],
+        "tonalRamp": [
+          "oklch(15% 0.026 204)",
+          "oklch(26% 0.048 204)",
+          "oklch(38% 0.064 204)",
+          "oklch(49% 0.071 204)",
+          "oklch(61% 0.071 204)",
+          "oklch(72% 0.064 204)",
+          "oklch(84% 0.048 204)",
+          "oklch(95% 0.026 204)"
+        ],
         "appearances": {
           "dark": "#7fdbe0",
           "contrast": "#0a4146"
@@ -265,7 +651,16 @@
         "role": "state",
         "displayName": "By office tint",
         "canonical": "#d9f2f2",
-        "tonalRamp": ["oklch(15% 0.009 197)", "oklch(26% 0.017 197)", "oklch(38% 0.023 197)", "oklch(49% 0.026 197)", "oklch(61% 0.026 197)", "oklch(72% 0.023 197)", "oklch(84% 0.017 197)", "oklch(95% 0.009 197)"],
+        "tonalRamp": [
+          "oklch(15% 0.010 197)",
+          "oklch(26% 0.018 197)",
+          "oklch(38% 0.024 197)",
+          "oklch(49% 0.026 197)",
+          "oklch(61% 0.026 197)",
+          "oklch(72% 0.024 197)",
+          "oklch(84% 0.018 197)",
+          "oklch(95% 0.010 197)"
+        ],
         "appearances": {
           "dark": "#0d3134"
         }
@@ -274,19 +669,19 @@
     "typographyMeta": {
       "headline": {
         "displayName": "Headline",
-        "purpose": "The total beside its action (tabular); the location on Review and the open order."
+        "purpose": "The total beside its action (tabular); an order's number; the location on the open order."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Office bar title, sheet titles, main button labels."
+        "purpose": "Bar titles, sheet titles, panel headings."
       },
       "quantity": {
         "displayName": "Quantity",
-        "purpose": "The number between minus and plus."
+        "purpose": "The number between minus and plus, and the pad's keys."
       },
       "name": {
         "displayName": "Name",
-        "purpose": "Product and location names."
+        "purpose": "Product and location names; 1rem on phones."
       },
       "price": {
         "displayName": "Price",
@@ -294,27 +689,37 @@
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Running text."
+        "purpose": "Running text and button labels."
       },
       "meta": {
         "displayName": "Meta",
-        "purpose": "Units, secondary lines."
+        "purpose": "Units, secondary lines, row actions."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Uppercase column headings and category bands; flags in plain case, untracked."
+        "purpose": "Column and small headings in plain case; small capitals in high contrast."
       }
     },
     "shadows": [
       {
-        "name": "chosen-segment",
-        "value": "0 1px 3px rgb(0 0 0 / 0.12)",
-        "purpose": "The raised part of a switch or view filter."
+        "name": "card",
+        "value": "2px 4px 12px rgb(0 0 0 / 0.08)",
+        "purpose": "A card, with a 1px card line. High contrast drops it for a stronger line."
       },
       {
-        "name": "floating-notice",
-        "value": "0 6px 24px -6px rgb(0 0 0 / 0.35)",
-        "purpose": "The office's notice with Undo."
+        "name": "float",
+        "value": "3px 5px 30px rgb(0 0 0 / 0.22)",
+        "purpose": "Sheets, dialogs, drawers and the notice with Undo."
+      },
+      {
+        "name": "chosen",
+        "value": "0 1px 2px rgb(0 0 0 / 0.12)",
+        "purpose": "The pill of a switch or filter, and a keypad key."
+      },
+      {
+        "name": "bar",
+        "value": "0 -1px 0 rgb(0 0 0 / 0.08)",
+        "purpose": "Above the pinned bar."
       }
     ],
     "motion": [
@@ -324,9 +729,29 @@
         "purpose": "Press feedback."
       },
       {
+        "name": "ease-out-premium",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Overlays and screen changes."
+      },
+      {
         "name": "press",
-        "value": "120ms, scale(0.97)",
-        "purpose": "Anything pressable, on press. Off under reduced motion."
+        "value": "120ms, scale 0.985",
+        "purpose": "Anything pressable, on press."
+      },
+      {
+        "name": "hover",
+        "value": "120ms, 8% veil of the text colour (14% on a main button)",
+        "purpose": "Anything pressable, with a mouse only."
+      },
+      {
+        "name": "switch",
+        "value": "320ms ease-out",
+        "purpose": "The chef's pill, by tap; the office's filter pill is 200ms (on trial)."
+      },
+      {
+        "name": "enter",
+        "value": "220ms",
+        "purpose": "Dialogs and sheets; drawers 260ms."
       }
     ],
     "breakpoints": [
@@ -344,11 +769,11 @@
       },
       {
         "name": "wide",
-        "value": "80rem (container: app)"
+        "value": "81rem (container: app)"
       },
       {
         "name": "wider",
-        "value": "90rem (container: app)"
+        "value": "91rem (container: app)"
       },
       {
         "name": "widest",
@@ -370,18 +795,17 @@
       }
     ],
     "brandVariables": {
-      "--business-primary": "#7c3aed",
+      "--business-primary": "#5b4cd9",
       "--business-on-primary": "#ffffff",
-      "--business-bar": "var(--brand-primary)",
-      "--business-on-bar": "var(--brand-contrast)",
-      "--business-bar-dark": "#12172a",
-      "--business-on-bar-dark": "#eef0f3"
+      "--business-bar": "var(--color-ground)",
+      "--business-on-bar": "var(--color-ink)",
+      "--business-bar-dark": "var(--color-ground)",
+      "--business-on-bar-dark": "var(--color-ink)"
     },
     "undecided": [
-      "typeface",
       "icons",
-      "depth",
-      "animation"
+      "motion pass at the end of the phase",
+      "typeface (the system font until one is chosen)"
     ]
   },
   "components": [
@@ -389,90 +813,99 @@
       "name": "Primary button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one main action: Review, Send, Invoice. Beside the total.",
+      "description": "The one main action: Review, Send, Invoice. Beside the total. Regular weight.",
       "html": "<button class=\"ds-btn-primary\">Review</button>",
-      "css": ".ds-btn-primary { min-height: 3.25rem; min-width: 8rem; padding: 0.375rem 1.5rem; border: 0; border-radius: 0.75rem; background: var(--brand-action, #7c3aed); color: var(--brand-contrast, #ffffff); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.125rem; font-weight: 700; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-primary:active { background: color-mix(in oklab, var(--brand-action, #7c3aed) 82%, black); } .ds-btn-primary:disabled { background: var(--color-well, #f3f5f7); color: var(--color-faint, #6b7280); } .ds-btn-primary:active:not(:disabled) { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "css": ".ds-btn-primary { min-height: 3.25rem; min-width: 8rem; padding: 0.375rem 1.5rem; border: 0; border-radius: 0.5rem; background-color: var(--brand-action, #5b4cd9); color: var(--brand-contrast, #ffffff); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.0625rem; font-weight: 400; transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-btn-primary:active { background-color: color-mix(in oklab, var(--brand-action, #5b4cd9) 82%, black); } .ds-btn-primary:disabled { background-color: var(--color-well, #eeeef1); color: var(--color-faint, #68686d); } .ds-btn-primary:active:not(:disabled) { scale: 0.985; } .ds-btn-primary:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-btn-primary:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 14%, transparent) 0 0); box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--brand-action, #5b4cd9) 45%, transparent); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
     {
-      "name": "Outline button",
+      "name": "Soft button",
       "kind": "button",
-      "refersTo": "button-outline",
-      "description": "A stand-alone secondary action.",
-      "html": "<button class=\"ds-btn-outline\">Browse all products</button>",
-      "css": ".ds-btn-outline { min-height: 3rem; padding: 0.5rem 1rem; border: 1px solid var(--color-line-strong, #17191c); border-radius: 0.75rem; background: var(--color-ground, #ffffff); color: var(--color-ink, #17191c); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1rem; font-weight: 600; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-outline:active { background: var(--color-well, #f3f5f7); } .ds-btn-outline:active:not(:disabled) { transform: scale(0.97); } .ds-btn-outline:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "refersTo": "button-soft",
+      "description": "The second action, and Add product: a soft fill without a line.",
+      "html": "<button class=\"ds-btn-soft\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg><span>Add product</span></button>",
+      "css": ".ds-btn-soft { min-height: 3rem; padding: 0 1rem; display: inline-flex; align-items: center; gap: 0.5rem; border: 1px solid transparent; border-radius: 0.5rem; background-color: var(--color-key, #e8e8ed); color: var(--color-ink, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.0625rem; font-weight: 400; transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-btn-soft:active { background-color: var(--color-tap, #d2d2d7); } .ds-btn-soft:active:not(:disabled) { scale: 0.985; } .ds-btn-soft:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-btn-soft:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
     {
       "name": "Row actions",
       "kind": "button",
       "refersTo": "button-row-invoice",
-      "description": "The office table's last column: what to do next. One shared width; colour tells them apart.",
-      "html": "<div class=\"ds-row-actions\"><button class=\"ds-row-invoice\">Invoice</button><button class=\"ds-row-review\">Review</button></div>",
-      "css": ".ds-row-actions { display: flex; gap: 0.5rem; } .ds-row-invoice, .ds-row-review { min-height: 2.75rem; min-width: 6rem; padding: 0 0.75rem; border-radius: 0.5rem; background: var(--color-ground, #ffffff); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 0.875rem; font-weight: 700; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-row-invoice { border: 1px solid var(--brand-action, #7c3aed); color: var(--brand-text, #7c3aed); } .ds-row-invoice:active { background: var(--brand-tint, #f1efff); } .ds-row-review { border: 1px solid var(--color-waiting, #8a4b00); color: var(--color-waiting, #8a4b00); } .ds-row-review:hover, .ds-row-review:active { background: var(--color-waiting-tint, #fff3d6); } .ds-row-invoice:active:not(:disabled) { transform: scale(0.97); } .ds-row-review:active:not(:disabled) { transform: scale(0.97); } .ds-row-invoice:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } .ds-row-review:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "description": "The office table's last column: what to do next. Invoice and Review are outlined; View is muted words.",
+      "html": "<div class=\"ds-row-actions\"><button class=\"ds-row-btn ds-row-invoice\">Invoice<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></button><button class=\"ds-row-btn ds-row-review\">Review<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></button><button class=\"ds-row-btn ds-row-view\">View<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></button></div>",
+      "css": ".ds-row-actions { display: flex; gap: 0.5rem; } .ds-row-btn { min-height: 2.75rem; min-width: 6rem; padding: 0 0.5rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.125rem; border: 1px solid transparent; border-radius: 0.5rem; background-color: var(--color-chosen, #ffffff); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 0.875rem; font-weight: 400; transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-row-invoice { border-color: var(--brand-edge, #5b4cd9); color: var(--brand-text, #5b4cd9); } .ds-row-review { border-color: color-mix(in oklab, var(--color-waiting, #8a4b00) 55%, var(--color-ground, #f5f5f7)); color: var(--color-waiting, #8a4b00); } .ds-row-view { background-color: transparent; color: var(--color-muted, #68686d); } .ds-row-btn:active:not(:disabled) { scale: 0.985; } .ds-row-btn:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-row-btn:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
     {
       "name": "Quantity control",
       "kind": "custom",
       "refersTo": "quantity-entered",
-      "description": "Minus, number, plus. Tapping the number opens the pad inside the row. An entered number takes the business colour.",
-      "html": "<div class=\"ds-qty\"><button class=\"ds-step\" aria-label=\"One less\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button class=\"ds-qty-number\" aria-label=\"Type a quantity\" aria-expanded=\"false\">3</button><button class=\"ds-step\" aria-label=\"One more\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg></button></div>",
-      "css": ".ds-step { width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-edge, #7f8793); border-radius: 0.5rem; background: none; color: var(--color-ink, #17191c); transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-step:active { background: var(--color-well, #f3f5f7); } .ds-step:disabled { border-color: var(--color-off, #e3e6ea); color: var(--color-off, #e3e6ea); } .ds-step:active:not(:disabled) { transform: scale(0.97); } .ds-step:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } .ds-qty { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: 0.25rem; align-items: center; width: 9rem; } .ds-qty-number { height: 2.75rem; border: 0; border-radius: 0.5rem; background: none; color: var(--brand-text, #7c3aed); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-qty-number:active { background: var(--color-well, #f3f5f7); } .ds-qty-number[aria-expanded=\"true\"] { background: var(--color-ground, #ffffff); box-shadow: 0 0 0 2px var(--brand-text, #7c3aed); } .ds-qty-number:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "description": "Minus, number, plus on soft fills. Tapping the number opens the pad inside the row. An entered number takes the business colour.",
+      "html": "<div class=\"ds-qty\"><button class=\"ds-step\" aria-label=\"One less\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button class=\"ds-qty-number\" aria-label=\"Type a quantity\" aria-expanded=\"false\">3</button><button class=\"ds-step\" aria-label=\"One more\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg></button></div>",
+      "css": ".ds-qty { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.25rem; width: 9rem; } .ds-step { width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 0.5rem; background-color: var(--color-key, #e8e8ed); color: var(--color-ink, #1d1d1f); transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-step:active { background-color: var(--color-tap, #d2d2d7); } .ds-step:disabled { background-color: transparent; color: var(--color-off, #d2d2d7); } .ds-qty-number { height: 2.75rem; border: 0; border-radius: 0.5rem; background-color: transparent; color: var(--brand-text, #5b4cd9); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.3125rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-step:active:not(:disabled) { scale: 0.985; } .ds-step:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-step:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } .ds-qty-number:active:not(:disabled) { scale: 0.985; } .ds-qty-number:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-qty-number:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
     {
       "name": "Product row",
       "kind": "custom",
       "refersTo": "usual-pill",
-      "description": "The signature row on a phone, under its category band: name, unit and price; the usual quantity; the quantity.",
-      "html": "<div class=\"ds-list\"><h2 class=\"ds-band\">Produce</h2><div class=\"ds-row\"><div><p class=\"ds-name\">Product name</p><p class=\"ds-unit\">Case &middot; 24 ct <span class=\"ds-price\">$12.00</span></p></div><button class=\"ds-usual\" aria-label=\"Order the usual, 2\"><span>2</span></button><div class=\"ds-qty\"><button class=\"ds-step\" aria-label=\"One less\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button class=\"ds-qty-number\" aria-label=\"Type a quantity\" aria-expanded=\"false\">3</button><button class=\"ds-step\" aria-label=\"One more\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg></button></div></div></div>",
-      "css": ".ds-list { font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; background: var(--color-ground, #ffffff); color: var(--color-ink, #17191c); } .ds-band { margin: 0; padding: 0.375rem 1rem; background: var(--brand-tint, #f1efff); color: var(--color-ink, #17191c); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.025em; text-transform: uppercase; } .ds-row { display: grid; grid-template-columns: minmax(0, 1fr) 3rem 9rem; column-gap: 0.5rem; align-items: center; padding: 0.25rem 1rem; border-bottom: 1px solid var(--color-line, #e3e6ea); } .ds-row:hover { background: var(--color-well, #f3f5f7); } .ds-name { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.375; overflow-wrap: anywhere; } .ds-unit { margin: 0.125rem 0 0; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5rem; color: var(--color-muted, #586170); font-size: 0.8125rem; line-height: 1.375; } .ds-price { color: var(--color-ink, #17191c); font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-usual { display: flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; width: 3rem; padding: 0; border: 0; background: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-usual span { width: 100%; height: 2rem; display: inline-flex; align-items: center; justify-content: center; border-radius: 9999px; background: var(--color-tap, #dfe4ea); color: var(--color-ink, #17191c); font-size: 0.9375rem; font-variant-numeric: tabular-nums; text-decoration: underline dotted; text-underline-offset: 4px; } .ds-usual:active span { background: var(--brand-tint, #f1efff); } .ds-usual:disabled span { background: none; color: var(--color-faint, #6b7280); text-decoration: none; } .ds-usual:active:not(:disabled) { transform: scale(0.97); } .ds-usual:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } .ds-step { width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border: 1px solid var(--color-edge, #7f8793); border-radius: 0.5rem; background: none; color: var(--color-ink, #17191c); transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-step:active { background: var(--color-well, #f3f5f7); } .ds-step:disabled { border-color: var(--color-off, #e3e6ea); color: var(--color-off, #e3e6ea); } .ds-step:active:not(:disabled) { transform: scale(0.97); } .ds-step:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } .ds-qty { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; gap: 0.25rem; align-items: center; width: 9rem; } .ds-qty-number { height: 2.75rem; border: 0; border-radius: 0.5rem; background: none; color: var(--brand-text, #7c3aed); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-qty-number:active { background: var(--color-well, #f3f5f7); } .ds-qty-number[aria-expanded=\"true\"] { background: var(--color-ground, #ffffff); box-shadow: 0 0 0 2px var(--brand-text, #7c3aed); } .ds-qty-number:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "description": "A category in a card, with the signature row of a phone: name, unit and price; the usual quantity; the quantity.",
+      "html": "<section class=\"ds-card\"><h2 class=\"ds-band\">Produce</h2><div class=\"ds-row\"><div><p class=\"ds-name\">Product name</p><p class=\"ds-unit\">Case &middot; 24 ct <span class=\"ds-price\">$12.00</span></p></div><button class=\"ds-usual\" aria-label=\"Order the usual, 2\"><span>2</span></button><div class=\"ds-qty\"><button class=\"ds-step\" aria-label=\"One less\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button class=\"ds-qty-number\" aria-label=\"Type a quantity\" aria-expanded=\"false\">3</button><button class=\"ds-step\" aria-label=\"One more\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg></button></div></div></section>",
+      "css": ".ds-card { overflow: hidden; border: 1px solid var(--color-card-line, #e4e4e9); border-radius: 0.5rem; background: var(--color-chosen, #ffffff); box-shadow: 2px 4px 12px rgb(0 0 0 / 0.08); color: var(--color-ink, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-band { margin: 0; padding: 0.125rem 0.625rem; border-bottom: 1px solid var(--color-line, #e8e8ed); background: var(--color-well, #eeeef1); color: var(--color-muted, #68686d); font-size: 0.875rem; line-height: 1.125rem; font-weight: 600; } .ds-row { display: grid; grid-template-columns: minmax(0, 1fr) 3rem 9rem; align-items: center; column-gap: 0.5rem; padding: 0.25rem 0.625rem; min-height: 2.75rem; } .ds-name { margin: 0; font-size: 1rem; line-height: 1.375; font-weight: 600; overflow-wrap: anywhere; } .ds-unit { margin: 0.125rem 0 0; color: var(--color-muted, #68686d); font-size: 0.8125rem; } .ds-price { color: var(--color-ink, #1d1d1f); font-size: 0.9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; } .ds-usual { min-height: 2.75rem; padding: 0; border: 0; background: none; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-usual span { display: flex; align-items: center; justify-content: center; height: 2rem; border-radius: 0.5rem; background: var(--color-pill, #e8e8ed); color: var(--color-ink, #1d1d1f); font-size: 0.9375rem; font-variant-numeric: tabular-nums; } .ds-qty { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.25rem; width: 9rem; } .ds-step { width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 0.5rem; background-color: var(--color-key, #e8e8ed); color: var(--color-ink, #1d1d1f); transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-step:active { background-color: var(--color-tap, #d2d2d7); } .ds-step:disabled { background-color: transparent; color: var(--color-off, #d2d2d7); } .ds-qty-number { height: 2.75rem; border: 0; border-radius: 0.5rem; background-color: transparent; color: var(--brand-text, #5b4cd9); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.3125rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-step:active:not(:disabled) { scale: 0.985; } .ds-step:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-step:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } .ds-qty-number:active:not(:disabled) { scale: 0.985; } .ds-qty-number:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-qty-number:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
     {
       "name": "Order bar",
       "kind": "custom",
       "refersTo": "button-primary",
-      "description": "Pinned under the thumb on phones and tablets: products, total and the next step.",
-      "html": "<div class=\"ds-bar\"><div><p class=\"ds-bar-count\">3 products</p><p class=\"ds-bar-total\">$97.65</p></div><button class=\"ds-btn-primary\">Review</button></div>",
-      "css": ".ds-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 1rem 0.75rem; border-top: 1px solid var(--color-line-strong, #17191c); background: var(--color-ground, #ffffff); color: var(--color-ink, #17191c); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-bar p { margin: 0; } .ds-bar-count { color: var(--color-muted, #586170); font-size: 0.875rem; font-weight: 600; } .ds-bar-total { font-size: 1.5rem; font-weight: 700; line-height: 1.25; font-variant-numeric: tabular-nums; } .ds-btn-primary { min-height: 3.25rem; min-width: 8rem; padding: 0.375rem 1.5rem; border: 0; border-radius: 0.75rem; background: var(--brand-action, #7c3aed); color: var(--brand-contrast, #ffffff); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.125rem; font-weight: 700; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-btn-primary:active { background: color-mix(in oklab, var(--brand-action, #7c3aed) 82%, black); } .ds-btn-primary:disabled { background: var(--color-well, #f3f5f7); color: var(--color-faint, #6b7280); } .ds-btn-primary:active:not(:disabled) { transform: scale(0.97); } .ds-btn-primary:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "description": "Pinned under the thumb on phones and tablets: products, total and the next step. The count opens the order in hand.",
+      "html": "<div class=\"ds-bar\"><div><button class=\"ds-bar-count\">3 products<svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M9 6l6 6-6 6\"/></svg></button><p class=\"ds-bar-total\">$97.65</p></div><button class=\"ds-btn-primary\">Review</button></div>",
+      "css": ".ds-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.625rem 1rem 0.75rem; border-top: 1px solid var(--color-line, #e8e8ed); background: color-mix(in oklab, var(--color-ground, #f5f5f7) 92%, transparent); backdrop-filter: blur(18px); box-shadow: 0 -1px 0 rgb(0 0 0 / 0.08); color: var(--color-ink, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-bar-count { min-height: 2.75rem; margin: -0.625rem 0 -0.875rem -0.5rem; padding: 0 0.5rem; display: inline-flex; align-items: center; gap: 0.25rem; border: 0; border-radius: 0.5rem; background: none; color: var(--color-muted, #68686d); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 0.875rem; font-weight: 600; } .ds-bar-total { margin: 0; font-size: 1.5rem; line-height: 1.75rem; font-weight: 600; letter-spacing: -0.006em; font-variant-numeric: tabular-nums; } .ds-btn-primary { min-height: 3.25rem; min-width: 8rem; padding: 0.375rem 1.5rem; border: 0; border-radius: 0.5rem; background-color: var(--brand-action, #5b4cd9); color: var(--brand-contrast, #ffffff); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.0625rem; font-weight: 400; transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-btn-primary:active { background-color: color-mix(in oklab, var(--brand-action, #5b4cd9) 82%, black); } .ds-btn-primary:disabled { background-color: var(--color-well, #eeeef1); color: var(--color-faint, #68686d); } .ds-btn-primary:active:not(:disabled) { scale: 0.985; } .ds-btn-primary:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-btn-primary:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 14%, transparent) 0 0); box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--brand-action, #5b4cd9) 45%, transparent); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
     {
-      "name": "Segmented switch",
+      "name": "Switch",
       "kind": "nav",
-      "refersTo": "segment-active",
-      "description": "The chef's two lists and the office's four views.",
-      "html": "<nav class=\"ds-seg\" aria-label=\"Lists\"><a class=\"ds-seg-item\" href=\"#\" aria-current=\"page\">Your usual</a><a class=\"ds-seg-item\" href=\"#\">All products</a></nav>",
-      "css": ".ds-seg { display: flex; gap: 0.25rem; padding: 0.25rem; border-radius: 0.75rem; background: var(--color-well, #f3f5f7); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-seg-item { flex: 1; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; padding: 0 0.75rem; border-radius: 0.5rem; color: var(--color-muted, #586170); font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-seg-item[aria-current] { background: var(--color-ground, #ffffff); color: var(--color-ink, #17191c); box-shadow: 0 1px 3px rgb(0 0 0 / 0.12); } .ds-seg-item:not([aria-current]):active { background: var(--color-line, #e3e6ea); } .ds-seg-item:active { transform: scale(0.97); } .ds-seg-item:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "refersTo": "switch-chosen",
+      "description": "Two halves with one sliding pill: the chef's lists, and Upcoming and Past. The list itself changes at once.",
+      "html": "<nav class=\"ds-track\" aria-label=\"Lists\"><span class=\"ds-pill\" aria-hidden=\"true\"></span><a class=\"ds-half\" href=\"#\" aria-current=\"page\">Your usual</a><a class=\"ds-half\" href=\"#\">All products</a></nav>",
+      "css": ".ds-track { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; border-radius: 0.5rem; background: var(--color-track, #e8e8ed); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-pill { position: absolute; inset-block: 0.25rem; left: 0.25rem; width: calc(50% - 0.375rem); border-radius: 0.5rem; background: var(--brand-action, #5b4cd9); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); transition: translate 320ms ease-out; } .ds-half { position: relative; min-height: 2.75rem; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; color: var(--color-muted, #68686d); font-size: 0.9375rem; font-weight: 600; text-decoration: none; transition: color 150ms ease; } .ds-half[aria-current] { color: var(--brand-contrast, #ffffff); } .ds-half:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
+    },
+    {
+      "name": "Office filters",
+      "kind": "nav",
+      "refersTo": "filter-chosen",
+      "description": "The office's four views, with counts. The chosen one is a white thumb.",
+      "html": "<div class=\"ds-filters\" role=\"group\" aria-label=\"Show\"><button class=\"ds-filter\" aria-pressed=\"true\">Ready <small>4</small></button><button class=\"ds-filter\" aria-pressed=\"false\">Review <small>5</small> <small class=\"ds-late\">1 late</small></button><button class=\"ds-filter\" aria-pressed=\"false\">Invoiced <small>8</small></button><button class=\"ds-filter\" aria-pressed=\"false\">All <small>15</small></button></div>",
+      "css": ".ds-filters { display: inline-flex; gap: 0.25rem; padding: 0.25rem; border-radius: 0.5rem; background: var(--color-track, #e8e8ed); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-filter { min-height: 2.75rem; padding: 0.25rem 0.75rem; border: 0; border-radius: 0.5rem; background-color: transparent; color: var(--color-muted, #68686d); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 0.9375rem; font-weight: 600; white-space: nowrap; transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-filter[aria-pressed=\"true\"] { background-color: var(--color-thumb, #ffffff); color: var(--color-ink, #1d1d1f); box-shadow: 0 1px 2px rgb(0 0 0 / 0.12); } .ds-filter small { color: var(--color-muted, #68686d); font-size: 0.75rem; font-variant-numeric: tabular-nums; } .ds-filter .ds-late { color: var(--color-problem, #b42318); } .ds-filter[aria-pressed=\"false\"]:active:not(:disabled) { scale: 0.985; } .ds-filter[aria-pressed=\"false\"]:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-filter[aria-pressed=\"false\"]:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
     {
       "name": "Order flags",
       "kind": "chip",
       "refersTo": "flag-late",
-      "description": "What an order needs, in a word and an icon. Status is plain text. Only Late, Cancel, No price and Request have colour.",
-      "html": "<div class=\"ds-flags\"><span class=\"ds-status\">Invoiced</span><span class=\"ds-flag ds-flag-late\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z\"/><path d=\"M12 8v4.5l3 1.8\"/></svg>Late</span><span class=\"ds-flag ds-flag-cancel\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12\"/><path d=\"M18 6L6 18\"/></svg>Cancel</span><span class=\"ds-flag ds-flag-price\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h7l9 9-7 7-9-9z\"/><path d=\"M8 8h.01\"/></svg>No price</span><span class=\"ds-flag ds-flag-price\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 5h16v11h-8l-4 4v-4H4z\"/></svg>Request</span><span class=\"ds-flag ds-flag-note\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 4h14v12l-4 4H5z\"/><path d=\"M15 20v-4h4\"/><path d=\"M8 9h8\"/><path d=\"M8 13h5\"/></svg>Note</span></div>",
-      "css": ".ds-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.375rem; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-status { color: var(--color-muted, #586170); font-size: 0.75rem; font-weight: 600; } .ds-flag { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; } .ds-flag-late { background: var(--color-problem-tint, #fde8e6); color: var(--color-problem, #b42318); } .ds-flag-cancel { background: var(--color-problem, #b42318); color: var(--color-ground, #ffffff); } .ds-flag-price { background: var(--color-waiting-tint, #fff3d6); color: var(--color-waiting, #8a4b00); } .ds-flag-note { background: var(--color-tap, #dfe4ea); color: var(--color-ink, #17191c); }"
+      "description": "What an order needs, in a word and an icon on a soft fill. Status is plain text. A note is its icon alone in the table.",
+      "html": "<div class=\"ds-flags\"><span class=\"ds-status\">Invoiced</span><span class=\"ds-flag ds-flag-late\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z\"/><path d=\"M12 8v4.5l3 1.8\"/></svg>Late</span><span class=\"ds-flag ds-flag-cancel\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12\"/><path d=\"M18 6L6 18\"/></svg>Cancel</span><span class=\"ds-flag ds-flag-price\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 4h7l9 9-7 7-9-9z\"/><path d=\"M8 8h.01\"/></svg>No price</span><span class=\"ds-flag ds-flag-changed\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 19l1-4L16 5l3 3L9 18z\"/><path d=\"M13.5 7.5l3 3\"/></svg>Changes</span><span class=\"ds-flag ds-flag-note\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 4h14v12l-4 4H5z\"/><path d=\"M15 20v-4h4\"/><path d=\"M8 9h8\"/><path d=\"M8 13h5\"/></svg>Note</span></div>",
+      "css": ".ds-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.375rem; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-status { color: var(--color-muted, #68686d); font-size: 0.75rem; font-weight: 600; } .ds-flag { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 0.5rem; font-size: 0.75rem; line-height: 1rem; font-weight: 600; white-space: nowrap; } .ds-flag-late { background: var(--color-problem-tint, #fde8e6); color: var(--color-problem, #b42318); } .ds-flag-cancel { background: var(--color-problem, #b42318); color: var(--color-ground, #f5f5f7); } .ds-flag-price { background: var(--color-waiting-tint, #fff3d6); color: var(--color-waiting, #8a4b00); } .ds-flag-changed { background: var(--color-by-office-tint, #d9f2f2); color: var(--color-by-office, #0f5f66); } .ds-flag-note { background: var(--color-key, #e8e8ed); color: var(--color-muted, #68686d); }"
     },
     {
       "name": "Search field",
       "kind": "input",
       "refersTo": "input-search",
-      "description": "Product search, with a leading icon. The hint is muted ink.",
-      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z\"/><path d=\"M15.5 15.5L20 20\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search all products\" aria-label=\"Search all products\"></label>",
-      "css": ".ds-search { position: relative; display: block; } .ds-search svg { position: absolute; top: 50%; left: 0.75rem; transform: translateY(-50%); color: var(--color-muted, #586170); pointer-events: none; } .ds-search-input { width: 100%; height: 3rem; box-sizing: border-box; padding: 0 0.75rem 0 2.5rem; border: 1px solid var(--color-line-strong, #17191c); border-radius: 0.75rem; background: var(--color-ground, #ffffff); color: var(--color-ink, #17191c); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: max(16px, 1rem); } .ds-search-input::placeholder { color: var(--color-muted, #586170); opacity: 1; } .ds-search-input:hover { background: var(--color-ground, #ffffff); } .ds-search-input:focus { outline: none; } .ds-search-input:focus-visible { box-shadow: 0 0 0 3px var(--brand-text, #7c3aed); }"
+      "description": "Product search on a soft fill, with a leading icon. The hint is muted ink.",
+      "html": "<label class=\"ds-search\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z\"/><path d=\"M15.5 15.5L20 20\"/></svg><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search all products\" aria-label=\"Search all products\"></label>",
+      "css": ".ds-search { position: relative; display: block; } .ds-search svg { position: absolute; top: 50%; left: 0.75rem; transform: translateY(-50%); color: var(--color-muted, #68686d); pointer-events: none; } .ds-search-input { width: 100%; height: 3rem; box-sizing: border-box; padding: 0 0.75rem 0 2.5rem; border: 1px solid transparent; border-radius: 0.5rem; background: var(--color-key, #e8e8ed); color: var(--color-ink, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.0625rem; } .ds-search-input::placeholder { color: var(--color-muted, #68686d); opacity: 1; } .ds-search-input:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--brand-text, #5b4cd9); }"
     },
     {
       "name": "Option tiles",
       "kind": "custom",
       "refersTo": "option-chosen",
-      "description": "Delivery day, time and settings choices. The chosen one is solid business colour.",
-      "html": "<div class=\"ds-options\" role=\"radiogroup\" aria-label=\"Delivery day\"><button class=\"ds-option\" role=\"radio\" aria-checked=\"true\"><span>Wed</span><b>Nov 25</b></button><button class=\"ds-option\" role=\"radio\" aria-checked=\"false\"><span>Thu</span><b>Nov 26</b></button><button class=\"ds-option\" role=\"radio\" aria-checked=\"false\"><span>Fri</span><b>Nov 27</b></button></div>",
-      "css": ".ds-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; } .ds-option { min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.375rem 0.25rem; border: 1px solid var(--color-edge, #7f8793); border-radius: 0.75rem; background: none; color: var(--color-ink, #17191c); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; transition: transform 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1); } .ds-option span { font-size: 0.875rem; font-weight: 600; } .ds-option b { font-size: 1rem; font-variant-numeric: tabular-nums; } .ds-option:active { background: var(--color-well, #f3f5f7); } .ds-option[aria-checked=\"true\"] { border-color: var(--brand-action, #7c3aed); background: var(--brand-action, #7c3aed); color: var(--brand-contrast, #ffffff); } .ds-option:active:not(:disabled) { transform: scale(0.97); } .ds-option:focus-visible { outline: 3px solid var(--brand-text, #7c3aed); outline-offset: 2px; } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; } }"
+      "description": "Delivery day, time and settings choices. The chosen one is solid business colour; the calendar is the last tile.",
+      "html": "<div class=\"ds-options\"><button class=\"ds-option\" role=\"radio\" aria-checked=\"true\"><span>Wed</span><b>Nov 25</b></button><button class=\"ds-option\" role=\"radio\" aria-checked=\"false\"><span>Thu</span><b>Nov 26</b></button><button class=\"ds-option\" aria-haspopup=\"dialog\"><span>Another date</span></button></div>",
+      "css": ".ds-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-option { min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.375rem 0.25rem; border: 1px solid transparent; border-radius: 0.5rem; background-color: var(--color-key, #e8e8ed); color: var(--color-ink, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 0.875rem; font-weight: 600; transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-option b { font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-option[aria-checked=\"true\"] { background-color: var(--brand-action, #5b4cd9); color: var(--brand-contrast, #ffffff); } .ds-option:active:not(:disabled) { scale: 0.985; } .ds-option:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-option:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     }
   ],
   "narrative": {
     "northStar": "The Order Guide",
-    "overview": "The count sheet the kitchen already fills in, made live. A list of products in a fixed order, a printed column for the usual quantity, an empty column to fill in, and a total that is always in view. Filling in a line turns its number the business's colour, so a glance down the column shows what is done. The office reads the same paper from the other side: a list of orders, thin rules between rows, and beside each one the single thing to do next.\n\nThe ambition is precision and restraint. Premium means fast and obvious: large targets, readable prices, few steps, and layouts that work equally well in Spanish and English. Everything is neutral except the business's bar, its main action, what has been entered or chosen, and a small set of fixed state colours.\n\nOne system serves two surfaces. Ordering (`src/features/ordering/presentation`) is touch first, used one-handed in bright, wet kitchens. The office (`src/features/office/presentation`) is mobile first too, with a denser two-pane desk. Shared components are in `src/shared`; tokens are in `src/assets/main.css` and `src/shared/brand.ts`.\n\nFour things are **not decided yet**: typeface, icons, depth and animation. This file records what the build uses today. Follow it for consistency, and do not treat it as permanent in those four.",
+    "overview": "The count sheet the kitchen already fills in, made live. A list of products in a fixed order, a printed column for the usual quantity, an empty column to fill in, and a total that is always in view. Filling in a line turns its number the business's colour, so a glance down the column shows what is done. The office reads the same paper from the other side: a list of orders, and beside each one the single thing to do next.\n\nThe ambition is precision and restraint. Premium means fast and obvious: large targets, readable prices, few steps, and layouts that work equally well in Spanish and English. White cards sit on a cool light grey, with a soft shadow and a hairline. Everything is neutral except the main action, what has been entered or chosen, the business's bar where it sets one, and a small set of fixed state colours.\n\nOne system serves two surfaces. Ordering (`src/features/ordering/presentation`) is touch first, used one-handed in bright, wet kitchens. The office (`src/features/office/presentation`) is mobile first too, with a denser two-pane desk. Shared components are in `src/shared`; tokens are in `src/assets/main.css` and `src/shared/brand.ts`.\n\n**Decided (2026-11-24):** the colours, type sizes and weights, shadows and the single corner radius. **Still open:** the icon set, and a proper motion pass at the end of the phase. The office's sliding filter pill and its pinned buttons are on trial. The system font stays until a typeface is chosen: Apple's own is not licensed for the web.",
     "keyCharacteristics": [
-      "A light ground with strong contrast, and dark and high contrast appearances.",
-      "Each business's colours arrive as variables; Stellara's violet is only the fallback.",
-      "Rows on thin rules under tinted bands, with numbers that line up in columns.",
+      "A cool light ground with white cards, and dark and high contrast appearances.",
+      "Each business's colours arrive as variables; Stellara's indigo is only the base.",
+      "Rows in cards under quiet headings, with numbers that line up in columns.",
+      "One corner radius, two weights, one soft shadow.",
       "The total and the next step stay pinned together."
     ],
     "rules": [
@@ -487,18 +920,23 @@
         "section": "colors"
       },
       {
-        "name": "The Four Flags Rule",
-        "body": "On the office's order flags, only Late, Cancel, No price and Request have colour. Status (New, Invoiced, Delivered, Canceled) is plain grey text; Note and Changes are neutral. New is not said in lists.",
+        "name": "The Flags Rule",
+        "body": "On the office's flags, colour means someone must act (Late, Cancel, No price, Request) or that the order changed (Changes, teal). Status is muted text and a note is neutral. New is said only under All; elsewhere the row's button says it.",
+        "section": "colors"
+      },
+      {
+        "name": "The Same Badge Rule",
+        "body": "Sent, Invoiced, Delivered and Canceled look the same to the chef and the office: blue, green, neutral, neutral.",
         "section": "colors"
       },
       {
         "name": "The Never Colour Alone Rule",
-        "body": "Every flag has a word and an icon. A day that already has an order has a dot and is announced; a chosen option is also announced (`aria-pressed`, `aria-checked` or `aria-current`).",
+        "body": "Every flag has an icon and a word. In the office's table a note is an icon alone, named for a screen reader and on hover. A day that already has an order has a dot and is announced; a chosen option is also announced (`aria-pressed`, `aria-checked` or `aria-current`).",
         "section": "colors"
       },
       {
         "name": "The Edge Rule",
-        "body": "A live control's border reaches 3:1 against `ground` and `well` in every appearance. Rules between rows stay lighter.",
+        "body": "The border of a field reaches 3:1 against `ground` and `well` in every appearance. Rules between rows, and the line round a card, stay lighter.",
         "section": "colors"
       },
       {
@@ -508,17 +946,22 @@
       },
       {
         "name": "The Whole Name Rule",
-        "body": "A product name wraps and is never cut off, at any text size, in either language. In the office's desk table only, a location may end after two lines and the client and sender after one, with the full text in the open order and on hover.",
+        "body": "A product name wraps and is never cut off, at any text size, in either language. In the office's desk table only, a location may end after two lines and the client after one, with the full text in the open order and on hover.",
         "section": "typography"
       },
       {
-        "name": "The Plain Lead-In Rule",
-        "body": "A short phrase above a large name (\"Delivery to\", \"Send this order for\") is plain muted text, not small capitals.",
+        "name": "The Plain Number Rule",
+        "body": "Order numbers are written without a #.",
         "section": "typography"
       },
       {
         "name": "The Pinned Total Rule",
-        "body": "The total sits beside its main action and neither moves as the order changes. A total that leaves something out says \"so far\" in the office and counts it in the ordering bar.",
+        "body": "The total sits beside its main action and neither moves as the order changes. A total that leaves something out says \"so far\" beside the action, and \"Partial\" in the office's table.",
+        "section": "layout"
+      },
+      {
+        "name": "The Phone Rows Rule",
+        "body": "Decoration never costs a phone a row. Roomier spacing starts at 640px.",
         "section": "layout"
       },
       {
@@ -533,20 +976,21 @@
       }
     ],
     "dos": [
-      "Do use the token utilities (`bg-brand`, `text-brand-text`, `border-edge`, `bg-tap`), so every business, appearance and text size works at once.",
+      "Do use the token utilities (`bg-brand`, `text-brand-text`, `border-card-line`, `bg-key`), so every business, appearance and text size works at once.",
       "Do check each screen at 320px and at phone, tablet and desk widths, in Spanish, at Largest, and in all three appearances.",
-      "Do show the price before anything is sent: ink at 600, with the unit in muted text.",
+      "Do show the price before anything is sent, in ink, with the unit in muted text.",
       "Do put colour where something needs a person, and leave the rest of the office's list in grey.",
-      "Do use Spanish's fewest clear words, and size shared controls for the longer language."
+      "Do use the fewest clear words in both languages, and size shared controls for the longer one."
     ],
     "donts": [
       "Don't write a business's colours, logo or name into code, styles or this file. They come from the database.",
-      "Don't colour the usual quantity, or the office's status, Note and Changes.",
+      "Don't colour the usual quantity, or the office's status and notes.",
       "Don't put a logo in a top bar.",
-      "Don't turn order or product lists into a grid of cards or a status board.",
-      "Don't use `line` for a control's border.",
-      "Don't rely on hover, or add motion that delays an action.",
-      "Don't treat the typeface, icons, depth or animation here as decided."
+      "Don't turn order or product lists into a grid of cards or a status board. A card holds a list; it is not a tile.",
+      "Don't add another radius, weight or shadow.",
+      "Don't use `line` for a field's border.",
+      "Don't rely on hover, animate a list, or add motion that delays an action.",
+      "Don't load a web font or any other file from an outside service."
     ]
   }
 }
