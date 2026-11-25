@@ -5,9 +5,12 @@ import { undoUntil } from '@core/orderStatus'
 import type { OfficeOrder } from '../../model'
 
 /** Whether the order's confirmation can still be taken back; turns false by itself when the time has passed. */
-export function useUndoWindow(order: () => OfficeOrder): Readonly<Ref<boolean>> {
+export function useUndoWindow(order: () => OfficeOrder | undefined): Readonly<Ref<boolean>> {
   const open = ref(false)
-  const until = computed(() => undoUntil(order()))
+  const until = computed(() => {
+    const open = order()
+    return open && undoUntil(open)
+  })
   let timer: ReturnType<typeof setTimeout> | undefined
 
   watch(

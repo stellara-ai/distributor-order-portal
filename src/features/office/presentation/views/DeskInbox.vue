@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
+import { printPdf } from '@/shared/printPdf'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
@@ -19,6 +20,7 @@ import SearchPlaceholder from '../components/SearchPlaceholder.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
+import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 
@@ -64,6 +66,7 @@ const selectedReference = computed(() => {
 })
 const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
 const editing = useLineEditing(selected)
+const invoice = useInvoice(selected)
 
 function select(reference: string) {
   return router.replace({ query: { ...route.query, order: reference } })
@@ -305,9 +308,12 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :answering="office.answering.value"
             :answer-failed="office.answerFailed.value"
             :undoing="office.undoing.value"
+            :invoice="invoice.state.value"
             @confirm="confirm(selected.reference)"
             @answer="office.answerCancel(selected, $event)"
             @undo="undo(selected)"
+            @print="printPdf"
+            @retry-invoice="invoice.retry"
           />
         </div>
       </aside>

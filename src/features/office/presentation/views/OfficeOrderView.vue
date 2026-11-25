@@ -4,12 +4,14 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
+import { printPdf } from '@/shared/printPdf'
 import { useDesk } from '@/shared/useDesk'
 import { isLate, nextToConfirm, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
+import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 
@@ -31,6 +33,7 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { or
 
 const order = computed(() => office.all.value.find((item) => item.reference === props.reference))
 const editing = useLineEditing(order)
+const invoice = useInvoice(order)
 
 async function confirm(reference: string) {
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
@@ -81,9 +84,12 @@ async function confirm(reference: string) {
         :answering="office.answering.value"
         :answer-failed="office.answerFailed.value"
         :undoing="office.undoing.value"
+        :invoice="invoice.state.value"
         @confirm="confirm(order.reference)"
         @answer="office.answerCancel(order, $event)"
         @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
+        @print="printPdf"
+        @retry-invoice="invoice.retry"
       />
     </template>
   </OfficeLayout>

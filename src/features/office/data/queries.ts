@@ -6,6 +6,7 @@ import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 import { UndoExpiredError } from '@core/orderStatus'
 
+import type { OfficeOrder } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import { useOfficeSource } from './source'
 
@@ -137,6 +138,21 @@ export function useMoveDelivery() {
       void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
+/** The invoice of the order given, if any; read again when the order it was drawn from changes. */
+export function useInvoiceQuery(order: Ref<OfficeOrder | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'invoice', order.value?.reference, order.value?.revision, order.value?.status]),
+    queryFn: () => {
+      if (!order.value) throw new Error('No order to read the invoice of.')
+      return source.getInvoice(order.value.reference)
+    },
+    enabled: computed(() => order.value !== undefined),
+    // It does not change until the order does.
+    staleTime: Infinity,
   })
 }
 

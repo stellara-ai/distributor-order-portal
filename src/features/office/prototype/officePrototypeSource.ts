@@ -14,6 +14,7 @@ import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderType
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { OfficeSource } from '../data/source'
 import type { OfficeOrder } from '../model'
+import { prototypeInvoice } from './prototypeInvoice'
 
 /** A line the office added and took back to zero leaves the order. */
 const stillThere = (line: { quantity: number; added?: unknown }) => line.quantity > 0 || line.added === undefined
@@ -148,6 +149,13 @@ export function createOfficePrototypeSource(
     addLine: (reference, revision, line) => call(() => add(reference, revision, line), 400),
     answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
     moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
+    getInvoice: async (reference) => {
+      await pause()
+      if (options.isOffline()) throw new PrototypeNetworkError()
+      const order = book.allOrders().find((item) => item.reference === reference)
+      if (!order) throw new Error(`No order ${reference} in the prototype.`)
+      return prototypeInvoice(withLocation(order))
+    },
     getCatalog: (locationId) =>
       call(() => {
         const location = locations.get(locationId)
