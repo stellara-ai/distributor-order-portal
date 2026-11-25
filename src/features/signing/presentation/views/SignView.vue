@@ -15,10 +15,11 @@ import { smallPhoto } from './photo'
 import { useSigning } from './useSigning'
 
 /**
- * Signing one invoice, held in the hand or on a desk: did everything arrive, then who is
- * signing, then the signature, checked before it is saved. The total never changes here.
- * The client's own device asks only what can be true: before the delivery day, only that
- * they signed.
+ * The client signs one invoice on their own phone or computer: did everything arrive, then who
+ * is signing, then the signature, checked before it is saved. Before the delivery day it asks
+ * only that they sign, as nothing has arrived. The office signs nothing: it marks the order
+ * delivered, signed on paper or under the signature the client already gave. The total never
+ * changes here.
  */
 const props = defineProps<{ reference: string; role: SigningRole }>()
 
@@ -32,7 +33,10 @@ const pad = useTemplateRef('pad')
 const signed = ref(false)
 const photoFailed = ref(false)
 
-const title = computed(() => (invoice.value ? t('signing.title', { number: invoice.value.number }) : t('signing.sign')))
+const title = computed(() => {
+  if (props.role === 'staff') return t('signing.markDelivered')
+  return invoice.value ? t('signing.title', { number: invoice.value.number }) : t('signing.sign')
+})
 usePageTitle(() => title.value)
 
 const home = computed<RouteLocationRaw>(() =>
@@ -47,7 +51,7 @@ watch(
 )
 
 function back() {
-  if (step.value === 'ask' || (step.value === 'sign' && invoice.value?.may === 'early')) void router.push(home.value)
+  if (step.value === 'ask' || step.value === 'paper' || (step.value === 'sign' && invoice.value?.may === 'early')) void router.push(home.value)
   else signing.back()
 }
 
@@ -113,7 +117,6 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
           <button type="button" :class="big" class="bg-brand text-on-brand active:bg-brand-press" @click="signing.answer('all_received')">{{ t('signing.everything') }}</button>
           <button type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="step = 'check'">{{ t('signing.check') }}</button>
           <button type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="signing.answer('not_checked')">{{ t('signing.cannotCheck') }}</button>
-          <button v-if="role === 'staff'" type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="step = 'paper'">{{ t('signing.paper') }}</button>
         </section>
 
         <section v-else-if="step === 'check'" class="mt-6">
@@ -131,41 +134,32 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
 
         <section v-else-if="step === 'sign'" class="mt-6 space-y-5">
           <p class="rounded-lg bg-well px-4 py-3 font-semibold">{{ outcomeText }}</p>
-          <!-- The client signed before: what arrived goes under that signature, or a new one. -->
-          <div v-if="invoice.early && role === 'staff'" class="space-y-2">
-            <p>{{ t('signing.already', { name: invoice.early.signerName, time: format.dateTime(invoice.early.signedAt) }) }}</p>
-            <button type="button" class="pressable min-h-12 w-full rounded-lg border px-4" :class="signing.useEarly.value ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key active:bg-tap'" :aria-pressed="signing.useEarly.value" @click="signing.useEarly.value = !signing.useEarly.value">
-              {{ t('signing.useEarly') }}
-            </button>
-          </div>
-          <template v-if="!signing.useEarly.value">
             <div>
               <h2 class="mb-2 text-xl font-semibold">{{ t('signing.who') }}</h2>
               <SignerChoice
-                :self="invoice.self"
+                :self="invoice.self ?? ''"
                 :signers="invoice.signers"
                 :contact-id="signing.contactId.value"
-                :name="signing.name.value"
-                @contact="(id) => ((signing.contactId.value = id), (signing.name.value = ''))"
-                @name="(name) => ((signing.name.value = name), (signing.contactId.value = undefined))"
+                @contact="(id) => (signing.contactId.value = id)"
               />
             </div>
             <div>
               <h2 class="mb-2 text-xl font-semibold">{{ t('signing.sign') }}</h2>
               <SignaturePad ref="pad" :disabled="signing.saving.value" @change="(empty) => (signed = !empty)" />
             </div>
-          </template>
-          <p v-if="signing.signerReady.value && (signed || signing.useEarly.value)" class="text-muted [overflow-wrap:anywhere]">{{ t('signing.lockedAfter', { name: signing.signerName.value }) }}</p>
+          <p v-if="signing.signerReady.value && signed" class="text-muted [overflow-wrap:anywhere]">{{ t('signing.lockedAfter', { name: signing.signerName.value }) }}</p>
         </section>
 
         <section v-else class="mt-6 space-y-4">
-          <h2 class="text-2xl font-semibold">{{ t('signing.paper') }}</h2>
-          <label class="pressable flex min-h-14 w-full cursor-pointer items-center justify-center rounded-lg border border-key-edge bg-key px-4 active:bg-tap">
+          <p class="rounded-lg bg-well px-4 py-3 font-semibold">
+            {{ invoice.early ? t('signing.already', { name: invoice.early.signerName, time: format.dateTime(invoice.early.signedAt) }) : t('signing.paper') }}
+          </p>
+          <label v-if="!invoice.early" class="pressable flex min-h-14 w-full cursor-pointer items-center justify-center rounded-lg border border-key-edge bg-key px-4 active:bg-tap">
             <input type="file" accept="image/*" capture="environment" class="sr-only" @change="takePhoto" />
             <span>{{ signing.photo.value ? t('signing.photoTaken') : t('signing.photo') }}</span>
           </label>
           <p v-if="photoFailed" class="font-semibold text-problem" role="alert">{{ t('signing.photoFailed') }}</p>
-          <p class="text-muted">{{ t('signing.paperLocked') }}</p>
+          <p class="text-muted">{{ t('signing.markLocked') }}</p>
         </section>
 
         <div v-if="step === 'sign' || step === 'paper'" class="mt-5">
@@ -174,11 +168,11 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
           <button
             type="button"
             :class="main"
-            :disabled="!online || signing.saving.value || (step === 'sign' && (!signing.signerReady.value || (!signed && !signing.useEarly.value)))"
+            :disabled="!online || signing.saving.value || (step === 'sign' && (!signing.signerReady.value || !signed))"
             :aria-busy="signing.saving.value"
             @click="signing.record(pad?.image())"
           >
-            {{ signing.saving.value ? t('signing.saving') : t('signing.save') }}
+            {{ signing.saving.value ? t('signing.saving') : role === 'staff' ? t('signing.markDelivered') : t('signing.save') }}
           </button>
         </div>
       </template>
