@@ -29,7 +29,7 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 - `check_domain_status` reports email as verified or not, with every record it needs and each one's state. It is read-only.
 - Sending only needs SPF, DKIM and DMARC on the root domain, and no MX. Docs: connect the root domain, not a subdomain; a domain keeps one SPF record.
 - A verified domain has no sender until one is created. `create_email_channel` creates it with the name recipients see. It also calls it an inbox, but without an MX record nothing arrives there, so set a reply-to address.
-- LAMO: `lamodistributor.com` is verified and needs no DNS change. Its one sender, `portal@`, was created 2026-11-25. No email has been sent from it yet.
+- LAMO: `lamodistributor.com` is verified and needs no DNS change. Its one sender, `portal@`, was created 2026-11-25, and sign-in codes sent from it arrived the same day, one timed by the owner at about 7 seconds.
 
 **Sender identities in the agency account today**
 
@@ -50,13 +50,16 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 
 - Several `stellarasystems.com` senders show the display name "Stellara Legal". Likely a leftover setting. Not changed.
 
+**API host (verified 2026-11-25)**
+
+- The host is the agency's white-label app address, `https://app.stellarasystems.com`, for a sub-account too. The key is made inside the sub-account with the Admin role. Codes sent this way carried the sub-account's own sender.
+
 ## UNVERIFIED
 
 - How the send endpoint chooses the sender when the template does not set one.
 - Whether the recipient must already exist as a contact.
 - Whether a contact who unsubscribed from marketing still receives API-sent email. If not, Votel cannot be used for sign-in codes.
 - Time from API call to delivery.
-- The account's API host address: `https://app.stellarasystems.com` answers 401 without a key (2026-11-25). Not yet tried with a key of LAMO's account.
 
 Checks for these are in the stage-two test prompt (see `docs/hosting-test.md`).
 

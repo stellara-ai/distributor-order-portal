@@ -41,7 +41,7 @@ What per-client copies require:
 
 ## Email sending cost
 
-- Read from `get_my_account_plan` in LAMO's account, 2026-11-25: a free internal plan, 999,999 emails included, then $0.00 each, with a $0 wallet. The help docs do not say whether sending works at a $0 balance; the first real send settles it.
+- Read from `get_my_account_plan` in LAMO's account, 2026-11-25: a free internal plan, 999,999 emails included, then $0.00 each, with a $0 wallet. The help docs do not say whether sending works at a $0 balance. On this plan it does: sign-in codes arrived the same day.
 
 ## UNVERIFIED
 
