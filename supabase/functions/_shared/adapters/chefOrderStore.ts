@@ -18,8 +18,11 @@ const locationRow = z.object({
   business_id: z.string(),
   client_id: z.string(),
   price_list_id: z.string().nullable(),
-  clients: z.object({ price_list_id: z.string().nullable() }),
-  businesses: z.object({ time_zone: z.string(), delivery_weekdays: z.array(weekday), delivery_times: deliverySetting }),
+  // A location belongs to its business through its client.
+  clients: z.object({
+    price_list_id: z.string().nullable(),
+    businesses: z.object({ time_zone: z.string(), delivery_weekdays: z.array(weekday), delivery_times: deliverySetting }),
+  }),
 })
 const memberRow = z.object({ name: z.string(), email: z.string(), phone: z.string().nullable() })
 const productRows = z.array(z.object({ id: z.string(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
@@ -61,7 +64,7 @@ export function createChefOrderStore({ asPerson, asServer, userId, via }: { asPe
   async function location(locationId: string) {
     const result = await asPerson
       .from('locations')
-      .select('business_id, client_id, price_list_id, clients (price_list_id), businesses (time_zone, delivery_weekdays, delivery_times)')
+      .select('business_id, client_id, price_list_id, clients (price_list_id, businesses (time_zone, delivery_weekdays, delivery_times))')
       .eq('id', locationId)
       .eq('active', true)
       .maybeSingle()
@@ -91,7 +94,7 @@ export function createChefOrderStore({ asPerson, asServer, userId, via }: { asPe
         .maybeSingle()
       const member = rowsOf('the membership', memberRow.nullable(), result)
       if (!member) return undefined
-      const { time_zone: timeZone, delivery_weekdays: deliveryWeekdays, delivery_times: deliveryTimes } = found.businesses
+      const { time_zone: timeZone, delivery_weekdays: deliveryWeekdays, delivery_times: deliveryTimes } = found.clients.businesses
       return {
         person: { name: member.name, email: member.email, ...(member.phone ? { phone: member.phone } : {}) },
         today: new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date()),
