@@ -2,3 +2,8 @@
 # Settings not listed here use the CLI defaults:
 # https://supabase.com/docs/guides/local-development/cli/config
 project_id = "distributor-order-portal"
+
+# Called by Supabase Auth's Send Email hook, which sends no user's token.
+# The function checks the hook's signature itself.
+[functions.send-email]
+verify_jwt = false

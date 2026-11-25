@@ -1,6 +1,6 @@
 {
   "extends": "@vue/tsconfig/tsconfig.dom.json",
-  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "supabase/functions/_shared/core/**/*"],
+  "include": ["env.d.ts", "src/**/*", "src/**/*.vue", "supabase/functions/_shared/core/**/*", "supabase/functions/_shared/adapters/**/*"],
   "exclude": ["src/**/__tests__/*", "supabase/functions/**/__tests__/*"],
   "compilerOptions": {
     "strict": true,
