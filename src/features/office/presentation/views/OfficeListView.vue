@@ -70,7 +70,7 @@ const view = computed(() =>
             <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'">
               {{ order.location.name }}
             </span>
-            <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.clientName }}</span>
+            <span class="block text-sm text-muted [overflow-wrap:anywhere]"><span class="tabular font-strong text-ink">{{ order.reference }}</span>{{ t('order.summary.separator') }}{{ order.location.clientName }}</span>
             <!-- One date per row: when a delivered order arrived (its flag says Delivered), otherwise the day it is due. -->
             <span
               class="tabular mt-0.5 block text-sm"

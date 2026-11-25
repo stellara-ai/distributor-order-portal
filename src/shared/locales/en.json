@@ -57,8 +57,7 @@
       "send": "Send",
       "back": "Go back"
     },
-    "number": "Order #{reference}",
-    "numberShort": "#{reference}",
+    "number": "Order {reference}",
     "sentOn": "Sent {time}",
     "sentBy": "by {name}",
     "deliveredOn": "Delivered {time}",
@@ -288,7 +287,6 @@
       "changed": "Changes"
     },
     "orderRef": "Order {reference}",
-    "number": "#{reference}",
     "view": "View",
     "partial": "Partial",
     "deliveredOn": "Delivered {time}",

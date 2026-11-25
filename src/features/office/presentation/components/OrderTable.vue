@@ -133,7 +133,7 @@ const sortButton =
             <span class="block truncate text-sm text-muted" :title="order.location.clientName">{{ order.location.clientName }}</span>
           </button>
         </td>
-        <td class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">{{ t('office.number', { reference: order.reference }) }}</td>
+        <td class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">{{ order.reference }}</td>
         <td class="px-2 py-2 max-wide:px-1.5 whitespace-nowrap">
           <span class="block" :class="isLate(order, today) ? 'text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
           <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>

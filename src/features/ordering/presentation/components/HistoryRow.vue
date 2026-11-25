@@ -45,7 +45,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
       :aria-haspopup="desk ? undefined : 'dialog'"
       @click="emit('open')"
     >
-      <span class="tabular text-base font-strong @min-[45rem]/olist:border-r @min-[45rem]/olist:border-line-strong">{{ t('order.numberShort', { reference: order.reference }) }}</span>
+      <span class="tabular text-base font-strong @min-[45rem]/olist:border-r @min-[45rem]/olist:border-line-strong">{{ order.reference }}</span>
       <span class="tabular ml-auto text-right text-lg @min-[45rem]/olist:order-3" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-strong'">{{ format.money(summary.total) }}</span>
       <span class="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-1.5 @min-[45rem]/olist:contents">
         <span class="min-w-0 text-sm @min-[45rem]/olist:order-2">
