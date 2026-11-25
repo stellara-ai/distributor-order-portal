@@ -151,6 +151,11 @@
     "historyShowOlder": "Show older orders ({n})",
     "historyChoose": "Choose an order to see it here.",
     "historyEmpty": "No orders yet for this location.",
+    "clear": {
+      "action": "Clear order",
+      "title": "Clear this order?",
+      "body": "Nothing to remove. | {n} item is removed. | {n} items are removed."
+    },
     "replaceTitle": "Replace your current order?",
     "replaceBody": "Your order has no products. | Your order has {n} product. It is replaced by this order's products. | Your order has {n} products. They are replaced by this order's products.",
     "replaceConfirm": "Replace",
@@ -502,6 +507,9 @@
     },
     "loading": "Loading…",
     "noAccess": "No business has given you access yet.",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "unsentErased": "Nothing unsent. | {n} unsent order will be erased. | {n} unsent orders will be erased.",
+    "eraseAndSignOut": "Erase and sign out",
+    "stay": "Stay"
   }
 }

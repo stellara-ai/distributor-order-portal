@@ -6,10 +6,13 @@ import type { AppLocale } from '@/shared/i18n'
 import type { Appearance, TextSize } from '@/shared/appearance'
 import { type StartView, usePreferencesStore } from '@/shared/preferences'
 import AppIcon from '@/shared/AppIcon.vue'
+import { useAccount } from '@/shared/account'
+import SignOut from '@/shared/SignOut.vue'
 
-/** The person's own choices: the screen language and the list ordering opens on. */
+/** The person's own choices: the screen language and the list ordering opens on, and the way to sign out. */
 const { t } = useI18n()
 const preferences = usePreferencesStore()
+const account = useAccount()
 /** "Open on" only matters to people who order, so the office's sheet leaves it out. */
 defineProps<{ showStartView?: boolean }>()
 
@@ -136,6 +139,7 @@ function startViewLabel(view: StartView): string {
         <p class="mt-2 text-sm text-muted">{{ t('settings.openOnHint') }}</p>
       </fieldset>
       <slot :close="() => dialog?.close()" />
+      <SignOut v-if="account" class="border-t border-line pt-4" :account="account" />
     </div>
   </dialog>
 </template>

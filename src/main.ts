@@ -7,9 +7,11 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { parseAppEnv } from './app/env'
 import { i18n } from './shared/i18n'
+import { createAccount } from './app/account'
 import { demo, router } from './app/router'
 import { markScrolling } from './app/scrollbars'
 import { guard } from './app/session'
+import { accountKey } from './shared/account'
 import { createSupabaseOffice, officeSourceKey } from './features/office'
 import { createSupabaseOrdering, orderingSourceKey } from './features/ordering'
 import { createSupabaseSession, sessionSourceKey } from './features/session'
@@ -34,6 +36,7 @@ if (!demo) {
   app.provide(sessionSourceKey, session)
   app.provide(orderingSourceKey, createSupabaseOrdering())
   app.provide(officeSourceKey, createSupabaseOffice())
+  app.provide(accountKey, createAccount(router, session))
   // Before the router starts, so no screen opens unguarded.
   guard(router, session, () => queryClient.clear())
 }

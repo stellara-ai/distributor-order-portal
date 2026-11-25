@@ -72,6 +72,8 @@ export interface OrderInHand {
   /** False until today's prices have arrived; no total is shown until then. */
   ready: boolean
   empty: boolean
+  /** A new order with something on it, not being sent: it can be emptied. */
+  clearable: boolean
   lines: { product: Product; quantity: Thousandths }[]
   /** Requests with a quantity. */
   requests: OfficeRequest[]

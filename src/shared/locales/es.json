@@ -151,6 +151,11 @@
     "historyShowOlder": "Ver pedidos anteriores ({n})",
     "historyChoose": "Elija un pedido para verlo aquí.",
     "historyEmpty": "Este local todavía no tiene pedidos.",
+    "clear": {
+      "action": "Vaciar pedido",
+      "title": "¿Vaciar el pedido?",
+      "body": "Nada que quitar. | Se quita {n} producto. | Se quitan {n} productos."
+    },
     "replaceTitle": "¿Reemplazar su pedido actual?",
     "replaceBody": "Su pedido no tiene productos. | Su pedido tiene {n} producto. Se reemplaza por los productos de este pedido. | Su pedido tiene {n} productos. Se reemplazan por los productos de este pedido.",
     "replaceConfirm": "Reemplazar",
@@ -502,6 +507,9 @@
     },
     "loading": "Cargando…",
     "noAccess": "Ninguna empresa le ha dado acceso todavía.",
-    "signOut": "Salir"
+    "signOut": "Salir",
+    "unsentErased": "Nada sin enviar. | Se borrará {n} pedido sin enviar. | Se borrarán {n} pedidos sin enviar.",
+    "eraseAndSignOut": "Borrar y salir",
+    "stay": "Quedarse"
   }
 }

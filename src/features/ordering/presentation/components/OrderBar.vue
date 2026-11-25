@@ -20,7 +20,7 @@ const props = defineProps<{
   hint?: string
   detail?: string
 }>()
-const emit = defineEmits<{ action: [] }>()
+const emit = defineEmits<{ action: []; clear: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -80,9 +80,11 @@ const extras = computed(() => {
     <CurrentOrderDrawer
       ref="drawer"
       :empty="order.empty"
+      :clearable="order.clearable"
       :lines="order.lines"
       :requests="order.requests"
       :summary="order.summary"
+      @clear="emit('clear')"
     />
   </div>
 </template>

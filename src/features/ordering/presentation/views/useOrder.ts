@@ -127,6 +127,9 @@ export function useOrder() {
   /** False until today's prices, and those of an order being changed, have arrived; until then no total is shown. */
   const ready = computed(() => catalog.data.value !== undefined && (!change.value || history.data.value !== undefined))
 
+  /** A new order, not one already sent, and no send of it being settled. */
+  const clearable = computed(() => !change.value && !isEmpty.value && !draft.value?.sending)
+
   const isEmpty = computed(() => summary.value.productCount === 0 && orderedRequests.value.length === 0)
 
   /**
@@ -173,6 +176,10 @@ export function useOrder() {
     return true
   }
 
+  function clear() {
+    if (draftKey.value && clearable.value) drafts.discard(draftKey.value)
+  }
+
   function leaveChange() {
     if (draftKey.value && change.value) drafts.leaveChange(draftKey.value)
   }
@@ -195,6 +202,8 @@ export function useOrder() {
     canAddTo,
     addTo,
     leaveChange,
+    clearable,
+    clear,
     products,
     productsById,
     usualQuantities,
