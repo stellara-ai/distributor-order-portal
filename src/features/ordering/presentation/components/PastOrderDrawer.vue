@@ -48,7 +48,7 @@ defineExpose({
       <template #close>
         <button
           type="button"
-          class="pressable -mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well"
+          class="pressable -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well"
           :aria-label="t('order.close')"
           @click="dialog?.close()"
         >

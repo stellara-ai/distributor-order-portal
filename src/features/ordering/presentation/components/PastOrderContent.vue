@@ -1,7 +1,9 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { cancelAsked } from '@core/cancelRequest'
+import { summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
@@ -11,8 +13,11 @@ import CancelState from './CancelState.vue'
 import OrderStatusChips from './OrderStatusChips.vue'
 import PastOrderLines from './PastOrderLines.vue'
 
-/** One of "Your orders" in full: what it holds, and what the chef may do with it. */
-defineProps<{
+/**
+ * One of "Your orders" in full. Its number, status, total and buttons stay in view; when it
+ * was sent, by whom, its products and its note scroll between them.
+ */
+const props = defineProps<{
   order: PastOrder
   headingId: string
   photos: ReadonlyMap<string, string>
@@ -25,19 +30,20 @@ const emit = defineEmits<{ change: []; withdraw: []; orderAgain: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
+const summary = computed(() => summarizeSentOrder(props.order))
 </script>
 
 <template>
   <div class="flex min-h-0 flex-col">
-    <header class="shrink-0 border-b border-line px-5 pt-4 pb-3 max-sm:px-4">
-      <div class="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
-        <h2 :id="headingId" class="text-2xl font-strong [overflow-wrap:anywhere]">{{ t('order.number', { reference: order.reference }) }}</h2>
-        <div class="flex items-center gap-2">
-          <OrderStatusChips :status="order.status" />
-          <slot name="close" />
-        </div>
+    <header class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line px-5 py-3 max-sm:px-4 max-sm:py-1.5">
+      <h2 :id="headingId" class="text-2xl font-strong [overflow-wrap:anywhere] max-sm:text-xl">{{ t('order.number', { reference: order.reference }) }}</h2>
+      <div class="ml-auto flex items-center gap-2">
+        <OrderStatusChips :status="order.status" />
+        <slot name="close" />
       </div>
-      <p class="mt-1 text-base">
+    </header>
+    <div class="scroll-fade min-h-0 flex-auto overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable] max-sm:py-2 max-sm:pr-[calc(1rem-var(--scroll-lane))] max-sm:pl-4">
+      <p class="text-base font-semibold">
         {{ format.day(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template>
       </p>
       <p class="text-sm text-muted">{{ t('order.sentOn', { time: format.dateTime(order.sentAt) }) }}</p>
@@ -49,18 +55,13 @@ const format = useFormat()
         {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
       </p>
       <CancelState :order="order" />
-    </header>
-    <PastOrderLines :order="order" :photos="photos" class="flex-auto px-5 py-2 max-sm:px-4" />
-    <div class="flex shrink-0 flex-col gap-2 border-t border-line p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-      <button
-        v-if="canChange"
-        type="button"
-        class="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand px-4 font-normal text-on-brand active:bg-brand-press hc:font-semibold"
-        @click="emit('change')"
-      >
-        <AppIcon name="edit" :size="20" />
-        <span>{{ changing ? t('order.change.resume') : t('order.change.start') }}</span>
-      </button>
+      <PastOrderLines :order="order" :photos="photos" class="mt-2 border-t border-line" />
+    </div>
+    <div class="flex shrink-0 flex-col gap-2 border-t border-line-strong px-5 pt-3 pb-4 max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
+      <p class="flex items-baseline justify-between gap-3">
+        <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
+        <span class="tabular text-xl" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-strong'">{{ format.money(summary.total) }}</span>
+      </p>
       <button
         v-if="cancelAsked(order)"
         type="button"
@@ -70,16 +71,29 @@ const format = useFormat()
         {{ t('order.cancel.withdraw') }}
       </button>
       <p v-if="withdrawFailed && cancelAsked(order)" class="text-center text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
-      <button
-        type="button"
-        class="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border px-4 font-normal disabled:opacity-60 hc:font-semibold"
-        :class="canChange ? 'border-edge bg-chosen text-ink active:bg-tap' : 'border-brand bg-brand text-on-brand active:bg-brand-press'"
-        :disabled="!canOrderAgain"
-        @click="emit('orderAgain')"
-      >
-        <AppIcon name="repeat" :size="20" />
-        <span>{{ t('order.orderAgain') }}</span>
-      </button>
+      <!-- Side by side; the narrowest phone at the largest text stacks them. -->
+      <div class="grid gap-2" :class="canChange ? 'grid-cols-2 @max-[17rem]/app:grid-cols-1' : ''">
+        <button
+          v-if="canChange"
+          type="button"
+          class="pressable flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg bg-brand px-2 font-normal text-on-brand active:bg-brand-press hc:font-semibold"
+          :aria-label="changing ? t('order.change.resume') : t('order.change.start')"
+          @click="emit('change')"
+        >
+          <AppIcon name="edit" :size="20" class="shrink-0" />
+          <span>{{ changing ? t('order.change.resumeShort') : t('order.change.startShort') }}</span>
+        </button>
+        <button
+          type="button"
+          class="pressable flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg border px-2 font-normal disabled:opacity-60 hc:font-semibold"
+          :class="canChange ? 'border-edge bg-chosen text-ink active:bg-tap' : 'border-brand bg-brand text-on-brand active:bg-brand-press'"
+          :disabled="!canOrderAgain"
+          @click="emit('orderAgain')"
+        >
+          <AppIcon name="repeat" :size="20" class="shrink-0" />
+          <span>{{ t('order.orderAgain') }}</span>
+        </button>
+      </div>
     </div>
   </div>
 </template>

@@ -195,6 +195,8 @@
     "change": {
       "start": "Change order",
       "resume": "Continue changing",
+      "startShort": "Change",
+      "resumeShort": "Continue",
       "addTo": "Add to order {reference}",
       "title": "Change order {reference}",
       "strip": "Changing order {reference}",

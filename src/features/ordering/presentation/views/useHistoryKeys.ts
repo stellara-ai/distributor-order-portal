@@ -39,8 +39,8 @@ export function useHistoryKeys({ listed, selected, desk, select }: {
     const at = buttons.indexOf(target)
     if (at !== -1 && (event.key === 'ArrowLeft' || event.key === 'Escape')) {
       if (selected.value) void focusRow(selected.value.reference)
-    } else if (at !== -1 && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-      buttons[at + (event.key === 'ArrowDown' ? 1 : -1)]?.focus()
+    } else if (at !== -1 && (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'ArrowRight')) {
+      buttons[at + (event.key === 'ArrowUp' ? -1 : 1)]?.focus()
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       move(event.key === 'ArrowDown' ? 1 : -1)
     } else if (event.key === 'ArrowRight' && desk.value && buttons[0]) {
