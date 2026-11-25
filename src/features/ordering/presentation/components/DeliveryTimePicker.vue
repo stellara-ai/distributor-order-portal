@@ -82,11 +82,11 @@ const off = 'border-key-edge bg-key text-ink active:bg-tap'
           :checked="isChosen(item.time)"
           @change="emit('choose', item.time)"
         />
-        <span class="text-base font-bold">{{ item.label }}</span>
+        <span class="text-[1rem] leading-tight font-bold">{{ item.label }}</span>
         <span v-if="item.hours" class="tabular text-sm text-balance">{{ item.hours }}</span>
       </label>
       <button v-if="exactTimes.length > 0" type="button" aria-haspopup="dialog" :class="[tile, 'min-h-14', exactAt ? on : off]" @click="openTimes">
-        <span class="text-base font-bold">{{ t('deliveryTime.exact') }}</span>
+        <span class="text-[1rem] leading-tight font-bold">{{ t('deliveryTime.exact') }}</span>
         <span v-if="exactAt" class="tabular text-sm">{{ t('deliveryTime.chosenExact', { time: format.time(exactAt) }) }}</span>
       </button>
     </div>
