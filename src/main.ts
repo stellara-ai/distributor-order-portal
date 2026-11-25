@@ -10,6 +10,8 @@ import { i18n } from './shared/i18n'
 import { demo, router } from './app/router'
 import { markScrolling } from './app/scrollbars'
 import { guard } from './app/session'
+import { createSupabaseOffice, officeSourceKey } from './features/office'
+import { createSupabaseOrdering, orderingSourceKey } from './features/ordering'
 import { createSupabaseSession, sessionSourceKey } from './features/session'
 
 // Stops here, naming the setting, if this copy of the app was built without one.
@@ -30,7 +32,9 @@ const app = createApp(App).use(createPinia()).use(i18n)
 if (!demo) {
   const session = createSupabaseSession()
   app.provide(sessionSourceKey, session)
+  app.provide(orderingSourceKey, createSupabaseOrdering())
+  app.provide(officeSourceKey, createSupabaseOffice())
   // Before the router starts, so no screen opens unguarded.
-  guard(router, session)
+  guard(router, session, () => queryClient.clear())
 }
 app.use(router).use(VueQueryPlugin, { queryClient }).mount('#app')
