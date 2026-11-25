@@ -67,11 +67,12 @@ const later = computed(() => !props.choices.includes(props.chosen))
         <span v-if="later" class="tabular text-base font-bold">{{ format.dayOfMonth(chosen) }}</span>
       </button>
     </div>
+    <!-- The days with a tile of their own are off in it: they are chosen there. -->
     <DateSheet
       ref="sheet"
       :chosen="chosen"
       :today="today"
-      :allowed="(day) => mayDeliverOn(day, today, deliveryWeekdays)"
+      :allowed="(day) => !choices.includes(day) && mayDeliverOn(day, today, deliveryWeekdays)"
       :days-with-orders="daysWithOrders"
       @choose="emit('choose', $event)"
     />
