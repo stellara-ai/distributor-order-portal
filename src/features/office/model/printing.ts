@@ -8,3 +8,9 @@ export interface Printer {
 
 /** What became of sending to a printer. `sent`: its email was accepted; nothing says whether paper came out. */
 export type PrintState = 'sending' | 'sent' | 'offline' | 'failed'
+
+/** An invoice that did not print by itself: its email was not accepted. */
+export interface PrintProblem {
+  reference: string
+  number: string
+}

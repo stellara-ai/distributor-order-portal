@@ -39,7 +39,7 @@ export interface OfficeOrderStore {
   product(locationId: string, productId: string): Promise<PricedProduct | undefined>
   save(save: OfficeSave): Promise<void>
   confirm(reference: string, revision: number): Promise<void>
-  undo(reference: string): Promise<void>
+  undo(reference: string, confirmedAt?: string): Promise<void>
   saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<void>
 }
 
@@ -152,8 +152,8 @@ export async function confirmOrder(store: OfficeOrderStore, input: unknown) {
 
 /** Two minutes from invoicing, by the database's clock. Doing it again changes nothing. */
 export async function undoConfirm(store: OfficeOrderStore, input: unknown) {
-  const { reference } = parsed(undoInput, input)
-  await store.undo(reference)
+  const { reference, confirmedAt } = parsed(undoInput, input)
+  await store.undo(reference, confirmedAt)
   return { reference }
 }
 

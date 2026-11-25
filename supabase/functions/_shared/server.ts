@@ -37,7 +37,7 @@ function refuse(code: Refusal): Response {
 }
 
 /** The default key of the set Supabase provides, or the one from before the sets. */
-function projectKey(set: string, single: string): string {
+export function projectKey(set: string, single: string): string {
   const keys = Deno.env.get(set)
   const key: unknown = keys ? JSON.parse(keys).default : Deno.env.get(single)
   if (typeof key !== 'string' || !key) throw new Error(`${set} is not set`)

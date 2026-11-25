@@ -11,6 +11,7 @@ enableAutoUnmount(afterEach)
 
 const order: OfficeOrder = {
   reference: '1042',
+  invoiced: false,
   locationId: 'kitchen',
   location: { id: 'kitchen', name: 'Main kitchen', clientName: 'The hospital group' },
   placedBy: { name: 'Ana Ruiz', email: 'ana@example.com' },

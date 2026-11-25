@@ -53,3 +53,11 @@ export function invoiceReady(order: InvoiceableOrder & { confirmedAt?: string },
   const until = undoUntil(order)
   return canBeIssued(order) && (until === undefined || Date.parse(now) > Date.parse(until))
 }
+
+/** A confirmed order's invoice should exist within minutes of its time to undo. Past this, something is stuck. */
+export const OVERDUE_MS = 5 * 60_000
+
+/** Whether a confirmed order has waited too long for its invoice. */
+export function isOverdue(order: InvoiceableOrder & { confirmedAt?: string }, now: number): boolean {
+  return order.status === 'confirmed' && order.confirmedAt !== undefined && canBeIssued(order) && now - Date.parse(order.confirmedAt) > OVERDUE_MS
+}

@@ -5,6 +5,7 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
+import { ConnectionError } from '@/shared/connectionError'
 import { isStale, isUndoExpired, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { Undoable } from '../../model/notice'
@@ -125,12 +126,15 @@ export function useOffice() {
   async function undo({ references, label }: Undoable): Promise<boolean> {
     if (undoConfirm.isPending.value) return false
     try {
-      for (const reference of references) await undoConfirm.mutateAsync(reference)
+      for (const reference of references) {
+        await undoConfirm.mutateAsync({ reference, confirmedAt: all.value.find((order) => order.reference === reference)?.confirmedAt })
+      }
       notice.show({ kind: 'undone', references, label })
       movedOn()
       return true
     } catch (error) {
-      notice.show({ kind: isUndoExpired(error) ? 'undoExpired' : 'undoFailed', references, label })
+      const kind = isUndoExpired(error) ? 'undoExpired' : isStale(error) ? 'undoChanged' : error instanceof ConnectionError ? 'undoUnknown' : 'undoFailed'
+      notice.show({ kind, references, label })
       return false
     }
   }

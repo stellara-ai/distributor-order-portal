@@ -10,7 +10,7 @@ const today = '2026-11-25'
 function orders(): OfficeOrder[] {
   return (['demo', 'worst'] as const).flatMap((id) => {
     const { history, officeLocations } = buildDataset(id, today)
-    return Object.values(history).flat().map((order) => ({ ...order, location: officeLocations.find(({ id: location }) => location === order.locationId)! }))
+    return Object.values(history).flat().map((order) => ({ ...order, location: officeLocations.find(({ id: location }) => location === order.locationId)!, invoiced: true }))
   })
 }
 

@@ -59,7 +59,7 @@ export function useUndoConfirm() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (reference: string) => source.undoConfirm(reference),
+    mutationFn: ({ reference, confirmedAt }: { reference: string; confirmedAt?: string }) => source.undoConfirm(reference, confirmedAt),
     retry: 0,
     onError: (error) => {
       console.error('Undoing the confirmation failed', error)
@@ -151,8 +151,9 @@ export function useInvoiceQuery(order: Ref<OfficeOrder | undefined>) {
       return source.getInvoice(order.value.reference)
     },
     enabled: computed(() => order.value !== undefined),
-    // It does not change until the order does.
+    // It does not change until the order does. Until the server has issued it, it is asked for again.
     staleTime: Infinity,
+    refetchInterval: ({ state }) => (state.data === null ? 10_000 : false),
   })
 }
 
@@ -196,4 +197,10 @@ export function usePrintInvoice() {
     retry: 0,
     onError: (error) => console.error('Sending the invoice to the printer failed', error),
   })
+}
+
+/** Refreshed with the orders, so a print that failed is seen while the inbox is open. */
+export function usePrintProblemsQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'print-problems'], queryFn: () => source.listPrintProblems(), refetchInterval: 60_000 })
 }

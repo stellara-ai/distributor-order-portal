@@ -398,6 +398,8 @@
       "see": "Ver pedido",
       "moved": "Día cambiado",
       "undone": "Factura deshecha",
+      "undoUnknown": "Sin respuesta. Revise si se deshizo.",
+      "undoChanged": "No se deshizo. El pedido cambió.",
       "undoExpired": "Ya no se puede deshacer."
     },
     "soFar": "por ahora",
@@ -448,6 +450,10 @@
       "failed": "No se guardó. Inténtelo de nuevo."
     },
     "clients": "1 cliente | {n} clientes",
+    "problems": {
+      "notIssued": "El pedido {reference} aún no tiene factura",
+      "notPrinted": "La factura {number} no se envió a la impresora"
+    },
     "print": {
       "local": "Impresión local",
       "remote": "Impresoras remotas",

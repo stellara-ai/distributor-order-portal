@@ -69,7 +69,8 @@ export const addLineInput = z.object({
 export const answerCancelInput = z.object({ ...seen, cancel: z.boolean() })
 export const moveDeliveryInput = z.object({ ...seen, day })
 export const confirmInput = z.object(seen)
-export const undoInput = z.object({ reference })
+/** The confirmation it takes back, as the screen knows it, so it never takes back a later one. */
+export const undoInput = z.object({ reference, confirmedAt: z.iso.datetime({ offset: true }).optional() })
 export const printInput = z.object({ reference, printerId: z.uuid(), submitKey: z.uuid() })
 const range = z.object({ offered: z.boolean(), from: clock, to: clock })
 export const deliveryTimesInput = z.object({ periods: z.object({ morning: range, afternoon: range, evening: range }), exact: range })

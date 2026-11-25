@@ -7,7 +7,7 @@ import type { Catalog } from '@/shared/catalogTypes'
 import type { OfficeOrder, OfficeSession } from '../model'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
-import type { Printer } from '../model/printing'
+import type { Printer, PrintProblem } from '../model/printing'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -23,8 +23,8 @@ export interface OfficeSource {
   listOrders(): Promise<OfficeOrder[]>
   /** Confirms a sent order as the office saw it: refused when it changed since, when nothing on it has a price, or while the kitchen asks to cancel it. Safe to call again: a confirmed order stays confirmed. */
   confirmOrder(reference: string, revision: number): Promise<OfficeOrder>
-  /** Takes back a confirmation, for two minutes. Safe to call again: a sent order stays sent. */
-  undoConfirm(reference: string): Promise<OfficeOrder>
+  /** Takes back the confirmation made at that time, for two minutes. Refused when there is a later one. Safe to call again: a sent order stays sent. */
+  undoConfirm(reference: string, confirmedAt?: string): Promise<OfficeOrder>
   /** Changes one line's quantity, removes it with a reason, or prices it. Refused when the order changed since the office saw it. */
   editLine(reference: string, revision: number, edit: OfficeLineEdit): Promise<OfficeOrder>
   /** Adds a product, on its own or in place of a line, which is kept as a substitution. Refused when the order changed since the office saw it. */
@@ -33,8 +33,10 @@ export interface OfficeSource {
   answerCancel(reference: string, revision: number, cancel: boolean): Promise<OfficeOrder>
   /** Moves an order not yet invoiced to another delivery day. Refused when the order changed since the office saw it, or while the kitchen asks to cancel it. */
   moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
-  /** The invoice of a confirmed order, once it can no longer be taken back and everything sent has a price. */
-  getInvoice(reference: string): Promise<OfficeInvoice>
+  /** The invoice of a confirmed order, once it can no longer be taken back and everything sent has a price. Null while the server has not issued it yet. */
+  getInvoice(reference: string): Promise<OfficeInvoice | null>
+  /** Invoices that should have printed by themselves and were not sent, until someone prints them. */
+  listPrintProblems(): Promise<PrintProblem[]>
   /** The printers invoices can be sent to, the default first. None: they print only here. */
   listPrinters(): Promise<Printer[]>
   /** Sends an order's issued invoice to a printer. Safe to call again with the same key: one press sends once. */

@@ -11,6 +11,7 @@ import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import { useDesk } from '@/shared/useDesk'
 import { useOfficeSessionQuery } from '../../data/queries'
+import InvoiceProblems from './InvoiceProblems.vue'
 import OfficeNotice from './OfficeNotice.vue'
 
 /**
@@ -83,6 +84,8 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
       <AppIcon name="offline" :size="20" />
       <span>{{ t('office.offline') }}</span>
     </p>
+
+    <InvoiceProblems />
 
     <main class="isolate min-h-0 flex-1">
       <slot />

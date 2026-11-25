@@ -10,6 +10,7 @@ function order(
   const { products = [[100, 1000]], requests = [], ...rest } = fields
   return {
     reference,
+    invoiced: false,
     locationId: `loc-${reference}`,
     placedBy: { name: 'Ana Ruiz', email: 'ana@example.com' },
     location: { id: `loc-${reference}`, name: `Kitchen ${reference}`, clientName: 'Client' },

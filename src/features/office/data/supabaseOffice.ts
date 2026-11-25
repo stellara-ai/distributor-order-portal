@@ -15,13 +15,22 @@ import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeOrder } from '../model'
 import type { OfficeSource } from './source'
 
-const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
+const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active)), invoices (status)'
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
 const officeRows = z.array(
-  orderRow.extend({ locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
+  orderRow.extend({ invoices: z.array(z.object({ status: z.string() })), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
 )
 
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), is_default: z.boolean() }))
+const printJobRows = z.array(
+  z.object({
+    automatic: z.boolean(),
+    status: z.string(),
+    attempts: z.number(),
+    invoice_id: z.string(),
+    invoices: z.object({ number: z.string(), orders: z.object({ reference: z.string() }) }),
+  }),
+)
 const printAnswer = z.object({ status: z.enum(['sending', 'sent']) })
 const changedOrder = z.object({ reference: z.string() })
 
@@ -32,10 +41,11 @@ function asTheScreensKnow(error: unknown): unknown {
   return error.refusal === 'undo_expired' ? new UndoExpiredError() : error
 }
 
-function officeOrder({ locations, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
+function officeOrder({ locations, invoices, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
   const reach = locations.location_contacts.find(({ role, active }) => active && role === 'orders')
   return {
     ...orderFrom(row),
+    invoiced: invoices.some(({ status }) => status === 'issued'),
     location: {
       id: locations.id,
       name: locations.name,
@@ -78,21 +88,29 @@ export function createSupabaseOffice(): OfficeSource {
     listOrders: () => orders(),
     getCatalog: createCatalogReader(),
     getDeliveryTimes: async () => (await placeOf('admin')).business.deliveryTimes,
-    async getInvoice(reference): Promise<OfficeInvoice> {
+    async getInvoice(reference): Promise<OfficeInvoice | null> {
       const { business } = await placeOf('admin')
       const [invoice, settings] = await Promise.all([
         api()
           .from('invoices')
-          .select(invoiceColumns)
+          .select(`pdf_path, imported, ${invoiceColumns}`)
           .eq('business_id', business.id)
           .eq('orders.reference', reference)
           .eq('status', 'issued')
-          .single(),
+          .maybeSingle(),
         api().from('business_settings').select('invoice_options').eq('business_id', business.id).single(),
       ])
       if (invoice.error) throw new Error(`Reading the invoice failed: ${invoice.error.code}`)
       if (settings.error) throw new Error(`Reading the invoice settings failed: ${settings.error.code}`)
-      const row = invoiceRow.parse(invoice.data)
+      if (invoice.data === null) return null
+      const row = invoiceRow.extend({ pdf_path: z.string().nullable(), imported: z.boolean() }).parse(invoice.data)
+      if (row.pdf_path) {
+        const kept = await api().storage.from('invoices').download(row.pdf_path)
+        if (kept.error) throw new Error('Reading the invoice PDF failed')
+        return { number: row.number, pdf: new Blob([kept.data], { type: 'application/pdf' }) }
+      }
+      // Issued a moment ago: its PDF is on the way. Only one from before the portal is drawn here.
+      if (!row.imported) return null
       const { name, address, email, phone, brand } = business
       const issuer = {
         name,
@@ -113,9 +131,26 @@ export function createSupabaseOffice(): OfficeSource {
       if (error) throw new Error(`Reading the printers failed: ${error.code}`)
       return printerRows.parse(data).map(({ id, name, is_default: isDefault }) => ({ id, name, isDefault }))
     },
+    async listPrintProblems() {
+      const { business } = await placeOf('admin')
+      const { data, error } = await api()
+        .from('print_jobs')
+        .select('automatic, status, attempts, invoice_id, invoices (number, orders (reference))')
+        .eq('business_id', business.id)
+        .in('status', ['failed', 'sent'])
+        .gte('created_at', new Date(Date.now() - 7 * 86_400_000).toISOString())
+        .order('created_at')
+        .limit(1000)
+      if (error) throw new Error(`Reading the prints failed: ${error.code}`)
+      const jobs = printJobRows.parse(data)
+      const sent = new Set(jobs.filter(({ status }) => status === 'sent').map((job) => job.invoice_id))
+      return jobs
+        .filter((job) => job.automatic && job.status === 'failed' && job.attempts >= 3 && !sent.has(job.invoice_id))
+        .map(({ invoices: { number, orders: order } }) => ({ number, reference: order.reference }))
+    },
     printInvoice: async (reference, printerId, submitKey) => printAnswer.parse(await callUseCase('print', 'printInvoice', { reference, printerId, submitKey })).status,
     confirmOrder: (reference, revision) => saved('confirmOrder', { reference, revision }),
-    undoConfirm: (reference) => saved('undoConfirm', { reference }),
+    undoConfirm: (reference, confirmedAt) => saved('undoConfirm', { reference, confirmedAt }),
     editLine: (reference, revision, edit) => saved('editLine', { reference, revision, edit }),
     addLine: (reference, revision, line) => saved('addLine', { reference, revision, line }),
     answerCancel: (reference, revision, cancel) => saved('answerCancel', { reference, revision, cancel }),

@@ -398,6 +398,8 @@
       "see": "See order",
       "moved": "Day changed",
       "undone": "Invoice undone",
+      "undoUnknown": "No answer. Check whether it was undone.",
+      "undoChanged": "Not undone. The order changed.",
       "undoExpired": "Too late to undo."
     },
     "soFar": "so far",
@@ -448,6 +450,10 @@
       "failed": "Not saved. Try again."
     },
     "clients": "1 client | {n} clients",
+    "problems": {
+      "notIssued": "Order {reference} has no invoice yet",
+      "notPrinted": "Invoice {number} was not sent to the printer"
+    },
     "print": {
       "local": "Local printing",
       "remote": "Remote printers",

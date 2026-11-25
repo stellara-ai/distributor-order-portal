@@ -43,7 +43,7 @@ export function createOfficePrototypeSource(
   function withLocation(order: PastOrder): OfficeOrder {
     const location = locations.get(order.locationId)
     if (!location) throw new Error(`Prototype order ${order.reference} names an unknown location.`)
-    return { ...order, location }
+    return { ...order, location, invoiced: order.status !== 'sent' && order.status !== 'canceled' }
   }
 
   // What the use case will do: confirm only what the office has seen. Confirming again is harmless.
@@ -161,6 +161,7 @@ export function createOfficePrototypeSource(
         { id: 'front', name: 'Front office', isDefault: true },
         { id: 'warehouse', name: 'Warehouse', isDefault: false },
       ]),
+    listPrintProblems: () => call(() => []),
     printInvoice: () => call(() => 'sent' as const, 900),
     getCatalog: (locationId) =>
       call(() => {

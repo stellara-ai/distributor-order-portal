@@ -147,8 +147,8 @@ describe('the rest', () => {
   })
 
   it('leaves the time to undo to the database', async () => {
-    await undoConfirm(store, { reference: '1001' })
-    expect(calls).toEqual([['undo', '1001']])
+    await undoConfirm(store, { reference: '1001', confirmedAt: '2026-11-26T15:00:00.123456+00:00' })
+    expect(calls).toEqual([['undo', '1001', '2026-11-26T15:00:00.123456+00:00']])
   })
 
   it('saves the delivery times whole, and none that end before they start', async () => {

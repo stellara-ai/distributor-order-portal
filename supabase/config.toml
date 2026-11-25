@@ -14,3 +14,8 @@ verify_jwt = true
 
 [functions.print]
 verify_jwt = true
+
+# Called by the database's clock, which sends no user's token. The function checks the
+# database's own secret itself.
+[functions.invoices]
+verify_jwt = false
