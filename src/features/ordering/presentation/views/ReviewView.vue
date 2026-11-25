@@ -26,6 +26,7 @@ import RequestRow from '../components/RequestRow.vue'
 import SameDayNotice from '../components/SameDayNotice.vue'
 import { useSendState } from './sendState'
 import { useCancelRequest } from './useCancelRequest'
+import { useListBefore } from './useListBefore'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -34,6 +35,7 @@ const router = useRouter()
 const format = useFormat()
 const { fullText, shortText } = useDeliveryTime()
 const order = useOrder()
+const backTo = useListBefore()
 const retry = useReload()
 const online = useConnection()
 const desk = useDesk()
@@ -191,7 +193,7 @@ function addToLatest() {
   <OrderLayout
     class="group/note"
     :title="order.change.value ? t('order.change.title', { reference: order.change.value.reference }) : t('order.reviewTitle')"
-    :back="{ name: 'order-usual' }"
+    :back="{ name: backTo }"
     :action-label="actionLabel"
     :action-disabled="cannotSend"
     :action-busy="busy"
@@ -277,16 +279,6 @@ function addToLatest() {
         />
       </ul>
 
-      <div v-if="order.change.value && !held" class="px-4 pt-4 desk:px-0">
-        <RouterLink
-          :to="{ name: 'order-usual' }"
-          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
-        >
-          <AppIcon name="plus" :size="20" />
-          <span>{{ t('order.change.addProducts') }}</span>
-        </RouterLink>
-      </div>
-
       <section v-if="order.requests.value.length > 0" class="mt-2">
         <h2 class="quiet-label px-4 pt-2.5 pb-1 font-semibold hc:bg-brand-tint hc:py-1.5 hc:text-ink desk:px-3">
           {{ t('order.request.heading') }}
@@ -324,6 +316,17 @@ function addToLatest() {
           :placeholder="t('order.notePlaceholder')"
         />
       </label>
+
+      <!-- Back to the list of products; the order in hand waits there, with its own way back here. -->
+      <div v-if="!held" class="px-4 pt-4 desk:px-0">
+        <RouterLink
+          :to="{ name: backTo }"
+          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
+        >
+          <AppIcon name="plus" :size="20" />
+          <span>{{ t('order.addProduct') }}</span>
+        </RouterLink>
+      </div>
 
       <p v-if="order.change.value && order.changing.value?.cancelRequest?.keptAt" class="px-4 pt-4 text-sm text-muted desk:px-0">{{ t('order.cancel.kept') }}</p>
       <div v-else-if="order.change.value && !held && cancel.canAsk(order.changing.value)" class="px-4 pt-4 desk:px-0">

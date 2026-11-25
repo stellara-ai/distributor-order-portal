@@ -5,7 +5,6 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
-import { usePreferencesStore } from '@/shared/preferences'
 import { useDesk } from '@/shared/useDesk'
 import { useHistoryQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
@@ -22,6 +21,7 @@ import { useSendState } from './sendState'
 import { useAskedOrder } from './useAskedOrder'
 import { useCancelRequest } from './useCancelRequest'
 import { useHistoryKeys } from './useHistoryKeys'
+import { useListBefore } from './useListBefore'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -37,15 +37,9 @@ const history = useHistoryQuery(order.locationId)
 // The orders wait on the session: if it never arrived, they never will.
 const failed = computed(() => order.session.isLoadingError.value || history.isError.value)
 const desk = useDesk()
-const preferences = usePreferencesStore()
 
-// Back returns to the list the chef came from; opened directly, to the list the app opens on.
-const backTo = computed<'order-usual' | 'order-catalog'>(() => {
-  const previous: unknown = window.history.state?.back
-  const name = typeof previous === 'string' ? router.resolve(previous).name : undefined
-  if (name === 'order-usual' || name === 'order-catalog') return name
-  return preferences.startView === 'all' ? 'order-catalog' : 'order-usual'
-})
+// Back returns to the list the chef came from.
+const backTo = useListBefore()
 
 const showOlder = ref(false)
 const pending = ref<PastOrder>()

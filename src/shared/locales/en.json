@@ -136,6 +136,7 @@
     },
     "reviewEmpty": "Your order is empty.",
     "note": "Note",
+    "addProduct": "Add product",
     "noteLabel": "Note to the office",
     "notePlaceholder": "Delivery instructions, substitutions you accept…",
     "status": {
@@ -211,7 +212,6 @@
       "keep": "Keep changing",
       "save": "Save changes",
       "saving": "Saving…",
-      "addProducts": "Add products",
       "empty": "An order needs at least one product. To cancel it, call the office.",
       "savedTitle": "Changes saved",
       "savedHeading": "The office has your changes",

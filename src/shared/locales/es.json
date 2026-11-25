@@ -136,6 +136,7 @@
     },
     "reviewEmpty": "Su pedido está vacío.",
     "note": "Nota",
+    "addProduct": "Agregar producto",
     "noteLabel": "Nota para la oficina",
     "notePlaceholder": "Instrucciones de entrega, sustituciones que acepta…",
     "status": {
@@ -211,7 +212,6 @@
       "keep": "Seguir cambiando",
       "save": "Guardar cambios",
       "saving": "Guardando…",
-      "addProducts": "Agregar productos",
       "empty": "Un pedido necesita al menos un producto. Para cancelarlo, llame a la oficina.",
       "savedTitle": "Cambios guardados",
       "savedHeading": "La oficina recibió sus cambios",
