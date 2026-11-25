@@ -305,6 +305,7 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - One slim bottom row: "Received by" on the left, blank to sign by hand or with the delivery signature; Total on the right.
 - The date is the delivery day, so Date and Ship Date agree. Two products may share a name, so the unit follows the name when the Unit column is off.
 - Removed lines do not print. An invoice waits until every line sent has a price.
+- File name, the same everywhere (stored, emailed, saved from a browser) and the PDF's title: date, number, location, as in `2026-11-26_5_Coral_Gables_Hospital.pdf`, plus `_r2` for a revision and `_signed`, `_signed_before_delivery` or `_signed_on_paper` for a signed copy. Plain letters, digits, dashes and underscores only.
 - Two copies in one PDF, printed as the same document twice. The copy labels ("Customer copy", "Merchant copy") can be turned on or off and their wording changed per business (off for LAMO, 2026-11-25); the print order and paper colour decide who keeps which.
 
 *Auto-fit by line count (automatic, no setting):*

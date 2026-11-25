@@ -24,6 +24,7 @@ import {
   TABLE_BOTTOM,
   TOP,
 } from './invoiceLayout.ts'
+import { invoiceFileName } from './invoiceFileName.ts'
 import type { ColumnId, InvoiceOptions } from './invoiceOptions.ts'
 import { type Cents, formatCents, lineAmount, sumCents, type Thousandths } from './money.ts'
 import type { IsoDate } from './ordering.ts'
@@ -56,6 +57,8 @@ export interface InvoiceDelivery {
   signerName?: string
   signature?: InvoiceImage
   signedOnPaper?: boolean
+  /** Signed by the client before anything arrived. */
+  early?: boolean
   /** A short note, such as "Received, not checked". */
   note?: string
 }
@@ -71,6 +74,8 @@ export interface InvoiceDocument {
     logo?: InvoiceImage
   }
   number: string
+  /** Above 1 once it is revised under the same number. */
+  revision?: number
   date: IsoDate
   shipDate?: IsoDate
   billTo: InvoiceParty
@@ -397,7 +402,8 @@ export async function drawInvoice(invoice: InvoiceDocument): Promise<Uint8Array>
   })
   const pages = paginate(invoice.lines, layout.linesPerPage)
   const pdf = await PDFDocument.create()
-  pdf.setTitle(printable(`${words.invoice} ${invoice.number} - ${invoice.business.name}`), { showInWindowTitleBar: true })
+  // What a browser offers as the file's name.
+  pdf.setTitle(printable(invoiceFileName(invoice).replace(/\.pdf$/, '')), { showInWindowTitleBar: true })
   pdf.setProducer(printable(invoice.business.name))
 
   const shared = {

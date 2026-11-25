@@ -37,7 +37,7 @@ describe('sending an invoice to a printer', () => {
   it('sends the PDF the server draws, and records it', async () => {
     expect(await print()).toEqual({ status: 'sent' })
     expect(draw).toHaveBeenCalledWith(invoice.document)
-    expect(sendDocument).toHaveBeenCalledWith('printer@example.com', { subject: '42', fileName: 'invoice-42.pdf', url: 'https://files/42.pdf' })
+    expect(sendDocument).toHaveBeenCalledWith('printer@example.com', { subject: '42', fileName: '2026-11-26_42_A.pdf', url: 'https://files/42.pdf' })
     expect(finished).toEqual([[input.submitKey]])
   })
 

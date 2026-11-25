@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { invoiceFileName } from '../core/invoiceFileName.ts'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '../core/invoiceRows.ts'
 import type { WorkerStore } from '../use-cases/invoiceWorker.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
@@ -19,12 +20,23 @@ const businessRow = z.object({
   branding: z.object({ primary: color, onPrimary: color }),
   business_settings: z.object({ invoice_options: z.unknown() }),
 })
-const placed = z.object({ business_id: z.string(), location_id: z.string(), revision: z.number(), number: z.string(), pdf_path: z.string().nullable() })
+const placed = z.object({
+  business_id: z.string(),
+  location_id: z.string(),
+  revision: z.number(),
+  number: z.string(),
+  date: z.string(),
+  ship_to: z.object({ name: z.string() }),
+  pdf_path: z.string().nullable(),
+})
 const printRows = z.array(z.object({ submit_key: z.string(), invoice_id: z.string(), printer_email: z.string() }))
 
 export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
   const files = () => asServer.storage.from(BUCKET)
-  const place = async (id: string) => rowsOf('the invoice', placed, await asServer.from('invoices').select('business_id, location_id, revision, number, pdf_path').eq('id', id).single())
+  const place = async (id: string) => rowsOf('the invoice', placed, await asServer.from('invoices').select('business_id, location_id, revision, number, date, ship_to, pdf_path').eq('id', id).single())
+
+  /** The name it has everywhere, as it was issued. */
+  const nameOf = ({ ship_to: shipTo, date, number, revision }: z.infer<typeof placed>) => invoiceFileName({ date, number, revision, shipTo })
 
   return {
     async due() {
@@ -51,8 +63,8 @@ export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
       return { id, document: invoiceDocument(row, issuer, settings.invoice_options) }
     },
     async keepPdf(id, pdf) {
-      const { business_id: business, location_id: location, revision } = await place(id)
-      const path = `${business}/${location}/${id}/r${revision}.pdf`
+      const row = await place(id)
+      const path = `${row.business_id}/${row.location_id}/${id}/${nameOf(row)}`
       const kept = await files().upload(path, pdf, { contentType: 'application/pdf', upsert: false })
       // Kept by a run that ended before it could say so: it is the same invoice, so it stands.
       if (kept.error && !/exists/i.test(kept.error.message)) throw new Error('Keeping the PDF failed')
@@ -64,11 +76,12 @@ export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
       return rows.map((row) => ({ submitKey: row.submit_key, invoiceId: row.invoice_id, email: row.printer_email }))
     },
     async link(id) {
-      const { number, pdf_path: path } = await place(id)
+      const row = await place(id)
+      const { number, pdf_path: path } = row
       if (!path) throw new Error('The invoice has no PDF yet')
       const { data, error } = await files().createSignedUrl(path, LINK_SECONDS)
       if (error) throw new Error('Linking to the PDF failed')
-      return { number, url: data.signedUrl }
+      return { number, fileName: nameOf(row), url: data.signedUrl }
     },
     async finishPrint(submitKey, problem) {
       const outcome = problem === undefined ? { status: 'sent', sent_at: new Date().toISOString() } : { status: 'failed', error: problem.slice(0, 500) }

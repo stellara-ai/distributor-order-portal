@@ -25,7 +25,7 @@ export interface WorkerStore {
   /** The automatic prints to send now; no other run gets the same ones. */
   claimPrints(): Promise<{ submitKey: string; invoiceId: string; email: string }[]>
   /** A link to the kept PDF that soon ends. */
-  link(invoiceId: string): Promise<{ number: string; url: string }>
+  link(invoiceId: string): Promise<{ number: string; fileName: string; url: string }>
   finishPrint(submitKey: string, problem?: string): Promise<void>
 }
 
@@ -66,8 +66,8 @@ export async function runInvoiceWorker({ store, email, draw }: { store: WorkerSt
     for (const { submitKey, invoiceId, email: to } of await store.claimPrints()) {
       await step('print', async () => {
         try {
-          const { number, url } = await store.link(invoiceId)
-          await email.sendDocument(to, { subject: number, fileName: `invoice-${number}.pdf`, url })
+          const { number, fileName, url } = await store.link(invoiceId)
+          await email.sendDocument(to, { subject: number, fileName, url })
         } catch (error) {
           await store.finishPrint(submitKey, error instanceof Error ? error.message : 'unknown')
           throw error

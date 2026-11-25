@@ -112,7 +112,7 @@ export function createSupabaseOffice(): OfficeSource {
       if (path) {
         const kept = await api().storage.from('invoices').download(path)
         if (kept.error) throw new Error('Reading the invoice PDF failed')
-        return { number: row.number, pdf: new Blob([kept.data], { type: 'application/pdf' }) }
+        return { number: row.number, pdf: new Blob([kept.data], { type: 'application/pdf' }), path }
       }
       // Issued a moment ago: its PDF is on the way. Only one from before the portal is drawn here.
       if (!row.imported) return null
@@ -137,6 +137,7 @@ export function createSupabaseOffice(): OfficeSource {
       return printerRows.parse(data).map(({ id, name, is_default: isDefault }) => ({ id, name, isDefault }))
     },
     signatureLink: (path) => fileLink('delivery-proofs', path),
+    invoiceLink: (path) => fileLink('invoices', path),
     async listPrintProblems() {
       const { business } = await placeOf('admin')
       const { data, error } = await api()

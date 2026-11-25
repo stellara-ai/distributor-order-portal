@@ -37,6 +37,8 @@ export interface OfficeSource {
   getInvoice(reference: string): Promise<OfficeInvoice | null>
   /** A link to a signature, good for a while. */
   signatureLink(path: string): Promise<string>
+  /** A link to an invoice's PDF, good for a while. */
+  invoiceLink(path: string): Promise<string>
   /** Invoices that should have printed by themselves and were not sent, until someone prints them. */
   listPrintProblems(): Promise<PrintProblem[]>
   /** The printers invoices can be sent to, the default first. None: they print only here. */

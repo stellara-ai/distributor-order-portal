@@ -22,7 +22,7 @@ describe('the prototype’s invoice', () => {
       const { number, pdf } = await prototypeInvoice(order)
       const read = await PDFDocument.load(await pdf.arrayBuffer())
       expect(read.getPageCount()).toBeGreaterThanOrEqual(2)
-      expect(read.getTitle()).toBe(`Invoice ${number} - Mercado`)
+      expect(read.getTitle()).toMatch(new RegExp(`^\\d{4}-\\d{2}-\\d{2}_${number}_[A-Za-z0-9_-]+$`))
     }
   })
 

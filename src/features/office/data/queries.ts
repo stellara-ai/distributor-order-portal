@@ -157,6 +157,19 @@ export function useInvoiceQuery(order: Ref<OfficeOrder | undefined>) {
   })
 }
 
+/** The open invoice's own file, linked before it is pressed: a phone opens nothing that had to wait. */
+export function useInvoiceLinkQuery(path: Ref<string | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: [root, source.key, 'invoice-link', path],
+    queryFn: () => source.invoiceLink(path.value as string),
+    enabled: computed(() => path.value !== undefined),
+    // The link ends after a quarter of an hour.
+    staleTime: 600_000,
+    refetchInterval: 600_000,
+  })
+}
+
 /** A client's catalog, read only once the office asks for a product. */
 export function useOfficeCatalogQuery(locationId: Ref<string>, wanted: Ref<boolean>) {
   const source = useOfficeSource()

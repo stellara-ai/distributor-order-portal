@@ -37,10 +37,10 @@ describe('the invoice', () => {
     expect(await pagesOf(invoice(Array.from({ length: lines }, (_, index) => line(index))))).toBe(pages)
   })
 
-  it('is letter size and named after its number', async () => {
+  it('is letter size, with its file name as its title', async () => {
     const pdf = await PDFDocument.load(await drawInvoice(invoice([line(1)])))
     expect(pdf.getPage(0).getSize()).toEqual({ width: 612, height: 792 })
-    expect(pdf.getTitle()).toBe('Invoice 1001 - A kitchen')
+    expect(pdf.getTitle()).toBe('2026-11-25_1001_A_kitchen')
   })
 
   it('draws with any names, however long or in whatever alphabet', async () => {

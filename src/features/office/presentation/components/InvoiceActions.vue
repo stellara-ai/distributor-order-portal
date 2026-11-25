@@ -37,7 +37,7 @@ const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [o
       <button type="button" :class="button" class="min-h-13 shrink-0" @click="emit('retry')">{{ t('office.notice.tryAgain') }}</button>
     </template>
     <template v-else>
-      <a :href="invoice.url" target="_blank" rel="noopener" :class="[button, line]">
+      <a :href="invoice.open" target="_blank" rel="noopener" :class="[button, line]">
         <span class="tabular max-w-full [overflow-wrap:anywhere]">{{ t('office.invoice.open', { number: invoice.number }) }}</span>
         <span :class="amount">{{ format.money(total) }}</span>
       </a>

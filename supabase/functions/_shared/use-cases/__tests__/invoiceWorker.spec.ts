@@ -24,7 +24,7 @@ beforeEach(() => {
     read: async (id) => ({ id, document }),
     keepPdf,
     claimPrints: async () => [],
-    link: async () => ({ number: '1', url: 'https://files/1.pdf' }),
+    link: async () => ({ number: '1', fileName: '2026-11-26_1_A.pdf', url: 'https://files/1.pdf' }),
     finishPrint: async (...call) => void finished.push(call),
   }
 })
@@ -42,7 +42,7 @@ describe('the invoice worker', () => {
     store.claimPrints = async () => (order.push('print'), [{ submitKey: 'k', invoiceId: 'i1', email: 'printer@example.com' }])
     expect(await run()).toEqual({ issued: 1, kept: 1, printed: 1, problems: [] })
     expect(order).toEqual(['issue', 'pdf', 'print'])
-    expect(sendDocument).toHaveBeenCalledWith('printer@example.com', { subject: '1', fileName: 'invoice-1.pdf', url: 'https://files/1.pdf' })
+    expect(sendDocument).toHaveBeenCalledWith('printer@example.com', { subject: '1', fileName: '2026-11-26_1_A.pdf', url: 'https://files/1.pdf' })
     expect(finished).toEqual([['k']])
   })
 

@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { invoiceFileName } from '../core/invoiceFileName.ts'
 import type { InvoiceImage } from '../core/invoicePdf.ts'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '../core/invoiceRows.ts'
 import { outcomes } from '../core/signing.ts'
@@ -100,19 +101,19 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
       const { name, address, email, phone, time_zone: timeZone, branding, business_settings: settings } = rowsOf('the business', business, owner)
       const issuer = { name, address, email, phone, ...(branding.primary ? { primaryColor: branding.primary } : {}), ...(branding.onPrimary ? { onPrimaryColor: branding.onPrimary } : {}) }
       const note = deliveryNote(row.outcome, row.by_client)
-      return {
-        path: `${row.business_id}/${row.location_id}/${row.invoice_id}/signed-${deliveryId}.pdf`,
-        document: {
-          ...invoiceDocument(rowsOf('the invoice', invoiceRow, invoice), issuer, settings.invoice_options),
-          delivery: {
-            date: new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(row.signed_at)),
-            ...(row.signer_name ? { signerName: row.signer_name } : {}),
-            ...(signature ? { signature } : {}),
-            ...(row.outcome === 'signed_on_paper' ? { signedOnPaper: true } : {}),
-            ...(note ? { note } : {}),
-          },
+      const document = {
+        ...invoiceDocument(rowsOf('the invoice', invoiceRow, invoice), issuer, settings.invoice_options),
+        delivery: {
+          date: new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(row.signed_at)),
+          ...(row.signer_name ? { signerName: row.signer_name } : {}),
+          ...(signature ? { signature } : {}),
+          ...(row.outcome === 'signed_on_paper' ? { signedOnPaper: true } : {}),
+          ...(row.outcome === 'signed_early' ? { early: true } : {}),
+          ...(note ? { note } : {}),
         },
       }
+      // One arrival and one early signature to an order, each with a name of its own.
+      return { path: `${row.business_id}/${row.location_id}/${row.invoice_id}/${invoiceFileName(document)}`, document }
     },
     async keepSigned(deliveryId, path, pdf) {
       const kept = await asServer.storage.from(INVOICES).upload(path, pdf, { contentType: 'application/pdf', upsert: true })
