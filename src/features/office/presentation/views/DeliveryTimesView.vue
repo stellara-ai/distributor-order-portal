@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useConnection } from '@/shared/connection'
 import { useDeliveryTimesQuery, useSaveDeliveryTimes } from '../../data/queries'
 import DeliveryTimesForm from '../components/DeliveryTimesForm.vue'
-import OfficeLayout from '../components/OfficeLayout.vue'
+import OfficeLayout from './OfficeLayout.vue'
 
 /** A business setting: the delivery times chefs may ask for. */
 const { t } = useI18n()

@@ -13,7 +13,7 @@ import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterOrders, type InboxFilter, inboxFilters, isLate, otherFlags, sortOrders } from '../components/inbox'
-import OfficeLayout from '../components/OfficeLayout.vue'
+import OfficeLayout from './OfficeLayout.vue'
 import OrderFlags from '../components/OrderFlags.vue'
 import { useOffice } from './useOffice'
 

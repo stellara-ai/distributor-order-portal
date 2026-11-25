@@ -14,6 +14,7 @@ import { withSubstitutes } from '@/shared/lineOrder'
 import { quantityColumn } from '@/shared/quantityColumn'
 import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { OfficeOrder } from '../../model'
+import type { LineEditing } from '../../model/lines'
 import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import ChefChanges from './ChefChanges.vue'
@@ -36,6 +37,7 @@ const props = defineProps<{
   /** Today in the business's time zone, to tell an order whose delivery day passed while it waited to be confirmed. */
   today: IsoDate | undefined
   dayMove: DayMove
+  editing: LineEditing
   /** The screen's title already says the order's number. */
   numberInTitle?: boolean
 }>()
@@ -204,6 +206,6 @@ function rowKey(row: EditorLine): string {
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
-    <LineEditor ref="editor" :order="order" />
+    <LineEditor ref="editor" :order="order" :editing="editing" />
   </article>
 </template>

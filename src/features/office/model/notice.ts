@@ -14,3 +14,8 @@ export interface ConfirmedNotice {
 
 /** A confirmation (one order or a batch) that can be taken back. */
 export type Undoable = Pick<ConfirmedNotice, 'references' | 'label'>
+
+/** It worked: nothing is left for the person to do, so the notice may go by itself. */
+export function isSettled({ kind }: Pick<ConfirmedNotice, 'kind'>): boolean {
+  return kind === 'confirmed' || kind === 'moved' || kind === 'undone'
+}

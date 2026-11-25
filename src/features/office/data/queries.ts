@@ -6,7 +6,8 @@ import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 import { UndoExpiredError } from '@core/orderStatus'
 
-import { type OfficeLineEdit, type OfficeNewLine, useOfficeSource } from './source'
+import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
+import { useOfficeSource } from './source'
 
 const root = 'office'
 

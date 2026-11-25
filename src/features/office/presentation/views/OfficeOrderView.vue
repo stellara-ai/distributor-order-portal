@@ -6,10 +6,11 @@ import { useRouter } from 'vue-router'
 import type { AppLocale } from '@/shared/i18n'
 import { useDesk } from '@/shared/useDesk'
 import { isLate, nextToConfirm, sortOrders } from '../components/inbox'
-import OfficeLayout from '../components/OfficeLayout.vue'
+import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
+import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 
 /**
@@ -29,6 +30,7 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { or
 })
 
 const order = computed(() => office.all.value.find((item) => item.reference === props.reference))
+const editing = useLineEditing(order)
 
 async function confirm(reference: string) {
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
@@ -62,6 +64,7 @@ async function confirm(reference: string) {
         :delivery-label="office.deliveryLabel(order.deliveryDate)"
         :today="office.today.value"
         :day-move="office.dayMove.value"
+        :editing="editing"
         number-in-title
         @move="office.moveDay(order, $event)"
       />

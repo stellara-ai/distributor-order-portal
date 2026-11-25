@@ -1,33 +1,11 @@
 import { inject, type InjectionKey } from 'vue'
 
 import type { DeliveryTimeSetting } from '@core/delivery'
-import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate } from '@core/ordering'
-import type { LineTarget } from '@core/officeLines'
-import type { LineEdit } from '@core/orderChanges'
 
 import type { Catalog } from '@/shared/catalogTypes'
 import type { OfficeOrder, OfficeSession } from '../model'
-
-export type { LineTarget }
-
-export interface OfficeLineEdit extends LineEdit {
-  target: LineTarget
-  /** For a product priced here: also save the price as the client's, for later orders. */
-  savePriceForClient?: boolean
-}
-
-/** A product the office adds to an order: from the catalog, or written in. */
-export interface OfficeNewLine {
-  product: { kind: 'catalog'; productId: string } | { kind: 'new'; name: string }
-  quantity: Thousandths
-  /** Only where the product has no price: a new one, or one the business has not priced. */
-  unitPrice?: Cents
-  /** For a product of the catalog priced here: also save the price as the client's, for later orders. */
-  savePriceForClient?: boolean
-  /** The line it is sent instead of. */
-  substitutes?: LineTarget
-}
+import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 
 /**
  * Everything the office's order screens read, and the changes they make.

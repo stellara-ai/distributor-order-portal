@@ -11,7 +11,8 @@ import { pause, PrototypeNetworkError, prototypeBrand, prototypeTimeZone, todayI
 import type { DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
 import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderTypes'
-import type { OfficeLineEdit, OfficeNewLine, OfficeSource } from '../data/source'
+import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
+import type { OfficeSource } from '../data/source'
 import type { OfficeOrder } from '../model'
 
 /** A line the office added and took back to zero leaves the order. */
