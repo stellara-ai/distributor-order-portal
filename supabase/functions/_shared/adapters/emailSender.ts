@@ -1,0 +1,102 @@
+/**
+ * The only module that talks to an email provider. The functions depend on `EmailSender`,
+ * so the provider (Votel) is replaced by editing this file. Adapted from the proof of concept.
+ *
+ * Nothing here logs, or puts in an error, a sign-in code, the API key or a recipient.
+ */
+
+export interface EmailSender {
+  sendSignInCode(to: string, code: string): Promise<void>
+}
+
+export class EmailSendError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'EmailSendError'
+  }
+}
+
+export interface VotelConfig {
+  apiHost: string
+  apiKey: string
+  fromEmail: string
+  fromName: string
+  /** Where an answer goes: the sending address may have no inbox. */
+  replyTo: string
+}
+
+const SEND_TIMEOUT_MS = 4000
+
+// Who is signing in, and so their language, is not known yet: the email says it in both.
+const signInWords = {
+  subject: 'Your code · Su código',
+  intro: ['Enter this code to sign in.', 'Escriba este código para entrar.'],
+  expires: [
+    'It works once and expires in one hour. If you did not ask for it, ignore this email.',
+    'Sirve una vez y vence en una hora. Si no lo pidió, ignore este correo.',
+  ],
+}
+
+function signInEmail(code: string): { subject: string; content: string } {
+  const digits = code.replace(/[^0-9A-Za-z]/g, '')
+  const paragraphs = (lines: string[], style: string) => lines.map((line) => `<p style="${style}">${line}</p>`).join('')
+  return {
+    subject: signInWords.subject,
+    content: [
+      '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d1d1f;background-color:#ffffff;max-width:480px;margin:0 auto;padding:24px;">',
+      paragraphs(signInWords.intro, 'font-size:16px;margin:0 0 4px;'),
+      `<p style="font-size:34px;font-weight:bold;letter-spacing:6px;text-align:center;margin:24px 0;">${digits}</p>`,
+      paragraphs(signInWords.expires, 'font-size:14px;color:#6e6e73;margin:0 0 4px;'),
+      '</div>',
+    ].join(''),
+  }
+}
+
+/**
+ * Votel's template endpoint does not put the caller's values into the email, so the message
+ * is built here and sent whole through `/api/emails/test` (proof of concept, 2026-11-15).
+ */
+export function createVotelEmailSender(config: VotelConfig): EmailSender {
+  return {
+    async sendSignInCode(to, code) {
+      let response: Response
+      try {
+        response = await fetch(new URL('/api/emails/test', config.apiHost), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-API-Key': config.apiKey },
+          body: JSON.stringify({
+            recipient_emails: to,
+            ...signInEmail(code),
+            is_marketing: false,
+            from_email: config.fromEmail,
+            from_name: config.fromName,
+            reply_to: config.replyTo,
+          }),
+          signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+        })
+      } catch {
+        throw new EmailSendError('Could not reach the email provider.')
+      }
+      if (response.status === 401 || response.status === 403) {
+        throw new EmailSendError(`The email provider refused the key (status ${response.status}). Check VOTEL_API_KEY.`)
+      }
+      if (!response.ok) throw new EmailSendError(`The email provider did not accept the email (status ${response.status}).`)
+    },
+  }
+}
+
+/** Builds the sender from the function's secrets; `readEnv` is `Deno.env.get` there. */
+export function createEmailSender(readEnv: (name: string) => string | undefined): EmailSender {
+  const required = (name: string): string => {
+    const value = readEnv(name)
+    if (!value) throw new EmailSendError(`The ${name} secret is not set.`)
+    return value
+  }
+  return createVotelEmailSender({
+    apiHost: required('VOTEL_API_HOST'),
+    apiKey: required('VOTEL_API_KEY'),
+    fromEmail: required('VOTEL_FROM_EMAIL'),
+    fromName: required('VOTEL_FROM_NAME'),
+    replyTo: required('VOTEL_REPLY_TO'),
+  })
+}

@@ -1,0 +1,68 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { createEmailSender, EmailSendError } from '../emailSender.ts'
+
+const secrets: Record<string, string> = {
+  VOTEL_API_HOST: 'https://mail.example.com',
+  VOTEL_API_KEY: 'the-key',
+  VOTEL_FROM_EMAIL: 'orders@example.com',
+  VOTEL_FROM_NAME: 'Orders',
+  VOTEL_REPLY_TO: 'office@example.com',
+}
+const sender = () => createEmailSender((name) => secrets[name])
+
+function answer(status: number) {
+  const send = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status }))
+  vi.stubGlobal('fetch', send)
+  return send
+}
+
+/** The error's whole text, to be sure it carries nothing private. */
+async function failure(work: Promise<void>): Promise<string> {
+  const error: unknown = await work.then(
+    () => undefined,
+    (reason: unknown) => reason,
+  )
+  expect(error).toBeInstanceOf(EmailSendError)
+  return String((error as Error).stack)
+}
+
+describe('the sign-in email', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('carries the code, in both languages, to the person alone, and is not marketing', async () => {
+    const send = answer(200)
+    await sender().sendSignInCode('ana@example.com', '123456')
+    const [url, request] = send.mock.calls[0] ?? []
+    const body = JSON.parse(String(request?.body)) as Record<string, unknown>
+    expect(String(url)).toBe('https://mail.example.com/api/emails/test')
+    expect(request?.headers).toMatchObject({ 'X-API-Key': 'the-key' })
+    expect(body).toMatchObject({ recipient_emails: 'ana@example.com', is_marketing: false, from_email: 'orders@example.com', reply_to: 'office@example.com' })
+    expect(body.content).toContain('123456')
+    expect(body.content).toContain('Enter this code')
+    expect(body.content).toContain('Escriba este código')
+    expect(body.subject).not.toContain('123456')
+  })
+
+  it('puts nothing but letters and digits of the code into the page', async () => {
+    const send = answer(200)
+    await sender().sendSignInCode('ana@example.com', '<b>12</b>')
+    expect(String(send.mock.calls[0]?.[1]?.body)).not.toContain('<b>12')
+  })
+
+  it.each([401, 403, 500])('fails on status %i without giving away the code, the key or the person', async (status) => {
+    answer(status)
+    const text = await failure(sender().sendSignInCode('ana@example.com', '123456'))
+    expect(text).not.toMatch(/123456|the-key|ana@example/)
+  })
+
+  it('fails the same way when the provider cannot be reached', async () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockRejectedValue(new Error('the-key ana@example.com 123456')))
+    const text = await failure(sender().sendSignInCode('ana@example.com', '123456'))
+    expect(text).not.toMatch(/123456|the-key|ana@example/)
+  })
+
+  it.each(Object.keys(secrets))('says which secret is missing: %s', (missing) => {
+    expect(() => createEmailSender((name) => (name === missing ? undefined : secrets[name]))).toThrow(missing)
+  })
+})
