@@ -49,14 +49,14 @@ Counts are lint warnings unless marked. "At start" is the first lint run with th
 | Network call outside the data layer | 0 | 0 |
 | Server data copied into a store | 0 (by review) | 0 |
 | Size signal (file over 200 lines) | 3 | 3 |
-| Component imports `data/` or a view's wiring (Part B, B1; shown once files are sorted) | not visible | 14 (office 5, ordering 9) |
-| **Total lint warnings** | **60** | **19** |
+| Component imports `data/` or a view's wiring (Part B, B1; shown once files are sorted) | not visible | 0 (14 after Part A: office 5, ordering 9) |
+| **Total lint warnings** | **60** | **5** |
 
-Not counted by lint (found by review, listed under Part B): 8 components that read a query, a store or the route, plus 3 through the send lock; 3 module-level stores; 4 places where view state is not in the URL; 10 size signals by template length or props.
+Not counted by lint (found by review, listed under Part B): 8 components that read a query, a store or the route, plus 3 through the send lock; 3 module-level stores (all settled by B1 and B2); 4 places where view state is not in the URL; 10 size signals by template length or props.
 
 ## Enforcement
 
-- Lint warnings allowed (`--max-warnings`): **19** (60 on the first run, 51 after step 1, 14 after step 2, 9 after step 3, 5 after step 4a, 10 after step 4b)
+- Lint warnings allowed (`--max-warnings`): **5** (60 on the first run, 51 after step 1, 14 after step 2, 9 after step 3, 5 after step 4a, 10 after step 4b, 19 after step 4c, 5 after B1)
 - Import rules: warning
 - Network rules: warning
 - Size signals: warning
@@ -80,18 +80,22 @@ Status is one of: to do, in progress, done, skipped.
 | 4b | Sort office's `presentation/` into `views/` and `components/` | move | done | `13f03a0` | Untested move. Moves and import paths only. Views: the three route screens, `DeskInbox.vue` and `PhoneQueue.vue` (the two halves of the inbox), and `useOffice.ts` (wiring, with the views). Components: the rest, with the helpers they use (`inbox.ts` and its test, `review.ts`, `confirmNotice.ts`, `undoKey.ts`). Ratchet raised 5 to 10 with the owner's yes: the move shows 5 imports that were already there, all Part B item B1 (`ConfirmNotice.vue` to `data/` and `useOffice`, `LineEditor.vue` to `data/` twice, `OfficeLayout.vue` to `data/`) |
 | 4c | Sort ordering's `presentation/` into `views/` and `components/` | move | done | `8a5fd5e` | Untested move. Moves and import paths only. Views: the five route screens, the wiring (`useOrder.ts`, `sendState.ts`) and the helpers only views use (`history.ts`, `search.ts`, with their tests). Components: the rest, with `rowGrid.ts`. Ratchet raised 10 to 19 with the owner's yes: the move shows 9 imports that were already there, all Part B item B1 (components importing `useOrder` or `sendState`: `HistoryRow`, `LocationSwitch`, `OrderBar`, `OrderLayout` twice, `OrderSummaryPanel`, `ProductRow`, `QuantityControl`, `TopBar`) |
 
-### Part B: to do (B1 and B2 approved 2026-11-23, to be done together before task 1.7; B3 and B4 as those files are touched)
+### Part B: B1 and B2 done 2026-11-25; B3 and B4 as those files are touched
 
-These change behaviour, and no test renders a component yet.
+Tests can render a component since 2026-11-25 (`@vue/test-utils` and `happy-dom`, with the owner's yes).
 
 | # | Step | Kind | Status | Notes |
 |---|---|---|---|---|
-| B1 | Components that read a query, a store or the route take props instead | change | to do | All in `presentation/components/`. Office: `ConfirmNotice.vue`, `LineEditor.vue`, `OfficeLayout.vue`. Ordering: `OrderLayout.vue`, `TopBar.vue`, `LocationSwitch.vue`, `OrderBar.vue`, `OrderSummaryPanel.vue`. Through the send lock: `ProductRow.vue`, `QuantityControl.vue`, `HistoryRow.vue`. Clears the 14 import warnings; reading the route (`useRoute`, `useRouter`) is not seen by lint and is checked by review |
-| B2 | The three module-level stores become Pinia stores | change | to do | `office/presentation/components/confirmNotice.ts`, `ordering/presentation/views/sendState.ts` (`review.ts` no longer holds state since 2026-11-23); each becomes a store in its feature's `state/` |
+| B1 | Components that read a query, a store or the route take props instead | change | done (`37fc0ae`, `e10686a`) | `OrderLayout.vue` and `OfficeLayout.vue` moved to `views/`; new `views/OfficeNotice.vue` and `views/useLineEditing.ts` do the wiring. One intended difference: the product catalog is requested again for each next order. Was: all in `presentation/components/`. Office: `ConfirmNotice.vue`, `LineEditor.vue`, `OfficeLayout.vue`. Ordering: `OrderLayout.vue`, `TopBar.vue`, `LocationSwitch.vue`, `OrderBar.vue`, `OrderSummaryPanel.vue`. Through the send lock: `ProductRow.vue`, `QuantityControl.vue`, `HistoryRow.vue`. Clears the 14 import warnings; reading the route (`useRoute`, `useRouter`) is not seen by lint and is checked by review |
+| B2 | The module-level stores become Pinia stores | change | done (`2fbc5b0`) | Now `ordering/state/sends.ts` and `office/state/notice.ts`. Was: `office/presentation/components/confirmNotice.ts`, `ordering/presentation/views/sendState.ts` (`review.ts` no longer holds state since 2026-11-23); each becomes a store in its feature's `state/` |
 | B3 | Filters, tab and sort move into the URL | change | to do | In `presentation/views/`: `DeskInbox.vue` (tab, sort), `OfficeListView.vue` (`?view` read once, never written back), `CatalogView.vue` (search text) |
 | B4 | Splitting the oversized components | change | to do | `DeskInbox.vue`, `ReviewView.vue`, `LineEditor.vue`, `ConfirmNotice.vue`, `OrderLayout.vue`; one job but long: `OrderTable.vue`, `OrderDetail.vue`, `PhoneQueue.vue`, `SenderContact.vue`; borderline: `HistoryView.vue` |
 
-## Where this stands (2026-11-22)
+## Where this stands (2026-11-25)
+
+B1 and B2 are done. Tests pass (44 files, 375 tests), the type check passes, and lint passes with 5 warnings (the ratchet): 3 size signals (`DeskInbox.vue`, `ReviewView.vue`, `LineEditor.vue`; B4) and 2 entry files outside `src/app`. Of 32 deliberate breakages, the tests caught all but one, a guard that is duplicated. Every browser sweep was run against the branch, and all on-screen text was compared with `main` in 264 states: identical. The sweeps' only failures are the 22 recorded before this work (10 `rows`, 12 false flags in `icons`); the 12 low ratios `contrast` lists (words on the sliding pill) are identical on `main`. Next: B3 and B4 as those files are touched.
+
+## After Part A (2026-11-22)
 
 Part A is done and merged into `main` with a merge commit (`21d6cb7`), so the six steps stay visible in history. Both `main` and `frontend-architecture-migration` are pushed to GitHub. After the merge, on `main`: lint passes with 19 warnings (the ratchet), the type check passes, tests pass (21 files, 163 tests), and the build passes with placeholder settings.
 
@@ -113,5 +117,4 @@ Left as they were: the saved critiques in `.impeccable/critique/` name files by 
 
 ## Waiting on the owner
 
-- Part B needs its own approval, and a way to render components in tests first (a new dev dependency).
 - Not in Part A or Part B, undecided: move `src/main.ts` and `src/App.vue` into `src/app` (2 warnings); move the pure rules that sit in `presentation/` (`inbox.ts`, `history.ts`, `search.ts`) into `model/` with their tests.
