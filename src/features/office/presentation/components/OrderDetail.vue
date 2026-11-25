@@ -107,7 +107,7 @@ function rowKey(row: EditorLine): string {
         </p>
         <SenderContact ref="contact" :order="order" />
         <OrderFlags class="mt-2" :flags="flags" />
-        <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ format.dateTime(order.deliveredAt) }}</p>
+        <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ t('office.deliveredOn', { time: format.dateTime(order.deliveredAt) }) }}</p>
       </div>
     </header>
 

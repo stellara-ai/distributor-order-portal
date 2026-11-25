@@ -1,23 +1,29 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-/** Which orders "Your orders" lists. */
+import PillTrack from '@/shared/PillTrack.vue'
+import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
+
+/** Which orders "Your orders" lists: the same switch as the one between the lists of products. */
 const view = defineModel<'upcoming' | 'past'>({ required: true })
 
 const { t } = useI18n()
+const slides = ref(false)
 
-const tab = 'pressable min-h-11 rounded-t-lg border-b-3 px-4 text-base max-sm:flex-1'
-const active = 'border-brand font-semibold text-ink [--veil-most:0%]'
-const idle = 'border-transparent text-muted'
+function choose(next: 'upcoming' | 'past', event: MouseEvent) {
+  slides.value = event.detail > 0
+  view.value = next
+}
 </script>
 
 <template>
-  <div class="flex border-b border-line-strong" role="group" :aria-label="t('order.historyTitle')">
-    <button type="button" :class="[tab, view === 'upcoming' ? active : idle]" :aria-pressed="view === 'upcoming'" @click="view = 'upcoming'">
+  <PillTrack :label="t('order.historyTitle')" :second="view === 'past'" :slides="slides">
+    <button type="button" :class="[pillSegment, view === 'upcoming' ? pillActive : pillIdle]" :aria-pressed="view === 'upcoming'" @click="choose('upcoming', $event)">
       {{ t('order.historyUpcoming') }}
     </button>
-    <button type="button" :class="[tab, view === 'past' ? active : idle]" :aria-pressed="view === 'past'" @click="view = 'past'">
+    <button type="button" :class="[pillSegment, view === 'past' ? pillActive : pillIdle]" :aria-pressed="view === 'past'" @click="choose('past', $event)">
       {{ t('order.historyPast') }}
     </button>
-  </div>
+  </PillTrack>
 </template>

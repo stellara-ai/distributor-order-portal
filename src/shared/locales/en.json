@@ -59,7 +59,8 @@
     },
     "number": "Order #{reference}",
     "numberShort": "#{reference}",
-    "sentBy": "Sent {time} by {name}",
+    "sentOn": "Sent {time}",
+    "sentBy": "by {name}",
     "deliveredOn": "Delivered {time}",
     "back": "Back",
     "close": "Close",
@@ -258,12 +259,9 @@
     },
     "columns": {
       "location": "Location",
-      "placed": "Placed",
-      "due": "Due",
-      "delivered": "Delivered",
-      "products": "Qty",
+      "reference": "Order",
+      "expected": "Expected delivery",
       "total": "Total",
-      "notes": "Notes",
       "status": "Status",
       "action": "Action"
     },
@@ -290,6 +288,10 @@
       "changed": "Changes"
     },
     "orderRef": "Order {reference}",
+    "number": "#{reference}",
+    "view": "View",
+    "partial": "Partial",
+    "deliveredOn": "Delivered {time}",
     "due": "Due",
     "productsLabel": "Products",
     "lines": {

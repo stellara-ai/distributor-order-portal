@@ -12,7 +12,7 @@ import type { OrderFlag } from './inbox'
  * the open order. Where it stands is plain text, with when it got there under it (the
  * slot). The rest are words on a soft fill: in colour where the office has to act, and where an order was changed, in the colour of a changed line.
  */
-const props = defineProps<{ flags: OrderFlag[] }>()
+const props = defineProps<{ flags: OrderFlag[]; /** A note shows as its icon alone, named for a screen reader and on hover. */ noteIcon?: boolean }>()
 
 const { t } = useI18n()
 
@@ -65,12 +65,13 @@ const icons: Record<Mark, IconName> = {
     <span
       v-for="flag in marks"
       :key="flag"
-      class="relative inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
-      :class="style[flag]"
+      class="relative inline-flex items-center gap-1 rounded-lg py-0.5 text-xs font-semibold whitespace-nowrap"
+      :class="[style[flag], noteIcon && flag === 'note' ? 'px-1' : 'px-2']"
+      :title="noteIcon && flag === 'note' ? label(flag) : undefined"
     >
       <AppIcon :name="icons[flag]" :size="14" class="shrink-0" />
       <!-- "Cancel" in a row is a request, not a button; a screen reader hears it in full. -->
-      <span :aria-hidden="flag === 'cancelAsked' ? true : undefined">{{ label(flag) }}</span>
+      <span :class="noteIcon && flag === 'note' ? 'sr-only' : ''" :aria-hidden="flag === 'cancelAsked' ? true : undefined">{{ label(flag) }}</span>
       <span v-if="flag === 'cancelAsked'" class="sr-only">{{ t('office.flags.cancelAskedFull') }}</span>
     </span>
   </span>

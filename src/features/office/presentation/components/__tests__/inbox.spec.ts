@@ -100,19 +100,10 @@ describe('the order of work', () => {
     ])
   })
 
-  it('sorts by when an order was placed', () => {
-    const list = [order('later', { sentAt: '2026-11-20T15:00:00Z' }), order('earlier', { sentAt: '2026-11-20T09:00:00Z' })]
-    expect(refs(sortOrders(list, { key: 'placed', direction: 'asc' }, 'en'))).toEqual(['earlier', 'later'])
-  })
-
-  it('sorts by when an order was delivered, undelivered ones last', () => {
-    const list = [
-      order('not-yet', { status: 'confirmed' }),
-      order('friday', { status: 'delivered', deliveredAt: '2026-11-20T15:30:00Z' }),
-      order('monday', { status: 'delivered', deliveredAt: '2026-11-16T15:30:00Z' }),
-    ]
-    expect(refs(sortOrders(list, { key: 'delivered', direction: 'asc' }, 'en'))).toEqual(['monday', 'friday', 'not-yet'])
-    expect(refs(sortOrders(list, { key: 'delivered', direction: 'desc' }, 'en'))).toEqual(['friday', 'monday', 'not-yet'])
+  it('sorts by order number, as a number', () => {
+    const numbered = [order('1000'), order('999'), order('1042')]
+    expect(refs(sortOrders(numbered, { key: 'reference', direction: 'asc' }, 'es'))).toEqual(['999', '1000', '1042'])
+    expect(refs(sortOrders(numbered, { key: 'reference', direction: 'desc' }, 'es'))).toEqual(['1042', '1000', '999'])
   })
 
   it('sorts by a column either way, using the work order to break ties', () => {

@@ -5,16 +5,16 @@ import { useI18n } from 'vue-i18n'
 import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import type { OrderStatus } from '../../model'
 
-/** Where an order stands, as the chef reads it. A delivered order is invoiced too, and says both. */
+/** Where an order stands, as the chef reads it, in the colours the office sees (`OfficeStatusChip`). A delivered order is invoiced too, and says both. */
 const props = defineProps<{ status: OrderStatus }>()
 
 const { t } = useI18n()
 
 const style: Record<OrderStatus, string> = {
-  sent: 'bg-ink/8 text-ink',
+  sent: 'bg-new-tint text-new',
   confirmed: 'bg-ok-tint text-ok',
-  delivered: 'bg-ink/8 text-ink',
-  canceled: 'bg-ink/5 text-muted',
+  delivered: 'bg-well text-ink',
+  canceled: 'bg-well text-muted',
 }
 const icons: Record<OrderStatus, IconName> = { sent: 'send', confirmed: 'check', delivered: 'truck', canceled: 'close' }
 

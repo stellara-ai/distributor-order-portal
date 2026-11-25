@@ -78,7 +78,7 @@ function toggleSort(key: SortKey) {
   sort.value =
     sort.value.key === key
       ? { key, direction: sort.value.direction === 'asc' ? 'desc' : 'asc' }
-      : { key, direction: key === 'total' || key === 'products' ? 'desc' : 'asc' }
+      : { key, direction: key === 'total' || key === 'reference' ? 'desc' : 'asc' }
 }
 
 /** What "Confirm all" takes: the Ready view, exactly as listed. */
@@ -205,9 +205,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
 <template>
   <OfficeLayout :title="t('office.title')" title-in-page>
-    <!-- The open order takes about a third of the width, 22 to 30rem, so the table fits from where the desk layout starts. On a wide screen it all grows to 112.5rem (1800 points at standard text), and the table takes the extra. -->
-    <div class="ui-card overflow-hidden rounded-lg mx-auto grid h-[calc(100%-2rem)] max-w-[112.5rem] grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)] my-4">
-      <section class="flex min-h-0 flex-col px-5 pt-5 wider:px-6" :aria-label="t('office.title')">
+    <!-- The open order takes about a third of the width, 20 to 30rem, so the table fits from where the desk layout starts. On a wide screen it all grows to 112.5rem (1800 points at standard text), and the table takes the extra. -->
+    <div class="ui-card overflow-hidden rounded-lg mx-auto grid h-[calc(100%-2rem)] max-w-[112.5rem] grid-cols-[minmax(0,1fr)_clamp(20rem,34vw,30rem)] wide:grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)] my-4">
+      <section class="flex min-h-0 flex-col px-5 pt-5 max-wide:px-2.5 wider:px-6" :aria-label="t('office.title')">
         <!-- One line, so the rows keep the height. Where it has no room, the title stays in the bar and the search goes. -->
         <div class="flex items-center gap-x-6 gap-y-2 pb-3 max-wide:flex-wrap">
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
@@ -253,9 +253,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :delivery-label="(date) => office.deliveryLabel(date)"
             :today="office.today.value"
             :show-status="filter === 'confirmed' || filter === 'all'"
+            :show-new="filter === 'all'"
             :online="office.online.value"
             :batching="office.confirmingMany.value"
-            :show-delivered="filter === 'confirmed' || filter === 'all'"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"

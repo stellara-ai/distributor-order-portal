@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { summarizeSentOrder } from '@core/ordering'
@@ -10,14 +9,15 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
-import { isLate, isReady, needsPrice, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
+import { isLate, isReady, needsPrice, orderFlags, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 
 /**
- * The desk's order table: one row per order, sortable by any column. The last
- * column is what to do: a new order that is ready shows Confirm; any other new one, a
- * late one included, shows Review, which opens it at what to look at, as does one
- * invoiced without a price. New is never said: its button says it.
+ * The desk's order table: where each order goes, its number, when it is due, how it
+ * stands and what is wrong, its total, and what to do. A new order that is ready shows
+ * Invoice; any other new one, a late one included, shows Review, which opens it at what
+ * to look at, as does one invoiced without a price; the rest show View. Who sent it,
+ * when, its products and its note are in the open order.
  */
 const props = defineProps<{
   orders: OfficeOrder[]
@@ -27,14 +27,14 @@ const props = defineProps<{
   deliveryLabel: (date: IsoDate) => string
   /** Today in the business's time zone, to mark orders whose delivery day has passed unconfirmed. */
   today: IsoDate | undefined
-  /** True in the views that mix statuses: the Notes heading then sorts by it. */
+  /** True in the views that mix statuses: the Status heading then sorts by it. */
   showStatus: boolean
+  /** Under All, a new order says so; elsewhere its button does. */
+  showNew: boolean
   /** Without a connection a row's Confirm is off, as the open order's is. */
   online: boolean
   /** "Confirm all" is running: the rows wait for it. */
   batching: boolean
-  /** Under Confirmed and All: a Delivered column, on a wide screen. */
-  showDelivered: boolean
 }>()
 
 const emit = defineEmits<{
@@ -48,24 +48,22 @@ const { t } = useI18n()
 const format = useFormat()
 const { shortText } = useDeliveryTime()
 
-// Below 81rem of width (about 1300 points at standard text) Placed, Delivered and the product count go: the open order shows them.
-const narrowHidden = 'max-wide:hidden'
-// The Delivered column needs a little more width still (91rem, about 1456 points).
-const widerHidden = 'max-wider:hidden'
-
-/**
- * Placed and Products need a wide screen (81rem: about 1300 points at standard
- * text), Delivered a little more (91rem, about 1456), and only under Confirmed and
- * All, the views with delivered orders.
- */
-const columns = computed<{ key: SortKey; label: () => string; align?: 'right'; hideBelow?: string }[]>(() => [
+const columns: { key: SortKey; label: () => string; align?: 'right' }[] = [
   { key: 'location', label: () => t('office.columns.location') },
-  { key: 'placed', label: () => t('office.columns.placed'), hideBelow: narrowHidden },
-  { key: 'delivery', label: () => t('office.columns.due') },
-  ...(props.showDelivered ? [{ key: 'delivered' as const, label: () => t('office.columns.delivered'), hideBelow: widerHidden }] : []),
-  { key: 'products', label: () => t('office.columns.products'), align: 'right', hideBelow: narrowHidden },
+  { key: 'reference', label: () => t('office.columns.reference') },
+  { key: 'delivery', label: () => t('office.columns.expected') },
+  { key: 'status', label: () => t('office.columns.status') },
   { key: 'total', label: () => t('office.columns.total'), align: 'right' },
-])
+]
+
+/** Status sorts only where statuses mix. */
+function sorts(key: SortKey): boolean {
+  return key !== 'status' || props.showStatus
+}
+
+function flagsOf(order: OfficeOrder) {
+  return props.showNew ? orderFlags(order, props.today) : otherFlags(order, props.today)
+}
 
 function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
   if (props.sort.key !== key) return 'none'
@@ -76,7 +74,7 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
 const pinned = 'sticky right-0'
 // A dotted line under a heading says it sorts, as it says elsewhere that a word can be pressed; it takes no room of its own.
 const sortButton =
-  'pressable inline-flex min-h-11 items-center gap-1 rounded-lg quiet-label decoration-dotted decoration-edge underline-offset-4 hover:text-ink hover:underline hc:underline active:bg-well'
+  'pressable inline-flex min-h-11 items-center gap-1 rounded-lg text-left leading-tight quiet-label decoration-dotted decoration-edge underline-offset-4 hover:text-ink hover:underline hc:underline active:bg-well'
 </script>
 
 <template>
@@ -87,11 +85,12 @@ const sortButton =
           v-for="column in columns"
           :key="column.key"
           scope="col"
-          class="px-2 font-normal"
-          :class="[column.align === 'right' ? 'text-right' : 'text-left', column.hideBelow ?? '']"
-          :aria-sort="ariaSort(column.key)"
+          class="px-2 font-normal max-wide:px-1.5"
+          :class="column.align === 'right' ? 'text-right' : 'text-left'"
+          :aria-sort="sorts(column.key) ? ariaSort(column.key) : undefined"
         >
           <button
+            v-if="sorts(column.key)"
             type="button"
             :class="sortButton"
             :aria-label="t('office.sortBy', { column: column.label() })"
@@ -100,22 +99,9 @@ const sortButton =
             <span>{{ column.label() }}</span>
             <AppIcon v-if="sort.key === column.key" :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" :size="14" class="text-ink" />
           </button>
+          <span v-else class="quiet-label">{{ column.label() }}</span>
         </th>
-        <!-- Where statuses mix, the flags start with the status, and the heading sorts by it. -->
-        <th scope="col" class="px-2 text-left font-normal quiet-label" :aria-sort="showStatus ? ariaSort('status') : undefined">
-          <button
-            v-if="showStatus"
-            type="button"
-            :class="sortButton"
-            :aria-label="t('office.sortBy', { column: t('office.columns.status') })"
-            @click="emit('sort', 'status')"
-          >
-            <span>{{ t('office.columns.notes') }}</span>
-            <AppIcon v-if="sort.key === 'status'" :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" :size="14" class="text-ink" />
-          </button>
-          <template v-else>{{ t('office.columns.notes') }}</template>
-        </th>
-        <th scope="col" :class="pinned" class="bg-chosen px-2"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
+        <th scope="col" :class="pinned" class="bg-chosen px-2 max-wide:px-1.5"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
       </tr>
     </thead>
     <tbody>
@@ -129,14 +115,14 @@ const sortButton =
         @click="emit('select', order.reference)"
       >
         <!-- The width the other columns leave, so long names end in "…" instead of making the row taller. -->
-        <td class="w-full max-w-0 min-w-36 px-2 py-2">
+        <td class="w-full max-w-0 min-w-38 px-2 py-2 max-wide:px-1.5">
           <button
             type="button"
             class="olist-row-open block min-h-11 w-full text-left focus-visible:outline-none"
             :data-reference="order.reference"
             @click.stop="emit('select', order.reference)"
           >
-            <!-- The location may take two lines, so names that differ only at the end stay apart; client and sender take one. -->
+            <!-- The location may take two lines, so names that differ only at the end stay apart; the client takes one. -->
             <span
               class="line-clamp-2 leading-snug [overflow-wrap:anywhere]"
               :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'"
@@ -144,66 +130,60 @@ const sortButton =
             >
               {{ order.location.name }}
             </span>
-            <span class="block truncate text-sm text-muted" :title="`${order.location.clientName}${t('order.summary.separator')}${order.placedBy.name}`">
-              {{ order.location.clientName }}{{ t('order.summary.separator') }}{{ order.placedBy.name }}
-            </span>
+            <span class="block truncate text-sm text-muted" :title="order.location.clientName">{{ order.location.clientName }}</span>
           </button>
         </td>
-        <!-- Dates stack over their times, so the wide-screen columns stay narrow. -->
-        <td class="tabular px-2 py-2 text-sm whitespace-nowrap" :class="narrowHidden">
-          <span class="block">{{ format.dateAndTime(order.sentAt).date }}</span>
-          <span class="block text-muted">{{ format.dateAndTime(order.sentAt).time }}</span>
-        </td>
-        <td class="px-2 py-2 whitespace-nowrap">
+        <td class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">{{ t('office.number', { reference: order.reference }) }}</td>
+        <td class="px-2 py-2 max-wide:px-1.5 whitespace-nowrap">
           <span class="block" :class="isLate(order, today) ? 'text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
           <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>
         </td>
-        <td v-if="showDelivered" class="tabular px-2 py-2 text-sm whitespace-nowrap" :class="widerHidden">
-          <template v-if="order.deliveredAt">
-            <span class="block">{{ format.dateAndTime(order.deliveredAt).date }}</span>
-            <span class="block text-muted">{{ format.dateAndTime(order.deliveredAt).time }}</span>
-          </template>
-        </td>
-        <td class="tabular px-2 py-2 text-right" :class="narrowHidden">{{ summarizeSentOrder(order).productCount }}</td>
-        <!-- A total that leaves out an unpriced product or request says "so far". -->
-        <td class="tabular px-2 py-2 text-right font-figure whitespace-nowrap">
-          <!-- A canceled order's total is not money coming in. -->
-          <span class="block" :class="order.status === 'canceled' ? 'font-normal text-muted line-through' : ''">{{ format.money(summarizeSentOrder(order).total) }}</span>
-          <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm font-normal text-muted">{{ t('office.soFar') }}</span>
-        </td>
-        <td class="px-2 py-2">
-          <!-- The extra room of a wide screen goes here before the location, so more flags fit on one line. -->
-          <OrderFlags class="wide:min-w-42 widest:min-w-72" :flags="otherFlags(order, today)">
-            <span v-if="order.deliveredAt" class="tabular block text-xs text-muted wide:whitespace-nowrap" :class="showDelivered ? 'wider:hidden' : ''">
-              {{ format.dateTime(order.deliveredAt) }}
-            </span>
+        <td class="px-2 py-2 max-wide:px-1.5">
+          <OrderFlags class="min-w-22 wide:min-w-42 widest:min-w-72" :flags="flagsOf(order)" note-icon>
+            <span v-if="order.deliveredAt" class="tabular block text-xs text-muted wide:whitespace-nowrap">{{ format.dateTime(order.deliveredAt) }}</span>
           </OrderFlags>
         </td>
-        <!-- Confirm and Review share one quiet trailing column. A chevron makes it read as the row's next step without turning every row into a card. -->
+        <!-- A total that leaves out an unpriced product or request says it is partial. -->
+        <td class="tabular px-2 py-2 max-wide:px-1.5 text-right font-figure whitespace-nowrap">
+          <!-- A canceled order's total is not money coming in. -->
+          <span class="block" :class="order.status === 'canceled' ? 'font-normal text-muted line-through' : ''">{{ format.money(summarizeSentOrder(order).total) }}</span>
+          <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm font-normal text-muted">{{ t('office.partial') }}</span>
+        </td>
+        <!-- Invoice and Review are outlined, so they are not read as one more flag; View, which only opens the order, is words alone. -->
         <td
           :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-chosen group-hover:bg-well']"
-          class="px-2 py-2 text-right"
+          class="px-2 py-2 max-wide:px-1.5 text-right"
         >
           <button
             v-if="isReady(order, today)"
             type="button"
-            class="pressable inline-flex min-h-11 min-w-24 items-center justify-center gap-0.5 rounded-lg border border-brand-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-brand-text active:bg-brand-tint disabled:opacity-60"
+            class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg border border-brand-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference || batching || !online"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
           >
             {{ confirming === order.reference ? t('office.confirming') : t('office.confirmShort') }}
-            <AppIcon name="chevron-right" :size="16" class="shrink-0" />
+            <AppIcon name="chevron-right" :size="16" class="shrink-0 max-wide:hidden" />
           </button>
           <button
             v-else-if="order.status === 'sent' || needsPrice(order)"
             type="button"
-            class="pressable inline-flex min-h-11 min-w-24 items-center justify-center gap-0.5 rounded-lg border border-waiting-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-waiting active:bg-waiting-tint"
+            class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg border border-waiting-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-waiting active:bg-waiting-tint"
             :aria-label="`${t('office.review')}: ${order.location.name}`"
             @click.stop="emit('review', order.reference)"
           >
             {{ t('office.review') }}
-            <AppIcon name="chevron-right" :size="16" class="shrink-0" />
+            <AppIcon name="chevron-right" :size="16" class="shrink-0 max-wide:hidden" />
+          </button>
+          <button
+            v-else
+            type="button"
+            class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg px-2 text-sm font-normal text-muted hc:font-semibold"
+            :aria-label="`${t('office.view')}: ${order.location.name}`"
+            @click.stop="emit('select', order.reference)"
+          >
+            {{ t('office.view') }}
+            <AppIcon name="chevron-right" :size="16" class="shrink-0 max-wide:hidden" />
           </button>
         </td>
       </tr>

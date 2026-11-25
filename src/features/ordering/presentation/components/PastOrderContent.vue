@@ -40,7 +40,8 @@ const format = useFormat()
       <p class="mt-1 text-base">
         {{ format.day(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template>
       </p>
-      <p class="text-sm text-muted">{{ t('order.sentBy', { time: format.dateTime(order.sentAt), name: order.placedBy.name }) }}</p>
+      <p class="text-sm text-muted">{{ t('order.sentOn', { time: format.dateTime(order.sentAt) }) }}</p>
+      <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ t('order.sentBy', { name: order.placedBy.name }) }}</p>
       <!-- When it was delivered: marked by the driver or the office, or the invoice signed. -->
       <p v-if="order.status === 'delivered' && order.deliveredAt" class="text-sm text-muted">{{ t('order.deliveredOn', { time: format.dateTime(order.deliveredAt) }) }}</p>
       <p v-if="order.moved" class="text-sm font-semibold text-waiting">{{ t('order.changes.day', { day: format.day(order.moved.from) }) }}</p>

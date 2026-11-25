@@ -153,8 +153,8 @@ function apply(past: PastOrder) {
       @retry="retry"
     />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
-    <div v-else class="max-desk:pt-2">
-      <HistoryTabs v-model="view" />
+    <div v-else>
+      <HistoryTabs v-model="view" class="mx-4 mt-2 md:w-1/2 desk:mx-0 desk:mt-0" />
       <p v-if="groups.length === 0" class="px-4 py-12 text-center text-muted">{{ view === 'upcoming' ? t('order.historyNoneUpcoming') : t('order.historyNonePast') }}</p>
       <section
         v-for="(group, index) in groups"
