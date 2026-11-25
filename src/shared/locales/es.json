@@ -442,7 +442,14 @@
       "change": "Cambiar día",
       "failed": "No se guardó. Inténtelo de nuevo."
     },
-    "clients": "1 cliente | {n} clientes"
+    "clients": "1 cliente | {n} clientes",
+    "invoice": {
+      "open": "Factura {number}",
+      "print": "Imprimir",
+      "printNumber": "Imprimir la factura {number}",
+      "loading": "Preparando…",
+      "failed": "Factura no disponible."
+    }
   },
   "prototype": {
     "title": "Prototipo",

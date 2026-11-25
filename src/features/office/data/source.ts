@@ -5,6 +5,7 @@ import type { IsoDate } from '@core/ordering'
 
 import type { Catalog } from '@/shared/catalogTypes'
 import type { OfficeOrder, OfficeSession } from '../model'
+import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 
 /**
@@ -31,6 +32,8 @@ export interface OfficeSource {
   answerCancel(reference: string, revision: number, cancel: boolean): Promise<OfficeOrder>
   /** Moves an order not yet invoiced to another delivery day. Refused when the order changed since the office saw it, or while the kitchen asks to cancel it. */
   moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
+  /** The invoice of a confirmed order, once it can no longer be taken back and everything sent has a price. */
+  getInvoice(reference: string): Promise<OfficeInvoice>
   /** The catalog at the prices of the location's client. */
   getCatalog(locationId: string): Promise<Catalog>
   /** The times chefs may ask for. One setting for the whole business. */

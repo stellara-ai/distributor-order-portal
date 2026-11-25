@@ -6,7 +6,7 @@
 
 import { type CancelRequest, cancelAsked } from './cancelRequest.ts'
 import type { Cents, Thousandths } from './money.ts'
-import type { OrderStatus } from './orderStatus.ts'
+import { type OrderStatus, undoUntil } from './orderStatus.ts'
 
 interface InvoiceLine {
   quantity: Thousandths
@@ -35,4 +35,21 @@ export function hasSomethingToInvoice(order: Pick<InvoiceableOrder, 'lines' | 'r
 export function assertInvoiceable(order: InvoiceableOrder): void {
   if (cancelAsked(order)) throw new NotInvoiceableError('The kitchen asked to cancel this order.')
   if (!hasSomethingToInvoice(order)) throw new NotInvoiceableError('No line of this order has a price.')
+}
+
+/** Something sent has no price yet: the invoice waits for it. */
+export function waitsForPrice(order: Pick<InvoiceableOrder, 'lines' | 'requests'>): boolean {
+  return [...order.lines, ...order.requests].some((line) => line.quantity > 0 && (line.unitPrice ?? null) === null)
+}
+
+/** The office confirmed it and everything sent has a price. The invoice still waits for the time to undo to pass. */
+export function canBeIssued(order: InvoiceableOrder): boolean {
+  if (order.status !== 'confirmed' && order.status !== 'delivered') return false
+  return !waitsForPrice(order) && hasSomethingToInvoice(order)
+}
+
+/** Whether the order's invoice exists: it can be issued, and its confirmation can no longer be taken back. */
+export function invoiceReady(order: InvoiceableOrder & { confirmedAt?: string }, now: string): boolean {
+  const until = undoUntil(order)
+  return canBeIssued(order) && (until === undefined || Date.parse(now) > Date.parse(until))
 }

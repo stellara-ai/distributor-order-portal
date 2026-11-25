@@ -8,7 +8,9 @@ import { orderHasChanges } from '@core/orderChanges'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import type { OfficeOrder } from '../../model'
+import type { InvoiceState } from '../../model/invoice'
 import CancelQuestion from './CancelQuestion.vue'
+import InvoiceActions from './InvoiceActions.vue'
 import { needsALook, needsPrice } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
 import { firstLineToLook } from './review'
@@ -18,7 +20,8 @@ import { useUndoWindow } from './useUndoWindow'
 /**
  * What the office can do with the open order, the same on every screen: invoice it, in
  * one press that says when a price is missing; or answer the kitchen's cancel request
- * first. An invoiced order can be taken back for a while, and asks for a price it lacks. Otherwise, where the order stands.
+ * first. An invoiced order can be taken back for a while, and asks for a price it lacks; after that
+ * its invoice takes the place of all that. Otherwise, where the order stands.
  */
 const props = defineProps<{
   order: OfficeOrder
@@ -30,8 +33,10 @@ const props = defineProps<{
   answering: boolean
   answerFailed: boolean
   undoing: boolean
+  /** Absent while the order has no invoice. */
+  invoice?: InvoiceState
 }>()
-const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: [] }>()
+const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: []; print: [url: string]; retryInvoice: [] }>()
 
 const { t } = useI18n()
 const question = useTemplateRef('question')
@@ -99,6 +104,7 @@ const spoken = computed(() =>
         </template>
       </button>
     </template>
+    <InvoiceActions v-else-if="invoice" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable">
         <button

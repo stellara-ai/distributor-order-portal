@@ -442,7 +442,14 @@
       "change": "Change day",
       "failed": "Not saved. Try again."
     },
-    "clients": "1 client | {n} clients"
+    "clients": "1 client | {n} clients",
+    "invoice": {
+      "open": "Invoice {number}",
+      "print": "Print",
+      "printNumber": "Print invoice {number}",
+      "loading": "Preparing…",
+      "failed": "Invoice not ready."
+    }
   },
   "prototype": {
     "title": "Prototype",
