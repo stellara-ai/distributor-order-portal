@@ -39,6 +39,10 @@ What per-client copies require:
 - Every row was billed at $0.00 because the agency account is on a prepaid credits plan and the usage drew down that pool.
 - Listed overage rate, per the assistant's billing read: $0.25 per agent credit. At that rate the whole test session was about $2.90 and one rebuild about $0.60.
 
+## Email sending cost
+
+- Read from `get_my_account_plan` in LAMO's account, 2026-11-25: a free internal plan, 999,999 emails included, then $0.00 each, with a $0 wallet. The help docs do not say whether sending works at a $0 balance. On this plan it does: sign-in codes arrived the same day.
+
 ## UNVERIFIED
 
 - Whether a client sub-account draws from the agency's prepaid credits or is billed separately.
@@ -49,4 +53,4 @@ What per-client copies require:
 - The $9 a month website hosting figure mentioned by the owner. Not checked.
 - Where usage appears: reported as Settings, Billing, Usage and Activity, Assistant.
 
-Last checked: 2026-11-15
+Last checked: 2026-11-25

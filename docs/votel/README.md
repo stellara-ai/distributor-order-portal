@@ -13,7 +13,7 @@ Local notes on how Votel behaves, verified while planning this app. Read this fi
 
 - Votel's current help docs and tool schemas win over these notes. If they disagree, flag it; do not silently pick one.
 - Each Votel MCP connection acts in exactly one account. Run `whoami` and state the account before any write.
-- The connection named `Votel` acts in the agency account. LAMO has no sub-account or connection yet.
+- The connection named `Votel` acts in the agency account. `Lamo_Votel` acts in LAMO's sub-account (owner, 2026-11-25). `whoami` shows that account under its owner's personal name, not the business's, so check the id: it starts `7d0a8255`.
 - Drafts are fine. Publishing, activating, sending email or SMS, buying numbers and deleting need explicit approval first.
 - After verifying something new, update the matching file in place with a short procedure, the source link and the date.
 - Never store credentials, raw tool output or customer data here. Mark guesses UNVERIFIED.
@@ -28,4 +28,4 @@ Help docs are white-labeled at `docs.stellaralegal.com`. Search them through the
 - No article states a limit on custom domains per site or app, or wildcard support.
 - The FAQ says there is no native GitHub tool, but App Settings shows a GitHub connection. See `websites-apps.md`, Discrepancies.
 
-Last checked: 2026-11-15
+Last checked: 2026-11-25

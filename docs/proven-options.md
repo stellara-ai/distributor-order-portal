@@ -61,9 +61,9 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 
 | Area | Option | Status | Evidence or reason |
 |---|---|---|---|
-| Sign-in email | Supabase Send Email hook to an Edge Function | Proven | Hook signature verified, unsigned requests rejected, codes delivered to people outside the Supabase team, 2026-11-15 |
+| Sign-in email | Supabase Send Email hook to an Edge Function | Proven | Hook signature verified, unsigned requests rejected, codes delivered to people outside the Supabase team, 2026-11-15. Repeated in a product project: a real sign-in, unsigned and forged requests refused, 2026-11-25 |
 | Sender | Votel `POST /api/emails/send` with a template | Rejected | Template variables did not render on this route, 2026-11-15 |
-| Sender | Votel `POST /api/emails/test` with the whole email as raw content, behind an `EmailSender` interface | Proven, production support Open | Codes arrived, including for contacts who unsubscribed from marketing, 2026-11-15 and 2026-11-16. Named a test endpoint; Votel support asked whether it is supported for production; sends leave no trace in Votel's log |
+| Sender | Votel `POST /api/emails/test` with the whole email as raw content, behind an `EmailSender` interface | Proven, production support Open | Codes arrived, including for contacts who unsubscribed from marketing, 2026-11-15 and 2026-11-16. A client's sub-account, with its own key, its own domain and a $0 wallet on a free plan, delivered codes through the agency's app address, one in about 7 seconds, 2026-11-25. Named a test endpoint; Votel support asked whether it is supported for production; sends leave no trace in Votel's log |
 | Email attachments through Votel | `attachments` field on the send endpoint | Open | The field exists; its format is not documented. To test |
 
 ## Documents, AI and devices
