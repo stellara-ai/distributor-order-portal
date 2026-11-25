@@ -1,5 +1,6 @@
 import { computed, ref, type Ref, watch } from 'vue'
 
+import { ConnectionError } from '@/shared/connectionError'
 import { isStale, useAddLine, useEditLine, useOfficeCatalogQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { LineEditing, LineSaved } from '../../model/lines'
@@ -26,7 +27,8 @@ export function useLineEditing(order: Ref<OfficeOrder | undefined>) {
       return 'saved'
     } catch (error) {
       // Its cause is logged where it is sent.
-      return isStale(error) ? 'stale' : 'failed'
+      if (isStale(error)) return 'stale'
+      return error instanceof ConnectionError ? 'offline' : 'failed'
     }
   }
 

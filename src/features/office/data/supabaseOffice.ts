@@ -1,11 +1,16 @@
+import { StaleOrderError } from '@core/chefChanges'
+import { deliverySetting } from '@core/deliverySetting'
 import type { InvoiceLine } from '@core/invoicePdf'
 import { readInvoiceOptions } from '@core/invoiceOptions'
+import { RefusedError } from '@core/orderInput'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
+import { callUseCase } from '@/shared/api/useCase'
 import { orderColumns, orderFrom, orderRow } from '@core/orderRows'
+import { UndoExpiredError } from '@core/orderStatus'
 import { dayIn } from '@/shared/dates'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeOrder } from '../model'
@@ -29,9 +34,13 @@ const invoiceRow = z.object({
   ),
 })
 
-/** Changing and confirming arrive with the use cases (step 3); this branch is not merged before them. */
-async function notOnTheServer(): Promise<never> {
-  throw new Error('The server does not take the office’s changes yet.')
+const changedOrder = z.object({ reference: z.string() })
+
+/** The server's refusals that the screens tell apart: the order is not as they show it, or it is too late to undo. */
+function asTheScreensKnow(error: unknown): unknown {
+  if (!(error instanceof RefusedError)) return error
+  if (error.refusal === 'stale' || error.refusal === 'closed' || error.refusal === 'invoiced') return new StaleOrderError()
+  return error.refusal === 'undo_expired' ? new UndoExpiredError() : error
 }
 
 function officeOrder({ locations, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
@@ -50,25 +59,34 @@ function officeOrder({ locations, ...row }: z.infer<typeof officeRows>[number]):
 
 /** The office's screens on the business's own data, read as the signed-in person. */
 export function createSupabaseOffice(): OfficeSource {
+  async function orders(reference?: string): Promise<OfficeOrder[]> {
+    const { business } = await placeOf('admin')
+    const rows = await allRows('the orders', (from, to) => {
+      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}`).eq('business_id', business.id)
+      return (reference === undefined ? wanted : wanted.eq('reference', reference)).order('sent_at', { ascending: false }).order('id').range(from, to)
+    })
+    return officeRows.parse(rows).map(officeOrder)
+  }
+
+  /** The server saves it; the order is then read as any other. */
+  async function saved(action: string, input: unknown): Promise<OfficeOrder> {
+    try {
+      const { reference } = changedOrder.parse(await callUseCase('orders', action, input))
+      const [order] = await orders(reference)
+      if (!order) throw new Error(`Order ${reference} cannot be read after it was saved.`)
+      return order
+    } catch (error) {
+      throw asTheScreensKnow(error)
+    }
+  }
+
   return {
     key: 'supabase',
     async getSession() {
       const { business, person } = await placeOf('admin')
       return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays }
     },
-    async listOrders() {
-      const { business } = await placeOf('admin')
-      const rows = await allRows('the orders', (from, to) =>
-        api()
-          .from('orders')
-          .select(`${orderColumns}, ${locationColumns}`)
-          .eq('business_id', business.id)
-          .order('sent_at', { ascending: false })
-          .order('id')
-          .range(from, to),
-      )
-      return officeRows.parse(rows).map(officeOrder)
-    },
+    listOrders: () => orders(),
     getCatalog: createCatalogReader(),
     getDeliveryTimes: async () => (await placeOf('admin')).business.deliveryTimes,
     async getInvoice(reference): Promise<OfficeInvoice> {
@@ -112,12 +130,12 @@ export function createSupabaseOffice(): OfficeSource {
       })
       return { number, pdf: new Blob([new Uint8Array(pdf)], { type: 'application/pdf' }) }
     },
-    confirmOrder: notOnTheServer,
-    undoConfirm: notOnTheServer,
-    editLine: notOnTheServer,
-    addLine: notOnTheServer,
-    answerCancel: notOnTheServer,
-    moveDelivery: notOnTheServer,
-    saveDeliveryTimes: notOnTheServer,
+    confirmOrder: (reference, revision) => saved('confirmOrder', { reference, revision }),
+    undoConfirm: (reference) => saved('undoConfirm', { reference }),
+    editLine: (reference, revision, edit) => saved('editLine', { reference, revision, edit }),
+    addLine: (reference, revision, line) => saved('addLine', { reference, revision, line }),
+    answerCancel: (reference, revision, cancel) => saved('answerCancel', { reference, revision, cancel }),
+    moveDelivery: (reference, revision, day) => saved('moveDelivery', { reference, revision, day }),
+    saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),
   }
 }

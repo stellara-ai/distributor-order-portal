@@ -46,7 +46,7 @@ export interface ChefOrderStore {
   save(save: ChefSave): Promise<string>
 }
 
-function parsed<T>(schema: { safeParse(input: unknown): { success: true; data: T } | { success: false } }, input: unknown): T {
+export function parsed<T>(schema: { safeParse(input: unknown): { success: true; data: T } | { success: false } }, input: unknown): T {
   const result = schema.safeParse(input)
   if (!result.success) throw new RefusedError('invalid')
   return result.data

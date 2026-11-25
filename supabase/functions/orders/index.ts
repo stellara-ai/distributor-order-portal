@@ -1,16 +1,29 @@
 /**
- * The chef's use cases over HTTP, for the person signed in: `{ action, input }` in, the order
- * or `{ error: { code } }` out. Logs never hold an order, a name or an address.
+ * The order use cases over HTTP, for the person signed in: `{ action, input }` in, `{ result }`
+ * or `{ error: { code } }` out. Each use case decides whether it is the chef's or the office's. Logs never hold an order, a name or an address.
  */
 import { createClient } from '@supabase/supabase-js'
 
 import { createChefOrderStore } from '../_shared/adapters/chefOrderStore.ts'
 import { type Refusal, RefusedError } from '../_shared/core/orderInput.ts'
-import { askToCancel, changeOrder, type ChefOrderStore, submitOrder } from '../_shared/use-cases/chefOrders.ts'
+import { createOfficeOrderStore } from '../_shared/adapters/officeOrderStore.ts'
+import { askToCancel, changeOrder, submitOrder } from '../_shared/use-cases/chefOrders.ts'
+import { addLine, answerCancel, confirmOrder, editLine, moveDelivery, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
 
-const actions: Record<string, (store: ChefOrderStore, input: unknown, now: string) => Promise<unknown>> = { submitOrder, changeOrder, askToCancel }
+const chefActions = { submitOrder, changeOrder, askToCancel }
+const officeActions = { editLine, addLine, answerCancel, moveDelivery, confirmOrder, undoConfirm, saveDeliveryTimes }
 
-const statuses: Record<Refusal, number> = { not_signed_in: 401, invalid: 400, not_allowed: 403, stale: 409, closed: 409, failed: 500 }
+const statuses: Record<Refusal, number> = {
+  not_signed_in: 401,
+  invalid: 400,
+  not_allowed: 403,
+  stale: 409,
+  closed: 409,
+  invoiced: 409,
+  not_invoiceable: 409,
+  undo_expired: 409,
+  failed: 500,
+}
 
 // Any of the businesses' own addresses may call it: the person's token decides, not the page.
 const cors = {
@@ -49,13 +62,20 @@ Deno.serve(async (request) => {
     const asServer = createClient(url, projectKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'), { auth })
 
     const body: unknown = await request.json().catch(() => undefined)
-    if (typeof body !== 'object' || body === null || !('action' in body) || typeof body.action !== 'string' || !Object.hasOwn(actions, body.action)) return refuse('invalid')
-    action = body.action
-    const run = actions[action]
-    const store = createChefOrderStore({ asPerson, asServer, userId: claims.sub, via: 'portal' })
-    const order = await run(store, 'input' in body ? body.input : undefined, new Date().toISOString())
+    if (typeof body !== 'object' || body === null || !('action' in body) || typeof body.action !== 'string') return refuse('invalid')
+    const input = 'input' in body ? body.input : undefined
+    const now = new Date().toISOString()
+    const person = { asPerson, asServer, userId: claims.sub, via: 'portal' }
+    let result: unknown
+    if (Object.hasOwn(chefActions, body.action)) {
+      action = body.action
+      result = await chefActions[action as keyof typeof chefActions](createChefOrderStore(person), input, now)
+    } else if (Object.hasOwn(officeActions, body.action)) {
+      action = body.action
+      result = await officeActions[action as keyof typeof officeActions](createOfficeOrderStore(person), input, now)
+    } else return refuse('invalid')
     console.log(`orders: ${action} done (${requestId})`)
-    return Response.json({ order }, { headers: cors })
+    return Response.json({ result }, { headers: cors })
   } catch (error) {
     if (error instanceof RefusedError) {
       console.warn(`orders: ${action} refused, ${error.refusal} (${requestId})`)

@@ -15,7 +15,7 @@ import type { OrderingSource } from './source'
 const locationRows = z.array(z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }) }))
 const submissionRow = z.object({ orders: orderRow })
 
-const locationOf = z.object({ order: z.object({ reference: z.string(), locationId: z.string() }) })
+const locationOf = z.object({ reference: z.string(), locationId: z.string() })
 
 /** The chef's screens on the business's own data, read as the signed-in person. */
 export function createSupabaseOrdering(): OrderingSource {
@@ -31,7 +31,7 @@ export function createSupabaseOrdering(): OrderingSource {
   /** The server saves it; the order is then read as any other. */
   async function saved(action: string, input: unknown): Promise<PastOrder> {
     try {
-      const { order } = locationOf.parse(await callUseCase('orders', action, input))
+      const order = locationOf.parse(await callUseCase('orders', action, input))
       const { data, error } = await api().from('orders').select(orderColumns).eq('location_id', order.locationId).eq('reference', order.reference).single()
       if (error) throw new Error(`Reading the saved order failed: ${error.code}`)
       return orderFrom(orderRow.parse(data))

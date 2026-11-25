@@ -3,6 +3,7 @@ import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
+import AppIcon from '@/shared/AppIcon.vue'
 import type { AppLocale } from '@/shared/i18n'
 import { printPdf } from '@/shared/printPdf'
 import { useDesk } from '@/shared/useDesk'
@@ -48,6 +49,18 @@ async function confirm(reference: string) {
 
 <template>
   <OfficeLayout :title="t('office.orderRef', { reference })" :back="{ name: 'office-all' }">
+    <!-- A phone prints from its own viewer: inside a page it would print only the first copy. -->
+    <template v-if="invoice.state.value?.kind === 'ready'" #actions>
+      <a
+        :href="invoice.state.value.url"
+        target="_blank"
+        rel="noopener"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
+        :aria-label="t('office.invoice.printNumber', { number: invoice.state.value.number })"
+      >
+        <AppIcon name="printer" :size="22" />
+      </a>
+    </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
       <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
