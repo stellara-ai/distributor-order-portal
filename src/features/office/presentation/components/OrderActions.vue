@@ -21,7 +21,7 @@ import { useUndoWindow } from './useUndoWindow'
  * What the office can do with the open order, the same on every screen: invoice it, in
  * one press that says when a price is missing; or answer the kitchen's cancel request
  * first. An invoiced order can be taken back for a while, and asks for a price it lacks; after that
- * its invoice is there to view and print. Otherwise, where the order stands.
+ * its invoice takes the place of all that. Otherwise, where the order stands.
  */
 const props = defineProps<{
   order: OfficeOrder
@@ -104,8 +104,8 @@ const spoken = computed(() =>
         </template>
       </button>
     </template>
+    <InvoiceActions v-else-if="invoice" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
-      <InvoiceActions v-if="invoice" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
       <template v-if="undoable">
         <button
           type="button"

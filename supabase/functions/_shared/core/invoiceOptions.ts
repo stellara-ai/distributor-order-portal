@@ -41,7 +41,7 @@ export const defaultInvoiceOptions: InvoiceOptions = {
   copyLabels: ['Customer copy', 'Merchant copy'],
   columns: ['quantity', 'itemCode', 'description', 'priceEach', 'amount'],
   tableLines: 'columns',
-  colorMode: 'color',
+  colorMode: 'blackAndWhite',
 }
 
 function oneOf<T extends string>(allowed: readonly T[], value: unknown): value is T {

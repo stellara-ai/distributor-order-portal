@@ -444,9 +444,8 @@
     },
     "clients": "1 client | {n} clients",
     "invoice": {
-      "view": "View invoice",
+      "open": "Invoice {number}",
       "print": "Print",
-      "viewNumber": "View invoice {number}",
       "printNumber": "Print invoice {number}",
       "loading": "Preparing…",
       "failed": "Invoice not ready."

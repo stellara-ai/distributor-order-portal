@@ -296,27 +296,29 @@ Further rules:
 
 A driver or other business user can ask the assistant, typed or spoken, "apply a credit of two cases for the bananas on order 1002". The assistant turns it into a proposed `issue_credit_memo` call (order, lines, quantities, reason; prices and totals from the invoice, never the model), shows a plain summary ("Credit 2 cases of Bananas, $49.00, on order 1002"), and one tap confirms it. Code then checks the user's role and the business's credit setting, issues the credit memo, and records who asked, by voice or text, and who confirmed. Confirm-every-change is the default. Client users never get this tool; a client's `request_credit` creates a request for the office, not a credit.
 
-**Invoice PDF layout (phase 1; proven in the proof of concept, reuse `invoicePdf.ts` as is)**
+**Invoice PDF layout (phase 1; adapted from the proof of concept's `invoicePdf.ts`, revised 2026-11-25)**
 
-- Top left: logo, then business name, address, email, phone.
+- Top left: business name, address, email, phone, with the logo beside them.
 - Top right: "Invoice", and a box with Date, Ship Date, Invoice #.
-- Bill To and Ship To boxes, each with name and address.
+- Bill To and Ship To boxes right under it, each with name and address, as tall as their text (up to four lines).
 - Table: Quantity, Item Code, Description, Price Each, Amount.
-- Bottom row: delivery signature on the left, Total on the right.
-- Two copies in one PDF, printed as the same document twice. The copy labels ("Customer copy", "Merchant copy") can be turned on or off and their wording changed per business; the print order and paper colour decide who keeps which.
+- One slim bottom row: "Received by" on the left, blank to sign by hand or with the delivery signature; Total on the right.
+- The date is the delivery day, so Date and Ship Date agree. Two products may share a name, so the unit follows the name when the Unit column is off.
+- Removed lines do not print. An invoice waits until every line sent has a price.
+- Two copies in one PDF, printed as the same document twice. The copy labels ("Customer copy", "Merchant copy") can be turned on or off and their wording changed per business (off for LAMO, 2026-11-25); the print order and paper colour decide who keeps which.
 
 *Auto-fit by line count (automatic, no setting):*
 
-- Up to 31 lines: normal size (9 pt text, 12 pt rows).
-- 32 to 47 lines: still one page. The Bill To and Ship To boxes shorten and the rows tighten, down to 7 pt text on 8.4 pt rows, matching LAMO's own long invoices. 47 is the longest invoice in LAMO's August 2026 samples.
-- More than 47 lines: pages continue at the tightest size, each repeating the header and address boxes, with "Continued on next page"; the last page carries the Total and signature. "Page 1 of 2" per copy. Capped at 10 pages per copy.
+- The lines get all the height the rest leaves and print as large as fits: 10 pt text up to about 36 lines, about 8 pt at 47 (the longest of LAMO's August 2026 samples), down to 7 pt on 8.4 pt rows at about 60.
+- More lines continue on further pages, shared evenly, each page repeating the header and address boxes, with "Continued on next page"; the last page carries the Total and signature. "Page 1 of 2" per copy, only when there is more than one. Capped at 10 pages per copy.
+- A four-line address or the copy labels leave room for a few lines less (about 56 on one page).
 
 *Settings per business (stored and applied in phase 1; the settings screen comes later):*
 
 - On or off: business name, address, email, phone, Date, Ship Date, copy labels, page numbers.
 - Columns and their order, from Quantity, Item Code, Description, Unit, Price Each, Amount. Description is always shown and takes the remaining width.
 - Table lines: between columns (default), full grid, or none.
-- Colour or black and white.
+- Colour or black and white (black and white for LAMO, 2026-11-25).
 - To add later: line item font size; optional Subtotal, Tax (rate), Shipping charge; optional header fields P.O. Number, Terms, Rep, Via, F.O.B., Project, as on LAMO's current invoices. A Discount row is never a layout setting: it follows the invoice layout rule below.
 - Invalid or missing settings fall back to the defaults; a typo never breaks an invoice.
 

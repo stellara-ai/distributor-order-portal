@@ -444,9 +444,8 @@
     },
     "clients": "1 cliente | {n} clientes",
     "invoice": {
-      "view": "Ver factura",
+      "open": "Factura {number}",
       "print": "Imprimir",
-      "viewNumber": "Ver la factura {number}",
       "printNumber": "Imprimir la factura {number}",
       "loading": "Preparando…",
       "failed": "Factura no disponible."

@@ -10,11 +10,11 @@ enableAutoUnmount(afterEach)
 
 const actions = (invoice: InvoiceState) => mount(InvoiceActions, { props: { invoice }, global: { plugins: [i18n] } })
 
-describe('View and Print', () => {
-  it('opens the PDF in the browser’s viewer, said with its number', () => {
+describe('the invoice and Print', () => {
+  it('names the invoice by its number and opens the PDF in the browser’s viewer', () => {
     const link = actions({ kind: 'ready', number: '5042', url: 'blob:1' }).get('a')
     expect(link.attributes()).toMatchObject({ href: 'blob:1', target: '_blank', rel: 'noopener' })
-    expect(link.attributes('aria-label')).toContain('5042')
+    expect(link.text()).toBe('Invoice 5042')
   })
 
   it('prints that PDF', async () => {

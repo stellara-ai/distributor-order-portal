@@ -51,7 +51,7 @@ describe('the invoice', () => {
 
   it('draws in every layout, with a delivery signed on paper', async () => {
     for (const tableLines of ['columns', 'grid', 'none'] as const) {
-      const options = { ...defaultInvoiceOptions, tableLines, showCopyLabels: true, colorMode: 'blackAndWhite' as const }
+      const options = { ...defaultInvoiceOptions, tableLines, showCopyLabels: true, colorMode: 'color' as const }
       expect(await pagesOf(invoice([line(1)], { options, delivery: { date: '2026-11-25', signerName: 'Ana', signedOnPaper: true, note: 'x' } }))).toBe(2)
     }
   })
