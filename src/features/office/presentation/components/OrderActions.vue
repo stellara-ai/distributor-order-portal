@@ -121,7 +121,7 @@ const spoken = computed(() =>
         {{ t('office.setPrice') }}
       </button>
       <p v-else class="flex min-h-13 min-w-0 flex-1 items-center justify-center">
-        <OfficeStatusChip :status="order.status" :delivered-at="order.deliveredAt" />
+        <OfficeStatusChip :status="order.status" :confirmed-at="order.confirmedAt" :delivered-at="order.deliveredAt" />
       </p>
     </div>
   </div>

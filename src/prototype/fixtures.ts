@@ -144,16 +144,19 @@ function pastOrder(
   catalog: Product[],
   options: { at?: string; deliverInDays?: number; requests?: [string, number][]; time?: DeliveryTime; note?: string } = {},
 ): PastOrder {
+  // `at` is the time sent, in UTC: 13:00 is 8 in the morning in Miami.
+  const sentAt = `${daysBefore(today, daysAgo)}T${options.at ?? '14:00'}:00Z`
   return {
     reference,
     locationId,
     placedBy,
-    // `at` is the time sent, in UTC: 13:00 is 8 in the morning in Miami.
-    sentAt: `${daysBefore(today, daysAgo)}T${options.at ?? '14:00'}:00Z`,
+    sentAt,
     deliveryDate: daysBefore(today, daysAgo - (options.deliverInDays ?? 1)),
     ...(options.time ? { deliveryTime: options.time } : {}),
     status,
     revision: 1,
+    // The office invoiced it half an hour after it was sent.
+    ...(status === 'confirmed' || status === 'delivered' ? { confirmedAt: new Date(Date.parse(sentAt) + 30 * 60_000).toISOString() } : {}),
     // A delivered order was signed for mid-morning on its delivery day (15:30 UTC is 10:30 in Miami).
     ...(status === 'delivered' ? { deliveredAt: `${daysBefore(today, daysAgo - (options.deliverInDays ?? 1))}T15:30:00Z` } : {}),
     note: options.note ?? '',
