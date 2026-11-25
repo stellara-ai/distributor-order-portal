@@ -8,6 +8,8 @@ export interface SigningSource {
   getInvoice(reference: string, role: SigningRole): Promise<SignableInvoice | null>
   /** Safe to repeat with the same key. Throws a `SigningError`. */
   record(delivery: DeliveryRecord): Promise<void>
+  /** Adds a forgotten photo of the signed paper. Safe to repeat with the same key. Throws a `SigningError`. */
+  addPhoto(photo: { reference: string; locationId: string; submitKey: string; photo: string }): Promise<void>
 }
 
 export const signingSourceKey: InjectionKey<SigningSource> = Symbol('signing-source')

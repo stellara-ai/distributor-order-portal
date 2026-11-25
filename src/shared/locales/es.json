@@ -552,6 +552,8 @@
     "markDelivered": "Marcar entregado",
     "markLocked": "Revise antes de guardar. Después no se puede cambiar.",
     "photo": "Foto del papel firmado",
+    "addPhoto": "Agregar foto",
+    "photoOffline": "Sin conexión. Guarde de nuevo cuando vuelva.",
     "photoTaken": "Foto agregada. ¿Tomar otra?",
     "photoFailed": "No se pudo leer la foto.",
     "save": "Guardar",

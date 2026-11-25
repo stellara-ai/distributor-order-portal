@@ -98,6 +98,8 @@ export const deliveryInput = z
   .refine((said) => said.outcome === 'signed_on_paper' || said.useEarly || (said.signature !== undefined && said.signer !== undefined))
   .refine((said) => (said.outcome === 'exceptions') === said.items.length > 0)
 
+export const photoInput = z.object({ reference, locationId: z.uuid(), submitKey: z.uuid(), photo: z.base64().max(4_000_000) })
+
 /** Why a use case said no, as the screen receives it. */
 export const refusals = ['not_signed_in', 'invalid', 'not_allowed', 'stale', 'closed', 'invoiced', 'not_invoiceable', 'undo_expired', 'not_issued', 'failed'] as const
 export type Refusal = (typeof refusals)[number]

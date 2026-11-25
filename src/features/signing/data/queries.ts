@@ -22,3 +22,15 @@ export function useRecordDelivery() {
     onSettled: () => queryClient.invalidateQueries(),
   })
 }
+
+/** Like recording, never retried on its own. */
+export function useAddPhoto() {
+  const source = useSigningSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (photo: Parameters<typeof source.addPhoto>[0]) => source.addPhoto(photo),
+    retry: 0,
+    onError: (error) => console.error('Adding the photo failed', error),
+    onSettled: () => queryClient.invalidateQueries(),
+  })
+}

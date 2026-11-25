@@ -552,6 +552,8 @@
     "markDelivered": "Mark delivered",
     "markLocked": "Check it before saving. It cannot be changed after.",
     "photo": "Photo of the signed paper",
+    "addPhoto": "Add photo",
+    "photoOffline": "No connection. Save again when it returns.",
     "photoTaken": "Photo added. Take another?",
     "photoFailed": "The photo could not be read.",
     "save": "Save",

@@ -2,9 +2,10 @@
 import { createDeliveryStore } from '../_shared/adapters/deliveryStore.ts'
 import { drawInvoice } from '../_shared/core/invoicePdf.ts'
 import { serveUseCases } from '../_shared/server.ts'
-import { recordDelivery } from '../_shared/use-cases/recordDelivery.ts'
+import { addDeliveryPhoto, recordDelivery } from '../_shared/use-cases/recordDelivery.ts'
 
 serveUseCases('signing', {
+  addPhoto: (caller, input) => addDeliveryPhoto(createDeliveryStore(caller), input),
   recordDelivery: (caller, input) =>
     recordDelivery(
       {

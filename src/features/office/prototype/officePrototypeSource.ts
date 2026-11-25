@@ -2,7 +2,7 @@ import { cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
 import { moveDelivery } from '@core/deliveryMove'
-import { assertInvoiceable } from '@core/invoicing'
+import { assertInvoiceable, invoiceReady } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
 import { editLine } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
@@ -43,7 +43,7 @@ export function createOfficePrototypeSource(
   function withLocation(order: PastOrder): OfficeOrder {
     const location = locations.get(order.locationId)
     if (!location) throw new Error(`Prototype order ${order.reference} names an unknown location.`)
-    return { ...order, location, invoiced: order.status !== 'sent' && order.status !== 'canceled' }
+    return { ...order, location, invoiced: invoiceReady(order, new Date().toISOString()) }
   }
 
   // What the use case will do: confirm only what the office has seen. Confirming again is harmless.

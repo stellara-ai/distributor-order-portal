@@ -54,7 +54,10 @@ const contact = useTemplateRef('contact')
 const summary = computed(() => summarizeSentOrder(props.order))
 const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
-const editable = computed(() => canChangeOrder(props.order))
+// Once its invoice is issued, a change is a correction of the invoice, not of the order.
+const editable = computed(() => canChangeOrder(props.order) && !props.order.invoiced)
+/** Signed on paper, and its photo forgotten. */
+const photoMissing = computed(() => props.order.signed?.some((record) => record.outcome === 'signed_on_paper' && !record.hasPhoto) ?? false)
 
 // Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
 const rows = computed<(EditorLine & { id: string; instead?: string; opens: boolean })[]>(() => {
@@ -86,7 +89,7 @@ const rows = computed<(EditorLine & { id: string; instead?: string; opens: boole
     ...row,
     instead: row.added?.substitutes && names.get(row.added.substitutes),
     // After delivery only a line still without a price opens, to price it.
-    opens: editable.value || canPriceLine(props.order, row),
+    opens: editable.value || (!props.order.invoiced && canPriceLine(props.order, row)),
   }))
 })
 
@@ -138,6 +141,13 @@ function rowKey(row: EditorLine): string {
 
     <CancelAsked :order="order" />
     <DeliveryRecords v-if="order.signed" class="mt-4" :records="order.signed" :signature="signature" :new-name="order.newSigner" />
+    <RouterLink
+      v-if="photoMissing"
+      :to="{ name: 'office-photo', params: { reference: order.reference } }"
+      class="pressable mt-2 flex min-h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-3 font-normal active:bg-tap hc:font-semibold"
+    >
+      {{ t('signing.addPhoto') }}
+    </RouterLink>
     <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"

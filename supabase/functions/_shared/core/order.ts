@@ -96,6 +96,8 @@ export interface SignedRecord {
   signaturePath?: string
   /** On the client's own device; otherwise on the business's, handed over. */
   byClient: boolean
+  /** A photo of the signed paper is kept. */
+  hasPhoto: boolean
   /** The lines that did not arrive whole. */
   problems: { description: string; problem: Problem; delivered: Thousandths; invoiced: Thousandths; reason: string }[]
 }

@@ -94,6 +94,13 @@ export function createSupabaseSigning(): SigningSource {
         ...(early?.signer_name ? { early: { signerName: early.signer_name, signedAt: early.signed_at } } : {}),
       }
     },
+    async addPhoto(photo) {
+      try {
+        await callUseCase('signing', 'addPhoto', photo)
+      } catch (error) {
+        throw signingError(error)
+      }
+    },
     async record(delivery) {
       try {
         await callUseCase('signing', 'recordDelivery', delivery)

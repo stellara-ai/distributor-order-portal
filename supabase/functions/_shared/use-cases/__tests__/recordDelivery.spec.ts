@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaultInvoiceOptions } from '../../core/invoiceOptions.ts'
 import { RefusedError } from '../../core/orderInput.ts'
 import { lineProblems, maySign } from '../../core/signing.ts'
-import { deliveryNote, type DeliverySave, type DeliveryStore, recordDelivery } from '../recordDelivery.ts'
+import { addDeliveryPhoto, deliveryNote, type DeliverySave, type DeliveryStore, recordDelivery } from '../recordDelivery.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const png = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 1, 2))
@@ -27,6 +27,7 @@ beforeEach(() => {
   store = {
     folder: async () => 'b/l/o',
     clientName: async () => undefined,
+    addPhoto: async () => undefined,
     keepImage,
     removeImages,
     save: async (save) => (saves.push(save), 'delivery'),
@@ -102,6 +103,29 @@ describe('signing an invoice', () => {
     store.folder = async () => undefined
     expect(await refusal(record())).toBe('not_allowed')
     expect(keepImage).not.toHaveBeenCalled()
+  })
+})
+
+describe('a forgotten photo', () => {
+  const photo = { reference: '1001', locationId: id(1), submitKey: id(2), photo: btoa(String.fromCharCode(0xff, 0xd8, 0xff, 1)) }
+
+  it('is kept in the order’s own folder, then added', async () => {
+    const addPhoto = vi.fn(async () => undefined)
+    store.addPhoto = addPhoto
+    await addDeliveryPhoto(store, photo)
+    expect(addPhoto).toHaveBeenCalledWith(id(1), '1001', `b/l/o/${id(2)}-photo.jpg`)
+  })
+
+  it('leaves nothing behind when there is one already', async () => {
+    store.addPhoto = async () => {
+      throw new RefusedError('closed')
+    }
+    expect(await refusal(addDeliveryPhoto(store, photo))).toBe('closed')
+    expect(removeImages).toHaveBeenCalledWith([`b/l/o/${id(2)}-photo.jpg`])
+  })
+
+  it('refuses what is not an image', async () => {
+    expect(await refusal(addDeliveryPhoto(store, { ...photo, photo: btoa('no') }))).toBe('invalid')
   })
 })
 

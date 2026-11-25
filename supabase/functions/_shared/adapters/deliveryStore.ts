@@ -64,6 +64,9 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
       const { error } = await proofs().remove(paths)
       if (error) console.error('signing: an image that was refused could not be removed')
     },
+    async addPhoto(locationId, reference, path) {
+      savedBy('Adding the photo', await asServer.rpc('add_delivery_photo', { p_user: userId, p_via: via, p_reference: reference, p_location: locationId, p_photo_path: path }))
+    },
     async save(save) {
       const answer = await asServer.rpc('record_delivery', {
         p_user: userId,

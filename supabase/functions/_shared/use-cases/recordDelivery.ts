@@ -5,7 +5,7 @@
  */
 
 import type { InvoiceDelivery, InvoiceDocument } from '../core/invoicePdf.ts'
-import { deliveryInput, RefusedError } from '../core/orderInput.ts'
+import { deliveryInput, photoInput, RefusedError } from '../core/orderInput.ts'
 import type { Outcome } from '../core/signing.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -36,6 +36,8 @@ export interface DeliveryStore {
   clientName(locationId: string): Promise<string | undefined>
   keepImage(path: string, image: Image): Promise<void>
   removeImages(paths: string[]): Promise<void>
+  /** Adds a photo to a delivery signed on paper that has none. */
+  addPhoto(locationId: string, reference: string, path: string): Promise<void>
   /** Everything or nothing. Gives the record's id. */
   save(save: DeliverySave): Promise<string>
   /** The invoice with what was recorded on it; undefined once its signed copy is kept. */
@@ -109,4 +111,21 @@ export async function recordDelivery({ store, draw, drawFailed }: SigningTools, 
     drawFailed(error)
   }
   return { reference: said.reference }
+}
+
+/** A photo of the signed paper, forgotten when the delivery was marked. Added once, never replaced. */
+export async function addDeliveryPhoto(store: DeliveryStore, input: unknown): Promise<{ reference: string }> {
+  const { reference, locationId, submitKey, photo } = parsed(photoInput, input)
+  const folder = await store.folder(locationId, reference)
+  if (!folder) throw new RefusedError('not_allowed')
+  const image = imageFrom(photo)
+  const path = `${folder}/${submitKey}-photo.${image.type}`
+  await store.keepImage(path, image)
+  try {
+    await store.addPhoto(locationId, reference, path)
+  } catch (error) {
+    if (error instanceof RefusedError) await store.removeImages([path])
+    throw error
+  }
+  return { reference }
 }
