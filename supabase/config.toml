@@ -1,0 +1,4 @@
+#:schema https://supabase.com/schemas/config/v1.json
+# Settings not listed here use the CLI defaults:
+# https://supabase.com/docs/guides/local-development/cli/config
+project_id = "distributor-order-portal"
