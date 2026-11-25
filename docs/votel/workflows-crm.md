@@ -24,6 +24,13 @@ How this app uses Votel for sending email and, later, for contacts, events and c
   - `tenant_id` (string, optional)
 - Sending always uses a saved template. Votel sends through its own mail servers; it does not hand out SMTP credentials for this.
 
+**Checking an email domain (2026-11-25)**
+
+- `check_domain_status` reports email as verified or not, with every record it needs and each one's state. It is read-only.
+- Sending only needs SPF, DKIM and DMARC on the root domain, and no MX. Docs: connect the root domain, not a subdomain; a domain keeps one SPF record.
+- A verified domain has no sender until one is created. `create_email_channel` creates it with the name recipients see. It also calls it an inbox, but without an MX record nothing arrives there, so set a reply-to address.
+- LAMO: `lamodistributor.com` is verified and needs no DNS change. Its one sender, `portal@`, was created 2026-11-25. No email has been sent from it yet.
+
 **Sender identities in the agency account today**
 
 - `hello@`, `support@` and one personal address at `stellarasystems.com`
@@ -35,7 +42,7 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 
 - **Sign-in codes:** Supabase's Send Email hook calls an Edge Function, which calls the endpoint above through an `EmailSender` interface. The provider is one swappable file.
 - **Test sender:** `support@stellarasystems.com`, set explicitly on the template.
-- **Production sender:** a subdomain used only for sign-in and order email, so marketing complaints cannot slow login codes. Not connected yet.
+- **Production sender:** `portal@` on the business's own domain, for sign-in and order email. Marketing, if it comes, uses a `news.` subdomain and never that address (decided 2026-11-25). The docs advise connecting the root domain, not a subdomain, though the agency account has senders on `news.` subdomains: settle before any marketing.
 - **Do not use** the `news.` subdomains; they are newsletter senders.
 - **Sync (later phase):** one-way, app to Votel. Contacts tagged by client and location; order events with items and quantities; a link to the invoice PDF. Votel never writes orders or invoices back.
 
@@ -49,8 +56,8 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 - Whether the recipient must already exist as a contact.
 - Whether a contact who unsubscribed from marketing still receives API-sent email. If not, Votel cannot be used for sign-in codes.
 - Time from API call to delivery.
-- The account's API host address.
+- The account's API host address: `https://app.stellarasystems.com` answers 401 without a key (2026-11-25). Not yet tried with a key of LAMO's account.
 
 Checks for these are in the stage-two test prompt (see `docs/hosting-test.md`).
 
-Last checked: 2026-11-15
+Last checked: 2026-11-25
