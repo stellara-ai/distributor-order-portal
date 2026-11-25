@@ -13,7 +13,7 @@ import { addContents, contentsOf, heldByOffice, mergeContents, productsWithOrder
 import { useDraftStore } from '../../state/draft'
 
 /** How many delivery days the review screen offers. */
-const DELIVERY_CHOICES = 6
+const DELIVERY_CHOICES = 5
 
 /**
  * The order in hand for the current location, a new one or a sent one being changed:

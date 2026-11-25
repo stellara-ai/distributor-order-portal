@@ -212,13 +212,10 @@ function addToLatest() {
       </RouterLink>
     </div>
     <template v-else>
-      <section class="border-b border-line px-4 py-3 desk:px-0 desk:py-4" aria-labelledby="delivery-heading">
-        <h2 id="delivery-heading" class="text-2xl leading-tight font-strong [overflow-wrap:anywhere]">
-          <span class="block text-base font-normal text-muted">{{ t('order.deliveryTo') }}</span>
-          {{ order.location.value?.name }}
-        </h2>
-        <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.value?.clientName }}</p>
-        <DeliveryFold class="mt-3" :summary="deliverySummary" :needed="order.deliveryTimeLost.value" :desk="desk">
+      <section class="border-b border-line px-4 py-3 desk:px-0 desk:pt-0 desk:pb-4" aria-labelledby="delivery-heading">
+        <!-- Seen in the bar and on the button; said here for a screen reader. -->
+        <h2 id="delivery-heading" class="sr-only">{{ t('order.deliveryTo') }} {{ order.location.value?.name }}</h2>
+        <DeliveryFold :summary="deliverySummary" :needed="order.deliveryTimeLost.value" :desk="desk">
           <p class="quiet-label">{{ t('order.deliveryDay') }}</p>
           <DeliveryDayPicker
             v-if="order.session.data.value && order.deliveryDate.value"
