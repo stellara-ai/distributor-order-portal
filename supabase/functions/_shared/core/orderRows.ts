@@ -1,9 +1,9 @@
-import { deliveryPeriods } from '@core/delivery'
-import { removalReasons } from '@core/orderChanges'
-import { orderStatuses } from '@core/orderStatus'
+import { deliveryPeriods } from './delivery.ts'
+import { removalReasons } from './orderChanges.ts'
+import { orderStatuses } from './orderStatus.ts'
 import * as z from 'zod'
 
-import type { OfficeRequest, PastOrder, PastOrderLine } from '../orderTypes'
+import type { OfficeRequest, PastOrder, PastOrderLine } from './order.ts'
 
 /** The columns an order is read from, with its lines. Row-level security decides which orders. */
 export const orderColumns =

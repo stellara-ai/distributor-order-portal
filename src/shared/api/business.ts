@@ -1,15 +1,11 @@
-import { type DeliveryTimeSetting, deliveryPeriods, noDeliveryTimes } from '@core/delivery'
+import type { DeliveryTimeSetting } from '@core/delivery'
+import { deliverySetting } from '@core/deliverySetting'
 import type { Weekday } from '@core/ordering'
 import * as z from 'zod'
 
 import type { BusinessBrand } from '../brand'
 import { api } from './client'
 
-const offered = z.object({ offered: z.boolean(), from: z.string(), to: z.string() })
-const deliveryTimes = z.object({
-  periods: z.object(Object.fromEntries(deliveryPeriods.map((period) => [period, offered])) as Record<(typeof deliveryPeriods)[number], typeof offered>),
-  exact: offered,
-})
 // The colours are checked again where they reach the page (`shared/brand.ts`).
 const branding = z.object({
   primary: z.string().optional(),
@@ -28,7 +24,7 @@ const businessRow = z.object({
   branding,
   time_zone: z.string(),
   delivery_weekdays: z.array(z.custom<Weekday>((day) => Number.isInteger(day) && Number(day) >= 0 && Number(day) <= 6)),
-  delivery_times: deliveryTimes.nullable(),
+  delivery_times: deliverySetting,
 })
 const membershipRow = z.object({ client_id: z.string().nullable(), businesses: businessRow })
 
@@ -76,7 +72,7 @@ export async function placeOf(role: 'admin' | 'client'): Promise<Place> {
       brand: { name, ...row.businesses.branding },
       timeZone: row.businesses.time_zone,
       deliveryWeekdays: row.businesses.delivery_weekdays,
-      deliveryTimes: row.businesses.delivery_times ?? noDeliveryTimes,
+      deliveryTimes: row.businesses.delivery_times,
     },
   }
 }

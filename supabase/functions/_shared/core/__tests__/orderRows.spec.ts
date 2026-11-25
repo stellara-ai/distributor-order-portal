@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { orderFrom, orderRow } from '../orders'
+import { orderFrom, orderRow } from '../orderRows.ts'
 
 const item = {
   id: 'row-1',

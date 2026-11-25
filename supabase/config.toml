@@ -7,3 +7,7 @@ project_id = "distributor-order-portal"
 # The function checks the hook's signature itself.
 [functions.send-email]
 verify_jwt = false
+
+# Called by signed-in people. The function checks the person's token itself as well.
+[functions.orders]
+verify_jwt = true

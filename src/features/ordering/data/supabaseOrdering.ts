@@ -1,11 +1,13 @@
-import { asked } from '@core/chefChanges'
+import { asked, StaleOrderError } from '@core/chefChanges'
+import { RefusedError } from '@core/orderInput'
 import { usualFromHistory } from '@core/usual'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
-import { orderColumns, orderFrom, orderRow } from '@/shared/api/orders'
+import { callUseCase } from '@/shared/api/useCase'
+import { orderColumns, orderFrom, orderRow } from '@core/orderRows'
 import { dayIn } from '@/shared/dates'
 import type { PastOrder } from '../model'
 import type { OrderingSource } from './source'
@@ -13,10 +15,7 @@ import type { OrderingSource } from './source'
 const locationRows = z.array(z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }) }))
 const submissionRow = z.object({ orders: orderRow })
 
-/** Sending and changing arrive with the use cases (step 2); this branch is not merged before them. */
-async function notOnTheServer(): Promise<never> {
-  throw new Error('The server does not take orders yet.')
-}
+const locationOf = z.object({ order: z.object({ reference: z.string(), locationId: z.string() }) })
 
 /** The chef's screens on the business's own data, read as the signed-in person. */
 export function createSupabaseOrdering(): OrderingSource {
@@ -27,6 +26,19 @@ export function createSupabaseOrdering(): OrderingSource {
       api().from('orders').select(orderColumns).eq('location_id', locationId).order('sent_at', { ascending: false }).order('id').range(from, to),
     )
     return z.array(orderRow).parse(rows).map(orderFrom)
+  }
+
+  /** The server saves it; the order is then read as any other. */
+  async function saved(action: string, input: unknown): Promise<PastOrder> {
+    try {
+      const { order } = locationOf.parse(await callUseCase('orders', action, input))
+      const { data, error } = await api().from('orders').select(orderColumns).eq('location_id', order.locationId).eq('reference', order.reference).single()
+      if (error) throw new Error(`Reading the saved order failed: ${error.code}`)
+      return orderFrom(orderRow.parse(data))
+    } catch (error) {
+      if (error instanceof RefusedError && error.refusal === 'stale') throw new StaleOrderError()
+      throw error
+    }
   }
 
   return {
@@ -63,8 +75,8 @@ export function createSupabaseOrdering(): OrderingSource {
       if (error) throw new Error(`Asking for the order failed: ${error.code}`)
       return data === null ? null : orderFrom(submissionRow.parse(data).orders)
     },
-    submitOrder: notOnTheServer,
-    changeOrder: notOnTheServer,
-    askToCancel: notOnTheServer,
+    submitOrder: (submission) => saved('submitOrder', submission),
+    changeOrder: (change) => saved('changeOrder', change),
+    askToCancel: (ask) => saved('askToCancel', ask),
   }
 }
