@@ -20,7 +20,9 @@ export const orderingScreens: RouteRecordRaw[] = [
     name: 'order-usual',
     component: () => import('./presentation/views/UsualView.vue'),
     beforeEnter: (_to, from) => {
-      const name = openingView({ openingTheApp: from === START_LOCATION, startView: usePreferencesStore().startView })
+      // Signing in, and the page it leads through, open the app too.
+      const openingTheApp = from === START_LOCATION || from.name === 'home' || from.name === 'sign-in'
+      const name = openingView({ openingTheApp, startView: usePreferencesStore().startView })
       return name ? { name, replace: true } : true
     },
   },
