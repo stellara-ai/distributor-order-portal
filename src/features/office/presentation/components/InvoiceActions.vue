@@ -12,7 +12,7 @@ import type { InvoiceState } from '../../model/invoice'
  * phone also prints and shares it. A desk has Print beside it. Number and total share a line
  * until they no longer fit on it. The total is there while the invoice is prepared, too.
  */
-defineProps<{ invoice: InvoiceState; total: Cents }>()
+defineProps<{ invoice: InvoiceState; total: Cents; /** The order whose invoice can be signed: Sign then has the place, and Print is its icon. */ sign?: string }>()
 const emit = defineEmits<{ print: [url: string]; retry: [] }>()
 
 const { t } = useI18n()
@@ -40,6 +40,14 @@ const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [o
         <span class="tabular max-w-full [overflow-wrap:anywhere]">{{ t('office.invoice.open', { number: invoice.number }) }}</span>
         <span :class="amount">{{ format.money(total) }}</span>
       </a>
+      <RouterLink
+        v-if="sign"
+        :to="{ name: 'office-sign', params: { reference: sign } }"
+        :class="button"
+        class="flex min-h-13 shrink-0 items-center justify-center self-stretch whitespace-nowrap"
+      >
+        {{ t('signing.sign') }}
+      </RouterLink>
       <button
         type="button"
         :class="button"
@@ -48,7 +56,7 @@ const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [o
         @click="emit('print', invoice.url)"
       >
         <AppIcon name="printer" :size="20" />
-        <span>{{ t('office.invoice.print') }}</span>
+        <span v-if="!sign">{{ t('office.invoice.print') }}</span>
       </button>
     </template>
   </div>

@@ -161,6 +161,7 @@ export function createOfficePrototypeSource(
         { id: 'front', name: 'Front office', isDefault: true },
         { id: 'warehouse', name: 'Warehouse', isDefault: false },
       ]),
+    signatureLink: async (path) => path,
     listPrintProblems: () => call(() => []),
     printInvoice: () => call(() => 'sent' as const, 900),
     getCatalog: (locationId) =>

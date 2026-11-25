@@ -14,6 +14,7 @@ defineProps<{
   canChange: boolean
   canOrderAgain: boolean
   withdrawFailed: boolean
+  signature?: string
 }>()
 const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: [] }>()
 

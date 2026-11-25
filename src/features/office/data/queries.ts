@@ -204,3 +204,15 @@ export function usePrintProblemsQuery() {
   const source = useOfficeSource()
   return useQuery({ queryKey: [root, source.key, 'print-problems'], queryFn: () => source.listPrintProblems(), refetchInterval: 60_000 })
 }
+
+/** The signature on an order's invoice, read while the order is open. */
+export function useSignatureQuery(path: Ref<string | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: [root, source.key, 'signature', path],
+    queryFn: () => source.signatureLink(path.value as string),
+    enabled: computed(() => path.value !== undefined),
+    // The link ends after a quarter of an hour.
+    staleTime: 600_000,
+  })
+}

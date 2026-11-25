@@ -67,6 +67,7 @@ async function openApp() {
   const findSubmitted = vi.fn<OrderingSource['findSubmitted']>()
   const source: OrderingSource = {
     key: 'test',
+    signatureLink: async (path) => path,
     getSession: async () => ({
         person: { name: 'Ana', email: 'ana@example.com' },
       locations: [

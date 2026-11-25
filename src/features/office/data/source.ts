@@ -35,6 +35,8 @@ export interface OfficeSource {
   moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
   /** The invoice of a confirmed order, once it can no longer be taken back and everything sent has a price. Null while the server has not issued it yet. */
   getInvoice(reference: string): Promise<OfficeInvoice | null>
+  /** A link to a signature, good for a while. */
+  signatureLink(path: string): Promise<string>
   /** Invoices that should have printed by themselves and were not sent, until someone prints them. */
   listPrintProblems(): Promise<PrintProblem[]>
   /** The printers invoices can be sent to, the default first. None: they print only here. */

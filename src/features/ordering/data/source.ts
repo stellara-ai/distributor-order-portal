@@ -15,6 +15,8 @@ export interface OrderingSource {
   getCatalog(locationId: string): Promise<Catalog>
   getUsual(locationId: string): Promise<UsualLine[]>
   getHistory(locationId: string): Promise<PastOrder[]>
+  /** A link to a signature, good for a while. */
+  signatureLink(path: string): Promise<string>
   /** Safe to call again with the same submit key: it returns the order already made. */
   submitOrder(submission: OrderSubmission): Promise<PastOrder>
   /**

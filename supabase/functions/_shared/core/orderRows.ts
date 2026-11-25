@@ -3,12 +3,17 @@ import { removalReasons } from './orderChanges.ts'
 import { orderStatuses } from './orderStatus.ts'
 import * as z from 'zod'
 
-import type { OfficeRequest, PastOrder, PastOrderLine } from './order.ts'
+import type { OfficeRequest, PastOrder, PastOrderLine, SignedRecord } from './order.ts'
+import { outcomes, problems } from './signing.ts'
 
 /** The columns an order is read from, with its lines. Row-level security decides which orders. */
 export const orderColumns =
   'reference, location_id, status, placed_by_name, placed_by_email, placed_by_phone, sent_at, delivery_date, moved_from, moved_at, delivery_time, note, revision, chef_change, cancel_request, confirmed_at, delivered_at, ' +
   'order_items (id, position, product_id, name_en, name_es, unit_en, unit_es, quantity, unit_price_cents, original_quantity, removal_reason, changed_at, added_at, substitutes)'
+
+/** What was signed, for the screens that show it. */
+export const signedColumns =
+  'invoices (status, imported), deliveries (outcome, signer_name, signed_at, signature_path, delivery_items!delivery_items_delivery_id_invoice_id_fkey (problem, delivered_quantity, reason, invoice_items (description, quantity)))'
 
 const itemRow = z.object({
   id: z.string(),
@@ -87,7 +92,42 @@ export const orderRow = z.object({
   confirmed_at: z.string().nullable(),
   delivered_at: z.string().nullable(),
   order_items: z.array(itemRow),
+  invoices: z.array(z.object({ status: z.string(), imported: z.boolean() })).optional(),
+  deliveries: z
+    .array(
+      z.object({
+        outcome: z.enum(outcomes),
+        signer_name: z.string().nullable(),
+        signed_at: z.string(),
+        signature_path: z.string().nullable(),
+        delivery_items: z.array(z.object({ problem: z.enum(problems), delivered_quantity: z.number(), reason: z.string(), invoice_items: z.object({ description: z.string(), quantity: z.number() }) })),
+      }),
+    )
+    .optional(),
 })
+
+/** Its invoice was issued here, so it can be signed. */
+export function isIssuedHere({ invoices }: Pick<z.infer<typeof orderRow>, 'invoices'>): boolean {
+  return invoices?.some(({ status, imported }) => status === 'issued' && !imported) ?? false
+}
+
+function signedFrom(deliveries: NonNullable<z.infer<typeof orderRow>['deliveries']>): SignedRecord[] {
+  return [...deliveries]
+    .sort((a, b) => a.signed_at.localeCompare(b.signed_at))
+    .map((row) => ({
+      outcome: row.outcome,
+      ...(row.signer_name ? { signerName: row.signer_name } : {}),
+      signedAt: row.signed_at,
+      ...(row.signature_path ? { signaturePath: row.signature_path } : {}),
+      problems: row.delivery_items.map((item) => ({
+        description: item.invoice_items.description,
+        problem: item.problem,
+        delivered: item.delivered_quantity,
+        invoiced: item.invoice_items.quantity,
+        reason: item.reason,
+      })),
+    }))
+}
 
 /** What the office did to a line. A line replaced is named by its product, or by its own id when it is a request. */
 function officeMarks(item: ItemRow, idOfRow: ReadonlyMap<string, string>): Pick<PastOrderLine, 'change' | 'added'> {
@@ -138,5 +178,6 @@ export function orderFrom(row: z.infer<typeof orderRow>): PastOrder {
     lines,
     requests,
     note: row.note,
+    ...(row.deliveries && row.deliveries.length > 0 ? { signed: signedFrom(row.deliveries) } : {}),
   }
 }

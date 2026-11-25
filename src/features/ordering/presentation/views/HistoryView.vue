@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
 import { useDesk } from '@/shared/useDesk'
-import { useHistoryQuery } from '../../data/queries'
+import { useHistoryQuery, useSignatureQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
 import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
@@ -104,6 +104,9 @@ function openOrder(past: PastOrder) {
 const listed = computed(() => groups.value.flatMap((group) => group.orders))
 useHistoryKeys({ listed, selected, desk, select: openOrder })
 
+/** The open order's, on a phone in its drawer or on a desk beside the list. */
+const signature = useSignatureQuery(computed(() => (desk.value ? selected.value : drawerOrder.value)?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
+
 /** What the chef may do with an order, wherever it is open. */
 function offers(past: PastOrder) {
   return {
@@ -113,6 +116,7 @@ function offers(past: PastOrder) {
     canChange: order.canStartChange(past),
     canOrderAgain: !sendState.locked.value && !order.change.value,
     withdrawFailed: cancel.withdrawFailed.value === past.reference,
+    signature: past.signed ? signature.data.value : undefined,
   }
 }
 

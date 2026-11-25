@@ -15,6 +15,7 @@ import { accountKey } from './shared/account'
 import { createSupabaseOffice, officeSourceKey } from './features/office'
 import { createSupabaseOrdering, orderingSourceKey } from './features/ordering'
 import { createSupabaseSession, sessionSourceKey } from './features/session'
+import { createSupabaseSigning, signingSourceKey } from './features/signing'
 
 // Stops here, naming the setting, if this copy of the app was built without one.
 parseAppEnv(import.meta.env)
@@ -36,6 +37,7 @@ if (!demo) {
   app.provide(sessionSourceKey, session)
   app.provide(orderingSourceKey, createSupabaseOrdering())
   app.provide(officeSourceKey, createSupabaseOffice())
+  app.provide(signingSourceKey, createSupabaseSigning())
   app.provide(accountKey, createAccount(router, session))
   // Before the router starts, so no screen opens unguarded.
   guard(router, session, () => queryClient.clear())

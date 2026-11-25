@@ -1,0 +1,103 @@
+import { RefusedError } from '@core/orderInput'
+import { orderStatuses } from '@core/orderStatus'
+import { maySign, outcomes } from '@core/signing'
+import * as z from 'zod'
+
+import { placeOf } from '@/shared/api/business'
+import { api } from '@/shared/api/client'
+import { callUseCase } from '@/shared/api/useCase'
+import { ConnectionError } from '@/shared/connectionError'
+import { dayIn } from '@/shared/dates'
+import { SigningError } from '../model'
+import type { SigningSource } from './source'
+
+const row = z.object({
+  reference: z.string(),
+  location_id: z.string(),
+  status: z.enum(orderStatuses),
+  delivery_date: z.string(),
+  locations: z.object({ name: z.string(), clients: z.object({ client_signing: z.boolean().nullable(), businesses: z.object({ client_signing: z.boolean() }) }) }),
+  invoices: z.array(
+    z.object({
+      number: z.string(),
+      status: z.string(),
+      imported: z.boolean(),
+      total_cents: z.number(),
+      invoice_items: z.array(
+        z.object({
+          id: z.string(),
+          position: z.number(),
+          description: z.string(),
+          unit: z.string(),
+          quantity: z.number(),
+          order_items: z.object({ name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }).nullable(),
+        }),
+      ),
+    }),
+  ),
+  deliveries: z.array(z.object({ outcome: z.enum(outcomes), signer_name: z.string().nullable(), signed_at: z.string() })),
+})
+const signerRows = z.array(z.object({ id: z.string(), name: z.string() }))
+
+function signingError(error: unknown): SigningError {
+  if (error instanceof ConnectionError) return new SigningError('offline')
+  if (error instanceof RefusedError && (error.refusal === 'closed' || error.refusal === 'not_issued')) return new SigningError('closed')
+  return new SigningError('failed')
+}
+
+export function createSupabaseSigning(): SigningSource {
+  return {
+    key: 'supabase',
+    async getInvoice(reference, role) {
+      const { business } = await placeOf(role === 'staff' ? 'admin' : 'client')
+      const { data, error } = await api()
+        .from('orders')
+        .select(
+          'reference, location_id, status, delivery_date, locations (name, clients (client_signing, businesses (client_signing))), ' +
+            'invoices (number, status, imported, total_cents, invoice_items (id, position, description, unit, quantity, order_items (name_en, name_es, unit_en, unit_es))), ' +
+            'deliveries (outcome, signer_name, signed_at)',
+        )
+        .eq('business_id', business.id)
+        .eq('reference', reference)
+        .maybeSingle()
+      if (error) throw new Error(`Reading the invoice failed: ${error.code}`)
+      if (data === null) return null
+      const order = row.parse(data)
+      const invoice = order.invoices.find(({ status, imported }) => status === 'issued' && !imported)
+      if (!invoice) return null
+      const early = order.deliveries.find(({ outcome }) => outcome === 'signed_early')
+      const signers = await api().from('location_contacts').select('id, name').eq('location_id', order.location_id).eq('active', true).eq('approved_signer', true).order('name')
+      if (signers.error) throw new Error(`Reading who signs failed: ${signers.error.code}`)
+      const { clients } = order.locations
+      return {
+        reference,
+        locationId: order.location_id,
+        locationName: order.locations.name,
+        number: invoice.number,
+        total: invoice.total_cents,
+        deliveryDate: order.delivery_date,
+        lines: [...invoice.invoice_items]
+          .sort((a, b) => a.position - b.position)
+          .map(({ id, description, unit, quantity, order_items: item }) => ({
+            id,
+            quantity,
+            name: { en: item?.name_en ?? description, es: item?.name_es ?? description },
+            unit: { en: item?.unit_en ?? unit, es: item?.unit_es ?? unit },
+          })),
+        signers: signerRows.parse(signers.data),
+        may: maySign(
+          { status: order.status, issued: true, deliveryDate: order.delivery_date, signedEarly: early !== undefined },
+          { role, clientSigning: clients.client_signing ?? clients.businesses.client_signing, today: dayIn(new Date(), business.timeZone) },
+        ),
+        ...(early?.signer_name ? { early: { signerName: early.signer_name, signedAt: early.signed_at } } : {}),
+      }
+    },
+    async record(delivery) {
+      try {
+        await callUseCase('signing', 'recordDelivery', delivery)
+      } catch (error) {
+        throw signingError(error)
+      }
+    },
+  }
+}

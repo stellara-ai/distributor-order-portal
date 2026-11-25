@@ -7,21 +7,23 @@ import * as z from 'zod'
 import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
+import { fileLink } from '@/shared/api/files'
 import { callUseCase } from '@/shared/api/useCase'
-import { orderColumns, orderFrom, orderRow } from '@core/orderRows'
+import { isIssuedHere, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
 import { UndoExpiredError } from '@core/orderStatus'
 import { dayIn } from '@/shared/dates'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeOrder } from '../model'
 import type { OfficeSource } from './source'
 
-const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active)), invoices (status)'
+const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
 const officeRows = z.array(
-  orderRow.extend({ invoices: z.array(z.object({ status: z.string() })), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
+  orderRow.extend({ locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
 )
 
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), is_default: z.boolean() }))
+const signedCopies = z.array(z.object({ signed_at: z.string(), signed_pdf_path: z.string().nullable() }))
 const printJobRows = z.array(
   z.object({
     automatic: z.boolean(),
@@ -41,11 +43,12 @@ function asTheScreensKnow(error: unknown): unknown {
   return error.refusal === 'undo_expired' ? new UndoExpiredError() : error
 }
 
-function officeOrder({ locations, invoices, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
+function officeOrder({ locations, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
   const reach = locations.location_contacts.find(({ role, active }) => active && role === 'orders')
   return {
     ...orderFrom(row),
-    invoiced: invoices.some(({ status }) => status === 'issued'),
+    invoiced: row.invoices?.some(({ status }) => status === 'issued') ?? false,
+    signable: row.status === 'confirmed' && isIssuedHere(row),
     location: {
       id: locations.id,
       name: locations.name,
@@ -61,7 +64,7 @@ export function createSupabaseOffice(): OfficeSource {
   async function orders(reference?: string): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
     const rows = await allRows('the orders', (from, to) => {
-      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}`).eq('business_id', business.id)
+      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}`).eq('business_id', business.id)
       return (reference === undefined ? wanted : wanted.eq('reference', reference)).order('sent_at', { ascending: false }).order('id').range(from, to)
     })
     return officeRows.parse(rows).map(officeOrder)
@@ -93,7 +96,7 @@ export function createSupabaseOffice(): OfficeSource {
       const [invoice, settings] = await Promise.all([
         api()
           .from('invoices')
-          .select(`pdf_path, imported, ${invoiceColumns}`)
+          .select(`pdf_path, imported, deliveries (signed_at, signed_pdf_path), ${invoiceColumns}`)
           .eq('business_id', business.id)
           .eq('orders.reference', reference)
           .eq('status', 'issued')
@@ -103,9 +106,12 @@ export function createSupabaseOffice(): OfficeSource {
       if (invoice.error) throw new Error(`Reading the invoice failed: ${invoice.error.code}`)
       if (settings.error) throw new Error(`Reading the invoice settings failed: ${settings.error.code}`)
       if (invoice.data === null) return null
-      const row = invoiceRow.extend({ pdf_path: z.string().nullable(), imported: z.boolean() }).parse(invoice.data)
-      if (row.pdf_path) {
-        const kept = await api().storage.from('invoices').download(row.pdf_path)
+      const row = invoiceRow.extend({ pdf_path: z.string().nullable(), imported: z.boolean(), deliveries: signedCopies }).parse(invoice.data)
+      // Signed, the copy with the latest signature; otherwise as issued.
+      const signed = [...row.deliveries].sort((a, b) => b.signed_at.localeCompare(a.signed_at)).find((copy) => copy.signed_pdf_path)
+      const path = signed?.signed_pdf_path ?? row.pdf_path
+      if (path) {
+        const kept = await api().storage.from('invoices').download(path)
         if (kept.error) throw new Error('Reading the invoice PDF failed')
         return { number: row.number, pdf: new Blob([kept.data], { type: 'application/pdf' }) }
       }
@@ -131,6 +137,7 @@ export function createSupabaseOffice(): OfficeSource {
       if (error) throw new Error(`Reading the printers failed: ${error.code}`)
       return printerRows.parse(data).map(({ id, name, is_default: isDefault }) => ({ id, name, isDefault }))
     },
+    signatureLink: (path) => fileLink('delivery-proofs', path),
     async listPrintProblems() {
       const { business } = await placeOf('admin')
       const { data, error } = await api()

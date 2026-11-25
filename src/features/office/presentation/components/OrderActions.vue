@@ -105,7 +105,7 @@ const spoken = computed(() =>
         </template>
       </button>
     </template>
-    <InvoiceActions v-else-if="invoice" :invoice="invoice" :total="summarizeSentOrder(order).total" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
+    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :invoice="invoice" :total="summarizeSentOrder(order).total" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable">
         <button

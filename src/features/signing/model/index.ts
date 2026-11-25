@@ -1,0 +1,58 @@
+import type { Thousandths, Cents } from '@core/money'
+import type { IsoDate } from '@core/ordering'
+import type { MaySign, Outcome, LineProblem } from '@core/signing'
+
+import type { LocalizedText } from '@/shared/orderTypes'
+
+/** Who holds the device: the business's own people, or the client. */
+export type SigningRole = 'staff' | 'client'
+
+export interface SignableLine {
+  id: string
+  name: LocalizedText
+  unit: LocalizedText
+  quantity: Thousandths
+}
+
+/** An issued invoice, as the person about to sign it sees it. */
+export interface SignableInvoice {
+  reference: string
+  locationId: string
+  locationName: string
+  number: string
+  total: Cents
+  deliveryDate: IsoDate
+  lines: SignableLine[]
+  /** People who signed for this location before. The client's own screens do not list them. */
+  signers: { id: string; name: string }[]
+  may: MaySign
+  /** The client signed before the delivery: what arrived can be recorded under it. */
+  early?: { signerName: string; signedAt: string }
+}
+
+export interface DeliveryRecord {
+  reference: string
+  locationId: string
+  /** The same for every try at one save, so it is recorded once. */
+  submitKey: string
+  outcome: Outcome
+  checkMode?: 'skipped' | 'one_by_one' | 'select_all'
+  signer?: { contactId: string } | { name: string }
+  /** PNG, as base64. */
+  signature?: string
+  /** JPG, as base64. */
+  photo?: string
+  useEarly: boolean
+  signedAt: string
+  items: LineProblem[]
+}
+
+/** Why it was not recorded. `closed`: it was signed or changed meanwhile. */
+export type SigningProblem = 'offline' | 'closed' | 'failed'
+
+export class SigningError extends Error {
+  constructor(readonly problem: SigningProblem) {
+    super(`Signing failed: ${problem}`)
+    this.name = 'SigningError'
+  }
+}

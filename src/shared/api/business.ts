@@ -26,13 +26,16 @@ const businessRow = z.object({
   time_zone: z.string(),
   delivery_weekdays: z.array(z.custom<Weekday>((day) => Number.isInteger(day) && Number(day) >= 0 && Number(day) <= 6)),
   delivery_times: deliverySetting,
+  client_signing: z.boolean(),
 })
-const membershipRow = z.object({ name: z.string(), email: z.string(), client_id: z.string().nullable(), businesses: businessRow })
+const membershipRow = z.object({ name: z.string(), email: z.string(), client_id: z.string().nullable(), clients: z.object({ client_signing: z.boolean().nullable() }).nullable(), businesses: businessRow })
 
 /** The person's place in a business, and what every member may read about that business. */
 export interface Place {
   person: Person
   clientId: string | null
+  /** The client signs on their own devices. */
+  clientSigning: boolean
   business: {
     id: string
     name: string
@@ -53,7 +56,7 @@ export async function placeOf(role: 'admin' | 'client'): Promise<Place> {
   if (!userId) throw new Error('Nobody is signed in.')
   const { data, error } = await api()
     .from('memberships')
-    .select('name, email, client_id, businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times)')
+    .select('name, email, client_id, clients (client_signing), businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times, client_signing)')
     .eq('user_id', userId)
     .eq('role', role)
     .is('removed_at', null)
@@ -66,6 +69,7 @@ export async function placeOf(role: 'admin' | 'client'): Promise<Place> {
   return {
     person: { name: row.name, email: row.email },
     clientId: row.client_id,
+    clientSigning: row.clients?.client_signing ?? row.businesses.client_signing,
     business: {
       id,
       name,

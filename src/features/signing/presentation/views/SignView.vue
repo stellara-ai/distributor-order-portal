@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import { computed, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { type RouteLocationRaw, useRouter } from 'vue-router'
+
+import AppIcon from '@/shared/AppIcon.vue'
+import { useConnection } from '@/shared/connection'
+import { useFormat } from '@/shared/format'
+import { usePageTitle } from '@/shared/pageTitle'
+import type { SigningRole } from '../../model'
+import ItemCheck from '../components/ItemCheck.vue'
+import SignaturePad from '../components/SignaturePad.vue'
+import SignerChoice from '../components/SignerChoice.vue'
+import { smallPhoto } from './photo'
+import { useSigning } from './useSigning'
+
+/**
+ * Signing one invoice, held in the hand or on a desk: did everything arrive, then who is
+ * signing, then the signature, checked before it is saved. The total never changes here.
+ * The client's own device asks only what can be true: before the delivery day, only that
+ * they signed.
+ */
+const props = defineProps<{ reference: string; role: SigningRole }>()
+
+const { t } = useI18n()
+const format = useFormat()
+const router = useRouter()
+const online = useConnection()
+const signing = useSigning(props.reference, props.role)
+const { invoice, step } = signing
+const pad = useTemplateRef('pad')
+const signed = ref(false)
+const photoFailed = ref(false)
+
+const title = computed(() => (invoice.value ? t('signing.title', { number: invoice.value.number }) : t('signing.sign')))
+usePageTitle(() => title.value)
+
+const home = computed<RouteLocationRaw>(() =>
+  props.role === 'staff' ? { name: 'office-order', params: { reference: props.reference } } : { name: 'order-history', query: { order: props.reference } },
+)
+
+// Only that they signed: there is nothing to ask first.
+watch(
+  () => invoice.value?.may,
+  (may) => may === 'early' && step.value === 'ask' && signing.answer('signed_early'),
+  { immediate: true },
+)
+
+function back() {
+  if (step.value === 'ask' || (step.value === 'sign' && invoice.value?.may === 'early')) void router.push(home.value)
+  else signing.back()
+}
+
+const outcomeText = computed(() => {
+  if (signing.outcome.value === 'signed_early') return t('signing.early')
+  if (signing.outcome.value === 'exceptions') return t('signing.withProblems')
+  return signing.outcome.value === 'not_checked' ? t('signing.notChecked') : t('signing.everything')
+})
+
+const problemText = computed(() => {
+  if (signing.problem.value === 'offline') return t('signing.offline')
+  return signing.problem.value === 'closed' ? t('signing.closed') : t('signing.failed')
+})
+
+async function takePhoto(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  photoFailed.value = false
+  try {
+    signing.photo.value = file ? await smallPhoto(file) : undefined
+  } catch (error) {
+    console.error('Reading the photo failed', error)
+    photoFailed.value = true
+  }
+}
+
+const big = 'pressable min-h-16 w-full rounded-lg px-5 text-left text-lg disabled:opacity-60'
+const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint hc:font-semibold'
+</script>
+
+<template>
+  <div class="flex min-h-dvh flex-col bg-ground text-ink">
+    <header class="flex items-center gap-1 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar hc:border-b hc:border-bar-edge">
+      <button type="button" class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press" :aria-label="t('order.back')" :disabled="signing.saving.value" @click="back">
+        <AppIcon name="chevron-left" />
+      </button>
+      <h1 class="min-w-0 flex-1 truncate py-3 text-lg font-bold">{{ title }}</h1>
+    </header>
+
+    <main class="mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
+      <p v-if="signing.query.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('session.loading') }}</p>
+      <div v-else-if="signing.query.isError.value" class="py-10 text-center" role="alert">
+        <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+        <button type="button" class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="signing.query.refetch()">{{ t('order.retry') }}</button>
+      </div>
+
+      <div v-else-if="step === 'done'" class="py-10 text-center">
+        <AppIcon name="check" :size="48" class="mx-auto text-brand-text" />
+        <p class="mt-3 text-xl font-semibold" role="status">{{ t('signing.saved') }}</p>
+        <RouterLink :to="home" :class="main" class="mt-6 flex items-center justify-center">{{ t('signing.backToOrder') }}</RouterLink>
+      </div>
+
+      <div v-else-if="!invoice || invoice.may === 'nothing'" class="py-10 text-center">
+        <p class="text-lg font-semibold">{{ t('signing.nothing') }}</p>
+        <RouterLink :to="home" class="pressable mt-4 inline-flex min-h-12 items-center rounded-lg border border-key-edge bg-key px-5 active:bg-tap">{{ t('signing.backToOrder') }}</RouterLink>
+      </div>
+
+      <template v-else>
+        <p class="text-xl font-semibold [overflow-wrap:anywhere]">{{ invoice.locationName }}</p>
+        <p class="tabular text-muted">{{ format.day(invoice.deliveryDate) }}{{ t('order.summary.separator') }}{{ t('order.summary.products', invoice.lines.length) }}{{ t('order.summary.separator') }}{{ format.money(invoice.total) }}</p>
+
+        <section v-if="step === 'ask'" class="mt-6 space-y-3">
+          <h2 class="text-2xl font-semibold">{{ t('signing.question') }}</h2>
+          <button type="button" :class="big" class="bg-brand text-on-brand active:bg-brand-press" @click="signing.answer('all_received')">{{ t('signing.everything') }}</button>
+          <button type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="step = 'check'">{{ t('signing.check') }}</button>
+          <button type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="signing.answer('not_checked')">{{ t('signing.cannotCheck') }}</button>
+          <button v-if="role === 'staff'" type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="step = 'paper'">{{ t('signing.paper') }}</button>
+        </section>
+
+        <section v-else-if="step === 'check'" class="mt-6">
+          <h2 class="mb-3 text-2xl font-semibold">{{ t('signing.check') }}</h2>
+          <ItemCheck
+            :lines="signing.lines.value"
+            :arrived="signing.arrived"
+            :marks="signing.marks.value"
+            @arrive="signing.tick"
+            @all="signing.tickAll"
+            @mark="(id, mark) => (signing.marks.value = { ...signing.marks.value, [id]: mark })"
+          />
+          <button type="button" :class="main" class="mt-5" :disabled="!signing.checkReady.value" @click="signing.checked">{{ t('signing.continue') }}</button>
+        </section>
+
+        <section v-else-if="step === 'sign'" class="mt-6 space-y-5">
+          <p class="rounded-lg bg-well px-4 py-3 font-semibold">{{ outcomeText }}</p>
+          <!-- The client signed before: what arrived goes under that signature, or a new one. -->
+          <div v-if="invoice.early && role === 'staff'" class="space-y-2">
+            <p>{{ t('signing.already', { name: invoice.early.signerName, time: format.dateTime(invoice.early.signedAt) }) }}</p>
+            <button type="button" class="pressable min-h-12 w-full rounded-lg border px-4" :class="signing.useEarly.value ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key active:bg-tap'" :aria-pressed="signing.useEarly.value" @click="signing.useEarly.value = !signing.useEarly.value">
+              {{ t('signing.useEarly') }}
+            </button>
+          </div>
+          <template v-if="!signing.useEarly.value">
+            <div>
+              <h2 class="mb-2 text-xl font-semibold">{{ t('signing.who') }}</h2>
+              <SignerChoice
+                :signers="invoice.signers"
+                :contact-id="signing.contactId.value"
+                :name="signing.name.value"
+                @contact="(id) => ((signing.contactId.value = id), (signing.name.value = ''))"
+                @name="(name) => ((signing.name.value = name), (signing.contactId.value = undefined))"
+              />
+            </div>
+            <div>
+              <h2 class="mb-2 text-xl font-semibold">{{ t('signing.sign') }}</h2>
+              <SignaturePad ref="pad" :disabled="signing.saving.value" @change="(empty) => (signed = !empty)" />
+            </div>
+          </template>
+          <p v-if="signing.signerReady.value && (signed || signing.useEarly.value)" class="text-muted [overflow-wrap:anywhere]">{{ t('signing.lockedAfter', { name: signing.signerName.value }) }}</p>
+        </section>
+
+        <section v-else class="mt-6 space-y-4">
+          <h2 class="text-2xl font-semibold">{{ t('signing.paper') }}</h2>
+          <label class="pressable flex min-h-14 w-full cursor-pointer items-center justify-center rounded-lg border border-key-edge bg-key px-4 active:bg-tap">
+            <input type="file" accept="image/*" capture="environment" class="sr-only" @change="takePhoto" />
+            <span>{{ signing.photo.value ? t('signing.photoTaken') : t('signing.photo') }}</span>
+          </label>
+          <p v-if="photoFailed" class="font-semibold text-problem" role="alert">{{ t('signing.photoFailed') }}</p>
+          <p class="text-muted">{{ t('signing.paperLocked') }}</p>
+        </section>
+
+        <div v-if="step === 'sign' || step === 'paper'" class="mt-5">
+          <p v-if="signing.problem.value" class="mb-3 font-semibold text-problem" role="alert">{{ problemText }}</p>
+          <p v-else-if="!online" class="mb-3 font-semibold text-waiting" role="status">{{ t('signing.offline') }}</p>
+          <button
+            type="button"
+            :class="main"
+            :disabled="!online || signing.saving.value || (step === 'sign' && (!signing.signerReady.value || (!signed && !signing.useEarly.value)))"
+            :aria-busy="signing.saving.value"
+            @click="signing.record(pad?.image())"
+          >
+            {{ signing.saving.value ? t('signing.saving') : t('signing.save') }}
+          </button>
+        </div>
+      </template>
+    </main>
+  </div>
+</template>

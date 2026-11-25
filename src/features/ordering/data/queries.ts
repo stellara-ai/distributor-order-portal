@@ -121,3 +121,15 @@ export function useFindSubmitted() {
     return order
   }
 }
+
+/** The signature on an order's invoice, read while the order is open. */
+export function useSignatureQuery(path: Ref<string | undefined>) {
+  const source = useOrderingSource()
+  return useQuery({
+    queryKey: [root, source.key, 'signature', path],
+    queryFn: () => source.signatureLink(path.value as string),
+    enabled: computed(() => path.value !== undefined),
+    // The link ends after a quarter of an hour.
+    staleTime: 600_000,
+  })
+}
