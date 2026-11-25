@@ -94,6 +94,8 @@ export interface SignedRecord {
   signerName?: string
   signedAt: string
   signaturePath?: string
+  /** On the client's own device; otherwise on the business's, handed over. */
+  byClient: boolean
   /** The lines that did not arrive whole. */
   problems: { description: string; problem: Problem; delivered: Thousandths; invoiced: Thousandths; reason: string }[]
 }

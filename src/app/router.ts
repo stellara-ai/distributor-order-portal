@@ -29,7 +29,7 @@ const demoRoutes: RouteRecordRaw[] =
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    ...(demo ? demoRoutes : [...sessionScreens, { path: '/order', children: [...orderingScreens, clientSigning] }, { path: '/office', children: [...officeScreens, officeSigning] }]),
+    ...(demo ? demoRoutes : [...sessionScreens, { path: '/order', children: [...orderingScreens, clientSigning] }, { path: '/office', children: [...officeScreens, ...officeSigning] }]),
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

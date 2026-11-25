@@ -7,7 +7,7 @@ import { useFormat } from './format'
 import type { SignedRecord } from './orderTypes'
 
 /** What was recorded when the invoice was signed: by whom, what did not arrive, and the signature. */
-defineProps<{ records: readonly SignedRecord[]; signature: string | undefined }>()
+defineProps<{ records: readonly SignedRecord[]; signature: string | undefined; /** Someone signed whose name was not known there before. */ newName?: boolean }>()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -32,6 +32,8 @@ function problemText(problem: Problem): string {
       <p class="text-muted [overflow-wrap:anywhere]">
         {{ record.signerName ? t('signing.by', { name: record.signerName, time: format.dateTime(record.signedAt) }) : t('signing.onPaper', { time: format.dateTime(record.signedAt) }) }}
       </p>
+      <p v-if="record.signerName && !record.byClient" class="text-muted">{{ t('signing.ourDevice') }}</p>
+      <p v-if="record.signerName && newName" class="font-semibold text-waiting">{{ t('signing.newName') }}</p>
       <ul v-if="record.problems.length > 0" class="mt-1">
         <li v-for="problem in record.problems" :key="problem.description" class="[overflow-wrap:anywhere]">
           {{ problem.description }}{{ t('order.summary.separator') }}{{ problemText(problem.problem) }}<template v-if="problem.problem === 'short'">{{ t('order.summary.separator') }}{{ t('signing.came', { delivered: format.quantity(problem.delivered), invoiced: format.quantity(problem.invoiced) }) }}</template><template v-if="problem.reason">{{ t('order.summary.separator') }}{{ problem.reason }}</template>

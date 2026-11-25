@@ -30,6 +30,7 @@ const recorded = z.object({
   signature_path: z.string().nullable(),
   signed_at: z.string(),
   signed_pdf_path: z.string().nullable(),
+  by_client: z.boolean(),
 })
 
 export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): DeliveryStore {
@@ -88,7 +89,7 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
       const row = rowsOf(
         'the delivery',
         recorded,
-        await asServer.from('deliveries').select('business_id, location_id, invoice_id, outcome, signer_name, signature_path, signed_at, signed_pdf_path').eq('id', deliveryId).single(),
+        await asServer.from('deliveries').select('business_id, location_id, invoice_id, outcome, signer_name, signature_path, signed_at, signed_pdf_path, by_client').eq('id', deliveryId).single(),
       )
       if (row.signed_pdf_path) return undefined
       const [invoice, owner, signature] = await Promise.all([
@@ -98,7 +99,7 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
       ])
       const { name, address, email, phone, time_zone: timeZone, branding, business_settings: settings } = rowsOf('the business', business, owner)
       const issuer = { name, address, email, phone, ...(branding.primary ? { primaryColor: branding.primary } : {}), ...(branding.onPrimary ? { onPrimaryColor: branding.onPrimary } : {}) }
-      const note = deliveryNote(row.outcome)
+      const note = deliveryNote(row.outcome, row.by_client)
       return {
         path: `${row.business_id}/${row.location_id}/${row.invoice_id}/signed-${deliveryId}.pdf`,
         document: {

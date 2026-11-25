@@ -13,7 +13,7 @@ export const orderColumns =
 
 /** What was signed, for the screens that show it. */
 export const signedColumns =
-  'invoices (status, imported), deliveries (outcome, signer_name, signed_at, signature_path, delivery_items!delivery_items_delivery_id_invoice_id_fkey (problem, delivered_quantity, reason, invoice_items (description, quantity)))'
+  'invoices (status, imported), deliveries (outcome, signer_name, signed_at, signature_path, by_client, delivery_items!delivery_items_delivery_id_invoice_id_fkey (problem, delivered_quantity, reason, invoice_items (description, quantity)))'
 
 const itemRow = z.object({
   id: z.string(),
@@ -100,6 +100,7 @@ export const orderRow = z.object({
         signer_name: z.string().nullable(),
         signed_at: z.string(),
         signature_path: z.string().nullable(),
+        by_client: z.boolean(),
         delivery_items: z.array(z.object({ problem: z.enum(problems), delivered_quantity: z.number(), reason: z.string(), invoice_items: z.object({ description: z.string(), quantity: z.number() }) })),
       }),
     )
@@ -119,6 +120,7 @@ function signedFrom(deliveries: NonNullable<z.infer<typeof orderRow>['deliveries
       ...(row.signer_name ? { signerName: row.signer_name } : {}),
       signedAt: row.signed_at,
       ...(row.signature_path ? { signaturePath: row.signature_path } : {}),
+      byClient: row.by_client,
       problems: row.delivery_items.map((item) => ({
         description: item.invoice_items.description,
         problem: item.problem,

@@ -15,6 +15,8 @@ export interface OfficeOrder extends PastOrder {
   invoiced: boolean
   /** Issued here and not delivered: its invoice can be signed. */
   signable?: boolean
+  /** Someone signed whose name was not known there before. */
+  newSigner?: boolean
 }
 
 /** What the office screens need about the signed-in business. */

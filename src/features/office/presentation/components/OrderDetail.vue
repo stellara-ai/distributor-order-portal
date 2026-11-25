@@ -137,7 +137,7 @@ function rowKey(row: EditorLine): string {
     </dl>
 
     <CancelAsked :order="order" />
-    <DeliveryRecords v-if="order.signed" class="mt-4" :records="order.signed" :signature="signature" />
+    <DeliveryRecords v-if="order.signed" class="mt-4" :records="order.signed" :signature="signature" :new-name="order.newSigner" />
     <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"

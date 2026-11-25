@@ -15,26 +15,26 @@ import { smallPhoto } from './photo'
 import { useSigning } from './useSigning'
 
 /**
- * The client signs one invoice on their own phone or computer: did everything arrive, then who
- * is signing, then the signature, checked before it is saved. Before the delivery day it asks
- * only that they sign, as nothing has arrived. The office signs nothing: it marks the order
- * delivered, signed on paper or under the signature the client already gave. The total never
- * changes here.
+ * Signing one invoice: did everything arrive, then who is signing, then the signature, checked
+ * before it is saved. The client signs on their own phone or computer, and before the delivery
+ * day says only that they signed, as nothing has arrived. The business's own device is handed
+ * over to whoever receives it, and the record says so. Or the office only marks the order
+ * delivered, signed on paper or under the client's earlier signature. The total never changes.
  */
-const props = defineProps<{ reference: string; role: SigningRole }>()
+const props = defineProps<{ reference: string; role: SigningRole; /** Only marking it delivered. */ mark?: boolean }>()
 
 const { t } = useI18n()
 const format = useFormat()
 const router = useRouter()
 const online = useConnection()
-const signing = useSigning(props.reference, props.role)
+const signing = useSigning(props.reference, props.role, props.mark)
 const { invoice, step } = signing
 const pad = useTemplateRef('pad')
 const signed = ref(false)
 const photoFailed = ref(false)
 
 const title = computed(() => {
-  if (props.role === 'staff') return t('signing.markDelivered')
+  if (props.mark) return t('signing.markDelivered')
   return invoice.value ? t('signing.title', { number: invoice.value.number }) : t('signing.sign')
 })
 usePageTitle(() => title.value)
@@ -134,20 +134,35 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
 
         <section v-else-if="step === 'sign'" class="mt-6 space-y-5">
           <p class="rounded-lg bg-well px-4 py-3 font-semibold">{{ outcomeText }}</p>
-            <div>
+            <!-- The client signed before: what arrived goes under that signature, or a new one. -->
+            <div v-if="invoice.early && role === 'staff'" class="space-y-2">
+              <p>{{ t('signing.already', { name: invoice.early.signerName, time: format.dateTime(invoice.early.signedAt) }) }}</p>
+              <button
+                type="button"
+                class="pressable min-h-12 w-full rounded-lg border px-4"
+                :class="signing.underEarly.value ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key active:bg-tap'"
+                :aria-pressed="signing.underEarly.value"
+                @click="signing.underEarly.value = !signing.underEarly.value"
+              >
+                {{ t('signing.useEarly') }}
+              </button>
+            </div>
+            <div v-if="!signing.underEarly.value">
               <h2 class="mb-2 text-xl font-semibold">{{ t('signing.who') }}</h2>
               <SignerChoice
-                :self="invoice.self ?? ''"
+                :self="invoice.self"
                 :signers="invoice.signers"
                 :contact-id="signing.contactId.value"
-                @contact="(id) => (signing.contactId.value = id)"
+                :name="signing.name.value"
+                @contact="(id) => ((signing.contactId.value = id), (signing.name.value = ''))"
+                @name="(name) => ((signing.name.value = name), (signing.contactId.value = undefined))"
               />
             </div>
-            <div>
+            <div v-if="!signing.underEarly.value">
               <h2 class="mb-2 text-xl font-semibold">{{ t('signing.sign') }}</h2>
               <SignaturePad ref="pad" :disabled="signing.saving.value" @change="(empty) => (signed = !empty)" />
             </div>
-          <p v-if="signing.signerReady.value && signed" class="text-muted [overflow-wrap:anywhere]">{{ t('signing.lockedAfter', { name: signing.signerName.value }) }}</p>
+          <p v-if="signing.signerReady.value && (signed || signing.underEarly.value)" class="text-muted [overflow-wrap:anywhere]">{{ t('signing.lockedAfter', { name: signing.signerName.value }) }}</p>
         </section>
 
         <section v-else class="mt-6 space-y-4">
@@ -168,11 +183,11 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
           <button
             type="button"
             :class="main"
-            :disabled="!online || signing.saving.value || (step === 'sign' && (!signing.signerReady.value || !signed))"
+            :disabled="!online || signing.saving.value || (step === 'sign' && (!signing.signerReady.value || (!signed && !signing.underEarly.value)))"
             :aria-busy="signing.saving.value"
             @click="signing.record(pad?.image())"
           >
-            {{ signing.saving.value ? t('signing.saving') : role === 'staff' ? t('signing.markDelivered') : t('signing.save') }}
+            {{ signing.saving.value ? t('signing.saving') : mark ? t('signing.markDelivered') : t('signing.save') }}
           </button>
         </div>
       </template>

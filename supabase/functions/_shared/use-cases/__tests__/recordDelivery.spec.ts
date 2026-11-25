@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defaultInvoiceOptions } from '../../core/invoiceOptions.ts'
 import { RefusedError } from '../../core/orderInput.ts'
 import { lineProblems, maySign } from '../../core/signing.ts'
-import { type DeliverySave, type DeliveryStore, recordDelivery } from '../recordDelivery.ts'
+import { deliveryNote, type DeliverySave, type DeliveryStore, recordDelivery } from '../recordDelivery.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const png = btoa(String.fromCharCode(0x89, 0x50, 0x4e, 0x47, 1, 2))
@@ -50,6 +50,13 @@ describe('signing an invoice', () => {
     expect(saves[0]).toMatchObject({ signerName: 'Ana Ruiz' })
     expect(saves[1]).toMatchObject({ signerContactId: id(7) })
     expect(saves[1]).not.toHaveProperty('signerName')
+  })
+
+  it('says on the invoice when it was on the distributor’s device', () => {
+    expect(deliveryNote('all_received', true)).toBeUndefined()
+    expect(deliveryNote('all_received', false)).toBe("Signed on distributor's device")
+    expect(deliveryNote('exceptions', false)).toBe("Received with problems. Signed on distributor's device")
+    expect(deliveryNote('signed_on_paper', false)).toBeUndefined()
   })
 
   it('is kept even when its copy cannot be drawn', async () => {

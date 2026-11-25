@@ -19,7 +19,7 @@ import type { OfficeSource } from './source'
 const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
 const officeRows = z.array(
-  orderRow.extend({ locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
+  orderRow.extend({ office_alerts: z.array(z.object({ kind: z.string() })), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
 )
 
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), is_default: z.boolean() }))
@@ -43,11 +43,12 @@ function asTheScreensKnow(error: unknown): unknown {
   return error.refusal === 'undo_expired' ? new UndoExpiredError() : error
 }
 
-function officeOrder({ locations, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
+function officeOrder({ locations, office_alerts: alerts, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
   const reach = locations.location_contacts.find(({ role, active }) => active && role === 'orders')
   return {
     ...orderFrom(row),
     invoiced: row.invoices?.some(({ status }) => status === 'issued') ?? false,
+    newSigner: alerts.some(({ kind }) => kind === 'new_signer'),
     signable: row.status === 'confirmed' && isIssuedHere(row),
     location: {
       id: locations.id,
@@ -64,7 +65,7 @@ export function createSupabaseOffice(): OfficeSource {
   async function orders(reference?: string): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
     const rows = await allRows('the orders', (from, to) => {
-      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}`).eq('business_id', business.id)
+      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind)`).eq('business_id', business.id)
       return (reference === undefined ? wanted : wanted.eq('reference', reference)).order('sent_at', { ascending: false }).order('id').range(from, to)
     })
     return officeRows.parse(rows).map(officeOrder)
