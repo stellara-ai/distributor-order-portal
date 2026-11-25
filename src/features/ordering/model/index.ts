@@ -4,6 +4,7 @@ import type { IsoDate, Weekday } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/shared/brand'
+import type { Person } from '@/shared/person'
 import type { Product } from '@/shared/catalogTypes'
 import type { Location, OfficeRequest } from '@/shared/orderTypes'
 
@@ -14,6 +15,7 @@ export type { LocalizedText, Location, OfficeRequest, OrderPerson, PastOrder, Pa
 export interface OrderingSession {
   /** The business's colours and logo. None until the business sets them: the screens then show Stellara's defaults. */
   brand?: BusinessBrand
+  person: Person
   locations: Location[]
   deliveryWeekdays: Weekday[]
   /** The times the office lets a chef ask for. */

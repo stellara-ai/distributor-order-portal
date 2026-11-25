@@ -4,6 +4,7 @@ import type { Weekday } from '@core/ordering'
 import * as z from 'zod'
 
 import type { BusinessBrand } from '../brand'
+import type { Person } from '../person'
 import { api } from './client'
 
 // The colours are checked again where they reach the page (`shared/brand.ts`).
@@ -26,10 +27,11 @@ const businessRow = z.object({
   delivery_weekdays: z.array(z.custom<Weekday>((day) => Number.isInteger(day) && Number(day) >= 0 && Number(day) <= 6)),
   delivery_times: deliverySetting,
 })
-const membershipRow = z.object({ client_id: z.string().nullable(), businesses: businessRow })
+const membershipRow = z.object({ name: z.string(), email: z.string(), client_id: z.string().nullable(), businesses: businessRow })
 
 /** The person's place in a business, and what every member may read about that business. */
 export interface Place {
+  person: Person
   clientId: string | null
   business: {
     id: string
@@ -51,7 +53,7 @@ export async function placeOf(role: 'admin' | 'client'): Promise<Place> {
   if (!userId) throw new Error('Nobody is signed in.')
   const { data, error } = await api()
     .from('memberships')
-    .select('client_id, businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times)')
+    .select('name, email, client_id, businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times)')
     .eq('user_id', userId)
     .eq('role', role)
     .is('removed_at', null)
@@ -62,6 +64,7 @@ export async function placeOf(role: 'admin' | 'client'): Promise<Place> {
   if (!row) throw new Error(`The person is not a ${role} of any business.`)
   const { id, name, address, email, phone } = row.businesses
   return {
+    person: { name: row.name, email: row.email },
     clientId: row.client_id,
     business: {
       id,

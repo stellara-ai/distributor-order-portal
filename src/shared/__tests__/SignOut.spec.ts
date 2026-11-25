@@ -14,9 +14,8 @@ function show(unsent: number) {
 }
 
 describe('the way out', () => {
-  it('says who is signed in and leaves at once with nothing unsent', async () => {
-    const { wrapper, signOut, press } = show(0)
-    expect(wrapper.text()).toContain('ana@example.com')
+  it('leaves at once with nothing unsent', async () => {
+    const { signOut, press } = show(0)
     await press('Sign out')
     expect(signOut).toHaveBeenCalledTimes(1)
   })

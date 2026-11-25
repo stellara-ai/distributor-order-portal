@@ -53,8 +53,8 @@ export function createSupabaseOffice(): OfficeSource {
   return {
     key: 'supabase',
     async getSession() {
-      const { business } = await placeOf('admin')
-      return { brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays }
+      const { business, person } = await placeOf('admin')
+      return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays }
     },
     async listOrders() {
       const { business } = await placeOf('admin')

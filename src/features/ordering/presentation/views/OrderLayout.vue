@@ -119,6 +119,7 @@ const sendNotice = computed(() => ({
       :back="back"
       :back-label="backLabel"
       :business-name="order.session.data.value?.brand?.name"
+      :person="order.session.data.value?.person"
       :locations="order.locations.value"
       :location="order.location.value"
       :cart="cart"

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { Account } from './account'
 
-/** Who is signed in and the way out. With orders not sent on the device, it says they go and asks first. */
+/** The way out, as a row of a menu. With orders not sent on the device, it says they go and asks first. */
 const props = defineProps<{ account: Account }>()
 
 const { t } = useI18n()
@@ -29,8 +29,7 @@ function press() {
 
 <template>
   <div>
-    <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ account.email.value }}</p>
-    <div v-if="asking" class="mt-2 flex flex-col gap-2" role="alert">
+    <div v-if="asking" class="flex flex-col gap-2 px-3 py-2" role="alert">
       <p class="font-semibold">{{ t('session.unsentErased', account.unsent.value) }}</p>
       <button
         type="button"
@@ -47,7 +46,7 @@ function press() {
     <button
       v-else
       type="button"
-      class="pressable mt-2 min-h-12 w-full rounded-lg border border-key-edge bg-key px-4 active:bg-tap disabled:opacity-60"
+      class="pressable flex min-h-12 w-full items-center rounded-lg px-3 text-left active:bg-tap disabled:opacity-60"
       :disabled="leaving"
       @click="press"
     >

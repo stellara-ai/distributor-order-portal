@@ -499,6 +499,10 @@
     "notSent": "Not sent. Try again.",
     "offline": "No connection. Try again."
   },
+  "profile": {
+    "title": "Profile",
+    "open": "Profile: {name}"
+  },
   "session": {
     "roles": {
       "admin": "Office",

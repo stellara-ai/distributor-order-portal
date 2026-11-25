@@ -44,11 +44,12 @@ export function createSupabaseOrdering(): OrderingSource {
   return {
     key: 'supabase',
     async getSession() {
-      const { clientId, business } = await placeOf('client')
+      const { clientId, business, person } = await placeOf('client')
       const { data, error } = await api().from('locations').select('id, name, clients (name)').eq('client_id', clientId).eq('active', true).order('name')
       if (error) throw new Error(`Reading the locations failed: ${error.code}`)
       return {
         brand: business.brand,
+        person,
         locations: locationRows.parse(data).map(({ id, name, clients }) => ({ id, name, clientName: clients.name })),
         deliveryWeekdays: business.deliveryWeekdays,
         deliveryTimes: business.deliveryTimes,

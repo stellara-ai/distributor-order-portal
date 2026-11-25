@@ -14,6 +14,9 @@ export const prototypeBrand: BusinessBrand = {
   name: 'Mercado',
 }
 
+/** The invented person at the office. */
+export const prototypeOfficePerson = { name: 'Luis Ortega', email: 'luis@mercado.example.com' }
+
 export class PrototypeNetworkError extends Error {
   constructor() {
     super('The prototype is set to have no connection.')

@@ -2,6 +2,7 @@ import type { ContactDetails } from '@core/contacts'
 import type { IsoDate, Weekday } from '@core/ordering'
 
 import type { BusinessBrand } from '@/shared/brand'
+import type { Person } from '@/shared/person'
 import type { Location, PastOrder } from '@/shared/orderTypes'
 
 /** A location as the office sees it: with its ordering contact's phone and email, used when the person who sent an order has none. */
@@ -15,6 +16,7 @@ export interface OfficeOrder extends PastOrder {
 /** What the office screens need about the signed-in business. */
 export interface OfficeSession {
   brand?: BusinessBrand
+  person: Person
   /** Today in the business's time zone. */
   today: IsoDate
   /** The business's time zone, which its days are counted in. */

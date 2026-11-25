@@ -30,6 +30,7 @@ function screensOf(role: Role): RouteLocationRaw | undefined {
 <template>
   <main class="mx-auto max-w-md px-4 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
     <div class="ui-card rounded-lg p-6 max-sm:p-5">
+      <p class="text-muted [overflow-wrap:anywhere]">{{ session.user?.email }}</p>
       <p v-if="memberships.isPending.value" class="mt-4 text-muted" role="status">{{ t('session.loading') }}</p>
       <div v-else-if="memberships.isError.value" class="mt-4" role="alert">
         <p class="font-semibold">{{ t('order.loadFailed') }}</p>
@@ -49,7 +50,7 @@ function screensOf(role: Role): RouteLocationRaw | undefined {
           </component>
         </li>
       </ul>
-      <SignOut v-if="account" class="mt-4" :account="account" />
+      <SignOut v-if="account" class="-mx-3 mt-4" :account="account" />
     </div>
   </main>
 </template>

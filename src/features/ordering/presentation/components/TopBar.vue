@@ -3,9 +3,10 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import SettingsDialog from '@/shared/SettingsDialog.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import BusinessName from '@/shared/BusinessName.vue'
+import type { Person } from '@/shared/person'
+import ProfileMenu from '@/shared/ProfileMenu.vue'
 import CartLink from './CartLink.vue'
 import LocationDialog from './LocationDialog.vue'
 import LocationSwitch from './LocationSwitch.vue'
@@ -13,7 +14,7 @@ import type { Location } from '../../model'
 
 /**
  * The ordering screens' bar. On a phone it is one row: the back arrow when there is
- * one, the location, settings and orders; the screen's title is for screen readers
+ * one, the location, orders and the person signed in; the screen's title is for screen readers
  * only. On a desk the way back sits on the title line as a path: "Your usual › Your orders".
  */
 defineProps<{
@@ -26,6 +27,7 @@ defineProps<{
   backLabel?: string
   /** The business's name, where the bar has room for it. */
   businessName?: string
+  person?: Person
   locations: Location[]
   location?: Location
   /** An order being prepared, on a screen with no order bar: what it holds, in words for a screen reader. */
@@ -35,7 +37,6 @@ const emit = defineEmits<{ chooseLocation: [id: string] }>()
 
 const { t } = useI18n()
 const dialog = ref<InstanceType<typeof LocationDialog>>()
-const settings = ref<InstanceType<typeof SettingsDialog>>()
 </script>
 
 <template>
@@ -58,23 +59,13 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       <div class="flex min-w-0 flex-1">
         <LocationSwitch :name="location?.name ?? ''" :can-switch="locations.length > 1" @open="dialog?.open()" />
       </div>
-      <!-- First, so the other two never move when it comes and goes. -->
+      <!-- First, so the others never move when it comes and goes. -->
       <CartLink v-if="cart" :to="{ name: 'order-review' }" :count="cart.count" :label="cart.label" />
-      <!-- On the narrowest screens the cart takes the place of settings, which every list still has, so the location can be read. -->
-      <button
-        type="button"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
-        :class="cart ? '@max-[18rem]/app:hidden' : ''"
-        :aria-label="t('settings.title')"
-        @click="settings?.open()"
-      >
-        <AppIcon name="settings" :size="22" />
-      </button>
       <!-- On "Your orders" a short bar under the icon shows you are there, like a chosen tab; it is announced as the current page. -->
       <RouterLink
         v-slot="{ isExactActive }"
         :to="{ name: 'order-history' }"
-        class="pressable relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg active:bg-bar-press @min-[23rem]/app:px-2 desk:-mr-2"
+        class="pressable relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg active:bg-bar-press @min-[23rem]/app:px-2"
         :class="cart ? '@max-[30rem]/app:px-0' : ''"
         :aria-label="t('order.historyTitle')"
       >
@@ -83,6 +74,8 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
         <span class="hidden text-sm font-semibold @min-[23rem]/app:inline" :class="cart ? '@max-[30rem]/app:hidden' : ''">{{ t('order.historyShort') }}</span>
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-lg bg-on-bar" aria-hidden="true" />
       </RouterLink>
+      <!-- On the narrowest screens the cart takes its place, so the location can be read; every list still has it. -->
+      <ProfileMenu :class="cart ? '@max-[18rem]/app:hidden' : ''" :person="person" show-start-view />
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
     <!-- A phone's bar is one row: the title is read aloud there but not shown. -->
@@ -98,7 +91,6 @@ const settings = ref<InstanceType<typeof SettingsDialog>>()
       </template>
       <h1>{{ title }}</h1>
     </div>
-    <SettingsDialog ref="settings" show-start-view />
     <LocationDialog
       ref="dialog"
       :locations="locations"
