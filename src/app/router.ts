@@ -2,13 +2,15 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import { officeScreens } from '@/features/office'
 import { orderingScreens } from '@/features/ordering'
+import { sessionScreens } from '@/features/session'
 
-import StartView from './StartView.vue'
+import { isDemo } from './demo'
 
-// The prototypes (the chef's ordering and the office's orders) run on invented
-// data, so they exist only in local and staging builds. In a production build this
-// branch is removed, with its data.
-const prototypeRoutes: RouteRecordRaw[] =
+export const demo = import.meta.env.MODE !== 'production' && isDemo(import.meta.env.MODE, location.search, sessionStorage)
+
+// The demo (the chef's ordering and the office's orders on invented data) exists only in
+// local and staging builds. In a production build this branch is removed, with its data.
+const demoRoutes: RouteRecordRaw[] =
   import.meta.env.MODE === 'production'
     ? []
     : [
@@ -26,12 +28,12 @@ const prototypeRoutes: RouteRecordRaw[] =
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    ...prototypeRoutes,
-    { path: '/', name: 'start', component: StartView },
+    ...(demo ? demoRoutes : sessionScreens),
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('./NotFoundView.vue'),
+      meta: { public: true },
     },
   ],
   scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },

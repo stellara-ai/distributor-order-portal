@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@pdfme/pdf-lib": "6.2.8",
+    "@supabase/supabase-js": "^2.119.2",
     "@tanstack/vue-query": "^5.108.2",
     "pinia": "^4.1.0",
     "vue": "^3.5.45",

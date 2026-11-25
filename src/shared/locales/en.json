@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Order Portal",
-    "tagline": "Ordering and invoicing for distributors"
+    "name": "Order Portal"
   },
   "notFound": {
     "title": "Page not found",
@@ -478,5 +477,31 @@
       "chef": "Chef",
       "office": "Office"
     }
+  },
+  "signIn": {
+    "title": "Sign in",
+    "email": "Email",
+    "send": "Email me a code",
+    "sending": "Sending…",
+    "sentTo": "If {email} is invited, a code is on its way.",
+    "code": "Code",
+    "enter": "Sign in",
+    "checking": "Checking…",
+    "otherEmail": "Another email",
+    "resend": "Send again",
+    "wrongCode": "That code is wrong or expired.",
+    "tooMany": "Too many tries. Wait a minute.",
+    "notSent": "Not sent. Try again.",
+    "offline": "No connection. Try again."
+  },
+  "session": {
+    "roles": {
+      "admin": "Office",
+      "driver": "Driver",
+      "client": "Chef"
+    },
+    "loading": "Loading…",
+    "noAccess": "No business has given you access yet.",
+    "signOut": "Sign out"
   }
 }

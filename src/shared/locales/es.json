@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Portal de Pedidos",
-    "tagline": "Pedidos y facturación para distribuidores"
+    "name": "Portal de Pedidos"
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -478,5 +477,31 @@
       "chef": "Cocina",
       "office": "Oficina"
     }
+  },
+  "signIn": {
+    "title": "Entrar",
+    "email": "Correo",
+    "send": "Enviarme un código",
+    "sending": "Enviando…",
+    "sentTo": "Si {email} está invitado, le llegará un código.",
+    "code": "Código",
+    "enter": "Entrar",
+    "checking": "Verificando…",
+    "otherEmail": "Otro correo",
+    "resend": "Reenviar",
+    "wrongCode": "El código es incorrecto o venció.",
+    "tooMany": "Demasiados intentos. Espere un minuto.",
+    "notSent": "No se envió. Intente de nuevo.",
+    "offline": "Sin conexión. Intente de nuevo."
+  },
+  "session": {
+    "roles": {
+      "admin": "Oficina",
+      "driver": "Chofer",
+      "client": "Chef"
+    },
+    "loading": "Cargando…",
+    "noAccess": "Ninguna empresa le ha dado acceso todavía.",
+    "signOut": "Salir"
   }
 }
