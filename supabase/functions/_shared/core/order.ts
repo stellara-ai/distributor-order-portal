@@ -6,6 +6,7 @@ import type { MovedByOffice } from './deliveryMove.ts'
 import type { IsoDate } from './ordering.ts'
 import type { AddedByOffice, LineChange } from './orderChanges.ts'
 import type { OrderStatus } from './orderStatus.ts'
+import type { Outcome, Problem } from './signing.ts'
 
 // The order as both the chef's screens and the office's screens read it.
 
@@ -80,4 +81,30 @@ export interface PastOrder {
   lines: PastOrderLine[]
   requests: OfficeRequest[]
   note: string
+  /** Its invoice signed, the earliest first. Read only by the screens. */
+  signed?: SignedRecord[]
+  /** The chef may sign its invoice now. */
+  maySign?: boolean
+  /** Its invoice, once the office invoiced it: `coming` until its PDF is kept. Read only by the screens. */
+  invoice?: 'coming' | InvoiceFile
+}
+
+/** An issued invoice's PDF: the copy with the latest signature, or as it was issued. */
+export interface InvoiceFile {
+  number: string
+  /** In the private invoices bucket. */
+  path: string
+}
+
+/** What was recorded when an invoice was signed. */
+export interface SignedRecord {
+  outcome: Outcome
+  /** None on paper. */
+  signerName?: string
+  signedAt: string
+  signaturePath?: string
+  /** On the client's own device; otherwise on the business's, handed over. */
+  byClient: boolean
+  /** The lines that did not arrive whole. */
+  problems: { description: string; problem: Problem; delivered: Thousandths; invoiced: Thousandths; reason: string }[]
 }

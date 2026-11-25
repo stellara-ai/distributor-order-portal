@@ -38,6 +38,8 @@ export function useHistoryQuery(locationId: Ref<string | undefined>) {
     queryKey: [root, source.key, 'history', locationId],
     queryFn: () => source.getHistory(locationId.value as string),
     enabled: computed(() => locationId.value !== undefined),
+    // An invoice on its way is there within a few minutes.
+    refetchInterval: ({ state }) => (state.data?.some(({ invoice }) => invoice === 'coming') ? 20_000 : false),
   })
 }
 
@@ -120,4 +122,29 @@ export function useFindSubmitted() {
     if (order) await queryClient.invalidateQueries({ queryKey: [root, source.key, 'history', order.locationId] })
     return order
   }
+}
+
+/** The signature on an order's invoice, read while the order is open. */
+export function useSignatureQuery(path: Ref<string | undefined>) {
+  const source = useOrderingSource()
+  return useQuery({
+    queryKey: [root, source.key, 'signature', path],
+    queryFn: () => source.signatureLink(path.value as string),
+    enabled: computed(() => path.value !== undefined),
+    // The link ends after a quarter of an hour.
+    staleTime: 600_000,
+  })
+}
+
+/** The open order's invoice, linked before it is pressed: a phone opens nothing that had to wait. */
+export function useInvoiceLinkQuery(path: Ref<string | undefined>) {
+  const source = useOrderingSource()
+  return useQuery({
+    queryKey: [root, source.key, 'invoice', path],
+    queryFn: () => source.invoiceLink(path.value as string),
+    enabled: computed(() => path.value !== undefined),
+    // The link ends after a quarter of an hour.
+    staleTime: 600_000,
+    refetchInterval: 600_000,
+  })
 }

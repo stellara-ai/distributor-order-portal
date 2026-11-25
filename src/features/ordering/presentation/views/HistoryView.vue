@@ -5,8 +5,9 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
+import { invoiceLinkState } from '@/shared/invoiceLink'
 import { useDesk } from '@/shared/useDesk'
-import { useHistoryQuery } from '../../data/queries'
+import { useHistoryQuery, useInvoiceLinkQuery, useSignatureQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
 import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
@@ -104,6 +105,11 @@ function openOrder(past: PastOrder) {
 const listed = computed(() => groups.value.flatMap((group) => group.orders))
 useHistoryKeys({ listed, selected, desk, select: openOrder })
 
+/** On a phone in its drawer, on a desk beside the list. */
+const opened = computed(() => (desk.value ? selected.value : drawerOrder.value))
+const signature = useSignatureQuery(computed(() => opened.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
+const invoiceLink = useInvoiceLinkQuery(computed(() => (typeof opened.value?.invoice === 'object' ? opened.value.invoice.path : undefined)))
+
 /** What the chef may do with an order, wherever it is open. */
 function offers(past: PastOrder) {
   return {
@@ -113,6 +119,8 @@ function offers(past: PastOrder) {
     canChange: order.canStartChange(past),
     canOrderAgain: !sendState.locked.value && !order.change.value,
     withdrawFailed: cancel.withdrawFailed.value === past.reference,
+    signature: past.signed ? signature.data.value : undefined,
+    invoice: invoiceLinkState(past.invoice, invoiceLink.data.value, invoiceLink.isError.value),
   }
 }
 
@@ -198,6 +206,7 @@ function apply(past: PastOrder) {
           @change="change(selected)"
           @withdraw="cancel.withdraw(selected)"
           @order-again="orderAgain(selected)"
+          @read-invoice="invoiceLink.refetch()"
         />
       </section>
       <p v-else class="ui-card rounded-lg px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
@@ -212,6 +221,7 @@ function apply(past: PastOrder) {
       @change="change(drawerOrder)"
       @withdraw="cancel.withdraw(drawerOrder)"
       @order-again="orderAgain(drawerOrder)"
+      @read-invoice="invoiceLink.refetch()"
     />
   </OrderLayout>
 </template>

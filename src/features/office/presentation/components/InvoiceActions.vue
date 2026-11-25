@@ -12,7 +12,7 @@ import type { InvoiceState } from '../../model/invoice'
  * phone also prints and shares it. A desk has Print beside it. Number and total share a line
  * until they no longer fit on it. The total is there while the invoice is prepared, too.
  */
-defineProps<{ invoice: InvoiceState; total: Cents }>()
+defineProps<{ invoice: InvoiceState; total: Cents; /** The order whose invoice can be signed or marked delivered. */ sign?: string }>()
 const emit = defineEmits<{ print: [url: string]; retry: [] }>()
 
 const { t } = useI18n()
@@ -23,6 +23,7 @@ const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [o
 </script>
 
 <template>
+  <div>
   <div class="flex min-h-13 items-center gap-2">
     <p v-if="invoice.kind === 'loading'" :class="line" class="rounded-lg border border-transparent bg-well text-muted">
       <span role="status">{{ t('office.invoice.loading') }}</span>
@@ -36,7 +37,7 @@ const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [o
       <button type="button" :class="button" class="min-h-13 shrink-0" @click="emit('retry')">{{ t('office.notice.tryAgain') }}</button>
     </template>
     <template v-else>
-      <a :href="invoice.url" target="_blank" rel="noopener" :class="[button, line]">
+      <a :href="invoice.open" target="_blank" rel="noopener" :class="[button, line]">
         <span class="tabular max-w-full [overflow-wrap:anywhere]">{{ t('office.invoice.open', { number: invoice.number }) }}</span>
         <span :class="amount">{{ format.money(total) }}</span>
       </a>
@@ -51,5 +52,11 @@ const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [o
         <span>{{ t('office.invoice.print') }}</span>
       </button>
     </template>
+  </div>
+    <!-- Signed here by whoever receives it, the device handed over; or only marked. -->
+    <div v-if="sign" class="mt-2 grid grid-cols-2 gap-2 @max-[22rem]/app:grid-cols-1">
+      <RouterLink :to="{ name: 'office-sign', params: { reference: sign } }" :class="button" class="flex min-h-13 items-center justify-center text-center">{{ t('signing.sign') }}</RouterLink>
+      <RouterLink :to="{ name: 'office-deliver', params: { reference: sign } }" :class="button" class="flex min-h-13 items-center justify-center text-center">{{ t('signing.markDelivered') }}</RouterLink>
+    </div>
   </div>
 </template>

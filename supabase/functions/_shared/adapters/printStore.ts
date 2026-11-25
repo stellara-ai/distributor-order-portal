@@ -114,9 +114,10 @@ export function createPrintStore({ asPerson, asServer, userId, via }: { asPerson
       const { error } = await asServer.from('print_jobs').update(outcome).eq('submit_key', submitKey).eq('status', 'sending')
       if (error) throw new Error(`Recording the print failed: ${error.code}`)
     },
-    async link(invoice, pdf) {
+    async link(invoice, fileName, pdf) {
       const { business } = await office()
-      const path = `${business.id}/${invoice.locationId}/${invoice.id}-r${invoice.revision}.pdf`
+      // Apart from the one kept when it was issued, which is never replaced.
+      const path = `${business.id}/${invoice.locationId}/${invoice.id}/print/${fileName}`
       const files = asServer.storage.from(BUCKET)
       const kept = await files.upload(path, pdf, { contentType: 'application/pdf', upsert: true })
       if (kept.error) throw new Error('Keeping the invoice PDF failed')

@@ -29,6 +29,7 @@ export function invoiceDocument(row: z.infer<typeof invoiceRow>, business: Invoi
     options: readInvoiceOptions(options),
     business,
     number: row.number,
+    revision: row.revision,
     date: row.date,
     ...(row.ship_date ? { shipDate: row.ship_date } : {}),
     billTo: row.bill_to,

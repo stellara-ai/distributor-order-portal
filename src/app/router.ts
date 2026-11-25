@@ -3,6 +3,7 @@ import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import { officeScreens } from '@/features/office'
 import { orderingScreens } from '@/features/ordering'
 import { sessionScreens } from '@/features/session'
+import { clientSigning, officeSigning } from '@/features/signing'
 
 import { isDemo } from './demo'
 
@@ -28,7 +29,7 @@ const demoRoutes: RouteRecordRaw[] =
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    ...(demo ? demoRoutes : [...sessionScreens, { path: '/order', children: orderingScreens }, { path: '/office', children: officeScreens }]),
+    ...(demo ? demoRoutes : [...sessionScreens, { path: '/order', children: [...orderingScreens, clientSigning] }, { path: '/office', children: [...officeScreens, ...officeSigning] }]),
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

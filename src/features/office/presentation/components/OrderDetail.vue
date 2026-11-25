@@ -19,6 +19,7 @@ import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import ChefChanges from './ChefChanges.vue'
 import type { DayMove } from './dayMove'
+import DeliveryRecords from '@/shared/DeliveryRecords.vue'
 import DeliveryNotice from './DeliveryNotice.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFlags from './OrderFlags.vue'
@@ -37,6 +38,8 @@ const props = defineProps<{
   /** Today in the business's time zone, to tell an order whose delivery day passed while it waited to be confirmed. */
   today: IsoDate | undefined
   dayMove: DayMove
+  /** A link to the signature on its invoice. */
+  signature?: string
   editing: LineEditing
   /** The screen's title already says the order's number. */
   numberInTitle?: boolean
@@ -134,6 +137,7 @@ function rowKey(row: EditorLine): string {
     </dl>
 
     <CancelAsked :order="order" />
+    <DeliveryRecords v-if="order.signed" class="mt-4" :records="order.signed" :signature="signature" :new-name="order.newSigner" />
     <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"

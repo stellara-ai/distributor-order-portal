@@ -30,6 +30,8 @@ defineProps<{
   person?: Person
   locations: Location[]
   location?: Location
+  /** The screen shows one order, which is this location's: there is no other to choose. */
+  oneOrder?: boolean
   /** An order being prepared, on a screen with no order bar: what it holds, in words for a screen reader. */
   cart?: { count: number; label: string }
 }>()
@@ -57,7 +59,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
         <AppIcon name="chevron-left" />
       </RouterLink>
       <div class="flex min-w-0 flex-1">
-        <LocationSwitch :name="location?.name ?? ''" :can-switch="locations.length > 1" @open="dialog?.open()" />
+        <LocationSwitch :name="location?.name ?? ''" :can-switch="locations.length > 1 && !oneOrder" @open="dialog?.open()" />
       </div>
       <!-- First, so the others never move when it comes and goes. -->
       <CartLink v-if="cart" :to="{ name: 'order-review' }" :count="cart.count" :label="cart.label" />

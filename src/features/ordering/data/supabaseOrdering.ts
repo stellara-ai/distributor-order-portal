@@ -6,8 +6,10 @@ import * as z from 'zod'
 import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
+import { fileLink } from '@/shared/api/files'
 import { callUseCase } from '@/shared/api/useCase'
-import { orderColumns, orderFrom, orderRow } from '@core/orderRows'
+import { isIssuedHere, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
+import { maySign } from '@core/signing'
 import { dayIn } from '@/shared/dates'
 import type { PastOrder } from '../model'
 import type { OrderingSource } from './source'
@@ -22,10 +24,19 @@ export function createSupabaseOrdering(): OrderingSource {
   const readCatalog = createCatalogReader()
 
   async function history(locationId: string): Promise<PastOrder[]> {
-    const rows = await allRows('the orders', (from, to) =>
-      api().from('orders').select(orderColumns).eq('location_id', locationId).order('sent_at', { ascending: false }).order('id').range(from, to),
-    )
-    return z.array(orderRow).parse(rows).map(orderFrom)
+    const [{ clientSigning, business }, rows] = await Promise.all([
+      placeOf('client'),
+      allRows('the orders', (from, to) =>
+      api().from('orders').select(`${orderColumns}, ${signedColumns}`).eq('location_id', locationId).order('sent_at', { ascending: false }).order('id').range(from, to),
+      ),
+    ])
+    const today = dayIn(new Date(), business.timeZone)
+    return z.array(orderRow).parse(rows).map((row) => {
+      const order = orderFrom(row)
+      const signedEarly = order.signed?.some(({ outcome }) => outcome === 'signed_early') ?? false
+      const may = maySign({ status: order.status, issued: isIssuedHere(row), deliveryDate: order.deliveryDate, signedEarly }, { role: 'client', clientSigning, today })
+      return may === 'nothing' ? order : { ...order, maySign: true }
+    })
   }
 
   /** The server saves it; the order is then read as any other. */
@@ -71,6 +82,8 @@ export function createSupabaseOrdering(): OrderingSource {
       )
     },
     getHistory: history,
+    signatureLink: (path) => fileLink('delivery-proofs', path),
+    invoiceLink: (path) => fileLink('invoices', path),
     async findSubmitted(submitKey) {
       const { data, error } = await api().from('order_submissions').select(`orders (${orderColumns})`).eq('submit_key', submitKey).maybeSingle()
       if (error) throw new Error(`Asking for the order failed: ${error.code}`)

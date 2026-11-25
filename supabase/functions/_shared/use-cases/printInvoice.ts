@@ -5,6 +5,7 @@
  * Sent means the email was accepted; nothing tells us whether paper came out.
  */
 
+import { invoiceFileName } from '../core/invoiceFileName.ts'
 import type { InvoiceDocument } from '../core/invoicePdf.ts'
 import { printInput, RefusedError } from '../core/orderInput.ts'
 import type { EmailSender } from '../adapters/emailSender.ts'
@@ -26,7 +27,7 @@ export interface PrintStore {
   start(invoice: PrintableInvoice, printerId: string, submitKey: string): Promise<'started' | 'sending' | 'sent'>
   finish(submitKey: string, problem?: string): Promise<void>
   /** Keeps the PDF privately and gives a link to it that soon ends. */
-  link(invoice: PrintableInvoice, pdf: Uint8Array): Promise<string>
+  link(invoice: PrintableInvoice, fileName: string, pdf: Uint8Array): Promise<string>
 }
 
 interface Tools {
@@ -42,10 +43,10 @@ export async function printInvoice({ store, email, draw }: Tools, input: unknown
   if (!invoice || !to) throw new RefusedError('not_allowed')
   const state = await store.start(invoice, printerId, submitKey)
   if (state !== 'started') return { status: state }
-  const { number } = invoice.document
+  const fileName = invoiceFileName(invoice.document)
   try {
-    const url = await store.link(invoice, await draw(invoice.document))
-    await email.sendDocument(to, { subject: number, fileName: `invoice-${number}.pdf`, url })
+    const url = await store.link(invoice, fileName, await draw(invoice.document))
+    await email.sendDocument(to, { subject: invoice.document.number, fileName, url })
   } catch (error) {
     await store.finish(submitKey, error instanceof Error ? error.message : 'unknown')
     throw error

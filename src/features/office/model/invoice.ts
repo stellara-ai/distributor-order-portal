@@ -2,10 +2,15 @@
 export interface OfficeInvoice {
   number: string
   pdf: Blob
+  /** Where it is kept, in the private invoices bucket; none for one drawn here. */
+  path?: string
 }
 
-/** Where the open order's invoice is. The address is the PDF's, good while the order stays open. */
+/**
+ * Where the open order's invoice is. `url` is the PDF on this device, to print; `open` is the one
+ * to open, under the name it is kept by.
+ */
 export type InvoiceState =
   | { kind: 'loading' }
   | { kind: 'failed' }
-  | { kind: 'ready'; number: string; url: string }
+  | { kind: 'ready'; number: string; url: string; open: string }

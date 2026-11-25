@@ -7,6 +7,7 @@ import * as z from 'zod'
 
 import { deliveryPeriods } from './delivery.ts'
 import { removalReasons } from './orderChanges.ts'
+import { outcomes, problems } from './signing.ts'
 
 /** In thousandths, as everywhere. Far above any order, and within what the database holds. */
 const quantity = z.number().int().positive().max(100_000_000)
@@ -75,8 +76,30 @@ export const printInput = z.object({ reference, printerId: z.uuid(), submitKey: 
 const range = z.object({ offered: z.boolean(), from: clock, to: clock })
 export const deliveryTimesInput = z.object({ periods: z.object({ morning: range, afternoon: range, evening: range }), exact: range })
 
+/** Images arrive as base64: a signature is a small drawing, a photo is made smaller before it is sent. */
+export const deliveryInput = z
+  .object({
+    reference,
+    locationId: z.uuid(),
+    submitKey: z.uuid(),
+    outcome: z.enum(outcomes),
+    checkMode: z.enum(['skipped', 'one_by_one', 'select_all']).optional(),
+    signer: z.union([z.object({ contactId: z.uuid() }), z.object({ name: z.string().trim().min(2).max(80) })]).optional(),
+    signature: z.base64().max(700_000).optional(),
+    photo: z.base64().max(4_000_000).optional(),
+    /** Under the signature the client already gave. */
+    useEarly: z.boolean(),
+    signedAt: z.iso.datetime({ offset: true }),
+    items: z
+      .array(z.object({ invoiceItemId: z.uuid(), problem: z.enum(problems), deliveredQuantity: z.number().int().nonnegative(), reason: z.string().trim().max(200) }))
+      .max(1000)
+      .refine((items) => noneTwice(items.map((item) => item.invoiceItemId))),
+  })
+  .refine((said) => said.outcome === 'signed_on_paper' || said.useEarly || (said.signature !== undefined && said.signer !== undefined))
+  .refine((said) => (said.outcome === 'exceptions') === said.items.length > 0)
+
 /** Why a use case said no, as the screen receives it. */
-export const refusals = ['not_signed_in', 'invalid', 'not_allowed', 'stale', 'closed', 'invoiced', 'not_invoiceable', 'undo_expired', 'failed'] as const
+export const refusals = ['not_signed_in', 'invalid', 'not_allowed', 'stale', 'closed', 'invoiced', 'not_invoiceable', 'undo_expired', 'not_issued', 'failed'] as const
 export type Refusal = (typeof refusals)[number]
 
 export class RefusedError extends Error {

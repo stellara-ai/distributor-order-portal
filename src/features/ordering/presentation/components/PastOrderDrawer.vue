@@ -3,6 +3,7 @@ import { useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import type { InvoiceLinkState } from '@/shared/invoiceLink'
 import type { PastOrder } from '../../model'
 import PastOrderContent from './PastOrderContent.vue'
 
@@ -14,8 +15,10 @@ defineProps<{
   canChange: boolean
   canOrderAgain: boolean
   withdrawFailed: boolean
+  signature?: string
+  invoice?: InvoiceLinkState
 }>()
-const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: [] }>()
+const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: []; readInvoice: [] }>()
 
 const { t } = useI18n()
 const headingId = useId()
@@ -44,6 +47,7 @@ defineExpose({
       @change="emit('change')"
       @withdraw="emit('withdraw')"
       @order-again="emit('orderAgain')"
+      @read-invoice="emit('readInvoice')"
     >
       <template #close>
         <button

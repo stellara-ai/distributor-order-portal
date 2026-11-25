@@ -6,8 +6,11 @@ import { cancelAsked } from '@core/cancelRequest'
 import { summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import DeliveryRecords from '@/shared/DeliveryRecords.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
+import type { InvoiceLinkState } from '@/shared/invoiceLink'
+import InvoiceLink from '@/shared/InvoiceLink.vue'
 import type { PastOrder } from '../../model'
 import CancelState from './CancelState.vue'
 import OrderStatusChips from './OrderStatusChips.vue'
@@ -25,8 +28,11 @@ const props = defineProps<{
   canChange: boolean
   canOrderAgain: boolean
   withdrawFailed: boolean
+  /** A link to the signature on its invoice. */
+  signature?: string
+  invoice?: InvoiceLinkState
 }>()
-const emit = defineEmits<{ change: []; withdraw: []; orderAgain: [] }>()
+const emit = defineEmits<{ change: []; withdraw: []; orderAgain: []; readInvoice: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -55,6 +61,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
         {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
       </p>
       <CancelState :order="order" />
+      <DeliveryRecords v-if="order.signed" class="mt-2" :records="order.signed" :signature="signature" />
       <PastOrderLines :order="order" :photos="photos" class="mt-2 border-t border-line" />
     </div>
     <div class="flex shrink-0 flex-col gap-2 border-t border-line-strong px-5 pt-3 pb-4 max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
@@ -62,6 +69,17 @@ const summary = computed(() => summarizeSentOrder(props.order))
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
         <span class="tabular text-xl" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-strong'">{{ format.money(summary.total) }}</span>
       </p>
+      <!-- Side by side, as below. -->
+      <div v-if="invoice || order.maySign" class="grid gap-2" :class="invoice && order.maySign ? 'grid-cols-2 @max-[17rem]/app:grid-cols-1' : ''">
+        <InvoiceLink v-if="invoice" :invoice="invoice" @retry="emit('readInvoice')" />
+        <RouterLink
+          v-if="order.maySign"
+          :to="{ name: 'order-sign', params: { reference: order.reference } }"
+          class="pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 text-brand-text active:bg-brand-tint hc:font-semibold"
+        >
+          {{ t('signing.sign') }}
+        </RouterLink>
+      </div>
       <button
         v-if="cancelAsked(order)"
         type="button"

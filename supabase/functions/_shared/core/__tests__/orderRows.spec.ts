@@ -38,7 +38,7 @@ const row = {
   delivered_at: null as string | null,
   order_items: [item],
 }
-const read = (changes: Partial<typeof row>) => orderFrom(orderRow.parse({ ...row, ...changes }))
+const read = (changes: Partial<typeof row> & { invoices?: object[]; deliveries?: object[] }) => orderFrom(orderRow.parse({ ...row, ...changes }))
 
 describe('reading an order', () => {
   it('leaves out what the order does not have', () => {
@@ -99,6 +99,25 @@ describe('reading an order', () => {
       chefChange: { by: 'Ana', before },
       cancelRequest: { by: 'Ana' },
     })
+  })
+
+  it('reads the invoice made here, and the copy with the latest signature', () => {
+    const invoice = { number: '7', status: 'issued', imported: false, pdf_path: 'r1.pdf' }
+    const delivery = { outcome: 'all_received', signer_name: 'Ana', signed_at: '2026-11-26T15:00:00Z', signature_path: 's.png', signed_pdf_path: 'signed-2.pdf', by_client: true, delivery_items: [] }
+    const early = { ...delivery, outcome: 'signed_early', signed_at: '2026-11-25T15:00:00Z', signed_pdf_path: 'signed-1.pdf' }
+    expect(read({ status: 'confirmed', invoices: [invoice] }).invoice).toEqual({ number: '7', path: 'r1.pdf' })
+    expect(read({ status: 'delivered', invoices: [invoice], deliveries: [delivery, early] }).invoice).toEqual({ number: '7', path: 'signed-2.pdf' })
+    // Signed, its copy not drawn yet.
+    expect(read({ status: 'confirmed', invoices: [invoice], deliveries: [{ ...early, signed_pdf_path: null }] }).invoice).toEqual({ number: '7', path: 'r1.pdf' })
+  })
+
+  it('says an invoice is coming once the order is invoiced, until its PDF is kept', () => {
+    const invoice = { number: '7', status: 'issued', imported: false, pdf_path: null }
+    expect(read({ status: 'confirmed', invoices: [] }).invoice).toBe('coming')
+    expect(read({ status: 'confirmed', invoices: [invoice] }).invoice).toBe('coming')
+    expect(read({ status: 'sent', invoices: [] }).invoice).toBeUndefined()
+    expect(read({ status: 'delivered', invoices: [{ ...invoice, imported: true }] }).invoice).toBeUndefined()
+    expect(read({ status: 'confirmed' }).invoice).toBeUndefined()
   })
 
   it('refuses a status it does not know', () => {

@@ -27,7 +27,7 @@ function open(first: OfficeOrder | undefined) {
     render: () => h('div'),
   })
   const wrapper = mount(Screen, {
-    global: { plugins: [[VueQueryPlugin, { queryClient }]], provide: { [officeSourceKey as symbol]: { key: 'test', getInvoice } } },
+    global: { plugins: [[VueQueryPlugin, { queryClient }]], provide: { [officeSourceKey as symbol]: { key: 'test', getInvoice, invoiceLink: async (path: string) => `https://files/${path}` } } },
   })
   return { current, getInvoice, wrapper, state: () => wrapper.vm.invoice.state.value, retry: () => wrapper.vm.invoice.retry() }
 }
@@ -57,7 +57,16 @@ describe('the open order’s invoice', () => {
     const { state } = open(order())
     expect(state()).toEqual({ kind: 'loading' })
     await settle()
-    expect(state()).toEqual({ kind: 'ready', number: '51042', url: 'blob:1' })
+    expect(state()).toEqual({ kind: 'ready', number: '51042', url: 'blob:1', open: 'blob:1' })
+  })
+
+  it('is opened under the name it is kept by', async () => {
+    const opened = open(undefined)
+    opened.getInvoice.mockResolvedValueOnce({ number: '5', pdf: new Blob(['5']), path: 'b/l/i/2026-11-26_5_Kitchen.pdf' })
+    opened.current.value = order()
+    await settle()
+    await settle()
+    expect(opened.state()).toMatchObject({ url: 'blob:1', open: 'https://files/b/l/i/2026-11-26_5_Kitchen.pdf' })
   })
 
   it.each([

@@ -81,6 +81,8 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
           today,
         ),
       ),
+    signatureLink: async (path) => path,
+    invoiceLink: async (path) => path,
     getHistory: (locationId) => call(() => book.ordersFor(locationId)),
     askToCancel: ({ locationId, reference, cancel }: CancelAsk) =>
       call(() => {

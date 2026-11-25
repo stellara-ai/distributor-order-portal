@@ -2,7 +2,7 @@ import { computed, onScopeDispose, type Ref, ref, watch } from 'vue'
 
 import { canBeIssued, isOverdue } from '@core/invoicing'
 
-import { useInvoiceQuery } from '../../data/queries'
+import { useInvoiceLinkQuery, useInvoiceQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { InvoiceState } from '../../model/invoice'
 import { useUndoWindow } from '../components/useUndoWindow'
@@ -15,6 +15,7 @@ export function useInvoice(order: Ref<OfficeOrder | undefined>) {
   const undoable = useUndoWindow(() => order.value)
   const issued = computed(() => (order.value && !undoable.value && canBeIssued(order.value) ? order.value : undefined))
   const query = useInvoiceQuery(issued)
+  const link = useInvoiceLinkQuery(computed(() => query.data.value?.path))
 
   const url = ref<string>()
   watch(
@@ -29,7 +30,7 @@ export function useInvoice(order: Ref<OfficeOrder | undefined>) {
 
   const state = computed<InvoiceState | undefined>(() => {
     if (!issued.value) return undefined
-    if (query.data.value && url.value) return { kind: 'ready', number: query.data.value.number, url: url.value }
+    if (query.data.value && url.value) return { kind: 'ready', number: query.data.value.number, url: url.value, open: link.data.value ?? url.value }
     if (query.isError.value) return { kind: 'failed' }
     // Still not issued: late is the server's to settle, and the inbox says so.
     return query.data.value === null && isOverdue(issued.value, query.dataUpdatedAt.value) ? { kind: 'failed' } : { kind: 'loading' }
