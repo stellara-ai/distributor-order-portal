@@ -142,6 +142,7 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
             <div>
               <h2 class="mb-2 text-xl font-semibold">{{ t('signing.who') }}</h2>
               <SignerChoice
+                :self="invoice.self"
                 :signers="invoice.signers"
                 :contact-id="signing.contactId.value"
                 :name="signing.name.value"

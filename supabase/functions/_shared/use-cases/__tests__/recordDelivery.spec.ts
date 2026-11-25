@@ -26,6 +26,7 @@ beforeEach(() => {
   saves = []
   store = {
     folder: async () => 'b/l/o',
+    clientName: async () => undefined,
     keepImage,
     removeImages,
     save: async (save) => (saves.push(save), 'delivery'),
@@ -40,6 +41,15 @@ describe('signing an invoice', () => {
     expect(keepImage).toHaveBeenCalledWith(`b/l/o/${id(2)}-signature.png`, expect.objectContaining({ type: 'png' }))
     expect(saves[0]).toMatchObject({ signerName: 'Rosa', signaturePath: `b/l/o/${id(2)}-signature.png`, outcome: 'all_received' })
     expect(keepSigned).toHaveBeenCalledWith('delivery', 'signed.pdf', expect.any(Uint8Array))
+  })
+
+  it('is signed by the person signed in on the client’s own device, or someone on the list, never a typed name', async () => {
+    store.clientName = async () => 'Ana Ruiz'
+    await record({ ...input, signer: { name: 'Someone Else' } })
+    await record({ ...input, signer: { contactId: id(7) } })
+    expect(saves[0]).toMatchObject({ signerName: 'Ana Ruiz' })
+    expect(saves[1]).toMatchObject({ signerContactId: id(7) })
+    expect(saves[1]).not.toHaveProperty('signerName')
   })
 
   it('is kept even when its copy cannot be drawn', async () => {

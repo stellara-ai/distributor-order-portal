@@ -49,7 +49,7 @@ export function createSupabaseSigning(): SigningSource {
   return {
     key: 'supabase',
     async getInvoice(reference, role) {
-      const { business } = await placeOf(role === 'staff' ? 'admin' : 'client')
+      const { business, person } = await placeOf(role === 'staff' ? 'admin' : 'client')
       const { data, error } = await api()
         .from('orders')
         .select(
@@ -66,7 +66,7 @@ export function createSupabaseSigning(): SigningSource {
       const invoice = order.invoices.find(({ status, imported }) => status === 'issued' && !imported)
       if (!invoice) return null
       const early = order.deliveries.find(({ outcome }) => outcome === 'signed_early')
-      const signers = await api().from('location_contacts').select('id, name').eq('location_id', order.location_id).eq('active', true).eq('approved_signer', true).order('name')
+      const signers = await api().rpc('location_signers', { p_location: order.location_id })
       if (signers.error) throw new Error(`Reading who signs failed: ${signers.error.code}`)
       const { clients } = order.locations
       return {
@@ -84,7 +84,9 @@ export function createSupabaseSigning(): SigningSource {
             name: { en: item?.name_en ?? description, es: item?.name_es ?? description },
             unit: { en: item?.unit_en ?? unit, es: item?.unit_es ?? unit },
           })),
-        signers: signerRows.parse(signers.data),
+        // Their own name is there already.
+        signers: signerRows.parse(signers.data).filter(({ name }) => role === 'staff' || name.trim().toLowerCase() !== person.name.trim().toLowerCase()),
+        ...(role === 'client' ? { self: person.name } : {}),
         may: maySign(
           { status: order.status, issued: true, deliveryDate: order.delivery_date, signedEarly: early !== undefined },
           { role, clientSigning: clients.client_signing ?? clients.businesses.client_signing, today: dayIn(new Date(), business.timeZone) },

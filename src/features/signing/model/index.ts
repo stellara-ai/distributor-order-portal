@@ -23,7 +23,9 @@ export interface SignableInvoice {
   total: Cents
   deliveryDate: IsoDate
   lines: SignableLine[]
-  /** People who signed for this location before. The client's own screens do not list them. */
+  /** The person signed in, on the client's own device: who signs unless they choose another. */
+  self?: string
+  /** The people allowed to sign at this location. */
   signers: { id: string; name: string }[]
   may: MaySign
   /** The client signed before the delivery: what arrived can be recorded under it. */

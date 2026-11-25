@@ -47,6 +47,12 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
       const order = rowsOf('the order', z.object({ id: z.string(), business_id: z.string() }).nullable(), result)
       return order ? `${order.business_id}/${locationId}/${order.id}` : undefined
     },
+    async clientName(locationId) {
+      const place = rowsOf('the location', z.object({ client_id: z.string() }).nullable(), await asPerson.from('locations').select('client_id').eq('id', locationId).maybeSingle())
+      if (!place) return undefined
+      const result = await asPerson.from('memberships').select('name').eq('user_id', userId).eq('client_id', place.client_id).eq('role', 'client').is('removed_at', null).maybeSingle()
+      return rowsOf('the membership', z.object({ name: z.string() }).nullable(), result)?.name
+    },
     async keepImage(path, { bytes, type }) {
       // The same save again keeps the same image.
       const { error } = await proofs().upload(path, bytes, { contentType: type === 'png' ? 'image/png' : 'image/jpeg', upsert: true })

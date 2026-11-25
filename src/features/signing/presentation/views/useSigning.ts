@@ -29,10 +29,12 @@ export function useSigning(reference: string, role: SigningRole) {
   const submitKey = randomId()
 
   const checkReady = computed(() => lines.value.every((line) => arrived.has(line.id) || isMarkComplete(line, marks.value[line.id])))
-  const signerReady = computed(() => useEarly.value || contactId.value !== undefined || name.value.trim().length >= 2)
+  /** Typed on the business's device; on the client's own, the person signed in. */
+  const named = computed(() => invoice.value?.self ?? name.value.trim())
+  const signerReady = computed(() => useEarly.value || contactId.value !== undefined || named.value.length >= 2)
   const signerName = computed(() => {
     if (useEarly.value) return invoice.value?.early?.signerName ?? ''
-    return invoice.value?.signers.find(({ id }) => id === contactId.value)?.name ?? name.value.trim()
+    return invoice.value?.signers.find(({ id }) => id === contactId.value)?.name ?? named.value
   })
 
   function answer(wanted: 'all_received' | 'not_checked' | 'signed_early') {
@@ -76,7 +78,7 @@ export function useSigning(reference: string, role: SigningRole) {
         submitKey,
         outcome: said,
         ...(mode ? { checkMode: mode } : {}),
-        ...(paper || useEarly.value ? {} : { signer: contactId.value ? { contactId: contactId.value } : { name: name.value.trim() } }),
+        ...(paper || useEarly.value ? {} : { signer: contactId.value ? { contactId: contactId.value } : { name: named.value } }),
         ...(paper || useEarly.value || !signature ? {} : { signature }),
         ...(paper && photo.value ? { photo: photo.value } : {}),
         useEarly: !paper && useEarly.value,

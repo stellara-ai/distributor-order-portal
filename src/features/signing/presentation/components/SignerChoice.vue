@@ -1,29 +1,35 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-/** Who is signing: someone who signed here before, or a name typed now. */
-defineProps<{ signers: readonly { id: string; name: string }[]; contactId: string | undefined; name: string }>()
+/**
+ * Who is signing. On the client's own device, the person signed in, or someone else allowed to
+ * sign there; nobody else can be named. On the business's, someone allowed, or a name typed now.
+ */
+defineProps<{ self: string | undefined; signers: readonly { id: string; name: string }[]; contactId: string | undefined; name: string }>()
 const emit = defineEmits<{ contact: [id: string | undefined]; name: [name: string] }>()
 
 const { t } = useI18n()
+const choice = 'pressable min-h-12 rounded-lg border px-4 [overflow-wrap:anywhere]'
+const chosen = 'border-brand bg-brand text-on-brand'
+const notChosen = 'border-key-edge bg-key active:bg-tap'
 </script>
 
 <template>
   <div>
-    <div v-if="signers.length > 0" class="flex flex-wrap gap-2">
+    <div v-if="self || signers.length > 0" class="flex flex-wrap gap-2">
+      <button v-if="self" type="button" :class="[choice, contactId === undefined ? chosen : notChosen]" :aria-pressed="contactId === undefined" @click="emit('contact', undefined)">{{ self }}</button>
       <button
         v-for="signer in signers"
         :key="signer.id"
         type="button"
-        class="pressable min-h-12 rounded-lg border px-4 [overflow-wrap:anywhere]"
-        :class="contactId === signer.id ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key active:bg-tap'"
+        :class="[choice, contactId === signer.id ? chosen : notChosen]"
         :aria-pressed="contactId === signer.id"
-        @click="emit('contact', contactId === signer.id ? undefined : signer.id)"
+        @click="emit('contact', contactId === signer.id && !self ? undefined : signer.id)"
       >
         {{ signer.name }}
       </button>
     </div>
-    <label class="block" :class="{ 'mt-3': signers.length > 0 }">
+    <label v-if="!self" class="block" :class="{ 'mt-3': signers.length > 0 }">
       <span class="quiet-label">{{ signers.length > 0 ? t('signing.someoneElse') : t('signing.fullName') }}</span>
       <input
         type="text"

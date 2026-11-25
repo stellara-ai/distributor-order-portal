@@ -32,6 +32,8 @@ export interface DeliverySave {
 export interface DeliveryStore {
   /** The order's own folder for its images; undefined when the person cannot read the order. */
   folder(locationId: string, reference: string): Promise<string | undefined>
+  /** The person's own name, when they are the client's: on their own device they sign as themselves, or as someone on the list. */
+  clientName(locationId: string): Promise<string | undefined>
   keepImage(path: string, image: Image): Promise<void>
   removeImages(paths: string[]): Promise<void>
   /** Everything or nothing. Gives the record's id. */
@@ -74,6 +76,9 @@ export async function recordDelivery({ store, draw, drawFailed }: SigningTools, 
   const folder = await store.folder(said.locationId, said.reference)
   if (!folder) throw new RefusedError('not_allowed')
 
+  // Never a name typed on the client's own device.
+  const clientName = signer && 'name' in signer ? await store.clientName(said.locationId) : undefined
+
   const images = [
     ...(signature ? [{ name: 'signature', image: imageFrom(signature) }] : []),
     ...(photo ? [{ name: 'photo', image: imageFrom(photo) }] : []),
@@ -86,7 +91,7 @@ export async function recordDelivery({ store, draw, drawFailed }: SigningTools, 
     delivery = await store.save({
       ...said,
       ...(signer && 'contactId' in signer ? { signerContactId: signer.contactId } : {}),
-      ...(signer && 'name' in signer ? { signerName: signer.name } : {}),
+      ...(signer && 'name' in signer ? { signerName: clientName ?? signer.name } : {}),
       ...(pathOf('signature') ? { signaturePath: pathOf('signature') } : {}),
       ...(pathOf('photo') ? { photoPath: pathOf('photo') } : {}),
     })
