@@ -9,7 +9,7 @@ import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
 import { fileLink } from '@/shared/api/files'
 import { callUseCase } from '@/shared/api/useCase'
-import { isIssuedHere, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
+import { isIssuedHere, latestCopy, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
 import { UndoExpiredError } from '@core/orderStatus'
 import { dayIn } from '@/shared/dates'
 import type { OfficeInvoice } from '../model/invoice'
@@ -108,9 +108,7 @@ export function createSupabaseOffice(): OfficeSource {
       if (settings.error) throw new Error(`Reading the invoice settings failed: ${settings.error.code}`)
       if (invoice.data === null) return null
       const row = invoiceRow.extend({ pdf_path: z.string().nullable(), imported: z.boolean(), deliveries: signedCopies }).parse(invoice.data)
-      // Signed, the copy with the latest signature; otherwise as issued.
-      const signed = [...row.deliveries].sort((a, b) => b.signed_at.localeCompare(a.signed_at)).find((copy) => copy.signed_pdf_path)
-      const path = signed?.signed_pdf_path ?? row.pdf_path
+      const path = latestCopy(row.pdf_path, row.deliveries)
       if (path) {
         const kept = await api().storage.from('invoices').download(path)
         if (kept.error) throw new Error('Reading the invoice PDF failed')

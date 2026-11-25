@@ -3,7 +3,8 @@ import { computed, reactive, ref } from 'vue'
 import { isMarkComplete, type LineMark, lineProblems, type Outcome } from '@core/signing'
 
 import { randomId } from '@/shared/deviceStorage'
-import { useRecordDelivery, useSignableInvoiceQuery } from '../../data/queries'
+import { invoiceLinkState } from '@/shared/invoiceLink'
+import { useInvoiceLinkQuery, useRecordDelivery, useSignableInvoiceQuery } from '../../data/queries'
 import { type DeliveryRecord, SigningError, type SigningProblem, type SigningRole } from '../../model'
 
 /** `ask`: did everything arrive. `check`: the items. `sign`: who, and the signature. `paper`: the office marks it delivered. */
@@ -14,6 +15,9 @@ export function useSigning(reference: string, role: SigningRole, mark: boolean) 
   const query = useSignableInvoiceQuery(reference, role)
   const save = useRecordDelivery()
   const invoice = computed(() => query.data.value ?? undefined)
+  const file = computed(() => invoice.value?.file)
+  const link = useInvoiceLinkQuery(computed(() => (typeof file.value === 'object' ? file.value.path : undefined)))
+  const invoiceLink = computed(() => invoiceLinkState(file.value, link.data.value, link.isError.value))
   const lines = computed(() => invoice.value?.lines ?? [])
 
   const step = ref<SigningStep>(mark ? 'paper' : 'ask')
@@ -91,5 +95,5 @@ export function useSigning(reference: string, role: SigningRole, mark: boolean) 
     }
   }
 
-  return { query, invoice, lines, step, outcome, arrived, marks, contactId, name, underEarly, photo, problem, checkReady, signerReady, signerName, saving: save.isPending, answer, tick, tickAll, checked, back, record }
+  return { query, invoice, invoiceLink, readInvoice: () => void link.refetch(), lines, step, outcome, arrived, marks, contactId, name, underEarly, photo, problem, checkReady, signerReady, signerName, saving: save.isPending, answer, tick, tickAll, checked, back, record }
 }

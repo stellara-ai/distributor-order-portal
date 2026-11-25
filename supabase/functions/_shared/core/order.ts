@@ -85,6 +85,15 @@ export interface PastOrder {
   signed?: SignedRecord[]
   /** The chef may sign its invoice now. */
   maySign?: boolean
+  /** Its invoice, once the office invoiced it: `coming` until its PDF is kept. Read only by the screens. */
+  invoice?: 'coming' | InvoiceFile
+}
+
+/** An issued invoice's PDF: the copy with the latest signature, or as it was issued. */
+export interface InvoiceFile {
+  number: string
+  /** In the private invoices bucket. */
+  path: string
 }
 
 /** What was recorded when an invoice was signed. */

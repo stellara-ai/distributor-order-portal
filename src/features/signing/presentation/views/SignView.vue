@@ -6,6 +6,7 @@ import { type RouteLocationRaw, useRouter } from 'vue-router'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { useFormat } from '@/shared/format'
+import InvoiceLink from '@/shared/InvoiceLink.vue'
 import { usePageTitle } from '@/shared/pageTitle'
 import type { SigningRole } from '../../model'
 import ItemCheck from '../components/ItemCheck.vue'
@@ -111,6 +112,7 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
       <template v-else>
         <p class="text-xl font-semibold [overflow-wrap:anywhere]">{{ invoice.locationName }}</p>
         <p class="tabular text-muted">{{ format.day(invoice.deliveryDate) }}{{ t('order.summary.separator') }}{{ t('order.summary.products', invoice.lines.length) }}{{ t('order.summary.separator') }}{{ format.money(invoice.total) }}</p>
+        <InvoiceLink v-if="signing.invoiceLink.value" class="mt-3" :invoice="signing.invoiceLink.value" @retry="signing.readInvoice" />
 
         <section v-if="step === 'ask'" class="mt-6 space-y-3">
           <h2 class="text-2xl font-semibold">{{ t('signing.question') }}</h2>

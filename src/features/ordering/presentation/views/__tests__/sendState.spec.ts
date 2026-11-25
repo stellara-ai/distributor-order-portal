@@ -68,6 +68,7 @@ async function openApp() {
   const source: OrderingSource = {
     key: 'test',
     signatureLink: async (path) => path,
+    invoiceLink: async (path) => path,
     getSession: async () => ({
         person: { name: 'Ana', email: 'ana@example.com' },
       locations: [

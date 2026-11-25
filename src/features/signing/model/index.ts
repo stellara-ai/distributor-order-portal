@@ -1,4 +1,5 @@
 import type { Thousandths, Cents } from '@core/money'
+import type { InvoiceFile } from '@core/order'
 import type { IsoDate } from '@core/ordering'
 import type { MaySign, Outcome, LineProblem } from '@core/signing'
 
@@ -23,6 +24,8 @@ export interface SignableInvoice {
   total: Cents
   deliveryDate: IsoDate
   lines: SignableLine[]
+  /** Its PDF, to read before signing. */
+  file: 'coming' | InvoiceFile
   /** The person signed in, on the client's own device: who signs unless they choose another. */
   self?: string
   /** The people allowed to sign at this location. */

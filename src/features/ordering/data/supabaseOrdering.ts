@@ -83,6 +83,7 @@ export function createSupabaseOrdering(): OrderingSource {
     },
     getHistory: history,
     signatureLink: (path) => fileLink('delivery-proofs', path),
+    invoiceLink: (path) => fileLink('invoices', path),
     async findSubmitted(submitKey) {
       const { data, error } = await api().from('order_submissions').select(`orders (${orderColumns})`).eq('submit_key', submitKey).maybeSingle()
       if (error) throw new Error(`Asking for the order failed: ${error.code}`)

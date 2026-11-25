@@ -515,6 +515,11 @@
     "notSent": "Not sent. Try again.",
     "offline": "No connection. Try again."
   },
+  "invoice": {
+    "open": "Invoice {number}",
+    "coming": "Invoice on its way",
+    "failed": "Try invoice again"
+  },
   "signing": {
     "sign": "Sign",
     "title": "Sign invoice {number}",

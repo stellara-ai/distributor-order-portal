@@ -1,10 +1,12 @@
 import { RefusedError } from '@core/orderInput'
+import { latestCopy } from '@core/orderRows'
 import { orderStatuses } from '@core/orderStatus'
 import { maySign, outcomes } from '@core/signing'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
 import { api } from '@/shared/api/client'
+import { fileLink } from '@/shared/api/files'
 import { callUseCase } from '@/shared/api/useCase'
 import { ConnectionError } from '@/shared/connectionError'
 import { dayIn } from '@/shared/dates'
@@ -23,6 +25,7 @@ const row = z.object({
       status: z.string(),
       imported: z.boolean(),
       total_cents: z.number(),
+      pdf_path: z.string().nullable(),
       invoice_items: z.array(
         z.object({
           id: z.string(),
@@ -35,7 +38,7 @@ const row = z.object({
       ),
     }),
   ),
-  deliveries: z.array(z.object({ outcome: z.enum(outcomes), signer_name: z.string().nullable(), signed_at: z.string() })),
+  deliveries: z.array(z.object({ outcome: z.enum(outcomes), signer_name: z.string().nullable(), signed_at: z.string(), signed_pdf_path: z.string().nullable() })),
 })
 const signerRows = z.array(z.object({ id: z.string(), name: z.string() }))
 
@@ -54,8 +57,8 @@ export function createSupabaseSigning(): SigningSource {
         .from('orders')
         .select(
           'reference, location_id, status, delivery_date, locations (name, clients (client_signing, businesses (client_signing))), ' +
-            'invoices (number, status, imported, total_cents, invoice_items (id, position, description, unit, quantity, order_items (name_en, name_es, unit_en, unit_es))), ' +
-            'deliveries (outcome, signer_name, signed_at)',
+            'invoices (number, status, imported, total_cents, pdf_path, invoice_items (id, position, description, unit, quantity, order_items (name_en, name_es, unit_en, unit_es))), ' +
+            'deliveries (outcome, signer_name, signed_at, signed_pdf_path)',
         )
         .eq('business_id', business.id)
         .eq('reference', reference)
@@ -69,12 +72,14 @@ export function createSupabaseSigning(): SigningSource {
       const signers = await api().rpc('location_signers', { p_location: order.location_id })
       if (signers.error) throw new Error(`Reading who signs failed: ${signers.error.code}`)
       const { clients } = order.locations
+      const path = latestCopy(invoice.pdf_path, order.deliveries)
       return {
         reference,
         locationId: order.location_id,
         locationName: order.locations.name,
         number: invoice.number,
         total: invoice.total_cents,
+        file: path ? { number: invoice.number, path } : 'coming',
         deliveryDate: order.delivery_date,
         lines: [...invoice.invoice_items]
           .sort((a, b) => a.position - b.position)
@@ -94,6 +99,7 @@ export function createSupabaseSigning(): SigningSource {
         ...(early?.signer_name ? { early: { signerName: early.signer_name, signedAt: early.signed_at } } : {}),
       }
     },
+    invoiceLink: (path) => fileLink('invoices', path),
     async record(delivery) {
       try {
         await callUseCase('signing', 'recordDelivery', delivery)

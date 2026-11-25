@@ -515,6 +515,11 @@
     "notSent": "No se envió. Intente de nuevo.",
     "offline": "Sin conexión. Intente de nuevo."
   },
+  "invoice": {
+    "open": "Factura {number}",
+    "coming": "Factura en camino",
+    "failed": "Reintentar factura"
+  },
   "signing": {
     "sign": "Firmar",
     "title": "Firmar factura {number}",
