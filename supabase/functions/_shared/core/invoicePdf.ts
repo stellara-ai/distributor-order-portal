@@ -13,11 +13,14 @@ import { PDFDocument, type PDFFont, type PDFImage, type PDFPage, rgb, StandardFo
 import {
   chooseLayout,
   FOOTER_ROW,
+  HEADING_ROW,
   type InvoiceLayout,
   MARGIN,
+  MAX_PARTY_LINES,
   PAGE,
   paginate,
-  PARTIES_TOP,
+  PARTY_FIRST,
+  PARTY_STEP,
   TABLE_BOTTOM,
   TOP,
 } from './invoiceLayout.ts'
@@ -179,11 +182,13 @@ function drawLine(page: PDFPage, from: [number, number], to: [number, number], t
   page.drawLine({ start: { x: from[0], y: from[1] }, end: { x: to[0], y: to[1] }, thickness, color })
 }
 
+/** Draws it as large as fits and returns its width. */
 function drawImage(page: PDFPage, image: PDFImage, x: number, y: number, maxWidth: number, maxHeight: number, from: 'top' | 'bottom'): number {
   const scale = Math.min(maxWidth / image.width, maxHeight / image.height)
+  const width = image.width * scale
   const height = image.height * scale
-  page.drawImage(image, { x, y: from === 'top' ? y - height : y, width: image.width * scale, height })
-  return height
+  page.drawImage(image, { x, y: from === 'top' ? y - height : y, width, height })
+  return width
 }
 
 interface Column {
@@ -248,8 +253,9 @@ const LEFT = MARGIN
 const RIGHT = PAGE.width - MARGIN
 
 function drawBusiness(page: PDFPage, { invoice: { options, business }, fonts, logo }: PageContext) {
-  let y = TOP
-  if (logo) y -= drawImage(page, logo, LEFT, y, 170, 56, 'top') + 2
+  // The logo stands beside the contact lines, so it takes no height from the items.
+  const x = logo ? LEFT + drawImage(page, logo, LEFT, TOP, 120, 60, 'top') + 12 : LEFT
+  const maxWidth = 280 - (x - LEFT)
   const contact = [
     ...(options.showName ? [business.name] : []),
     ...(options.showAddress ? business.address.slice(0, 2) : []),
@@ -257,15 +263,14 @@ function drawBusiness(page: PDFPage, { invoice: { options, business }, fonts, lo
     ...(options.showPhone ? [business.phone] : []),
   ].filter((line) => line.trim() !== '')
   contact.forEach((line, index) => {
-    y -= 12
     const bold = index === 0 && options.showName
-    drawText(page, line, LEFT, y, bold ? fonts.bold : fonts.regular, bold ? 11 : 10, { maxWidth: 270, minSize: 8 })
+    drawText(page, line, x, TOP - 10 - index * 12.5, bold ? fonts.bold : fonts.regular, bold ? 11 : 10, { maxWidth, minSize: 7 })
   })
 }
 
 function drawTitle(page: PDFPage, { invoice, fonts, palette, copyLabel }: PageContext) {
   const { options } = invoice
-  drawText(page, words.invoice, RIGHT, TOP - 22, fonts.bold, 24, { color: palette.accent, align: 'right' })
+  drawText(page, words.invoice, RIGHT, TOP - 20, fonts.bold, 24, { color: palette.accent, align: 'right' })
   const cells: [string, string][] = [
     ...(options.showDate ? [[words.date, documentDate(invoice.date)] as [string, string]] : []),
     ...(options.showShipDate && invoice.shipDate ? [[words.shipDate, documentDate(invoice.shipDate)] as [string, string]] : []),
@@ -282,22 +287,22 @@ function drawTitle(page: PDFPage, { invoice, fonts, palette, copyLabel }: PageCo
     drawText(page, value, start + width / 2, TOP - 67, fonts.regular, 9, { align: 'center', maxWidth: width - 8, minSize: 6 })
   })
   if (options.showCopyLabels) {
-    drawText(page, copyLabel.toUpperCase(), RIGHT, TOP - 90, fonts.bold, 8, { color: palette.accent, align: 'right', maxWidth: 270 })
+    drawText(page, copyLabel.toUpperCase(), RIGHT, TOP - 84, fonts.bold, 8, { color: palette.accent, align: 'right', maxWidth: 270 })
   }
 }
 
+function partyLines({ name, address }: InvoiceParty): string[] {
+  return [name, ...address].filter((line) => line.trim() !== '').slice(0, MAX_PARTY_LINES)
+}
+
 function drawParty(page: PDFPage, { fonts, layout }: PageContext, title: string, party: InvoiceParty, x: number, width: number) {
-  drawBox(page, x, PARTIES_TOP - layout.partyHeight, width, layout.partyHeight)
-  drawBox(page, x, PARTIES_TOP - 16, width, 16, SHADE)
-  drawText(page, title, x + 6, PARTIES_TOP - 12, fonts.bold, 9)
-  // Closer together in the shorter box, so a name and three lines of address always fit.
-  const step = layout.compact ? 10 : 12
-  const size = layout.compact ? 8 : 9
-  const fits = Math.floor((layout.partyHeight - 34) / step) + 1
-  const shown = [party.name, ...party.address].filter((line) => line.trim() !== '').slice(0, fits)
-  shown.forEach((line, index) => {
-    const y = PARTIES_TOP - 30 - index * step
-    drawText(page, line, x + 6, y, index === 0 ? fonts.bold : fonts.regular, size, { maxWidth: width - 12, minSize: 6 })
+  const top = layout.partiesTop
+  drawBox(page, x, top - layout.partyHeight, width, layout.partyHeight)
+  drawBox(page, x, top - 16, width, 16, SHADE)
+  drawText(page, title, x + 6, top - 12, fonts.bold, 9)
+  partyLines(party).forEach((line, index) => {
+    const y = top - PARTY_FIRST - index * PARTY_STEP
+    drawText(page, line, x + 6, y, index === 0 ? fonts.bold : fonts.regular, 9, { maxWidth: width - 12, minSize: 6 })
   })
 }
 
@@ -305,7 +310,7 @@ function drawTable(page: PDFPage, { invoice, fonts, palette, layout }: PageConte
   const columns = placeColumns(invoice.options.columns, LEFT, RIGHT)
   const { tableLines } = invoice.options
   drawBox(page, LEFT, TABLE_BOTTOM, RIGHT - LEFT, layout.tableTop - TABLE_BOTTOM)
-  page.drawRectangle({ x: LEFT, y: layout.tableTop - 18, width: RIGHT - LEFT, height: 18, color: palette.headingFill })
+  page.drawRectangle({ x: LEFT, y: layout.tableTop - HEADING_ROW, width: RIGHT - LEFT, height: HEADING_ROW, color: palette.headingFill })
   for (const { heading, left, right } of columns) {
     drawText(page, heading, (left + right) / 2, layout.tableTop - 13, fonts.bold, 9, { color: palette.headingText, align: 'center', maxWidth: right - left - 6 })
   }
@@ -323,7 +328,7 @@ function drawTable(page: PDFPage, { invoice, fonts, palette, layout }: PageConte
     }
     if (tableLines === 'grid') {
       // Halfway between this row's descenders and the next row's capitals.
-      const rule = y - (2 + layout.row - layout.fontSize * 0.7) / 2
+      const rule = y - (layout.row - layout.fontSize * 0.7) / 2
       drawLine(page, [LEFT, rule], [RIGHT, rule], 0.5, RULE)
     }
   })
@@ -334,20 +339,20 @@ function drawBottomRow(page: PDFPage, context: PageContext) {
   const bottom = TABLE_BOTTOM - FOOTER_ROW
   drawBox(page, LEFT, bottom, RIGHT - LEFT, FOOTER_ROW)
   if (pageNumber < pageCount) {
-    drawText(page, words.continued, (LEFT + RIGHT) / 2, bottom + 28, fonts.regular, 10, { color: GREY, align: 'center' })
+    drawText(page, words.continued, (LEFT + RIGHT) / 2, bottom + FOOTER_ROW / 2 - 4, fonts.regular, 10, { color: GREY, align: 'center' })
     return
   }
 
   const divider = RIGHT - 160
   drawLine(page, [divider, TABLE_BOTTOM], [divider, bottom])
-  drawText(page, words.receivedBy, LEFT + 6, TABLE_BOTTOM - 12, fonts.regular, 8, { color: GREY })
+  drawText(page, words.receivedBy, LEFT + 6, TABLE_BOTTOM - 11, fonts.regular, 8, { color: GREY })
   const { delivery } = invoice
-  if (signature) drawImage(page, signature, LEFT + 70, bottom + 6, 170, 44, 'bottom')
-  else if (delivery?.signedOnPaper) drawText(page, words.signedOnPaper, LEFT + 70, bottom + 24, fonts.regular, 9, { color: GREY })
+  if (signature) drawImage(page, signature, LEFT + 62, bottom + 3, 180, FOOTER_ROW - 6, 'bottom')
+  else if (delivery?.signedOnPaper) drawText(page, words.signedOnPaper, LEFT + 70, bottom + FOOTER_ROW / 2 - 3, fonts.regular, 9, { color: GREY })
   if (delivery) {
     const x = LEFT + 250
     const maxWidth = divider - x - 6
-    let y = TABLE_BOTTOM - 22
+    let y = TABLE_BOTTOM - 13
     if (delivery.signerName) {
       drawText(page, delivery.signerName, x, y, fonts.bold, 9, { maxWidth, minSize: 6 })
       y -= 12
@@ -355,8 +360,8 @@ function drawBottomRow(page: PDFPage, context: PageContext) {
     drawText(page, words.delivered(documentDate(delivery.date)), x, y, fonts.regular, 8, { maxWidth })
     if (delivery.note) drawText(page, delivery.note, x, y - 11, fonts.regular, 7.5, { color: GREY, maxWidth, minSize: 6 })
   }
-  drawText(page, words.total, divider + 12, bottom + 25, fonts.bold, 16)
-  drawText(page, formatCents(invoiceTotal(invoice.lines), locale), RIGHT - 6, bottom + 26, fonts.bold, 11, {
+  drawText(page, words.total, divider + 12, bottom + FOOTER_ROW / 2 - 5, fonts.bold, 15)
+  drawText(page, formatCents(invoiceTotal(invoice.lines), locale), RIGHT - 6, bottom + FOOTER_ROW / 2 - 5, fonts.bold, 12, {
     color: palette.accent,
     align: 'right',
     maxWidth: 90,
@@ -374,7 +379,7 @@ function drawPage(page: PDFPage, context: PageContext, lines: readonly InvoiceLi
   drawTable(page, context, lines)
   drawBottomRow(page, context)
   if (invoice.options.showPageNumbers && pageCount > 1) {
-    drawText(page, words.page(pageNumber, pageCount), LEFT, MARGIN, fonts.regular, 8, { color: GREY })
+    drawText(page, words.page(pageNumber, pageCount), RIGHT, MARGIN - 13, fonts.regular, 8, { color: GREY, align: 'right' })
   }
 }
 
@@ -385,7 +390,11 @@ function embed(pdf: PDFDocument, image: InvoiceImage | undefined): Promise<PDFIm
 
 /** Throws TooManyLinesError when the lines do not fit. */
 export async function drawInvoice(invoice: InvoiceDocument): Promise<Uint8Array> {
-  const layout = chooseLayout(invoice.lines.length)
+  const layout = chooseLayout({
+    lines: invoice.lines.length,
+    partyLines: Math.max(partyLines(invoice.billTo).length, partyLines(invoice.shipTo).length),
+    copyLabel: invoice.options.showCopyLabels,
+  })
   const pages = paginate(invoice.lines, layout.linesPerPage)
   const pdf = await PDFDocument.create()
   pdf.setTitle(printable(`${words.invoice} ${invoice.number} - ${invoice.business.name}`), { showInWindowTitleBar: true })

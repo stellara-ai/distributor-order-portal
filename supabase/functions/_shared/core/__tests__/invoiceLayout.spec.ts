@@ -1,46 +1,54 @@
 import { describe, expect, it } from 'vitest'
 
-import { chooseLayout, COMPACT_LINES, NORMAL_LINES, paginate, TABLE_BOTTOM, TooManyLinesError } from '../invoiceLayout.ts'
+import { chooseLayout, HEADING_ROW, paginate, TABLE_BOTTOM, TooManyLinesError } from '../invoiceLayout.ts'
 
-/** Where the last of this many lines on one page sits. */
-function lastBaseline(lines: number): number {
-  const layout = chooseLayout(lines)
-  return layout.firstRow - (lines - 1) * layout.row
+const usual = { partyLines: 3, copyLabel: false }
+/** The least room: a full address and a name on each copy. */
+const tight = { partyLines: 4, copyLabel: true }
+const counts = Array.from({ length: 200 }, (_, index) => index + 1)
+
+/** Baselines of the first and the last line of a full page. */
+function baselines(lines: number, needs: { partyLines: number; copyLabel: boolean }) {
+  const layout = chooseLayout({ lines, ...needs })
+  return { layout, first: layout.firstRow, last: layout.firstRow - (layout.linesPerPage - 1) * layout.row }
 }
 
 describe('how the lines share the page', () => {
-  it('prints 31 at the normal size and 47 at the tightest, on one page', () => {
-    expect([NORMAL_LINES, COMPACT_LINES]).toEqual([31, 47])
-    expect(chooseLayout(31)).toMatchObject({ compact: false, row: 12, fontSize: 9 })
-    expect(chooseLayout(47).row).toBeCloseTo(8.4, 0)
-    expect(chooseLayout(47).fontSize).toBeCloseTo(7, 1)
+  it('fits 47 on one page at a size easy to read, whatever the header holds', () => {
+    expect(chooseLayout({ lines: 47, ...usual })).toMatchObject({ linesPerPage: 47 })
+    expect(chooseLayout({ lines: 47, ...usual }).fontSize).toBeGreaterThanOrEqual(8)
+    expect(chooseLayout({ lines: 47, ...tight }).fontSize).toBeGreaterThanOrEqual(7.5)
   })
 
-  it('never lets a line reach the total, at any count that fits one page', () => {
-    for (let lines = 1; lines <= 47; lines++) {
-      expect(chooseLayout(lines).linesPerPage).toBeGreaterThanOrEqual(lines)
-      expect(lastBaseline(lines)).toBeGreaterThanOrEqual(TABLE_BOTTOM + 4 - 1e-6)
+  it('prints 10-point text while there is room', () => {
+    for (const lines of [1, 16, 31]) expect(chooseLayout({ lines, ...usual }).fontSize).toBe(10)
+  })
+
+  it('never lets a line reach the table’s heading or the total', () => {
+    for (const needs of [usual, tight]) {
+      for (const lines of counts) {
+        const { layout, first, last } = baselines(lines, needs)
+        expect(first + layout.fontSize * 0.72).toBeLessThanOrEqual(layout.tableTop - HEADING_ROW)
+        expect(last).toBeGreaterThanOrEqual(TABLE_BOTTOM + 4 - 1e-6)
+        expect(layout.fontSize).toBeGreaterThanOrEqual(7 - 1e-6)
+      }
     }
   })
 
-  it('tightens no more than it must', () => {
-    for (let lines = 32; lines <= 47; lines++) {
-      expect(chooseLayout(lines).row).toBeLessThanOrEqual(chooseLayout(lines - 1).row)
-    }
-    const tightened = Array.from({ length: 47 }, (_, index) => index + 1).filter((lines) => chooseLayout(lines).row < 12)
-    for (const lines of tightened) expect(lastBaseline(lines)).toBeCloseTo(TABLE_BOTTOM + 4, 0)
+  it('shrinks no more than it must: smaller text means a full page', () => {
+    const shrunk = counts.filter((lines) => chooseLayout({ lines, ...usual }).row < 14)
+    for (const lines of shrunk) expect(baselines(lines, usual).last).toBeCloseTo(TABLE_BOTTOM + 4, 5)
   })
 
-  it('continues on further pages past 47, keeping every line in order', () => {
+  it('continues on further pages, sharing the lines evenly and in order', () => {
     const lines = Array.from({ length: 100 }, (_, index) => index)
-    const pages = paginate(lines, chooseLayout(lines.length).linesPerPage)
-    expect(pages.map((page) => page.length)).toEqual([47, 47, 6])
+    const pages = paginate(lines, chooseLayout({ lines: 100, ...usual }).linesPerPage)
+    expect(pages.map((page) => page.length)).toEqual([50, 50])
     expect(pages.flat()).toEqual(lines)
   })
 
   it('always has a page, and at most ten', () => {
-    expect(paginate([], 31)).toEqual([[]])
-    expect(paginate(Array(470).fill(0), 47)).toHaveLength(10)
-    expect(() => paginate(Array(471).fill(0), 47)).toThrow(TooManyLinesError)
+    expect(paginate([], chooseLayout({ lines: 0, ...usual }).linesPerPage)).toEqual([[]])
+    expect(() => chooseLayout({ lines: 1000, ...usual })).toThrow(TooManyLinesError)
   })
 })

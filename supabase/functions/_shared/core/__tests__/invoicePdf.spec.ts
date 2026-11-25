@@ -31,8 +31,8 @@ describe('the invoice', () => {
     [31, 2],
     [32, 2],
     [47, 2],
-    [48, 4],
-    [95, 6],
+    [58, 2],
+    [95, 4],
   ])('of %i lines has %i pages, its two copies together', async (lines, pages) => {
     expect(await pagesOf(invoice(Array.from({ length: lines }, (_, index) => line(index))))).toBe(pages)
   })
