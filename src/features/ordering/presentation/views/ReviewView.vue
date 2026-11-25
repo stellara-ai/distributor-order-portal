@@ -20,7 +20,7 @@ import { isOpen, ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
 import { useDesk } from '@/shared/useDesk'
 import ListStatus from '../components/ListStatus.vue'
-import OrderLayout from '../components/OrderLayout.vue'
+import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
 import SameDayNotice from '../components/SameDayNotice.vue'
@@ -46,7 +46,7 @@ const cancel = useCancelRequest(order)
 /** A change that leaves nothing on the order asks to cancel it instead of saving. */
 const asksToCancel = computed(() => order.change.value !== undefined && order.isEmpty.value && cancel.canAsk(order.changing.value))
 /** Nothing here can change while a send is settled, nor once the office confirmed the order being changed. */
-const held = computed(() => sendState.locked.value || order.changeClosed.value)
+const held = sendState.held
 
 const editing = ref<string>()
 
@@ -267,6 +267,7 @@ function addToLatest() {
           :product="line.product"
           :quantity="line.quantity"
           :usual-quantity="order.usualQuantities.value.get(line.product.id)"
+          :locked="held"
           :editing="editing === line.product.id"
           :show-photo="order.showPhotos.value"
           :held-note="heldNote(line.product.id)"
@@ -285,6 +286,7 @@ function addToLatest() {
             v-for="request in order.requests.value"
             :key="request.id"
             :request="request"
+            :locked="held"
             :editing="editing === request.id"
             :held-note="heldNote(request.id)"
             @change="order.setRequestQuantity(request.id, $event, editing === request.id)"

@@ -1,5 +1,5 @@
 import { storeToRefs } from 'pinia'
-import { computed, inject, type InjectionKey, type Ref, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useConnection } from '@/shared/connection'
@@ -15,14 +15,6 @@ import type { useOrder } from './useOrder'
  */
 
 type Order = ReturnType<typeof useOrder>
-
-/** Provided by the ordering frame, so each row's controls know to hold still. */
-export const orderLockedKey: InjectionKey<Readonly<Ref<boolean>>> = Symbol('order-locked')
-
-/** Whether the order in view is locked while its send is resolved. False outside an ordering screen. */
-export function useOrderLocked(): Readonly<Ref<boolean>> {
-  return inject(orderLockedKey, ref(false))
-}
 
 export function useSendState(order: Order) {
   const router = useRouter()
@@ -42,6 +34,9 @@ export function useSendState(order: Order) {
     if (!online.value) return 'waiting'
     return checkFailed.value ? 'checkFailed' : 'checking'
   })
+
+  /** Nothing on the order can change: its send is being settled, or the office closed it to changes. */
+  const held = computed(() => locked.value || order.changeClosed.value)
 
   /** True where the office is known not to have the order last sent, unless there is no sending it again. */
   const notSent = computed(() => !locked.value && notSentAt.value !== undefined && notSentAt.value === order.draftKey.value && !order.changeClosed.value)
@@ -85,7 +80,7 @@ export function useSendState(order: Order) {
     notSentAt.value = undefined
   }
 
-  return { state, locked, elsewhere, notSent, begin, check, dismissNotSent }
+  return { state, locked, held, elsewhere, notSent, begin, check, dismissNotSent }
 }
 
 /**

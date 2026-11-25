@@ -8,7 +8,7 @@ import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 
 /** Something asked of the office that is not in the catalog. It has a quantity but never a price here. */
-const props = defineProps<{ request: OfficeRequest; editing: boolean; /** Why it cannot be changed here: the office changed it. */ heldNote?: string }>()
+const props = defineProps<{ request: OfficeRequest; editing: boolean; /** The order cannot change; the frame above says why. */ locked: boolean; /** Why it cannot be changed here: the office changed it. */ heldNote?: string }>()
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
 
 const { t } = useI18n()
@@ -31,7 +31,7 @@ function toggleEditing() {
         :quantity="request.quantity"
         :label="request.text"
         :editing="editing"
-        :held="!!heldNote"
+        :locked="locked || !!heldNote"
         @change="emit('change', $event)"
         @type="toggleEditing"
       />

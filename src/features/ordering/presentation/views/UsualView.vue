@@ -9,18 +9,20 @@ import { usePreferencesStore } from '@/shared/preferences'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import ListStatus from '../components/ListStatus.vue'
-import OrderLayout from '../components/OrderLayout.vue'
+import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory } from './search'
 import { useHeldNote } from './changeOrder'
+import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const order = useOrder()
+const sendState = useSendState(order)
 const retry = useReload()
 const heldNote = useHeldNote(order)
 const preferences = usePreferencesStore()
@@ -114,6 +116,7 @@ watch(showHint, (shown) => {
             :key="product.id"
             :product="product"
             :quantity="order.quantityOf(product.id)"
+            :locked="sendState.held.value"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
             :held-note="heldNote(product.id)"
@@ -125,6 +128,7 @@ watch(showHint, (shown) => {
             v-for="request in order.requests.value"
             :key="request.id"
             :request="request"
+            :locked="sendState.held.value"
             :editing="editing === request.id"
             :held-note="heldNote(request.id)"
             @change="order.setRequestQuantity(request.id, $event, editing === request.id)"
@@ -142,6 +146,7 @@ watch(showHint, (shown) => {
             :product="product"
             :quantity="order.quantityOf(product.id)"
             :usual-quantity="order.usualQuantities.value.get(product.id)"
+            :locked="sendState.held.value"
             :editing="editing === product.id"
             :show-photo="order.showPhotos.value"
             :held-note="heldNote(product.id)"

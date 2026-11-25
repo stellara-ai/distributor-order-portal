@@ -1,9 +1,10 @@
 import type { DeliveryTimeChoice, DeliveryTimeSetting } from '@core/delivery'
-import type { Thousandths } from '@core/money'
+import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/shared/brand'
+import type { Product } from '@/shared/catalogTypes'
 import type { Location, OfficeRequest } from '@/shared/orderTypes'
 
 export type { Catalog, Category, Product } from '@/shared/catalogTypes'
@@ -65,3 +66,16 @@ export interface OrderChange extends OrderSubmission {
  * - `checkFailed`: the question itself failed; the person can ask again.
  */
 export type SendState = 'idle' | 'sending' | 'checking' | 'waiting' | 'checkFailed'
+
+/** The order being prepared or changed, as the bar and the panel beside the list show it. */
+export interface OrderInHand {
+  /** False until today's prices have arrived; no total is shown until then. */
+  ready: boolean
+  empty: boolean
+  lines: { product: Product; quantity: Thousandths }[]
+  /** Requests with a quantity. */
+  requests: OfficeRequest[]
+  summary: { productCount: number; total: Cents; unpricedCount: number }
+  /** The sent order being changed, by its number. */
+  changing?: string
+}
