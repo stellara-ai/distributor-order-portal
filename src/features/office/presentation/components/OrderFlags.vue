@@ -10,7 +10,7 @@ import type { OrderFlag } from './inbox'
 /**
  * What an order is, in a word or two each, the same in the table, the phone's list and
  * the open order. Where it stands is plain text, with when it got there under it (the
- * slot). What asks the office to act has a colour, and so does an order that was changed, in the colour of a changed line.
+ * slot). The rest are words on a soft fill: in colour where the office has to act, and where an order was changed, in the colour of a changed line.
  */
 const props = defineProps<{ flags: OrderFlag[] }>()
 
@@ -38,12 +38,12 @@ function label(flag: Mark): string {
 }
 
 const style: Record<Mark, string> = {
-  cancelAsked: 'bg-problem px-2 text-ground',
-  late: 'text-problem hc:bg-problem-tint',
-  unpriced: 'text-waiting hc:bg-waiting-tint',
-  request: 'text-waiting hc:bg-waiting-tint',
-  note: 'text-muted hc:bg-well',
-  changed: 'text-by-office hc:bg-by-office-tint',
+  cancelAsked: 'bg-problem text-ground',
+  late: 'bg-problem-tint text-problem',
+  unpriced: 'bg-waiting-tint text-waiting',
+  request: 'bg-waiting-tint text-waiting',
+  note: 'bg-key text-muted hc:bg-well',
+  changed: 'bg-by-office-tint text-by-office',
 }
 
 const icons: Record<Mark, IconName> = {
@@ -57,7 +57,7 @@ const icons: Record<Mark, IconName> = {
 </script>
 
 <template>
-  <span class="flex flex-wrap items-center gap-x-3 gap-y-1 hc:gap-x-1.5">
+  <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
     <span v-if="standing" class="text-xs text-muted">
       <span class="font-semibold">{{ standing }}</span>
       <slot />
@@ -65,7 +65,7 @@ const icons: Record<Mark, IconName> = {
     <span
       v-for="flag in marks"
       :key="flag"
-      class="relative inline-flex items-center gap-1 rounded-lg py-0.5 text-xs font-semibold whitespace-nowrap hc:px-2"
+      class="relative inline-flex items-center gap-1 rounded-lg px-2 py-0.5 text-xs font-semibold whitespace-nowrap"
       :class="style[flag]"
     >
       <AppIcon :name="icons[flag]" :size="14" class="shrink-0" />

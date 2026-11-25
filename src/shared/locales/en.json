@@ -57,8 +57,10 @@
       "send": "Send",
       "back": "Go back"
     },
-    "forDay": "For {day}",
-    "sentAt": "Order {reference} · sent {time}",
+    "number": "Order #{reference}",
+    "numberShort": "#{reference}",
+    "sentBy": "Sent {time} by {name}",
+    "deliveredOn": "Delivered {time}",
     "back": "Back",
     "close": "Close",
     "location": {
@@ -142,10 +144,10 @@
       "canceled": "Canceled"
     },
     "orderAgain": "Order again",
-    "showProducts": "Products",
     "historyUpcoming": "Upcoming",
     "historyPast": "Past",
     "historyNoneUpcoming": "Nothing on its way.",
+    "historyNonePast": "No past orders.",
     "historyShowOlder": "Show older orders ({n})",
     "historyChoose": "Choose an order to see it here.",
     "historyEmpty": "No orders yet for this location.",

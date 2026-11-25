@@ -63,6 +63,7 @@
 
   /* A card, and the raised half of a switch. */
   --color-chosen: #ffffff;
+  --color-card-line: #e4e4e9;
   /* The track of a switch, and the half of it that is chosen. */
   --color-track: #e8e8ed;
   --color-thumb: #ffffff;
@@ -144,6 +145,7 @@
   --color-well: #161617;
   --color-tap: #424245;
   --color-chosen: #1d1d1f;
+  --color-card-line: #333336;
   --color-track: #161617;
   --color-thumb: #333336;
   --color-key: #333336;
@@ -829,6 +831,7 @@ dialog[open].ui-order-drawer {
  */
 @layer components {
   .ui-card {
+    @apply border border-card-line;
     background: var(--color-chosen);
     box-shadow: var(--shadow-card);
   }
@@ -877,7 +880,7 @@ dialog[open].ui-order-drawer {
     }
   }
 
-  /* Without the soft shadow, a line. */
+  /* Without the soft shadow, a stronger line. */
   :root[data-theme="contrast"] :is(.ui-card, .ui-segmented) {
     border: 1px solid var(--color-line);
     box-shadow: none;

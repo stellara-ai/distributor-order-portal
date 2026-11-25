@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { lineAmount } from '@core/money'
@@ -18,7 +18,7 @@ import type { PastOrder } from '../../model'
  * the total. Where the office changed a line, the chef sees what they ordered
  * crossed out beside the new quantity, or the line crossed out with the reason.
  */
-const props = defineProps<{ order: PastOrder }>()
+const props = defineProps<{ order: PastOrder; /** By product; empty when the business shows no photos. */ photos: ReadonlyMap<string, string> }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -69,17 +69,24 @@ const all = computed<Row[]>(() => [
 const names = computed(() => new Map(all.value.map((row) => [row.id, row.name])))
 const rows = computed(() => withSubstitutes(all.value))
 
-const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 2.5)} minmax(0, 1fr)`)
+/** Photos that did not load: their place stays, empty. */
+const failed = reactive(new Set<string>())
+
+const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 2.5)} ${props.photos.size > 0 ? '3rem ' : ''}minmax(0, 1fr)`)
 </script>
 
 <template>
   <!-- In a panel of fixed height the products scroll and the total stays in view. -->
   <div class="flex min-h-0 flex-col">
     <ul class="-mr-(--scroll-lane) min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
-      <li v-for="row in rows" :key="row.id" :style="{ gridTemplateColumns: columns }" class="grid gap-x-3 border-b border-line py-2 last:border-0">
+      <li v-for="row in rows" :key="row.id" :style="{ gridTemplateColumns: columns }" class="grid gap-x-3 border-b border-line py-2.5 last:border-0">
         <span class="tabular text-right">
           <span class="block font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">{{ format.quantity(row.quantity) }}</span>
           <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
+        </span>
+        <!-- A product without a photo keeps its place, so the names line up. -->
+        <span v-if="photos.size > 0" class="size-12 overflow-hidden rounded-lg bg-well">
+          <img v-if="photos.has(row.id) && !failed.has(row.id)" :src="photos.get(row.id)" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-cover" :class="row.quantity === 0 ? 'opacity-40' : ''" @error="failed.add(row.id)" />
         </span>
         <span class="min-w-0">
           <span class="block font-semibold [overflow-wrap:anywhere]" :class="row.quantity === 0 ? 'text-muted line-through' : ''">

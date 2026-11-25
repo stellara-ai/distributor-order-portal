@@ -1,6 +1,6 @@
 /**
  * A location's orders as the chef reads them: what is on its way, then what came
- * before. Upcoming is anything not yet delivered nor canceled, soonest first. Past is newest
+ * before. Upcoming is anything not yet delivered nor canceled, soonest first, by day. Past is newest
  * first, by month, and starts with the last two months; older orders wait behind
  * "Show older".
  */
@@ -15,8 +15,14 @@ export interface MonthGroup {
   orders: PastOrder[]
 }
 
+export interface DayGroup {
+  day: IsoDate
+  orders: PastOrder[]
+}
+
 export interface SplitHistory {
   upcoming: PastOrder[]
+  upcomingDays: DayGroup[]
   pastMonths: MonthGroup[]
   /** Past orders left out until the chef asks for them. */
   olderCount: number
@@ -45,6 +51,13 @@ export function splitHistory(orders: readonly PastOrder[], today: IsoDate, optio
     .filter((order) => !isUpcoming(order))
     .sort((a, b) => b.deliveryDate.localeCompare(a.deliveryDate) || b.sentAt.localeCompare(a.sentAt))
 
+  const upcomingDays: DayGroup[] = []
+  for (const order of upcoming) {
+    const last = upcomingDays.at(-1)
+    if (last?.day === order.deliveryDate) last.orders.push(order)
+    else upcomingDays.push({ day: order.deliveryDate, orders: [order] })
+  }
+
   const cutoff = monthsBefore(today, MONTHS_SHOWN)
   const shown = options.showOlder ? past : past.filter((order) => order.deliveryDate >= cutoff)
 
@@ -56,7 +69,7 @@ export function splitHistory(orders: readonly PastOrder[], today: IsoDate, optio
     else pastMonths.push({ month, orders: [order] })
   }
 
-  return { upcoming, pastMonths, olderCount: past.length - shown.length }
+  return { upcoming, upcomingDays, pastMonths, olderCount: past.length - shown.length }
 }
 
 /**

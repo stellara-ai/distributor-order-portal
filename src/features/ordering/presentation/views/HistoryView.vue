@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
 import { usePreferencesStore } from '@/shared/preferences'
 import { useDesk } from '@/shared/useDesk'
@@ -11,10 +12,11 @@ import type { PastOrder } from '../../model'
 import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
+import HistoryTabs from '../components/HistoryTabs.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from '../components/OrderLayout.vue'
+import PastOrderContent from '../components/PastOrderContent.vue'
 import PastOrderDrawer from '../components/PastOrderDrawer.vue'
-import PastOrderPanel from '../components/PastOrderPanel.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
 import { useAskedOrder } from './useAskedOrder'
@@ -69,11 +71,51 @@ function closeDrawer() {
   if (open.value) toggle(open.value)
 }
 
-// On a desk the open order lives in the address, so a refresh keeps it; it starts on the next delivery.
-const selected = computed<PastOrder | undefined>(() => asked.value ?? split.value?.upcoming[0] ?? split.value?.pastMonths[0]?.orders[0])
+const isUpcoming = (past: PastOrder) => split.value?.upcoming.includes(past) ?? false
 
-function select(past: PastOrder) {
-  router.replace({ query: { ...route.query, order: past.reference } })
+// The tab lives in the address. Unsaid, it is the one that has the order asked for, or else the one with something to read.
+const view = computed<'upcoming' | 'past'>({
+  get: () => {
+    if (route.query.view === 'past' || route.query.view === 'upcoming') return route.query.view
+    if (asked.value) return isUpcoming(asked.value) ? 'upcoming' : 'past'
+    return split.value && split.value.upcoming.length === 0 ? 'past' : 'upcoming'
+  },
+  set: (next) => void router.replace({ query: { ...route.query, view: next, order: undefined } }),
+})
+
+/** The tab's orders under their headings: by day while they are coming, by month afterwards. */
+const groups = computed(() =>
+  view.value === 'upcoming'
+    ? (split.value?.upcomingDays ?? []).map((group) => ({ key: group.day, heading: format.day(group.day), orders: group.orders }))
+    : (split.value?.pastMonths ?? []).map((group) => ({ key: group.month, heading: format.month(group.month), orders: group.orders })),
+)
+
+// On a desk the open order lives in the address too, so a refresh keeps it; it starts on the tab's first.
+const selected = computed<PastOrder | undefined>(() => asked.value ?? groups.value[0]?.orders[0])
+const headingId = useId()
+
+const photos = computed(() => {
+  const found = new Map<string, string>()
+  if (!order.showPhotos.value) return found
+  for (const [id, product] of order.productsById.value) if (product.photo) found.set(id, product.photo)
+  return found
+})
+
+function openOrder(past: PastOrder) {
+  if (desk.value) void router.replace({ query: { ...route.query, view: view.value, order: past.reference } })
+  else toggle(past.reference)
+}
+
+/** What the chef may do with an order, wherever it is open. */
+function offers(past: PastOrder) {
+  return {
+    order: past,
+    photos: photos.value,
+    changing: order.change.value?.reference === past.reference,
+    canChange: order.canStartChange(past),
+    canOrderAgain: !sendState.locked.value && !order.change.value,
+    withdrawFailed: cancel.withdrawFailed.value === past.reference,
+  }
 }
 
 function orderAgain(past: PastOrder) {
@@ -111,93 +153,67 @@ function apply(past: PastOrder) {
       @retry="retry"
     />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
-    <template v-else>
-      <section aria-labelledby="history-upcoming">
-        <h2 id="history-upcoming" class="px-4 pt-5 pb-2 quiet-label desk:px-3">
-          {{ t('order.historyUpcoming') }}
+    <div v-else class="max-desk:pt-2">
+      <HistoryTabs v-model="view" />
+      <p v-if="groups.length === 0" class="px-4 py-12 text-center text-muted">{{ view === 'upcoming' ? t('order.historyNoneUpcoming') : t('order.historyNonePast') }}</p>
+      <section
+        v-for="(group, index) in groups"
+        :key="group.key"
+        class="ui-card mx-3 mt-4 overflow-hidden rounded-lg max-sm:mx-1.5 max-sm:mt-2 sm:mx-0"
+        :aria-labelledby="`${headingId}-${index}`"
+      >
+        <h2 :id="`${headingId}-${index}`" class="flex items-center gap-2.5 border-b border-line bg-well px-4 py-3 text-base font-strong max-sm:px-3 max-sm:py-2">
+          <AppIcon name="calendar" :size="20" />
+          <span>{{ group.heading }}</span>
         </h2>
-        <p v-if="split.upcoming.length === 0" class="border-b border-line px-4 pb-4 text-muted desk:px-3">
-          {{ t('order.historyNoneUpcoming') }}
-        </p>
-        <ul v-else class="border-t border-line">
+        <ul>
           <HistoryRow
-            v-for="past in split.upcoming"
+            v-for="past in group.orders"
             :key="past.reference"
             :order="past"
+            :show-day="view === 'past'"
             :desk="desk"
+            :selected="(desk ? selected?.reference : marked) === past.reference"
             :expanded="open === past.reference"
             :data-order="past.reference"
             tabindex="-1"
-            :selected="(desk ? selected?.reference : marked) === past.reference"
-            :changing="order.change.value?.reference === past.reference"
-            :can-change="order.canStartChange(past)"
-            :busy="!!order.change.value"
-            :withdraw-failed="cancel.withdrawFailed.value === past.reference"
-            @toggle="toggle(past.reference)"
-            @select="select(past)"
-            @order-again="orderAgain(past)"
-            @change="change(past)"
-            @withdraw="cancel.withdraw(past)"
+            @open="openOrder(past)"
           />
         </ul>
       </section>
-
-      <section v-if="split.pastMonths.length > 0 || split.olderCount > 0" aria-labelledby="history-past">
-        <h2 id="history-past" class="px-4 pt-6 pb-1 quiet-label desk:px-3">
-          {{ t('order.historyPast') }}
-        </h2>
-        <template v-for="group in split.pastMonths" :key="group.month">
-          <h3 class="px-4 pt-3 pb-2 font-bold desk:px-3">{{ format.month(group.month) }}</h3>
-          <ul class="border-t border-line">
-            <HistoryRow
-              v-for="past in group.orders"
-              :key="past.reference"
-              :order="past"
-              :desk="desk"
-              :expanded="open === past.reference"
-              :data-order="past.reference"
-              tabindex="-1"
-              :selected="(desk ? selected?.reference : marked) === past.reference"
-              :changing="order.change.value?.reference === past.reference"
-              :can-change="order.canStartChange(past)"
-              :busy="!!order.change.value"
-              :withdraw-failed="cancel.withdrawFailed.value === past.reference"
-              @toggle="toggle(past.reference)"
-              @select="select(past)"
-              @order-again="orderAgain(past)"
-              @change="change(past)"
-              @withdraw="cancel.withdraw(past)"
-            />
-          </ul>
-        </template>
-        <div v-if="split.olderCount > 0" class="px-4 pt-4 desk:px-3">
-          <button
-            type="button"
-            class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
-            @click="showOlder = true"
-          >
-            {{ t('order.historyShowOlder', { n: split.olderCount }) }}
-          </button>
-        </div>
-      </section>
-    </template>
+      <div v-if="view === 'past' && split.olderCount > 0" class="px-4 pt-4 desk:px-0">
+        <button
+          type="button"
+          class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
+          @click="showOlder = true"
+        >
+          {{ t('order.historyShowOlder', { n: split.olderCount }) }}
+        </button>
+      </div>
+    </div>
 
     <template v-if="desk && split && orders.length > 0" #aside>
-      <PastOrderPanel
-        v-if="selected"
-        :order="selected"
-        :changing="!!order.change.value"
-        :can-change="order.canStartChange(selected)"
-        :withdraw-failed="cancel.withdrawFailed.value === selected.reference"
-        :can-order-again="!sendState.locked.value && !order.change.value"
-        @change="change(selected)"
-        @withdraw="cancel.withdraw(selected)"
-        @order-again="orderAgain(selected)"
-      />
-      <p v-else class="rounded-lg border border-line px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
+      <section v-if="selected" class="ui-card flex min-h-72 flex-col overflow-hidden rounded-lg" :aria-labelledby="`${headingId}-open`">
+        <PastOrderContent
+          v-bind="offers(selected)"
+          :heading-id="`${headingId}-open`"
+          @change="change(selected)"
+          @withdraw="cancel.withdraw(selected)"
+          @order-again="orderAgain(selected)"
+        />
+      </section>
+      <p v-else class="ui-card rounded-lg px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
     </template>
 
     <ReplaceOrderDialog ref="confirm" :product-count="order.summary.value.productCount" @replace="pending && apply(pending)" />
-    <PastOrderDrawer v-if="drawerOrder" ref="drawer" :order="drawerOrder" @close="closeDrawer" />
+    <PastOrderDrawer
+      v-if="drawerOrder"
+      ref="drawer"
+      v-bind="offers(drawerOrder)"
+      @close="closeDrawer"
+      @change="change(drawerOrder)"
+      @withdraw="cancel.withdraw(drawerOrder)"
+      @order-again="orderAgain(drawerOrder)"
+    />
   </OrderLayout>
 </template>

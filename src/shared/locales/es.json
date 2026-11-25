@@ -57,8 +57,10 @@
       "send": "Enviar",
       "back": "Volver"
     },
-    "forDay": "Para el {day}",
-    "sentAt": "Pedido {reference} · enviado {time}",
+    "number": "Pedido #{reference}",
+    "numberShort": "#{reference}",
+    "sentBy": "Enviado {time} por {name}",
+    "deliveredOn": "Entregado {time}",
     "back": "Atrás",
     "close": "Cerrar",
     "location": {
@@ -142,10 +144,10 @@
       "canceled": "Cancelado"
     },
     "orderAgain": "Repetir",
-    "showProducts": "Productos",
     "historyUpcoming": "Próximos",
     "historyPast": "Anteriores",
     "historyNoneUpcoming": "No hay pedidos en camino.",
+    "historyNonePast": "No hay pedidos anteriores.",
     "historyShowOlder": "Ver pedidos anteriores ({n})",
     "historyChoose": "Elija un pedido para verlo aquí.",
     "historyEmpty": "Este local todavía no tiene pedidos.",

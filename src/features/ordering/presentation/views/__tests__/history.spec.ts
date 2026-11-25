@@ -18,6 +18,17 @@ describe('a location’s orders, upcoming and past', () => {
     expect(upcoming.map((item) => item.reference)).toEqual(['today', 'tomorrow', 'sun'])
   })
 
+  it('groups upcoming orders by their delivery day, soonest first', () => {
+    const { upcomingDays } = splitHistory(
+      [order('sun', '2026-11-22', 'sent'), order('second', '2026-11-21', 'sent', '2026-11-19T15:00:00Z'), order('first', '2026-11-21', 'confirmed', '2026-11-19T08:00:00Z')],
+      today,
+    )
+    expect(upcomingDays.map((group) => [group.day, group.orders.map((item) => item.reference)])).toEqual([
+      ['2026-11-21', ['first', 'second']],
+      ['2026-11-22', ['sun']],
+    ])
+  })
+
   it('puts delivered orders and earlier days under past, newest first, grouped by month', () => {
     const { pastMonths } = splitHistory(
       [order('nov-12', '2026-11-12'), order('oct-30', '2026-10-30'), order('nov-18', '2026-11-18', 'confirmed'), order('oct-02', '2026-10-02')],
