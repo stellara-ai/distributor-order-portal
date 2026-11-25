@@ -33,6 +33,8 @@ const props = withDefaults(
     back?: RouteLocationRaw
     /** Names where back goes, such as "Your usual", for screens reached from more than one list. */
     backLabel?: string
+    /** The screen shows one order, which is its location's: the location is named and cannot be switched. */
+    oneOrder?: boolean
     /** The next step. No bar or panel when absent, as on the confirmation and Your orders. */
     actionLabel?: string
     actionDisabled?: boolean
@@ -122,6 +124,7 @@ const sendNotice = computed(() => ({
       :person="order.session.data.value?.person"
       :locations="order.locations.value"
       :location="order.location.value"
+      :one-order="oneOrder"
       :cart="cart"
       @choose-location="order.setLocation"
     />

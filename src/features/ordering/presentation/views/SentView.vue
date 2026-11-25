@@ -36,7 +36,7 @@ function change() {
 
 <template>
   <!-- The heading below already says the order went through; the bar's title is for screen readers only. -->
-  <OrderLayout :title="sent?.chefChange ? t('order.change.savedTitle') : t('order.sentTitle')" title-hidden>
+  <OrderLayout :title="sent?.chefChange ? t('order.change.savedTitle') : t('order.sentTitle')" title-hidden one-order>
     <ListStatus v-if="history.isPending.value || failed" :failed="failed" @retry="retry" />
     <section v-else-if="sent && summary" class="mx-auto max-w-lg px-4 py-8 text-center" role="status">
       <span class="mx-auto flex size-16 items-center justify-center rounded-lg bg-ok-tint text-ok">

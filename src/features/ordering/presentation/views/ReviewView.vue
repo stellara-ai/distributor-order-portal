@@ -194,6 +194,7 @@ function addToLatest() {
   <OrderLayout
     ref="layout"
     class="group/note"
+    one-order
     :title="order.change.value ? t('order.change.title', { reference: order.change.value.reference }) : t('order.reviewTitle')"
     :back="{ name: backTo }"
     :action-label="actionLabel"
