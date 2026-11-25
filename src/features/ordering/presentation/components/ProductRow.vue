@@ -65,7 +65,7 @@ const useUsualLabel = computed(() =>
  * button, which is the target. On a tablet and a desk, the number is underlined text.
  */
 const usualPill =
-  'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-disabled:text-faint group-disabled:no-underline max-sm:rounded-lg max-sm:group-enabled:bg-pill max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
+  'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-enabled:group-hover:bg-tap group-enabled:group-hover:text-ink transition-colors duration-150 group-disabled:text-faint group-disabled:no-underline max-sm:rounded-lg max-sm:group-enabled:bg-pill max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
 
 function useUsual() {
   if (usual.value !== undefined && canUseUsual.value) emit('change', usual.value)
@@ -109,7 +109,7 @@ function toggleEditing() {
           <button
             v-if="usual !== undefined"
             type="button"
-            class="olist-usual-inline group pressable -mt-1 -mb-2 -ml-2 min-h-11 min-w-11 text-left"
+            class="olist-usual-inline group pressable pressable-inside -mt-1 -mb-2 -ml-2 min-h-11 min-w-11 text-left"
             :aria-label="useUsualLabel"
             :disabled="!canUseUsual"
             @click="useUsual"
@@ -129,7 +129,7 @@ function toggleEditing() {
         <button
           v-if="usual !== undefined"
           type="button"
-          class="group pressable flex min-h-11 w-full min-w-11 items-center"
+          class="group pressable pressable-inside flex min-h-11 w-full min-w-11 items-center"
           :aria-label="useUsualLabel"
           :disabled="!canUseUsual"
           @click="useUsual"

@@ -8,6 +8,7 @@ import { readStored, writeStored } from '@/shared/deviceStorage'
 import { browserConnection, connectionKey } from '@/shared/connection'
 import { type DatasetId, datasetIds } from './fixtures'
 import PrototypeSources from './PrototypeSources.vue'
+import { clearPrototypeData } from './reset'
 
 /**
  * The prototype's frame: invented data in place of the business's, and a small
@@ -108,6 +109,11 @@ const datasetLabels = computed<Record<DatasetId, string>>(() => ({
   one: t('prototype.data.one'),
 }))
 
+function reset() {
+  clearPrototypeData(globalThis.localStorage)
+  globalThis.location.reload()
+}
+
 const segment = 'flex h-9 items-center rounded-lg px-2.5 text-[13px] font-medium'
 const activeSegment = 'bg-white text-neutral-900 shadow-sm'
 const idleSegment = 'text-neutral-600'
@@ -165,6 +171,9 @@ const idleSegment = 'text-neutral-600'
           {{ t('prototype.screens.office') }}
         </RouterLink>
       </div>
+      <button type="button" class="mt-3 flex h-9 items-center rounded-lg border border-neutral-400 bg-white px-3 text-[13px] font-medium text-neutral-900 hover:bg-neutral-200" @click="reset">
+        {{ t('prototype.reset') }}
+      </button>
       <p class="mt-3 text-xs text-neutral-500">{{ t('prototype.note') }}</p>
     </div>
   </div>

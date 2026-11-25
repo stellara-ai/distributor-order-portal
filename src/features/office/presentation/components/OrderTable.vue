@@ -187,7 +187,7 @@ const sortButton =
           <button
             v-if="isReady(order, today)"
             type="button"
-            class="pressable inline-flex min-h-11 min-w-24 items-center justify-end gap-1 rounded-lg px-2 text-sm font-normal hc:font-semibold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
+            class="pressable inline-flex min-h-11 min-w-28 items-center justify-center gap-1 rounded-lg border border-brand-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :disabled="confirming === order.reference || batching || !online"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
@@ -198,7 +198,7 @@ const sortButton =
           <button
             v-else-if="order.status === 'sent' || needsPrice(order)"
             type="button"
-            class="pressable inline-flex min-h-11 min-w-24 items-center justify-end gap-1 rounded-lg px-2 text-sm font-normal hc:font-semibold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+            class="pressable inline-flex min-h-11 min-w-28 items-center justify-center gap-1 rounded-lg border border-waiting-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-waiting active:bg-waiting-tint"
             :aria-label="`${t('office.review')}: ${order.location.name}`"
             @click.stop="emit('review', order.reference)"
           >

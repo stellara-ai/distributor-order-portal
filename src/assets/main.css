@@ -315,6 +315,13 @@ html:has(.office-desk) {
  * usually out of sight. Driven by the scrolling itself; a pane with nothing to scroll,
  * and a browser without scroll timelines, has no fade. High contrast has none.
  */
+/* How much of its own text colour a pressable control takes while the mouse is over it. */
+@property --veil {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 @property --scroll-fade {
   syntax: "<length>";
   inherits: false;
@@ -602,7 +609,10 @@ html:has(.office-desk) {
 
 /* Press feedback that lands with the finger, not on release (emil-design-eng). */
 @utility pressable {
+  background-image: linear-gradient(color-mix(in oklab, currentColor var(--veil), transparent) 0 0);
   transition:
+    --veil var(--motion-fast) ease,
+    box-shadow var(--motion-fast) ease,
     scale var(--motion-fast) var(--ease-out-quick),
     background-color var(--motion-fast) var(--ease-out-quick),
     border-color 150ms ease,
@@ -610,6 +620,21 @@ html:has(.office-desk) {
   &:active:not(:disabled) {
     scale: 0.985;
   }
+  /* With a mouse only, so it never sticks after a tap. A main button lifts as well. */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled, [aria-disabled="true"]) {
+      --veil: var(--veil-most, 8%);
+    }
+    &.bg-brand:hover:not(:disabled) {
+      --veil: var(--veil-most, 14%);
+      box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--brand-action) 45%, transparent);
+    }
+  }
+}
+
+/* A control whose look is a smaller thing inside it: that thing answers the mouse instead. */
+@utility pressable-inside {
+  --veil-most: 0%;
 }
 
 /*
@@ -856,6 +881,11 @@ dialog[open].ui-order-drawer {
   :root[data-theme="contrast"] :is(.ui-card, .ui-segmented) {
     border: 1px solid var(--color-line);
     box-shadow: none;
+  }
+
+  /* The chosen half of a switch has nowhere to go. */
+  .ui-segmented > :is([aria-pressed="true"], [aria-current="page"]) {
+    --veil-most: 0%;
   }
 
   :root[data-theme="contrast"] :is(.ui-bottom-bar, .ui-detail-header) {

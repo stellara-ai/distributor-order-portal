@@ -49,7 +49,7 @@ const extras = computed(() => {
       >
         <button
           type="button"
-          class="pressable -ml-2 max-sm:-mt-2.5 max-sm:-mb-3.5 max-sm:active:bg-transparent inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-well hover:text-ink active:bg-tap"
+          class="pressable pressable-inside -ml-2 max-sm:-mt-2.5 max-sm:-mb-3.5 max-sm:active:bg-transparent inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-well hover:text-ink active:bg-tap"
           aria-haspopup="dialog"
           @click="drawer?.open()"
         >

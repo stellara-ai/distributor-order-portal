@@ -460,6 +460,7 @@
       "online": "Online",
       "offline": "Offline"
     },
+    "reset": "Reset demo data",
     "note": "Invented products and prices. Not in production builds.",
     "screensLabel": "Screens",
     "screens": {
