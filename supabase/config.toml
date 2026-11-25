@@ -11,3 +11,6 @@ verify_jwt = false
 # Called by signed-in people. The function checks the person's token itself as well.
 [functions.orders]
 verify_jwt = true
+
+[functions.print]
+verify_jwt = true

@@ -7,6 +7,7 @@ import type { Catalog } from '@/shared/catalogTypes'
 import type { OfficeOrder, OfficeSession } from '../model'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
+import type { Printer } from '../model/printing'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -34,6 +35,10 @@ export interface OfficeSource {
   moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
   /** The invoice of a confirmed order, once it can no longer be taken back and everything sent has a price. */
   getInvoice(reference: string): Promise<OfficeInvoice>
+  /** The printers invoices can be sent to, the default first. None: they print only here. */
+  listPrinters(): Promise<Printer[]>
+  /** Sends an order's issued invoice to a printer. Safe to call again with the same key: one press sends once. */
+  printInvoice(reference: string, printerId: string, submitKey: string): Promise<'sending' | 'sent'>
   /** The catalog at the prices of the location's client. */
   getCatalog(locationId: string): Promise<Catalog>
   /** The times chefs may ask for. One setting for the whole business. */

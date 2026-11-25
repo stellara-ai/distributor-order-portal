@@ -182,3 +182,18 @@ export function useSaveDeliveryTimes() {
     onSuccess: (saved) => queryClient.setQueryData([root, source.key, 'delivery-times'], saved),
   })
 }
+
+export function usePrintersQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'printers'], queryFn: () => source.listPrinters() })
+}
+
+/** Never retried on its own: the person sees a failure and presses again, which sends once. */
+export function usePrintInvoice() {
+  const source = useOfficeSource()
+  return useMutation({
+    mutationFn: ({ reference, printerId, submitKey }: { reference: string; printerId: string; submitKey: string }) => source.printInvoice(reference, printerId, submitKey),
+    retry: 0,
+    onError: (error) => console.error('Sending the invoice to the printer failed', error),
+  })
+}

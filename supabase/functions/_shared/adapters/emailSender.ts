@@ -7,6 +7,8 @@
 
 export interface EmailSender {
   sendSignInCode(to: string, code: string): Promise<void>
+  /** An email that is only the document, as a printer takes it. The link must open without signing in. */
+  sendDocument(to: string, document: { subject: string; fileName: string; url: string }): Promise<void>
 }
 
 export class EmailSendError extends Error {
@@ -26,6 +28,8 @@ export interface VotelConfig {
 }
 
 const SEND_TIMEOUT_MS = 4000
+/** The provider fetches the document before it answers. */
+const DOCUMENT_TIMEOUT_MS = 20_000
 
 // Who is signing in, and so their language, is not known yet: the email says it in both.
 const signInWords = {
@@ -57,8 +61,7 @@ function signInEmail(code: string): { subject: string; content: string } {
  * is built here and sent whole through `/api/emails/test` (proof of concept, 2026-11-15).
  */
 export function createVotelEmailSender(config: VotelConfig): EmailSender {
-  return {
-    async sendSignInCode(to, code) {
+  async function send(to: string, message: { subject: string; content: string; attachments?: object[] }, timeout: number): Promise<void> {
       let response: Response
       try {
         response = await fetch(new URL('/api/emails/test', config.apiHost), {
@@ -66,13 +69,13 @@ export function createVotelEmailSender(config: VotelConfig): EmailSender {
           headers: { 'Content-Type': 'application/json', 'X-API-Key': config.apiKey },
           body: JSON.stringify({
             recipient_emails: to,
-            ...signInEmail(code),
+            ...message,
             is_marketing: false,
             from_email: config.fromEmail,
             from_name: config.fromName,
             reply_to: config.replyTo,
           }),
-          signal: AbortSignal.timeout(SEND_TIMEOUT_MS),
+          signal: AbortSignal.timeout(timeout),
         })
       } catch {
         throw new EmailSendError('Could not reach the email provider.')
@@ -81,7 +84,13 @@ export function createVotelEmailSender(config: VotelConfig): EmailSender {
         throw new EmailSendError(`The email provider refused the key (status ${response.status}). Check VOTEL_API_KEY.`)
       }
       if (!response.ok) throw new EmailSendError(`The email provider did not accept the email (status ${response.status}).`)
-    },
+  }
+
+  return {
+    sendSignInCode: (to, code) => send(to, signInEmail(code), SEND_TIMEOUT_MS),
+    sendDocument: (to, { subject, fileName, url }) =>
+      // A printer may print the body as a page of its own, so there is nothing in it.
+      send(to, { subject, content: '<p>&nbsp;</p>', attachments: [{ url, filename: fileName, name: fileName, content_type: 'application/pdf' }] }, DOCUMENT_TIMEOUT_MS),
   }
 }
 

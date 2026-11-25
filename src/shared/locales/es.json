@@ -448,6 +448,15 @@
       "failed": "No se guardó. Inténtelo de nuevo."
     },
     "clients": "1 cliente | {n} clientes",
+    "print": {
+      "local": "Impresión local",
+      "remote": "Impresoras remotas",
+      "default": "Predeterminada",
+      "sending": "Enviando…",
+      "sent": "Enviada",
+      "failed": "No se envió. Inténtelo de nuevo.",
+      "offline": "No se envió. Revise la conexión."
+    },
     "invoice": {
       "open": "Factura {number}",
       "print": "Imprimir",

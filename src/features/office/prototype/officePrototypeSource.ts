@@ -156,6 +156,12 @@ export function createOfficePrototypeSource(
       if (!order) throw new Error(`No order ${reference} in the prototype.`)
       return prototypeInvoice(withLocation(order))
     },
+    listPrinters: () =>
+      call(() => [
+        { id: 'front', name: 'Front office', isDefault: true },
+        { id: 'warehouse', name: 'Warehouse', isDefault: false },
+      ]),
+    printInvoice: () => call(() => 'sent' as const, 900),
     getCatalog: (locationId) =>
       call(() => {
         const location = locations.get(locationId)

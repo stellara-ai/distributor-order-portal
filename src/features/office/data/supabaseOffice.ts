@@ -1,7 +1,6 @@
 import { StaleOrderError } from '@core/chefChanges'
 import { deliverySetting } from '@core/deliverySetting'
-import type { InvoiceLine } from '@core/invoicePdf'
-import { readInvoiceOptions } from '@core/invoiceOptions'
+import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
 import { RefusedError } from '@core/orderInput'
 import * as z from 'zod'
 
@@ -22,18 +21,8 @@ const officeRows = z.array(
   orderRow.extend({ locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
 )
 
-const party = z.object({ name: z.string(), address: z.array(z.string()) })
-const invoiceRow = z.object({
-  number: z.string(),
-  date: z.string(),
-  ship_date: z.string().nullable(),
-  bill_to: party,
-  ship_to: party,
-  invoice_items: z.array(
-    z.object({ position: z.number(), item_code: z.string(), description: z.string(), unit: z.string(), quantity: z.number(), unit_price_cents: z.number() }),
-  ),
-})
-
+const printerRows = z.array(z.object({ id: z.string(), name: z.string(), is_default: z.boolean() }))
+const printAnswer = z.object({ status: z.enum(['sending', 'sent']) })
 const changedOrder = z.object({ reference: z.string() })
 
 /** The server's refusals that the screens tell apart: the order is not as they show it, or it is too late to undo. */
@@ -94,7 +83,7 @@ export function createSupabaseOffice(): OfficeSource {
       const [invoice, settings] = await Promise.all([
         api()
           .from('invoices')
-          .select('number, date, ship_date, bill_to, ship_to, invoice_items (position, item_code, description, unit, quantity, unit_price_cents), orders!inner (reference)')
+          .select(invoiceColumns)
           .eq('business_id', business.id)
           .eq('orders.reference', reference)
           .eq('status', 'issued')
@@ -103,33 +92,28 @@ export function createSupabaseOffice(): OfficeSource {
       ])
       if (invoice.error) throw new Error(`Reading the invoice failed: ${invoice.error.code}`)
       if (settings.error) throw new Error(`Reading the invoice settings failed: ${settings.error.code}`)
-      const { number, date, ship_date: shipDate, bill_to: billTo, ship_to: shipTo, invoice_items: items } = invoiceRow.parse(invoice.data)
-      const lines = [...items]
-        .sort((a, b) => a.position - b.position)
-        .map(
-          ({ item_code: itemCode, description, unit, quantity, unit_price_cents: unitPrice }): InvoiceLine => ({ itemCode, description, unit, quantity, unitPrice }),
-        )
+      const row = invoiceRow.parse(invoice.data)
+      const { name, address, email, phone, brand } = business
+      const issuer = {
+        name,
+        address,
+        email,
+        phone,
+        ...(brand.primary ? { primaryColor: brand.primary } : {}),
+        ...(brand.onPrimary ? { onPrimaryColor: brand.onPrimary } : {}),
+      }
       // Read only when an invoice is asked for: the PDF library is large.
       const { drawInvoice } = await import('@core/invoicePdf')
-      const pdf = await drawInvoice({
-        options: readInvoiceOptions(settings.data.invoice_options),
-        business: {
-          name: business.name,
-          address: business.address,
-          email: business.email,
-          phone: business.phone,
-          ...(business.brand.primary ? { primaryColor: business.brand.primary } : {}),
-          ...(business.brand.onPrimary ? { onPrimaryColor: business.brand.onPrimary } : {}),
-        },
-        number,
-        date,
-        ...(shipDate ? { shipDate } : {}),
-        billTo,
-        shipTo,
-        lines,
-      })
-      return { number, pdf: new Blob([new Uint8Array(pdf)], { type: 'application/pdf' }) }
+      const pdf = await drawInvoice(invoiceDocument(row, issuer, settings.data.invoice_options))
+      return { number: row.number, pdf: new Blob([new Uint8Array(pdf)], { type: 'application/pdf' }) }
     },
+    async listPrinters() {
+      const { business } = await placeOf('admin')
+      const { data, error } = await api().from('printers').select('id, name, is_default').eq('business_id', business.id).eq('active', true).order('is_default', { ascending: false }).order('name')
+      if (error) throw new Error(`Reading the printers failed: ${error.code}`)
+      return printerRows.parse(data).map(({ id, name, is_default: isDefault }) => ({ id, name, isDefault }))
+    },
+    printInvoice: async (reference, printerId, submitKey) => printAnswer.parse(await callUseCase('print', 'printInvoice', { reference, printerId, submitKey })).status,
     confirmOrder: (reference, revision) => saved('confirmOrder', { reference, revision }),
     undoConfirm: (reference) => saved('undoConfirm', { reference }),
     editLine: (reference, revision, edit) => saved('editLine', { reference, revision, edit }),

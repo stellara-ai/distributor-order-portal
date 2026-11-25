@@ -448,6 +448,15 @@
       "failed": "Not saved. Try again."
     },
     "clients": "1 client | {n} clients",
+    "print": {
+      "local": "Local printing",
+      "remote": "Remote printers",
+      "default": "Default",
+      "sending": "Sending…",
+      "sent": "Sent",
+      "failed": "Not sent. Try again.",
+      "offline": "Not sent. Check the connection."
+    },
     "invoice": {
       "open": "Invoice {number}",
       "print": "Print",

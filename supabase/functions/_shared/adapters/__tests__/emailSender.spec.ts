@@ -65,4 +65,12 @@ describe('the sign-in email', () => {
   it.each(Object.keys(secrets))('says which secret is missing: %s', (missing) => {
     expect(() => createEmailSender((name) => (name === missing ? undefined : secrets[name]))).toThrow(missing)
   })
+
+  it('sends a document with nothing in the body', async () => {
+    const send = answer(200)
+    await sender().sendDocument('printer@example.com', { subject: '42', fileName: 'invoice-42.pdf', url: 'https://files/42.pdf' })
+    const body = JSON.parse(String(send.mock.calls[0]?.[1]?.body))
+    expect(body).toMatchObject({ recipient_emails: 'printer@example.com', subject: '42', is_marketing: false, reply_to: 'office@example.com' })
+    expect(body.attachments).toMatchObject([{ url: 'https://files/42.pdf', filename: 'invoice-42.pdf' }])
+  })
 })
