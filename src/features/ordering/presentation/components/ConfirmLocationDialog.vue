@@ -58,7 +58,7 @@ defineExpose({ open })
       <div class="mt-5 flex flex-col gap-2">
         <button
           type="button"
-          class="pressable min-h-13 rounded-lg bg-brand px-4 py-2 text-base leading-tight font-normal hc:font-semibold text-on-brand [overflow-wrap:anywhere] active:bg-brand-press"
+          class="raised pressable min-h-13 rounded-lg bg-brand px-4 py-2 text-base leading-tight font-normal hc:font-semibold text-on-brand [overflow-wrap:anywhere] active:bg-brand-press"
           @click="confirm"
         >
           {{ t('order.confirmLocation.send') }}
@@ -67,7 +67,7 @@ defineExpose({ open })
         <button
           type="button"
           autofocus
-          class="pressable h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap"
+          class="raised pressable h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap"
           @click="dialog?.close()"
         >
           {{ t('order.confirmLocation.back') }}

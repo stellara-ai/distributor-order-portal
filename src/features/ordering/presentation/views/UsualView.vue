@@ -159,7 +159,7 @@ watch(showHint, (shown) => {
       <div class="px-4 py-6 desk:px-0">
         <RouterLink
           :to="{ name: 'order-catalog' }"
-          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
+          class="raised pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
         >
           <AppIcon name="search" :size="20" />
           <span>{{ t('order.browseAll') }}</span>

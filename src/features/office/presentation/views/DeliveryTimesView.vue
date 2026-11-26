@@ -31,7 +31,7 @@ const save = useSaveDeliveryTimes()
           <p class="font-semibold">{{ t('order.loadFailed') }}</p>
           <button
             type="button"
-            class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
+            class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
             @click="times.refetch()"
           >
             {{ t('order.retry') }}

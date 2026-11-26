@@ -26,10 +26,10 @@ defineExpose({ open: () => dialog.value?.showModal() })
     <h2 class="text-lg font-bold">{{ t('order.replaceTitle') }}</h2>
     <p class="mt-2 text-muted">{{ t('order.replaceBody', productCount) }}</p>
     <div class="mt-5 flex flex-col gap-2">
-      <button type="button" class="pressable h-12 rounded-lg bg-brand font-normal hc:font-semibold text-on-brand active:bg-brand-press" @click="replace">
+      <button type="button" class="raised pressable h-12 rounded-lg bg-brand font-normal hc:font-semibold text-on-brand active:bg-brand-press" @click="replace">
         {{ t('order.replaceConfirm') }}
       </button>
-      <button type="button" class="pressable h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap" @click="dialog?.close()">
+      <button type="button" class="raised pressable h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap" @click="dialog?.close()">
         {{ t('order.keepCurrent') }}
       </button>
     </div>

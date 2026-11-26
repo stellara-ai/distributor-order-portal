@@ -193,7 +193,7 @@ function rowKey(row: EditorLine): string {
     <button
       v-if="editable"
       type="button"
-      class="pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
+      class="raised pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
       @click="editor?.choose()"
     >
       <AppIcon name="plus" :size="20" />

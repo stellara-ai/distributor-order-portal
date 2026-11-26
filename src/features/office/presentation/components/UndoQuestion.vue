@@ -37,14 +37,14 @@ defineExpose({ open })
       <button
         ref="keepButton"
         type="button"
-        class="pressable min-h-12 rounded-lg bg-brand font-normal hc:font-semibold text-on-brand active:bg-brand-press"
+        class="raised pressable min-h-12 rounded-lg bg-brand font-normal hc:font-semibold text-on-brand active:bg-brand-press"
         @click="dialog?.close()"
       >
         {{ t('office.notice.keepConfirmed') }}
       </button>
       <button
         type="button"
-        class="pressable min-h-12 rounded-lg border border-problem font-semibold text-problem active:bg-problem-tint"
+        class="raised pressable min-h-12 rounded-lg border border-problem font-semibold text-problem active:bg-problem-tint"
         @click="undo"
       >
         {{ t('office.notice.undoConfirm') }}

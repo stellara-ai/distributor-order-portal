@@ -82,8 +82,8 @@ async function takePhoto(event: Event) {
   }
 }
 
-const big = 'pressable min-h-16 w-full rounded-lg px-5 text-left text-lg disabled:opacity-60'
-const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint hc:font-semibold'
+const big = 'raised pressable min-h-16 w-full rounded-lg px-5 text-left text-lg disabled:opacity-60'
+const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint hc:font-semibold'
 </script>
 
 <template>
@@ -99,7 +99,7 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
       <p v-if="signing.query.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('session.loading') }}</p>
       <div v-else-if="signing.query.isError.value" class="py-10 text-center" role="alert">
         <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-        <button type="button" class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="signing.query.refetch()">{{ t('order.retry') }}</button>
+        <button type="button" class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="signing.query.refetch()">{{ t('order.retry') }}</button>
       </div>
 
       <div v-else-if="step === 'done'" class="py-10 text-center">
@@ -110,7 +110,7 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
 
       <div v-else-if="!invoice || invoice.may === 'nothing'" class="py-10 text-center">
         <p class="text-lg font-semibold">{{ t('signing.nothing') }}</p>
-        <RouterLink :to="home" class="pressable mt-4 inline-flex min-h-12 items-center rounded-lg border border-key-edge bg-key px-5 active:bg-tap">{{ t('signing.backToOrder') }}</RouterLink>
+        <RouterLink :to="home" class="raised pressable mt-4 inline-flex min-h-12 items-center rounded-lg border border-key-edge bg-key px-5 active:bg-tap">{{ t('signing.backToOrder') }}</RouterLink>
       </div>
 
       <template v-else>
@@ -175,7 +175,7 @@ const main = 'pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on
           <p class="rounded-lg bg-well px-4 py-3 font-semibold">
             {{ invoice.early ? t('signing.already', { name: invoice.early.signerName, time: format.dateTime(invoice.early.signedAt) }) : t('signing.paper') }}
           </p>
-          <label v-if="!invoice.early" class="pressable flex min-h-14 w-full cursor-pointer items-center justify-center rounded-lg border border-key-edge bg-key px-4 active:bg-tap">
+          <label v-if="!invoice.early" class="raised pressable flex min-h-14 w-full cursor-pointer items-center justify-center rounded-lg border border-key-edge bg-key px-4 active:bg-tap">
             <input type="file" accept="image/*" capture="environment" class="sr-only" @change="takePhoto" />
             <span>{{ signing.photo.value ? t('signing.photoTaken') : t('signing.photo') }}</span>
           </label>

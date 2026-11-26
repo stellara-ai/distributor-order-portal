@@ -232,7 +232,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <p class="font-semibold">{{ t('order.loadFailed') }}</p>
             <button
               type="button"
-              class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
+              class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
               @click="office.retry"
             >
               {{ t('order.retry') }}
@@ -243,7 +243,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <p class="text-muted">{{ t('office.readyEmpty', needingLook) }}</p>
             <button
               type="button"
-              class="pressable mt-3 min-h-11 rounded-lg border border-waiting-edge bg-chosen px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
+              class="raised pressable mt-3 min-h-11 rounded-lg border border-waiting-edge bg-chosen px-4 text-sm font-bold text-waiting hover:bg-waiting-tint active:bg-waiting-tint"
               @click="pick('needsLook')"
             >
               {{ t('office.showThem', needingLook) }}
@@ -278,7 +278,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <button
               type="button"
               aria-describedby="confirm-all"
-              class="pressable min-h-11 rounded-lg border border-brand-edge bg-chosen px-4 text-sm font-normal hc:font-semibold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
+              class="raised pressable min-h-11 rounded-lg border border-brand-edge bg-chosen px-4 text-sm font-normal hc:font-semibold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
               :disabled="office.confirmingMany.value || !office.online.value"
               @click="confirmReady"
             >

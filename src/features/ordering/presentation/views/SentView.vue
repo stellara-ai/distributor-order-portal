@@ -66,7 +66,7 @@ function change() {
       <div v-if="order.canStartChange(sent)" class="mt-6">
         <button
           type="button"
-          class="pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-edge bg-chosen px-6 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
+          class="raised pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-edge bg-chosen px-6 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
           @click="change"
         >
           <AppIcon name="edit" :size="20" />
@@ -77,13 +77,13 @@ function change() {
       <div class="mt-8 flex flex-col gap-3">
         <RouterLink
           :to="{ name: 'order-usual' }"
-          class="pressable flex h-13 items-center justify-center rounded-lg bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press"
+          class="raised pressable flex h-13 items-center justify-center rounded-lg bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press"
         >
           {{ t('order.backToUsual') }}
         </RouterLink>
         <RouterLink
           :to="{ name: 'order-history' }"
-          class="pressable flex h-12 items-center justify-center rounded-lg border border-key-edge bg-key px-6 font-normal hc:font-semibold active:bg-tap"
+          class="raised pressable flex h-12 items-center justify-center rounded-lg border border-key-edge bg-key px-6 font-normal hc:font-semibold active:bg-tap"
         >
           {{ t('order.seeOrders') }}
         </RouterLink>

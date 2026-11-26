@@ -8,7 +8,7 @@ defineProps<{ invoice: InvoiceLinkState }>()
 const emit = defineEmits<{ retry: [] }>()
 
 const { t } = useI18n()
-const button = 'pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 text-center font-normal hc:font-semibold active:bg-tap'
+const button = 'raised pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 text-center font-normal hc:font-semibold active:bg-tap'
 </script>
 
 <template>

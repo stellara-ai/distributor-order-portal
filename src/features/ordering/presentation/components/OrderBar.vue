@@ -68,7 +68,7 @@ const extras = computed(() => {
       </div>
       <button
         type="button"
-        class="pressable flex min-h-13 max-w-[55%] min-w-32 shrink-0 flex-col items-center justify-center rounded-lg py-1.5 bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint @max-[22rem]/app:max-w-none"
+        class="raised pressable flex min-h-13 max-w-[55%] min-w-32 shrink-0 flex-col items-center justify-center rounded-lg py-1.5 bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint @max-[22rem]/app:max-w-none"
         :disabled="disabled || busy || !order.ready"
         :aria-busy="busy"
         @click="emit('action')"

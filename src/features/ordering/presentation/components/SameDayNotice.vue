@@ -31,7 +31,7 @@ const { t } = useI18n()
         <button
           v-if="canAdd"
           type="button"
-          class="pressable mt-1.5 min-h-11 rounded-lg border border-waiting-edge bg-chosen px-4 py-1.5 font-bold active:bg-waiting-tint"
+          class="raised pressable mt-1.5 min-h-11 rounded-lg border border-waiting-edge bg-chosen px-4 py-1.5 font-bold active:bg-waiting-tint"
           @click="emit('add')"
         >
           {{ t('order.change.addTo', { reference }) }}

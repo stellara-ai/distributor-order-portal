@@ -85,7 +85,7 @@ defineExpose({
         <button
           v-if="clearable"
           type="button"
-          class="pressable mt-3 min-h-12 w-full rounded-lg border border-key-edge bg-key px-4 font-semibold text-problem active:bg-problem-tint"
+          class="raised pressable mt-3 min-h-12 w-full rounded-lg border border-key-edge bg-key px-4 font-semibold text-problem active:bg-problem-tint"
           @click="clear"
         >
           {{ t('order.clear.action') }}

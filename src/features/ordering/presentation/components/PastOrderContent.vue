@@ -76,7 +76,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
         <RouterLink
           v-if="order.maySign"
           :to="{ name: 'order-sign', params: { reference: order.reference } }"
-          class="pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 text-brand-text active:bg-brand-tint hc:font-semibold"
+          class="raised pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 text-brand-text active:bg-brand-tint hc:font-semibold"
         >
           {{ t('signing.sign') }}
         </RouterLink>
@@ -84,7 +84,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
       <button
         v-if="cancelAsked(order)"
         type="button"
-        class="pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 font-normal text-brand-text active:bg-brand-tint hc:font-semibold"
+        class="raised pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 font-normal text-brand-text active:bg-brand-tint hc:font-semibold"
         @click="emit('withdraw')"
       >
         {{ t('order.cancel.withdraw') }}
@@ -95,7 +95,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
         <button
           v-if="canChange"
           type="button"
-          class="pressable flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg bg-brand px-2 font-normal text-on-brand active:bg-brand-press hc:font-semibold"
+          class="raised pressable flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg bg-brand px-2 font-normal text-on-brand active:bg-brand-press hc:font-semibold"
           :aria-label="changing ? t('order.change.resume') : t('order.change.start')"
           @click="emit('change')"
         >
@@ -104,7 +104,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
         </button>
         <button
           type="button"
-          class="pressable flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg border px-2 font-normal disabled:opacity-60 hc:font-semibold"
+          class="raised pressable flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg border px-2 font-normal disabled:opacity-60 hc:font-semibold"
           :class="canChange ? 'border-edge bg-chosen text-ink active:bg-tap' : 'border-brand bg-brand text-on-brand active:bg-brand-press'"
           :disabled="!canOrderAgain"
           @click="emit('orderAgain')"

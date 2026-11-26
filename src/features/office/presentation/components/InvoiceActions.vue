@@ -24,7 +24,7 @@ const emit = defineEmits<{ print: [url: string]; retry: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
-const button = 'pressable rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap'
+const button = 'raised pressable rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap'
 const line = 'flex min-h-13 min-w-0 flex-1 flex-wrap content-center items-baseline justify-between gap-x-3 px-3.5 py-1.5'
 const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [overflow-wrap:anywhere]'
 </script>

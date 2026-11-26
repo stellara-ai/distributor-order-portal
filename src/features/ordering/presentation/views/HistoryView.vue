@@ -192,7 +192,7 @@ function apply(past: PastOrder) {
       <div v-if="view === 'past' && split.olderCount > 0" class="px-4 pt-4 desk:px-0">
         <button
           type="button"
-          class="pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
+          class="raised pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
           @click="showOlder = true"
         >
           {{ t('order.historyShowOlder', { n: split.olderCount }) }}
