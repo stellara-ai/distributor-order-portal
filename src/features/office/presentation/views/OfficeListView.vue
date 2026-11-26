@@ -91,7 +91,7 @@ const view = computed(() =>
         <a
           :href="router.resolve(orderLink(order.reference)).href"
           :data-reference="order.reference"
-          :class="order.reference === lastOpened ? 'ui-chosen' : 'hover:bg-well'"
+          :class="order.reference === lastOpened ? 'ui-chosen-card' : 'hover:bg-well'"
           class="ui-row pressable grid min-h-20 max-sm:min-h-16 max-sm:px-2.5 max-sm:py-2 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-4 active:bg-tap"
           @click.exact.prevent="openOrder(order.reference)"
         >

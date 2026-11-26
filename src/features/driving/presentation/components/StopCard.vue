@@ -33,7 +33,7 @@ const { t } = useI18n()
   <RouterLink
     :to="to"
     class="pressable flex items-start gap-3 rounded-lg border p-4 active:bg-tap"
-    :class="chosen ? 'ui-chosen border-line' : delivered ? 'border-line bg-well' : 'border-line bg-chosen'"
+    :class="chosen ? 'ui-chosen-card border-line' : delivered ? 'border-line bg-well' : 'border-line bg-chosen'"
   >
     <span
       class="tabular flex size-11 shrink-0 items-center justify-center rounded-full text-xl font-bold"

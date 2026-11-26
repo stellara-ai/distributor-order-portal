@@ -933,6 +933,18 @@ dialog[open].ui-order-drawer {
     outline: none;
   }
 
+  /*
+   * A chosen card (rounded) has the fill alone: a bar would bend round its corners. High
+   * contrast, where a fill is too faint to see, adds a solid outline.
+   */
+  .ui-chosen-card {
+    background-color: var(--brand-tint);
+  }
+  :root[data-theme="contrast"] .ui-chosen-card {
+    outline: 2px solid var(--brand-text);
+    outline-offset: -2px;
+  }
+
   @media (hover: hover) and (pointer: fine) {
     .ui-product-row:hover {
       background: var(--color-well);
