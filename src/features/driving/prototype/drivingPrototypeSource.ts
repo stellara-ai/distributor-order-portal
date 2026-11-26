@@ -39,12 +39,13 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
     return {
       reference: order.reference,
       placedBy: order.placedBy.name,
+      ...(order.placedBy.phone ? { placedByPhone: order.placedBy.phone } : {}),
       location: {
         id: order.locationId,
         name: place?.name ?? order.locationId,
         clientName: place?.clientName ?? '',
         address: [streets[index % streets.length] ?? '', 'Miami, FL'],
-        ...(place?.phone ? { phone: place.phone } : {}),
+        contacts: place?.phone ? [{ name: place.name, role: 'receives', phone: place.phone }] : [],
       },
       ...(order.deliveryTime ? { deliveryTime: order.deliveryTime } : {}),
       sentAt: order.sentAt,

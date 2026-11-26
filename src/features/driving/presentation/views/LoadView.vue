@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onScopeDispose, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -11,21 +11,24 @@ import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import PillTrack from '@/shared/PillTrack.vue'
 import { useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
-import DaySwitch from '../components/DaySwitch.vue'
+import LoadedNotice from '../components/LoadedNotice.vue'
 import PickRow from '../components/PickRow.vue'
 import DriveFrame from './DriveFrame.vue'
 import { useDriveDay } from './useDriveDay'
+import { useSettling } from './useSettling'
 
 /**
  * What to put on the truck for the day. By product (the default): one row per product with
  * its total over every stop, in the order the catalog lists them, what is still to load first.
- * By stop: the last stop first, as a truck is loaded. Tap a row when it is on the truck.
+ * By stop: the last stop first, as a truck is loaded. Tap a row when it is on the truck: it is
+ * marked where it is, moves down among what is loaded a second later (never under a tap in
+ * progress), and Undo puts it back for a few seconds.
  */
 const { t, locale } = useI18n()
 const format = useFormat()
 const route = useRoute()
 const router = useRouter()
-const { days, day, choose } = useDriveDay()
+const { days, day } = useDriveDay()
 const orders = useOrdersQuery(day)
 const loading = useSetLoaded(day)
 
@@ -39,10 +42,21 @@ function show(next: PickView) {
 
 const groups = computed(() => pickByProduct(orders.data.value ?? [], lang.value))
 const progress = computed(() => loadProgress(groups.value))
-const toLoad = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => !product.loaded) })).filter((group) => group.products.length > 0))
-const loaded = computed(() => groups.value.flatMap((group) => group.products.filter((product) => product.loaded)))
+const { held, hold } = useSettling()
+/** Done, and no longer held where it was ticked. */
+const settled = (key: string, isLoaded: boolean) => isLoaded && !held.value.has(key)
+const toLoad = computed(() =>
+  groups.value.map((group) => ({ ...group, products: group.products.filter((product) => !settled(product.key, product.loaded)) })).filter((group) => group.products.length > 0),
+)
+const loaded = computed(() => groups.value.flatMap((group) => group.products.filter((product) => settled(product.key, product.loaded))))
 const chosen = useStopOrderQuery(day)
-const byStop = computed(() => pickByStop(orders.data.value ?? [], chosen.data.value ?? []))
+/** Each stop's rows, what is still to load first, done rows sinking below once settled. */
+const byStop = computed(() =>
+  pickByStop(orders.data.value ?? [], chosen.data.value ?? []).map((block) => ({
+    ...block,
+    items: [...block.items].sort((a, b) => Number(settled(`${block.stop.key}|${a.key}`, a.loaded)) - Number(settled(`${block.stop.key}|${b.key}`, b.loaded))),
+  })),
+)
 
 function groupName(key: string, name: { en: string; es: string } | undefined): string {
   if (key === 'requests') return t('drive.load.specials')
@@ -60,16 +74,30 @@ function toggleAll() {
   loading.mutate({ items: groups.value.flatMap((group) => group.products.flatMap((product) => product.lineIds)), loaded: !allLoaded.value })
 }
 
-function toggle(lines: string[], isLoaded: boolean) {
+/** The last tick, while Undo can take it back. */
+const lastLoaded = ref<{ name: string; lineIds: string[] }>()
+let undoTimer: ReturnType<typeof setTimeout> | undefined
+onScopeDispose(() => clearTimeout(undoTimer))
+
+function toggle(key: string, name: string, lines: string[], isLoaded: boolean) {
   loading.mutate({ items: lines, loaded: !isLoaded })
+  hold(key)
+  clearTimeout(undoTimer)
+  lastLoaded.value = isLoaded ? undefined : { name, lineIds: lines }
+  if (!isLoaded) undoTimer = setTimeout(() => (lastLoaded.value = undefined), 5000)
+}
+
+function undo() {
+  if (!lastLoaded.value) return
+  loading.mutate({ items: lastLoaded.value.lineIds, loaded: false })
+  lastLoaded.value = undefined
+  clearTimeout(undoTimer)
 }
 </script>
 
 <template>
   <DriveFrame :title="t('drive.load.title')">
-    <DaySwitch v-if="days.data.value" :days="days.data.value.days" :today="days.data.value.today" :chosen="day" @choose="choose" />
-
-    <PillTrack class="mt-4" :label="t('drive.load.view')" :second="view === 'stop'">
+    <PillTrack :label="t('drive.load.view')" :second="view === 'stop'">
       <button type="button" :class="[pillSegment, view === 'product' ? pillActive : pillIdle]" :aria-pressed="view === 'product'" @click="show('product')">
         {{ t('drive.load.byProduct') }}
       </button>
@@ -112,25 +140,25 @@ function toggle(lines: string[], isLoaded: boolean) {
       <template v-if="view === 'product'">
         <section v-for="group in toLoad" :key="group.key" class="mt-6">
           <h2 class="quiet-label px-1">{{ groupName(group.key, group.name) }}</h2>
-          <ul class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
-            <li v-for="product in group.products" :key="product.key">
+          <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
+            <li v-for="product in group.products" :key="product.key" class="bg-chosen">
               <PickRow
                 :quantity="format.quantity(product.total)"
                 :name="product.name[lang]"
                 :unit="product.unit?.[lang]"
                 :split="split(product)"
-                :loaded="false"
+                :loaded="product.loaded"
                 :changed="product.changed"
                 :special="group.key === 'requests'"
-                @toggle="toggle(product.lineIds, false)"
+                @toggle="toggle(product.key, product.name[lang], product.lineIds, product.loaded)"
               />
             </li>
-          </ul>
+          </TransitionGroup>
         </section>
         <section v-if="loaded.length > 0" class="mt-8">
           <h2 class="quiet-label px-1">{{ t('drive.load.onTruck', loaded.length) }}</h2>
-          <ul class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
-            <li v-for="product in loaded" :key="product.key">
+          <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
+            <li v-for="product in loaded" :key="product.key" class="bg-chosen">
               <PickRow
                 :quantity="format.quantity(product.total)"
                 :name="product.name[lang]"
@@ -138,10 +166,10 @@ function toggle(lines: string[], isLoaded: boolean) {
                 :loaded="true"
                 :changed="false"
                 :special="product.key.startsWith('request:')"
-                @toggle="toggle(product.lineIds, true)"
+                @toggle="toggle(product.key, product.name[lang], product.lineIds, true)"
               />
             </li>
-          </ul>
+          </TransitionGroup>
         </section>
       </template>
 
@@ -151,8 +179,8 @@ function toggle(lines: string[], isLoaded: boolean) {
             <span class="tabular text-lg font-bold text-brand-text">{{ t('drive.stops.number', { number }) }}</span>
             <span class="min-w-0 text-lg font-bold [overflow-wrap:anywhere]">{{ stop.location.name }}</span>
           </h2>
-          <ul class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
-            <li v-for="item in items" :key="item.key">
+          <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
+            <li v-for="item in items" :key="item.key" class="bg-chosen">
               <PickRow
                 :quantity="format.quantity(item.total)"
                 :name="item.name[lang]"
@@ -160,12 +188,14 @@ function toggle(lines: string[], isLoaded: boolean) {
                 :loaded="item.loaded"
                 :changed="item.changed"
                 :special="item.productId === undefined"
-                @toggle="toggle(item.lineIds, item.loaded)"
+                @toggle="toggle(`${stop.key}|${item.key}`, item.name[lang], item.lineIds, item.loaded)"
               />
             </li>
-          </ul>
+          </TransitionGroup>
         </section>
       </template>
     </template>
+
+    <LoadedNotice v-if="lastLoaded" :name="lastLoaded.name" @undo="undo" />
   </DriveFrame>
 </template>

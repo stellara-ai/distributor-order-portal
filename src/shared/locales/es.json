@@ -630,7 +630,9 @@
       "changed": "Cambió",
       "notSaved": "No se guardó. Revise la señal y toque otra vez.",
       "loadAll": "Marcar todo cargado",
-      "unloadAll": "Quitar todas las marcas"
+      "unloadAll": "Quitar todas las marcas",
+      "loadedNotice": "{name} cargado",
+      "undo": "Deshacer"
     },
     "stops": {
       "tab": "Entregar",
@@ -652,8 +654,8 @@
       "drag": "Arrastrar {name}",
       "moveUp": "Subir {name}",
       "moveDown": "Bajar {name}",
-      "route": "Ruta en Maps",
-      "routeNext": "Siguiente parada | Siguientes {n} paradas"
+      "route": "Cómo llegar",
+      "routeNext": "1 parada | {n} paradas"
     },
     "stop": {
       "map": "Mapa",
@@ -676,6 +678,13 @@
       "markAllLoaded": "Ya están en el camión",
       "invoiceComing": "Facturado. La factura viene en camino."
     },
-    "office": "Oficina"
+    "office": "Oficina",
+    "call": {
+      "title": "Llamar",
+      "receives": "Recibe las entregas",
+      "orders": "Hace los pedidos",
+      "sender": "Envió el pedido {reference}"
+    },
+    "dayMenu": "Día: {day}. Elegir otro"
   }
 }

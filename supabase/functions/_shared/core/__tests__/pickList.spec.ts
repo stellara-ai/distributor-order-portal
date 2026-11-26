@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { type DriveLine, type DriveOrder, loadProgress, pickByProduct, pickByStop, routeLink, stopItems, stopsOf } from '../pickList.ts'
+import { type DriveLine, type DriveOrder, loadProgress, pickByProduct, pickByStop, routeLink, stopCalls, stopItems, stopsOf } from '../pickList.ts'
 
 const produce = { id: 'cat-produce', name: { en: 'Produce', es: 'Frutas y verduras' }, position: 0 }
 const dairy = { id: 'cat-dairy', name: { en: 'Dairy', es: 'Lácteos' }, position: 1 }
@@ -14,7 +14,7 @@ function order(reference: string, place: string, lines: DriveLine[], extra: Part
   sent += 1
   return {
     reference,
-    location: { id: `loc-${place}`, name: place, clientName: 'Client', address: [] },
+    location: { id: `loc-${place}`, name: place, clientName: 'Client', address: [], contacts: [] },
     placedBy: 'Ana',
     sentAt: `2026-11-26T10:${String(sent).padStart(2, '0')}:00Z`,
     status: 'confirmed',
@@ -145,7 +145,7 @@ describe("the driver's own order", () => {
 
 describe('the route in Google Maps', () => {
   const at = (name: string, street: string, extra: Partial<DriveOrder> = {}) =>
-    order(String(Math.random()), name, [], { location: { id: `loc-${name}`, name, clientName: 'C', address: [street, 'Miami, FL'] }, ...extra })
+    order(String(Math.random()), name, [], { location: { id: `loc-${name}`, name, clientName: 'C', address: [street, 'Miami, FL'], contacts: [] }, ...extra })
 
   it('runs from where the phone is through the next stops to deliver, four at most, in order', () => {
     const stops = stopsOf([at('A', '1 A St'), at('B', '2 B St'), at('C', '3 C St'), at('D', '4 D St'), at('E', '5 E St'), at('Z', '9 Z St', { status: 'delivered' })])
@@ -159,5 +159,21 @@ describe('the route in Google Maps', () => {
   it('is one destination for a single stop, and nothing when all are delivered', () => {
     expect(new URL(routeLink(stopsOf([at('A', '1 A St')])) ?? '').searchParams.get('waypoints')).toBeNull()
     expect(routeLink(stopsOf([at('A', '1 A St', { status: 'delivered' })]))).toBeUndefined()
+  })
+})
+
+describe('whom to call at a stop', () => {
+  it("lists the place's people, then each order's sender, each number once", () => {
+    const place = { id: 'loc-Coral', name: 'Coral', clientName: 'C', address: [], contacts: [{ name: 'Dock', role: 'receives', phone: '+13055550100' }, { name: 'Chef desk', role: 'orders', phone: '+13055550101' }] }
+    const [stop] = stopsOf([
+      order('1001', 'Coral', [], { location: place, placedBy: 'Grace', placedByPhone: '+13055550111' }),
+      order('1002', 'Coral', [], { location: place, placedBy: 'Luis', placedByPhone: '(305) 555-0100' }),
+      order('1003', 'Coral', [], { location: place, placedBy: 'Ana' }),
+    ])
+    expect(stopCalls(stop as never).map((call) => [call.name, call.kind, call.reference])).toEqual([
+      ['Dock', 'receives', undefined],
+      ['Chef desk', 'orders', undefined],
+      ['Grace', 'sender', '1001'],
+    ])
   })
 })

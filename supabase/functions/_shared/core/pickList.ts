@@ -34,12 +34,21 @@ export interface DriveLine {
   loaded?: Thousandths
 }
 
+/** Someone at a place the driver may call. */
+export interface DriveContact {
+  name: string
+  /** `receives` takes deliveries; `orders` orders. */
+  role: string
+  phone: string
+}
+
 export interface DrivePlace {
   id: string
   name: string
   clientName: string
   address: string[]
-  phone?: string
+  /** Those with a phone, whoever receives first. */
+  contacts: DriveContact[]
 }
 
 /** One order, as the driver needs it. */
@@ -48,6 +57,8 @@ export interface DriveOrder {
   location: DrivePlace
   /** Who sent it. */
   placedBy: string
+  /** Their phone, where the office has it. */
+  placedByPhone?: string
   deliveryTime?: DeliveryTime
   /** When it was sent, as an ISO timestamp. */
   sentAt: string
@@ -267,4 +278,37 @@ export function routeLink(stops: readonly DriveStop[]): string | undefined {
   const query = new URLSearchParams({ api: '1', destination: where(last), travelmode: 'driving' })
   if (next.length > 1) query.set('waypoints', next.slice(0, -1).map(where).join('|'))
   return `https://www.google.com/maps/dir/?${query.toString()}`
+}
+
+/** Someone to call at a stop, and why them. */
+export interface StopCall {
+  key: string
+  name: string
+  phone: string
+  /** `receives` and `orders` are the place's own; `sender` sent one of its orders. */
+  kind: 'receives' | 'orders' | 'sender'
+  /** The order a sender sent. */
+  reference?: string
+}
+
+/**
+ * Everyone the driver may call at a stop, each number once: whoever receives deliveries, whoever
+ * orders, then the sender of each of its orders.
+ */
+export function stopCalls(stop: Pick<DriveStop, 'location' | 'orders'>): StopCall[] {
+  const seen = new Set<string>()
+  const once = (phone: string) => {
+    // The same number written with or without its country code.
+    const digits = phone.replace(/\D/g, '').slice(-10)
+    if (seen.has(digits)) return false
+    seen.add(digits)
+    return true
+  }
+  const place = stop.location.contacts
+    .filter((contact) => once(contact.phone))
+    .map((contact): StopCall => ({ key: `place:${contact.phone}`, name: contact.name, phone: contact.phone, kind: contact.role === 'receives' ? 'receives' : 'orders' }))
+  const senders = stop.orders
+    .filter((order): order is DriveOrder & { placedByPhone: string } => order.placedByPhone !== undefined && once(order.placedByPhone))
+    .map((order): StopCall => ({ key: `order:${order.reference}`, name: order.placedBy, phone: order.placedByPhone, kind: 'sender', reference: order.reference }))
+  return [...place, ...senders]
 }

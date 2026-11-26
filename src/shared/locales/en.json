@@ -630,7 +630,9 @@
       "changed": "Changed",
       "notSaved": "Not saved. Check the signal and tap again.",
       "loadAll": "Mark all loaded",
-      "unloadAll": "Clear all ticks"
+      "unloadAll": "Clear all ticks",
+      "loadedNotice": "{name} loaded",
+      "undo": "Undo"
     },
     "stops": {
       "tab": "Deliver",
@@ -652,8 +654,8 @@
       "drag": "Drag {name}",
       "moveUp": "Move {name} up",
       "moveDown": "Move {name} down",
-      "route": "Route in Maps",
-      "routeNext": "Next stop | Next {n} stops"
+      "route": "Directions",
+      "routeNext": "1 stop | {n} stops"
     },
     "stop": {
       "map": "Map",
@@ -676,6 +678,13 @@
       "markAllLoaded": "They're on the truck",
       "invoiceComing": "Invoiced. The invoice is on its way."
     },
-    "office": "Office"
+    "office": "Office",
+    "call": {
+      "title": "Call",
+      "receives": "Receives deliveries",
+      "orders": "Places orders",
+      "sender": "Sent order {reference}"
+    },
+    "dayMenu": "Day: {day}. Choose another"
   }
 }
