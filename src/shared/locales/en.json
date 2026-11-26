@@ -676,6 +676,12 @@
       "markAllLoaded": "They're on the truck",
       "invoiceComing": "Invoiced. The invoice is on its way."
     },
-    "office": "Office"
+    "office": "Office",
+    "call": {
+      "title": "Call",
+      "receives": "Receives deliveries",
+      "orders": "Places orders",
+      "sender": "Sent order {reference}"
+    }
   }
 }

@@ -676,6 +676,12 @@
       "markAllLoaded": "Ya están en el camión",
       "invoiceComing": "Facturado. La factura viene en camino."
     },
-    "office": "Oficina"
+    "office": "Oficina",
+    "call": {
+      "title": "Llamar",
+      "receives": "Recibe las entregas",
+      "orders": "Hace los pedidos",
+      "sender": "Envió el pedido {reference}"
+    }
   }
 }

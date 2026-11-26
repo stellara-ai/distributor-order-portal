@@ -3,10 +3,11 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import { stopItems, stopsOf } from '@core/pickList'
+import { stopCalls, stopItems, stopsOf } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useDriveSessionQuery, useInvoiceOrders, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
+import CallButton from '../components/CallButton.vue'
 import OrderAtStop from '../components/OrderAtStop.vue'
 import DriveFrame from './DriveFrame.vue'
 import { useDriveDay } from './useDriveDay'
@@ -50,6 +51,16 @@ const map = computed(() => {
   const address = location.value?.address.join(', ')
   return address ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}` : undefined
 })
+/** Everyone the driver may call here, each number once, saying who they are. */
+const people = computed(() => {
+  const stop = open.value ?? done.value
+  if (!stop) return []
+  return stopCalls(stop).map((call) => ({
+    ...call,
+    detail: call.kind === 'sender' ? t('drive.call.sender', { reference: call.reference }) : call.kind === 'receives' ? t('drive.call.receives') : t('drive.call.orders'),
+  }))
+})
+
 const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: 'numeric', minute: '2-digit' }))
 
 // Signing needs the business's own sign-in; the prototype has none.
@@ -87,13 +98,7 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
         >
           <AppIcon name="pin" :size="24" />{{ t('drive.stop.map') }}
         </a>
-        <a
-          v-if="location.phone"
-          :href="`tel:${location.phone}`"
-          class="raised pressable flex min-h-14 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key text-lg font-semibold active:bg-tap"
-        >
-          <AppIcon name="phone" :size="24" />{{ t('drive.stop.call') }}
-        </a>
+        <CallButton :people="people" />
       </div>
 
       <template v-if="open">

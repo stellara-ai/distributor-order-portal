@@ -34,6 +34,7 @@ const itemRow = z.object({
 const orderRow = z.object({
   reference: z.string(),
   placed_by_name: z.string(),
+  placed_by_phone: z.string().nullable(),
   revision: z.number(),
   status: z.enum(['sent', 'confirmed', 'delivered']),
   sent_at: z.string(),
@@ -44,15 +45,15 @@ const orderRow = z.object({
     name: z.string(),
     address: z.array(z.string()),
     clients: z.object({ name: z.string() }),
-    location_contacts: z.array(z.object({ role: z.string(), phone: z.string().nullable(), active: z.boolean() })),
+    location_contacts: z.array(z.object({ name: z.string(), role: z.string(), phone: z.string().nullable(), active: z.boolean() })),
   }),
   invoices: z.array(z.object({ status: z.string() })),
   order_items: z.array(itemRow),
 })
 
 const orderColumns =
-  'reference, placed_by_name, revision, status, sent_at, delivered_at, delivery_time, ' +
-  'locations (id, name, address, clients (name), location_contacts (role, phone, active)), ' +
+  'reference, placed_by_name, placed_by_phone, revision, status, sent_at, delivered_at, delivery_time, ' +
+  'locations (id, name, address, clients (name), location_contacts (name, role, phone, active)), ' +
   'invoices (status), ' +
   'order_items (id, product_id, name_en, name_es, unit_en, unit_es, quantity, unit_price_cents, position, products (categories (id, name_en, name_es, position)), order_item_loads (quantity))'
 
@@ -70,13 +71,17 @@ function lineFrom(item: z.infer<typeof itemRow>): DriveLine {
 }
 
 function orderFrom(row: z.infer<typeof orderRow>): DriveOrder {
-  const contacts = row.locations.location_contacts.filter(({ active, phone }) => active && phone)
-  // Whoever takes the delivery first; else whoever orders.
-  const phone = (contacts.find(({ role }) => role === 'receives') ?? contacts.find(({ role }) => role === 'orders'))?.phone ?? undefined
+  // Whoever takes deliveries first, then whoever orders.
+  const rank = (role: string) => (role === 'receives' ? 0 : role === 'orders' ? 1 : 2)
+  const contacts = row.locations.location_contacts
+    .filter((contact): contact is typeof contact & { phone: string } => contact.active && Boolean(contact.phone))
+    .sort((a, b) => rank(a.role) - rank(b.role))
+    .map(({ name, role, phone }) => ({ name, role, phone }))
   return {
     reference: row.reference,
     placedBy: row.placed_by_name,
-    location: { id: row.locations.id, name: row.locations.name, clientName: row.locations.clients.name, address: row.locations.address, ...(phone ? { phone } : {}) },
+    ...(row.placed_by_phone ? { placedByPhone: row.placed_by_phone } : {}),
+    location: { id: row.locations.id, name: row.locations.name, clientName: row.locations.clients.name, address: row.locations.address, contacts },
     ...(row.delivery_time ? { deliveryTime: row.delivery_time } : {}),
     sentAt: row.sent_at,
     status: row.status,
