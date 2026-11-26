@@ -640,7 +640,9 @@
       "allDone": "All delivered",
       "nothing": "Nothing to deliver this day.",
       "delivered": "Delivered {time}",
-      "noInvoice": "No invoice yet"
+      "noInvoice": "No invoice yet",
+      "orders": "No orders | {n} order | {n} orders",
+      "someNoInvoice": "{n} without invoice"
     },
     "stop": {
       "map": "Map",
@@ -648,7 +650,13 @@
       "sign": "Sign now",
       "paper": "Signed on paper",
       "noInvoice": "No invoice yet. The office invoices it first.",
-      "gone": "This stop is no longer on the list."
+      "gone": "This stop is no longer on the list.",
+      "order": "Order {reference}",
+      "from": "From {name}",
+      "notLoaded": "Not on the truck",
+      "someNotLoaded": "{n} product not on the truck | {n} products not on the truck",
+      "allLoaded": "All on the truck",
+      "deliveredToday": "Delivered today"
     },
     "office": "Office"
   }

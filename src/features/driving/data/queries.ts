@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
 import type { IsoDate } from '@core/ordering'
-import type { DriveStop } from '../model'
+import type { DriveOrder } from '../model'
 import { useDrivingSource } from './source'
 
 const root = 'driving'
@@ -17,12 +17,12 @@ export function useDriveDaysQuery() {
   return useQuery({ queryKey: [root, source.key, 'days'], queryFn: () => source.getDays(), refetchInterval: 300_000 })
 }
 
-/** The day's stops, read again every half minute so the office's changes reach the truck. */
-export function useStopsQuery(day: Ref<IsoDate | undefined>) {
+/** The day's orders, read again every half minute so the office's changes reach the truck. */
+export function useOrdersQuery(day: Ref<IsoDate | undefined>) {
   const source = useDrivingSource()
   return useQuery({
-    queryKey: [root, source.key, 'stops', day],
-    queryFn: () => source.getStops(day.value as IsoDate),
+    queryKey: [root, source.key, 'orders', day],
+    queryFn: () => source.getOrders(day.value as IsoDate),
     enabled: computed(() => day.value !== undefined),
     refetchInterval: 30_000,
   })
@@ -35,18 +35,18 @@ export function useStopsQuery(day: Ref<IsoDate | undefined>) {
 export function useSetLoaded(day: Ref<IsoDate | undefined>) {
   const source = useDrivingSource()
   const queryClient = useQueryClient()
-  const key = computed(() => [root, source.key, 'stops', day.value])
+  const key = computed(() => [root, source.key, 'orders', day.value])
   return useMutation({
     mutationFn: ({ items, loaded }: { items: string[]; loaded: boolean }) => source.setLoaded(items, loaded),
     retry: 0,
     async onMutate({ items, loaded }) {
       await queryClient.cancelQueries({ queryKey: key.value })
-      const before = queryClient.getQueryData<DriveStop[]>(key.value)
+      const before = queryClient.getQueryData<DriveOrder[]>(key.value)
       const wanted = new Set(items)
-      queryClient.setQueryData<DriveStop[]>(key.value, (stops) =>
-        stops?.map((stop) => ({
-          ...stop,
-          lines: stop.lines.map((line) => {
+      queryClient.setQueryData<DriveOrder[]>(key.value, (orders) =>
+        orders?.map((order) => ({
+          ...order,
+          lines: order.lines.map((line) => {
             if (!wanted.has(line.id)) return line
             if (loaded) return { ...line, loaded: line.quantity }
             const rest = { ...line }

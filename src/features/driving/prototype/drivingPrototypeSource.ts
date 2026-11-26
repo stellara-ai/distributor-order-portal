@@ -4,7 +4,7 @@ import type { IsoDate } from '@core/ordering'
 import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import { buildDataset, type DatasetId } from '@/prototype/fixtures'
 import { createOrderBook } from '@/prototype/orderBook'
-import type { DriveLine, DriveStop } from '../model'
+import type { DriveLine, DriveOrder } from '../model'
 import type { DrivingSource } from '../data/source'
 
 const prototypeDriver = { name: 'Marco Díaz', email: 'marco@mercado.example.com' }
@@ -27,14 +27,16 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
 
   const live = () => book.allOrders().filter((order) => order.status === 'sent' || order.status === 'confirmed' || order.status === 'delivered')
 
-  function stopFrom(order: ReturnType<typeof book.allOrders>[number], index: number): DriveStop {
+  function orderFrom(order: ReturnType<typeof book.allOrders>[number]): DriveOrder {
     const place = officeLocations.find((location) => location.id === order.locationId)
     const withLoad = (line: Omit<DriveLine, 'loaded'>): DriveLine => {
       const loaded = loads.get(line.id)
       return loaded === undefined ? line : { ...line, loaded }
     }
+    const index = Math.max(0, officeLocations.findIndex((location) => location.id === order.locationId))
     return {
       reference: order.reference,
+      placedBy: order.placedBy.name,
       location: {
         id: order.locationId,
         name: place?.name ?? order.locationId,
@@ -44,7 +46,7 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
       },
       ...(order.deliveryTime ? { deliveryTime: order.deliveryTime } : {}),
       sentAt: order.sentAt,
-      status: order.status as DriveStop['status'],
+      status: order.status as DriveOrder['status'],
       invoiced: order.status !== 'sent' && invoiceReady(order, new Date().toISOString()),
       ...(order.deliveredAt ? { deliveredAt: order.deliveredAt } : {}),
       lines: [
@@ -73,16 +75,15 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
       const later = [...new Set(live().filter((order) => order.status !== 'delivered' && order.deliveryDate > today).map((order) => order.deliveryDate))].sort().slice(0, 2)
       return { today, days: [today, ...later] }
     },
-    async getStops(day: IsoDate) {
+    async getOrders(day: IsoDate) {
       await reached()
       return live()
         .filter((order) => order.deliveryDate === day)
-        .map(stopFrom)
+        .map(orderFrom)
     },
     async setLoaded(items, loaded) {
       await reached()
-      const stops = live().map(stopFrom)
-      for (const line of stops.flatMap((stop) => (stop.status === 'delivered' ? [] : stop.lines))) {
+      for (const line of live().map(orderFrom).flatMap((order) => (order.status === 'delivered' ? [] : order.lines))) {
         if (!items.includes(line.id)) continue
         if (loaded && line.quantity > 0) loads.set(line.id, line.quantity)
         else if (!loaded) loads.delete(line.id)

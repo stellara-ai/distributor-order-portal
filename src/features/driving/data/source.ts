@@ -3,7 +3,7 @@ import { inject, type InjectionKey } from 'vue'
 import type { BusinessBrand } from '@/shared/brand'
 import type { Person } from '@/shared/person'
 import type { IsoDate } from '@core/ordering'
-import type { DriveDays, DriveStop } from '../model'
+import type { DriveDays, DriveOrder } from '../model'
 
 /** The driver's screens' data. The same reads and the same action an AI agent uses. */
 export interface DrivingSource {
@@ -12,7 +12,7 @@ export interface DrivingSource {
   getSession(): Promise<{ person: Person; brand: BusinessBrand; office: boolean }>
   getDays(): Promise<DriveDays>
   /** Every order for the day still to deliver or delivered, as the driver needs it: no prices. */
-  getStops(day: IsoDate): Promise<DriveStop[]>
+  getOrders(day: IsoDate): Promise<DriveOrder[]>
   /** Puts order lines on the truck, or takes them off. Safe to repeat. */
   setLoaded(items: string[], loaded: boolean): Promise<void>
 }

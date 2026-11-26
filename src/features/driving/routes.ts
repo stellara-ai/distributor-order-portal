@@ -4,5 +4,5 @@ import type { RouteRecordRaw } from 'vue-router'
 export const drivingScreens: RouteRecordRaw[] = [
   { path: '', name: 'drive-load', component: () => import('./presentation/views/LoadView.vue') },
   { path: 'stops', name: 'drive-stops', component: () => import('./presentation/views/StopsView.vue') },
-  { path: 'stops/:reference', name: 'drive-stop', component: () => import('./presentation/views/StopView.vue'), props: true },
+  { path: 'stops/:place', name: 'drive-stop', component: () => import('./presentation/views/StopView.vue'), props: true },
 ]

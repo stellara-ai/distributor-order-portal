@@ -1,4 +1,4 @@
-import { orderRow } from '@core/orderRows'
+import { orderRow as savedOrder } from '@core/orderRows'
 import type { IsoDate } from '@core/ordering'
 import * as z from 'zod'
 
@@ -7,7 +7,7 @@ import { allRows } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
 import { callUseCase } from '@/shared/api/useCase'
 import { dayIn } from '@/shared/dates'
-import type { DriveLine, DriveStop } from '../model'
+import type { DriveLine, DriveOrder } from '../model'
 import type { DrivingSource } from './source'
 
 /** How many delivery days after today the driver can look at. */
@@ -30,12 +30,13 @@ const itemRow = z.object({
   products: z.object({ categories: z.object({ id: z.string(), name_en: z.string(), name_es: z.string(), position: z.number() }).nullable() }).nullable(),
   order_item_loads: loadRow,
 })
-const stopRow = z.object({
+const orderRow = z.object({
   reference: z.string(),
+  placed_by_name: z.string(),
   status: z.enum(['sent', 'confirmed', 'delivered']),
   sent_at: z.string(),
   delivered_at: z.string().nullable(),
-  delivery_time: orderRow.shape.delivery_time,
+  delivery_time: savedOrder.shape.delivery_time,
   locations: z.object({
     id: z.string(),
     name: z.string(),
@@ -47,8 +48,8 @@ const stopRow = z.object({
   order_items: z.array(itemRow),
 })
 
-const stopColumns =
-  'reference, status, sent_at, delivered_at, delivery_time, ' +
+const orderColumns =
+  'reference, placed_by_name, status, sent_at, delivered_at, delivery_time, ' +
   'locations (id, name, address, clients (name), location_contacts (role, phone, active)), ' +
   'invoices (status), ' +
   'order_items (id, product_id, name_en, name_es, unit_en, unit_es, quantity, position, products (categories (id, name_en, name_es, position)), order_item_loads (quantity))'
@@ -66,12 +67,13 @@ function lineFrom(item: z.infer<typeof itemRow>): DriveLine {
   }
 }
 
-function stopFrom(row: z.infer<typeof stopRow>): DriveStop {
+function orderFrom(row: z.infer<typeof orderRow>): DriveOrder {
   const contacts = row.locations.location_contacts.filter(({ active, phone }) => active && phone)
   // Whoever takes the delivery first; else whoever orders.
   const phone = (contacts.find(({ role }) => role === 'receives') ?? contacts.find(({ role }) => role === 'orders'))?.phone ?? undefined
   return {
     reference: row.reference,
+    placedBy: row.placed_by_name,
     location: { id: row.locations.id, name: row.locations.name, clientName: row.locations.clients.name, address: row.locations.address, ...(phone ? { phone } : {}) },
     ...(row.delivery_time ? { deliveryTime: row.delivery_time } : {}),
     sentAt: row.sent_at,
@@ -104,12 +106,12 @@ export function createSupabaseDriving(): DrivingSource {
       const later = [...new Set(z.array(z.object({ delivery_date: z.string() })).parse(rows).map((row) => row.delivery_date))].slice(0, DAYS_AHEAD)
       return { today, days: [today, ...later] }
     },
-    async getStops(day: IsoDate) {
+    async getOrders(day: IsoDate) {
       const { business } = await placeOf('staff')
-      const rows = await allRows('the stops', (from, to) =>
+      const rows = await allRows("the day's orders", (from, to) =>
         api()
           .from('orders')
-          .select(stopColumns)
+          .select(orderColumns)
           .eq('business_id', business.id)
           .eq('delivery_date', day)
           .in('status', ['sent', 'confirmed', 'delivered'])
@@ -117,7 +119,7 @@ export function createSupabaseDriving(): DrivingSource {
           .order('id')
           .range(from, to),
       )
-      return z.array(stopRow).parse(rows).map(stopFrom)
+      return z.array(orderRow).parse(rows).map(orderFrom)
     },
     async setLoaded(items, loaded) {
       await callUseCase('orders', 'setLoaded', { items, loaded })
