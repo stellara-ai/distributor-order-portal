@@ -656,7 +656,14 @@
       "notLoaded": "No está en el camión",
       "someNotLoaded": "{n} producto no está en el camión | {n} productos no están en el camión",
       "allLoaded": "Todo en el camión",
-      "deliveredToday": "Entregado hoy"
+      "deliveredToday": "Entregado hoy",
+      "invoice": "Facturar",
+      "invoicing": "Facturando…",
+      "invoiceAll": "Facturar todos ({n})",
+      "invoiceFailed": "No se facturó. La oficina pudo cambiarlo, o no hay señal. Intente otra vez.",
+      "needsPrice": "Falta un precio de la oficina para facturar.",
+      "markAllLoaded": "Ya están en el camión",
+      "invoiceComing": "Facturado. La factura viene en camino."
     },
     "office": "Oficina"
   }

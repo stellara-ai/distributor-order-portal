@@ -19,6 +19,8 @@ function order(reference: string, place: string, lines: DriveLine[], extra: Part
     sentAt: `2026-11-26T10:${String(sent).padStart(2, '0')}:00Z`,
     status: 'confirmed',
     invoiced: true,
+    needsPrice: false,
+    revision: 1,
     lines,
     ...extra,
   }

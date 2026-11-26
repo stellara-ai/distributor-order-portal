@@ -54,7 +54,7 @@ async function found(store: OfficeOrderStore, reference: string): Promise<PastOr
 }
 
 /** The rules' own errors, as the screen receives them. */
-function refusing<T>(work: () => T): T {
+export function refusing<T>(work: () => T): T {
   try {
     return work()
   } catch (error) {

@@ -1,4 +1,5 @@
-import { invoiceReady } from '@core/invoicing'
+import { invoiceReady, waitsForPrice } from '@core/invoicing'
+import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
 
 import { pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
@@ -48,6 +49,8 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
       sentAt: order.sentAt,
       status: order.status as DriveOrder['status'],
       invoiced: order.status !== 'sent' && invoiceReady(order, new Date().toISOString()),
+      needsPrice: waitsForPrice(order),
+      revision: order.revision,
       ...(order.deliveredAt ? { deliveredAt: order.deliveredAt } : {}),
       lines: [
         ...order.lines.map((line) => {
@@ -68,7 +71,7 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
     key: `prototype:${datasetId}`,
     async getSession() {
       await reached()
-      return { person: prototypeDriver, brand: prototypeBrand, office: true }
+      return { person: prototypeDriver, brand: prototypeBrand, office: true, mayInvoice: true }
     },
     async getDays() {
       await reached()
@@ -88,6 +91,13 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
         if (loaded && line.quantity > 0) loads.set(line.id, line.quantity)
         else if (!loaded) loads.delete(line.id)
       }
+    },
+    async invoiceOrder(reference, revision) {
+      await reached()
+      const order = live().find((item) => item.reference === reference)
+      if (!order) throw new RefusedError('not_allowed')
+      if (order.status === 'sent' && (order.revision !== revision || waitsForPrice(order))) throw new RefusedError(order.revision !== revision ? 'stale' : 'not_invoiceable')
+      book.confirm(reference)
     },
   }
 }

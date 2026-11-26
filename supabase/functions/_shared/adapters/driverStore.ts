@@ -7,11 +7,11 @@ import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
 import type { DriverStore } from '../use-cases/driving.ts'
-import { rowsOf, savedBy } from './orderTables.ts'
+import { readOrder, rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
 
-export function createDriverStore({ asPerson, asServer, userId }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string }): DriverStore {
+export function createDriverStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): DriverStore {
   /** The person's first business where they drive or work in the office, as the screens open it. */
   async function business(): Promise<string> {
     const result = await asPerson
@@ -31,6 +31,11 @@ export function createDriverStore({ asPerson, asServer, userId }: { asPerson: Su
     async setLoaded(items, loaded) {
       const answer = await asServer.rpc('set_loaded', { p_user: userId, p_business: await business(), p_items: items, p_loaded: loaded })
       return z.number().parse(savedBy('Loading the truck', answer))
+    },
+    order: async (reference) => readOrder(asPerson, { business_id: await business(), reference }),
+    async invoice(reference, revision) {
+      const answer = await asServer.rpc('confirm_order', { p_user: userId, p_via: via, p_business: await business(), p_reference: reference, p_seen_revision: revision })
+      savedBy('Invoicing the order', answer)
     },
   }
 }
