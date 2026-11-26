@@ -6,10 +6,20 @@ import type { Thousandths } from '@core/money'
 import type { OfficeRequest } from '../../model'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
+import RemoveButton from './RemoveButton.vue'
 
 /** Something asked of the office that is not in the catalog. It has a quantity but never a price here. */
-const props = defineProps<{ request: OfficeRequest; editing: boolean; /** The order cannot change; the frame above says why. */ locked: boolean; /** Why it cannot be changed here: the office changed it. */ heldNote?: string }>()
-const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
+const props = defineProps<{
+  request: OfficeRequest
+  editing: boolean
+  /** The order cannot change; the frame above says why. */
+  locked: boolean
+  /** Why it cannot be changed here: the office changed it. */
+  heldNote?: string
+  /** On Review: one tap takes it out of the order. */
+  removable?: boolean
+}>()
+const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: []; remove: [] }>()
 
 const { t } = useI18n()
 
@@ -22,10 +32,13 @@ function toggleEditing() {
 <template>
   <li class="border-b border-line px-4 py-1 max-sm:px-2.5 sm:py-2 desk:px-3" :class="editing ? 'bg-brand-tint' : 'bg-ground'">
     <div class="grid grid-cols-[minmax(0,1fr)_9rem] items-center gap-x-2">
-      <div class="min-w-0 py-1">
-        <p class="font-semibold [overflow-wrap:anywhere]">{{ request.text }}</p>
-        <p v-if="heldNote" class="text-sm font-semibold text-waiting">{{ heldNote }}</p>
-        <p v-else class="text-sm text-muted">{{ t('order.request.notPriced') }}</p>
+      <div class="flex min-w-0 items-center gap-2 py-1">
+        <div class="min-w-0 flex-1">
+          <p class="font-semibold [overflow-wrap:anywhere]">{{ request.text }}</p>
+          <p v-if="heldNote" class="text-sm font-semibold text-waiting">{{ heldNote }}</p>
+          <p v-else class="text-sm text-muted">{{ t('order.request.notPriced') }}</p>
+        </div>
+        <RemoveButton v-if="removable" class="-my-1.5 -mr-1" :name="request.text" @remove="emit('remove')" />
       </div>
       <QuantityControl
         :quantity="request.quantity"

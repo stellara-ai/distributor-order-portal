@@ -9,6 +9,7 @@ import type { AppLocale } from '@/shared/i18n'
 import type { Product } from '../../model'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
+import RemoveButton from './RemoveButton.vue'
 import { rowGrid } from './rowGrid'
 
 /**
@@ -28,9 +29,11 @@ const props = defineProps<{
   locked: boolean
   /** Why this line cannot be changed here: the office changed it on the order being changed. */
   heldNote?: string
+  /** On Review: one tap takes it out of the order. */
+  removable?: boolean
 }>()
 
-const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
+const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: []; remove: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -117,6 +120,7 @@ function toggleEditing() {
             <span :class="usualPill" class="h-7 text-sm">{{ t('order.usualInline', { quantity: format.quantity(usual) }) }}</span>
           </button>
         </div>
+        <RemoveButton v-if="removable" class="-my-1.5 -mr-1 self-center" :name="name" @remove="emit('remove')" />
       </div>
       <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
       <p
