@@ -146,6 +146,7 @@ Screens change the way native apps do, from one shared route stage installed onc
 - Short (about 250 ms), on transform and opacity only, and off when the device asks for reduced motion.
 - A change of the URL's query alone (a filter, the row last opened) keeps the screen in place: it is not a new screen.
 - Going back to a list shows the item last opened chosen and scrolled into view, kept in the URL (rule 3), so Back always lands where the person left.
+- Inside a screen, a checklist works the same everywhere: a tapped row is marked where it is; about a second after the last tap it slides to where done rows go and the rows below close the gap; a short Undo follows. Nothing moves under a tap in progress. Built once: a list transition in `shared/` (Vue `TransitionGroup`, React an animated list) and a hold-then-move helper; a screen uses them, it does not animate its own rows.
 
 **Why:** people know these motions from every app on their phone; they say "deeper" and "back" without words. Built once and driven by the routes, every new screen moves correctly on its first day, and no screen drifts into a motion of its own.
 

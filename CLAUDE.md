@@ -175,6 +175,7 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 **Moving between screens**
 - One shared stage moves every screen, as a phone's apps do: `RouteStage` in `src/shared/RouteStage.vue`, the rules in `src/shared/routeMotion.ts`. Each route sets `meta.depth` (a list 0, what it opens 1); screens under one tab bar share `meta.tabs` and change in place. A screen never animates its own arrival.
 - Back to a list shows the row last opened chosen (`ui-chosen`) and in view, kept in the URL.
+- A checklist marks a tapped row where it is, then about a second after the last tap slides it to where done rows go, with a short Undo: the `ui-list` transition in `src/assets/main.css` and the hold helper `useSettling` (now in the driver's Load screen; moved to `src/shared` when a second screen needs it).
 
 **Inputs on touch devices**
 - An input that filters or reveals results below it (search, add a product, pick a customer or location) opens in the shared full-screen drawer, input at the top, a search over a whole page's list included; the results keep a minimum height and say "No match for '{query}'" when empty.
