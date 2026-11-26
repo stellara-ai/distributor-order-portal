@@ -82,7 +82,7 @@ Recovery targets: daily backups kept seven days, so at most one day of data can 
 | Delivery screens, signatures on the phone, credits at the door, working without signal | Phase 3 |
 | Passkeys | Before phase 3, after a spike proves an app-built step-up check per business domain |
 | A print service that prints without a click | Phase 4, or sooner if clicking Print slows the office |
-| Accounting connector adapters (QuickBooks Online, Desktop export) | Phase 5 and 6 |
+| Accounting connector adapters (QuickBooks Online, Desktop export) | Phase 2 and 6 |
 | A dedicated Supabase project for one client | A client requires physical separation |
 | Point-in-time recovery | A day's possible loss is no longer acceptable |
 | Which system issues the pilot location's real invoices | Before the pilot week (open, owner) |
