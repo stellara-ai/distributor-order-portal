@@ -58,6 +58,7 @@
     },
     "number": "Order {reference}",
     "timeline": {
+      "delivery": "Delivery",
       "label": "History",
       "office": "Office",
       "ordered": "Ordered",

@@ -49,12 +49,15 @@ const summary = computed(() => summarizeSentOrder(props.order))
       </div>
     </header>
     <div class="scroll-fade min-h-0 flex-auto overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable] max-sm:py-2 max-sm:pr-[calc(1rem-var(--scroll-lane))] max-sm:pl-4">
-      <p class="text-base font-semibold">
-        {{ format.day(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template>
+      <p class="text-base">
+        <span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold">{{ format.day(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span>
       </p>
-      <OrderTimeline class="mt-1" :order="order" />
-      <DeliveryRecords v-if="order.signed" class="mt-2" :records="order.signed" :signature="signature" details />
       <PastOrderLines :order="order" :photos="photos" class="mt-2 border-t border-line" />
+      <!-- What happened to it, and the signature, come last: the products are what people open an order for. -->
+      <div class="mt-2 space-y-2 border-t border-line pt-3">
+        <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" details />
+        <OrderTimeline :order="order" />
+      </div>
     </div>
     <div class="flex shrink-0 flex-col gap-2 border-t border-line-strong px-5 pt-3 pb-4 max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
       <p class="flex items-baseline justify-between gap-3">
