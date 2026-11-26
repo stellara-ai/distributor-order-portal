@@ -1,0 +1,215 @@
+/**
+ * Every business setting, described once: its value, its default, what opens it, the levels that
+ * may set it (business, then a client, then a location), who may change it, whether it asks
+ * before saving, and whether a business needs it before it takes orders. The settings screens,
+ * the setup card, the server and an AI agent's tools all read this one list, so they agree.
+ *
+ * Pure, no I/O. Which table and column holds each value is the server's business, not this file's.
+ */
+
+import * as z from 'zod'
+
+import { deliverySetting } from './deliverySetting.ts'
+
+/** In the order the settings list them. Signing, what clients see and drivers come after going live. */
+export const sectionIds = ['business', 'brand', 'invoices', 'deliveries', 'users', 'printers', 'signing', 'clientsSee', 'drivers'] as const
+export type SectionId = (typeof sectionIds)[number]
+
+/** Where a value may be set; a narrower one wins over a wider one. */
+export type Level = 'business' | 'client' | 'location'
+/** Who may change it: the business's office, or Stellara setting a business up. */
+export type Editor = 'admin' | 'platform'
+
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
+const text = (max: number) => z.string().trim().min(1).max(max)
+const path = z.string().min(1).max(300)
+
+interface Spec {
+  section: SectionId
+  schema: z.ZodType
+  /** Absent: not set until someone sets it. */
+  default?: unknown
+  levels: readonly Level[]
+  editors: readonly Editor[]
+  /** Shows what will change and asks before saving: about money or numbering. */
+  risky?: boolean
+  /** Needed before the business takes orders, when it shows. */
+  required?: boolean
+  /** Shown only when this holds; a hidden setting keeps its value and is never missing. */
+  shownWhen?: (get: (key: string) => unknown) => boolean
+}
+
+const office: readonly Editor[] = ['admin', 'platform']
+const business: readonly Level[] = ['business']
+
+const specs = {
+  'business.name': { section: 'business', schema: text(120), levels: business, editors: office, required: true },
+  'business.address': { section: 'business', schema: z.array(text(120)).min(1).max(4), levels: business, editors: office, required: true },
+  'business.phone': { section: 'business', schema: text(40), levels: business, editors: office, required: true },
+  'business.email': { section: 'business', schema: z.email().max(254), levels: business, editors: office, required: true },
+  'business.timeZone': { section: 'business', schema: text(64), default: 'America/New_York', levels: business, editors: office },
+  'business.documentLanguage': { section: 'business', schema: z.enum(['en', 'es']), default: 'en', levels: ['business', 'client'], editors: office },
+
+  'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office },
+  'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office },
+  'brand.logo': { section: 'brand', schema: path, levels: business, editors: office },
+  'brand.wordmark': { section: 'brand', schema: path, levels: business, editors: office },
+  'brand.icon': { section: 'brand', schema: path, levels: business, editors: office },
+
+  'invoices.numbering': { section: 'invoices', schema: z.enum(['shared', 'per_client']), default: 'shared', levels: business, editors: office, risky: true },
+  'invoices.firstNumber': {
+    section: 'invoices',
+    schema: z.number().int().positive().max(999_999_999),
+    levels: business,
+    editors: office,
+    risky: true,
+    required: true,
+    shownWhen: (get) => get('invoices.numbering') === 'shared',
+  },
+  'invoices.clientPrefix': {
+    section: 'invoices',
+    schema: z.string().trim().regex(/^[A-Z0-9]{1,6}$/),
+    levels: ['client'],
+    editors: office,
+    risky: true,
+    shownWhen: (get) => get('invoices.numbering') === 'per_client',
+  },
+  'invoices.waitMinutes': { section: 'invoices', schema: z.number().int().min(0).max(5), default: 2, levels: business, editors: office },
+  'invoices.pacaNotice': { section: 'invoices', schema: z.string().max(1200), default: '', levels: business, editors: office, risky: true },
+  'invoices.correctionMethod': { section: 'invoices', schema: z.enum(['void_and_replace', 'revise', 'ask']), default: 'void_and_replace', levels: business, editors: office, risky: true },
+
+  'deliveries.weekdays': { section: 'deliveries', schema: z.array(z.number().int().min(0).max(6)).min(1).max(7), levels: business, editors: office, required: true },
+  'deliveries.times': { section: 'deliveries', schema: deliverySetting, levels: business, editors: office },
+  'deliveries.cutoff': { section: 'deliveries', schema: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), levels: business, editors: office },
+
+  'printers.automatic': { section: 'printers', schema: z.boolean(), default: false, levels: business, editors: office },
+
+  // Set on the business, changed for one client or one location where it differs (their pages, next).
+  'signing.clientSigns': { section: 'signing', schema: z.boolean(), default: true, levels: ['business', 'client'], editors: office },
+  'history.clientSeesChanges': { section: 'clientsSee', schema: z.boolean(), default: true, levels: ['business', 'location'], editors: office },
+  'drivers.mayInvoice': { section: 'drivers', schema: z.boolean(), default: true, levels: business, editors: office },
+} satisfies Record<string, Spec>
+
+export type SettingKey = keyof typeof specs
+export const settingKeys = Object.keys(specs) as SettingKey[]
+export const settingSpecs: Readonly<Record<SettingKey, Spec>> = specs
+
+/** What is set, at each level that applies; a key absent is not set there. */
+export interface SettingValues {
+  business: Partial<Record<SettingKey, unknown>>
+  client?: Partial<Record<SettingKey, unknown>>
+  location?: Partial<Record<SettingKey, unknown>>
+}
+
+/** The value in force: the location's, else the client's, else the business's, else the default. Only levels the setting allows count. */
+export function resolve(values: SettingValues, key: SettingKey): unknown {
+  const spec = settingSpecs[key]
+  for (const level of ['location', 'client', 'business'] as const) {
+    const set = values[level]?.[key]
+    if (spec.levels.includes(level) && set !== undefined) return set
+  }
+  return spec.default
+}
+
+const getter = (values: SettingValues) => (key: string) => (key in settingSpecs ? resolve(values, key as SettingKey) : undefined)
+
+/** Whether a setting applies, given the others. */
+export function isShown(values: SettingValues, key: SettingKey): boolean {
+  return settingSpecs[key].shownWhen?.(getter(values)) ?? true
+}
+
+/** What the business's lists hold, for what lists make required. */
+export interface SettingFacts {
+  officeUsers: number
+}
+
+export interface SectionState {
+  id: SectionId
+  /** The settings it shows now, in order. */
+  shown: SettingKey[]
+  /** Needed before taking orders and not yet set. */
+  missing: SettingKey[]
+  /** A list it needs is empty ("users": nobody in the office). */
+  emptyList: boolean
+}
+
+const isEmpty = (value: unknown) => value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
+
+/** Each section as it stands for the business: what shows, and what it still needs. */
+export function sectionStates(values: SettingValues, facts: SettingFacts): SectionState[] {
+  const atBusiness: SettingValues = { business: values.business }
+  return sectionIds.map((id) => {
+    const keys = settingKeys.filter((key) => settingSpecs[key].section === id && settingSpecs[key].levels.includes('business'))
+    const shown = keys.filter((key) => isShown(atBusiness, key))
+    const missing = shown.filter((key) => settingSpecs[key].required && isEmpty(resolve(atBusiness, key)))
+    return { id, shown, missing, emptyList: id === 'users' && facts.officeUsers === 0 }
+  })
+}
+
+/** The sections a business must complete before taking orders: those with a required setting, and Users. */
+const needingSections = new Set<SectionId>(['users', ...settingKeys.filter((key) => settingSpecs[key].required).map((key) => settingSpecs[key].section)])
+
+/** The setup card: how many of the sections that need something are done, and the next thing to do. */
+export function setupProgress(states: readonly SectionState[]): { done: number; total: number; next?: { section: SectionId; key?: SettingKey } } {
+  const needing = states.filter((state) => needingSections.has(state.id))
+  const open = needing.filter((state) => state.missing.length > 0 || state.emptyList)
+  const [first] = open
+  return {
+    done: needing.length - open.length,
+    total: needing.length,
+    ...(first ? { next: { section: first.id, ...(first.missing[0] ? { key: first.missing[0] } : {}) } } : {}),
+  }
+}
+
+export interface SettingChange {
+  key: SettingKey
+  value: unknown
+  /** Where it is set; the business unless said. */
+  level?: Level
+}
+
+export type ChangeRefusal = 'unknown' | 'not_allowed' | 'wrong_level' | 'invalid' | 'not_shown'
+
+export type ChangePlan =
+  | {
+      ok: true
+      key: SettingKey
+      level: Level
+      from: unknown
+      to: unknown
+      /** Ask before saving: it is about money or numbering. */
+      confirm: boolean
+      /** Settings this change brings into view, or takes out of it. */
+      opens: SettingKey[]
+      hides: SettingKey[]
+    }
+  | { ok: false; refusal: ChangeRefusal }
+
+/**
+ * Checks a proposed change before anything is written, and says what it will do: the screen
+ * shows it before a risky save, an agent proposes it, and the server writes only what passes.
+ */
+export function planChange(values: SettingValues, change: SettingChange, editor: Editor): ChangePlan {
+  if (!(change.key in settingSpecs)) return { ok: false, refusal: 'unknown' }
+  const spec = settingSpecs[change.key]
+  const level = change.level ?? 'business'
+  if (!spec.editors.includes(editor)) return { ok: false, refusal: 'not_allowed' }
+  if (!spec.levels.includes(level)) return { ok: false, refusal: 'wrong_level' }
+  if (!isShown(values, change.key)) return { ok: false, refusal: 'not_shown' }
+  const parsed = spec.schema.safeParse(change.value)
+  if (!parsed.success) return { ok: false, refusal: 'invalid' }
+
+  const after: SettingValues = { ...values, [level]: { ...values[level], [change.key]: parsed.data } }
+  const shownBefore = settingKeys.filter((key) => key !== change.key && isShown(values, key))
+  const shownAfter = settingKeys.filter((key) => key !== change.key && isShown(after, key))
+  return {
+    ok: true,
+    key: change.key,
+    level,
+    from: values[level]?.[change.key] ?? (level === 'business' ? spec.default : undefined),
+    to: parsed.data,
+    confirm: spec.risky === true,
+    opens: shownAfter.filter((key) => !shownBefore.includes(key)),
+    hides: shownBefore.filter((key) => !shownAfter.includes(key)),
+  }
+}
