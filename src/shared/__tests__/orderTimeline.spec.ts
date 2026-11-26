@@ -163,6 +163,17 @@ describe('the history from its records', () => {
     expect(orderTimeline(past, []).map(({ action }) => action)).toEqual(['ordered', 'invoiced'])
   })
 
+  it('adds to an older order its cancellation and an invoice taken back, from its records', () => {
+    const old: HistoryRecord[] = [
+      { at: '2026-11-25T14:00:00Z', action: 'submit_order', byName: 'Ana', byOffice: false },
+      { at: '2026-11-25T15:00:00Z', action: 'undo_confirm', byName: 'Mari', byOffice: true },
+      { at: '2026-11-25T16:00:00Z', action: 'cancel_order', byName: 'Mari', byOffice: true },
+    ]
+    const asked: PastOrder = { ...order, status: 'canceled', cancelRequest: { at: '2026-11-25T15:30:00Z', by: 'Ana' } }
+    expect(said(asked)).toEqual(['ordered Ana', 'cancelAsked Ana'])
+    expect(orderTimeline(asked, old).map(({ action, by }) => `${action} ${by}`)).toEqual(['ordered Ana', 'invoiceUndone Mari', 'cancelAsked Ana', 'canceled Mari'])
+  })
+
   it('tells an older order from the order itself', () => {
     const old: HistoryRecord[] = [{ at: '2026-11-24T14:00:00Z', action: 'submit_order', byName: 'Ana', byOffice: false }]
     expect(orderTimeline(order, old)).toEqual(orderTimeline(order))

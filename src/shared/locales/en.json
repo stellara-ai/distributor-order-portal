@@ -80,7 +80,7 @@
       "day": "Day {from} → {to}",
       "time": "Time {from} → {to}",
       "note": "Note changed",
-      "canceled": "Canceled",
+      "canceled": "Cancellation approved",
       "invoiceUndone": "Invoice undone"
     },
     "back": "Back",

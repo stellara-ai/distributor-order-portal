@@ -80,7 +80,7 @@
       "day": "Día {from} → {to}",
       "time": "Hora {from} → {to}",
       "note": "Nota cambiada",
-      "canceled": "Cancelado",
+      "canceled": "Cancelación aprobada",
       "invoiceUndone": "Factura deshecha"
     },
     "back": "Atrás",

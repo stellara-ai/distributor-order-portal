@@ -196,9 +196,14 @@ function recordEntries(order: PastOrder, records: readonly HistoryRecord[]): Tim
  */
 export function orderTimeline(order: PastOrder, records?: readonly HistoryRecord[]): TimelineEntry[] {
   if (records && records.length === 0) return summaryTimeline(order).filter(({ action }) => MILESTONES.has(action))
-  // Records keep each step's order from 2026-11-26; an order sent before then tells its own story.
+  // Records keep each step's order from 2026-11-26; an order sent before then tells its own story, and its
+  // records add what the order cannot say: when it was canceled, and an invoice taken back.
   if (records?.some(({ action, after }) => action === 'submit_order' && after)) return recordEntries(order, records)
-  return summaryTimeline(order)
+  const told = (records ?? []).flatMap((record): TimelineEntry[] => {
+    const action = stepActions[record.action]
+    return action === 'canceled' || action === 'invoiceUndone' ? [{ at: record.at, ...(record.byName ? { by: record.byName } : {}), action }] : []
+  })
+  return [...summaryTimeline(order), ...told].sort((a, b) => a.at.localeCompare(b.at))
 }
 
 function summaryTimeline(order: PastOrder): TimelineEntry[] {

@@ -41,7 +41,8 @@ const days = computed(() => {
 /** Each kind of event in the colours of the badges and flags: sent blue, invoiced green, changed teal, a problem red or amber, the rest neutral. */
 const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> = {
   ordered: { icon: 'send', tone: 'bg-new-tint text-new' },
-  canceled: { icon: 'close', tone: 'bg-problem-tint text-problem' },
+  // Asked is a light red; approved, final, is solid.
+  canceled: { icon: 'close', tone: 'bg-problem text-ground' },
   invoiceUndone: { icon: 'repeat', tone: 'bg-well text-ink' },
   changed: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
   productsChanged: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
