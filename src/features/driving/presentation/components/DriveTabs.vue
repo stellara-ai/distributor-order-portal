@@ -1,29 +1,46 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type LocationQueryRaw, RouterLink } from 'vue-router'
 
-import AppIcon from '@/shared/AppIcon.vue'
+import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 
-/** The driver's two places, always at the bottom under the thumb: what to load, and where to go. */
+/**
+ * The driver's two places, always at the bottom under the thumb: what to load, and where to go.
+ * The open one is plain to see without colour: a filled pill behind its icon and a bold name; in
+ * high contrast the pill is solid and the name underlined.
+ */
 defineProps<{ query: LocationQueryRaw }>()
 const { t } = useI18n()
 
-const tab = 'pressable flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-sm font-semibold'
+const tabs = computed<{ name: string; icon: IconName; label: string }[]>(() => [
+  { name: 'drive-load', icon: 'box', label: t('drive.load.tab') },
+  { name: 'drive-stops', icon: 'truck', label: t('drive.stops.tab') },
+])
 </script>
 
 <template>
   <nav
-    class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-chosen pb-[env(safe-area-inset-bottom,0px)]"
+    class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-chosen pb-[env(safe-area-inset-bottom,0px)] hc:border-t-2 hc:border-ink"
     :aria-label="t('drive.tabs')"
   >
     <div class="mx-auto flex max-w-2xl">
-      <RouterLink :to="{ name: 'drive-load', query }" :class="tab" class="text-muted" exact-active-class="!text-brand-text">
-        <AppIcon name="box" :size="28" />
-        <span>{{ t('drive.load.tab') }}</span>
-      </RouterLink>
-      <RouterLink :to="{ name: 'drive-stops', query }" :class="tab" class="text-muted" exact-active-class="!text-brand-text">
-        <AppIcon name="truck" :size="28" />
-        <span>{{ t('drive.stops.tab') }}</span>
+      <RouterLink v-for="tab in tabs" :key="tab.name" v-slot="{ href, navigate, isExactActive }" :to="{ name: tab.name, query }" custom>
+        <a
+          :href="href"
+          class="pressable flex min-h-16 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-sm"
+          :class="isExactActive ? 'font-bold text-ink' : 'font-semibold text-muted'"
+          :aria-current="isExactActive ? 'page' : undefined"
+          @click="navigate"
+        >
+          <span
+            class="flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-150"
+            :class="isExactActive ? 'bg-brand-tint text-brand-text hc:bg-ink hc:text-ground' : ''"
+          >
+            <AppIcon :name="tab.icon" :size="26" />
+          </span>
+          <span :class="isExactActive ? 'hc:underline hc:decoration-2 hc:underline-offset-4' : ''">{{ tab.label }}</span>
+        </a>
       </RouterLink>
     </div>
   </nav>

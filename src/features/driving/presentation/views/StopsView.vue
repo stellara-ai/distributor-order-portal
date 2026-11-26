@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 import { stopItems, stopsOf } from '@core/pickList'
 import { useOrdersQuery } from '../../data/queries'
@@ -19,6 +20,19 @@ const orders = useOrdersQuery(day)
 
 const stops = computed(() => stopsOf(orders.data.value ?? []))
 const left = computed(() => stops.value.filter((stop) => !stop.delivered).length)
+/** The place last opened from here, kept in the address so going back shows it chosen. */
+const route = useRoute()
+const lastOpened = computed(() => (typeof route.query.stop === 'string' ? route.query.stop : undefined))
+// Back on the list, the place last opened is brought into view.
+watch(
+  () => (orders.isPending.value ? undefined : lastOpened.value),
+  async (place) => {
+    if (!place) return
+    await nextTick()
+    document.querySelector(`[data-place="${CSS.escape(place)}"]`)?.scrollIntoView({ block: 'center' })
+  },
+  { immediate: true },
+)
 const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: 'numeric', minute: '2-digit' }))
 </script>
 
@@ -38,7 +52,7 @@ const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: 'nume
     <template v-else>
       <p class="mt-5 text-lg font-semibold" role="status">{{ left === 0 ? t('drive.stops.allDone') : t('drive.stops.left', left) }}</p>
       <ol class="mt-3 space-y-3">
-        <li v-for="(stop, index) in stops" :key="stop.key">
+        <li v-for="(stop, index) in stops" :key="stop.key" :data-place="stop.location.id">
           <StopCard
             :to="{ name: 'drive-stop', params: { place: stop.location.id }, query: dayQuery }"
             :number="index + 1"
@@ -51,6 +65,7 @@ const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: 'nume
             :no-invoice="stop.delivered ? 0 : stop.orders.filter((order) => !order.invoiced).length"
             :delivered="stop.delivered"
             :next="index === 0 && !stop.delivered"
+            :chosen="lastOpened === stop.location.id && (!stop.delivered || !stops.some((other) => other.location.id === stop.location.id && !other.delivered))"
             :delivered-at="stop.deliveredAt && clock.format(new Date(stop.deliveredAt))"
           />
         </li>

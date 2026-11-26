@@ -628,7 +628,9 @@
       "special": "Pedido especial",
       "other": "Otros",
       "changed": "Cambió",
-      "notSaved": "No se guardó. Revise la señal y toque otra vez."
+      "notSaved": "No se guardó. Revise la señal y toque otra vez.",
+      "loadAll": "Marcar todo cargado",
+      "unloadAll": "Quitar todas las marcas"
     },
     "stops": {
       "tab": "Entregar",

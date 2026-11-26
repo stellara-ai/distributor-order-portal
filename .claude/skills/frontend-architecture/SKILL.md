@@ -40,7 +40,7 @@ The framework skills' examples sometimes fetch inside a component or a store, or
 | "Review", "audit", "check the architecture" | Review | `references/review-checklist.md` |
 | An existing app that does not follow the rules | Retrofit | `references/retrofit.md`. If the project has a migration file, read it first and resume from it |
 
-## The six rules
+## The seven rules
 
 ### 1. Feature folders, and one direction for imports
 
@@ -131,6 +131,23 @@ Where they live: the drawer is a shared component (`shared/ui/`); the keep-visib
 A screen counts as done only after it was tried on iPhone Safari, iPhone Chrome and Android Chrome with the keyboard open, including a search that finds nothing.
 
 **Why:** on iPhone the keyboard does not shrink the page, it covers it, so a list under a search collapses or hides behind the keyboard and a field near the bottom disappears. Android resizes the page instead. A fix made per screen and per browser is forgotten on the next screen; one pattern per kind of input is not. The empty message keeps the screen from jumping and tells the person why nothing is there.
+
+### 7. Moving between screens: like a phone's own apps, built once
+
+Screens change the way native apps do, from one shared route stage installed once in `app` (Vue: a `RouterView` inside a `Transition`; React: the router's outlet in an animation wrapper). A screen never animates its own arrival.
+
+| Between | Motion |
+|---|---|
+| A list and what it opens (deeper), and back | **Push:** the new screen slides in from the trailing edge over the old one; Back slides it away the same way |
+| Tabs under one tab bar | **None:** the tab changes in place, as on iOS and Android |
+| Anything else | A short slide and fade |
+
+- Each route declares how deep it sits (`meta.depth`: a list 0, what it opens 1, and on) and, for screens under one tab bar, the bar's name (`meta.tabs`). The stage picks the motion from those; nothing is decided screen by screen.
+- Short (about 250 ms), on transform and opacity only, and off when the device asks for reduced motion.
+- A change of the URL's query alone (a filter, the row last opened) keeps the screen in place: it is not a new screen.
+- Going back to a list shows the item last opened chosen and scrolled into view, kept in the URL (rule 3), so Back always lands where the person left.
+
+**Why:** people know these motions from every app on their phone; they say "deeper" and "back" without words. Built once and driven by the routes, every new screen moves correctly on its first day, and no screen drifts into a motion of its own.
 
 ## The lint config carries rules 1, 2 and 4
 

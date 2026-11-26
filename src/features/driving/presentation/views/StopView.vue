@@ -42,7 +42,8 @@ const mayInvoice = computed(() => session.data.value?.mayInvoice === true)
 /** Orders here that can be invoiced now. */
 const toInvoice = computed(() => (mayInvoice.value ? (open.value?.orders ?? []).filter((order) => order.status === 'sent' && !order.needsPrice) : []))
 const invoice = (list: { reference: string; revision: number }[]) => invoicing.mutate(list.map(({ reference, revision }) => ({ reference, revision })))
-const back = computed(() => ({ name: 'drive-stops', query: dayQuery.value }))
+// Back on the list, this place shows chosen.
+const back = computed(() => ({ name: 'drive-stops', query: { ...dayQuery.value, stop: props.place } }))
 
 const map = computed(() => {
   const address = location.value?.address.join(', ')

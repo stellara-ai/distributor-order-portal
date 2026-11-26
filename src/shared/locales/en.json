@@ -628,7 +628,9 @@
       "special": "Special request",
       "other": "Other",
       "changed": "Changed",
-      "notSaved": "Not saved. Check the signal and tap again."
+      "notSaved": "Not saved. Check the signal and tap again.",
+      "loadAll": "Mark all loaded",
+      "unloadAll": "Clear all ticks"
     },
     "stops": {
       "tab": "Deliver",
