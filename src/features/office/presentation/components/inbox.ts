@@ -64,6 +64,11 @@ export function needsPrice(order: OfficeOrder): boolean {
 export const inboxFilters = ['ready', 'needsLook', 'confirmed', 'all'] as const
 export type InboxFilter = (typeof inboxFilters)[number]
 
+/** The view named in the page's address (`?view=`), so going back or reloading returns to it. Undefined when none is named. */
+export function filterIn(query: Record<string, unknown>): InboxFilter | undefined {
+  return inboxFilters.find((choice) => choice === query.view)
+}
+
 /** New, with nothing unpriced, not late, and not asked to be canceled: safe to confirm with the others. */
 export function isReady(order: OfficeOrder, today: IsoDate | undefined): boolean {
   return order.status === 'sent' && !needsALook(order) && !isLate(order, today) && !cancelAsked(order) && hasSomethingToInvoice(order)

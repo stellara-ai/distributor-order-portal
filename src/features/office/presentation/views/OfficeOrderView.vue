@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
 import { useDesk } from '@/shared/useDesk'
-import { isLate, nextToConfirm, sortOrders } from '../components/inbox'
+import { filterIn, isLate, nextToConfirm, sortOrders } from '../components/inbox'
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
@@ -25,10 +25,15 @@ const props = defineProps<{ reference: string }>()
 
 const { t, locale } = useI18n()
 const router = useRouter()
+const route = useRoute()
 const office = useOffice()
 const desk = useDesk()
 
-watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { order: props.reference } }), {
+/** The view of All orders this order was opened from: back, and the next order, keep it. */
+const view = computed(() => filterIn(route.query))
+const list = computed(() => ({ name: 'office-all', query: view.value ? { view: view.value } : {} }))
+
+watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { order: props.reference, ...(view.value ? { view: view.value } : {}) } }), {
   immediate: true,
 })
 
@@ -43,13 +48,13 @@ async function confirm(reference: string) {
   const next = nextToConfirm(listed, reference)
   const ok = await office.confirmOne(reference)
   if (!ok || reference !== props.reference) return
-  if (next) router.replace({ name: 'office-order', params: { reference: next.reference } })
-  else router.push({ name: 'office-all' })
+  if (next) router.replace({ name: 'office-order', params: { reference: next.reference }, query: route.query })
+  else router.push(list.value)
 }
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.orderRef', { reference })" :back="{ name: 'office-all' }">
+  <OfficeLayout :title="t('office.orderRef', { reference })" :back="list">
     <template v-if="invoice.state.value?.kind === 'ready'" #actions>
       <InvoicePrinting :key="reference" :reference="reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
     </template>

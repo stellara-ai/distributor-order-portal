@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { batchTotals, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, otherFlags, progress, sortOrders } from '../inbox'
+import { batchTotals, filterIn, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, otherFlags, progress, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -344,5 +344,15 @@ describe('what invoicing several orders takes', () => {
       order('c', { products: [[50, 1000]], location: at('banquets', 'Hotel') }),
     ]
     expect(batchTotals(list)).toEqual({ total: 500, clients: 2 })
+  })
+})
+
+describe('the view named in the address', () => {
+  it('is one of the four, or none', () => {
+    expect(filterIn({ view: 'ready' })).toBe('ready')
+    expect(filterIn({ view: 'needsLook', order: '1042' })).toBe('needsLook')
+    expect(filterIn({ view: 'nonsense' })).toBeUndefined()
+    expect(filterIn({ view: ['ready'] })).toBeUndefined()
+    expect(filterIn({})).toBeUndefined()
   })
 })
