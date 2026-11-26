@@ -443,6 +443,12 @@ html:has(.office-desk) {
     outline-offset: 2px;
   }
 
+  /* A list row the app moves focus to, for screen readers, is not a control: no ring around it.
+     What is chosen shows by its own fill (`ui-chosen`). */
+  li[tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+
   /* On the bar, the ring takes the bar's own text colour: the business's colour may be the bar itself. */
   .bg-bar :focus-visible:not(dialog *) {
     outline-color: var(--brand-on-bar);

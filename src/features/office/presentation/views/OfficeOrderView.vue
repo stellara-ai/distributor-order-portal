@@ -11,7 +11,7 @@ import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
-import { useSignatureQuery } from '../../data/queries'
+import { useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
@@ -40,6 +40,7 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { or
 const order = computed(() => office.all.value.find((item) => item.reference === props.reference))
 const editing = useLineEditing(order)
 const invoice = useInvoice(order)
+const steps = useOrderHistoryQuery(order)
 const signature = useSignatureQuery(computed(() => order.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
 
 async function confirm(reference: string) {
@@ -78,6 +79,7 @@ async function confirm(reference: string) {
         :today="office.today.value"
         :day-move="office.dayMove.value"
         :signature="signature.data.value"
+        :records="steps.data.value ?? undefined"
         :editing="editing"
         number-in-title
         @move="office.moveDay(order, $event)"

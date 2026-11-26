@@ -17,9 +17,10 @@ import type { OfficeOrder } from '../../model'
 import type { LineEditing } from '../../model/lines'
 import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
-import ChefChanges from './ChefChanges.vue'
 import type { DayMove } from './dayMove'
 import DeliveryRecords from '@/shared/DeliveryRecords.vue'
+import OrderTimeline from '@/shared/OrderTimeline.vue'
+import type { HistoryRecord } from '@/shared/orderHistory'
 import DeliveryNotice from './DeliveryNotice.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFlags from './OrderFlags.vue'
@@ -43,6 +44,8 @@ const props = defineProps<{
   editing: LineEditing
   /** The screen's title already says the order's number. */
   numberInTitle?: boolean
+  /** Its recorded steps, where read. */
+  records?: readonly HistoryRecord[]
 }>()
 const emit = defineEmits<{ move: [day: IsoDate] }>()
 
@@ -112,40 +115,27 @@ function rowKey(row: EditorLine): string {
         </p>
         <SenderContact ref="contact" :order="order" />
         <OrderFlags class="mt-2" :flags="flags" />
-        <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ t('office.deliveredOn', { time: format.dateTime(order.deliveredAt) }) }}</p>
       </div>
     </header>
 
     <DeliveryNotice :order="order" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
-    <dl class="mt-4 grid grid-cols-2 gap-y-3 rounded-lg bg-well p-4 max-sm:mt-2 max-sm:px-3 max-sm:py-2">
-      <div>
-        <dt class="quiet-label">{{ t('office.due') }}</dt>
-        <dd class="mt-0.5 text-lg leading-snug font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">
-          <span class="block">{{ deliveryLabel }}</span>
-          <span v-if="order.deliveryTime" class="block"><DeliveryTimeText :time="order.deliveryTime" /></span>
-        </dd>
-      </div>
-      <div class="border-l border-line-strong pl-5">
-        <dt class="quiet-label">{{ t('office.productsLabel') }}</dt>
-        <dd class="tabular mt-0.5 text-lg leading-snug font-semibold">{{ summary.productCount }}</dd>
-      </div>
-      <!-- In the chef's own words and line breaks, before the lines: it may say where to deliver or what to substitute. -->
-      <div v-if="order.note" class="col-span-2 border-t border-line-strong pt-3">
-        <dt class="quiet-label">{{ t('office.chef.note') }}</dt>
-        <dd class="mt-0.5 max-w-prose whitespace-pre-line [overflow-wrap:anywhere]">{{ order.note }}</dd>
-      </div>
-    </dl>
+    <!-- One line, as on the client's screen: when it goes, red when late. The chef's note follows, before the lines: it may say where to deliver or what to substitute. -->
+    <p class="mt-4 text-base max-sm:mt-2">
+      <span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">{{ deliveryLabel }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span>
+    </p>
+    <div v-if="order.note" class="mt-2 rounded-lg bg-well px-4 py-3 max-sm:px-3 max-sm:py-2">
+      <p class="quiet-label">{{ t('office.chef.note') }}</p>
+      <p class="mt-0.5 max-w-prose whitespace-pre-line [overflow-wrap:anywhere]">{{ order.note }}</p>
+    </div>
 
     <CancelAsked :order="order" />
-    <DeliveryRecords v-if="order.signed" class="mt-4" :records="order.signed" :signature="signature" :new-name="order.newSigner" />
-    <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"
       class="mt-5 max-sm:mt-2 max-sm:pb-0 grid gap-x-3 pr-3 pb-1.5 wider:mt-6 wider:pb-2 quiet-label"
     >
       <span class="text-right">{{ t('office.lines.quantity') }}</span>
       <span class="flex justify-between gap-3">
-        <span>{{ t('office.lines.product') }}</span>
+        <span>{{ t('office.lines.products', { count: summary.productCount }) }}</span>
         <span>{{ t('office.lines.amount') }}</span>
       </span>
     </div>
@@ -209,6 +199,12 @@ function rowKey(row: EditorLine): string {
       <AppIcon name="plus" :size="20" />
       <span>{{ t('office.picker.add') }}</span>
     </button>
+
+    <!-- What happened to it, and the signature, come after the lines, as on the client's screen. -->
+    <div class="mt-5 space-y-2 border-t border-line pt-3">
+      <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" details />
+      <OrderTimeline :order="order" :records="records" />
+    </div>
 
     <LineEditor ref="editor" :order="order" :editing="editing" />
   </article>

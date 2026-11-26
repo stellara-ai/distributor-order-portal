@@ -57,9 +57,32 @@
       "back": "Volver"
     },
     "number": "Pedido {reference}",
-    "sentOn": "Enviado {time}",
-    "sentBy": "por {name}",
-    "deliveredOn": "Entregado {time}",
+    "timeline": {
+      "delivery": "Entrega",
+      "notCheckedTag": "Sin revisar",
+      "label": "Historial",
+      "office": "Oficina",
+      "ordered": "Pedido",
+      "changed": "Cambiado",
+      "cancelAsked": "Cancelación pedida",
+      "cancelDeclined": "Pedido mantenido",
+      "productsChanged": "Productos cambiados",
+      "dayChanged": "Día cambiado",
+      "invoiced": "Facturado",
+      "signedEarly": "Firmado antes de la entrega",
+      "signed": "Firmado, llegó todo",
+      "signedWithProblems": "Firmado, con problemas",
+      "signedNotChecked": "Firmado, sin revisar",
+      "deliveredOnPaper": "Entregado, firmado en papel",
+      "delivered": "Entregado",
+      "instead": "en lugar de {name}",
+      "removed": "{name} quitado",
+      "day": "Día {from} → {to}",
+      "time": "Hora {from} → {to}",
+      "note": "Nota cambiada",
+      "canceled": "Cancelación aprobada",
+      "invoiceUndone": "Factura deshecha"
+    },
     "back": "Atrás",
     "close": "Cerrar",
     "location": {
@@ -295,15 +318,12 @@
     "orderRef": "Pedido {reference}",
     "view": "Ver",
     "partial": "Parcial",
-    "deliveredOn": "Entregado {time}",
-    "due": "Para",
-    "productsLabel": "Productos",
     "lines": {
       "quantity": "Cant.",
-      "product": "Producto",
       "unit": "Unidad",
       "price": "Precio",
-      "amount": "Importe"
+      "amount": "Importe",
+      "products": "Productos ({count})"
     },
     "confirmShort": "Facturar",
     "confirmNext": "Facturar y seguir",
@@ -424,15 +444,7 @@
       "failed": "No se guardó. Inténtelo de nuevo."
     },
     "chef": {
-      "title": "Cambiado por {name}, {time}",
-      "fromTo": "{from} → {to}",
-      "added": "Agregado: {quantity}",
-      "removed": "Quitado: {quantity}",
-      "day": "Día de entrega",
-      "note": "Nota",
-      "noteAdded": "Agregada",
-      "noteChanged": "Cambiada",
-      "noteRemoved": "Quitada"
+      "note": "Nota"
     },
     "keyboard": {
       "title": "Atajos de teclado",
@@ -567,8 +579,7 @@
     "offline": "Sin conexión. Su firma sigue aquí: guarde de nuevo cuando vuelva.",
     "closed": "No se guardó. Ya se firmó o cambió.",
     "failed": "No se guardó. Inténtelo de nuevo.",
-    "by": "Firmó {name}, {time}",
-    "onPaper": "Firmada en papel, {time}"
+    "by": "Firmó {name}, {time}"
   },
   "profile": {
     "title": "Perfil",

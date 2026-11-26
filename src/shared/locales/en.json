@@ -57,9 +57,32 @@
       "back": "Go back"
     },
     "number": "Order {reference}",
-    "sentOn": "Sent {time}",
-    "sentBy": "by {name}",
-    "deliveredOn": "Delivered {time}",
+    "timeline": {
+      "delivery": "Delivery",
+      "notCheckedTag": "Not checked",
+      "label": "History",
+      "office": "Office",
+      "ordered": "Ordered",
+      "changed": "Changed",
+      "cancelAsked": "Cancellation asked",
+      "cancelDeclined": "Order kept",
+      "productsChanged": "Products changed",
+      "dayChanged": "Day changed",
+      "invoiced": "Invoiced",
+      "signedEarly": "Signed before delivery",
+      "signed": "Signed, all received",
+      "signedWithProblems": "Signed, with problems",
+      "signedNotChecked": "Signed, not checked",
+      "deliveredOnPaper": "Delivered, signed on paper",
+      "delivered": "Delivered",
+      "instead": "instead of {name}",
+      "removed": "{name} removed",
+      "day": "Day {from} → {to}",
+      "time": "Time {from} → {to}",
+      "note": "Note changed",
+      "canceled": "Cancellation approved",
+      "invoiceUndone": "Invoice undone"
+    },
     "back": "Back",
     "close": "Close",
     "location": {
@@ -295,15 +318,12 @@
     "orderRef": "Order {reference}",
     "view": "View",
     "partial": "Partial",
-    "deliveredOn": "Delivered {time}",
-    "due": "Due",
-    "productsLabel": "Products",
     "lines": {
       "quantity": "Qty",
-      "product": "Product",
       "unit": "Unit",
       "price": "Price",
-      "amount": "Amount"
+      "amount": "Amount",
+      "products": "Products ({count})"
     },
     "confirmShort": "Invoice",
     "confirmNext": "Invoice and next",
@@ -424,15 +444,7 @@
       "failed": "Not saved. Try again."
     },
     "chef": {
-      "title": "Changed by {name}, {time}",
-      "fromTo": "{from} → {to}",
-      "added": "Added: {quantity}",
-      "removed": "Removed: {quantity}",
-      "day": "Delivery day",
-      "note": "Note",
-      "noteAdded": "Added",
-      "noteChanged": "Changed",
-      "noteRemoved": "Removed"
+      "note": "Note"
     },
     "keyboard": {
       "title": "Keyboard shortcuts",
@@ -567,8 +579,7 @@
     "offline": "No connection. Your signature is still here: save again when it returns.",
     "closed": "Not saved. It was signed or changed meanwhile.",
     "failed": "Not saved. Try again.",
-    "by": "Signed by {name}, {time}",
-    "onPaper": "Signed on paper, {time}"
+    "by": "Signed by {name}, {time}"
   },
   "profile": {
     "title": "Profile",

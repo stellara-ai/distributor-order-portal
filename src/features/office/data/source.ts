@@ -1,3 +1,4 @@
+import type { HistoryRecord } from '@/shared/orderHistory'
 import { inject, type InjectionKey } from 'vue'
 
 import type { DeliveryTimeSetting } from '@core/delivery'
@@ -37,6 +38,8 @@ export interface OfficeSource {
   getInvoice(reference: string): Promise<OfficeInvoice | null>
   /** A link to a signature, good for a while. */
   signatureLink(path: string): Promise<string>
+  /** The order's recorded steps as this person may read them; null where none are kept (the prototype). */
+  orderHistory(locationId: string, reference: string): Promise<HistoryRecord[] | null>
   /** A link to an invoice's PDF, good for a while. */
   invoiceLink(path: string): Promise<string>
   /** Invoices that should have printed by themselves and were not sent, until someone prints them. */

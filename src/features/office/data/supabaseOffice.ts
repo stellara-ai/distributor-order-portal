@@ -8,6 +8,7 @@ import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
 import { fileLink } from '@/shared/api/files'
+import { readOrderHistory } from '@/shared/api/orderHistory'
 import { callUseCase } from '@/shared/api/useCase'
 import { isIssuedHere, latestCopy, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
 import { UndoExpiredError } from '@core/orderStatus'
@@ -137,6 +138,7 @@ export function createSupabaseOffice(): OfficeSource {
       return printerRows.parse(data).map(({ id, name, is_default: isDefault }) => ({ id, name, isDefault }))
     },
     signatureLink: (path) => fileLink('delivery-proofs', path),
+    orderHistory: readOrderHistory,
     invoiceLink: (path) => fileLink('invoices', path),
     async listPrintProblems() {
       const { business } = await placeOf('admin')

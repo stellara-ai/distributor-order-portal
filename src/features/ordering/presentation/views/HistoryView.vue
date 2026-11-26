@@ -7,7 +7,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
 import { invoiceLinkState } from '@/shared/invoiceLink'
 import { useDesk } from '@/shared/useDesk'
-import { useHistoryQuery, useInvoiceLinkQuery, useSignatureQuery } from '../../data/queries'
+import { useHistoryQuery, useInvoiceLinkQuery, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
 import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
@@ -108,6 +108,7 @@ useHistoryKeys({ listed, selected, desk, select: openOrder })
 /** On a phone in its drawer, on a desk beside the list. */
 const opened = computed(() => (desk.value ? selected.value : drawerOrder.value))
 const signature = useSignatureQuery(computed(() => opened.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
+const steps = useOrderHistoryQuery(opened)
 const invoiceLink = useInvoiceLinkQuery(computed(() => (typeof opened.value?.invoice === 'object' ? opened.value.invoice.path : undefined)))
 
 /** What the chef may do with an order, wherever it is open. */
@@ -120,6 +121,7 @@ function offers(past: PastOrder) {
     canOrderAgain: !sendState.locked.value && !order.change.value,
     withdrawFailed: cancel.withdrawFailed.value === past.reference,
     signature: past.signed ? signature.data.value : undefined,
+    records: past.reference === opened.value?.reference ? (steps.data.value ?? undefined) : undefined,
     invoice: invoiceLinkState(past.invoice, invoiceLink.data.value, invoiceLink.isError.value),
   }
 }

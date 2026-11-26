@@ -1,0 +1,230 @@
+import { orderDifferences } from '@core/chefChanges'
+import type { DeliveryTime } from '@core/delivery'
+import type { Thousandths } from '@core/money'
+import type { LocalizedText, PastOrder } from '@core/order'
+import type { RemovalReason } from '@core/orderChanges'
+import type { IsoDate } from '@core/ordering'
+import type { Outcome, Problem } from '@core/signing'
+
+import type { HistoryRecord, OrderSnapshot } from './orderHistory'
+
+/** What happened to an order. Each is said the same way: when, who, what. */
+export type TimelineAction =
+  | 'ordered'
+  | 'canceled'
+  | 'invoiceUndone'
+  | 'changed'
+  | 'cancelAsked'
+  | 'cancelDeclined'
+  | 'productsChanged'
+  | 'dayChanged'
+  | 'invoiced'
+  | 'signedEarly'
+  | 'signed'
+  | 'signedWithProblems'
+  | 'signedNotChecked'
+  | 'deliveredOnPaper'
+  | 'delivered'
+
+/** A product by its names, or a request by the words the chef wrote. */
+export type ChangedItem = LocalizedText | string
+
+/** One thing a change did, in as few words as the screen can say it. */
+export type ChangeDetail =
+  | { kind: 'quantity'; item: ChangedItem; from: Thousandths; to: Thousandths }
+  | { kind: 'added'; item: ChangedItem; quantity: Thousandths; instead?: ChangedItem }
+  | { kind: 'removed'; item: ChangedItem; reason?: RemovalReason }
+  | { kind: 'day'; from: IsoDate; to: IsoDate }
+  | { kind: 'time'; from?: DeliveryTime; to?: DeliveryTime }
+  | { kind: 'note' }
+  | { kind: 'price'; item: ChangedItem; from: number | null; to: number | null }
+
+export interface TimelineEntry {
+  /** ISO timestamp. */
+  at: string
+  /** The person; absent when it was the office. */
+  by?: string
+  action: TimelineAction
+  /** What changed, for a change. */
+  details?: ChangeDetail[]
+}
+
+/** Office changes this close together are one sitting, said as one entry. */
+const SITTING_MS = 5 * 60_000
+
+const signedAs: Record<Outcome, TimelineAction> = {
+  all_received: 'signed',
+  exceptions: 'signedWithProblems',
+  not_checked: 'signedNotChecked',
+  signed_on_paper: 'deliveredOnPaper',
+  signed_early: 'signedEarly',
+}
+
+/** A quantity change, or what reads better than one: added from nothing, or taken out. */
+function quantityDetail(item: ChangedItem, from: Thousandths, to: Thousandths): ChangeDetail {
+  if (from === 0) return { kind: 'added', item, quantity: to }
+  return to === 0 ? { kind: 'removed', item } : { kind: 'quantity', item, from, to }
+}
+
+/** What the chef changed, from the order as first sent to the order as the chef left it. */
+function chefDetails(order: PastOrder): ChangeDetail[] {
+  if (!order.chefChange) return []
+  const { lines, requests, day, time, note } = orderDifferences(order.chefChange.before, order)
+  return [
+    ...lines.map(({ line, from, to }) => quantityDetail(line.name, from, to)),
+    ...requests.map(({ request, from, to }) => quantityDetail(request.text, from, to)),
+    ...(day ? [{ kind: 'day' as const, ...day }] : []),
+    ...(time ? [{ kind: 'time' as const, ...(time.from ? { from: time.from } : {}), ...(time.to ? { to: time.to } : {}) }] : []),
+    ...(note ? [{ kind: 'note' as const }] : []),
+  ]
+}
+
+/** What the office changed on the lines, each when it did it, grouped into sittings. */
+function officeEntries(order: PastOrder): TimelineEntry[] {
+  const all = [
+    ...order.lines.map((line) => ({ id: line.productId, item: line.name as ChangedItem, line })),
+    ...order.requests.map((request) => ({ id: request.id, item: request.text as ChangedItem, line: request })),
+  ]
+  const named = new Map(all.map(({ id, item }) => [id, item]))
+  const changes = all
+    .flatMap(({ item, line }): { at: string; detail: ChangeDetail }[] => {
+      if (line.added) {
+        const instead = line.added.substitutes ? named.get(line.added.substitutes) : undefined
+        return [{ at: line.added.at, detail: { kind: 'added', item, quantity: line.quantity, ...(instead ? { instead } : {}) } }]
+      }
+      if (!line.change) return []
+      const detail: ChangeDetail =
+        line.quantity === 0 ? { kind: 'removed', item, ...(line.change.reason ? { reason: line.change.reason } : {}) } : { kind: 'quantity', item, from: line.change.originalQuantity, to: line.quantity }
+      return [{ at: line.change.changedAt, detail }]
+    })
+    .sort((a, b) => a.at.localeCompare(b.at))
+  const sittings: TimelineEntry[] = []
+  for (const { at, detail } of changes) {
+    const last = sittings.at(-1)
+    if (last && Date.parse(at) - Date.parse(last.at) <= SITTING_MS) {
+      last.at = at
+      last.details?.push(detail)
+    } else sittings.push({ at, action: 'productsChanged', details: [detail] })
+  }
+  return sittings
+}
+
+/** Signed and delivered, from the order's own records of the door. */
+function doorEntries(order: PastOrder): TimelineEntry[] {
+  const entries: TimelineEntry[] = (order.signed ?? []).map((record) => ({ at: record.signedAt, ...(record.signerName ? { by: record.signerName } : {}), action: signedAs[record.outcome] }))
+  // Delivered without a record of it: the office marked it.
+  if (order.deliveredAt && !(order.signed ?? []).some(({ outcome }) => outcome !== 'signed_early')) entries.push({ at: order.deliveredAt, action: 'delivered' })
+  return entries
+}
+
+const MILESTONES: ReadonlySet<TimelineAction> = new Set(['ordered', 'invoiced', 'signedEarly', 'signed', 'signedWithProblems', 'signedNotChecked', 'deliveredOnPaper', 'delivered'])
+
+type SnapshotItem = OrderSnapshot['items'][number]
+const itemKey = (item: SnapshotItem) => item.product_id ?? `request:${item.name_en}`
+const itemName = (item: SnapshotItem): ChangedItem => (item.product_id ? { en: item.name_en, es: item.name_es } : item.name_en)
+
+/** What one step did, from the order before it to the order it left. */
+export function snapshotDetails(before: OrderSnapshot, after: OrderSnapshot): ChangeDetail[] {
+  const earlier = new Map(before.items.map((item) => [itemKey(item), item]))
+  const later = new Map(after.items.map((item) => [itemKey(item), item]))
+  const byId = new Map(after.items.map((item) => [item.id, item]))
+  const details: ChangeDetail[] = []
+  for (const key of new Set([...earlier.keys(), ...later.keys()])) {
+    const was = earlier.get(key)
+    const is = later.get(key)
+    const item = itemName((is ?? was) as SnapshotItem)
+    const from = was?.quantity ?? 0
+    const to = is?.quantity ?? 0
+    if (from === 0 && to > 0) {
+      const instead = is?.substitutes ? byId.get(is.substitutes) : undefined
+      details.push({ kind: 'added', item, quantity: to, ...(instead ? { instead: itemName(instead) } : {}) })
+    } else if (from > 0 && to === 0) {
+      const reason = is?.removal_reason as RemovalReason | null | undefined
+      details.push({ kind: 'removed', item, ...(reason ? { reason } : {}) })
+    } else if (from !== to) details.push({ kind: 'quantity', item, from, to })
+    else if (was && is && was.unit_price_cents !== is.unit_price_cents) details.push({ kind: 'price', item, from: was.unit_price_cents, to: is.unit_price_cents })
+  }
+  if (before.delivery_date !== after.delivery_date) details.push({ kind: 'day', from: before.delivery_date, to: after.delivery_date })
+  if (JSON.stringify(before.delivery_time) !== JSON.stringify(after.delivery_time)) {
+    // The database keeps the same shape the app writes.
+    const time = (value: unknown) => (value ? (value as DeliveryTime) : undefined)
+    const from = time(before.delivery_time)
+    const to = time(after.delivery_time)
+    details.push({ kind: 'time', ...(from ? { from } : {}), ...(to ? { to } : {}) })
+  }
+  if (before.note !== after.note) details.push({ kind: 'note' })
+  return details
+}
+
+const stepActions: Record<string, TimelineAction> = {
+  submit_order: 'ordered',
+  change_order: 'changed',
+  edit_line: 'productsChanged',
+  add_line: 'productsChanged',
+  move_delivery: 'dayChanged',
+  ask_to_cancel: 'cancelAsked',
+  keep_order: 'cancelDeclined',
+  cancel_order: 'canceled',
+  confirm_order: 'invoiced',
+  undo_confirm: 'invoiceUndone',
+}
+
+/** Every step as it happened, with who did it, from records that keep the order each step left. */
+function recordEntries(order: PastOrder, records: readonly HistoryRecord[]): TimelineEntry[] {
+  const entries: TimelineEntry[] = []
+  let previous: OrderSnapshot | undefined
+  for (const record of records) {
+    const action = stepActions[record.action]
+    if (action) {
+      const details = action !== 'ordered' && previous && record.after ? snapshotDetails(previous, record.after) : []
+      const last = entries.at(-1)
+      // The office's line changes made in one sitting by one person are one entry.
+      if (action === 'productsChanged' && last?.action === 'productsChanged' && last.by === record.byName && Date.parse(record.at) - Date.parse(last.at) <= SITTING_MS) {
+        last.at = record.at
+        last.details = [...(last.details ?? []), ...details]
+      } else entries.push({ at: record.at, ...(record.byName ? { by: record.byName } : {}), action, ...(details.length > 0 ? { details } : {}) })
+    }
+    if (record.after) previous = record.after
+  }
+  return [...entries, ...doorEntries(order)].sort((a, b) => a.at.localeCompare(b.at))
+}
+
+/**
+ * Everything known to have happened to the order, oldest first. With its records (`order_history`), every step
+ * as it happened; with none readable, as where the location does not show changes, only ordered, invoiced and
+ * delivered; without them asked for, as much as the order itself tells.
+ */
+export function orderTimeline(order: PastOrder, records?: readonly HistoryRecord[]): TimelineEntry[] {
+  if (records && records.length === 0) return summaryTimeline(order).filter(({ action }) => MILESTONES.has(action))
+  // Records keep each step's order from 2026-11-26; an order sent before then tells its own story, and its
+  // records add what the order cannot say: when it was canceled, and an invoice taken back.
+  if (records?.some(({ action, after }) => action === 'submit_order' && after)) return recordEntries(order, records)
+  const told = (records ?? []).flatMap((record): TimelineEntry[] => {
+    const action = stepActions[record.action]
+    return action === 'canceled' || action === 'invoiceUndone' ? [{ at: record.at, ...(record.byName ? { by: record.byName } : {}), action }] : []
+  })
+  return [...summaryTimeline(order), ...told].sort((a, b) => a.at.localeCompare(b.at))
+}
+
+function summaryTimeline(order: PastOrder): TimelineEntry[] {
+  const entries: TimelineEntry[] = [{ at: order.sentAt, by: order.placedBy.name, action: 'ordered' }]
+  if (order.chefChange) entries.push({ at: order.chefChange.at, by: order.chefChange.by, action: 'changed', details: chefDetails(order) })
+  if (order.cancelRequest) {
+    entries.push({ at: order.cancelRequest.at, by: order.cancelRequest.by, action: 'cancelAsked' })
+    if (order.cancelRequest.keptAt) entries.push({ at: order.cancelRequest.keptAt, action: 'cancelDeclined' })
+  }
+  entries.push(...officeEntries(order))
+  if (order.moved) entries.push({ at: order.moved.at, action: 'dayChanged', details: [{ kind: 'day', from: order.moved.from, to: order.deliveryDate }] })
+  if (order.confirmedAt) entries.push({ at: order.confirmedAt, action: 'invoiced' })
+  entries.push(...doorEntries(order))
+  return entries.sort((a, b) => a.at.localeCompare(b.at))
+}
+
+/** What went wrong at the door, as tags: each kind of problem once, and whether it was signed without checking. Empty when all arrived. */
+export function deliveryProblems(order: PastOrder): (Problem | 'notChecked')[] {
+  const arrival = (order.signed ?? []).filter(({ outcome }) => outcome !== 'signed_early').at(-1)
+  if (!arrival) return []
+  if (arrival.outcome === 'not_checked') return ['notChecked']
+  const kinds: Problem[] = ['short', 'damaged', 'refused']
+  return kinds.filter((kind) => arrival.problems.some(({ problem }) => problem === kind))
+}

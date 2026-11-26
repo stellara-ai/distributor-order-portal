@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import type { InvoiceLinkState } from '@/shared/invoiceLink'
+import type { HistoryRecord } from '@/shared/orderHistory'
 import type { PastOrder } from '../../model'
 import PastOrderContent from './PastOrderContent.vue'
 
@@ -17,6 +18,7 @@ defineProps<{
   withdrawFailed: boolean
   signature?: string
   invoice?: InvoiceLinkState
+  records?: readonly HistoryRecord[]
 }>()
 const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: []; readInvoice: [] }>()
 
