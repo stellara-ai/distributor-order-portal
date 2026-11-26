@@ -318,14 +318,12 @@
     "orderRef": "Pedido {reference}",
     "view": "Ver",
     "partial": "Parcial",
-    "due": "Para",
-    "productsLabel": "Productos",
     "lines": {
       "quantity": "Cant.",
-      "product": "Producto",
       "unit": "Unidad",
       "price": "Precio",
-      "amount": "Importe"
+      "amount": "Importe",
+      "products": "Productos ({count})"
     },
     "confirmShort": "Facturar",
     "confirmNext": "Facturar y seguir",

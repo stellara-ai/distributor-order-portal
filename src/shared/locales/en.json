@@ -318,14 +318,12 @@
     "orderRef": "Order {reference}",
     "view": "View",
     "partial": "Partial",
-    "due": "Due",
-    "productsLabel": "Products",
     "lines": {
       "quantity": "Qty",
-      "product": "Product",
       "unit": "Unit",
       "price": "Price",
-      "amount": "Amount"
+      "amount": "Amount",
+      "products": "Products ({count})"
     },
     "confirmShort": "Invoice",
     "confirmNext": "Invoice and next",
