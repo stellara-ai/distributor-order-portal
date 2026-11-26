@@ -9,12 +9,14 @@ import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryRecords from '@/shared/DeliveryRecords.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import OrderTimeline from '@/shared/OrderTimeline.vue'
+import { deliveryProblems } from '@/shared/orderTimeline'
 import { useFormat } from '@/shared/format'
 import type { InvoiceLinkState } from '@/shared/invoiceLink'
 import InvoiceLink from '@/shared/InvoiceLink.vue'
 import type { PastOrder } from '../../model'
 import OrderStatusChips from './OrderStatusChips.vue'
 import PastOrderLines from './PastOrderLines.vue'
+import ProblemTags from './ProblemTags.vue'
 
 /**
  * One of "Your orders" in full. Its number, status, total and buttons stay in view; when it
@@ -49,8 +51,9 @@ const summary = computed(() => summarizeSentOrder(props.order))
       </div>
     </header>
     <div class="scroll-fade min-h-0 flex-auto overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable] max-sm:py-2 max-sm:pr-[calc(1rem-var(--scroll-lane))] max-sm:pl-4">
-      <p class="text-base">
-        <span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold">{{ format.day(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span>
+      <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
+        <span><span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold">{{ format.day(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span></span>
+        <ProblemTags :problems="deliveryProblems(order)" />
       </p>
       <PastOrderLines :order="order" :photos="photos" class="mt-2 border-t border-line" />
       <!-- What happened to it, and the signature, come last: the products are what people open an order for. -->

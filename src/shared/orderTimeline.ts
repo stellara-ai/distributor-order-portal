@@ -1,5 +1,5 @@
 import type { PastOrder } from '@core/order'
-import type { Outcome } from '@core/signing'
+import type { Outcome, Problem } from '@core/signing'
 
 /** What happened to an order. Each is said the same way: when, who, what. */
 export type TimelineAction =
@@ -61,4 +61,13 @@ export function orderTimeline(order: PastOrder): TimelineEntry[] {
     entries.push({ at: order.deliveredAt, action: 'delivered' })
   }
   return entries.sort((a, b) => a.at.localeCompare(b.at))
+}
+
+/** What went wrong at the door, as tags: each kind of problem once, and whether it was signed without checking. Empty when all arrived. */
+export function deliveryProblems(order: PastOrder): (Problem | 'notChecked')[] {
+  const arrival = (order.signed ?? []).filter(({ outcome }) => outcome !== 'signed_early').at(-1)
+  if (!arrival) return []
+  if (arrival.outcome === 'not_checked') return ['notChecked']
+  const kinds: Problem[] = ['short', 'damaged', 'refused']
+  return kinds.filter((kind) => arrival.problems.some(({ problem }) => problem === kind))
 }

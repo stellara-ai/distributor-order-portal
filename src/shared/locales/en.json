@@ -59,6 +59,7 @@
     "number": "Order {reference}",
     "timeline": {
       "delivery": "Delivery",
+      "notCheckedTag": "Not checked",
       "label": "History",
       "office": "Office",
       "ordered": "Ordered",

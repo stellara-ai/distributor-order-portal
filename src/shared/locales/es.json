@@ -59,6 +59,7 @@
     "number": "Pedido {reference}",
     "timeline": {
       "delivery": "Entrega",
+      "notCheckedTag": "Sin revisar",
       "label": "Historial",
       "office": "Oficina",
       "ordered": "Pedido",
