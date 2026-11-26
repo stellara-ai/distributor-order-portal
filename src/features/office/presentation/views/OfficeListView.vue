@@ -79,7 +79,7 @@ const view = computed(() =>
       <p class="font-semibold">{{ t('order.loadFailed') }}</p>
       <button
         type="button"
-        class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
+        class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
         @click="office.retry"
       >
         {{ t('order.retry') }}
@@ -127,7 +127,7 @@ const view = computed(() =>
       <button
         type="button"
         aria-describedby="confirm-all"
-        class="pressable flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+        class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :disabled="office.confirmingMany.value || !office.online.value"
         @click="office.confirmMany(view.map((order) => order.reference))"
       >

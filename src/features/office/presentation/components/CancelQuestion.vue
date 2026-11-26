@@ -36,12 +36,12 @@ defineExpose({ open })
       <button
         ref="keepButton"
         type="button"
-        class="pressable min-h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap"
+        class="raised pressable min-h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap"
         @click="dialog?.close()"
       >
         {{ t('order.back') }}
       </button>
-      <button type="button" class="pressable min-h-12 rounded-lg bg-problem font-bold text-ground active:opacity-90" @click="cancel">
+      <button type="button" class="raised pressable min-h-12 rounded-lg bg-problem font-bold text-ground active:opacity-90" @click="cancel">
         {{ t('office.cancel.cancel') }}
       </button>
     </div>

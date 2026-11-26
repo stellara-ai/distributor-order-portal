@@ -45,7 +45,7 @@ watch(only, (screens) => screens && void router.replace(screens), { immediate: t
       <p v-if="memberships.isPending.value || only" class="mt-4 text-muted" role="status">{{ t('session.loading') }}</p>
       <div v-else-if="memberships.isError.value" class="mt-4" role="alert">
         <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-        <button type="button" class="pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="memberships.refetch()">{{ t('order.retry') }}</button>
+        <button type="button" class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="memberships.refetch()">{{ t('order.retry') }}</button>
       </div>
       <p v-else-if="memberships.data.value?.length === 0" class="mt-4">{{ t('session.noAccess') }}</p>
       <ul v-else class="mt-2">

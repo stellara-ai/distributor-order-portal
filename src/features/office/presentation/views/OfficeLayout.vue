@@ -64,7 +64,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
             <h3 id="business-settings" class="quiet-label">{{ t('settings.business') }}</h3>
             <RouterLink
               :to="{ name: 'office-delivery-times' }"
-              class="pressable mt-2 flex min-h-12 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
+              class="raised pressable mt-2 flex min-h-12 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
               @click="close"
             >
               <AppIcon name="clock" :size="20" />

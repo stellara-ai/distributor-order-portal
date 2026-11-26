@@ -303,12 +303,13 @@ On a phone with larger text, plus and minus stay a fixed 48px while the number b
 
 ## Elevation & Depth
 
-Depth says one thing: this is a card, or this floats. Rows have none.
+Depth says one thing: this is a card, this floats, or this button can be pressed. Rows have none.
 
 ### Shadow Vocabulary
 - **Card** (`--shadow-card`, `2px 4px 12px rgb(0 0 0 / 0.08)`): with a 1px `card-line`. High contrast drops the shadow and draws `line`.
 - **Float** (`--shadow-float`, `3px 5px 30px rgb(0 0 0 / 0.22)`): sheets, dialogs, drawers, the notice with Undo.
 - **Chosen** (`--shadow-chosen`, `0 1px 2px rgb(0 0 0 / 0.12)`): the pill of a switch or filter, a keypad key.
+- **Raised** (`--shadow-raised`, `0 1px 2px` at 14% over `0 1px 1px` at 6%; in dark a faint light top edge, none in high contrast): every primary, soft and outline button, through the one `raised` utility, which drops the lift while pressed and when disabled. Flat: keypad keys, plus and minus, buttons inside a row (the table's Invoice, Review, View), the unchosen choices of a switch or filter, buttons that are only an icon or words, tags and badges.
 - **Bar** (`--shadow-bar`, a 1px line at 8%): above the pinned bar, which is slightly see-through with a blur.
 - **Lift**: a main button under the mouse gains a soft shadow of the brand colour.
 - **Sheet backdrop**: black at 45%.
@@ -328,7 +329,7 @@ Small, and nothing makes a person wait. Reduced motion stops all of it.
 
 One radius: **0.5rem (`rounded-lg`)** for cards, buttons, fields, tabs, sheets, chips and badges. Sheets that rise from the bottom round only their top corners. A switch's knob is 0.25rem, so it sits evenly in its track. Circles are for circles: dots on calendar days, the spinner, the scroll thumb. A selected past order is square in high contrast.
 
-A selected office row has `brand-tint` and a 3px `brand-text` mark inside its left edge, so nothing shifts; high contrast adds a thin outline, and keyboard movement draws a 2px one round the whole row. The chef's chosen order has the same tint and mark. A product being edited is tinted.
+A chosen row, the office's and the chef's, has `brand-tint` and a 4px `brand-text` mark inside its left edge (`ui-chosen`, `ui-chosen-row`), so nothing shifts; never a thin outline. A row reached by the keyboard looks the same, and the arrow keys draw nothing more; high contrast adds a thin outline. A product being edited is tinted.
 
 Dotted underlines mean "this word can be pressed": sortable headings on hover (always in high contrast), and the sender's name in high contrast.
 
@@ -347,6 +348,7 @@ Quiet and large; the label says exactly what happens, in regular weight.
 - **Outline:** `chosen` fill, a 1px `brand-edge` (or `waiting-edge`, `edge`) and text in the same colour; ink for `edge`.
 - **Attention:** amber fill for "Invoice without price", amber outline for Review and "Set price". Red fill or red words for cancelling and removing.
 - **Stepping back:** when something must be dealt with first, the usual main action becomes an outline. A late order's Invoice is outlined and Change day is solid.
+- **Lift:** primary, soft and outline buttons carry the Raised shadow (the `raised` utility), gone while pressed.
 - **Focus:** 3px `brand-text` outline, 2px offset; inside a card or table it is drawn inside, so nothing clips it. On the bar it takes the bar's text colour.
 
 ### Quantity and number pad (signature)

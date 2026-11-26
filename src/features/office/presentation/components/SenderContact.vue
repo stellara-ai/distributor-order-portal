@@ -161,7 +161,7 @@ const copyClass =
         <a
           v-if="reach.phone"
           :href="`tel:${reach.phone.value}`"
-          class="pressable flex min-h-16 items-center gap-3 rounded-lg border border-key-edge bg-key px-4 py-2 active:bg-tap"
+          class="raised pressable flex min-h-16 items-center gap-3 rounded-lg border border-key-edge bg-key px-4 py-2 active:bg-tap"
         >
           <AppIcon name="phone" class="text-brand-text" />
           <span class="min-w-0 flex-1">
@@ -173,7 +173,7 @@ const copyClass =
         <a
           v-if="reach.email"
           :href="`mailto:${reach.email.value}`"
-          class="pressable flex min-h-16 items-center gap-3 rounded-lg border border-key-edge bg-key px-4 py-2 active:bg-tap"
+          class="raised pressable flex min-h-16 items-center gap-3 rounded-lg border border-key-edge bg-key px-4 py-2 active:bg-tap"
         >
           <AppIcon name="mail" class="text-brand-text" />
           <span class="min-w-0 flex-1">

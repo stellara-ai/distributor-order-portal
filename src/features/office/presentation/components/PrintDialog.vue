@@ -15,7 +15,7 @@ const emit = defineEmits<{ local: []; remote: [printerId: string] }>()
 
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
-const choice = 'pressable flex min-h-13 w-full items-center gap-3 rounded-lg border border-key-edge bg-key px-3.5 text-left active:bg-tap disabled:opacity-60'
+const choice = 'raised pressable flex min-h-13 w-full items-center gap-3 rounded-lg border border-key-edge bg-key px-3.5 text-left active:bg-tap disabled:opacity-60'
 
 function local() {
   sheet.value?.close()

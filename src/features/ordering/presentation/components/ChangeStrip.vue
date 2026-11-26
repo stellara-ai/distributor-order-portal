@@ -77,14 +77,14 @@ function discard() {
         <button
           type="button"
           autofocus
-          class="pressable min-h-12 rounded-lg bg-brand px-4 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
+          class="raised pressable min-h-12 rounded-lg bg-brand px-4 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
           @click="dialog?.close()"
         >
           {{ t('order.change.keep') }}
         </button>
         <button
           type="button"
-          class="pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint"
+          class="raised pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint"
           @click="discard"
         >
           {{ t('order.change.discardConfirm') }}

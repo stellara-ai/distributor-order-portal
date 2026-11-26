@@ -209,7 +209,7 @@ function addToLatest() {
       <p class="mx-auto max-w-md text-lg font-semibold text-balance">{{ asksToCancel ? t('order.cancel.allZero') : order.change.value ? t('order.change.empty') : t('order.reviewEmpty') }}</p>
       <RouterLink
         :to="{ name: 'order-usual' }"
-        class="pressable mt-4 inline-flex h-12 items-center rounded-lg bg-brand px-6 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
+        class="raised pressable mt-4 inline-flex h-12 items-center rounded-lg bg-brand px-6 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
       >
         {{ t('order.backToUsual') }}
       </RouterLink>
@@ -323,7 +323,7 @@ function addToLatest() {
       <div v-if="!held" class="px-4 pt-4 desk:px-0">
         <RouterLink
           :to="{ name: backTo }"
-          class="pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
+          class="raised pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
         >
           <AppIcon name="plus" :size="20" />
           <span>{{ t('order.addProduct') }}</span>

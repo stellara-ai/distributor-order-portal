@@ -33,13 +33,13 @@ function press() {
       <p class="font-semibold">{{ t('session.unsentErased', account.unsent.value) }}</p>
       <button
         type="button"
-        class="pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
+        class="raised pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
         :disabled="leaving"
         @click="signOut"
       >
         {{ t('session.eraseAndSignOut') }}
       </button>
-      <button type="button" class="pressable min-h-12 rounded-lg border border-key-edge bg-key px-4 active:bg-tap" :disabled="leaving" @click="asking = false">
+      <button type="button" class="raised pressable min-h-12 rounded-lg border border-key-edge bg-key px-4 active:bg-tap" :disabled="leaving" @click="asking = false">
         {{ t('session.stay') }}
       </button>
     </div>

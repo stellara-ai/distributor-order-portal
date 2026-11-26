@@ -71,7 +71,7 @@ const spoken = computed(() =>
         <button
           type="button"
           data-answer
-          class="pressable min-h-13 flex-1 rounded-lg border border-key-edge bg-key px-3 text-base font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
+          class="raised pressable min-h-13 flex-1 rounded-lg border border-key-edge bg-key px-3 text-base font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
           :disabled="answering || disabled"
           @click="emit('answer', false)"
         >
@@ -79,7 +79,7 @@ const spoken = computed(() =>
         </button>
         <button
           type="button"
-          class="pressable min-h-13 flex-1 rounded-lg bg-problem px-3 text-base font-normal hc:font-semibold text-ground active:opacity-90 disabled:opacity-60"
+          class="raised pressable min-h-13 flex-1 rounded-lg bg-problem px-3 text-base font-normal hc:font-semibold text-ground active:opacity-90 disabled:opacity-60"
           :disabled="answering || disabled"
           @click="question?.open()"
         >
@@ -92,7 +92,7 @@ const spoken = computed(() =>
       <p v-if="nothing" class="mb-2 text-center text-sm font-semibold text-waiting">{{ t('office.nothingToInvoice') }}</p>
       <button
         type="button"
-        class="pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
+        class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
         :class="style"
         :disabled="confirming || disabled || nothing"
         :aria-label="spoken"
@@ -112,7 +112,7 @@ const spoken = computed(() =>
       <template v-if="undoable">
         <button
           type="button"
-          class="pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
+          class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
           :disabled="undoing || disabled"
           @click="undoQuestion?.open()"
         >
@@ -123,7 +123,7 @@ const spoken = computed(() =>
       <button
         v-if="needsPrice(order)"
         type="button"
-        class="pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-lg border border-waiting-edge bg-chosen px-3 text-base font-normal hc:font-semibold whitespace-nowrap text-waiting active:bg-waiting-tint disabled:opacity-60"
+        class="raised pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-lg border border-waiting-edge bg-chosen px-3 text-base font-normal hc:font-semibold whitespace-nowrap text-waiting active:bg-waiting-tint disabled:opacity-60"
         :disabled="disabled"
         @click="firstLineToLook()?.click()"
       >

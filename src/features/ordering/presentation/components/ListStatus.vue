@@ -17,7 +17,7 @@ const placeholders = 8
     <p class="mt-3 font-semibold">{{ t('order.loadFailed') }}</p>
     <button
       type="button"
-      class="pressable mt-4 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
+      class="raised pressable mt-4 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
       @click="emit('retry')"
     >
       {{ t('order.retry') }}

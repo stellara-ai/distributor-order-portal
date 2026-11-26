@@ -185,7 +185,7 @@ onMounted(() => {
         <p class="text-sm text-muted" :class="noMatches && meant.length === 0 ? 'mt-1' : ''">{{ t('order.request.explain') }}</p>
         <button
           type="button"
-          class="pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-4 py-2 text-left font-normal hc:font-semibold active:bg-tap disabled:opacity-60 sm:w-auto"
+          class="raised pressable mt-3 flex min-h-12 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-4 py-2 text-left font-normal hc:font-semibold active:bg-tap disabled:opacity-60 sm:w-auto"
           :disabled="sendState.locked.value || order.changeClosed.value"
           @click="askOffice"
         >
