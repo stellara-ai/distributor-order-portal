@@ -57,9 +57,23 @@
       "back": "Go back"
     },
     "number": "Order {reference}",
-    "sentOn": "Sent {time}",
-    "sentBy": "by {name}",
-    "deliveredOn": "Delivered {time}",
+    "timeline": {
+      "label": "History",
+      "office": "Office",
+      "ordered": "Ordered",
+      "changed": "Changed",
+      "cancelAsked": "Cancellation asked",
+      "cancelDeclined": "Order kept",
+      "productsChanged": "Products changed",
+      "dayChanged": "Day changed, was {day}",
+      "invoiced": "Invoiced",
+      "signedEarly": "Signed before delivery",
+      "signed": "Signed, all received",
+      "signedWithProblems": "Signed, with problems",
+      "signedNotChecked": "Signed, not checked",
+      "deliveredOnPaper": "Delivered, signed on paper",
+      "delivered": "Delivered"
+    },
     "back": "Back",
     "close": "Close",
     "location": {

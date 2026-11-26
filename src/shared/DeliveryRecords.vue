@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Outcome, Problem } from '@core/signing'
@@ -7,9 +8,18 @@ import { useFormat } from './format'
 import type { SignedRecord } from './orderTypes'
 
 /** What was recorded when the invoice was signed: by whom, what did not arrive, and the signature. */
-defineProps<{ records: readonly SignedRecord[]; signature: string | undefined; /** Someone signed whose name was not known there before. */ newName?: boolean }>()
+const props = defineProps<{
+  records: readonly SignedRecord[]
+  signature: string | undefined
+  /** Someone signed whose name was not known there before. */
+  newName?: boolean
+  /** Only what the order's history does not say: where it was signed, what did not arrive, and the signature. */
+  details?: boolean
+}>()
 
 const { t } = useI18n()
+/** With `details`, a record that says nothing more is not shown at all. */
+const shown = computed(() => (props.details ? props.records.filter((record) => (record.signerName && !record.byClient) || record.problems.length > 0) : props.records))
 const format = useFormat()
 
 function outcomeText(outcome: Outcome): string {
@@ -26,10 +36,10 @@ function problemText(problem: Problem): string {
 </script>
 
 <template>
-  <section class="rounded-lg bg-well px-4 py-3 text-sm">
-    <div v-for="record in records" :key="record.signedAt" class="not-first:mt-3">
-      <p class="font-semibold" :class="record.outcome === 'exceptions' || record.outcome === 'not_checked' ? 'text-waiting' : ''">{{ outcomeText(record.outcome) }}</p>
-      <p class="text-muted [overflow-wrap:anywhere]">
+  <section v-if="shown.length > 0 || signature" class="rounded-lg bg-well px-4 py-3 text-sm">
+    <div v-for="record in shown" :key="record.signedAt" class="not-first:mt-3">
+      <p v-if="!details" class="font-semibold" :class="record.outcome === 'exceptions' || record.outcome === 'not_checked' ? 'text-waiting' : ''">{{ outcomeText(record.outcome) }}</p>
+      <p v-if="!details" class="text-muted [overflow-wrap:anywhere]">
         <!-- On paper the line above already says so: only when. -->
         {{ record.signerName ? t('signing.by', { name: record.signerName, time: format.dateTime(record.signedAt) }) : format.dateTime(record.signedAt) }}
       </p>
@@ -42,6 +52,6 @@ function problemText(problem: Problem): string {
       </ul>
     </div>
     <!-- On white in every appearance, as it was drawn. -->
-    <img v-if="signature" :src="signature" :alt="t('signing.sign')" class="mt-2 h-20 max-w-full rounded-lg bg-white object-contain px-2" />
+    <img v-if="signature" :src="signature" :alt="t('signing.sign')" :class="shown.length > 0 ? 'mt-2' : ''" class="h-20 max-w-full rounded-lg bg-white object-contain px-2" />
   </section>
 </template>

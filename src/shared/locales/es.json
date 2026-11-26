@@ -57,9 +57,23 @@
       "back": "Volver"
     },
     "number": "Pedido {reference}",
-    "sentOn": "Enviado {time}",
-    "sentBy": "por {name}",
-    "deliveredOn": "Entregado {time}",
+    "timeline": {
+      "label": "Historial",
+      "office": "Oficina",
+      "ordered": "Pedido",
+      "changed": "Cambiado",
+      "cancelAsked": "Cancelación pedida",
+      "cancelDeclined": "Pedido mantenido",
+      "productsChanged": "Productos cambiados",
+      "dayChanged": "Día cambiado, era {day}",
+      "invoiced": "Facturado",
+      "signedEarly": "Firmado antes de la entrega",
+      "signed": "Firmado, llegó todo",
+      "signedWithProblems": "Firmado, con problemas",
+      "signedNotChecked": "Firmado, sin revisar",
+      "deliveredOnPaper": "Entregado, firmado en papel",
+      "delivered": "Entregado"
+    },
     "back": "Atrás",
     "close": "Cerrar",
     "location": {

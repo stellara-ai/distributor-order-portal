@@ -8,11 +8,11 @@ import { summarizeSentOrder } from '@core/ordering'
 import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryRecords from '@/shared/DeliveryRecords.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
+import OrderTimeline from '@/shared/OrderTimeline.vue'
 import { useFormat } from '@/shared/format'
 import type { InvoiceLinkState } from '@/shared/invoiceLink'
 import InvoiceLink from '@/shared/InvoiceLink.vue'
 import type { PastOrder } from '../../model'
-import CancelState from './CancelState.vue'
 import OrderStatusChips from './OrderStatusChips.vue'
 import PastOrderLines from './PastOrderLines.vue'
 
@@ -52,16 +52,8 @@ const summary = computed(() => summarizeSentOrder(props.order))
       <p class="text-base font-semibold">
         {{ format.day(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template>
       </p>
-      <p class="text-sm text-muted">{{ t('order.sentOn', { time: format.dateTime(order.sentAt) }) }}</p>
-      <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ t('order.sentBy', { name: order.placedBy.name }) }}</p>
-      <!-- When it was delivered: marked by the driver or the office, or the invoice signed. -->
-      <p v-if="order.status === 'delivered' && order.deliveredAt" class="text-sm text-muted">{{ t('order.deliveredOn', { time: format.dateTime(order.deliveredAt) }) }}</p>
-      <p v-if="order.moved" class="text-sm font-semibold text-waiting">{{ t('order.changes.day', { day: format.day(order.moved.from) }) }}</p>
-      <p v-if="order.chefChange" class="text-sm text-muted">
-        {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
-      </p>
-      <CancelState :order="order" />
-      <DeliveryRecords v-if="order.signed" class="mt-2" :records="order.signed" :signature="signature" />
+      <OrderTimeline class="mt-1" :order="order" />
+      <DeliveryRecords v-if="order.signed" class="mt-2" :records="order.signed" :signature="signature" details />
       <PastOrderLines :order="order" :photos="photos" class="mt-2 border-t border-line" />
     </div>
     <div class="flex shrink-0 flex-col gap-2 border-t border-line-strong px-5 pt-3 pb-4 max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">

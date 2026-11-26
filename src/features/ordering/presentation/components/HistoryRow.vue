@@ -53,7 +53,8 @@ const summary = computed(() => summarizeSentOrder(props.order))
           <span v-if="order.deliveryTime" class="font-semibold"><DeliveryTimeText :time="order.deliveryTime" />{{ t('order.summary.separator') }}</span>
           <span class="whitespace-nowrap text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
           <span v-if="order.moved" class="block font-semibold text-waiting">{{ t('order.changes.day', { day: format.day(order.moved.from) }) }}</span>
-          <span v-if="order.chefChange" class="block text-muted">
+          <!-- Who changed an order before it was sent matters while it is coming, not once it is past. -->
+          <span v-if="order.chefChange && !showDay" class="block text-muted">
             {{ t('order.change.changedBy', { time: format.dateTime(order.chefChange.at), name: order.chefChange.by }) }}
           </span>
           <CancelState :order="order" />
