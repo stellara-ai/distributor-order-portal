@@ -5,16 +5,17 @@ import type { RouteLocationRaw } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { applyBrand } from '@/shared/brand'
-import BusinessName from '@/shared/BusinessName.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
 import { useDriveSessionQuery } from '../../data/queries'
+import DayMenu from '../components/DayMenu.vue'
 import DriveTabs from '../components/DriveTabs.vue'
 import { useDriveDay } from './useDriveDay'
 
 /**
- * The frame of the driver's screens: the business's bar (its name and colours, never Stellara's),
+ * The frame of the driver's screens: the business's bar (its colours, never Stellara's) led by the
+ * day being looked at, which opens the choice of days,
  * a notice when there is no signal, the screen, and the two tabs under the thumb. One column, as
  * wide as a phone held upright, on every screen.
  */
@@ -27,7 +28,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const online = useConnection()
 const session = useDriveSessionQuery()
-const { dayQuery } = useDriveDay()
+const { days, day, choose, dayQuery } = useDriveDay()
 usePageTitle(() => props.title)
 
 watch(() => session.data.value?.brand, applyBrand, { immediate: true })
@@ -44,8 +45,10 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
         </RouterLink>
         <h1 v-if="back" class="min-w-0 flex-1 truncate text-lg font-bold">{{ title }}</h1>
         <template v-else>
-          <BusinessName class="min-w-0 flex-1 px-2" :name="session.data.value?.brand.name" />
           <h1 class="sr-only">{{ title }}</h1>
+          <div class="flex min-w-0 flex-1">
+            <DayMenu v-if="days.data.value" :days="days.data.value.days" :today="days.data.value.today" :chosen="day" @choose="choose" />
+          </div>
         </template>
         <ProfileMenu :person="session.data.value?.person">
           <!-- Only for someone who also works in the office; a driver's menu has no way into it. -->

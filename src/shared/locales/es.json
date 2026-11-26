@@ -684,6 +684,7 @@
       "receives": "Recibe las entregas",
       "orders": "Hace los pedidos",
       "sender": "Envió el pedido {reference}"
-    }
+    },
+    "dayMenu": "Día: {day}. Elegir otro"
   }
 }

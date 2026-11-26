@@ -11,7 +11,6 @@ import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import PillTrack from '@/shared/PillTrack.vue'
 import { useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
-import DaySwitch from '../components/DaySwitch.vue'
 import LoadedNotice from '../components/LoadedNotice.vue'
 import PickRow from '../components/PickRow.vue'
 import DriveFrame from './DriveFrame.vue'
@@ -29,7 +28,7 @@ const { t, locale } = useI18n()
 const format = useFormat()
 const route = useRoute()
 const router = useRouter()
-const { days, day, choose } = useDriveDay()
+const { days, day } = useDriveDay()
 const orders = useOrdersQuery(day)
 const loading = useSetLoaded(day)
 
@@ -98,9 +97,7 @@ function undo() {
 
 <template>
   <DriveFrame :title="t('drive.load.title')">
-    <DaySwitch v-if="days.data.value" :days="days.data.value.days" :today="days.data.value.today" :chosen="day" @choose="choose" />
-
-    <PillTrack class="mt-4" :label="t('drive.load.view')" :second="view === 'stop'">
+    <PillTrack :label="t('drive.load.view')" :second="view === 'stop'">
       <button type="button" :class="[pillSegment, view === 'product' ? pillActive : pillIdle]" :aria-pressed="view === 'product'" @click="show('product')">
         {{ t('drive.load.byProduct') }}
       </button>

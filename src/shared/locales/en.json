@@ -684,6 +684,7 @@
       "receives": "Receives deliveries",
       "orders": "Places orders",
       "sender": "Sent order {reference}"
-    }
+    },
+    "dayMenu": "Day: {day}. Choose another"
   }
 }
