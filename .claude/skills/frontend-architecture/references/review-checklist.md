@@ -42,7 +42,7 @@ Mark each check pass, fail or not applicable with the reason. A check you did no
 - [ ] Size signals: files over about 200 lines, templates or JSX over about 100, more than 7 props, composables or hooks over about 150. For each, judge cohesion and say which it is: doing two jobs, or long but one job
 
 **Inputs on touch devices (rule 6)**
-- [ ] Every input that filters or reveals results below it opens in the shared full-screen drawer on touch, input at the top, with a minimum results height and a "No match" message
+- [ ] Every input that filters or reveals results below it opens in the shared full-screen drawer on touch, input at the top, with a minimum results height and a "No match" message; a search over a whole page's list included
 - [ ] Form fields and inline edits rely on the one shared keep-visible helper installed in `app`; no screen has its own keyboard fix
 - [ ] Bottom-anchored inputs are positioned from `visualViewport`, not from the bottom of the page
 - [ ] Number fields have `inputmode="decimal"` (`numeric` for digit-only codes)

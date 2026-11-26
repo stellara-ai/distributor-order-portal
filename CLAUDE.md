@@ -152,7 +152,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 Single-context. Terms are in `docs/architecture.md`, "Words used in the code"; decisions are in `docs/decisions.md`. See `docs/agents/domain.md`.
 
 <!-- stellara-frontend:start -->
-<!-- stellara-frontend: mode=internal tag=frontend-v1.0.0 frameworks=vue -->
+<!-- stellara-frontend: mode=internal tag=frontend-v2.0.0 frameworks=vue -->
 ## Frontend architecture
 
 This project follows fixed rules for how its Vue or React code is laid out. Once the lint config is in place (`eslint.architecture.js`), lint enforces most of them. Use the `frontend-architecture` skill for structure questions, new features and architecture reviews.
@@ -173,7 +173,7 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 - About 200 lines in a file, 100 in a template, or 7 props is a prompt to ask whether it is doing two jobs.
 
 **Inputs on touch devices**
-- An input that filters or reveals results below it (search, add a product, pick a customer or location) opens in the shared full-screen drawer, input at the top; the results keep a minimum height and say "No match for '{query}'" when empty.
+- An input that filters or reveals results below it (search, add a product, pick a customer or location) opens in the shared full-screen drawer, input at the top, a search over a whole page's list included; the results keep a minimum height and say "No match for '{query}'" when empty.
 - Every other field stays in place; the one shared keep-visible helper keeps it above the keyboard. Number fields use `inputmode="decimal"`.
 - Bottom-anchored inputs (chat, command bar) follow `visualViewport`. The viewport meta has `interactive-widget=resizes-content`; heights use `dvh`, never `vh`.
 - Try each screen on iPhone Safari, iPhone Chrome and Android Chrome with the keyboard open, including a search with no results.
