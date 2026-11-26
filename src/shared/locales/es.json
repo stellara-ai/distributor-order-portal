@@ -70,7 +70,7 @@
     "searchClear": "Borrar búsqueda",
     "searchLabel": "Buscar productos por su nombre en español o en inglés",
     "categoriesLabel": "Ir a una categoría",
-    "noMatches": "Nada en la lista coincide con «{query}».",
+    "noMatches": "Nada coincide con «{query}».",
     "columns": {
       "product": "Producto",
       "unit": "Unidad",

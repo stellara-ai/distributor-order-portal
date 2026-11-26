@@ -70,7 +70,7 @@
     "searchClear": "Clear search",
     "searchLabel": "Search products by English or Spanish name",
     "categoriesLabel": "Jump to a category",
-    "noMatches": "Nothing in the list matches “{query}”.",
+    "noMatches": "No match for “{query}”.",
     "columns": {
       "product": "Product",
       "unit": "Unit",

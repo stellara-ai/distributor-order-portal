@@ -1,6 +1,6 @@
 # React: where the house rules meet the framework
 
-Read with the five rules in SKILL.md. If a React framework skill is installed, it decides how a component or hook is written; this file says only where each thing lives.
+Read with the six rules in SKILL.md. If a React framework skill is installed, it decides how a component or hook is written; this file says only where each thing lives.
 
 ## The stack
 

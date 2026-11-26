@@ -60,20 +60,22 @@ defineExpose({ open, close: () => sheet.value?.close() })
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="title">
-    <div class="px-4 pt-3">
-      <SearchField ref="input" v-model="query" />
-      <button
-        v-if="typed"
-        type="button"
-        class="pressable mt-2 flex min-h-12 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-3 py-2 text-left font-normal hc:font-semibold [overflow-wrap:anywhere] active:bg-tap"
-        @click="emit('pickNew', typed)"
-      >
-        <AppIcon name="plus" :size="20" class="shrink-0" />
-        <span class="min-w-0">{{ t('office.picker.new', { name: typed }) }}</span>
-      </button>
-      <p v-else class="mt-2 text-sm text-muted">{{ t('office.picker.newHint') }}</p>
-    </div>
+  <SheetDialog ref="sheet" :title="title" search>
+    <template #pinned>
+      <div class="px-4 pt-1 pb-3">
+        <SearchField ref="input" v-model="query" />
+        <button
+          v-if="typed"
+          type="button"
+          class="pressable mt-2 flex min-h-12 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-3 py-2 text-left font-normal hc:font-semibold [overflow-wrap:anywhere] active:bg-tap"
+          @click="emit('pickNew', typed)"
+        >
+          <AppIcon name="plus" :size="20" class="shrink-0" />
+          <span class="min-w-0">{{ t('office.picker.new', { name: typed }) }}</span>
+        </button>
+        <p v-else class="mt-2 text-sm text-muted">{{ t('office.picker.newHint') }}</p>
+      </div>
+    </template>
 
     <div v-if="failed" class="px-4 py-8 text-center" role="alert">
       <p class="font-semibold">{{ t('order.loadFailed') }}</p>
@@ -82,8 +84,8 @@ defineExpose({ open, close: () => sheet.value?.close() })
       </button>
     </div>
     <p v-else-if="!products" class="px-4 py-8 text-center text-muted" role="status">{{ t('office.loading') }}</p>
-    <p v-else-if="found.length === 0 && typed" class="px-4 py-8 text-center text-muted">{{ t('order.noMatches', { query: typed }) }}</p>
-    <div v-else class="mt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+    <p v-else-if="found.length === 0 && typed" class="px-4 py-8 text-center text-muted [overflow-wrap:anywhere]" role="status">{{ t('order.noMatches', { query: typed }) }}</p>
+    <div v-else class="pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
       <template v-for="group in groups" :key="group.key">
         <h3 v-if="group.title && groups.length > 1" class="bg-well px-4 py-1.5 text-sm font-bold">{{ group.title }}</h3>
         <ul class="border-t border-line">

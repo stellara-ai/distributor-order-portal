@@ -12,7 +12,7 @@ Ask, in one message:
 2. **Confirm the stack**, or say what differs: TypeScript, Vite, TanStack Query, Pinia (Vue) or Zustand (React), the framework's router, Vitest, ESLint.
 3. **Package manager.** npm unless told otherwise.
 
-A different stack is fine: apply the five rules and adapt the templates, saying which parts are then untested. Do not guess an answer to any of the three.
+A different stack is fine: apply the six rules and adapt the templates, saying which parts are then untested. Do not guess an answer to any of the three.
 
 Check what is already in the folder. Files from the skills install (`.agents/`, `.claude/`, `skills-lock.json`, `CLAUDE.md`, `.gitignore`) are expected and must survive. If there is any source code or a `package.json`, this is not an empty project: stop and use add or retrofit mode.
 
@@ -42,7 +42,7 @@ If an install fails on a peer dependency, read the error and report it. Do not f
 1. Delete the creator's sample source: everything under `src/`.
 2. Copy `assets/<framework>/src/` to `src/`, dropping `.tmpl` from every file name.
 3. Copy `assets/eslint.architecture.js.tmpl` and `assets/eslint.architecture.d.ts.tmpl` to the project root as `eslint.architecture.js` and `eslint.architecture.d.ts`, contents unchanged.
-4. Point `index.html` at the new entry: `/src/app/main.ts` (Vue) or `/src/app/main.tsx` (React).
+4. Point `index.html` at the new entry: `/src/app/main.ts` (Vue) or `/src/app/main.tsx` (React). In the same file, set the viewport meta tag to `width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content` (rule 6).
 5. Wire the lint rules:
    - **Vue:** in the creator's `eslint.config.ts`, add `import { architecture } from './eslint.architecture.js'` and, as the last entry, `...architecture({ framework: 'vue', tsconfig: './tsconfig.app.json' })`.
    - **React:** copy `assets/react/eslint.config.js.tmpl` to the root as `eslint.config.js`. It runs the architecture rules only; oxlint, which the template ships, covers the rest.
