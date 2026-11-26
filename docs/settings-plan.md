@@ -1,6 +1,6 @@
 # Settings and onboarding: plan
 
-Status: proposed 2026-11-26, for the owner's approval. Nothing here is built.
+Status: approved by the owner 2026-11-26, with the decisions in section 6 settled.
 
 ## 1. The job (Impeccable `shape` brief)
 
@@ -65,16 +65,16 @@ Everything else (how keys map to columns, which table holds what) is behind the 
 - Member invites: no new table; `memberships` plus Supabase sign-ins, through the server.
 - Audit: settings changes use the existing `audit_log`.
 
-## 6. Open decisions for the owner
+## 6. Decisions (owner, 2026-11-26)
 
-1. **The installed app's icon per business** needs a web manifest per domain (today the build has one). Proposed: serve the manifest from a small server function per domain, in the Brand step, or leave the icon for after go-live.
-2. **Going live gate.** Proposed: the setup card is guidance only; nothing blocks orders except what already does (no first invoice number means nothing can be invoiced). A hard gate can come later.
-3. **Stellara's create-business screen.** Proposed: a tool for now (Stellara uses Claude to create the business and invite its first office user), a screen after the first resale.
+1. **The app icon is in scope now,** with the app made installable: a web manifest per business (its name, colours and icon) and an "Install app" item in the profile menu (the browser's own install where it offers one; on iPhone, the two steps through Share, shown in pictures).
+2. **The setup card guides and does not block.** Nothing stops orders except what already does (no first invoice number means nothing can be invoiced).
+3. **Creating a business is a tool for Stellara for now** (create it and invite its first office user through Claude); a screen after the first resale.
 
 ## 7. Order of work
 
 1. Settings module and its tests (core), then the migration (shown first).
 2. The settings frame (routes, two panes, the section list, the setup card) on the demo data.
-3. Business, Deliveries (moving Delivery times in), Invoices, then Printers, then Users (with invites), then Brand (uploads, preview, contrast).
+3. Business, Deliveries (moving Delivery times in), Invoices, then Printers, then Users (with invites), then Brand (uploads, preview, contrast), then the installable app (manifest per business, icon, Install app in the menu).
 4. Agent tools.
 5. Checks: lint, types, tests; Playwright at 1280 and 390 in English and Spanish, all three appearances; break-ui (long Spanish names, 40 users, no printer).
