@@ -11,7 +11,7 @@ import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), logoPath: z.string().optional(), wordmarkPath: z.string().optional(), iconPath: z.string().optional() }).catch({})
+const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), logoPath: z.string().optional(), wordmarkPath: z.string().optional(), iconPath: z.string().optional(), appName: z.string().optional() }).catch({})
 const businessRow = z.object({
   name: z.string(),
   address: z.array(z.string()),
@@ -54,6 +54,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'brand.logo': row.branding.logoPath,
     'brand.wordmark': row.branding.wordmarkPath,
     'brand.icon': row.branding.iconPath,
+    'brand.appName': row.branding.appName,
     'invoices.numbering': settings.numbering,
     'invoices.firstNumber': settings.next_invoice_number ?? undefined,
     'invoices.waitMinutes': settings.invoice_wait_minutes,

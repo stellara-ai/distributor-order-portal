@@ -3,6 +3,8 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useAccount } from './account'
+import { useInstall } from './install'
+import InstallHelp from './InstallHelp.vue'
 import AppIcon from './AppIcon.vue'
 import { initials, type Person, personColor } from './person'
 import SettingsDialog from './SettingsDialog.vue'
@@ -41,6 +43,14 @@ function open() {
 function openSettings() {
   menu.value?.close()
   settings.value?.open()
+}
+
+// Installing the app: the browser's own box where it has one, else the iPhone steps.
+const installing = useInstall()
+const installHelp = useTemplateRef('installHelp')
+async function install() {
+  menu.value?.close()
+  if (!(await installing.install())) installHelp.value?.open()
 }
 </script>
 
@@ -94,6 +104,10 @@ function openSettings() {
     <div class="p-2">
       <!-- Other screens the person may open, such as the office's or the driver's. -->
       <slot name="links" :close="() => menu?.close()" />
+      <button v-if="installing.available.value" type="button" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="install">
+        <AppIcon name="download" :size="20" />
+        <span>{{ t('install.menu') }}</span>
+      </button>
       <button type="button" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="openSettings">
         <AppIcon name="settings" :size="20" />
         <span>{{ t('settings.title') }}</span>
@@ -101,6 +115,7 @@ function openSettings() {
       <SignOut v-if="account" :account="account" />
     </div>
   </dialog>
+  <InstallHelp ref="installHelp" />
   <SettingsDialog ref="settings" :show-start-view="showStartView">
     <template #default="{ close }">
       <slot :close="close" />

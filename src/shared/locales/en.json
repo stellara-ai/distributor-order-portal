@@ -843,7 +843,17 @@
       "tooLarge": "That file is over 1 MB.",
       "iconRule": "The app icon must be a square PNG of at least 512 × 512.",
       "notImage": "That file is not a PNG or JPG image.",
-      "sampleQuantity": "12"
+      "sampleQuantity": "12",
+      "appName": "App name on the home screen",
+      "appNameHint": "Up to 12 letters, under the icon. Until set: {name}."
     }
+  },
+  "install": {
+    "menu": "Install app",
+    "title": "Install the app",
+    "share": "Tap Share in the browser’s bar.",
+    "add": "Choose Add to Home Screen, then Add.",
+    "updated": "A new version is ready.",
+    "reload": "Reload"
   }
 }

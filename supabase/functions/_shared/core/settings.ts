@@ -55,6 +55,8 @@ const specs = {
   'brand.logo': { section: 'brand', schema: path, levels: business, editors: office },
   'brand.wordmark': { section: 'brand', schema: path, levels: business, editors: office },
   'brand.icon': { section: 'brand', schema: path, levels: business, editors: office },
+  /** The name under the app's icon on a phone; the first word of the business's name until set. */
+  'brand.appName': { section: 'brand', schema: text(12), levels: business, editors: office },
 
   'invoices.numbering': { section: 'invoices', schema: z.enum(['shared', 'per_client']), default: 'shared', levels: business, editors: office, risky: true },
   'invoices.firstNumber': {

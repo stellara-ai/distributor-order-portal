@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { appShortName } from '@core/installName'
 import { RefusedError } from '@core/orderInput'
 import type { SettingKey } from '@core/settings'
 import { useBrandImage, useBrandImageUrl } from '../../data/queries'
@@ -72,6 +73,9 @@ const errorFor = (kind: string) => (imageError.value?.kind === kind ? imageError
         <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="colour('brand.bar', ($event.target as HTMLInputElement).value)" />
         <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="colour('brand.bar', $event)" />
       </div>
+    </SettingRow>
+    <SettingRow :label="t('businessSettings.brand.appName')" :hint="t('businessSettings.brand.appNameHint', { name: appShortName(text('business.name') ?? '') })" for-id="brand-app-name" :saved="saved === 'brand.appName'" :error="errors['brand.appName']">
+      <SettingText id="brand-app-name" class="max-w-56" :value="text('brand.appName') ?? ''" :placeholder="appShortName(text('business.name') ?? '')" @save="emit('save', [{ key: 'brand.appName', value: $event }])" />
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.logo')" :hint="t('businessSettings.brand.logoHint')" :saved="saved === 'brand.logo'" :error="errorFor('logo')">
       <ImageSlot id="brand-logo" :url="url('brand.logo')" accept="image/png,image/jpeg" :busy="uploading === 'logo'" @pick="pick('logo', $event)" />

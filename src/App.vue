@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { useKeepFocusedVisible } from './shared/keepFocusedVisible'
 import RouteStage from './shared/RouteStage.vue'
+import UpdateNotice from './shared/UpdateNotice.vue'
 import { pageTitle } from './shared/pageTitle'
 import { usePreferencesStore } from './shared/preferences'
 
@@ -25,4 +26,5 @@ watchEffect(() => {
 <template>
   <!-- Screens move as a phone's own apps do: see shared/routeMotion.ts. -->
   <RouteStage />
+  <UpdateNotice />
 </template>

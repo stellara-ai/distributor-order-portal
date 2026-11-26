@@ -25,3 +25,7 @@ verify_jwt = true
 
 [functions.settings]
 verify_jwt = true
+
+# Read by phones installing the app, before anyone signs in. Holds only public details.
+[functions.manifest]
+verify_jwt = false

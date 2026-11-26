@@ -843,7 +843,17 @@
       "tooLarge": "Ese archivo pasa de 1 MB.",
       "iconRule": "El ícono debe ser un PNG cuadrado de al menos 512 × 512.",
       "notImage": "Ese archivo no es una imagen PNG o JPG.",
-      "sampleQuantity": "12"
+      "sampleQuantity": "12",
+      "appName": "Nombre de la app en el inicio",
+      "appNameHint": "Hasta 12 letras, debajo del ícono. Mientras tanto: {name}."
     }
+  },
+  "install": {
+    "menu": "Instalar la app",
+    "title": "Instalar la app",
+    "share": "Toque Compartir en la barra del navegador.",
+    "add": "Elija Agregar a inicio y luego Agregar.",
+    "updated": "Hay una versión nueva.",
+    "reload": "Recargar"
   }
 }
