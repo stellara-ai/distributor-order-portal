@@ -531,7 +531,8 @@
     "wrongCode": "That code is wrong or expired.",
     "tooMany": "Too many tries. Wait a minute.",
     "notSent": "Not sent. Try again.",
-    "offline": "No connection. Try again."
+    "offline": "No connection. Try again.",
+    "brand": "Stellara"
   },
   "invoice": {
     "open": "Invoice {number}",

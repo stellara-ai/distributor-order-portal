@@ -531,7 +531,8 @@
     "wrongCode": "El código es incorrecto o venció.",
     "tooMany": "Demasiados intentos. Espere un minuto.",
     "notSent": "No se envió. Intente de nuevo.",
-    "offline": "Sin conexión. Intente de nuevo."
+    "offline": "Sin conexión. Intente de nuevo.",
+    "brand": "Stellara"
   },
   "invoice": {
     "open": "Factura {number}",

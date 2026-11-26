@@ -12,7 +12,7 @@ import { brandColours } from '@core/contrast'
 const props = defineProps<{ name: string; primary?: string; bar?: string }>()
 const { t } = useI18n()
 
-const base = '#5b4cd9'
+const base = '#7c3aed'
 const colours = computed(() => brandColours(props.primary ?? base, props.bar))
 const fill = computed(() => props.primary ?? base)
 </script>

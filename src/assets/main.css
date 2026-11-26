@@ -8,7 +8,7 @@
  * var(--brand-*) directly, so the values follow the appearance and the business.
  */
 :root {
-  --brand-primary: var(--business-primary, #5b4cd9);
+  --brand-primary: var(--business-primary, #7c3aed);
   --brand-contrast: var(--business-on-primary, #ffffff);
   /* The colour of main buttons. */
   --brand-action: var(--brand-primary);
@@ -606,6 +606,7 @@ html:has(.office-desk) {
 
 /* High contrast only: the bold labels, lines and boxes the calm appearances leave out. */
 @custom-variant hc (&:where(:root[data-theme="contrast"] *));
+@custom-variant dark (&:where(:root[data-theme="dark"] *));
 
 /* A label over a column, a field or a group: plain and quiet, printed capitals in high contrast. */
 @utility quiet-label {

@@ -11,7 +11,7 @@ const business = {
   address: ['100 Example Street', 'Miami, FL 33100'],
   email: 'office@mercado.example.com',
   phone: '(305) 555-0100',
-  primaryColor: '#5b4cd9',
+  primaryColor: '#7c3aed',
   onPrimaryColor: '#ffffff',
 }
 const billingAddress = ['200 Example Avenue', 'Miami, FL 33100']

@@ -30,6 +30,9 @@ const languages: { value: AppLocale; label: string }[] = [
 
 <template>
   <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+    <!-- Stellara's mark, the base look until a business's own sign-in page is set. -->
+    <img src="/brand-default/logo-light.png" :alt="t('signIn.brand')" class="mx-auto mb-6 h-10 w-auto dark:hidden" width="1200" height="324" />
+    <img src="/brand-default/logo-dark.png" :alt="t('signIn.brand')" class="mx-auto mb-6 hidden h-10 w-auto dark:block" width="1200" height="324" />
     <div class="ui-card rounded-lg p-6 max-sm:p-5">
       <h1 class="mb-5 text-2xl leading-tight font-strong">{{ t('signIn.title') }}</h1>
       <SignInForm

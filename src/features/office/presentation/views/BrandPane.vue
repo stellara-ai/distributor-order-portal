@@ -64,8 +64,8 @@ const errorFor = (kind: string) => (imageError.value?.kind === kind ? imageError
     </div>
     <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
       <div class="flex items-center gap-3">
-        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#5b4cd9'" :aria-label="t('businessSettings.brand.primary')" @change="colour('brand.primary', ($event.target as HTMLInputElement).value)" />
-        <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#5b4cd9" @save="colour('brand.primary', $event)" />
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="colour('brand.primary', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#7c3aed" @save="colour('brand.primary', $event)" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']">
