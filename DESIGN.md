@@ -329,7 +329,7 @@ Small, and nothing makes a person wait. Reduced motion stops all of it.
 
 One radius: **0.5rem (`rounded-lg`)** for cards, buttons, fields, tabs, sheets, chips and badges. Sheets that rise from the bottom round only their top corners. A switch's knob is 0.25rem, so it sits evenly in its track. Circles are for circles: dots on calendar days, the spinner, the scroll thumb. A selected past order is square in high contrast.
 
-A chosen row, the office's and the chef's, has `brand-tint` and a 4px `brand-text` mark inside its left edge (`ui-chosen`, `ui-chosen-row`), so nothing shifts; never a thin outline. A row reached by the keyboard looks the same, and the arrow keys draw nothing more; high contrast adds a thin outline. A product being edited is tinted.
+A chosen row, the office's and the chef's, has `brand-tint` and a 4px `brand-text` mark inside its left edge (`ui-chosen`, `ui-chosen-row`), so nothing shifts; never a thin outline. A chosen rounded card (the office's phone list, the driver's stops, the choices in a drawer) has the `brand-tint` fill alone (`ui-chosen-card`): the mark would bend round its corners. In high contrast it gets a 2px `brand-text` outline. A row reached by the keyboard looks the same, and the arrow keys draw nothing more; high contrast adds a thin outline. A product being edited is tinted.
 
 Dotted underlines mean "this word can be pressed": sortable headings on hover (always in high contrast), and the sender's name in high contrast.
 

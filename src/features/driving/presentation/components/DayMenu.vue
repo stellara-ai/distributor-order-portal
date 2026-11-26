@@ -50,7 +50,7 @@ function pick(day: IsoDate) {
         <button
           type="button"
           class="pressable flex min-h-14 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-lg font-semibold active:bg-tap"
-          :class="{ 'ui-chosen': day === chosen }"
+          :class="{ 'ui-chosen-card': day === chosen }"
           :aria-pressed="day === chosen"
           @click="pick(day)"
         >
