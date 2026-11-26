@@ -55,4 +55,15 @@ describe('the notice after Invoice', () => {
     notice.show({ kind: 'undone', references: ['1041'], label: 'An earlier one' })
     expect(notice.undoable()?.references).toEqual(['1042'])
   })
+
+  it('follows the order\'s own wait, and offers nothing to undo when there is none', () => {
+    const notice = useNoticeStore()
+    notice.show({ ...one, until: new Date(Date.now() + 60_000).toISOString() })
+    vi.advanceTimersByTime(59_999)
+    expect(notice.undoable()?.references).toEqual(['1042'])
+    vi.advanceTimersByTime(1)
+    expect(notice.undoable()).toBeUndefined()
+    notice.show({ ...one, until: new Date(Date.now()).toISOString() })
+    expect(notice.undoable()).toBeUndefined()
+  })
 })

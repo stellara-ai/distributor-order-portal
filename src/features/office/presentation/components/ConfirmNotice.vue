@@ -2,11 +2,12 @@
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
-import { type ConfirmedNotice, isSettled } from '../../model/notice'
+import { type ConfirmedNotice, isSettled, offersUndo } from '../../model/notice'
 import { undoKeyLabel } from './undoKey'
 
 /**
- * "Confirmed · Main kitchen · Tomorrow", with Undo, after each confirmation. A
+ * "Confirmed · Main kitchen · Tomorrow", with Undo while it can be taken back (never when the
+ * business invoices with no wait), after each confirmation. A
  * confirmation that failed says "Not confirmed" with Try again. One refused
  * because the kitchen changed the order says so, and opens it.
  * On a phone it sits above the action bar; on a desk, at the bottom left.
@@ -83,7 +84,7 @@ function title(kind: ConfirmedNotice['kind']): string {
           </button>
         </template>
         <button
-          v-else-if="notice.kind === 'confirmed' || notice.kind === 'undoFailed'"
+          v-else-if="offersUndo(notice, Date.now())"
           type="button"
           class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15 disabled:opacity-60"
           :disabled="undoing"

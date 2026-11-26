@@ -44,4 +44,9 @@ describe('undoing a confirmation', () => {
     expect(undoUntil({ status: 'confirmed' })).toBeUndefined()
     expect(undoUntil({ status: 'sent', confirmedAt })).toBeUndefined()
   })
+
+  it('takes the end the database kept, so a business with no wait has nothing to undo', () => {
+    expect(undoUntil({ status: 'confirmed', confirmedAt, undoUntil: confirmedAt })).toBe(confirmedAt)
+    expect(() => undoConfirm({ status: 'confirmed', confirmedAt, undoUntil: confirmedAt }, '2026-11-24T15:00:00.001Z')).toThrow(UndoExpiredError)
+  })
 })

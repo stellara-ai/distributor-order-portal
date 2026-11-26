@@ -76,6 +76,8 @@ export interface PastOrder {
   cancelRequest?: CancelRequest
   /** When the office confirmed it, as an ISO timestamp: it can be taken back for a while after. */
   confirmedAt?: string
+  /** Until when that can be taken back: the business's wait before invoicing, kept when it was confirmed. At once when there is no wait. */
+  undoUntil?: string
   /** When it was delivered, as an ISO timestamp: marked by the driver or the office, or the invoice signed. Only on a delivered order. */
   deliveredAt?: string
   lines: PastOrderLine[]
