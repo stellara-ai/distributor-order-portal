@@ -1,11 +1,11 @@
 ---
 name: frontend-architecture
-description: "House rules for how a Vue or React app is laid out: feature folders and what may import what, one data-access layer between components and the API, one home each for server state, global client state and local state, and when a component must be split. Use when scaffolding a new Vue or React project (including from an empty folder), adding a feature or screen, deciding where a file, store, composable or hook belongs, refactoring structure, reviewing or auditing frontend code architecture, or migrating an existing Vue or React app to these rules in stages. Reads package.json to pick Vue or React and loads the matching framework skills. Not for visual design, styling, animation or accessibility review, and not for backend, database or API design: production-app-blueprint sets those."
+description: "House rules for how a Vue or React app is laid out: feature folders and what may import what, one data-access layer between components and the API, one home each for server state, global client state and local state, when a component must be split, and how inputs behave on touch devices (search drawers, keeping the focused field above the keyboard, bars anchored to the keyboard). Use when scaffolding a new Vue or React project (including from an empty folder), adding a feature or screen, deciding where a file, store, composable or hook belongs, refactoring structure, reviewing or auditing frontend code architecture, or migrating an existing Vue or React app to these rules in stages. Reads package.json to pick Vue or React and loads the matching framework skills. Not for visual design, styling, animation or accessibility review in general, and not for backend, database or API design: production-app-blueprint sets those."
 ---
 
 # Frontend architecture
 
-Version: v1.0 · 2026-11-22 (v1.0: first version: five rules, scaffold, review and retrofit modes) · Decisions: `DECISIONS.md` in the stellara-skills repo.
+Version: v2.0 · 2026-11-26 (v2.0: rule 6, inputs on touch devices; v1.0: first version: five rules, scaffold, review and retrofit modes) · Decisions: `DECISIONS.md` in the stellara-skills repo.
 
 How a Vue or React app is laid out, so that any feature can be changed, moved or deleted without reading the others. The rules are few and each has a reason; apply the reason when a case does not fit the wording.
 
@@ -28,7 +28,7 @@ Read `package.json` at the project root (in a monorepo, ask which app).
 
 Read only the reference for the framework found. If a Vue skill named above is not installed, say so once and carry on with `references/vue.md`.
 
-The framework skills' examples sometimes fetch inside a component or a store, or keep server data in a store. Where an example of theirs disagrees with the five rules below, the rules win; `references/vue.md` lists the known cases.
+The framework skills' examples sometimes fetch inside a component or a store, or keep server data in a store. Where an example of theirs disagrees with the rules below, the rules win; `references/vue.md` lists the known cases.
 
 ## Step 2: pick the mode
 
@@ -40,7 +40,7 @@ The framework skills' examples sometimes fetch inside a component or a store, or
 | "Review", "audit", "check the architecture" | Review | `references/review-checklist.md` |
 | An existing app that does not follow the rules | Retrofit | `references/retrofit.md`. If the project has a migration file, read it first and resume from it |
 
-## The five rules
+## The six rules
 
 ### 1. Feature folders, and one direction for imports
 
@@ -108,6 +108,27 @@ src/
 ### 5. The framework decides the detail
 
 Everything about how to write a component, composable, hook, store, route or test comes from the framework reference and the framework skills, not from this file. Where a framework skill and these rules disagree about where something lives, these rules win; about how it is written, the framework skill wins.
+
+### 6. Inputs on touch devices: three patterns, built once
+
+On a touch device (`(pointer: coarse)`), every text input follows one of three patterns, chosen by what the input does. Each pattern is built once in `shared/` and used everywhere. Never fix one screen for one browser.
+
+| The input | Pattern |
+|---|---|
+| Filters or reveals results below it: a search, add a product, pick a customer or a location | Opens in a **full-screen drawer with the input pinned at the top**. The results area keeps a minimum height, and when nothing matches it says so ("No match for '{query}'") instead of collapsing |
+| A form field or an inline edit: name, phone, note, quantity | **Stays in place.** One shared helper, installed once in `app`, keeps the focused field visible above the keyboard by measuring `visualViewport`. Number fields use `inputmode="decimal"` (`numeric` for digit-only codes) |
+| Anchored to the bottom of the screen: a chat box, an AI command bar | **Stays just above the keyboard,** positioned from `visualViewport` (its height and offset), not from the bottom of the page |
+
+And for the whole app:
+- The viewport meta tag includes `interactive-widget=resizes-content`.
+- Full-height layouts use `dvh` (`min-h-dvh`), never `vh`.
+- With a mouse and keyboard (`(pointer: fine)`), the same inputs may stay as dialogs or inline: the patterns are for touch.
+
+Where they live: the drawer is a shared component (`shared/ui/`); the keep-visible helper and the keyboard-anchored position are composables or hooks in `shared/lib/`. A screen picks the pattern; it does not reimplement it.
+
+A screen counts as done only after it was tried on iPhone Safari, iPhone Chrome and Android Chrome with the keyboard open, including a search that finds nothing.
+
+**Why:** on iPhone the keyboard does not shrink the page, it covers it, so a list under a search collapses or hides behind the keyboard and a field near the bottom disappears. Android resizes the page instead. A fix made per screen and per browser is forgotten on the next screen; one pattern per kind of input is not. The empty message keeps the screen from jumping and tells the person why nothing is there.
 
 ## The lint config carries rules 1, 2 and 4
 

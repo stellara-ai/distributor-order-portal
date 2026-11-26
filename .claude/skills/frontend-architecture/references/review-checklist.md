@@ -41,6 +41,14 @@ Mark each check pass, fail or not applicable with the reason. A check you did no
 - [ ] No business rule in a view or component (it belongs in `model/` or on the server)
 - [ ] Size signals: files over about 200 lines, templates or JSX over about 100, more than 7 props, composables or hooks over about 150. For each, judge cohesion and say which it is: doing two jobs, or long but one job
 
+**Inputs on touch devices (rule 6)**
+- [ ] Every input that filters or reveals results below it opens in the shared full-screen drawer on touch, input at the top, with a minimum results height and a "No match" message
+- [ ] Form fields and inline edits rely on the one shared keep-visible helper installed in `app`; no screen has its own keyboard fix
+- [ ] Bottom-anchored inputs are positioned from `visualViewport`, not from the bottom of the page
+- [ ] Number fields have `inputmode="decimal"` (`numeric` for digit-only codes)
+- [ ] The viewport meta tag has `interactive-widget=resizes-content`; no `100vh` or `h-screen` for full-height layouts
+- [ ] The screens were tried on iPhone Safari, iPhone Chrome and Android Chrome with the keyboard open, including a search with no results. If not, report "not run", never "pass"
+
 **Enforcement**
 - [ ] The house lint config is installed, and at what level (errors, or warnings with a ratchet)
 - [ ] The project's CLAUDE.md states the rules

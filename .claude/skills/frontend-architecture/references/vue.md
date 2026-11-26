@@ -1,6 +1,6 @@
 # Vue: where the house rules meet the framework
 
-Read with the five rules in SKILL.md. How a component, composable or store is written comes from `vue-best-practices` and `vue-pinia-best-practices`; this file says only where each thing lives and where those skills' examples must not be copied.
+Read with the six rules in SKILL.md. How a component, composable or store is written comes from `vue-best-practices` and `vue-pinia-best-practices`; this file says only where each thing lives and where those skills' examples must not be copied.
 
 ## The stack
 

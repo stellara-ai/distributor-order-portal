@@ -2,6 +2,7 @@
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { useKeepFocusedVisible } from './shared/keepFocusedVisible'
 import { pageTitle } from './shared/pageTitle'
 import { usePreferencesStore } from './shared/preferences'
 
@@ -9,6 +10,9 @@ const { t, locale } = useI18n()
 
 // Applies the language saved on this device before the first screen draws.
 usePreferencesStore()
+
+// On a touch screen, the field being typed into stays above the keyboard, on every screen.
+useKeepFocusedVisible()
 
 // The page title and language follow the chosen language.
 watchEffect(() => {
