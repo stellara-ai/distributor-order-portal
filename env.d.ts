@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+/// <reference types="vite-plugin-pwa/vue" />
 
 // Every VITE_ value is public and fixed at build time. Never a secret.
 interface ImportMetaEnv {

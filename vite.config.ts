@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 import { parseAppEnv } from './src/app/env.ts'
 
@@ -18,9 +19,26 @@ function checkEnv(): Plugin {
   }
 }
 
+// The app works as an installed app: a background helper keeps this build's files on the phone,
+// so the app opens at once and without signal, and says when a new version is ready. The install
+// details (name, icon, colours) are each business's own, served by the manifest server function,
+// so the plugin makes none. Only this app's own files are kept; nothing from Supabase is.
+const installable = VitePWA({
+  registerType: 'prompt',
+  injectRegister: false,
+  manifest: false,
+  workbox: {
+    globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+    // Every screen is the one page; Bunny's own error page is not one of them.
+    navigateFallback: '/index.html',
+    navigateFallbackDenylist: [/^\/bunnycdn_errors\//],
+    cleanupOutdatedCaches: true,
+  },
+})
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [checkEnv(), vue(), tailwindcss()],
+  plugins: [checkEnv(), vue(), tailwindcss(), installable],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

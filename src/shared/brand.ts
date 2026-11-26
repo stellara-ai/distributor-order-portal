@@ -23,6 +23,8 @@ export interface BusinessBrand {
   logo?: { symbol: string; wordmark: string; symbolDark?: string; wordmarkDark?: string }
 }
 
+import { readableOnWhite, textOn } from '@core/contrast'
+
 const HEX = /^#[0-9a-f]{6}$/i
 
 const fields: [keyof BusinessBrand, string][] = [
@@ -34,13 +36,25 @@ const fields: [keyof BusinessBrand, string][] = [
   ['onBarDark', '--business-on-bar-dark'],
 ]
 
-/** The CSS variables a brand sets. Any colour that is not a six-digit hex code is left out, so the default applies. */
+/**
+ * The CSS variables a brand sets. Any colour that is not a six-digit hex code is left out, so the
+ * default applies. Text on the brand colour and on the bar is chosen for contrast when the business
+ * has not set it, and a light brand colour gets a darker shade for text on the page.
+ */
 export function brandVariables(brand: BusinessBrand | undefined): Record<string, string> {
   const variables: Record<string, string> = {}
   for (const [field, name] of fields) {
     const value = brand?.[field]
     if (typeof value === 'string' && HEX.test(value)) variables[name] = value.toLowerCase()
   }
+  const primary = variables['--business-primary']
+  const bar = variables['--business-bar']
+  if (primary) {
+    variables['--business-on-primary'] ??= textOn(primary)
+    const text = readableOnWhite(primary)
+    if (text !== primary) variables['--business-text'] = text
+  }
+  if (bar) variables['--business-on-bar'] ??= textOn(bar)
   return variables
 }
 
@@ -48,6 +62,7 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
 export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
   for (const [, name] of fields) root.style.removeProperty(name)
+  root.style.removeProperty('--business-text')
   for (const [name, value] of Object.entries(brandVariables(brand))) root.style.setProperty(name, value)
   matchStatusBar()
 }

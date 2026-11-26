@@ -36,6 +36,22 @@ const printJobRows = z.array(
 )
 const printAnswer = z.object({ status: z.enum(['sending', 'sent']) })
 const changedOrder = z.object({ reference: z.string() })
+/** A file as base64, a piece at a time so a large one does not overflow the call stack. */
+async function base64Of(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  let text = ''
+  for (let start = 0; start < bytes.length; start += 0x8000) text += String.fromCharCode(...bytes.subarray(start, start + 0x8000))
+  return btoa(text)
+}
+
+const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), role: z.enum(['admin', 'driver']), you: z.boolean() }))
+const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
+const settingsAnswer = z.object({
+  editor: z.enum(['admin', 'platform']),
+  values: z.record(z.string(), z.unknown()),
+  facts: z.object({ officeUsers: z.number() }),
+  onboarded: z.boolean(),
+})
 
 /** The server's refusals that the screens tell apart: the order is not as they show it, or it is too late to undo. */
 function asTheScreensKnow(error: unknown): unknown {
@@ -165,5 +181,27 @@ export function createSupabaseOffice(): OfficeSource {
     answerCancel: (reference, revision, cancel) => saved('answerCancel', { reference, revision, cancel }),
     moveDelivery: (reference, revision, day) => saved('moveDelivery', { reference, revision, day }),
     saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),
+    getSettings: async () => settingsAnswer.parse(await callUseCase('settings', 'readSettings', {})),
+    async changeSettings(changes, confirmed) {
+      await callUseCase('settings', 'changeSettings', { changes, confirmed })
+    },
+    listMembers: async () => memberRows.parse(await callUseCase('settings', 'listMembers', {})),
+    async inviteMember(member) {
+      await callUseCase('settings', 'inviteMember', member)
+    },
+    async changeMember(change) {
+      await callUseCase('settings', 'changeMember', change)
+    },
+    listPrinterEntries: async () => printerEntries.parse(await callUseCase('settings', 'listPrinters', {})),
+    async savePrinter(printer) {
+      await callUseCase('settings', 'savePrinter', printer)
+    },
+    async removePrinter(id) {
+      await callUseCase('settings', 'removePrinter', { id })
+    },
+    async setBrandImage(kind, file) {
+      await callUseCase('settings', 'setBrandImage', { kind, data: await base64Of(file) })
+    },
+    brandImageUrl: (path) => api().storage.from('brand').getPublicUrl(path).data.publicUrl,
   }
 }

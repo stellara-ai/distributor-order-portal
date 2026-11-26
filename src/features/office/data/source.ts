@@ -5,6 +5,7 @@ import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 
 import type { Catalog } from '@/shared/catalogTypes'
+import type { Member, MemberChange, NewMember, OfficeSettings, PrinterEdit, PrinterEntry, SettingEdit } from '../model/settings'
 import type { OfficeOrder, OfficeSession } from '../model'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
@@ -54,6 +55,23 @@ export interface OfficeSource {
   getDeliveryTimes(): Promise<DeliveryTimeSetting>
   /** Replaces the setting, whole. Orders already sent keep the time they asked for. */
   saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<DeliveryTimeSetting>
+  /** The business's settings, through the one settings module. */
+  getSettings(): Promise<OfficeSettings>
+  /** Saves changes together, all or nothing. One about money or numbering needs `confirmed`. Throws a `RefusedError`. */
+  changeSettings(changes: SettingEdit[], confirmed: boolean): Promise<void>
+  /** The office and the drivers. */
+  listMembers(): Promise<Member[]>
+  /** Adds someone with a sign-in they can use straight away. Throws a `RefusedError`. */
+  inviteMember(member: NewMember): Promise<void>
+  changeMember(change: MemberChange): Promise<void>
+  /** The printers with their addresses, for Settings. */
+  listPrinterEntries(): Promise<PrinterEntry[]>
+  savePrinter(printer: PrinterEdit): Promise<void>
+  removePrinter(id: string): Promise<void>
+  /** Keeps a logo, wordmark or app icon and sets it. Throws a `RefusedError` saying why a file is refused. */
+  setBrandImage(kind: 'logo' | 'wordmark' | 'icon', file: File): Promise<void>
+  /** Where a kept brand image can be shown from. */
+  brandImageUrl(path: string): string
 }
 
 export const officeSourceKey: InjectionKey<OfficeSource> = Symbol('office-source')

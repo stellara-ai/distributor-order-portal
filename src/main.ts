@@ -6,6 +6,7 @@ import { createApp } from 'vue'
 
 import App from './App.vue'
 import { parseAppEnv } from './app/env'
+import { linkInstallDetails } from './app/installDetails'
 import { i18n } from './shared/i18n'
 import { createAccount } from './app/account'
 import { demo, router } from './app/router'
@@ -19,7 +20,9 @@ import { createSupabaseSession, sessionSourceKey } from './features/session'
 import { createSupabaseSigning, signingSourceKey } from './features/signing'
 
 // Stops here, naming the setting, if this copy of the app was built without one.
-parseAppEnv(import.meta.env)
+const env = parseAppEnv(import.meta.env)
+// The business's own name and icon for installing the app; does not hold up the first screen.
+void linkInstallDetails(env.supabaseUrl)
 
 // The screens show their own connection state, so requests are not held back
 // by the browser's guess at being online.

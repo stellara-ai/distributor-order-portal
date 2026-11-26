@@ -8,7 +8,9 @@ import type { RouteRecordRaw } from 'vue-router'
 export const officeScreens: RouteRecordRaw[] = [
   { path: '', name: 'office-inbox', component: () => import('./presentation/views/OfficeInboxView.vue'), meta: { depth: 0 } },
   { path: 'all', name: 'office-all', component: () => import('./presentation/views/OfficeListView.vue'), meta: { depth: 0 } },
-  { path: 'settings/delivery-times', name: 'office-delivery-times', component: () => import('./presentation/views/DeliveryTimesView.vue') },
+  { path: 'settings', name: 'office-settings', component: () => import('./presentation/views/SettingsView.vue'), meta: { depth: 1 } },
+  { path: 'settings/delivery-times', name: 'office-delivery-times', component: () => import('./presentation/views/DeliveryTimesView.vue'), meta: { depth: 3 } },
+  { path: 'settings/:section', name: 'office-settings-section', component: () => import('./presentation/views/SettingsView.vue'), props: true, meta: { depth: 2 } },
   {
     path: 'orders/:reference',
     name: 'office-order',

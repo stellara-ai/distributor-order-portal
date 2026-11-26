@@ -9,6 +9,7 @@ import { UndoExpiredError } from '@core/orderStatus'
 
 import type { OfficeOrder } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
+import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
 const root = 'office'
@@ -239,4 +240,79 @@ export function useOrderHistoryQuery(order: Ref<PastOrder | undefined>) {
     queryFn: () => source.orderHistory(order.value?.locationId as string, order.value?.reference as string),
     enabled: computed(() => order.value !== undefined),
   })
+}
+
+export function useSettingsQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'settings'], queryFn: () => source.getSettings() })
+}
+
+/**
+ * Saves settings. The screen shows the new values at once; if they cannot be saved, they go back
+ * and the screen says why. Never retried on its own.
+ */
+export function useChangeSettings() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  const key = [root, source.key, 'settings']
+  return useMutation({
+    mutationFn: ({ changes, confirmed }: { changes: SettingEdit[]; confirmed: boolean }) => source.changeSettings(changes, confirmed),
+    retry: 0,
+    async onMutate({ changes }) {
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<OfficeSettings>(key)
+      if (before) queryClient.setQueryData<OfficeSettings>(key, { ...before, values: { ...before.values, ...Object.fromEntries(changes.map(({ key: name, value }) => [name, value])) } })
+      return { before }
+    },
+    onError(error, _vars, context) {
+      console.error('Saving the settings failed', error)
+      if (context?.before) queryClient.setQueryData(key, context.before)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+export function useMembersQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'members'], queryFn: () => source.listMembers() })
+}
+
+export function usePrinterEntriesQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'printer-entries'], queryFn: () => source.listPrinterEntries() })
+}
+
+/** Adding, changing or removing people and printers: never retried on its own; the lists and the setup card are read again after. */
+export function useTeamChange() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: { kind: 'invite'; member: NewMember } | { kind: 'member'; change: MemberChange } | { kind: 'printer'; printer: PrinterEdit } | { kind: 'removePrinter'; id: string }) => {
+      if (change.kind === 'invite') return source.inviteMember(change.member)
+      if (change.kind === 'member') return source.changeMember(change.change)
+      if (change.kind === 'printer') return source.savePrinter(change.printer)
+      return source.removePrinter(change.id)
+    },
+    retry: 0,
+    onError: (error) => console.error('Saving the change failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+/** Uploading a logo, wordmark or app icon; the settings are read again after. */
+export function useBrandImage() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ kind, file }: { kind: 'logo' | 'wordmark' | 'icon'; file: File }) => source.setBrandImage(kind, file),
+    retry: 0,
+    onError: (error) => console.error('Keeping the image failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+/** Where a kept brand image is shown from. */
+export function useBrandImageUrl(): (path: string) => string {
+  const source = useOfficeSource()
+  return (path) => source.brandImageUrl(path)
 }

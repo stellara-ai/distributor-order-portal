@@ -1,0 +1,21 @@
+/** The business's settings, printers and own people: read them, and change them through the shared rules. */
+import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
+import { createTeamStore } from '../_shared/adapters/teamStore.ts'
+import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
+import { changeSettings, readSettings, setBrandImage } from '../_shared/use-cases/settings.ts'
+import { changeMember, inviteMember, listMembers, listPrinters, removePrinter, savePrinter, type TeamStore } from '../_shared/use-cases/team.ts'
+
+const settings = (run: (store: ReturnType<typeof createSettingsStore>, input: unknown) => Promise<unknown>): Action => (caller, input) => run(createSettingsStore(caller), input)
+const team = (run: (store: TeamStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createTeamStore(caller), input)
+
+serveUseCases('settings', {
+  readSettings: settings((store) => readSettings(store)),
+  changeSettings: settings(changeSettings),
+  setBrandImage: settings(setBrandImage),
+  listMembers: team((store) => listMembers(store)),
+  inviteMember: team(inviteMember),
+  changeMember: team(changeMember),
+  listPrinters: team((store) => listPrinters(store)),
+  savePrinter: team(savePrinter),
+  removePrinter: team(removePrinter),
+})

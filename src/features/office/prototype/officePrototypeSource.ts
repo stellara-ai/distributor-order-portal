@@ -1,6 +1,8 @@
 import { cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
+import { RefusedError } from '@core/orderInput'
+import { planChange, type SettingValues } from '@core/settings'
 import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
@@ -13,6 +15,7 @@ import { createOrderBook } from '@/prototype/orderBook'
 import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderTypes'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { OfficeSource } from '../data/source'
+import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
 import { prototypeInvoice } from './prototypeInvoice'
 
@@ -128,6 +131,77 @@ export function createOfficePrototypeSource(
     return withLocation(order)
   }
 
+  // The business's settings for this tab: a name and the delivery days set, the first invoice number not yet, so the setup card shows.
+  let settings: SettingValues['business'] = {
+    'business.name': prototypeBrand.name,
+    'business.address': ['1450 NW 14th St', 'Miami, FL 33125'],
+    'business.phone': '+13055550100',
+    'business.email': prototypeOfficePerson.email,
+    'deliveries.weekdays': [...book.dataset.deliveryWeekdays],
+    'invoices.waitMinutes': 2,
+  }
+
+  // The office's people and printers for this tab. Settings and the Print screen share the printers.
+  let members: Member[] = [
+    { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, role: 'admin', you: true },
+    { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', role: 'driver', you: false },
+  ]
+  let printers: PrinterEntry[] = [
+    { id: 'front', name: 'Front office', email: 'front@print.example.com', isDefault: true },
+    { id: 'warehouse', name: 'Warehouse', email: 'warehouse@print.example.com', isDefault: false },
+  ]
+
+  // What the use cases will do: one role each, never the last person in the office, one default printer.
+  function invite(member: NewMember) {
+    const email = member.email.trim().toLowerCase()
+    if (members.some((item) => item.email === email)) {
+      if (members.some((item) => item.email === email && item.role !== member.role)) throw new RefusedError('invalid', 'already_member')
+      return
+    }
+    members = [...members, { id: crypto.randomUUID(), name: member.name.trim(), email, ...(member.phone ? { phone: member.phone } : {}), role: member.role, you: false }]
+  }
+  function changeMember(change: MemberChange) {
+    const offices = members.filter((item) => item.role === 'admin' && item.id !== change.id)
+    const leaving = change.remove || change.role !== 'admin'
+    if (leaving && members.find((item) => item.id === change.id)?.role === 'admin' && offices.length === 0) throw new RefusedError('last_office_member')
+    members = change.remove
+      ? members.filter((item) => item.id !== change.id)
+      : members.map((item) => (item.id === change.id ? { ...item, name: change.name.trim(), role: change.role, ...(change.phone ? { phone: change.phone } : {}) } : item))
+  }
+  function savePrinter(edit: PrinterEdit) {
+    const isDefault = edit.isDefault || printers.filter((item) => item.id !== edit.id).length === 0
+    const kept = { id: edit.id ?? crypto.randomUUID(), name: edit.name.trim(), email: edit.email.trim(), isDefault }
+    printers = [...printers.filter((item) => item.id !== kept.id).map((item) => (isDefault ? { ...item, isDefault: false } : item)), kept].sort((a, b) => a.name.localeCompare(b.name))
+  }
+
+  // Brand images for this tab, shown from the file itself.
+  const brandImages = new Map<string, string>()
+  async function keepBrandImage(kind: 'logo' | 'wordmark' | 'icon', file: File) {
+    if (file.size > 1_048_576) throw new RefusedError('invalid', 'too_large')
+    if (kind === 'icon' && file.type !== 'image/png') throw new RefusedError('invalid', 'icon_png')
+    const path = `demo/${kind}-${crypto.randomUUID()}`
+    brandImages.set(path, URL.createObjectURL(file))
+    settings = { ...settings, [`brand.${kind}`]: path }
+  }
+
+  // A printer taken out of use; if it was the default, the first left becomes it.
+  function removePrinter(id: string) {
+    const left = printers.filter((item) => item.id !== id)
+    printers = left.some((item) => item.isDefault) ? left : left.map((item, index) => (index === 0 ? { ...item, isDefault: true } : item))
+  }
+
+  // What the use case will do: every change through the one settings module, all or nothing.
+  function changeSettings(changes: { key: string; value: unknown }[], confirmed: boolean) {
+    let current: SettingValues = { business: { ...settings } }
+    for (const change of changes) {
+      const plan = planChange(current, change as Parameters<typeof planChange>[1], 'admin')
+      if (!plan.ok) throw new RefusedError(plan.refusal === 'not_allowed' ? 'not_allowed' : 'invalid', plan.refusal)
+      if (plan.confirm && !confirmed) throw new RefusedError('needs_confirmation')
+      current = { business: { ...current.business, [plan.key]: plan.to } }
+    }
+    settings = current.business
+  }
+
   async function call<T>(work: () => T, ms?: number): Promise<T> {
     await pause(ms)
     if (options.isOffline()) throw new PrototypeNetworkError()
@@ -156,11 +230,7 @@ export function createOfficePrototypeSource(
       if (!order) throw new Error(`No order ${reference} in the prototype.`)
       return prototypeInvoice(withLocation(order))
     },
-    listPrinters: () =>
-      call(() => [
-        { id: 'front', name: 'Front office', isDefault: true },
-        { id: 'warehouse', name: 'Warehouse', isDefault: false },
-      ]),
+    listPrinters: () => call(() => [...printers].sort((a, b) => Number(b.isDefault) - Number(a.isDefault)).map(({ id, name, isDefault }) => ({ id, name, isDefault }))),
     signatureLink: async (path) => path,
     orderHistory: async () => null,
     invoiceLink: async (path) => path,
@@ -173,6 +243,20 @@ export function createOfficePrototypeSource(
         return book.catalogFor(location.clientName)
       }),
     getDeliveryTimes: () => call(() => book.deliveryTimes()),
+    getSettings: () => call(() => ({ editor: 'admin' as const, values: { ...settings, 'deliveries.times': book.deliveryTimes() }, facts: { officeUsers: 1 }, onboarded: false })),
+    changeSettings: (changes, confirmed) => call(() => changeSettings(changes, confirmed), 400),
+    listMembers: () => call(() => members),
+    inviteMember: (member) => call(() => invite(member), 500),
+    changeMember: (change) => call(() => changeMember(change), 400),
+    listPrinterEntries: () => call(() => printers),
+    savePrinter: (edit) => call(() => savePrinter(edit), 400),
+    removePrinter: (id) => call(() => removePrinter(id), 400),
+    async setBrandImage(kind, file) {
+      await pause(500)
+      if (options.isOffline()) throw new PrototypeNetworkError()
+      await keepBrandImage(kind, file)
+    },
+    brandImageUrl: (path) => brandImages.get(path) ?? '',
     saveDeliveryTimes: (setting) =>
       call(() => {
         // What the use case will do: the same rule as the screen, on the server's side.

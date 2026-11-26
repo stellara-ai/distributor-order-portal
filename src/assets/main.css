@@ -12,8 +12,8 @@
   --brand-contrast: var(--business-on-primary, #ffffff);
   /* The colour of main buttons. */
   --brand-action: var(--brand-primary);
-  /* Brand-coloured text and numbers (entered quantities) on the page's ground. */
-  --brand-text: var(--brand-primary);
+  /* Brand-coloured text and numbers (entered quantities) on the page's ground: a darker shade where a light brand colour would not read. */
+  --brand-text: var(--business-text, var(--brand-primary));
   --brand-tint: color-mix(in oklab, var(--brand-primary) 7%, var(--color-ground));
   /* The border of a button in the business's colour. */
   --brand-edge: var(--brand-text);
