@@ -5,22 +5,50 @@ import { useI18n } from 'vue-i18n'
 import type { PastOrder } from '@core/order'
 
 import { useDeliveryTime } from './deliveryTime'
+import AppIcon, { type IconName } from './AppIcon.vue'
 import { useFormat } from './format'
 import type { AppLocale } from './i18n'
 import { type ChangeDetail, type ChangedItem, orderTimeline, type TimelineEntry } from './orderTimeline'
 import { removalReasonLabel } from './removalReason'
 
 /**
- * What happened to the order, oldest first: when, what, who, and under a change what it did.
- * Where there is room, three columns like a signing record; on a phone each entry stacks,
- * when and who above what happened.
+ * What happened to the order, oldest first, as a feed: under each day, what happened first,
+ * its time beside it and who below, and under a change what it did. An icon on its status
+ * colour marks each kind of event, on a thin line that joins them. The same at every width.
  */
 const props = defineProps<{ order: PastOrder }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
 const { shortText } = useDeliveryTime()
-const entries = computed(() => orderTimeline(props.order))
+/** The entries under the day each happened, in the device's own calendar. */
+const days = computed(() => {
+  const grouped: { day: string; entries: (TimelineEntry & { time: string })[] }[] = []
+  for (const entry of orderTimeline(props.order)) {
+    const { date, time } = format.dateAndTime(entry.at)
+    const last = grouped.at(-1)
+    if (last?.day === date) last.entries.push({ ...entry, time })
+    else grouped.push({ day: date, entries: [{ ...entry, time }] })
+  }
+  return grouped
+})
+
+/** Each kind of event in the colours of the badges and flags: sent blue, invoiced green, changed teal, a problem red or amber, the rest neutral. */
+const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> = {
+  ordered: { icon: 'send', tone: 'bg-new-tint text-new' },
+  changed: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
+  productsChanged: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
+  dayChanged: { icon: 'calendar', tone: 'bg-by-office-tint text-by-office' },
+  cancelAsked: { icon: 'close', tone: 'bg-problem-tint text-problem' },
+  cancelDeclined: { icon: 'check', tone: 'bg-well text-ink' },
+  invoiced: { icon: 'check', tone: 'bg-ok-tint text-ok' },
+  signedEarly: { icon: 'note', tone: 'bg-well text-ink' },
+  signed: { icon: 'truck', tone: 'bg-well text-ink' },
+  signedWithProblems: { icon: 'alert', tone: 'bg-problem-tint text-problem' },
+  signedNotChecked: { icon: 'alert', tone: 'bg-waiting-tint text-waiting' },
+  deliveredOnPaper: { icon: 'truck', tone: 'bg-well text-ink' },
+  delivered: { icon: 'truck', tone: 'bg-well text-ink' },
+}
 
 function what({ action }: TimelineEntry): string {
   const said: Record<TimelineEntry['action'], string> = {
@@ -44,7 +72,7 @@ function what({ action }: TimelineEntry): string {
 const nameOf = (item: ChangedItem) => (typeof item === 'string' ? item : item[locale.value as AppLocale])
 
 /** "Whole milk 4 → 6", "Eggs +1, instead of Milk", "Bread removed, out of stock", "Day Wed → Fri". */
-function detailText(detail: ChangeDetail): string {
+function detailText(detail: ChangeDetail, action: TimelineEntry['action']): string {
   if (detail.kind === 'quantity') return `${nameOf(detail.item)} ${format.quantity(detail.from)} → ${format.quantity(detail.to)}`
   if (detail.kind === 'added') {
     const added = `${nameOf(detail.item)} +${format.quantity(detail.quantity)}`
@@ -54,7 +82,11 @@ function detailText(detail: ChangeDetail): string {
     const removed = t('order.timeline.removed', { name: nameOf(detail.item) })
     return detail.reason ? `${removed}${t('order.summary.separator')}${removalReasonLabel(t, detail.reason)}` : removed
   }
-  if (detail.kind === 'day') return t('order.timeline.day', { from: format.day(detail.from), to: format.day(detail.to) })
+  if (detail.kind === 'day') {
+    const days = { from: format.day(detail.from), to: format.day(detail.to) }
+    // Under "Day changed" the day needs no name of its own.
+    return action === 'dayChanged' ? `${days.from} → ${days.to}` : t('order.timeline.day', days)
+  }
   if (detail.kind === 'time') {
     const any = t('deliveryTime.any')
     return t('order.timeline.time', { from: detail.from ? shortText(detail.from) : any, to: detail.to ? shortText(detail.to) : any })
@@ -64,31 +96,28 @@ function detailText(detail: ChangeDetail): string {
 </script>
 
 <template>
-  <section class="@container/timeline" :aria-label="t('order.timeline.label')">
-    <div class="hidden grid-cols-[9rem_minmax(0,1fr)_minmax(0,9rem)] gap-x-4 border-b border-line pb-1 text-xs font-semibold text-muted @min-[30rem]/timeline:grid">
-      <span>{{ t('order.timeline.when') }}</span>
-      <span>{{ t('order.timeline.what') }}</span>
-      <span>{{ t('order.timeline.who') }}</span>
+  <section :aria-label="t('order.timeline.label')" class="text-sm">
+    <div v-for="group in days" :key="group.day" class="not-first:mt-3">
+      <h3 class="mb-1.5 text-xs font-semibold text-muted">{{ group.day }}</h3>
+      <ol>
+        <li v-for="(entry, index) in group.entries" :key="`${entry.action}-${entry.at}`" class="relative grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 pb-3 last:pb-0">
+          <!-- The line from this event to the next one under the same day. -->
+          <span v-if="index < group.entries.length - 1" class="absolute top-7 bottom-1 left-3 w-px -translate-x-1/2 bg-line-strong" aria-hidden="true" />
+          <span class="flex size-6 items-center justify-center rounded-lg hc:outline-1 hc:outline-current" :class="marks[entry.action].tone" aria-hidden="true">
+            <AppIcon :name="marks[entry.action].icon" :size="14" />
+          </span>
+          <div class="min-w-0 pt-0.5">
+            <p class="flex items-baseline justify-between gap-3">
+              <span class="font-semibold [overflow-wrap:anywhere]">{{ what(entry) }}</span>
+              <time :datetime="entry.at" class="tabular shrink-0 text-xs text-muted">{{ entry.time }}</time>
+            </p>
+            <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ entry.by ?? t('order.timeline.office') }}</p>
+            <ul v-if="entry.details?.length" class="mt-1 space-y-0.5">
+              <li v-for="(detail, at) in entry.details" :key="at" class="[overflow-wrap:anywhere]">{{ detailText(detail, entry.action) }}</li>
+            </ul>
+          </div>
+        </li>
+      </ol>
     </div>
-    <ol class="text-sm">
-      <li
-        v-for="entry in entries"
-        :key="`${entry.action}-${entry.at}`"
-        class="grid gap-x-4 border-b border-line py-1.5 last:border-b-0 @min-[30rem]/timeline:grid-cols-[9rem_minmax(0,1fr)_minmax(0,9rem)]"
-      >
-        <!-- A phone: when and who on one line. -->
-        <span class="text-muted [overflow-wrap:anywhere] @min-[30rem]/timeline:hidden">
-          <time :datetime="entry.at" class="tabular">{{ format.dateTime(entry.at) }}</time>{{ t('order.summary.separator') }}{{ entry.by ?? t('order.timeline.office') }}
-        </span>
-        <time :datetime="entry.at" class="tabular hidden text-muted @min-[30rem]/timeline:block">{{ format.dateTime(entry.at) }}</time>
-        <span class="min-w-0">
-          <span class="font-semibold">{{ what(entry) }}</span>
-          <ul v-if="entry.details?.length" class="mt-0.5 text-muted">
-            <li v-for="(detail, index) in entry.details" :key="index" class="[overflow-wrap:anywhere]">{{ detailText(detail) }}</li>
-          </ul>
-        </span>
-        <span class="hidden text-muted [overflow-wrap:anywhere] @min-[30rem]/timeline:block">{{ entry.by ?? t('order.timeline.office') }}</span>
-      </li>
-    </ol>
   </section>
 </template>
