@@ -194,6 +194,14 @@ export const useDraftStore = defineStore('order-draft', () => {
     })
   }
 
+  /** Puts a request taken out back where it was, as it was: what Undo does. */
+  function restoreRequest(key: string, request: OfficeRequest, at: number) {
+    update(key, (draft) => {
+      if (draft.requests.some((item) => item.id === request.id)) return
+      draft.requests.splice(Math.min(at, draft.requests.length), 0, { ...request })
+    })
+  }
+
   function removeRequest(key: string, requestId: string) {
     update(key, (draft) => {
       draft.requests = draft.requests.filter((request) => request.id !== requestId)
@@ -291,6 +299,7 @@ export const useDraftStore = defineStore('order-draft', () => {
     addRequest,
     setRequestQuantity,
     removeRequest,
+    restoreRequest,
     setDeliveryDate,
     setDeliveryTime,
     setNote,

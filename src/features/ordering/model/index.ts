@@ -82,4 +82,8 @@ export interface OrderInHand {
   summary: { productCount: number; total: Cents; unpricedCount: number }
   /** The sent order being changed, by its number. */
   changing?: string
+  /** The products and requests that one tap may take out: none while held, nor a line the office changed. */
+  removable: string[]
+  /** The line just taken out, by its name, while Undo can put it back. */
+  removed?: string
 }

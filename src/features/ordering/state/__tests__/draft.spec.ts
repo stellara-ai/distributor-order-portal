@@ -342,4 +342,16 @@ describe('a sent order being changed', () => {
     expect(drafts.draftFor('kitchen').quantities).toEqual({})
     expect(drafts.draftFor('bakery')).toMatchObject({ sending: true, quantities: { flour: 1000 } })
   })
+
+  it('puts a request taken out back where it was, once', () => {
+    const drafts = useDraftStore()
+    const basil = drafts.addRequest('kitchen', 'Basil')
+    const thyme = drafts.addRequest('kitchen', 'Thyme')
+    drafts.setRequestQuantity('kitchen', basil.id, 3000)
+    const kept = { ...drafts.draftFor('kitchen').requests[0]! }
+    drafts.removeRequest('kitchen', basil.id)
+    drafts.restoreRequest('kitchen', kept, 0)
+    drafts.restoreRequest('kitchen', kept, 0)
+    expect(drafts.draftFor('kitchen').requests.map(({ id, quantity }) => [id, quantity])).toEqual([[basil.id, 3000], [thyme.id, 1000]])
+  })
 })

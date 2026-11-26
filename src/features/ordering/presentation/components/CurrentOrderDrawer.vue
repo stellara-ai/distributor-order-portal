@@ -9,6 +9,8 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import type { OfficeRequest } from '@/shared/orderTypes'
 import type { Product } from '../../model'
+import RemoveButton from './RemoveButton.vue'
+import RemovedNotice from './RemovedNotice.vue'
 
 /** The current Chef order, opened from the touch order bar as a right-side drawer. */
 defineProps<{
@@ -17,8 +19,12 @@ defineProps<{
   lines: { product: Product; quantity: Thousandths }[]
   requests: OfficeRequest[]
   summary: { productCount: number; total: Cents; unpricedCount: number }
+  /** What one tap may take out. */
+  removable: string[]
+  /** The line just taken out, while Undo can put it back. */
+  removed?: string
 }>()
-const emit = defineEmits<{ clear: [] }>()
+const emit = defineEmits<{ clear: []; remove: [id: string]; undo: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -60,19 +66,22 @@ defineExpose({
         {{ t('order.summary.empty') }}
       </p>
       <ul v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
-        <li v-for="line in lines" :key="line.product.id" class="flex gap-3 border-b border-line py-3 last:border-0">
+        <li v-for="line in lines" :key="line.product.id" class="flex items-center gap-3 border-b border-line py-1.5 last:border-0">
           <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
           <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ line.product.name[locale as AppLocale] }}</span>
           <span class="tabular shrink-0 text-right" :class="line.product.unitPrice === null ? 'text-muted' : ''">
             {{ line.product.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(line.product.unitPrice, line.quantity)) }}
           </span>
+          <RemoveButton v-if="removable.includes(line.product.id)" class="-mr-2" :name="line.product.name[locale as AppLocale]" @remove="emit('remove', line.product.id)" />
         </li>
-        <li v-for="request in requests" :key="request.id" class="flex gap-3 border-b border-line py-3 last:border-0">
+        <li v-for="request in requests" :key="request.id" class="flex items-center gap-3 border-b border-line py-1.5 last:border-0">
           <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(request.quantity) }}</span>
           <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ request.text }}</span>
           <span class="shrink-0 text-muted">{{ t('order.request.short') }}</span>
+          <RemoveButton v-if="removable.includes(request.id)" class="-mr-2" :name="request.text" @remove="emit('remove', request.id)" />
         </li>
       </ul>
+      <RemovedNotice v-if="removed" class="shrink-0" :name="removed" @undo="emit('undo')" />
 
       <footer class="shrink-0 border-t border-line px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <div class="flex items-baseline justify-between gap-3">

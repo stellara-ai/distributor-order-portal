@@ -11,6 +11,9 @@ import ClearOrderDialog from '../components/ClearOrderDialog.vue'
 import ChangeStrip from '../components/ChangeStrip.vue'
 import OrderBar from '../components/OrderBar.vue'
 import OrderSummaryPanel from '../components/OrderSummaryPanel.vue'
+import RemovedNotice from '../components/RemovedNotice.vue'
+import { useHeldNote } from './changeOrder'
+import { useRemoveLine } from './useRemoveLine'
 import SendNotice from '../components/SendNotice.vue'
 import type { OrderInHand } from '../../model'
 import { useResolveSends, useSendState } from './sendState'
@@ -68,7 +71,9 @@ function leaveChange() {
 
 const clearDialog = useTemplateRef('clearDialog')
 const askToClear = () => clearDialog.value?.open()
-defineExpose({ askToClear })
+const remover = useRemoveLine(order)
+const heldNote = useHeldNote(order)
+defineExpose({ askToClear, removeLine: remover.remove })
 
 const inHand = computed<OrderInHand>(() => ({
   ready: order.ready.value,
@@ -78,6 +83,8 @@ const inHand = computed<OrderInHand>(() => ({
   requests: order.orderedRequests.value,
   summary: order.summary.value,
   changing: order.change.value?.reference,
+  removable: send.held.value ? [] : [...order.lines.value.map(({ product }) => product.id), ...order.orderedRequests.value.map(({ id }) => id)].filter((id) => !heldNote(id)),
+  ...(remover.removedName.value ? { removed: remover.removedName.value } : {}),
 }))
 
 // Where there is no order bar, an order being prepared shows as a cart. While a sent order is
@@ -190,9 +197,11 @@ const sendNotice = computed(() => ({
             :detail="actionDetail"
             @action="emit('action')"
             @clear="askToClear"
+            @remove="remover.remove"
           >
             <template #notice>
               <SendNotice v-bind="sendNotice" class="rounded-t-lg" @check="send.check" @dismiss="send.dismissNotSent" />
+              <RemovedNotice v-if="inHand.removed" :name="inHand.removed" @undo="remover.undo" />
             </template>
           </OrderSummaryPanel>
         </div>
@@ -209,9 +218,12 @@ const sendNotice = computed(() => ({
       :detail="actionDetail"
       @action="emit('action')"
       @clear="askToClear"
+      @remove="remover.remove"
+      @undo="remover.undo"
     >
       <template #notice>
         <SendNotice v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
+        <RemovedNotice v-if="inHand.removed" :name="inHand.removed" @undo="remover.undo" />
       </template>
     </OrderBar>
     <ClearOrderDialog ref="clearDialog" :item-count="order.summary.value.productCount + order.orderedRequests.value.length" @clear="order.clear" />

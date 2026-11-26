@@ -259,6 +259,11 @@
     "delivery": {
       "change": "Change",
       "close": "Done"
+    },
+    "remove": {
+      "label": "Remove {product}",
+      "done": "{name} removed",
+      "undo": "Undo"
     }
   },
   "deliveryTime": {

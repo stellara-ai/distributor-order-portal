@@ -20,7 +20,7 @@ const props = defineProps<{
   hint?: string
   detail?: string
 }>()
-const emit = defineEmits<{ action: []; clear: [] }>()
+const emit = defineEmits<{ action: []; clear: []; remove: [id: string]; undo: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -84,7 +84,11 @@ const extras = computed(() => {
       :lines="order.lines"
       :requests="order.requests"
       :summary="order.summary"
+      :removable="order.removable"
+      :removed="order.removed"
       @clear="emit('clear')"
+      @remove="emit('remove', $event)"
+      @undo="emit('undo')"
     />
   </div>
 </template>

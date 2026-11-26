@@ -259,6 +259,11 @@
     "delivery": {
       "change": "Cambiar",
       "close": "Listo"
+    },
+    "remove": {
+      "label": "Quitar {product}",
+      "done": "{name} quitado",
+      "undo": "Deshacer"
     }
   },
   "deliveryTime": {

@@ -2,6 +2,7 @@
 import { lineAmount } from '@core/money'
 import { useI18n } from 'vue-i18n'
 
+import RemoveButton from './RemoveButton.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import type { OrderInHand } from '../../model'
@@ -19,7 +20,7 @@ defineProps<{
   hint?: string
   detail?: string
 }>()
-const emit = defineEmits<{ action: []; clear: [] }>()
+const emit = defineEmits<{ action: []; clear: []; remove: [id: string] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -41,7 +42,7 @@ const format = useFormat()
     </div>
     <p v-else-if="order.empty" class="px-5 py-8 text-sm text-muted">{{ t('order.summary.empty') }}</p>
     <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
-      <li v-for="line in order.lines" :key="line.product.id" class="flex gap-3 py-1.5 text-sm">
+      <li v-for="line in order.lines" :key="line.product.id" class="flex items-center gap-3 text-sm">
         <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ line.product.name[locale as AppLocale] }}</span>
         <span class="tabular shrink-0 text-right" :class="line.product.unitPrice === null ? 'text-muted' : ''">
@@ -51,11 +52,13 @@ const format = useFormat()
               : format.money(lineAmount(line.product.unitPrice, line.quantity))
           }}
         </span>
+        <RemoveButton v-if="order.removable.includes(line.product.id)" class="-mr-3" :name="line.product.name[locale as AppLocale]" @remove="emit('remove', line.product.id)" />
       </li>
-      <li v-for="request in order.requests" :key="request.id" class="flex gap-3 py-1.5 text-sm">
+      <li v-for="request in order.requests" :key="request.id" class="flex items-center gap-3 text-sm">
         <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(request.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ request.text }}</span>
         <span class="shrink-0 text-muted">{{ t('order.request.short') }}</span>
+        <RemoveButton v-if="order.removable.includes(request.id)" class="-mr-3" :name="request.text" @remove="emit('remove', request.id)" />
       </li>
     </ul>
     <div class="border-t border-line px-5 pt-4 pb-5" aria-live="polite">
