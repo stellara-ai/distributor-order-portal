@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 import { stopItems, stopsOf } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
-import { useOrdersQuery } from '../../data/queries'
+import { useDriveSessionQuery, useInvoiceOrders, useOrdersQuery, useSetLoaded } from '../../data/queries'
 import OrderAtStop from '../components/OrderAtStop.vue'
 import DriveFrame from './DriveFrame.vue'
 import { useDriveDay } from './useDriveDay'
@@ -23,6 +23,9 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const { day, dayQuery } = useDriveDay()
 const orders = useOrdersQuery(day)
+const session = useDriveSessionQuery()
+const loading = useSetLoaded(day)
+const invoicing = useInvoiceOrders(day)
 useWakeLock()
 
 const stops = computed(() => stopsOf(orders.data.value ?? []))
@@ -30,8 +33,17 @@ const open = computed(() => stops.value.find((stop) => stop.location.id === prop
 const done = computed(() => stops.value.find((stop) => stop.location.id === props.place && stop.delivered))
 const location = computed(() => (open.value ?? done.value)?.location)
 const number = computed(() => stops.value.findIndex((stop) => stop.key === (open.value ?? done.value)?.key) + 1)
-const notLoaded = computed(() => (open.value ? stopItems(open.value).filter((item) => !item.loaded).length : 0))
-const back = computed(() => ({ name: 'drive-stops', query: dayQuery.value }))
+const missing = computed(() => (open.value ? stopItems(open.value).filter((item) => !item.loaded) : []))
+const notLoaded = computed(() => missing.value.length)
+/** The driver checked by eye: everything for this place is on the truck. */
+const allOnTruck = () => loading.mutate({ items: missing.value.flatMap((item) => item.lineIds), loaded: true })
+
+const mayInvoice = computed(() => session.data.value?.mayInvoice === true)
+/** Orders here that can be invoiced now. */
+const toInvoice = computed(() => (mayInvoice.value ? (open.value?.orders ?? []).filter((order) => order.status === 'sent' && !order.needsPrice) : []))
+const invoice = (list: { reference: string; revision: number }[]) => invoicing.mutate(list.map(({ reference, revision }) => ({ reference, revision })))
+// Back on the list, this place shows chosen.
+const back = computed(() => ({ name: 'drive-stops', query: { ...dayQuery.value, stop: props.place } }))
 
 const map = computed(() => {
   const address = location.value?.address.join(', ')
@@ -84,17 +96,50 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
       </div>
 
       <template v-if="open">
-        <p
-          class="mt-5 flex items-center gap-2 rounded-lg px-4 py-3 text-lg font-semibold"
-          :class="notLoaded > 0 ? 'bg-waiting-tint text-waiting' : 'bg-ok-tint text-ok'"
-          role="status"
-        >
-          <AppIcon :name="notLoaded > 0 ? 'alert' : 'check'" :size="24" />
-          {{ notLoaded > 0 ? t('drive.stop.someNotLoaded', notLoaded) : t('drive.stop.allLoaded') }}
+        <div class="mt-5 rounded-lg px-4 py-3" :class="notLoaded > 0 ? 'bg-waiting-tint text-waiting' : 'bg-ok-tint text-ok'" role="status">
+          <p class="flex items-center gap-2 text-lg font-semibold">
+            <AppIcon :name="notLoaded > 0 ? 'alert' : 'check'" :size="24" />
+            {{ notLoaded > 0 ? t('drive.stop.someNotLoaded', notLoaded) : t('drive.stop.allLoaded') }}
+          </p>
+          <!-- Nobody ticked them, but they are there: one tap says so, for every line of this place. -->
+          <button
+            v-if="notLoaded > 0"
+            type="button"
+            class="raised pressable mt-2 min-h-12 w-full rounded-lg border border-key-edge bg-key font-semibold text-ink active:bg-tap disabled:opacity-60"
+            :disabled="loading.isPending.value"
+            @click="allOnTruck"
+          >
+            {{ t('drive.stop.markAllLoaded') }}
+          </button>
+        </div>
+        <p v-if="loading.isError.value" class="mt-3 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
+          <AppIcon name="alert" :size="22" />{{ t('drive.load.notSaved') }}
         </p>
+
         <h3 class="quiet-label mt-6 px-1">{{ t('drive.stops.orders', open.orders.length) }}</h3>
-        <div class="mt-2 space-y-4">
-          <OrderAtStop v-for="order in open.orders" :key="order.reference" :order="order" :sign="signTo(order.reference)" :paper="paperTo(order.reference)" />
+        <button
+          v-if="toInvoice.length > 1"
+          type="button"
+          class="raised pressable mt-2 min-h-14 w-full rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press disabled:opacity-60"
+          :disabled="invoicing.isPending.value"
+          @click="invoice(toInvoice)"
+        >
+          {{ invoicing.isPending.value ? t('drive.stop.invoicing') : t('drive.stop.invoiceAll', { n: toInvoice.length }) }}
+        </button>
+        <p v-if="invoicing.isError.value" class="mt-3 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
+          <AppIcon name="alert" :size="22" />{{ t('drive.stop.invoiceFailed') }}
+        </p>
+        <div class="mt-3 space-y-4">
+          <OrderAtStop
+            v-for="order in open.orders"
+            :key="order.reference"
+            :order="order"
+            :sign="signTo(order.reference)"
+            :paper="paperTo(order.reference)"
+            :may-invoice="mayInvoice"
+            :invoicing="invoicing.isPending.value"
+            @invoice="invoice([order])"
+          />
         </div>
       </template>
 

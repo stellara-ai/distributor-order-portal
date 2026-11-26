@@ -26,6 +26,7 @@ const itemRow = z.object({
   unit_en: z.string().nullable(),
   unit_es: z.string().nullable(),
   quantity: z.number(),
+  unit_price_cents: z.number().nullable(),
   position: z.number(),
   products: z.object({ categories: z.object({ id: z.string(), name_en: z.string(), name_es: z.string(), position: z.number() }).nullable() }).nullable(),
   order_item_loads: loadRow,
@@ -33,6 +34,7 @@ const itemRow = z.object({
 const orderRow = z.object({
   reference: z.string(),
   placed_by_name: z.string(),
+  revision: z.number(),
   status: z.enum(['sent', 'confirmed', 'delivered']),
   sent_at: z.string(),
   delivered_at: z.string().nullable(),
@@ -49,10 +51,10 @@ const orderRow = z.object({
 })
 
 const orderColumns =
-  'reference, placed_by_name, status, sent_at, delivered_at, delivery_time, ' +
+  'reference, placed_by_name, revision, status, sent_at, delivered_at, delivery_time, ' +
   'locations (id, name, address, clients (name), location_contacts (role, phone, active)), ' +
   'invoices (status), ' +
-  'order_items (id, product_id, name_en, name_es, unit_en, unit_es, quantity, position, products (categories (id, name_en, name_es, position)), order_item_loads (quantity))'
+  'order_items (id, product_id, name_en, name_es, unit_en, unit_es, quantity, unit_price_cents, position, products (categories (id, name_en, name_es, position)), order_item_loads (quantity))'
 
 function lineFrom(item: z.infer<typeof itemRow>): DriveLine {
   const category = item.products?.categories
@@ -79,6 +81,8 @@ function orderFrom(row: z.infer<typeof orderRow>): DriveOrder {
     sentAt: row.sent_at,
     status: row.status,
     invoiced: row.invoices.some(({ status }) => status === 'issued'),
+    needsPrice: row.order_items.some((item) => item.quantity > 0 && item.unit_price_cents === null),
+    revision: row.revision,
     ...(row.delivered_at ? { deliveredAt: row.delivered_at } : {}),
     lines: [...row.order_items].sort((a, b) => a.position - b.position).map(lineFrom),
   }
@@ -95,7 +99,9 @@ export function createSupabaseDriving(): DrivingSource {
       if (!userId) throw new Error('Nobody is signed in.')
       const { data, error } = await api().from('memberships').select('id').eq('business_id', business.id).eq('user_id', userId).eq('role', 'admin').is('removed_at', null).limit(1)
       if (error) throw new Error(`Reading the roles failed: ${error.code}`)
-      return { person, brand: business.brand, office: (data ?? []).length > 0 }
+      const may = await api().rpc('may_invoice', { p_business: business.id })
+      if (may.error) throw new Error(`Reading who may invoice failed: ${may.error.code}`)
+      return { person, brand: business.brand, office: (data ?? []).length > 0, mayInvoice: may.data === true }
     },
     async getDays() {
       const { business } = await placeOf('staff')
@@ -123,6 +129,9 @@ export function createSupabaseDriving(): DrivingSource {
     },
     async setLoaded(items, loaded) {
       await callUseCase('orders', 'setLoaded', { items, loaded })
+    },
+    async invoiceOrder(reference, revision) {
+      await callUseCase('orders', 'invoiceOrder', { reference, revision })
     },
   }
 }

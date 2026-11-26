@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, provide, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import * as z from 'zod'
@@ -8,6 +8,7 @@ import { readStored, writeStored } from '@/shared/deviceStorage'
 import { browserConnection, connectionKey } from '@/shared/connection'
 import { type DatasetId, datasetIds } from './fixtures'
 import PrototypeSources from './PrototypeSources.vue'
+import RouteStage from '@/shared/RouteStage.vue'
 import { clearPrototypeData } from './reset'
 
 /**
@@ -77,30 +78,6 @@ onBeforeUnmount(() => {
   document.documentElement.style.removeProperty('--prototype-strip')
 })
 const onOffice = computed(() => route.path.startsWith('/office'))
-const routeTransition = shallowRef('ui-route-slide')
-const orderingLists = new Set(['order-usual', 'order-catalog'])
-watch(
-  () => route.name,
-  (to, from) => {
-    if (typeof to === 'string' && typeof from === 'string' && orderingLists.has(to) && orderingLists.has(from)) routeTransition.value = 'ui-route-none'
-    else if (to === 'office-order' && (from === 'office-all' || from === 'office-inbox')) routeTransition.value = 'ui-phone-push-forward'
-    else if (to === 'office-all' && from === 'office-order') routeTransition.value = 'ui-phone-push-back'
-    else routeTransition.value = 'ui-route-slide'
-  },
-  { flush: 'sync' },
-)
-// A screen that leaves in a phone push is lifted out of the page, so it is held where it was on the screen.
-let leavingTop = 0
-function noteTop(el: Element) {
-  leavingTop = el.getBoundingClientRect().top
-}
-function keepPlace(el: Element) {
-  if (!routeTransition.value.startsWith('ui-phone-push') || !(el instanceof HTMLElement)) return
-  const top = Math.max(leavingTop, 0)
-  el.style.top = `${top}px`
-  el.scrollTop = top - leavingTop
-}
-const routeTransitionMode = computed(() => (routeTransition.value === 'ui-route-slide' ? 'out-in' : undefined))
 
 const datasetLabels = computed<Record<DatasetId, string>>(() => ({
   demo: t('prototype.data.demo'),
@@ -183,12 +160,7 @@ const idleSegment = 'text-neutral-600'
     :fail-first-send="failFirstSend"
     :is-offline="() => !online"
   >
-    <RouterView v-slot="{ Component, route: viewRoute }">
-      <Transition :name="routeTransition" :mode="routeTransitionMode" :css="routeTransition !== 'ui-route-none'" @before-leave="noteTop" @leave="keepPlace">
-        <!-- Query changes keep the current screen mounted; only real screen changes travel. -->
-        <component :is="Component" :key="String(viewRoute.name)" />
-      </Transition>
-    </RouterView>
+    <RouteStage :level="1" />
   </PrototypeSources>
 
 </template>

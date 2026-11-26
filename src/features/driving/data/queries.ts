@@ -64,3 +64,20 @@ export function useSetLoaded(day: Ref<IsoDate | undefined>) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: key.value }),
   })
 }
+
+/**
+ * Invoices orders from the stop, one after another, each as it was read: one or every one there.
+ * Stops at the first that is refused, which the screen says; the list is read again either way.
+ */
+export function useInvoiceOrders(day: Ref<IsoDate | undefined>) {
+  const source = useDrivingSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    async mutationFn(orders: { reference: string; revision: number }[]) {
+      for (const { reference, revision } of orders) await source.invoiceOrder(reference, revision)
+    },
+    retry: 0,
+    onError: (error) => console.error('Invoicing failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders', day.value] }),
+  })
+}

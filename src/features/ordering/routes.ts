@@ -19,6 +19,7 @@ export const orderingScreens: RouteRecordRaw[] = [
     path: '',
     name: 'order-usual',
     component: () => import('./presentation/views/UsualView.vue'),
+    meta: { tabs: 'order' },
     beforeEnter: (_to, from) => {
       // Signing in, and the page it leads through, open the app too.
       const openingTheApp = from === START_LOCATION || from.name === 'home' || from.name === 'sign-in'
@@ -26,7 +27,7 @@ export const orderingScreens: RouteRecordRaw[] = [
       return name ? { name, replace: true } : true
     },
   },
-  { path: 'catalog', name: 'order-catalog', component: () => import('./presentation/views/CatalogView.vue') },
+  { path: 'catalog', name: 'order-catalog', component: () => import('./presentation/views/CatalogView.vue'), meta: { tabs: 'order' } },
   { path: 'review', name: 'order-review', component: () => import('./presentation/views/ReviewView.vue') },
   { path: 'sent/:reference', name: 'order-sent', component: () => import('./presentation/views/SentView.vue'), props: true },
   { path: 'history', name: 'order-history', component: () => import('./presentation/views/HistoryView.vue') },

@@ -8,13 +8,15 @@ import type { DriveDays, DriveOrder } from '../model'
 /** The driver's screens' data. The same reads and the same action an AI agent uses. */
 export interface DrivingSource {
   readonly key: string
-  /** Who is driving, whether they also work in the office, and the business's name and colours for the bar. */
-  getSession(): Promise<{ person: Person; brand: BusinessBrand; office: boolean }>
+  /** Who is driving, whether they also work in the office, whether they may invoice, and the business's name and colours for the bar. */
+  getSession(): Promise<{ person: Person; brand: BusinessBrand; office: boolean; mayInvoice: boolean }>
   getDays(): Promise<DriveDays>
   /** Every order for the day still to deliver or delivered, as the driver needs it: no prices. */
   getOrders(day: IsoDate): Promise<DriveOrder[]>
   /** Puts order lines on the truck, or takes them off. Safe to repeat. */
   setLoaded(items: string[], loaded: boolean): Promise<void>
+  /** Invoices one order as it was read. Safe to repeat. Throws a `RefusedError` when it cannot. */
+  invoiceOrder(reference: string, revision: number): Promise<void>
 }
 
 export const drivingSourceKey: InjectionKey<DrivingSource> = Symbol('driving-source')

@@ -172,6 +172,10 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 - A component in `components/` takes props and emits events. It imports no query and no store.
 - About 200 lines in a file, 100 in a template, or 7 props is a prompt to ask whether it is doing two jobs.
 
+**Moving between screens**
+- One shared stage moves every screen, as a phone's apps do: `RouteStage` in `src/shared/RouteStage.vue`, the rules in `src/shared/routeMotion.ts`. Each route sets `meta.depth` (a list 0, what it opens 1); screens under one tab bar share `meta.tabs` and change in place. A screen never animates its own arrival.
+- Back to a list shows the row last opened chosen (`ui-chosen`) and in view, kept in the URL.
+
 **Inputs on touch devices**
 - An input that filters or reveals results below it (search, add a product, pick a customer or location) opens in the shared full-screen drawer, input at the top, a search over a whole page's list included; the results keep a minimum height and say "No match for '{query}'" when empty.
 - Every other field stays in place; the one shared keep-visible helper keeps it above the keyboard. Number fields use `inputmode="decimal"`.

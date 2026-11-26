@@ -628,7 +628,9 @@
       "special": "Special request",
       "other": "Other",
       "changed": "Changed",
-      "notSaved": "Not saved. Check the signal and tap again."
+      "notSaved": "Not saved. Check the signal and tap again.",
+      "loadAll": "Mark all loaded",
+      "unloadAll": "Clear all ticks"
     },
     "stops": {
       "tab": "Deliver",
@@ -656,7 +658,14 @@
       "notLoaded": "Not on the truck",
       "someNotLoaded": "{n} product not on the truck | {n} products not on the truck",
       "allLoaded": "All on the truck",
-      "deliveredToday": "Delivered today"
+      "deliveredToday": "Delivered today",
+      "invoice": "Invoice now",
+      "invoicing": "Invoicing…",
+      "invoiceAll": "Invoice all ({n})",
+      "invoiceFailed": "Not invoiced. The office may have changed it, or there is no signal. Try again.",
+      "needsPrice": "Needs a price from the office before it can be invoiced.",
+      "markAllLoaded": "They're on the truck",
+      "invoiceComing": "Invoiced. The invoice is on its way."
     },
     "office": "Office"
   }
