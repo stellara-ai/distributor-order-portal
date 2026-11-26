@@ -20,6 +20,7 @@ import CancelAsked from './CancelAsked.vue'
 import ChefChanges from './ChefChanges.vue'
 import type { DayMove } from './dayMove'
 import DeliveryRecords from '@/shared/DeliveryRecords.vue'
+import OrderTimeline from '@/shared/OrderTimeline.vue'
 import DeliveryNotice from './DeliveryNotice.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFlags from './OrderFlags.vue'
@@ -112,7 +113,6 @@ function rowKey(row: EditorLine): string {
         </p>
         <SenderContact ref="contact" :order="order" />
         <OrderFlags class="mt-2" :flags="flags" />
-        <p v-if="order.deliveredAt" class="tabular mt-1 text-sm text-muted">{{ t('office.deliveredOn', { time: format.dateTime(order.deliveredAt) }) }}</p>
       </div>
     </header>
 
@@ -137,7 +137,6 @@ function rowKey(row: EditorLine): string {
     </dl>
 
     <CancelAsked :order="order" />
-    <DeliveryRecords v-if="order.signed" class="mt-4" :records="order.signed" :signature="signature" :new-name="order.newSigner" />
     <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"
@@ -209,6 +208,12 @@ function rowKey(row: EditorLine): string {
       <AppIcon name="plus" :size="20" />
       <span>{{ t('office.picker.add') }}</span>
     </button>
+
+    <!-- What happened to it, and the signature, come after the lines, as on the client's screen. -->
+    <div class="mt-5 space-y-2 border-t border-line pt-3">
+      <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" details />
+      <OrderTimeline :order="order" />
+    </div>
 
     <LineEditor ref="editor" :order="order" :editing="editing" />
   </article>

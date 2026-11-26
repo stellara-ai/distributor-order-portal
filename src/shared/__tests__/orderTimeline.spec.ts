@@ -39,8 +39,8 @@ describe("an order's history", () => {
         { outcome: 'signed_early', signerName: 'Ana', signedAt: '2026-11-25T18:00:00Z', byClient: true, problems: [] },
       ],
     }
-    expect(said(past)).toEqual(['ordered Ana', 'changed Luis', 'dayChanged', 'productsChanged', 'invoiced', 'signedEarly Ana', 'signedWithProblems Rosa'])
-    expect(orderTimeline(past).find(({ action }) => action === 'dayChanged')?.from).toBe('2026-11-25')
+    expect(said(past)).toEqual(['ordered Ana', 'changed Luis', 'dayChanged', 'productsChanged', 'productsChanged', 'invoiced', 'signedEarly Ana', 'signedWithProblems Rosa'])
+    expect(orderTimeline(past).find(({ action }) => action === 'dayChanged')?.details).toEqual([{ kind: 'day', from: '2026-11-25', to: '2026-11-26' }])
   })
 
   it('says a cancel asked for and declined', () => {
@@ -72,5 +72,47 @@ describe('what went wrong at the door', () => {
 
   it('says when it was signed without checking', () => {
     expect(deliveryProblems(arrived('not_checked'))).toEqual(['notChecked'])
+  })
+})
+
+describe('what each change did', () => {
+  const egg = { ...line, productId: 'eggs', name: { en: 'Eggs', es: 'Huevos' } }
+  const bread = { ...line, productId: 'bread', name: { en: 'Bread', es: 'Pan' } }
+
+  it("lists the chef's change against the order as first sent", () => {
+    const past: PastOrder = {
+      ...order,
+      deliveryDate: '2026-11-27',
+      note: 'Back door',
+      lines: [{ ...line, quantity: 3000 }, egg],
+      requests: [{ id: 'basil', text: 'Basil', quantity: 1000 }],
+      chefChange: { at: '2026-11-25T15:00:00Z', by: 'Luis', before: { deliveryDate: '2026-11-26', note: '', lines: [line, bread], requests: [] } },
+    }
+    expect(orderTimeline(past).find(({ action }) => action === 'changed')?.details).toEqual(
+      expect.arrayContaining([
+        { kind: 'quantity', item: line.name, from: 1000, to: 3000 },
+        { kind: 'added', item: egg.name, quantity: 1000 },
+        { kind: 'removed', item: bread.name },
+        { kind: 'added', item: 'Basil', quantity: 1000 },
+        { kind: 'day', from: '2026-11-26', to: '2026-11-27' },
+        { kind: 'note' },
+      ]),
+    )
+  })
+
+  it("groups the office's changes made close together, and names what a line was sent instead of", () => {
+    const past: PastOrder = {
+      ...order,
+      lines: [
+        { ...line, quantity: 0, change: { originalQuantity: 2000, reason: 'substitution', changedAt: '2026-11-25T16:00:00Z' } },
+        { ...egg, added: { at: '2026-11-25T16:01:00Z', substitutes: 'milk' } },
+        { ...bread, quantity: 4000, change: { originalQuantity: 2000, changedAt: '2026-11-25T18:00:00Z' } },
+      ],
+    }
+    const office = orderTimeline(past).filter(({ action }) => action === 'productsChanged')
+    expect(office.map(({ at, details }) => [at, details])).toEqual([
+      ['2026-11-25T16:01:00Z', [{ kind: 'removed', item: line.name, reason: 'substitution' }, { kind: 'added', item: egg.name, quantity: 1000, instead: line.name }]],
+      ['2026-11-25T18:00:00Z', [{ kind: 'quantity', item: bread.name, from: 2000, to: 4000 }]],
+    ])
   })
 })
