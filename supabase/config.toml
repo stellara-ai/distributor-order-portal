@@ -22,3 +22,6 @@ verify_jwt = false
 
 [functions.signing]
 verify_jwt = true
+
+[functions.settings]
+verify_jwt = true

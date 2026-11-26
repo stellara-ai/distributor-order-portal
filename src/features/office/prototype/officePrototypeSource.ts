@@ -1,6 +1,8 @@
 import { cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
+import { RefusedError } from '@core/orderInput'
+import { planChange, type SettingValues } from '@core/settings'
 import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
@@ -128,6 +130,28 @@ export function createOfficePrototypeSource(
     return withLocation(order)
   }
 
+  // The business's settings for this tab: a name and the delivery days set, the first invoice number not yet, so the setup card shows.
+  let settings: SettingValues['business'] = {
+    'business.name': prototypeBrand.name,
+    'business.address': ['1450 NW 14th St', 'Miami, FL 33125'],
+    'business.phone': '+13055550100',
+    'business.email': prototypeOfficePerson.email,
+    'deliveries.weekdays': [...book.dataset.deliveryWeekdays],
+    'invoices.waitMinutes': 2,
+  }
+
+  // What the use case will do: every change through the one settings module, all or nothing.
+  function changeSettings(changes: { key: string; value: unknown }[], confirmed: boolean) {
+    let current: SettingValues = { business: { ...settings } }
+    for (const change of changes) {
+      const plan = planChange(current, change as Parameters<typeof planChange>[1], 'admin')
+      if (!plan.ok) throw new RefusedError(plan.refusal === 'not_allowed' ? 'not_allowed' : 'invalid', plan.refusal)
+      if (plan.confirm && !confirmed) throw new RefusedError('needs_confirmation')
+      current = { business: { ...current.business, [plan.key]: plan.to } }
+    }
+    settings = current.business
+  }
+
   async function call<T>(work: () => T, ms?: number): Promise<T> {
     await pause(ms)
     if (options.isOffline()) throw new PrototypeNetworkError()
@@ -173,6 +197,8 @@ export function createOfficePrototypeSource(
         return book.catalogFor(location.clientName)
       }),
     getDeliveryTimes: () => call(() => book.deliveryTimes()),
+    getSettings: () => call(() => ({ editor: 'admin' as const, values: { ...settings, 'deliveries.times': book.deliveryTimes() }, facts: { officeUsers: 1 }, onboarded: false })),
+    changeSettings: (changes, confirmed) => call(() => changeSettings(changes, confirmed), 400),
     saveDeliveryTimes: (setting) =>
       call(() => {
         // What the use case will do: the same rule as the screen, on the server's side.

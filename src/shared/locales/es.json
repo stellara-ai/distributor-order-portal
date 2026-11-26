@@ -686,5 +686,91 @@
       "sender": "Envió el pedido {reference}"
     },
     "dayMenu": "Día: {day}. Elegir otro"
+  },
+  "businessSettings": {
+    "title": "Ajustes del negocio",
+    "open": "Ajustes del negocio",
+    "saved": "Guardado",
+    "needed": "Falta",
+    "notSet": "Sin definir",
+    "setup": {
+      "title": "Configurar",
+      "progress": "{done} de {total}",
+      "next": "Falta: {what}"
+    },
+    "sections": {
+      "business": "Negocio",
+      "brand": "Marca",
+      "invoices": "Facturas",
+      "deliveries": "Entregas",
+      "users": "Usuarios",
+      "printers": "Impresoras",
+      "signing": "Firma",
+      "clientsSee": "Lo que ven los clientes",
+      "drivers": "Choferes"
+    },
+    "about": {
+      "business": "Como aparece en las facturas y ante sus clientes.",
+      "invoices": "Numeración, la espera antes de facturar y el texto.",
+      "deliveries": "Los días de entrega y cuándo cierran los pedidos."
+    },
+    "summary": {
+      "next": "Siguiente {number}",
+      "noNumber": "Sin primer número",
+      "noDays": "Sin días de entrega",
+      "everyDay": "Todos los días"
+    },
+    "business": {
+      "name": "Nombre",
+      "address": "Dirección",
+      "addressHint": "Hasta cuatro líneas, como en las facturas.",
+      "street": "Calle",
+      "cityLine": "Ciudad, estado, código postal",
+      "phone": "Teléfono",
+      "email": "Correo",
+      "timeZone": "Zona horaria",
+      "language": "Idioma de facturas",
+      "languageHint": "Un cliente puede tener el suyo."
+    },
+    "invoices": {
+      "numbering": "Numeración",
+      "shared": "Una secuencia",
+      "perClient": "Por cliente",
+      "firstNumber": "Próximo número de factura",
+      "firstNumberHint": "La próxima factura recibe este número.",
+      "prefixes": "Prefijos de clientes",
+      "prefixesHint": "Las facturas de cada cliente empiezan con sus letras.",
+      "prefixesLater": "Se definen en la página de cada cliente, próximamente.",
+      "wait": "Espera antes de facturar",
+      "waitHint": "Tiempo para deshacer Facturar antes de dar el número.",
+      "noWait": "Ninguna",
+      "minutes": "{n} min",
+      "paca": "Texto de fideicomiso PACA",
+      "pacaHint": "Se imprime en cada factura si está definido.",
+      "pacaPlaceholder": "Los productos agrícolas perecederos de esta factura se venden sujetos a…",
+      "correction": "Corregir una factura",
+      "correctionHint": "Cómo se corrige una factura errada.",
+      "voidReplace": "Anular y reemplazar",
+      "revise": "Revisar, mismo número",
+      "ask": "Preguntar cada vez"
+    },
+    "deliveries": {
+      "days": "Días de entrega",
+      "cutoff": "Cierre de pedidos",
+      "cutoffHint": "Los pedidos después de esta hora pasan al siguiente día de entrega.",
+      "times": "Horarios de entrega",
+      "timesHint": "Los horarios que un cliente puede pedir.",
+      "timesOpen": "Horarios de entrega"
+    },
+    "confirm": {
+      "title": "¿Guardar este cambio?",
+      "keep": "Dejar como está",
+      "save": "Guardar"
+    },
+    "errors": {
+      "numberUsed": "Ese número ya se usó en una factura. Elija uno mayor.",
+      "invalid": "Revise este valor.",
+      "notSaved": "No se guardó. Revise la conexión e intente otra vez."
+    }
   }
 }

@@ -1,0 +1,78 @@
+import { useI18n } from 'vue-i18n'
+
+import type { SectionId, SettingKey } from '@core/settings'
+
+/**
+ * How settings read to a person: each section's name and line about it, each setting's name, a
+ * value in words (for "Save this change?"), and a section's state in a few words for the list.
+ */
+export function useSettingWords() {
+  const { t, locale } = useI18n()
+
+  const sections: Record<SectionId, () => string> = {
+    business: () => t('businessSettings.sections.business'),
+    brand: () => t('businessSettings.sections.brand'),
+    invoices: () => t('businessSettings.sections.invoices'),
+    deliveries: () => t('businessSettings.sections.deliveries'),
+    users: () => t('businessSettings.sections.users'),
+    printers: () => t('businessSettings.sections.printers'),
+    signing: () => t('businessSettings.sections.signing'),
+    clientsSee: () => t('businessSettings.sections.clientsSee'),
+    drivers: () => t('businessSettings.sections.drivers'),
+  }
+  const abouts: Partial<Record<SectionId, () => string>> = {
+    business: () => t('businessSettings.about.business'),
+    invoices: () => t('businessSettings.about.invoices'),
+    deliveries: () => t('businessSettings.about.deliveries'),
+  }
+  const settings: Partial<Record<SettingKey, () => string>> = {
+    'business.name': () => t('businessSettings.business.name'),
+    'business.address': () => t('businessSettings.business.address'),
+    'business.phone': () => t('businessSettings.business.phone'),
+    'business.email': () => t('businessSettings.business.email'),
+    'invoices.numbering': () => t('businessSettings.invoices.numbering'),
+    'invoices.firstNumber': () => t('businessSettings.invoices.firstNumber'),
+    'invoices.pacaNotice': () => t('businessSettings.invoices.paca'),
+    'invoices.correctionMethod': () => t('businessSettings.invoices.correction'),
+    'deliveries.weekdays': () => t('businessSettings.deliveries.days'),
+  }
+  const choices: Record<string, () => string> = {
+    shared: () => t('businessSettings.invoices.shared'),
+    per_client: () => t('businessSettings.invoices.perClient'),
+    void_and_replace: () => t('businessSettings.invoices.voidReplace'),
+    revise: () => t('businessSettings.invoices.revise'),
+    ask: () => t('businessSettings.invoices.ask'),
+  }
+
+  const weekday = (day: number) => new Intl.DateTimeFormat(locale.value, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 10, 22 + day)))
+
+  function value(key: SettingKey, given: unknown): string {
+    if (given === undefined || given === '' || (Array.isArray(given) && given.length === 0)) return t('businessSettings.notSet')
+    if (typeof given === 'string' && choices[given]) return choices[given]()
+    if (key === 'invoices.pacaNotice' && typeof given === 'string') return given.length > 60 ? `${given.slice(0, 60)}…` : given
+    return Array.isArray(given) ? given.join(', ') : String(given)
+  }
+
+  function summary(id: SectionId, get: (key: SettingKey) => unknown): string {
+    if (id === 'business') return typeof get('business.name') === 'string' ? (get('business.name') as string) : t('businessSettings.notSet')
+    if (id === 'invoices') {
+      const first = get('invoices.numbering') === 'per_client' ? t('businessSettings.invoices.perClient') : get('invoices.firstNumber') === undefined ? t('businessSettings.summary.noNumber') : t('businessSettings.summary.next', { number: get('invoices.firstNumber') })
+      const wait = get('invoices.waitMinutes') === 0 ? t('businessSettings.invoices.noWait') : t('businessSettings.invoices.minutes', { n: get('invoices.waitMinutes') })
+      return `${first} · ${wait}`
+    }
+    if (id === 'deliveries') {
+      const days = Array.isArray(get('deliveries.weekdays')) ? (get('deliveries.weekdays') as number[]) : []
+      if (days.length === 7) return t('businessSettings.summary.everyDay')
+      return days.length === 0 ? t('businessSettings.summary.noDays') : [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(weekday).join(' ')
+    }
+    return ''
+  }
+
+  return {
+    section: (id: SectionId) => sections[id](),
+    about: (id: SectionId) => abouts[id]?.() ?? '',
+    setting: (key: SettingKey) => settings[key]?.() ?? key,
+    value,
+    summary,
+  }
+}

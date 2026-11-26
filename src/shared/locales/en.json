@@ -686,5 +686,91 @@
       "sender": "Sent order {reference}"
     },
     "dayMenu": "Day: {day}. Choose another"
+  },
+  "businessSettings": {
+    "title": "Business settings",
+    "open": "Business settings",
+    "saved": "Saved",
+    "needed": "Needed",
+    "notSet": "Not set",
+    "setup": {
+      "title": "Set up",
+      "progress": "{done} of {total}",
+      "next": "Still needed: {what}"
+    },
+    "sections": {
+      "business": "Business",
+      "brand": "Brand",
+      "invoices": "Invoices",
+      "deliveries": "Deliveries",
+      "users": "Users",
+      "printers": "Printers",
+      "signing": "Signing",
+      "clientsSee": "What clients see",
+      "drivers": "Drivers"
+    },
+    "about": {
+      "business": "As it appears on invoices and to your clients.",
+      "invoices": "Numbering, the wait before invoicing, and wording.",
+      "deliveries": "The days you deliver and when orders close."
+    },
+    "summary": {
+      "next": "Next {number}",
+      "noNumber": "No first number",
+      "noDays": "No delivery days",
+      "everyDay": "Every day"
+    },
+    "business": {
+      "name": "Name",
+      "address": "Address",
+      "addressHint": "Up to four lines, as on invoices.",
+      "street": "Street",
+      "cityLine": "City, state, ZIP",
+      "phone": "Phone",
+      "email": "Email",
+      "timeZone": "Time zone",
+      "language": "Invoice language",
+      "languageHint": "A client may have its own."
+    },
+    "invoices": {
+      "numbering": "Numbering",
+      "shared": "One sequence",
+      "perClient": "Per client",
+      "firstNumber": "Next invoice number",
+      "firstNumberHint": "The next invoice gets this number.",
+      "prefixes": "Client prefixes",
+      "prefixesHint": "Each client's invoices start with its own letters.",
+      "prefixesLater": "Set on each client's page, coming next.",
+      "wait": "Wait before invoicing",
+      "waitHint": "Time to take Invoice back before the number is given.",
+      "noWait": "None",
+      "minutes": "{n} min",
+      "paca": "PACA trust wording",
+      "pacaHint": "Printed on every invoice when set.",
+      "pacaPlaceholder": "The perishable agricultural commodities listed on this invoice are sold subject to…",
+      "correction": "Correcting an invoice",
+      "correctionHint": "How a wrong invoice is put right.",
+      "voidReplace": "Void and replace",
+      "revise": "Revise, same number",
+      "ask": "Ask each time"
+    },
+    "deliveries": {
+      "days": "Delivery days",
+      "cutoff": "Order cutoff",
+      "cutoffHint": "Orders after this time go to the following delivery day.",
+      "times": "Delivery times",
+      "timesHint": "The times a client may ask for.",
+      "timesOpen": "Delivery times"
+    },
+    "confirm": {
+      "title": "Save this change?",
+      "keep": "Keep as is",
+      "save": "Save"
+    },
+    "errors": {
+      "numberUsed": "That number was already used on an invoice. Choose a higher one.",
+      "invalid": "Check this value.",
+      "notSaved": "Not saved. Check the connection and try again."
+    }
   }
 }

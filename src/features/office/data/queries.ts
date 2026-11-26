@@ -9,6 +9,7 @@ import { UndoExpiredError } from '@core/orderStatus'
 
 import type { OfficeOrder } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
+import type { OfficeSettings, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
 const root = 'office'
@@ -238,5 +239,35 @@ export function useOrderHistoryQuery(order: Ref<PastOrder | undefined>) {
     queryKey: computed(() => [root, source.key, 'order-history', order.value?.locationId, order.value?.reference, order.value?.revision, order.value?.status, order.value?.signed?.length]),
     queryFn: () => source.orderHistory(order.value?.locationId as string, order.value?.reference as string),
     enabled: computed(() => order.value !== undefined),
+  })
+}
+
+export function useSettingsQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'settings'], queryFn: () => source.getSettings() })
+}
+
+/**
+ * Saves settings. The screen shows the new values at once; if they cannot be saved, they go back
+ * and the screen says why. Never retried on its own.
+ */
+export function useChangeSettings() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  const key = [root, source.key, 'settings']
+  return useMutation({
+    mutationFn: ({ changes, confirmed }: { changes: SettingEdit[]; confirmed: boolean }) => source.changeSettings(changes, confirmed),
+    retry: 0,
+    async onMutate({ changes }) {
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<OfficeSettings>(key)
+      if (before) queryClient.setQueryData<OfficeSettings>(key, { ...before, values: { ...before.values, ...Object.fromEntries(changes.map(({ key: name, value }) => [name, value])) } })
+      return { before }
+    },
+    onError(error, _vars, context) {
+      console.error('Saving the settings failed', error)
+      if (context?.before) queryClient.setQueryData(key, context.before)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }

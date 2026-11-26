@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { computed, onScopeDispose, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { RefusedError } from '@core/orderInput'
+import { isShown, resolve, type SectionId, sectionStates, type SettingKey, settingSpecs, setupProgress } from '@core/settings'
+import { useDesk } from '@/shared/useDesk'
+import { useChangeSettings, useSettingsQuery } from '../../data/queries'
+import type { SettingEdit } from '../../model/settings'
+import BusinessSettings from '../components/settings/BusinessSettings.vue'
+import ConfirmChange from '../components/settings/ConfirmChange.vue'
+import DeliverySettings from '../components/settings/DeliverySettings.vue'
+import InvoiceSettings from '../components/settings/InvoiceSettings.vue'
+import SettingsNav from '../components/settings/SettingsNav.vue'
+import SetupCard from '../components/settings/SetupCard.vue'
+import OfficeLayout from './OfficeLayout.vue'
+import { useSettingWords } from './useSettingWords'
+
+/**
+ * The business's settings. On a desk, the sections on the left (with the setup card while setup
+ * is unfinished) and the open one beside them; on a phone, the list, then one section. Plain
+ * changes save as they are made; one about money or numbering shows what will change first.
+ */
+const props = defineProps<{ section?: string }>()
+
+const { t } = useI18n()
+const desk = useDesk()
+const settings = useSettingsQuery()
+const changing = useChangeSettings()
+const words = useSettingWords()
+
+/** The sections built so far, in the order they are listed. */
+const built: SectionId[] = ['business', 'invoices', 'deliveries']
+
+const values = computed(() => ({ business: settings.data.value?.values ?? {} }))
+const get = (key: SettingKey) => resolve(values.value, key)
+const shown = (key: SettingKey) => isShown(values.value, key)
+const states = computed(() => sectionStates(values.value, settings.data.value?.facts ?? { officeUsers: 0 }))
+const progress = computed(() => setupProgress(states.value))
+
+const current = computed<SectionId | undefined>(() => {
+  const asked = built.find((id) => id === props.section)
+  if (asked) return asked
+  // On a desk a section is always open: the next one setup needs, else the first.
+  if (!desk.value) return undefined
+  const next = progress.value.next?.section
+  return next && built.includes(next) ? next : built[0]
+})
+
+const items = computed(() =>
+  built.map((id) => ({ id, label: words.section(id), summary: words.summary(id, get), needed: (states.value.find((state) => state.id === id)?.missing.length ?? 0) > 0 })),
+)
+const nextStep = computed(() => {
+  const next = progress.value.next
+  if (!next || !built.includes(next.section)) return undefined
+  return { label: next.key ? words.setting(next.key) : words.section(next.section), to: { name: 'office-settings-section', params: { section: next.section } } }
+})
+
+// Saving: a plain change at once; one about money or numbering after "Save this change?".
+const saved = ref<SettingKey>()
+const errors = ref<Partial<Record<SettingKey, string>>>({})
+const pending = ref<SettingEdit[]>([])
+const confirm = useTemplateRef('confirm')
+let savedTimer: ReturnType<typeof setTimeout> | undefined
+onScopeDispose(() => clearTimeout(savedTimer))
+
+function save(changes: SettingEdit[]) {
+  errors.value = {}
+  if (changes.some(({ key }) => settingSpecs[key].risky)) {
+    pending.value = changes
+    confirm.value?.open()
+    return
+  }
+  send(changes, false)
+}
+
+function send(changes: SettingEdit[], confirmed: boolean) {
+  const [first] = changes
+  changing.mutate(
+    { changes, confirmed },
+    {
+      onSuccess() {
+        saved.value = first?.key
+        clearTimeout(savedTimer)
+        savedTimer = setTimeout(() => (saved.value = undefined), 2500)
+      },
+      onError(error) {
+        if (!first) return
+        const refusal = error instanceof RefusedError ? error.refusal : undefined
+        errors.value = { [first.key]: refusal === 'number_used' ? t('businessSettings.errors.numberUsed') : refusal === 'invalid' ? t('businessSettings.errors.invalid') : t('businessSettings.errors.notSaved') }
+      },
+    },
+  )
+}
+
+function confirmed() {
+  confirm.value?.close()
+  send(pending.value, true)
+  pending.value = []
+}
+const confirmRows = computed(() => pending.value.map(({ key, value }) => ({ label: words.setting(key), from: words.value(key, get(key)), to: words.value(key, value) })))
+
+const back = computed(() => (!desk.value && current.value ? { name: 'office-settings' } : { name: 'office-inbox' }))
+const title = computed(() => (!desk.value && current.value ? words.section(current.value) : t('businessSettings.title')))
+</script>
+
+<template>
+  <OfficeLayout :title="title" :back="back">
+    <div class="desk:h-full desk:overflow-y-auto">
+      <div class="mx-auto max-w-6xl px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
+        <p v-if="settings.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+        <div v-else-if="settings.isError.value" class="py-10 text-center" role="alert">
+          <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+          <button type="button" class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="settings.refetch()">{{ t('order.retry') }}</button>
+        </div>
+
+        <div v-else class="desk:grid desk:grid-cols-[20rem_minmax(0,1fr)] desk:items-start desk:gap-6">
+          <!-- The list: always on a desk; on a phone, until a section is opened. -->
+          <div v-if="desk || !current" class="space-y-4 desk:sticky desk:top-0">
+            <SetupCard v-if="progress.done < progress.total" :done="progress.done" :total="progress.total" :next="nextStep" />
+            <SettingsNav :items="items" :current="desk ? current : undefined" />
+          </div>
+
+          <section v-if="current" class="@container/settings max-w-[44rem]" :aria-labelledby="`settings-${current}`">
+            <header class="mb-3 desk:mb-4">
+              <h2 :id="`settings-${current}`" class="text-xl font-bold max-desk:sr-only">{{ words.section(current) }}</h2>
+              <p class="mt-0.5 text-muted">{{ words.about(current) }}</p>
+            </header>
+            <div class="ui-card overflow-hidden rounded-lg">
+              <BusinessSettings v-if="current === 'business'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
+              <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    <ConfirmChange ref="confirm" :rows="confirmRows" @save="confirmed" @keep="pending = []" />
+  </OfficeLayout>
+</template>

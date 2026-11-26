@@ -1,0 +1,102 @@
+/**
+ * A business's settings in Supabase: read with the person's own rights, saved with the server's
+ * key for that person, whose place in the office the database checks again. The one place that
+ * knows which column holds which setting.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+import * as z from 'zod'
+
+import { RefusedError } from '../core/orderInput.ts'
+import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
+import { rowsOf, savedBy } from './orderTables.ts'
+
+const placeRows = z.array(z.object({ business_id: z.string() }))
+const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), logoPath: z.string().optional(), wordmarkPath: z.string().optional(), iconPath: z.string().optional() }).catch({})
+const businessRow = z.object({
+  name: z.string(),
+  address: z.array(z.string()),
+  phone: z.string(),
+  email: z.string(),
+  time_zone: z.string(),
+  default_document_language: z.string(),
+  branding,
+  delivery_weekdays: z.array(z.number()),
+  delivery_times: z.unknown(),
+  order_cutoff: z.string().nullable(),
+  client_signing: z.boolean(),
+  client_sees_changes: z.boolean(),
+  onboarded_at: z.string().nullable(),
+  business_settings: z.object({
+    numbering: z.string(),
+    next_invoice_number: z.number().nullable(),
+    invoice_wait_minutes: z.number(),
+    invoice_options: z.object({ pacaNotice: z.string().optional() }).catch({}),
+    correction_method: z.string(),
+    print_automatically: z.boolean(),
+    drivers_may_invoice: z.boolean(),
+  }),
+})
+
+/** An empty text is a setting not yet made, so the setup card can see it missing. */
+const given = (text: string) => (text.trim() === '' ? undefined : text)
+
+function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
+  const settings = row.business_settings
+  return {
+    'business.name': given(row.name),
+    'business.address': row.address.filter((line) => line.trim() !== ''),
+    'business.phone': given(row.phone),
+    'business.email': given(row.email),
+    'business.timeZone': row.time_zone,
+    'business.documentLanguage': row.default_document_language,
+    'brand.primary': row.branding.primary,
+    'brand.bar': row.branding.bar,
+    'brand.logo': row.branding.logoPath,
+    'brand.wordmark': row.branding.wordmarkPath,
+    'brand.icon': row.branding.iconPath,
+    'invoices.numbering': settings.numbering,
+    'invoices.firstNumber': settings.next_invoice_number ?? undefined,
+    'invoices.waitMinutes': settings.invoice_wait_minutes,
+    'invoices.pacaNotice': settings.invoice_options.pacaNotice ?? '',
+    'invoices.correctionMethod': settings.correction_method,
+    'deliveries.weekdays': row.delivery_weekdays,
+    'deliveries.times': row.delivery_times,
+    'deliveries.cutoff': row.order_cutoff?.slice(0, 5),
+    'printers.automatic': settings.print_automatically,
+    'signing.clientSigns': row.client_signing,
+    'history.clientSeesChanges': row.client_sees_changes,
+    'drivers.mayInvoice': settings.drivers_may_invoice,
+  }
+}
+
+const columns =
+  'name, address, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, client_sees_changes, onboarded_at, ' +
+  'business_settings (numbering, next_invoice_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice)'
+
+export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
+  /** The person's first business where they work in the office, as the screens open it. */
+  async function business(): Promise<string> {
+    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).eq('role', 'admin').is('removed_at', null).order('created_at').limit(1)
+    const [place] = rowsOf('the office', placeRows, result)
+    if (!place) throw new RefusedError('not_allowed')
+    return place.business_id
+  }
+
+  return {
+    async editor() {
+      await business()
+      return 'admin'
+    },
+    async read() {
+      const id = await business()
+      const row = rowsOf('the settings', businessRow, await asPerson.from('businesses').select(columns).eq('id', id).single())
+      const office = await asPerson.from('memberships').select('id', { count: 'exact', head: true }).eq('business_id', id).eq('role', 'admin').is('removed_at', null)
+      if (office.error) throw new Error(`Counting the office failed: ${office.error.code}`)
+      return { values: valuesOf(row), facts: { officeUsers: office.count ?? 0 }, onboarded: row.onboarded_at !== null }
+    },
+    async save(values, before, onboarded) {
+      const answer = await asServer.rpc('save_business_settings', { p_user: userId, p_via: via, p_business: await business(), p_values: values, p_before: before, p_onboarded: onboarded })
+      savedBy('Saving the settings', answer)
+    },
+  }
+}

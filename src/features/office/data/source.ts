@@ -5,6 +5,7 @@ import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 
 import type { Catalog } from '@/shared/catalogTypes'
+import type { OfficeSettings, SettingEdit } from '../model/settings'
 import type { OfficeOrder, OfficeSession } from '../model'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
@@ -54,6 +55,10 @@ export interface OfficeSource {
   getDeliveryTimes(): Promise<DeliveryTimeSetting>
   /** Replaces the setting, whole. Orders already sent keep the time they asked for. */
   saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<DeliveryTimeSetting>
+  /** The business's settings, through the one settings module. */
+  getSettings(): Promise<OfficeSettings>
+  /** Saves changes together, all or nothing. One about money or numbering needs `confirmed`. Throws a `RefusedError`. */
+  changeSettings(changes: SettingEdit[], confirmed: boolean): Promise<void>
 }
 
 export const officeSourceKey: InjectionKey<OfficeSource> = Symbol('office-source')

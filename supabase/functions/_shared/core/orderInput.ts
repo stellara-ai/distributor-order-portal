@@ -99,7 +99,7 @@ export const deliveryInput = z
   .refine((said) => (said.outcome === 'exceptions') === said.items.length > 0)
 
 /** Why a use case said no, as the screen receives it. */
-export const refusals = ['not_signed_in', 'invalid', 'not_allowed', 'stale', 'closed', 'invoiced', 'not_invoiceable', 'undo_expired', 'not_issued', 'failed'] as const
+export const refusals = ['not_signed_in', 'invalid', 'not_allowed', 'stale', 'closed', 'invoiced', 'not_invoiceable', 'undo_expired', 'not_issued', 'number_used', 'last_office_member', 'needs_confirmation', 'failed'] as const
 export type Refusal = (typeof refusals)[number]
 
 export class RefusedError extends Error {

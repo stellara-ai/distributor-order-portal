@@ -36,6 +36,12 @@ const printJobRows = z.array(
 )
 const printAnswer = z.object({ status: z.enum(['sending', 'sent']) })
 const changedOrder = z.object({ reference: z.string() })
+const settingsAnswer = z.object({
+  editor: z.enum(['admin', 'platform']),
+  values: z.record(z.string(), z.unknown()),
+  facts: z.object({ officeUsers: z.number() }),
+  onboarded: z.boolean(),
+})
 
 /** The server's refusals that the screens tell apart: the order is not as they show it, or it is too late to undo. */
 function asTheScreensKnow(error: unknown): unknown {
@@ -165,5 +171,9 @@ export function createSupabaseOffice(): OfficeSource {
     answerCancel: (reference, revision, cancel) => saved('answerCancel', { reference, revision, cancel }),
     moveDelivery: (reference, revision, day) => saved('moveDelivery', { reference, revision, day }),
     saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),
+    getSettings: async () => settingsAnswer.parse(await callUseCase('settings', 'readSettings', {})),
+    async changeSettings(changes, confirmed) {
+      await callUseCase('settings', 'changeSettings', { changes, confirmed })
+    },
   }
 }

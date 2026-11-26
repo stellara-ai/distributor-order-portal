@@ -14,7 +14,7 @@ const save = useSaveDeliveryTimes()
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.deliveryTimes.title')" :back="{ name: 'office-inbox' }">
+  <OfficeLayout :title="t('office.deliveryTimes.title')" :back="{ name: 'office-settings-section', params: { section: 'deliveries' } }">
     <div class="desk:h-full desk:overflow-y-auto">
       <div class="mx-auto max-w-xl px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
         <p v-if="times.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>

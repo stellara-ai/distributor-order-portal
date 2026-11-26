@@ -70,6 +70,10 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
         </RouterLink>
         <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person">
           <template #links="{ close }">
+            <RouterLink :to="{ name: 'office-settings' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
+              <AppIcon name="settings" :size="20" />
+              <span>{{ t('businessSettings.open') }}</span>
+            </RouterLink>
             <RouterLink :to="{ name: 'drive-load' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
               <AppIcon name="truck" :size="20" />
               <span>{{ t('office.driverScreen') }}</span>

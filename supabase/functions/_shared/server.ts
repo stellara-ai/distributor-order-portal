@@ -13,6 +13,9 @@ const statuses: Record<Refusal, number> = {
   not_invoiceable: 409,
   undo_expired: 409,
   not_issued: 409,
+  number_used: 409,
+  last_office_member: 409,
+  needs_confirmation: 409,
   failed: 500,
 }
 
