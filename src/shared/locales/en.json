@@ -567,8 +567,7 @@
     "offline": "No connection. Your signature is still here: save again when it returns.",
     "closed": "Not saved. It was signed or changed meanwhile.",
     "failed": "Not saved. Try again.",
-    "by": "Signed by {name}, {time}",
-    "onPaper": "Signed on paper, {time}"
+    "by": "Signed by {name}, {time}"
   },
   "profile": {
     "title": "Profile",

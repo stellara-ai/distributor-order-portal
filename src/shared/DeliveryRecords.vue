@@ -30,7 +30,8 @@ function problemText(problem: Problem): string {
     <div v-for="record in records" :key="record.signedAt" class="not-first:mt-3">
       <p class="font-semibold" :class="record.outcome === 'exceptions' || record.outcome === 'not_checked' ? 'text-waiting' : ''">{{ outcomeText(record.outcome) }}</p>
       <p class="text-muted [overflow-wrap:anywhere]">
-        {{ record.signerName ? t('signing.by', { name: record.signerName, time: format.dateTime(record.signedAt) }) : t('signing.onPaper', { time: format.dateTime(record.signedAt) }) }}
+        <!-- On paper the line above already says so: only when. -->
+        {{ record.signerName ? t('signing.by', { name: record.signerName, time: format.dateTime(record.signedAt) }) : format.dateTime(record.signedAt) }}
       </p>
       <p v-if="record.signerName && !record.byClient" class="text-muted">{{ t('signing.ourDevice') }}</p>
       <p v-if="record.signerName && newName" class="font-semibold text-waiting">{{ t('signing.newName') }}</p>

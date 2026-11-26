@@ -567,8 +567,7 @@
     "offline": "Sin conexión. Su firma sigue aquí: guarde de nuevo cuando vuelva.",
     "closed": "No se guardó. Ya se firmó o cambió.",
     "failed": "No se guardó. Inténtelo de nuevo.",
-    "by": "Firmó {name}, {time}",
-    "onPaper": "Firmada en papel, {time}"
+    "by": "Firmó {name}, {time}"
   },
   "profile": {
     "title": "Perfil",
