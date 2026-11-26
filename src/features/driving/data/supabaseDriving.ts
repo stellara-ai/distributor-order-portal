@@ -130,6 +130,15 @@ export function createSupabaseDriving(): DrivingSource {
     async setLoaded(items, loaded) {
       await callUseCase('orders', 'setLoaded', { items, loaded })
     },
+    async getStopOrder(day) {
+      const { business } = await placeOf('staff')
+      const { data, error } = await api().from('stop_orders').select('location_ids').eq('business_id', business.id).eq('day', day).maybeSingle()
+      if (error) throw new Error(`Reading the stop order failed: ${error.code}`)
+      return z.object({ location_ids: z.array(z.string()) }).nullable().parse(data)?.location_ids ?? []
+    },
+    async setStopOrder(day, locations) {
+      await callUseCase('orders', 'setStopOrder', { day, locations })
+    },
     async invoiceOrder(reference, revision) {
       await callUseCase('orders', 'invoiceOrder', { reference, revision })
     },

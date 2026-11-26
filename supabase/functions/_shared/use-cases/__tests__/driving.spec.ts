@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import type { PastOrder } from '../../core/order.ts'
 import { RefusedError } from '../../core/orderInput.ts'
-import { type DriverStore, invoiceOrder, setLoaded } from '../driving.ts'
+import { type DriverStore, invoiceOrder, setLoaded, setStopOrder } from '../driving.ts'
 
 const a = '7f1c1f0e-1d2a-4c55-9a3e-2f0a6b8d9c01'
 const b = '7f1c1f0e-1d2a-4c55-9a3e-2f0a6b8d9c02'
@@ -25,6 +25,7 @@ function storeWith(order: PastOrder | undefined, overrides: Partial<DriverStore>
     setLoaded: vi.fn(async (items: string[]) => items.length),
     order: vi.fn(async (reference: string) => (reference === order?.reference ? order : undefined)),
     invoice: vi.fn(async () => undefined),
+    setStopOrder: vi.fn(async () => undefined),
     ...overrides,
   }
 }
@@ -77,5 +78,21 @@ describe('invoicing at the door', () => {
     expect(confirmed.invoice).toHaveBeenCalled()
     const refused = storeWith(priced, { invoice: vi.fn(async () => Promise.reject(new RefusedError('not_allowed'))) })
     expect(await refusal(invoiceOrder(refused, { reference: '1001', revision: 3 }))).toBe('not_allowed')
+  })
+})
+
+describe("the driver's order of stops", () => {
+  it('keeps each place once, in the order given', async () => {
+    const store = storeWith(priced)
+    await expect(setStopOrder(store, { day: '2026-11-27', locations: [b, a, b] })).resolves.toEqual({ day: '2026-11-27' })
+    expect(store.setStopOrder).toHaveBeenCalledWith('2026-11-27', [b, a])
+  })
+
+  it('refuses a day or a place that is not one', async () => {
+    const store = storeWith(priced)
+    for (const input of [{ day: 'tomorrow', locations: [a] }, { day: '2026-11-27', locations: ['Coral Gables'] }, undefined]) {
+      expect(await refusal(setStopOrder(store, input))).toBe('invalid')
+    }
+    expect(store.setStopOrder).not.toHaveBeenCalled()
   })
 })

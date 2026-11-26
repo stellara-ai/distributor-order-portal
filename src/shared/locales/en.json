@@ -644,7 +644,16 @@
       "delivered": "Delivered {time}",
       "noInvoice": "No invoice yet",
       "orders": "No orders | {n} order | {n} orders",
-      "someNoInvoice": "{n} without invoice"
+      "someNoInvoice": "{n} without invoice",
+      "reorder": "Reorder",
+      "reorderHint": "Drag or use the arrows",
+      "done": "Done",
+      "notSaved": "Order not saved. Check the signal.",
+      "drag": "Drag {name}",
+      "moveUp": "Move {name} up",
+      "moveDown": "Move {name} down",
+      "route": "Route in Maps",
+      "routeNext": "Next stop | Next {n} stops"
     },
     "stop": {
       "map": "Map",

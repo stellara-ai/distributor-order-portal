@@ -25,6 +25,7 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
   const categories = new Map(catalog.categories.map((category, position) => [category.id, { ...category, position }]))
   const categoryOf = new Map(catalog.products.map((product) => [product.id, categories.get(product.categoryId)]))
   const loads = new Map<string, number>()
+  const stopOrders = new Map<IsoDate, string[]>()
 
   const live = () => book.allOrders().filter((order) => order.status === 'sent' || order.status === 'confirmed' || order.status === 'delivered')
 
@@ -91,6 +92,14 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
         if (loaded && line.quantity > 0) loads.set(line.id, line.quantity)
         else if (!loaded) loads.delete(line.id)
       }
+    },
+    async getStopOrder(day) {
+      await reached()
+      return stopOrders.get(day) ?? []
+    },
+    async setStopOrder(day, locations) {
+      await reached()
+      stopOrders.set(day, [...new Set(locations)])
     },
     async invoiceOrder(reference, revision) {
       await reached()

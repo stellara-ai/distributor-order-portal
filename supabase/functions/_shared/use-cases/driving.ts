@@ -21,12 +21,26 @@ export interface DriverStore {
   order(reference: string): Promise<PastOrder | undefined>
   /** Invoices it as it was seen. The database refuses a driver whose business does not allow it. */
   invoice(reference: string, revision: number): Promise<void>
+  /** Keeps the order of the day's stops, as location ids. */
+  setStopOrder(day: string, locations: string[]): Promise<void>
 }
 
 const loadInput = z.object({
   items: z.array(z.uuid()).min(1).max(1000),
   loaded: z.boolean(),
 })
+
+const stopOrderInput = z.object({
+  day: z.iso.date(),
+  locations: z.array(z.uuid()).max(500),
+})
+
+/** The driver's order for the day's stops, dragged into place or said to an agent. Saving it again changes nothing. */
+export async function setStopOrder(store: DriverStore, input: unknown): Promise<{ day: string }> {
+  const { day, locations } = parsed(stopOrderInput, input)
+  await store.setStopOrder(day, [...new Set(locations)])
+  return { day }
+}
 
 /** Safe to repeat: a line already as asked stays as it is. */
 export async function setLoaded(store: DriverStore, input: unknown): Promise<{ changed: number }> {

@@ -17,6 +17,9 @@ export interface DrivingSource {
   setLoaded(items: string[], loaded: boolean): Promise<void>
   /** Invoices one order as it was read. Safe to repeat. Throws a `RefusedError` when it cannot. */
   invoiceOrder(reference: string, revision: number): Promise<void>
+  /** The order the driver chose for the day's stops, as location ids; empty when none was chosen. */
+  getStopOrder(day: IsoDate): Promise<string[]>
+  setStopOrder(day: IsoDate, locations: string[]): Promise<void>
 }
 
 export const drivingSourceKey: InjectionKey<DrivingSource> = Symbol('driving-source')

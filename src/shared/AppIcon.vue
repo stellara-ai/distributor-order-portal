@@ -38,6 +38,7 @@ export type IconName =
   | 'trash'
   | 'box'
   | 'pin'
+  | 'grip'
 
 defineProps<{ name: IconName; size?: number }>()
 
@@ -70,6 +71,7 @@ const paths: Record<IconName, string[]> = {
   send: ['M20 4L4 11l6 3 3 6z', 'M20 4L10 14'],
   printer: ['M7 8V3.5h10V8', 'M7 17H4V8h16v9h-3', 'M7 13.5h10v7H7z'],
   box: ['M4 8l8-4 8 4v8l-8 4-8-4z', 'M4 8l8 4 8-4', 'M12 12v8'],
+  grip: ['M5 8h14', 'M5 12h14', 'M5 16h14'],
   pin: ['M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z', 'M12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'],
   more: ['M5 12h.01', 'M12 12h.01', 'M19 12h.01'],
   cart: ['M3 4.5h2.5l2 11h10l2-8H6', 'M9 19.5h.01', 'M16 19.5h.01'],

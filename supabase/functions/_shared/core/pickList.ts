@@ -95,10 +95,11 @@ const byTimeThenSent = (a: Pick<DriveOrder, 'deliveryTime' | 'sentAt' | 'referen
   startOf(a.deliveryTime) - startOf(b.deliveryTime) || a.sentAt.localeCompare(b.sentAt) || a.reference.localeCompare(b.reference)
 
 /**
- * The day's stops in the order they are driven: the places still to visit by the earliest time
- * asked for, then the order their first order came in; the delivered ones after them, the latest first.
+ * The day's stops in the order they are driven: the places still to visit in the order the driver
+ * chose (`chosen`, location ids), then any other by the earliest time asked for and the order its
+ * first order came in; the delivered ones after them, the latest first.
  */
-export function stopsOf(orders: readonly DriveOrder[]): DriveStop[] {
+export function stopsOf(orders: readonly DriveOrder[], chosen: readonly string[] = []): DriveStop[] {
   const groups = new Map<string, DriveOrder[]>()
   for (const order of [...orders].sort((a, b) => a.sentAt.localeCompare(b.sentAt) || a.reference.localeCompare(b.reference))) {
     const key = `${order.location.id}:${order.status === 'delivered' ? 'delivered' : 'open'}`
@@ -119,7 +120,9 @@ export function stopsOf(orders: readonly DriveOrder[]): DriveStop[] {
     }
   })
   const firstOf = (stop: DriveStop) => [...stop.orders].sort(byTimeThenSent)[0] ?? (stop.orders[0] as DriveOrder)
-  const open = stops.filter((stop) => !stop.delivered).sort((a, b) => byTimeThenSent(firstOf(a), firstOf(b)))
+  const place = new Map(chosen.map((id, index) => [id, index]))
+  const rank = (stop: DriveStop) => place.get(stop.location.id) ?? Number.MAX_SAFE_INTEGER
+  const open = stops.filter((stop) => !stop.delivered).sort((a, b) => rank(a) - rank(b) || byTimeThenSent(firstOf(a), firstOf(b)))
   const done = stops.filter((stop) => stop.delivered).sort((a, b) => (b.deliveredAt ?? '').localeCompare(a.deliveredAt ?? ''))
   return [...open, ...done]
 }
@@ -190,7 +193,7 @@ export interface PickGroup {
   products: PickProduct[]
 }
 
-const openStops = (orders: readonly DriveOrder[]) => stopsOf(orders).filter((stop) => !stop.delivered)
+const openStops = (orders: readonly DriveOrder[], chosen: readonly string[] = []) => stopsOf(orders, chosen).filter((stop) => !stop.delivered)
 
 /**
  * Everything to load, one row per product with its total, grouped the way the business lists its
@@ -235,8 +238,8 @@ export interface PickStop {
 }
 
 /** Everything to load, stop by stop, the last stop first: what goes in the truck first comes out last. */
-export function pickByStop(orders: readonly DriveOrder[]): PickStop[] {
-  return openStops(orders)
+export function pickByStop(orders: readonly DriveOrder[], chosen: readonly string[] = []): PickStop[] {
+  return openStops(orders, chosen)
     .map((stop, index) => ({ stop, number: index + 1, items: stopItems(stop) }))
     .filter(({ items }) => items.length > 0)
     .reverse()
@@ -246,4 +249,22 @@ export function pickByStop(orders: readonly DriveOrder[]): PickStop[] {
 export function loadProgress(groups: readonly PickGroup[]): { loaded: number; total: number } {
   const all = groups.flatMap((group) => group.products)
   return { loaded: all.filter((product) => product.loaded).length, total: all.length }
+}
+
+/** How many stops one directions link may hold on a phone's browser: three on the way and the last. */
+export const STOPS_PER_ROUTE = 4
+
+/**
+ * Directions in Google Maps from where the phone is to the next stops still to deliver, in the
+ * driver's order: a link, so no key or service is needed. A phone's browser takes at most four
+ * stops, so it covers the next four; the next link covers the four after.
+ */
+export function routeLink(stops: readonly DriveStop[]): string | undefined {
+  const next = stops.filter((stop) => !stop.delivered && stop.location.address.length > 0).slice(0, STOPS_PER_ROUTE)
+  const last = next.at(-1)
+  if (!last) return undefined
+  const where = (stop: DriveStop) => stop.location.address.join(', ')
+  const query = new URLSearchParams({ api: '1', destination: where(last), travelmode: 'driving' })
+  if (next.length > 1) query.set('waypoints', next.slice(0, -1).map(where).join('|'))
+  return `https://www.google.com/maps/dir/?${query.toString()}`
 }
