@@ -26,6 +26,7 @@ async function signIn(memberships: Membership[]) {
       { path: '/', name: 'home', component: HomeView },
       { path: '/order', name: 'order-usual', component: screen },
       { path: '/office', name: 'office-inbox', component: screen },
+      { path: '/drive', name: 'drive-load', component: screen },
     ],
   })
   await router.push('/')
@@ -40,6 +41,7 @@ describe('where signing in leads', () => {
   it.each<[Role, string]>([
     ['admin', 'office-inbox'],
     ['client', 'order-usual'],
+    ['driver', 'drive-load'],
   ])('is straight to work for a %s with one place', async (role, wanted) => {
     expect((await signIn([member(role)])).at).toBe(wanted)
   })
@@ -51,8 +53,7 @@ describe('where signing in leads', () => {
     expect(text).toContain('Two')
   })
 
-  it('is this page for a driver, whose screens come later, and for someone with no access', async () => {
-    expect((await signIn([member('driver')])).at).toBe('home')
+  it('is this page for someone with no access', async () => {
     const nobody = await signIn([])
     expect(nobody.at).toBe('home')
     expect(nobody.text).toContain('No business has given you access yet.')

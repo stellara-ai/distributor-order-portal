@@ -1,0 +1,121 @@
+import { orderRow } from '@core/orderRows'
+import type { IsoDate } from '@core/ordering'
+import * as z from 'zod'
+
+import { placeOf } from '@/shared/api/business'
+import { allRows } from '@/shared/api/catalog'
+import { api } from '@/shared/api/client'
+import { callUseCase } from '@/shared/api/useCase'
+import { dayIn } from '@/shared/dates'
+import type { DriveLine, DriveStop } from '../model'
+import type { DrivingSource } from './source'
+
+/** How many delivery days after today the driver can look at. */
+const DAYS_AHEAD = 2
+
+// A line on the truck keeps one row; read as one or as a list, whichever the database gives.
+const loadRow = z
+  .union([z.object({ quantity: z.number() }), z.array(z.object({ quantity: z.number() }))])
+  .nullable()
+  .transform((row) => (Array.isArray(row) ? row[0] : row) ?? undefined)
+const itemRow = z.object({
+  id: z.string(),
+  product_id: z.string().nullable(),
+  name_en: z.string(),
+  name_es: z.string(),
+  unit_en: z.string().nullable(),
+  unit_es: z.string().nullable(),
+  quantity: z.number(),
+  position: z.number(),
+  products: z.object({ categories: z.object({ id: z.string(), name_en: z.string(), name_es: z.string(), position: z.number() }).nullable() }).nullable(),
+  order_item_loads: loadRow,
+})
+const stopRow = z.object({
+  reference: z.string(),
+  status: z.enum(['sent', 'confirmed', 'delivered']),
+  sent_at: z.string(),
+  delivered_at: z.string().nullable(),
+  delivery_time: orderRow.shape.delivery_time,
+  locations: z.object({
+    id: z.string(),
+    name: z.string(),
+    address: z.array(z.string()),
+    clients: z.object({ name: z.string() }),
+    location_contacts: z.array(z.object({ role: z.string(), phone: z.string().nullable(), active: z.boolean() })),
+  }),
+  invoices: z.array(z.object({ status: z.string() })),
+  order_items: z.array(itemRow),
+})
+
+const stopColumns =
+  'reference, status, sent_at, delivered_at, delivery_time, ' +
+  'locations (id, name, address, clients (name), location_contacts (role, phone, active)), ' +
+  'invoices (status), ' +
+  'order_items (id, product_id, name_en, name_es, unit_en, unit_es, quantity, position, products (categories (id, name_en, name_es, position)), order_item_loads (quantity))'
+
+function lineFrom(item: z.infer<typeof itemRow>): DriveLine {
+  const category = item.products?.categories
+  return {
+    id: item.id,
+    ...(item.product_id ? { productId: item.product_id } : {}),
+    name: { en: item.name_en, es: item.name_es },
+    ...(item.unit_en && item.unit_es ? { unit: { en: item.unit_en, es: item.unit_es } } : {}),
+    ...(category ? { category: { id: category.id, name: { en: category.name_en, es: category.name_es }, position: category.position } } : {}),
+    quantity: item.quantity,
+    ...(item.order_item_loads ? { loaded: item.order_item_loads.quantity } : {}),
+  }
+}
+
+function stopFrom(row: z.infer<typeof stopRow>): DriveStop {
+  const contacts = row.locations.location_contacts.filter(({ active, phone }) => active && phone)
+  // Whoever takes the delivery first; else whoever orders.
+  const phone = (contacts.find(({ role }) => role === 'receives') ?? contacts.find(({ role }) => role === 'orders'))?.phone ?? undefined
+  return {
+    reference: row.reference,
+    location: { id: row.locations.id, name: row.locations.name, clientName: row.locations.clients.name, address: row.locations.address, ...(phone ? { phone } : {}) },
+    ...(row.delivery_time ? { deliveryTime: row.delivery_time } : {}),
+    sentAt: row.sent_at,
+    status: row.status,
+    invoiced: row.invoices.some(({ status }) => status === 'issued'),
+    ...(row.delivered_at ? { deliveredAt: row.delivered_at } : {}),
+    lines: [...row.order_items].sort((a, b) => a.position - b.position).map(lineFrom),
+  }
+}
+
+/** The driver's screens on the business's own data, read as the signed-in person: the office or a driver. */
+export function createSupabaseDriving(): DrivingSource {
+  return {
+    key: 'supabase',
+    async getSession() {
+      const { person, business } = await placeOf('staff')
+      return { person, brand: business.brand }
+    },
+    async getDays() {
+      const { business } = await placeOf('staff')
+      const today = dayIn(new Date(), business.timeZone)
+      const rows = await allRows('the delivery days', (from, to) =>
+        api().from('orders').select('delivery_date').eq('business_id', business.id).gt('delivery_date', today).in('status', ['sent', 'confirmed']).order('delivery_date').range(from, to),
+      )
+      const later = [...new Set(z.array(z.object({ delivery_date: z.string() })).parse(rows).map((row) => row.delivery_date))].slice(0, DAYS_AHEAD)
+      return { today, days: [today, ...later] }
+    },
+    async getStops(day: IsoDate) {
+      const { business } = await placeOf('staff')
+      const rows = await allRows('the stops', (from, to) =>
+        api()
+          .from('orders')
+          .select(stopColumns)
+          .eq('business_id', business.id)
+          .eq('delivery_date', day)
+          .in('status', ['sent', 'confirmed', 'delivered'])
+          .order('sent_at')
+          .order('id')
+          .range(from, to),
+      )
+      return z.array(stopRow).parse(rows).map(stopFrom)
+    },
+    async setLoaded(items, loaded) {
+      await callUseCase('orders', 'setLoaded', { items, loaded })
+    },
+  }
+}

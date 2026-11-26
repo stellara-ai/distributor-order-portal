@@ -597,5 +597,52 @@
     "unsentErased": "Nada sin enviar. | Se borrará {n} pedido sin enviar. | Se borrarán {n} pedidos sin enviar.",
     "eraseAndSignOut": "Borrar y salir",
     "stay": "Quedarse"
+  },
+  "drive": {
+    "back": "Atrás",
+    "offline": "Sin señal. Lo que ve puede no estar al día.",
+    "loading": "Cargando…",
+    "loadFailed": "No se pudo cargar.",
+    "retry": "Reintentar",
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "day": "Día",
+    "tabs": "Chofer",
+    "load": {
+      "tab": "Cargar",
+      "title": "Cargar",
+      "view": "Ver",
+      "byProduct": "Por producto",
+      "byStop": "Por parada",
+      "progress": "{loaded} de {total} cargados",
+      "allLoaded": "Todo cargado",
+      "nothing": "Nada que cargar este día.",
+      "onTruck": "En el camión ({n})",
+      "specials": "Pedidos especiales",
+      "special": "Pedido especial",
+      "other": "Otros",
+      "changed": "Cambió",
+      "notSaved": "No se guardó. Revise la señal y toque otra vez."
+    },
+    "stops": {
+      "tab": "Entregar",
+      "title": "Entregar",
+      "number": "Parada {number}",
+      "next": "Siguiente",
+      "products": "Ningún producto | {n} producto | {n} productos",
+      "left": "Todo entregado | Queda {n} parada | Quedan {n} paradas",
+      "allDone": "Todo entregado",
+      "nothing": "Nada que entregar este día.",
+      "delivered": "Entregado {time}",
+      "noInvoice": "Sin factura aún"
+    },
+    "stop": {
+      "map": "Mapa",
+      "call": "Llamar",
+      "sign": "Firmar ahora",
+      "paper": "Firmado en papel",
+      "noInvoice": "Sin factura aún. La oficina la hace primero.",
+      "gone": "Esta parada ya no está en la lista."
+    }
   }
 }

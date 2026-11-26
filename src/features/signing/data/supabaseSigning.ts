@@ -52,7 +52,7 @@ export function createSupabaseSigning(): SigningSource {
   return {
     key: 'supabase',
     async getInvoice(reference, role) {
-      const { business, person } = await placeOf(role === 'staff' ? 'admin' : 'client')
+      const { business, person } = await placeOf(role === 'staff' ? 'staff' : 'client')
       const { data, error } = await api()
         .from('orders')
         .select(

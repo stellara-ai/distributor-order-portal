@@ -1,0 +1,158 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+
+import { loadProgress, pickByProduct, pickByStop, stopsInOrder } from '@core/pickList'
+import AppIcon from '@/shared/AppIcon.vue'
+import { useFormat } from '@/shared/format'
+import type { AppLocale } from '@/shared/i18n'
+import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
+import PillTrack from '@/shared/PillTrack.vue'
+import { useSetLoaded, useStopsQuery } from '../../data/queries'
+import type { PickProduct, PickView } from '../../model'
+import DaySwitch from '../components/DaySwitch.vue'
+import PickRow from '../components/PickRow.vue'
+import DriveFrame from './DriveFrame.vue'
+import { useDriveDay } from './useDriveDay'
+
+/**
+ * What to put on the truck for the day. By product (the default): one row per product with
+ * its total over every stop, in the order the catalog lists them, what is still to load first.
+ * By stop: the last stop first, as a truck is loaded. Tap a row when it is on the truck.
+ */
+const { t, locale } = useI18n()
+const format = useFormat()
+const route = useRoute()
+const router = useRouter()
+const { days, day, choose } = useDriveDay()
+const stops = useStopsQuery(day)
+const loading = useSetLoaded(day)
+
+const lang = computed(() => locale.value as AppLocale)
+const view = computed<PickView>(() => (route.query.view === 'stop' ? 'stop' : 'product'))
+function show(next: PickView) {
+  const rest = { ...route.query }
+  delete rest.view
+  void router.replace({ query: next === 'product' ? rest : { ...rest, view: next } })
+}
+
+const groups = computed(() => pickByProduct(stops.data.value ?? [], lang.value))
+const progress = computed(() => loadProgress(groups.value))
+const toLoad = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => !product.loaded) })).filter((group) => group.products.length > 0))
+const loaded = computed(() => groups.value.flatMap((group) => group.products.filter((product) => product.loaded)))
+const byStop = computed(() => pickByStop(stops.data.value ?? []))
+/** Each stop's number as it is driven. */
+const numbers = computed(() => new Map(stopsInOrder(stops.data.value ?? []).map((stop, index) => [stop.reference, index + 1])))
+
+function groupName(key: string, name: { en: string; es: string } | undefined): string {
+  if (key === 'requests') return t('drive.load.specials')
+  return name ? name[lang.value] : t('drive.load.other')
+}
+
+function split(product: PickProduct): string | undefined {
+  if (product.split.length < 2) return product.split[0] ? product.split[0].locationName : undefined
+  return product.split.map((part) => `${format.quantity(part.quantity)} ${part.locationName}`).join(' · ')
+}
+
+function toggle(lines: string[], isLoaded: boolean) {
+  loading.mutate({ items: lines, loaded: !isLoaded })
+}
+</script>
+
+<template>
+  <DriveFrame :title="t('drive.load.title')">
+    <DaySwitch v-if="days.data.value" :days="days.data.value.days" :today="days.data.value.today" :chosen="day" @choose="choose" />
+
+    <PillTrack class="mt-4" :label="t('drive.load.view')" :second="view === 'stop'">
+      <button type="button" :class="[pillSegment, view === 'product' ? pillActive : pillIdle]" :aria-pressed="view === 'product'" @click="show('product')">
+        {{ t('drive.load.byProduct') }}
+      </button>
+      <button type="button" :class="[pillSegment, view === 'stop' ? pillActive : pillIdle]" :aria-pressed="view === 'stop'" @click="show('stop')">
+        {{ t('drive.load.byStop') }}
+      </button>
+    </PillTrack>
+
+    <p v-if="loading.isError.value" class="mt-4 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
+      <AppIcon name="alert" :size="22" />{{ t('drive.load.notSaved') }}
+    </p>
+
+    <p v-if="stops.isPending.value || days.isPending.value" class="mt-8 text-center text-muted" role="status">{{ t('drive.loading') }}</p>
+    <div v-else-if="stops.isError.value || days.isError.value" class="mt-8 text-center" role="alert">
+      <p class="font-semibold">{{ t('drive.loadFailed') }}</p>
+      <button type="button" class="raised pressable mt-3 min-h-12 rounded-lg border border-key-edge bg-key px-6 font-semibold active:bg-tap" @click="stops.refetch()">
+        {{ t('drive.retry') }}
+      </button>
+    </div>
+    <p v-else-if="progress.total === 0" class="mt-10 text-center text-lg text-muted">{{ t('drive.load.nothing') }}</p>
+
+    <template v-else>
+      <div class="mt-5" role="status">
+        <p class="text-lg font-semibold">
+          {{ progress.loaded === progress.total ? t('drive.load.allLoaded') : t('drive.load.progress', { loaded: progress.loaded, total: progress.total }) }}
+        </p>
+        <div class="mt-2 h-2.5 overflow-hidden rounded-full bg-well" aria-hidden="true">
+          <div class="h-full rounded-full bg-brand transition-[width] duration-300" :style="{ width: `${(progress.loaded / progress.total) * 100}%` }" />
+        </div>
+      </div>
+
+      <template v-if="view === 'product'">
+        <section v-for="group in toLoad" :key="group.key" class="mt-6">
+          <h2 class="quiet-label px-1">{{ groupName(group.key, group.name) }}</h2>
+          <ul class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
+            <li v-for="product in group.products" :key="product.key">
+              <PickRow
+                :quantity="format.quantity(product.total)"
+                :name="product.name[lang]"
+                :unit="product.unit?.[lang]"
+                :split="split(product)"
+                :loaded="false"
+                :changed="product.changed"
+                :special="group.key === 'requests'"
+                @toggle="toggle(product.split.map((part) => part.lineId), false)"
+              />
+            </li>
+          </ul>
+        </section>
+        <section v-if="loaded.length > 0" class="mt-8">
+          <h2 class="quiet-label px-1">{{ t('drive.load.onTruck', loaded.length) }}</h2>
+          <ul class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
+            <li v-for="product in loaded" :key="product.key">
+              <PickRow
+                :quantity="format.quantity(product.total)"
+                :name="product.name[lang]"
+                :unit="product.unit?.[lang]"
+                :loaded="true"
+                :changed="false"
+                :special="product.key.startsWith('request:')"
+                @toggle="toggle(product.split.map((part) => part.lineId), true)"
+              />
+            </li>
+          </ul>
+        </section>
+      </template>
+
+      <template v-else>
+        <section v-for="{ stop, lines } in byStop" :key="stop.reference" class="mt-6">
+          <h2 class="flex items-baseline gap-2 px-1">
+            <span class="tabular text-lg font-bold text-brand-text">{{ t('drive.stops.number', { number: numbers.get(stop.reference) }) }}</span>
+            <span class="min-w-0 text-lg font-bold [overflow-wrap:anywhere]">{{ stop.location.name }}</span>
+          </h2>
+          <ul class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
+            <li v-for="line in lines" :key="line.id">
+              <PickRow
+                :quantity="format.quantity(line.quantity)"
+                :name="line.name[lang]"
+                :unit="line.unit?.[lang]"
+                :loaded="line.done"
+                :changed="line.changed"
+                :special="line.productId === undefined"
+                @toggle="toggle([line.id], line.done)"
+              />
+            </li>
+          </ul>
+        </section>
+      </template>
+    </template>
+  </DriveFrame>
+</template>

@@ -1,9 +1,10 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import { drivingScreens } from '@/features/driving'
 import { officeScreens } from '@/features/office'
 import { orderingScreens } from '@/features/ordering'
 import { sessionScreens } from '@/features/session'
-import { clientSigning, officeSigning } from '@/features/signing'
+import { clientSigning, driverSigning, officeSigning } from '@/features/signing'
 
 import { isDemo } from './demo'
 
@@ -22,6 +23,7 @@ const demoRoutes: RouteRecordRaw[] =
             { path: '', redirect: { name: 'order-usual' } },
             { path: 'order', children: orderingScreens },
             { path: 'office', children: officeScreens },
+            { path: 'drive', children: drivingScreens },
           ],
         },
       ]
@@ -29,7 +31,7 @@ const demoRoutes: RouteRecordRaw[] =
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    ...(demo ? demoRoutes : [...sessionScreens, { path: '/order', children: [...orderingScreens, clientSigning] }, { path: '/office', children: [...officeScreens, ...officeSigning] }]),
+    ...(demo ? demoRoutes : [...sessionScreens, { path: '/order', children: [...orderingScreens, clientSigning] }, { path: '/office', children: [...officeScreens, ...officeSigning] }, { path: '/drive', children: [...drivingScreens, ...driverSigning] }]),
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

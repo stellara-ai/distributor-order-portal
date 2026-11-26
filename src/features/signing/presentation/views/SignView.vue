@@ -22,7 +22,7 @@ import { useSigning } from './useSigning'
  * over to whoever receives it, and the record says so. Or the office only marks the order
  * delivered, signed on paper or under the client's earlier signature. The total never changes.
  */
-const props = defineProps<{ reference: string; role: SigningRole; /** Only marking it delivered. */ mark?: boolean }>()
+const props = defineProps<{ reference: string; role: SigningRole; /** Only marking it delivered. */ mark?: boolean; /** Opened from the driver's stop, and goes back to it. */ driver?: boolean }>()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -43,7 +43,9 @@ usePageTitle(() => title.value)
 
 // The office's view the order was opened from (`?view=`) goes back with it.
 const home = computed<RouteLocationRaw>(() =>
-  props.role === 'staff'
+  props.driver
+    ? { name: 'drive-stop', params: { reference: props.reference }, query: typeof route.query.day === 'string' ? { day: route.query.day } : {} }
+    : props.role === 'staff'
     ? { name: 'office-order', params: { reference: props.reference }, query: typeof route.query.view === 'string' ? { view: route.query.view } : {} }
     : { name: 'order-history', query: { order: props.reference } },
 )

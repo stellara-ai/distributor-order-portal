@@ -10,3 +10,9 @@ export const officeSigning: RouteRecordRaw[] = [
 
 /** Beside the chef's orders: the client's own phone or computer. */
 export const clientSigning: RouteRecordRaw = { path: 'sign/:reference', name: 'order-sign', component: view, props: ({ params }) => ({ reference: params.reference, role: 'client' }) }
+
+/** From the driver's stop: the business's own device, handed over to whoever receives; or only marking it delivered, signed on paper. */
+export const driverSigning: RouteRecordRaw[] = [
+  { path: 'stops/:reference/sign', name: 'drive-sign', component: view, props: ({ params }) => ({ reference: params.reference, role: 'staff', driver: true }) },
+  { path: 'stops/:reference/deliver', name: 'drive-deliver', component: view, props: ({ params }) => ({ reference: params.reference, role: 'staff', mark: true, driver: true }) },
+]
