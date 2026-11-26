@@ -39,9 +39,10 @@ export function useAskedOrder({ orders, today, showOlder }: { orders: Ref<PastOr
     { immediate: true, flush: 'post' },
   )
 
+  /** Opening an order marks it, and it stays marked once closed, so the list shows which one was last looked at. */
   function toggle(reference: string) {
     open.value = open.value === reference ? undefined : reference
-    if (marked.value !== reference) marked.value = undefined
+    marked.value = reference
   }
 
   return { asked, open, marked, toggle }

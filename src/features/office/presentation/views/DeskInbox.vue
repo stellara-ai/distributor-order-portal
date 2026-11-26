@@ -313,6 +313,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :answer-failed="office.answerFailed.value"
             :undoing="office.undoing.value"
             :invoice="invoice.state.value"
+            :view="filter"
             @confirm="confirm(selected.reference)"
             @answer="office.answerCancel(selected, $event)"
             @undo="undo(selected)"

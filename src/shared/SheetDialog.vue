@@ -10,6 +10,7 @@ import AppIcon from '@/shared/AppIcon.vue'
  * under the title, and the keyboard covers only results. The field comes in the `pinned` slot.
  */
 const props = defineProps<{ title: string; search?: boolean }>()
+const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
 const id = useId()
@@ -31,6 +32,7 @@ defineExpose({
     :data-keyboard="search ? 'own' : undefined"
     :aria-labelledby="id"
     @click.self="dialog?.close()"
+    @close="emit('close')"
   >
     <div class="sticky top-0 z-10 border-b border-line bg-ground">
       <div class="flex items-center justify-between px-4 py-2">
