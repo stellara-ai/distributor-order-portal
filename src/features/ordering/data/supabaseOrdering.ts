@@ -7,6 +7,7 @@ import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
 import { fileLink } from '@/shared/api/files'
+import { readOrderHistory } from '@/shared/api/orderHistory'
 import { callUseCase } from '@/shared/api/useCase'
 import { isIssuedHere, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
 import { maySign } from '@core/signing'
@@ -83,6 +84,7 @@ export function createSupabaseOrdering(): OrderingSource {
     },
     getHistory: history,
     signatureLink: (path) => fileLink('delivery-proofs', path),
+    orderHistory: readOrderHistory,
     invoiceLink: (path) => fileLink('invoices', path),
     async findSubmitted(submitKey) {
       const { data, error } = await api().from('order_submissions').select(`orders (${orderColumns})`).eq('submit_key', submitKey).maybeSingle()

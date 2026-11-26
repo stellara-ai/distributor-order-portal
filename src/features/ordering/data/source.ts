@@ -1,3 +1,4 @@
+import type { HistoryRecord } from '@/shared/orderHistory'
 import { inject, type InjectionKey } from 'vue'
 
 import type { CancelAsk, Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
@@ -17,6 +18,8 @@ export interface OrderingSource {
   getHistory(locationId: string): Promise<PastOrder[]>
   /** A link to a signature, good for a while. */
   signatureLink(path: string): Promise<string>
+  /** The order's recorded steps as this person may read them; null where none are kept (the prototype). */
+  orderHistory(locationId: string, reference: string): Promise<HistoryRecord[] | null>
   /** A link to an invoice's PDF, good for a while. */
   invoiceLink(path: string): Promise<string>
   /** Safe to call again with the same submit key: it returns the order already made. */

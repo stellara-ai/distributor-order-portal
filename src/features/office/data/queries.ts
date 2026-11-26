@@ -1,3 +1,4 @@
+import type { PastOrder } from '@/shared/orderTypes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
@@ -227,5 +228,15 @@ export function useSignatureQuery(path: Ref<string | undefined>) {
     enabled: computed(() => path.value !== undefined),
     // The link ends after a quarter of an hour.
     staleTime: 600_000,
+  })
+}
+
+/** The open order's recorded steps, read again whenever the order changes. */
+export function useOrderHistoryQuery(order: Ref<PastOrder | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'order-history', order.value?.locationId, order.value?.reference, order.value?.revision, order.value?.status, order.value?.signed?.length]),
+    queryFn: () => source.orderHistory(order.value?.locationId as string, order.value?.reference as string),
+    enabled: computed(() => order.value !== undefined),
   })
 }

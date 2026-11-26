@@ -79,7 +79,9 @@
       "removed": "{name} quitado",
       "day": "Día {from} → {to}",
       "time": "Hora {from} → {to}",
-      "note": "Nota cambiada"
+      "note": "Nota cambiada",
+      "canceled": "Cancelado",
+      "invoiceUndone": "Factura deshecha"
     },
     "back": "Atrás",
     "close": "Cerrar",
@@ -444,15 +446,7 @@
       "failed": "No se guardó. Inténtelo de nuevo."
     },
     "chef": {
-      "title": "Cambiado por {name}, {time}",
-      "fromTo": "{from} → {to}",
-      "added": "Agregado: {quantity}",
-      "removed": "Quitado: {quantity}",
-      "day": "Día de entrega",
-      "note": "Nota",
-      "noteAdded": "Agregada",
-      "noteChanged": "Cambiada",
-      "noteRemoved": "Quitada"
+      "note": "Nota"
     },
     "keyboard": {
       "title": "Atajos de teclado",

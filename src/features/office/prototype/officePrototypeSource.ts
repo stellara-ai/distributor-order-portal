@@ -162,6 +162,7 @@ export function createOfficePrototypeSource(
         { id: 'warehouse', name: 'Warehouse', isDefault: false },
       ]),
     signatureLink: async (path) => path,
+    orderHistory: async () => null,
     invoiceLink: async (path) => path,
     listPrintProblems: () => call(() => []),
     printInvoice: () => call(() => 'sent' as const, 900),

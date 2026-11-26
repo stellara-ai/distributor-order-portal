@@ -105,11 +105,11 @@ const sortButton =
       </tr>
     </thead>
     <tbody>
-      <!-- The open order is tinted, with a mark on its left edge, and has a thin brand outline in high contrast; moving by keyboard draws a thicker one round the whole row (the focused button covers only the first cell). The cells draw it, so the pinned one carries on the same line; the transparent outline is for forced colours, which drop shadows. -->
+      <!-- The open order is tinted, with a mark on its left edge, and has a thin brand outline in high contrast. The arrow keys open the row they reach, so that fill is the keyboard's mark too: no outline round it. The cells draw the high-contrast one, so the pinned cell carries on the same line. -->
       <tr
         v-for="order in orders"
         :key="order.reference"
-        class="group cursor-pointer [&>td]:border-b [&>td]:border-line has-[.olist-row-open:focus-visible]:row-edge has-[.olist-row-open:focus-visible]:[--row-edge:2px] has-[.olist-row-open:focus-visible]:[--row-edge-color:var(--brand-text)]"
+        class="group cursor-pointer [&>td]:border-b [&>td]:border-line"
         :class="order.reference === selected ? 'ui-chosen-row [&>td]:border-transparent [&>td]:bg-brand-tint hc:row-edge' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"

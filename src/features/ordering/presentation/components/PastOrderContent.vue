@@ -12,6 +12,7 @@ import OrderTimeline from '@/shared/OrderTimeline.vue'
 import { deliveryProblems } from '@/shared/orderTimeline'
 import { useFormat } from '@/shared/format'
 import type { InvoiceLinkState } from '@/shared/invoiceLink'
+import type { HistoryRecord } from '@/shared/orderHistory'
 import InvoiceLink from '@/shared/InvoiceLink.vue'
 import type { PastOrder } from '../../model'
 import OrderStatusChips from './OrderStatusChips.vue'
@@ -33,6 +34,8 @@ const props = defineProps<{
   /** A link to the signature on its invoice. */
   signature?: string
   invoice?: InvoiceLinkState
+  /** Its recorded steps, where read. */
+  records?: readonly HistoryRecord[]
 }>()
 const emit = defineEmits<{ change: []; withdraw: []; orderAgain: []; readInvoice: [] }>()
 
@@ -59,7 +62,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
       <!-- What happened to it, and the signature, come last: the products are what people open an order for. -->
       <div class="mt-2 space-y-2 border-t border-line pt-3">
         <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" details />
-        <OrderTimeline :order="order" />
+        <OrderTimeline :order="order" :records="records" />
       </div>
     </div>
     <div class="flex shrink-0 flex-col gap-2 border-t border-line-strong px-5 pt-3 pb-4 max-sm:px-4 max-sm:pt-2 max-sm:pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">

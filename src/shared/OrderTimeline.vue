@@ -6,6 +6,7 @@ import type { PastOrder } from '@core/order'
 
 import { useDeliveryTime } from './deliveryTime'
 import AppIcon, { type IconName } from './AppIcon.vue'
+import type { HistoryRecord } from './orderHistory'
 import { useFormat } from './format'
 import type { AppLocale } from './i18n'
 import { type ChangeDetail, type ChangedItem, orderTimeline, type TimelineEntry } from './orderTimeline'
@@ -16,7 +17,11 @@ import { removalReasonLabel } from './removalReason'
  * its time beside it and who below, and under a change what it did. An icon on its status
  * colour marks each kind of event, on a thin line that joins them. The same at every width.
  */
-const props = defineProps<{ order: PastOrder }>()
+const props = defineProps<{
+  order: PastOrder
+  /** Its recorded steps, where read: every step with who did it; none readable leaves only its milestones. */
+  records?: readonly HistoryRecord[]
+}>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -24,7 +29,7 @@ const { shortText } = useDeliveryTime()
 /** The entries under the day each happened, in the device's own calendar. */
 const days = computed(() => {
   const grouped: { day: string; entries: (TimelineEntry & { time: string })[] }[] = []
-  for (const entry of orderTimeline(props.order)) {
+  for (const entry of orderTimeline(props.order, props.records)) {
     const { date, time } = format.dateAndTime(entry.at)
     const last = grouped.at(-1)
     if (last?.day === date) last.entries.push({ ...entry, time })
@@ -36,6 +41,8 @@ const days = computed(() => {
 /** Each kind of event in the colours of the badges and flags: sent blue, invoiced green, changed teal, a problem red or amber, the rest neutral. */
 const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> = {
   ordered: { icon: 'send', tone: 'bg-new-tint text-new' },
+  canceled: { icon: 'close', tone: 'bg-problem-tint text-problem' },
+  invoiceUndone: { icon: 'repeat', tone: 'bg-well text-ink' },
   changed: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
   productsChanged: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
   dayChanged: { icon: 'calendar', tone: 'bg-by-office-tint text-by-office' },
@@ -53,6 +60,8 @@ const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> =
 function what({ action }: TimelineEntry): string {
   const said: Record<TimelineEntry['action'], string> = {
     ordered: t('order.timeline.ordered'),
+    canceled: t('order.timeline.canceled'),
+    invoiceUndone: t('order.timeline.invoiceUndone'),
     changed: t('order.timeline.changed'),
     cancelAsked: t('order.timeline.cancelAsked'),
     cancelDeclined: t('order.timeline.cancelDeclined'),
@@ -90,6 +99,10 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
   if (detail.kind === 'time') {
     const any = t('deliveryTime.any')
     return t('order.timeline.time', { from: detail.from ? shortText(detail.from) : any, to: detail.to ? shortText(detail.to) : any })
+  }
+  if (detail.kind === 'price') {
+    const price = (cents: number | null) => (cents === null ? '—' : format.money(cents))
+    return `${nameOf(detail.item)} ${price(detail.from)} → ${price(detail.to)}`
   }
   return t('order.timeline.note')
 }

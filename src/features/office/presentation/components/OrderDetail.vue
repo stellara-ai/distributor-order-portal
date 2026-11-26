@@ -17,10 +17,10 @@ import type { OfficeOrder } from '../../model'
 import type { LineEditing } from '../../model/lines'
 import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
-import ChefChanges from './ChefChanges.vue'
 import type { DayMove } from './dayMove'
 import DeliveryRecords from '@/shared/DeliveryRecords.vue'
 import OrderTimeline from '@/shared/OrderTimeline.vue'
+import type { HistoryRecord } from '@/shared/orderHistory'
 import DeliveryNotice from './DeliveryNotice.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFlags from './OrderFlags.vue'
@@ -44,6 +44,8 @@ const props = defineProps<{
   editing: LineEditing
   /** The screen's title already says the order's number. */
   numberInTitle?: boolean
+  /** Its recorded steps, where read. */
+  records?: readonly HistoryRecord[]
 }>()
 const emit = defineEmits<{ move: [day: IsoDate] }>()
 
@@ -137,7 +139,6 @@ function rowKey(row: EditorLine): string {
     </dl>
 
     <CancelAsked :order="order" />
-    <ChefChanges :order="order" />
     <div
       :style="{ gridTemplateColumns: columns }"
       class="mt-5 max-sm:mt-2 max-sm:pb-0 grid gap-x-3 pr-3 pb-1.5 wider:mt-6 wider:pb-2 quiet-label"
@@ -212,7 +213,7 @@ function rowKey(row: EditorLine): string {
     <!-- What happened to it, and the signature, come after the lines, as on the client's screen. -->
     <div class="mt-5 space-y-2 border-t border-line pt-3">
       <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" details />
-      <OrderTimeline :order="order" />
+      <OrderTimeline :order="order" :records="records" />
     </div>
 
     <LineEditor ref="editor" :order="order" :editing="editing" />

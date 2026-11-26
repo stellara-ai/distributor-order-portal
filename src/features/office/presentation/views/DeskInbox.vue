@@ -20,7 +20,7 @@ import SearchPlaceholder from '../components/SearchPlaceholder.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
-import { useSignatureQuery } from '../../data/queries'
+import { useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
@@ -67,6 +67,7 @@ const selectedReference = computed(() => {
 const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
 const editing = useLineEditing(selected)
 const invoice = useInvoice(selected)
+const steps = useOrderHistoryQuery(selected)
 const signature = useSignatureQuery(computed(() => selected.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
 const printing = ref<InstanceType<typeof InvoicePrinting>>()
 
@@ -295,6 +296,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :today="office.today.value"
             :day-move="office.dayMove.value"
             :signature="signature.data.value"
+            :records="steps.data.value ?? undefined"
             :editing="editing"
             @move="moveDay(selected, $event)"
           />

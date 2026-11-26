@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import type { PastOrder } from '@core/order'
 
-import { deliveryProblems, orderTimeline } from '../orderTimeline'
+import type { HistoryRecord, OrderSnapshot } from '../orderHistory'
+import { deliveryProblems, orderTimeline, snapshotDetails } from '../orderTimeline'
 
 const line = { productId: 'milk', name: { en: 'Milk', es: 'Leche' }, unit: { en: 'Case', es: 'Caja' }, unitPrice: 100, quantity: 1000 }
 const order: PastOrder = {
@@ -114,5 +115,56 @@ describe('what each change did', () => {
       ['2026-11-25T16:01:00Z', [{ kind: 'removed', item: line.name, reason: 'substitution' }, { kind: 'added', item: egg.name, quantity: 1000, instead: line.name }]],
       ['2026-11-25T18:00:00Z', [{ kind: 'quantity', item: bread.name, from: 2000, to: 4000 }]],
     ])
+  })
+})
+
+describe('the history from its records', () => {
+  const item = (id: string, product: string | null, name: string, quantity: number, more: Partial<OrderSnapshot['items'][number]> = {}) => ({
+    id, product_id: product, name_en: name, name_es: name, quantity, unit_price_cents: 100, removal_reason: null, substitutes: null, ...more,
+  })
+  const step = (items: OrderSnapshot['items'], more: Partial<OrderSnapshot> = {}): OrderSnapshot => ({ status: 'sent', delivery_date: '2026-11-27', delivery_time: null, note: '', items, ...more })
+  const sent = step([item('a', 'milk', 'Milk', 2000), item('b', 'bread', 'Bread', 1000)])
+
+  it('says what one step did', () => {
+    const after = step([item('c', 'milk', 'Milk', 3000), item('d', 'bread', 'Bread', 0, { removal_reason: 'out_of_stock' }), item('e', 'eggs', 'Eggs', 1000, { substitutes: 'd' }), item('f', null, 'Basil', 1000)], { delivery_date: '2026-11-28', note: 'Back door' })
+    expect(snapshotDetails(sent, after)).toEqual([
+      { kind: 'quantity', item: { en: 'Milk', es: 'Milk' }, from: 2000, to: 3000 },
+      { kind: 'removed', item: { en: 'Bread', es: 'Bread' }, reason: 'out_of_stock' },
+      { kind: 'added', item: { en: 'Eggs', es: 'Eggs' }, quantity: 1000, instead: { en: 'Bread', es: 'Bread' } },
+      { kind: 'added', item: 'Basil', quantity: 1000 },
+      { kind: 'day', from: '2026-11-27', to: '2026-11-28' },
+      { kind: 'note' },
+    ])
+    expect(snapshotDetails(sent, step([item('a', 'milk', 'Milk', 2000, { unit_price_cents: 250 }), item('b', 'bread', 'Bread', 1000)]))).toEqual([
+      { kind: 'price', item: { en: 'Milk', es: 'Milk' }, from: 100, to: 250 },
+    ])
+  })
+
+  it('lists every step with who did it, the office in one sitting as one entry', () => {
+    const records: HistoryRecord[] = [
+      { at: '2026-11-25T14:00:00Z', action: 'submit_order', byName: 'Ana', byOffice: false, after: sent },
+      { at: '2026-11-25T15:00:00Z', action: 'change_order', byName: 'Ana', byOffice: false, after: step([item('a', 'milk', 'Milk', 4000), item('b', 'bread', 'Bread', 1000)]) },
+      { at: '2026-11-25T16:00:00Z', action: 'edit_line', byName: 'Mari', byOffice: true, after: step([item('a', 'milk', 'Milk', 3000), item('b', 'bread', 'Bread', 1000)]) },
+      { at: '2026-11-25T16:02:00Z', action: 'add_line', byName: 'Mari', byOffice: true, after: step([item('a', 'milk', 'Milk', 3000), item('b', 'bread', 'Bread', 1000), item('g', 'eggs', 'Eggs', 1000)]) },
+      { at: '2026-11-25T17:00:00Z', action: 'confirm_order', byName: 'Mari', byOffice: true },
+      { at: '2026-11-25T17:01:00Z', action: 'issue_invoice', byOffice: true },
+    ]
+    expect(orderTimeline(order, records).map(({ action, by, details }) => [action, by, details?.length ?? 0])).toEqual([
+      ['ordered', 'Ana', 0],
+      ['changed', 'Ana', 1],
+      ['productsChanged', 'Mari', 2],
+      ['invoiced', 'Mari', 0],
+    ])
+  })
+
+  it('shows only the milestones where the records cannot be read', () => {
+    const past: PastOrder = { ...order, chefChange: { at: '2026-11-25T15:00:00Z', by: 'Luis', before: { deliveryDate: '2026-11-26', note: '', lines: [], requests: [] } }, confirmedAt: '2026-11-25T17:00:00Z' }
+    expect(said({ ...past }).includes('changed Luis')).toBe(true)
+    expect(orderTimeline(past, []).map(({ action }) => action)).toEqual(['ordered', 'invoiced'])
+  })
+
+  it('tells an older order from the order itself', () => {
+    const old: HistoryRecord[] = [{ at: '2026-11-24T14:00:00Z', action: 'submit_order', byName: 'Ana', byOffice: false }]
+    expect(orderTimeline(order, old)).toEqual(orderTimeline(order))
   })
 })

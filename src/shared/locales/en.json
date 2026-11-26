@@ -79,7 +79,9 @@
       "removed": "{name} removed",
       "day": "Day {from} → {to}",
       "time": "Time {from} → {to}",
-      "note": "Note changed"
+      "note": "Note changed",
+      "canceled": "Canceled",
+      "invoiceUndone": "Invoice undone"
     },
     "back": "Back",
     "close": "Close",
@@ -444,15 +446,7 @@
       "failed": "Not saved. Try again."
     },
     "chef": {
-      "title": "Changed by {name}, {time}",
-      "fromTo": "{from} → {to}",
-      "added": "Added: {quantity}",
-      "removed": "Removed: {quantity}",
-      "day": "Delivery day",
-      "note": "Note",
-      "noteAdded": "Added",
-      "noteChanged": "Changed",
-      "noteRemoved": "Removed"
+      "note": "Note"
     },
     "keyboard": {
       "title": "Keyboard shortcuts",
