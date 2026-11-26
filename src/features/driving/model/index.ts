@@ -1,6 +1,6 @@
 import type { IsoDate } from '@core/ordering'
 
-export type { DriveCategory, DriveLine, DriveStop, PickGroup, PickProduct, PickStop } from '@core/pickList'
+export type { DriveCategory, DriveLine, DriveOrder, DrivePlace, DriveStop, PickGroup, PickItem, PickProduct, PickStop } from '@core/pickList'
 
 /** The days the driver can look at: today, then the next delivery days that have orders. */
 export interface DriveDays {

@@ -3,13 +3,13 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { loadProgress, pickByProduct, pickByStop, stopsInOrder } from '@core/pickList'
+import { loadProgress, pickByProduct, pickByStop } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import PillTrack from '@/shared/PillTrack.vue'
-import { useSetLoaded, useStopsQuery } from '../../data/queries'
+import { useOrdersQuery, useSetLoaded } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
 import DaySwitch from '../components/DaySwitch.vue'
 import PickRow from '../components/PickRow.vue'
@@ -26,7 +26,7 @@ const format = useFormat()
 const route = useRoute()
 const router = useRouter()
 const { days, day, choose } = useDriveDay()
-const stops = useStopsQuery(day)
+const orders = useOrdersQuery(day)
 const loading = useSetLoaded(day)
 
 const lang = computed(() => locale.value as AppLocale)
@@ -37,13 +37,11 @@ function show(next: PickView) {
   void router.replace({ query: next === 'product' ? rest : { ...rest, view: next } })
 }
 
-const groups = computed(() => pickByProduct(stops.data.value ?? [], lang.value))
+const groups = computed(() => pickByProduct(orders.data.value ?? [], lang.value))
 const progress = computed(() => loadProgress(groups.value))
 const toLoad = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => !product.loaded) })).filter((group) => group.products.length > 0))
 const loaded = computed(() => groups.value.flatMap((group) => group.products.filter((product) => product.loaded)))
-const byStop = computed(() => pickByStop(stops.data.value ?? []))
-/** Each stop's number as it is driven. */
-const numbers = computed(() => new Map(stopsInOrder(stops.data.value ?? []).map((stop, index) => [stop.reference, index + 1])))
+const byStop = computed(() => pickByStop(orders.data.value ?? []))
 
 function groupName(key: string, name: { en: string; es: string } | undefined): string {
   if (key === 'requests') return t('drive.load.specials')
@@ -77,10 +75,10 @@ function toggle(lines: string[], isLoaded: boolean) {
       <AppIcon name="alert" :size="22" />{{ t('drive.load.notSaved') }}
     </p>
 
-    <p v-if="stops.isPending.value || days.isPending.value" class="mt-8 text-center text-muted" role="status">{{ t('drive.loading') }}</p>
-    <div v-else-if="stops.isError.value || days.isError.value" class="mt-8 text-center" role="alert">
+    <p v-if="orders.isPending.value || days.isPending.value" class="mt-8 text-center text-muted" role="status">{{ t('drive.loading') }}</p>
+    <div v-else-if="orders.isError.value || days.isError.value" class="mt-8 text-center" role="alert">
       <p class="font-semibold">{{ t('drive.loadFailed') }}</p>
-      <button type="button" class="raised pressable mt-3 min-h-12 rounded-lg border border-key-edge bg-key px-6 font-semibold active:bg-tap" @click="stops.refetch()">
+      <button type="button" class="raised pressable mt-3 min-h-12 rounded-lg border border-key-edge bg-key px-6 font-semibold active:bg-tap" @click="orders.refetch()">
         {{ t('drive.retry') }}
       </button>
     </div>
@@ -109,7 +107,7 @@ function toggle(lines: string[], isLoaded: boolean) {
                 :loaded="false"
                 :changed="product.changed"
                 :special="group.key === 'requests'"
-                @toggle="toggle(product.split.map((part) => part.lineId), false)"
+                @toggle="toggle(product.lineIds, false)"
               />
             </li>
           </ul>
@@ -125,7 +123,7 @@ function toggle(lines: string[], isLoaded: boolean) {
                 :loaded="true"
                 :changed="false"
                 :special="product.key.startsWith('request:')"
-                @toggle="toggle(product.split.map((part) => part.lineId), true)"
+                @toggle="toggle(product.lineIds, true)"
               />
             </li>
           </ul>
@@ -133,21 +131,21 @@ function toggle(lines: string[], isLoaded: boolean) {
       </template>
 
       <template v-else>
-        <section v-for="{ stop, lines } in byStop" :key="stop.reference" class="mt-6">
+        <section v-for="{ stop, number, items } in byStop" :key="stop.key" class="mt-6">
           <h2 class="flex items-baseline gap-2 px-1">
-            <span class="tabular text-lg font-bold text-brand-text">{{ t('drive.stops.number', { number: numbers.get(stop.reference) }) }}</span>
+            <span class="tabular text-lg font-bold text-brand-text">{{ t('drive.stops.number', { number }) }}</span>
             <span class="min-w-0 text-lg font-bold [overflow-wrap:anywhere]">{{ stop.location.name }}</span>
           </h2>
           <ul class="mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
-            <li v-for="line in lines" :key="line.id">
+            <li v-for="item in items" :key="item.key">
               <PickRow
-                :quantity="format.quantity(line.quantity)"
-                :name="line.name[lang]"
-                :unit="line.unit?.[lang]"
-                :loaded="line.done"
-                :changed="line.changed"
-                :special="line.productId === undefined"
-                @toggle="toggle([line.id], line.done)"
+                :quantity="format.quantity(item.total)"
+                :name="item.name[lang]"
+                :unit="item.unit?.[lang]"
+                :loaded="item.loaded"
+                :changed="item.changed"
+                :special="item.productId === undefined"
+                @toggle="toggle(item.lineIds, item.loaded)"
               />
             </li>
           </ul>

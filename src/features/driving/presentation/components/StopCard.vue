@@ -6,7 +6,7 @@ import type { DeliveryTime } from '@core/delivery'
 import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 
-/** One stop of the day, as a big card that opens it: its number, where, when, and how it stands. */
+/** One stop of the day, a place, as a big card that opens it: its number, where, when, how many orders, and how it stands. */
 defineProps<{
   to: RouteLocationRaw
   number: number
@@ -15,8 +15,10 @@ defineProps<{
   street?: string
   time?: DeliveryTime
   products: number
-  /** `waiting`: no invoice yet. */
-  state: 'todo' | 'waiting' | 'delivered'
+  orders: number
+  /** Its orders still without an invoice. */
+  noInvoice: number
+  delivered: boolean
   /** The first stop still to deliver. */
   next?: boolean
   /** When it was delivered, already written. */
@@ -29,28 +31,29 @@ const { t } = useI18n()
   <RouterLink
     :to="to"
     class="pressable flex items-start gap-3 rounded-lg border p-4 active:bg-tap"
-    :class="next ? 'border-brand bg-brand-tint' : state === 'delivered' ? 'border-line bg-well' : 'border-line bg-chosen'"
+    :class="next ? 'border-brand bg-brand-tint' : delivered ? 'border-line bg-well' : 'border-line bg-chosen'"
   >
     <span
       class="tabular flex size-11 shrink-0 items-center justify-center rounded-full text-xl font-bold"
-      :class="state === 'delivered' ? 'bg-ok-tint text-ok' : next ? 'bg-brand text-on-brand' : 'bg-key text-ink'"
+      :class="delivered ? 'bg-ok-tint text-ok' : next ? 'bg-brand text-on-brand' : 'bg-key text-ink'"
       aria-hidden="true"
     >
-      <AppIcon v-if="state === 'delivered'" name="check" :size="24" />
+      <AppIcon v-if="delivered" name="check" :size="24" />
       <template v-else>{{ number }}</template>
     </span>
     <span class="min-w-0 flex-1">
       <span v-if="next" class="block text-sm font-bold text-brand-text uppercase">{{ t('drive.stops.next') }}</span>
-      <span class="block text-xl leading-snug font-bold [overflow-wrap:anywhere]" :class="state === 'delivered' ? 'text-muted' : ''">{{ name }}</span>
+      <span class="block text-xl leading-snug font-bold [overflow-wrap:anywhere]" :class="delivered ? 'text-muted' : ''">{{ name }}</span>
       <span class="block text-muted [overflow-wrap:anywhere]">{{ clientName }}</span>
       <span v-if="street" class="block [overflow-wrap:anywhere]">{{ street }}</span>
       <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span v-if="time" class="font-semibold"><DeliveryTimeText :time="time" /></span>
         <span class="text-muted">{{ t('drive.stops.products', products) }}</span>
+        <span v-if="orders > 1" class="font-semibold">{{ t('drive.stops.orders', orders) }}</span>
       </span>
-      <span v-if="state === 'delivered'" class="mt-1 block font-semibold text-ok">{{ t('drive.stops.delivered', { time: deliveredAt ?? '' }) }}</span>
-      <span v-else-if="state === 'waiting'" class="mt-1 inline-flex items-center gap-1 rounded-md bg-waiting-tint px-2 py-0.5 font-semibold text-waiting">
-        <AppIcon name="clock" :size="16" />{{ t('drive.stops.noInvoice') }}
+      <span v-if="delivered" class="mt-1 block font-semibold text-ok">{{ t('drive.stops.delivered', { time: deliveredAt ?? '' }) }}</span>
+      <span v-else-if="noInvoice > 0" class="mt-1 inline-flex items-center gap-1 rounded-md bg-waiting-tint px-2 py-0.5 font-semibold text-waiting">
+        <AppIcon name="clock" :size="16" />{{ noInvoice === orders ? t('drive.stops.noInvoice') : t('drive.stops.someNoInvoice', noInvoice) }}
       </span>
     </span>
     <AppIcon name="chevron-right" class="mt-3 text-muted" />

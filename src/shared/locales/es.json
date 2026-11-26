@@ -640,7 +640,9 @@
       "allDone": "Todo entregado",
       "nothing": "Nada que entregar este día.",
       "delivered": "Entregado {time}",
-      "noInvoice": "Sin factura aún"
+      "noInvoice": "Sin factura aún",
+      "orders": "Ningún pedido | {n} pedido | {n} pedidos",
+      "someNoInvoice": "{n} sin factura"
     },
     "stop": {
       "map": "Mapa",
@@ -648,7 +650,13 @@
       "sign": "Firmar ahora",
       "paper": "Firmado en papel",
       "noInvoice": "Sin factura aún. La oficina la hace primero.",
-      "gone": "Esta parada ya no está en la lista."
+      "gone": "Esta parada ya no está en la lista.",
+      "order": "Pedido {reference}",
+      "from": "De {name}",
+      "notLoaded": "No está en el camión",
+      "someNotLoaded": "{n} producto no está en el camión | {n} productos no están en el camión",
+      "allLoaded": "Todo en el camión",
+      "deliveredToday": "Entregado hoy"
     },
     "office": "Oficina"
   }
