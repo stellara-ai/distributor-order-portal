@@ -37,4 +37,13 @@ describe("a business's brand on screen", () => {
   it('changes nothing when the business has no brand yet', () => {
     expect(brandVariables(undefined)).toEqual({})
   })
+
+  it('picks readable text on the brand colour and the bar, and a darker shade of a light brand colour for text', () => {
+    const yellow = brandVariables({ primary: '#FFD400', bar: '#0B3D2E' })
+    expect(yellow['--business-on-primary']).toBe('#111111')
+    expect(yellow['--business-on-bar']).toBe('#ffffff')
+    expect(yellow['--business-text']).toBeDefined()
+    expect(brandVariables({ primary: '#1a4d8f' })['--business-text']).toBeUndefined()
+    expect(brandVariables({ primary: '#ffd400', onPrimary: '#000000' })['--business-on-primary']).toBe('#000000')
+  })
 })

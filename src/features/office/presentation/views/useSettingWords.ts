@@ -24,6 +24,7 @@ export function useSettingWords() {
     business: () => t('businessSettings.about.business'),
     invoices: () => t('businessSettings.about.invoices'),
     deliveries: () => t('businessSettings.about.deliveries'),
+    brand: () => t('businessSettings.about.brand'),
     users: () => t('businessSettings.about.users'),
     printers: () => t('businessSettings.about.printers'),
   }
@@ -67,6 +68,7 @@ export function useSettingWords() {
       if (days.length === 7) return t('businessSettings.summary.everyDay')
       return days.length === 0 ? t('businessSettings.summary.noDays') : [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(weekday).join(' ')
     }
+    if (id === 'brand') return get('brand.primary') ? String(get('brand.primary')) : t('businessSettings.summary.defaultLook')
     if (id === 'users') return lists.people === undefined ? '' : t('businessSettings.summary.people', lists.people)
     if (id === 'printers') {
       const auto = get('printers.automatic') ? t('businessSettings.summary.autoOn') : t('businessSettings.summary.autoOff')

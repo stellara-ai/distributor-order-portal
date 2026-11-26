@@ -174,6 +174,16 @@ export function createOfficePrototypeSource(
     printers = [...printers.filter((item) => item.id !== kept.id).map((item) => (isDefault ? { ...item, isDefault: false } : item)), kept].sort((a, b) => a.name.localeCompare(b.name))
   }
 
+  // Brand images for this tab, shown from the file itself.
+  const brandImages = new Map<string, string>()
+  async function keepBrandImage(kind: 'logo' | 'wordmark' | 'icon', file: File) {
+    if (file.size > 1_048_576) throw new RefusedError('invalid', 'too_large')
+    if (kind === 'icon' && file.type !== 'image/png') throw new RefusedError('invalid', 'icon_png')
+    const path = `demo/${kind}-${crypto.randomUUID()}`
+    brandImages.set(path, URL.createObjectURL(file))
+    settings = { ...settings, [`brand.${kind}`]: path }
+  }
+
   // A printer taken out of use; if it was the default, the first left becomes it.
   function removePrinter(id: string) {
     const left = printers.filter((item) => item.id !== id)
@@ -241,6 +251,12 @@ export function createOfficePrototypeSource(
     listPrinterEntries: () => call(() => printers),
     savePrinter: (edit) => call(() => savePrinter(edit), 400),
     removePrinter: (id) => call(() => removePrinter(id), 400),
+    async setBrandImage(kind, file) {
+      await pause(500)
+      if (options.isOffline()) throw new PrototypeNetworkError()
+      await keepBrandImage(kind, file)
+    },
+    brandImageUrl: (path) => brandImages.get(path) ?? '',
     saveDeliveryTimes: (setting) =>
       call(() => {
         // What the use case will do: the same rule as the screen, on the server's side.

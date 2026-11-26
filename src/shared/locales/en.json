@@ -714,7 +714,8 @@
       "invoices": "Numbering, the wait before invoicing, and wording.",
       "deliveries": "The days you deliver and when orders close.",
       "users": "Who works in your office and who drives.",
-      "printers": "Where invoices print, by email."
+      "printers": "Where invoices print, by email.",
+      "brand": "Your colours, logo and app icon."
     },
     "summary": {
       "next": "Next {number}",
@@ -724,7 +725,8 @@
       "people": "No one | 1 person | {n} people",
       "autoOn": "Prints by itself",
       "autoOff": "Prints when asked",
-      "noPrinter": "No printer"
+      "noPrinter": "No printer",
+      "defaultLook": "Standard look"
     },
     "business": {
       "name": "Name",
@@ -819,6 +821,29 @@
       "lastOffice": "The office needs at least one person.",
       "already": "This person is already in the business with another role.",
       "chefsHint": "Chefs are added on their client’s page."
+    },
+    "brand": {
+      "preview": "Preview",
+      "sample": "Romaine hearts",
+      "sampleButton": "Send order",
+      "adjusted": "Text in your colour is shown a little darker so it can be read.",
+      "primary": "Main colour",
+      "primaryHint": "Main buttons, chosen rows and quantities.",
+      "bar": "Top bar colour",
+      "barHint": "The bar at the top of every screen.",
+      "logo": "Logo",
+      "logoHint": "On invoices and the sign-in page. PNG or JPG, up to 1 MB.",
+      "wordmark": "Wordmark",
+      "wordmarkHint": "Your name as a wide image, for the sign-in page.",
+      "icon": "App icon",
+      "iconHint": "The icon on the phone’s home screen. A square PNG, at least 512 × 512.",
+      "upload": "Upload",
+      "replace": "Replace",
+      "uploading": "Uploading…",
+      "tooLarge": "That file is over 1 MB.",
+      "iconRule": "The app icon must be a square PNG of at least 512 × 512.",
+      "notImage": "That file is not a PNG or JPG image.",
+      "sampleQuantity": "12"
     }
   }
 }

@@ -714,7 +714,8 @@
       "invoices": "Numeración, la espera antes de facturar y el texto.",
       "deliveries": "Los días de entrega y cuándo cierran los pedidos.",
       "users": "Quién trabaja en su oficina y quién reparte.",
-      "printers": "Dónde se imprimen las facturas, por correo."
+      "printers": "Dónde se imprimen las facturas, por correo.",
+      "brand": "Sus colores, logo e ícono de la app."
     },
     "summary": {
       "next": "Siguiente {number}",
@@ -724,7 +725,8 @@
       "people": "Nadie | 1 persona | {n} personas",
       "autoOn": "Imprime solo",
       "autoOff": "Imprime al pedirlo",
-      "noPrinter": "Sin impresora"
+      "noPrinter": "Sin impresora",
+      "defaultLook": "Aspecto estándar"
     },
     "business": {
       "name": "Nombre",
@@ -819,6 +821,29 @@
       "lastOffice": "La oficina necesita al menos una persona.",
       "already": "Esta persona ya está en el negocio con otra función.",
       "chefsHint": "Los chefs se agregan en la página de su cliente."
+    },
+    "brand": {
+      "preview": "Vista previa",
+      "sample": "Corazones de lechuga",
+      "sampleButton": "Enviar pedido",
+      "adjusted": "El texto en su color se muestra un poco más oscuro para que se lea.",
+      "primary": "Color principal",
+      "primaryHint": "Botones principales, filas elegidas y cantidades.",
+      "bar": "Color de la barra",
+      "barHint": "La barra de arriba en cada pantalla.",
+      "logo": "Logo",
+      "logoHint": "En facturas y la página para entrar. PNG o JPG, hasta 1 MB.",
+      "wordmark": "Nombre en imagen",
+      "wordmarkHint": "Su nombre como imagen ancha, para la página para entrar.",
+      "icon": "Ícono de la app",
+      "iconHint": "El ícono en la pantalla de inicio del teléfono. PNG cuadrado, de al menos 512 × 512.",
+      "upload": "Subir",
+      "replace": "Cambiar",
+      "uploading": "Subiendo…",
+      "tooLarge": "Ese archivo pasa de 1 MB.",
+      "iconRule": "El ícono debe ser un PNG cuadrado de al menos 512 × 512.",
+      "notImage": "Ese archivo no es una imagen PNG o JPG.",
+      "sampleQuantity": "12"
     }
   }
 }

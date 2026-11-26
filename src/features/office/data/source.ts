@@ -68,6 +68,10 @@ export interface OfficeSource {
   listPrinterEntries(): Promise<PrinterEntry[]>
   savePrinter(printer: PrinterEdit): Promise<void>
   removePrinter(id: string): Promise<void>
+  /** Keeps a logo, wordmark or app icon and sets it. Throws a `RefusedError` saying why a file is refused. */
+  setBrandImage(kind: 'logo' | 'wordmark' | 'icon', file: File): Promise<void>
+  /** Where a kept brand image can be shown from. */
+  brandImageUrl(path: string): string
 }
 
 export const officeSourceKey: InjectionKey<OfficeSource> = Symbol('office-source')

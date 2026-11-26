@@ -10,6 +10,7 @@ import * as z from 'zod'
 import { RefusedError } from '../core/orderInput.ts'
 import { type Editor, planChange, sectionStates, type SettingFacts, type SettingKey, type SettingValues, setupProgress } from '../core/settings.ts'
 import { parsed } from './chefOrders.ts'
+import { type Image, imageFrom } from './recordDelivery.ts'
 
 export type BusinessValues = SettingValues['business']
 
@@ -19,7 +20,11 @@ export interface SettingsStore {
   read(): Promise<{ values: BusinessValues; facts: SettingFacts; onboarded: boolean }>
   /** Writes the new values in one step, with what they were for the audit record; marks setup complete once. */
   save(values: BusinessValues, before: BusinessValues, onboarded: boolean): Promise<void>
+  /** Keeps a logo, wordmark or icon in the business's public folder. Gives its path. */
+  keepBrandImage(kind: BrandImage, image: Image): Promise<string>
 }
+
+export type BrandImage = 'logo' | 'wordmark' | 'icon'
 
 export async function readSettings(store: SettingsStore): Promise<{ editor: Editor; values: BusinessValues; facts: SettingFacts; onboarded: boolean }> {
   const editor = await store.editor()
@@ -55,4 +60,33 @@ export async function changeSettings(store: SettingsStore, input: unknown): Prom
   const setupComplete = progress.done === progress.total
   await store.save(after, before, setupComplete && !onboarded)
   return { saved: Object.keys(after) as SettingKey[], setupComplete }
+}
+
+const MAX_IMAGE = 1_048_576
+const ICON_MIN = 512
+
+/** A PNG's width and height, from its header. */
+function pngSize(bytes: Uint8Array): { width: number; height: number } {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  return { width: view.getUint32(16), height: view.getUint32(20) }
+}
+
+const imageInput = z.object({ kind: z.enum(['logo', 'wordmark', 'icon']), data: z.string().min(1).max(1_500_000) })
+
+/**
+ * Keeps the business's logo, wordmark or app icon and sets it. A PNG or JPG up to 1 MB; the app
+ * icon a square PNG at least 512 by 512, as phones ask for. The old file stays where it was.
+ */
+export async function setBrandImage(store: SettingsStore, input: unknown): Promise<{ path: string }> {
+  const { kind, data } = parsed(imageInput, input)
+  const image = imageFrom(data)
+  if (image.bytes.byteLength > MAX_IMAGE) throw new RefusedError('invalid', 'too_large')
+  if (kind === 'icon') {
+    if (image.type !== 'png') throw new RefusedError('invalid', 'icon_png')
+    const { width, height } = pngSize(image.bytes)
+    if (width !== height || width < ICON_MIN) throw new RefusedError('invalid', 'icon_size')
+  }
+  const path = await store.keepBrandImage(kind, image)
+  await changeSettings(store, { changes: [{ key: `brand.${kind}`, value: path }] })
+  return { path }
 }

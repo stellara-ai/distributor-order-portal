@@ -36,6 +36,14 @@ const printJobRows = z.array(
 )
 const printAnswer = z.object({ status: z.enum(['sending', 'sent']) })
 const changedOrder = z.object({ reference: z.string() })
+/** A file as base64, a piece at a time so a large one does not overflow the call stack. */
+async function base64Of(file: File): Promise<string> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  let text = ''
+  for (let start = 0; start < bytes.length; start += 0x8000) text += String.fromCharCode(...bytes.subarray(start, start + 0x8000))
+  return btoa(text)
+}
+
 const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), role: z.enum(['admin', 'driver']), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
@@ -191,5 +199,9 @@ export function createSupabaseOffice(): OfficeSource {
     async removePrinter(id) {
       await callUseCase('settings', 'removePrinter', { id })
     },
+    async setBrandImage(kind, file) {
+      await callUseCase('settings', 'setBrandImage', { kind, data: await base64Of(file) })
+    },
+    brandImageUrl: (path) => api().storage.from('brand').getPublicUrl(path).data.publicUrl,
   }
 }

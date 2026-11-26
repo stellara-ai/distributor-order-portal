@@ -94,6 +94,12 @@ export function createSettingsStore({ asPerson, asServer, userId, via }: { asPer
       if (office.error) throw new Error(`Counting the office failed: ${office.error.code}`)
       return { values: valuesOf(row), facts: { officeUsers: office.count ?? 0 }, onboarded: row.onboarded_at !== null }
     },
+    async keepBrandImage(kind, image) {
+      const path = `${await business()}/${kind}-${crypto.randomUUID()}.${image.type}`
+      const { error } = await asServer.storage.from('brand').upload(path, image.bytes, { contentType: image.type === 'png' ? 'image/png' : 'image/jpeg', upsert: false })
+      if (error) throw new Error(`Keeping the image failed: ${error.message}`)
+      return path
+    },
     async save(values, before, onboarded) {
       const answer = await asServer.rpc('save_business_settings', { p_user: userId, p_via: via, p_business: await business(), p_values: values, p_before: before, p_onboarded: onboarded })
       savedBy('Saving the settings', answer)

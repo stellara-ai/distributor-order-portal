@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
-import { changeSettings, readSettings, type SettingsStore } from '../settings.ts'
+import { changeSettings, readSettings, setBrandImage, type SettingsStore } from '../settings.ts'
 
 const ready = {
   'business.name': 'Mercado',
@@ -16,6 +16,7 @@ function storeWith(values: Record<string, unknown>, overrides: Partial<SettingsS
     editor: vi.fn(async () => 'admin' as const),
     read: vi.fn(async () => ({ values, facts: { officeUsers: 1 }, onboarded: false })),
     save: vi.fn(async () => undefined),
+    keepBrandImage: vi.fn(async (kind: string) => `biz/${kind}-1.png`),
     ...overrides,
   }
 }
@@ -54,5 +55,30 @@ describe('changing settings', () => {
     const store = storeWith(ready, { editor: vi.fn(async () => Promise.reject(new RefusedError('not_allowed'))) })
     expect(await refusal(readSettings(store))).toBe('not_allowed')
     expect(await refusal(changeSettings(store, { changes: [{ key: 'invoices.waitMinutes', value: 0 }] }))).toBe('not_allowed')
+  })
+})
+
+/** A PNG header of the given size, as base64: enough for the checks. */
+function png(width: number, height: number): string {
+  const bytes = new Uint8Array(33)
+  bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  const view = new DataView(bytes.buffer)
+  view.setUint32(16, width)
+  view.setUint32(20, height)
+  return btoa(String.fromCharCode(...bytes))
+}
+
+describe('brand images', () => {
+  it('keeps a logo and sets it', async () => {
+    const store = storeWith(ready)
+    await expect(setBrandImage(store, { kind: 'logo', data: png(800, 200) })).resolves.toEqual({ path: 'biz/logo-1.png' })
+    expect(store.save).toHaveBeenCalledWith({ 'brand.logo': 'biz/logo-1.png' }, { 'brand.logo': undefined }, false)
+  })
+
+  it('takes only a square PNG of at least 512 for the app icon, and refuses what is not an image', async () => {
+    expect(await refusal(setBrandImage(storeWith(ready), { kind: 'icon', data: png(512, 300) }))).toBe('invalid')
+    expect(await refusal(setBrandImage(storeWith(ready), { kind: 'icon', data: png(256, 256) }))).toBe('invalid')
+    await expect(setBrandImage(storeWith(ready), { kind: 'icon', data: png(1024, 1024) })).resolves.toMatchObject({ path: 'biz/icon-1.png' })
+    expect(await refusal(setBrandImage(storeWith(ready), { kind: 'logo', data: btoa('not an image at all') }))).toBe('invalid')
   })
 })

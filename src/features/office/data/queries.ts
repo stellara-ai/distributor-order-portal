@@ -298,3 +298,21 @@ export function useTeamChange() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }
+
+/** Uploading a logo, wordmark or app icon; the settings are read again after. */
+export function useBrandImage() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ kind, file }: { kind: 'logo' | 'wordmark' | 'icon'; file: File }) => source.setBrandImage(kind, file),
+    retry: 0,
+    onError: (error) => console.error('Keeping the image failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+/** Where a kept brand image is shown from. */
+export function useBrandImageUrl(): (path: string) => string {
+  const source = useOfficeSource()
+  return (path) => source.brandImageUrl(path)
+}

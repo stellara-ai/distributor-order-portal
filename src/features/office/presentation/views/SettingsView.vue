@@ -13,6 +13,7 @@ import DeliverySettings from '../components/settings/DeliverySettings.vue'
 import InvoiceSettings from '../components/settings/InvoiceSettings.vue'
 import SettingsNav from '../components/settings/SettingsNav.vue'
 import SetupCard from '../components/settings/SetupCard.vue'
+import BrandPane from './BrandPane.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import PrintersPane from './PrintersPane.vue'
 import UsersPane from './UsersPane.vue'
@@ -32,7 +33,7 @@ const changing = useChangeSettings()
 const words = useSettingWords()
 
 /** The sections built so far, in the order they are listed. */
-const built: SectionId[] = ['business', 'invoices', 'deliveries', 'users', 'printers']
+const built: SectionId[] = ['business', 'brand', 'invoices', 'deliveries', 'users', 'printers']
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 
@@ -132,6 +133,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
             </header>
             <div class="ui-card overflow-hidden rounded-lg">
               <BusinessSettings v-if="current === 'business'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <BrandPane v-else-if="current === 'brand'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
               <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <UsersPane v-else-if="current === 'users'" />
