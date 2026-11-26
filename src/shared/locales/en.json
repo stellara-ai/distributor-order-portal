@@ -630,7 +630,9 @@
       "changed": "Changed",
       "notSaved": "Not saved. Check the signal and tap again.",
       "loadAll": "Mark all loaded",
-      "unloadAll": "Clear all ticks"
+      "unloadAll": "Clear all ticks",
+      "loadedNotice": "{name} loaded",
+      "undo": "Undo"
     },
     "stops": {
       "tab": "Deliver",

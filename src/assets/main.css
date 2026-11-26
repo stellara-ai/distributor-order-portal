@@ -735,6 +735,30 @@ dialog[open].ui-order-drawer {
 }
 
 /*
+ * A checklist row that is done slides out of the list a moment after the tap, the rows below
+ * move up to close the gap, and it arrives where done rows go (a Vue TransitionGroup named
+ * `ui-list`, on a positioned list). Transform and opacity only.
+ */
+.ui-list-move {
+  transition: transform 300ms var(--ease-out-premium);
+}
+
+.ui-list-enter-active {
+  transition: opacity 250ms ease-out;
+}
+
+.ui-list-leave-active {
+  position: absolute;
+  inset-inline: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.ui-list-enter-from,
+.ui-list-leave-to {
+  opacity: 0;
+}
+
+/*
  * Screen changes travel as one surface rather than animating every
  * row. This keeps long product and order lists compositor-only and inexpensive.
  */

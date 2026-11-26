@@ -630,7 +630,9 @@
       "changed": "Cambió",
       "notSaved": "No se guardó. Revise la señal y toque otra vez.",
       "loadAll": "Marcar todo cargado",
-      "unloadAll": "Quitar todas las marcas"
+      "unloadAll": "Quitar todas las marcas",
+      "loadedNotice": "{name} cargado",
+      "undo": "Deshacer"
     },
     "stops": {
       "tab": "Entregar",
