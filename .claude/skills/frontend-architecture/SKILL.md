@@ -115,9 +115,11 @@ On a touch device (`(pointer: coarse)`), every text input follows one of three p
 
 | The input | Pattern |
 |---|---|
-| Filters or reveals results below it: a search, add a product, pick a customer or a location | Opens in a **full-screen drawer with the input pinned at the top**. The results area keeps a minimum height, and when nothing matches it says so ("No match for '{query}'") instead of collapsing |
+| Filters or reveals results below it: a search, add a product, pick a customer or a location | Opens in a **full-screen drawer with the input pinned at the top**. The results area keeps a minimum height, and when nothing matches it says so ("No match for '{query}'") and offers the way forward where there is one (add it as new, ask for it) instead of collapsing |
 | A form field or an inline edit: name, phone, note, quantity | **Stays in place.** One shared helper, installed once in `app`, keeps the focused field visible above the keyboard by measuring `visualViewport`. Number fields use `inputmode="decimal"` (`numeric` for digit-only codes) |
 | Anchored to the bottom of the screen: a chat box, an AI command bar | **Stays just above the keyboard,** positioned from `visualViewport` (its height and offset), not from the bottom of the page |
+
+No exception for a search that filters a whole page's list: whenever typing changes how tall the list below is, the field is at risk from the keyboard, so on touch it opens the drawer too. Move that same list into the drawer while searching (Vue `Teleport`, a React portal); do not build a second copy of it.
 
 And for the whole app:
 - The viewport meta tag includes `interactive-widget=resizes-content`.

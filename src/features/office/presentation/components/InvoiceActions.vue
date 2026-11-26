@@ -12,7 +12,14 @@ import type { InvoiceState } from '../../model/invoice'
  * phone also prints and shares it. A desk has Print beside it. Number and total share a line
  * until they no longer fit on it. The total is there while the invoice is prepared, too.
  */
-defineProps<{ invoice: InvoiceState; total: Cents; /** The order whose invoice can be signed or marked delivered. */ sign?: string }>()
+defineProps<{
+  invoice: InvoiceState
+  total: Cents
+  /** The order whose invoice can be signed or marked delivered. */
+  sign?: string
+  /** The office's view the order was opened from: signing returns to it. */
+  view?: string
+}>()
 const emit = defineEmits<{ print: [url: string]; retry: [] }>()
 
 const { t } = useI18n()
@@ -55,8 +62,8 @@ const amount = 'tabular max-w-full text-xl leading-tight font-strong text-ink [o
   </div>
     <!-- Signed here by whoever receives it, the device handed over; or only marked. -->
     <div v-if="sign" class="mt-2 grid grid-cols-2 gap-2 @max-[22rem]/app:grid-cols-1">
-      <RouterLink :to="{ name: 'office-sign', params: { reference: sign } }" :class="button" class="flex min-h-13 items-center justify-center text-center">{{ t('signing.sign') }}</RouterLink>
-      <RouterLink :to="{ name: 'office-deliver', params: { reference: sign } }" :class="button" class="flex min-h-13 items-center justify-center text-center">{{ t('signing.markDelivered') }}</RouterLink>
+      <RouterLink :to="{ name: 'office-sign', params: { reference: sign }, query: view ? { view } : {} }" :class="button" class="flex min-h-13 items-center justify-center text-center">{{ t('signing.sign') }}</RouterLink>
+      <RouterLink :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" :class="button" class="flex min-h-13 items-center justify-center text-center">{{ t('signing.markDelivered') }}</RouterLink>
     </div>
   </div>
 </template>

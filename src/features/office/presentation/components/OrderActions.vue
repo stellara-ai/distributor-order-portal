@@ -36,6 +36,8 @@ const props = defineProps<{
   undoing: boolean
   /** Absent while the order has no invoice. */
   invoice?: InvoiceState
+  /** The office's view the order was opened from, kept through signing so the way back returns to it. */
+  view?: string
 }>()
 const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: []; print: [url: string]; retryInvoice: [] }>()
 
@@ -105,7 +107,7 @@ const spoken = computed(() =>
         </template>
       </button>
     </template>
-    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :invoice="invoice" :total="summarizeSentOrder(order).total" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
+    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" :total="summarizeSentOrder(order).total" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable">
         <button

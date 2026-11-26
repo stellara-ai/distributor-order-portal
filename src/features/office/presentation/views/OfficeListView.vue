@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -37,6 +37,28 @@ const filter = computed<InboxFilter>({
   get: () => filterIn(route.query) ?? 'all',
   set: (view) => void router.replace({ query: { ...route.query, view } }),
 })
+/** The order last opened from here, kept in the address so going back shows it chosen. */
+const lastOpened = computed(() => (typeof route.query.order === 'string' ? route.query.order : undefined))
+
+const orderLink = (reference: string) => ({ name: 'office-order', params: { reference }, query: { view: filter.value } })
+
+/** Notes the order on this page's address first, then opens it, so the way back leads to it. */
+async function openOrder(reference: string) {
+  await router.replace({ query: { ...route.query, order: reference } })
+  await router.push(orderLink(reference))
+}
+
+// Back on the list, the order last opened is brought into view.
+watch(
+  () => (office.loading.value ? undefined : lastOpened.value),
+  async (reference) => {
+    if (!reference) return
+    await nextTick()
+    document.querySelector(`[data-reference="${CSS.escape(reference)}"]`)?.scrollIntoView({ block: 'center' })
+  },
+  { immediate: true },
+)
+
 const view = computed(() =>
   sortOrders(
     filterOrders(office.all.value, filter.value, office.today.value),
@@ -66,9 +88,12 @@ const view = computed(() =>
     <p v-else-if="view.length === 0" class="px-4 py-10 text-center text-muted">{{ t('office.emptyFilter') }}</p>
     <ul v-else class="space-y-3 px-4 pb-6 max-sm:space-y-1.5 max-sm:px-2">
       <li v-for="order in view" :key="order.reference" class="ui-card overflow-hidden rounded-lg">
-        <RouterLink
-          :to="{ name: 'office-order', params: { reference: order.reference }, query: { view: filter } }"
-          class="pressable grid min-h-20 max-sm:min-h-16 max-sm:px-2.5 max-sm:py-2 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-4 hover:bg-well active:bg-tap"
+        <a
+          :href="router.resolve(orderLink(order.reference)).href"
+          :data-reference="order.reference"
+          :class="order.reference === lastOpened ? 'ui-chosen' : 'hover:bg-well'"
+          class="ui-row pressable grid min-h-20 max-sm:min-h-16 max-sm:px-2.5 max-sm:py-2 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-4 active:bg-tap"
+          @click.exact.prevent="openOrder(order.reference)"
         >
           <span class="min-w-0">
             <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'">
@@ -92,7 +117,7 @@ const view = computed(() =>
           <span class="tabular self-start" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-figure'">{{ format.money(summarizeSentOrder(order).total) }}</span>
           <AppIcon name="chevron-right" :size="20" class="col-start-3 row-span-2 row-start-1 text-muted" />
           <OrderFlags class="col-span-2 mt-1.5" :flags="otherFlags(order, office.today.value)" />
-        </RouterLink>
+        </a>
       </li>
     </ul>
 

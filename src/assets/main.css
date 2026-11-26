@@ -866,7 +866,21 @@ dialog[open].ui-order-drawer {
 
   /* The open order's mark, inside its first cell so the text does not move. */
   .ui-chosen-row > td:first-child {
-    box-shadow: inset 3px 0 0 var(--brand-text);
+    box-shadow: inset 4px 0 0 var(--brand-text);
+  }
+
+  /*
+   * The one look of a chosen row in any list, the office's and the chef's: a light fill and a
+   * 4px bar on the left, never a thin outline. A row reached by the keyboard looks chosen too,
+   * so it needs no ring of its own.
+   */
+  .ui-chosen,
+  .ui-row:focus-visible {
+    background-color: var(--brand-tint);
+    box-shadow: inset 4px 0 0 var(--brand-text);
+  }
+  .ui-row:focus-visible {
+    outline: none;
   }
 
   @media (hover: hover) and (pointer: fine) {

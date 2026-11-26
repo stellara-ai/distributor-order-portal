@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { type RouteLocationRaw, useRouter } from 'vue-router'
+import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
@@ -27,6 +27,7 @@ const props = defineProps<{ reference: string; role: SigningRole; /** Only marki
 const { t } = useI18n()
 const format = useFormat()
 const router = useRouter()
+const route = useRoute()
 const online = useConnection()
 const signing = useSigning(props.reference, props.role, props.mark)
 const { invoice, step } = signing
@@ -40,8 +41,11 @@ const title = computed(() => {
 })
 usePageTitle(() => title.value)
 
+// The office's view the order was opened from (`?view=`) goes back with it.
 const home = computed<RouteLocationRaw>(() =>
-  props.role === 'staff' ? { name: 'office-order', params: { reference: props.reference } } : { name: 'order-history', query: { order: props.reference } },
+  props.role === 'staff'
+    ? { name: 'office-order', params: { reference: props.reference }, query: typeof route.query.view === 'string' ? { view: route.query.view } : {} }
+    : { name: 'order-history', query: { order: props.reference } },
 )
 
 // Only that they signed: there is nothing to ask first.

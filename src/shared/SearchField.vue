@@ -4,8 +4,13 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from './AppIcon.vue'
 
-/** The product search, with its own clear button: the browser's is small and in a colour of its own. */
+/**
+ * The product search, with its own clear button: the browser's is small and in a colour of its own.
+ * With `opens`, it only opens the full-screen search: on a touch screen the typing happens there.
+ */
 const query = defineModel<string>({ required: true })
+defineProps<{ opens?: boolean }>()
+const emit = defineEmits<{ open: [] }>()
 
 const { t } = useI18n()
 const input = useTemplateRef('input')
@@ -32,12 +37,16 @@ defineExpose({ focus: () => input.value?.focus() })
         autocomplete="off"
         autocorrect="off"
         :placeholder="t('order.searchAll')"
+        :readonly="opens"
+        :aria-haspopup="opens ? 'dialog' : undefined"
+        @click="opens && emit('open')"
+        @keydown.enter="opens && emit('open')"
         class="h-12 w-full rounded-lg border border-key-edge bg-key pl-10 md:h-13 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text [&::-webkit-search-cancel-button]:appearance-none"
         :class="query ? 'pr-12' : 'pr-3'"
       />
     </label>
     <button
-      v-if="query"
+      v-if="query && !opens"
       type="button"
       class="pressable absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink active:bg-well"
       :aria-label="t('order.searchClear')"

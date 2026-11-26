@@ -31,7 +31,7 @@ const desk = useDesk()
 
 /** The view of All orders this order was opened from: back, and the next order, keep it. */
 const view = computed(() => filterIn(route.query))
-const list = computed(() => ({ name: 'office-all', query: view.value ? { view: view.value } : {} }))
+const list = computed(() => ({ name: 'office-all', query: { ...(view.value ? { view: view.value } : {}), order: props.reference } }))
 
 watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { order: props.reference, ...(view.value ? { view: view.value } : {}) } }), {
   immediate: true,
@@ -97,6 +97,7 @@ async function confirm(reference: string) {
         :answer-failed="office.answerFailed.value"
         :undoing="office.undoing.value"
         :invoice="invoice.state.value"
+        :view="view"
         @confirm="confirm(order.reference)"
         @answer="office.answerCancel(order, $event)"
         @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"

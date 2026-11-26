@@ -7,6 +7,7 @@ import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import { closeMatches, matchesSearch } from '@/shared/productSearch'
 import SearchField from '@/shared/SearchField.vue'
+import SheetDialog from '@/shared/SheetDialog.vue'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import ListStatus from '../components/ListStatus.vue'
@@ -31,6 +32,23 @@ const query = ref('')
 const editing = ref<string>()
 const requested = ref<string>()
 const input = useTemplateRef('input')
+const drawer = useTemplateRef('drawer')
+const drawerInput = useTemplateRef('drawerInput')
+/** On a touch screen the search opens full-screen, field on top, so the keyboard covers only results. */
+const touch = Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches)
+const searching = ref(false)
+
+/** Within the tap itself, so a phone raises its keyboard. */
+function openSearch() {
+  searching.value = true
+  drawer.value?.open()
+  drawerInput.value?.focus()
+}
+
+function closeSearch() {
+  searching.value = false
+  query.value = ''
+}
 
 const trimmed = computed(() => query.value.trim())
 
@@ -55,7 +73,8 @@ function askOffice() {
   order.drafts.addRequest(order.draftKey.value, trimmed.value)
   requested.value = trimmed.value
   query.value = ''
-  input.value?.focus()
+  const field = searching.value ? drawerInput.value : input.value
+  field?.focus()
 }
 
 /** Jumps to a category; it lands just under the column header. */
@@ -67,7 +86,9 @@ function jumpTo(categoryId: string) {
 // The cursor goes to search only when the person came here by tapping search,
 // not when the app opens here or they used the switch: a keyboard would cover the list.
 onMounted(() => {
-  if (route.query.search === '1') input.value?.focus()
+  if (route.query.search !== '1') return
+  if (touch) openSearch()
+  else input.value?.focus()
 })
 </script>
 
@@ -82,7 +103,7 @@ onMounted(() => {
     <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
         <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:flex-1" />
-        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" />
+        <SearchField ref="input" v-model="query" :opens="touch" class="min-w-0 md:flex-1" @open="openSearch" />
       </div>
       <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
       <p v-if="requested" class="mt-3 flex items-start gap-2 rounded-lg bg-ok-tint px-3 py-2 text-sm font-semibold text-ok" role="status">
@@ -106,9 +127,16 @@ onMounted(() => {
         {{ group.category.name[locale as AppLocale] }}
       </button>
     </nav>
+    <SheetDialog v-if="touch" ref="drawer" :title="t('order.searchAll')" search @close="closeSearch">
+      <template #pinned>
+        <div class="px-4 pb-3"><SearchField ref="drawerInput" v-model="query" /></div>
+      </template>
+      <div id="catalog-search-results" class="pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" />
+    </SheetDialog>
     <ColumnHeader v-if="loading || failed || groups.length > 0 || meant.length > 0" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
-    <template v-else>
+    <!-- One list: in the full-screen search while it is open, on the page otherwise. -->
+    <Teleport v-else defer to="#catalog-search-results" :disabled="!searching">
       <section
         v-for="group in groups"
         :id="`category-${group.category.id}`"
@@ -165,6 +193,6 @@ onMounted(() => {
           <span class="[overflow-wrap:anywhere]">{{ t('order.request.ask', { text: trimmed }) }}</span>
         </button>
       </div>
-    </template>
+    </Teleport>
   </OrderLayout>
 </template>
