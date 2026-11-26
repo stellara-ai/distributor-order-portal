@@ -92,6 +92,8 @@ function openSettings() {
       <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ shown.email }}</p>
     </div>
     <div class="p-2">
+      <!-- Other screens the person may open, such as the office's or the driver's. -->
+      <slot name="links" :close="() => menu?.close()" />
       <button type="button" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="openSettings">
         <AppIcon name="settings" :size="20" />
         <span>{{ t('settings.title') }}</span>

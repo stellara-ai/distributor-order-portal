@@ -59,19 +59,36 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
         </template>
         <h1 v-else class="min-w-0 flex-1 truncate text-lg font-bold" :class="back ? 'px-1' : 'px-2 desk:px-0'">{{ title }}</h1>
         <slot name="actions" />
-        <ProfileMenu v-slot="{ close }" class="desk:-mr-1" :person="session.data.value?.person">
-          <section aria-labelledby="business-settings">
-            <h3 id="business-settings" class="quiet-label">{{ t('settings.business') }}</h3>
-            <RouterLink
-              :to="{ name: 'office-delivery-times' }"
-              class="raised pressable mt-2 flex min-h-12 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
-              @click="close"
-            >
-              <AppIcon name="clock" :size="20" />
-              <span class="flex-1">{{ t('office.deliveryTimes.title') }}</span>
-              <AppIcon name="chevron-right" :size="20" class="text-muted" />
+        <!-- On a desk only, where the bar has room: a phone reaches it from the menu. -->
+        <RouterLink
+          :to="{ name: 'drive-load' }"
+          class="pressable hidden size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press desk:flex"
+          :aria-label="t('office.driverScreen')"
+          :title="t('office.driverScreen')"
+        >
+          <AppIcon name="truck" />
+        </RouterLink>
+        <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person">
+          <template #links="{ close }">
+            <RouterLink :to="{ name: 'drive-load' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
+              <AppIcon name="truck" :size="20" />
+              <span>{{ t('office.driverScreen') }}</span>
             </RouterLink>
-          </section>
+          </template>
+          <template #default="{ close }">
+            <section aria-labelledby="business-settings">
+              <h3 id="business-settings" class="quiet-label">{{ t('settings.business') }}</h3>
+              <RouterLink
+                :to="{ name: 'office-delivery-times' }"
+                class="raised pressable mt-2 flex min-h-12 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
+                @click="close"
+              >
+                <AppIcon name="clock" :size="20" />
+                <span class="flex-1">{{ t('office.deliveryTimes.title') }}</span>
+                <AppIcon name="chevron-right" :size="20" class="text-muted" />
+              </RouterLink>
+            </section>
+          </template>
         </ProfileMenu>
       </div>
     </header>

@@ -486,7 +486,8 @@
       "printNumber": "Print invoice {number}",
       "loading": "Preparing…",
       "failed": "Invoice not ready."
-    }
+    },
+    "driverScreen": "Driver screen"
   },
   "prototype": {
     "title": "Prototype",
@@ -602,5 +603,53 @@
     "unsentErased": "Nothing unsent. | {n} unsent order will be erased. | {n} unsent orders will be erased.",
     "eraseAndSignOut": "Erase and sign out",
     "stay": "Stay"
+  },
+  "drive": {
+    "back": "Back",
+    "offline": "No signal. What you see may be out of date.",
+    "loading": "Loading…",
+    "loadFailed": "Could not load.",
+    "retry": "Try again",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "day": "Day",
+    "tabs": "Driver",
+    "load": {
+      "tab": "Load",
+      "title": "Load",
+      "view": "Show",
+      "byProduct": "By product",
+      "byStop": "By stop",
+      "progress": "{loaded} of {total} loaded",
+      "allLoaded": "All loaded",
+      "nothing": "Nothing to load this day.",
+      "onTruck": "On the truck ({n})",
+      "specials": "Special requests",
+      "special": "Special request",
+      "other": "Other",
+      "changed": "Changed",
+      "notSaved": "Not saved. Check the signal and tap again."
+    },
+    "stops": {
+      "tab": "Deliver",
+      "title": "Deliver",
+      "number": "Stop {number}",
+      "next": "Next",
+      "products": "No products | {n} product | {n} products",
+      "left": "All delivered | {n} stop left | {n} stops left",
+      "allDone": "All delivered",
+      "nothing": "Nothing to deliver this day.",
+      "delivered": "Delivered {time}",
+      "noInvoice": "No invoice yet"
+    },
+    "stop": {
+      "map": "Map",
+      "call": "Call",
+      "sign": "Sign now",
+      "paper": "Signed on paper",
+      "noInvoice": "No invoice yet. The office invoices it first.",
+      "gone": "This stop is no longer on the list."
+    },
+    "office": "Office"
   }
 }

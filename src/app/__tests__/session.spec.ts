@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import type { SessionSource } from '@/features/session'
+import type { Role, SessionSource } from '@/features/session'
 import { isDemo } from '../demo'
 import { guard } from '../session'
 
@@ -11,10 +11,11 @@ type User = Awaited<ReturnType<SessionSource['currentUser']>>
 const ana = { id: 'ana', email: 'ana@example.com' }
 const screen = { render: () => null }
 
-async function visit(path: string, current: Promise<User>) {
+async function visit(path: string, current: Promise<User>, roles: Role[] = ['admin']) {
   let changed: (user: User) => void = () => undefined
   const source = {
     currentUser: () => current,
+    listMemberships: async () => roles.map((role) => ({ id: role, name: 'Ana', role, business: { id: 'b', name: 'B' } })),
     onChange: (listen) => {
       changed = listen
       return () => undefined
@@ -26,6 +27,8 @@ async function visit(path: string, current: Promise<User>) {
       { path: '/sign-in', name: 'sign-in', component: screen, meta: { public: true } },
       { path: '/', name: 'home', component: screen },
       { path: '/orders', component: screen },
+      { path: '/office', meta: { roles: ['admin'] }, children: [{ path: '', component: screen }] },
+      { path: '/drive', meta: { roles: ['admin', 'driver'] }, children: [{ path: '', component: screen }] },
     ],
   })
   const forget = vi.fn()
@@ -83,5 +86,13 @@ describe('the demo', () => {
     expect(isDemo('development', '?data=demo', tab)).toBe(true)
     expect(isDemo('staging', '', tab)).toBe(true)
     expect(isDemo('production', '?data=demo', tab)).toBe(false)
+  })
+
+  it('keeps a driver to the driver\'s screens, and lets the office open both', async () => {
+    expect((await visit('/office', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/')
+    expect((await visit('/drive', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/drive')
+    expect((await visit('/office', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/office')
+    expect((await visit('/drive', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/drive')
+    expect((await visit('/drive', Promise.resolve(ana), ['client'])).router.currentRoute.value.path).toBe('/')
   })
 })

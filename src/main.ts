@@ -12,6 +12,7 @@ import { demo, router } from './app/router'
 import { markScrolling } from './app/scrollbars'
 import { guard } from './app/session'
 import { accountKey } from './shared/account'
+import { createSupabaseDriving, drivingSourceKey } from './features/driving'
 import { createSupabaseOffice, officeSourceKey } from './features/office'
 import { createSupabaseOrdering, orderingSourceKey } from './features/ordering'
 import { createSupabaseSession, sessionSourceKey } from './features/session'
@@ -38,6 +39,7 @@ if (!demo) {
   app.provide(orderingSourceKey, createSupabaseOrdering())
   app.provide(officeSourceKey, createSupabaseOffice())
   app.provide(signingSourceKey, createSupabaseSigning())
+  app.provide(drivingSourceKey, createSupabaseDriving())
   app.provide(accountKey, createAccount(router, session))
   // Before the router starts, so no screen opens unguarded.
   guard(router, session, () => queryClient.clear())

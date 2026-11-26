@@ -49,8 +49,11 @@ export interface Place {
   }
 }
 
-/** The business the signed-in person opens in this role: their first, until each business has its own address. */
-export async function placeOf(role: 'admin' | 'client'): Promise<Place> {
+/**
+ * The business the signed-in person opens in this role: their first, until each business has its
+ * own address. `staff` is the business's own people: the office or a driver.
+ */
+export async function placeOf(role: 'admin' | 'client' | 'staff'): Promise<Place> {
   const { data: session } = await api().auth.getSession()
   const userId = session.session?.user.id
   if (!userId) throw new Error('Nobody is signed in.')
@@ -58,7 +61,7 @@ export async function placeOf(role: 'admin' | 'client'): Promise<Place> {
     .from('memberships')
     .select('name, email, client_id, clients (client_signing), businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times, client_signing)')
     .eq('user_id', userId)
-    .eq('role', role)
+    .in('role', role === 'staff' ? ['admin', 'driver'] : [role])
     .is('removed_at', null)
     .order('created_at')
     .limit(1)

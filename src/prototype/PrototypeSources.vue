@@ -2,13 +2,15 @@
 import { useQueryClient } from '@tanstack/vue-query'
 import { provide } from 'vue'
 
+import { drivingSourceKey } from '@/features/driving/data/source'
+import { createDrivingPrototypeSource } from '@/features/driving/prototype/drivingPrototypeSource'
 import { officeSourceKey } from '@/features/office/data/source'
 import { createOfficePrototypeSource } from '@/features/office/prototype/officePrototypeSource'
 import { orderingSourceKey } from '@/features/ordering/data/source'
 import { createPrototypeSource } from '@/features/ordering/prototype/prototypeSource'
 import type { DatasetId } from './fixtures'
 
-// The chef's and the office's screens on the same invented data. Re-created (by
+// The chef's, the office's and the driver's screens on the same invented data. Re-created (by
 // its key) whenever the prototype's settings change, so every screen below starts
 // again on the new data.
 const props = defineProps<{ dataset: DatasetId; failFirstSend: boolean; isOffline: () => boolean }>()
@@ -29,6 +31,7 @@ provide(
     onSaved: () => queryClient.invalidateQueries({ queryKey: ['ordering'] }),
   }),
 )
+provide(drivingSourceKey, createDrivingPrototypeSource(props.dataset, { isOffline: props.isOffline }))
 </script>
 
 <template>

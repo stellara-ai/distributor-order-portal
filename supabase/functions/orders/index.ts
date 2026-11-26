@@ -1,13 +1,16 @@
-/** The order use cases. Each decides whether it is the chef's or the office's. */
+/** The order use cases. Each decides whether it is the chef's, the office's or the driver's. */
 import { createChefOrderStore } from '../_shared/adapters/chefOrderStore.ts'
+import { createDriverStore } from '../_shared/adapters/driverStore.ts'
 import { createOfficeOrderStore } from '../_shared/adapters/officeOrderStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
+import { type DriverStore, setLoaded } from '../_shared/use-cases/driving.ts'
 import { askToCancel, changeOrder, type ChefOrderStore, submitOrder } from '../_shared/use-cases/chefOrders.ts'
 import { addLine, answerCancel, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
 
 type UseCase<Store> = (store: Store, input: unknown, now: string) => Promise<unknown>
 
 const chef = (run: UseCase<ChefOrderStore>): Action => (caller, input) => run(createChefOrderStore(caller), input, new Date().toISOString())
+const driver = (run: (store: DriverStore, input: unknown) => Promise<unknown>): Action => (caller, input) => run(createDriverStore(caller), input)
 const office = (run: UseCase<OfficeOrderStore>): Action => (caller, input) => run(createOfficeOrderStore(caller), input, new Date().toISOString())
 
 serveUseCases('orders', {
@@ -21,4 +24,5 @@ serveUseCases('orders', {
   confirmOrder: office(confirmOrder),
   undoConfirm: office(undoConfirm),
   saveDeliveryTimes: office(saveDeliveryTimes),
+  setLoaded: driver(setLoaded),
 })

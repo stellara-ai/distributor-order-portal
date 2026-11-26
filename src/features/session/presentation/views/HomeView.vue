@@ -11,7 +11,7 @@ import { useSessionStore } from '../../state/session'
 
 /**
  * Where signing in leads. Someone with one place to work goes straight to it; this page is for
- * everyone else: several places to choose from, none yet, or a role whose screens come later.
+ * everyone else: several places to choose from, or none yet.
  */
 const { t } = useI18n()
 const session = useSessionStore()
@@ -24,10 +24,10 @@ function roleName(role: Role): string {
   return role === 'driver' ? t('session.roles.driver') : t('session.roles.client')
 }
 
-/** Where each role works. A driver's screens come later. */
-function screensOf(role: Role): RouteLocationRaw | undefined {
+/** Where each role works. */
+function screensOf(role: Role): RouteLocationRaw {
   if (role === 'admin') return { name: 'office-inbox' }
-  return role === 'client' ? { name: 'order-usual' } : undefined
+  return role === 'client' ? { name: 'order-usual' } : { name: 'drive-load' }
 }
 
 /** Their only place to work, when its screens exist. */
@@ -50,15 +50,10 @@ watch(only, (screens) => screens && void router.replace(screens), { immediate: t
       <p v-else-if="memberships.data.value?.length === 0" class="mt-4">{{ t('session.noAccess') }}</p>
       <ul v-else class="mt-2">
         <li v-for="membership in memberships.data.value" :key="membership.id" class="border-b border-line py-3 last:border-b-0">
-          <component
-            :is="screensOf(membership.role) ? RouterLink : 'div'"
-            :to="screensOf(membership.role)"
-            class="block rounded-lg"
-            :class="{ 'pressable min-h-11 active:bg-tap': screensOf(membership.role) }"
-          >
+          <RouterLink :to="screensOf(membership.role)" class="pressable block min-h-11 rounded-lg active:bg-tap">
             <span class="block text-lg font-semibold [overflow-wrap:anywhere]">{{ membership.business.name }}</span>
             <span class="text-muted">{{ roleName(membership.role) }}</span>
-          </component>
+          </RouterLink>
         </li>
       </ul>
       <SignOut v-if="account" class="-mx-3 mt-4" :account="account" />
