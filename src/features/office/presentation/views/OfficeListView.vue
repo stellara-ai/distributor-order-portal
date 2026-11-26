@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -12,7 +12,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterOrders, type InboxFilter, inboxFilters, isLate, otherFlags, sortOrders } from '../components/inbox'
+import { filterIn, filterOrders, type InboxFilter, isLate, otherFlags, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderFlags from '../components/OrderFlags.vue'
 import { useOffice } from './useOffice'
@@ -31,8 +31,12 @@ const desk = useDesk()
 
 watch(desk, (wide) => wide && router.replace({ name: 'office-inbox' }), { immediate: true })
 
-// Opens on All, or on the view a link names (the queue's "4 ready to confirm" opens Ready).
-const filter = ref<InboxFilter>(inboxFilters.find((choice) => choice === route.query.view) ?? 'all')
+// The view lives in the address: All unless a link names one (the queue's "4 ready to confirm" opens Ready),
+// and going back from an order, or reloading, returns to the view it was opened from.
+const filter = computed<InboxFilter>({
+  get: () => filterIn(route.query) ?? 'all',
+  set: (view) => void router.replace({ query: { ...route.query, view } }),
+})
 const view = computed(() =>
   sortOrders(
     filterOrders(office.all.value, filter.value, office.today.value),
@@ -63,7 +67,7 @@ const view = computed(() =>
     <ul v-else class="space-y-3 px-4 pb-6 max-sm:space-y-1.5 max-sm:px-2">
       <li v-for="order in view" :key="order.reference" class="ui-card overflow-hidden rounded-lg">
         <RouterLink
-          :to="{ name: 'office-order', params: { reference: order.reference } }"
+          :to="{ name: 'office-order', params: { reference: order.reference }, query: { view: filter } }"
           class="pressable grid min-h-20 max-sm:min-h-16 max-sm:px-2.5 max-sm:py-2 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-4 hover:bg-well active:bg-tap"
         >
           <span class="min-w-0">

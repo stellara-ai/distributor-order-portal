@@ -8,7 +8,7 @@ import type { IsoDate } from '@core/ordering'
 import type { AppLocale } from '@/shared/i18n'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
+import { filterIn, filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import KeyboardHelp from '../components/KeyboardHelp.vue'
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
@@ -37,18 +37,17 @@ const office = useOffice()
 
 // The desk opens on Ready, to clear the easy orders in one go; but when an order is
 // late it opens on Needs a look, where late orders come first. A view the office
-// picks itself stays picked.
-const filter = ref<InboxFilter>('ready')
-let picked = false
+// picks is kept in the address, so it stays picked through a reload or going back.
+const opening = ref<InboxFilter>('ready')
+const filter = computed(() => filterIn(route.query) ?? opening.value)
 function pick(choice: InboxFilter) {
-  picked = true
-  filter.value = choice
+  void router.replace({ query: { ...route.query, view: choice } })
 }
 watch(
   () => office.loading.value,
   (loading) => {
-    if (loading || picked) return
-    if (office.all.value.some((order) => isLate(order, office.today.value))) filter.value = 'needsLook'
+    if (loading || filterIn(route.query)) return
+    if (office.all.value.some((order) => isLate(order, office.today.value))) opening.value = 'needsLook'
   },
   { immediate: true },
 )
