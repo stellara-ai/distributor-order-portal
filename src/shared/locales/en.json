@@ -652,8 +652,8 @@
       "drag": "Drag {name}",
       "moveUp": "Move {name} up",
       "moveDown": "Move {name} down",
-      "route": "Route in Maps",
-      "routeNext": "Next stop | Next {n} stops"
+      "route": "Directions",
+      "routeNext": "1 stop | {n} stops"
     },
     "stop": {
       "map": "Map",

@@ -652,8 +652,8 @@
       "drag": "Arrastrar {name}",
       "moveUp": "Subir {name}",
       "moveDown": "Bajar {name}",
-      "route": "Ruta en Maps",
-      "routeNext": "Siguiente parada | Siguientes {n} paradas"
+      "route": "Cómo llegar",
+      "routeNext": "1 parada | {n} paradas"
     },
     "stop": {
       "map": "Mapa",
