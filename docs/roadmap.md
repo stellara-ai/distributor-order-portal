@@ -68,7 +68,7 @@
 
 ## Phase 2: Existing channels
 
-**Scope:** emailed spreadsheets and text-message orders feed the same intake pipeline; sender-to-location matching; duplicate protection across channels.
+**Scope:** emailed spreadsheets and text-message orders feed the same intake pipeline; sender-to-location matching; duplicate protection across channels; QuickBooks Online adapter tested in an Intuit sandbox (moved from phase 5 by the owner, 2026-11-25, so receivables sync to QuickBooks from the start).
 
 **Exit checks**
 
@@ -76,6 +76,7 @@
 - A text-message order from the texting customer becomes a correct draft order
 - The same order sent by email and entered in the portal is flagged, not invoiced twice
 - Unmatched or unclear items land in review, never on an invoice
+- An invoice pushed to a QuickBooks sandbox company matches the app's invoice, and a retry does not duplicate it
 
 ## Phase 3: Delivery
 
@@ -101,13 +102,12 @@
 
 ## Phase 5: Second business
 
-**Scope:** Votel sync, AI-assisted onboarding from uploaded files, per-business branding, QuickBooks Online adapter tested in an Intuit sandbox, product billing.
+**Scope:** Votel sync, AI-assisted onboarding from uploaded files, per-business branding, product billing.
 
 **Exit checks**
 
 - A second business is onboarded from its own files without code changes
 - Votel receives contacts and order events for one business and none from another
-- An invoice pushed to a QuickBooks sandbox company matches the app's invoice, and a retry does not duplicate it
 
 ## Phase 6: Extended AI and access
 
@@ -130,7 +130,7 @@ New requests are recorded here with the phase they are assigned to. Nothing here
 - The invoice from the order (owner's request, 2026-11-21): an open order that has been confirmed shows its invoice (number and PDF) on every office screen, desk and phone. Once delivered, it shows the signed invoice if it was signed at the door, and the invoice otherwise. The spec already creates the invoice on confirmation (build spec, "On confirmation, the app assigns the next invoice number, creates the PDF"), so this adds the way to reach it from the order. Proposed phase: 1A, with the invoice PDF (item 10) and, for the signed copy, the delivery screens.
 - Late includes confirmed orders not delivered (owner's direction, 2026-11-21): an order past its delivery day with no delivery recorded is late even if confirmed. Comes with a "Mark delivered" action for the office (records the delivered time, with Undo like Confirm), alongside the driver's delivery and the signed invoice. Late confirmed orders join the late new ones at the top of Needs a look, with Mark delivered as their action, and count in its red late badge. Today only unconfirmed orders count as late. Proposed phase: with the delivery screens.
 - Store apps through Capacitor (owner's request, 2026-11-22): if the app should be listed in the Apple App Store and Google Play, wrap the same built web app in Capacitor rather than rebuilding it (Flutter or React Native would be a rewrite). Same Vue code, components and look, plus native plugins (push notifications, camera, offline storage). Apple rejects apps that are only a website in a shell, so the store version needs native value such as push notifications for confirmed orders; Google Play also accepts the installable web app as a Trusted Web Activity. Until then, the installable web app (Add to Home Screen) is the way in. Keeps the door open: touch-first screens, printing and email on the server. Proposed phase: after phase 1, when store listings become a goal.
-- Our own bookkeeping, alongside QuickBooks (owner's request, 2026-11-22): a long-term goal of keeping the business's books in the app (ledger, payments received, accounts receivable, reports an accountant accepts), while still syncing with QuickBooks for businesses that keep it. Built from QuickBooks' public behaviour and its documented Intuit APIs, not by reverse engineering the software, whose terms forbid it. The QuickBooks Online adapter (phase 2) and the Desktop export (phase 3) come first and teach what the books need. Bookkeeping is a product of its own, with accounting rules and possibly an accountant's review, so it gets its own spec before any build. Proposed phase: after phase 3, as its own project.
+- Our own bookkeeping, alongside QuickBooks (owner's request, 2026-11-22): a long-term goal of keeping the business's books in the app (ledger, payments received, accounts receivable, reports an accountant accepts), while still syncing with QuickBooks for businesses that keep it. Built from QuickBooks' public behaviour and its documented Intuit APIs, not by reverse engineering the software, whose terms forbid it. The QuickBooks Online adapter (phase 2) and the Desktop export (phase 6) come first and teach what the books need. Bookkeeping is a product of its own, with accounting rules and possibly an accountant's review, so it gets its own spec before any build. Proposed phase: after phase 3, as its own project.
 - QuickBooks-first receivables (owner's request, 2026-11-25): the money a distributor tracks every day, inside the app, while QuickBooks stays the books. Open balance per client and location, aging (current, 30, 60, 90+ days), a monthly statement per client, payments received (full and partial) applied to invoices, and credit memos counted in the balance. Every figure comes from the same report tools as the screens and MCP, and each payment and statement syncs to QuickBooks Online, or goes out in the Desktop export, so nobody enters an order or a payment twice. No ledger of its own: this is the first step toward "Our own bookkeeping" above, not that project. Why: the competitors reviewed on 2026-11-25 (Choco, Pepper, BlueCart) all sell AI ordering and payments, mostly to distributors with an ERP; small distributors who run on QuickBooks alone, Desktop included, are served least. Card and bank payments online come later and are not part of this. Proposed phase: 2, with the business dashboard, whose amount owed per client it supplies.
 - Marketing for the business, run through Votel (owner's request, 2026-11-25): campaigns that reach clients outside the app, by SMS, WhatsApp and email, in English or Spanish. First uses: winning back a client who stopped buying a product or stopped ordering, with a one-tap reorder link; moving overstock or short-dated product to the clients who have bought it; and bringing new restaurants in through Votel funnels. The app sends order events and contacts to Votel (the one-way sync of phase 5); Votel holds the campaigns, consent and opt-outs, and the app never sends marketing itself. Offered as a managed service, so a business without a marketing person still runs campaigns. Why: Pepper and Choco both sell in-app promotions and campaign analytics (reviewed 2026-11-25); reaching clients on their own channels, in Spanish, done for them, is where this product can differ. In-app promotions stay with "Promotions and upsell" in phase 6. Proposed phase: 5, with the Votel sync, or sooner if the sync is moved up.
 - Reminder before the cutoff (owner's choice, 2026-11-22, scored 22/25 against other chef nice-to-haves): when a location has not ordered for its next delivery day, its ordering users get a reminder ahead of the cutoff ("You haven't ordered for tomorrow. Send your usual?"), opening Your usual in one tap. Email first, push notifications when the app has them; each user can turn it off, and a business with no cutoff sets the reminder time. Low risk: at worst an unneeded reminder. Proposed phase: 1B.
