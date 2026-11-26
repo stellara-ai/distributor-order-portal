@@ -88,7 +88,12 @@ export function createSupabaseDriving(): DrivingSource {
     key: 'supabase',
     async getSession() {
       const { person, business } = await placeOf('staff')
-      return { person, brand: business.brand }
+      const { data: signedIn } = await api().auth.getSession()
+      const userId = signedIn.session?.user.id
+      if (!userId) throw new Error('Nobody is signed in.')
+      const { data, error } = await api().from('memberships').select('id').eq('business_id', business.id).eq('user_id', userId).eq('role', 'admin').is('removed_at', null).limit(1)
+      if (error) throw new Error(`Reading the roles failed: ${error.code}`)
+      return { person, brand: business.brand, office: (data ?? []).length > 0 }
     },
     async getDays() {
       const { business } = await placeOf('staff')

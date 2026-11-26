@@ -47,7 +47,15 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
           <BusinessName class="min-w-0 flex-1 px-2" :name="session.data.value?.brand.name" />
           <h1 class="sr-only">{{ title }}</h1>
         </template>
-        <ProfileMenu :person="session.data.value?.person" />
+        <ProfileMenu :person="session.data.value?.person">
+          <!-- Only for someone who also works in the office; a driver's menu has no way into it. -->
+          <template v-if="session.data.value?.office" #links="{ close }">
+            <RouterLink :to="{ name: 'office-inbox' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
+              <AppIcon name="inbox" :size="20" />
+              <span>{{ t('drive.office') }}</span>
+            </RouterLink>
+          </template>
+        </ProfileMenu>
       </div>
     </header>
 

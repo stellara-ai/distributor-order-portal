@@ -481,7 +481,8 @@
       "printNumber": "Imprimir la factura {number}",
       "loading": "Preparando…",
       "failed": "Factura no disponible."
-    }
+    },
+    "driverScreen": "Pantalla del chofer"
   },
   "prototype": {
     "title": "Prototipo",
@@ -643,6 +644,7 @@
       "paper": "Firmado en papel",
       "noInvoice": "Sin factura aún. La oficina la hace primero.",
       "gone": "Esta parada ya no está en la lista."
-    }
+    },
+    "office": "Oficina"
   }
 }

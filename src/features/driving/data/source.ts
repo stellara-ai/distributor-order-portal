@@ -8,8 +8,8 @@ import type { DriveDays, DriveStop } from '../model'
 /** The driver's screens' data. The same reads and the same action an AI agent uses. */
 export interface DrivingSource {
   readonly key: string
-  /** Who is driving, and the business's name and colours for the bar. */
-  getSession(): Promise<{ person: Person; brand: BusinessBrand }>
+  /** Who is driving, whether they also work in the office, and the business's name and colours for the bar. */
+  getSession(): Promise<{ person: Person; brand: BusinessBrand; office: boolean }>
   getDays(): Promise<DriveDays>
   /** Every order for the day still to deliver or delivered, as the driver needs it: no prices. */
   getStops(day: IsoDate): Promise<DriveStop[]>

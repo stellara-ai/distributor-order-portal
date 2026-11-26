@@ -31,7 +31,15 @@ const demoRoutes: RouteRecordRaw[] =
 export const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    ...(demo ? demoRoutes : [...sessionScreens, { path: '/order', children: [...orderingScreens, clientSigning] }, { path: '/office', children: [...officeScreens, ...officeSigning] }, { path: '/drive', children: [...drivingScreens, ...driverSigning] }]),
+    ...(demo
+      ? demoRoutes
+      : [
+          ...sessionScreens,
+          // Each role sees only its own screens: a driver never opens the office's or a chef's.
+          { path: '/order', meta: { roles: ['client'] as const }, children: [...orderingScreens, clientSigning] },
+          { path: '/office', meta: { roles: ['admin'] as const }, children: [...officeScreens, ...officeSigning] },
+          { path: '/drive', meta: { roles: ['admin', 'driver'] as const }, children: [...drivingScreens, ...driverSigning] },
+        ] satisfies RouteRecordRaw[]),
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

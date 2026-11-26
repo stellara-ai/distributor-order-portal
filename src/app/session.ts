@@ -1,13 +1,36 @@
 import { watch } from 'vue'
 import type { Router } from 'vue-router'
 
-import { type SessionSource, useSessionStore } from '@/features/session'
+import { type Role, type SessionSource, useSessionStore } from '@/features/session'
 
-/** Keeps the store in step with the person signed in, and everyone else out of every screen that is not public. */
+/**
+ * Keeps the store in step with the person signed in, everyone else out of every screen that is
+ * not public, and each person to the screens of their roles: a driver never opens the office's.
+ * The server checks every read and change again; this only keeps people where they belong.
+ */
 export function guard(router: Router, source: SessionSource, forget: () => void): void {
   const session = useSessionStore()
+  /** The signed-in person's roles, read once per person. */
+  let roles: Promise<Set<Role> | undefined> | undefined
+  const rolesOf = () =>
+    (roles ??= source.listMemberships().then(
+      (memberships) => new Set(memberships.map((membership) => membership.role)),
+      (error: unknown) => {
+        // Unread, the screen opens and the server refuses what is not theirs; reading is tried again next time.
+        console.error('Reading the roles failed', error)
+        roles = undefined
+        return undefined
+      },
+    ))
   // What one person read is never shown to the next.
-  watch(() => session.user?.id, (_id, before) => before !== undefined && forget(), { flush: 'sync' })
+  watch(
+    () => session.user?.id,
+    (_id, before) => {
+      roles = undefined
+      if (before !== undefined) forget()
+    },
+    { flush: 'sync' },
+  )
   const known = source.currentUser().then(session.set, (error: unknown) => {
     console.error('Reading the session failed', error)
     session.set(undefined)
@@ -22,6 +45,11 @@ export function guard(router: Router, source: SessionSource, forget: () => void)
     await known
     if (!session.user && !to.meta.public) return { name: 'sign-in', query: to.fullPath === '/' ? {} : { redirect: to.fullPath }, replace: true }
     if (session.user && to.name === 'sign-in') return { name: 'home', replace: true }
+    const wanted = to.matched.flatMap((record) => record.meta.roles ?? [])
+    if (session.user && wanted.length > 0) {
+      const mine = await rolesOf()
+      if (mine && !wanted.some((role) => mine.has(role))) return { name: 'home', replace: true }
+    }
     return true
   })
 }

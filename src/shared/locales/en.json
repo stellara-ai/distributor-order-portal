@@ -481,7 +481,8 @@
       "printNumber": "Print invoice {number}",
       "loading": "Preparing…",
       "failed": "Invoice not ready."
-    }
+    },
+    "driverScreen": "Driver screen"
   },
   "prototype": {
     "title": "Prototype",
@@ -643,6 +644,7 @@
       "paper": "Signed on paper",
       "noInvoice": "No invoice yet. The office invoices it first.",
       "gone": "This stop is no longer on the list."
-    }
+    },
+    "office": "Office"
   }
 }
