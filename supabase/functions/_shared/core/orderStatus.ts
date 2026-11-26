@@ -24,7 +24,11 @@ export function confirmOrder(status: OrderStatus): { status: OrderStatus; change
   throw new OrderStatusError(status, 'confirmed')
 }
 
-/** How long the office may take a confirmation back. The invoice gets its number when it closes. */
+/**
+ * How long the office may take a confirmation back when the order does not say: the business's
+ * default wait. The database keeps each order's own end (`undoUntil`), from the business's setting
+ * of 0 to 5 minutes; the invoice gets its number when it passes.
+ */
 export const UNDO_MS = 120_000
 
 export class UndoExpiredError extends Error {
@@ -38,12 +42,14 @@ interface Confirmable {
   status: OrderStatus
   /** When it was confirmed, as an ISO timestamp. */
   confirmedAt?: string
+  /** Until when it can be taken back, as the database set it when it was confirmed. */
+  undoUntil?: string
 }
 
 /** Until when a confirmation can be taken back; undefined when there is none to take back. */
-export function undoUntil({ status, confirmedAt }: Confirmable): string | undefined {
+export function undoUntil({ status, confirmedAt, undoUntil: until }: Confirmable): string | undefined {
   if (status !== 'confirmed' || confirmedAt === undefined) return undefined
-  return new Date(Date.parse(confirmedAt) + UNDO_MS).toISOString()
+  return until ?? new Date(Date.parse(confirmedAt) + UNDO_MS).toISOString()
 }
 
 /**

@@ -12,13 +12,15 @@ import type { ConfirmedNotice, Undoable } from '../model/notice'
  */
 export const useNoticeStore = defineStore('office-notice', () => {
   const current = ref<ConfirmedNotice>()
-  let latest: (Undoable & { at: number }) | undefined
+  let latest: (Undoable & { until: number }) | undefined
   let count = 0
 
   function show(notice: Omit<ConfirmedNotice, 'id'>) {
     count += 1
     current.value = { ...notice, id: count }
-    if (notice.kind === 'confirmed') latest = { references: notice.references, label: notice.label, at: Date.now() }
+    if (notice.kind === 'confirmed') {
+      latest = { references: notice.references, label: notice.label, until: notice.until ? Date.parse(notice.until) : Date.now() + UNDO_MS }
+    }
     // Taken back, even in part, it is no longer the latest.
     if (notice.kind === 'undone' && latest?.references.some((reference) => notice.references.includes(reference))) latest = undefined
   }
@@ -29,7 +31,7 @@ export const useNoticeStore = defineStore('office-notice', () => {
 
   /** The latest confirmation, while it can still be undone, whether or not its notice is still there. */
   function undoable(): Undoable | undefined {
-    return latest && Date.now() - latest.at < UNDO_MS ? latest : undefined
+    return latest && Date.now() < latest.until ? latest : undefined
   }
 
   return { current, show, dismiss, undoable }

@@ -35,6 +35,7 @@ const row = {
   chef_change: null as unknown,
   cancel_request: null as unknown,
   confirmed_at: null as string | null,
+  undo_until: null as string | null,
   delivered_at: null as string | null,
   order_items: [item],
 }

@@ -10,10 +10,18 @@ export interface ConfirmedNotice {
   label: string
   /** Changes with every confirmation, so a second one restarts the notice's time. */
   id: number
+  /** A confirmation: until when Undo works, the earliest of a batch. Already past when the business invoices with no wait. */
+  until?: string
 }
 
 /** A confirmation (one order or a batch) that can be taken back. */
 export type Undoable = Pick<ConfirmedNotice, 'references' | 'label'>
+
+/** Whether a confirmation can still be taken back from its notice. */
+export function offersUndo({ kind, until }: Pick<ConfirmedNotice, 'kind' | 'until'>, now: number): boolean {
+  if (kind === 'undoFailed') return true
+  return kind === 'confirmed' && (until === undefined || Date.parse(until) > now)
+}
 
 /** It worked: nothing is left for the person to do, so the notice may go by itself. */
 export function isSettled({ kind }: Pick<ConfirmedNotice, 'kind'>): boolean {

@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { daysBetween, type IsoDate } from '@core/ordering'
+import { undoUntil } from '@core/orderStatus'
 
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
@@ -61,8 +62,8 @@ export function useOffice() {
     const order = all.value.find((item) => item.reference === reference)
     const label = order ? orderLabel(order) : ''
     try {
-      await confirm.mutateAsync({ reference, revision: order?.revision ?? 0 })
-      notice.show({ kind: 'confirmed', references: [reference], label })
+      const confirmed = await confirm.mutateAsync({ reference, revision: order?.revision ?? 0 })
+      notice.show({ kind: 'confirmed', references: [reference], label, until: undoUntil(confirmed) })
       movedOn()
       return true
     } catch (error) {
@@ -90,9 +91,11 @@ export function useOffice() {
     }))
     const failed: string[] = []
     const changed: string[] = []
+    const ends: string[] = []
     for (const order of listed) {
       try {
-        await confirm.mutateAsync(order)
+        const end = undoUntil(await confirm.mutateAsync(order))
+        if (end) ends.push(end)
       } catch (error) {
         ;(isStale(error) ? changed : failed).push(order.reference)
       }
@@ -101,7 +104,9 @@ export function useOffice() {
     movedOn()
     const kind = failed.length > 0 ? 'failed' : changed.length > 0 ? 'changed' : 'confirmed'
     const affected = { failed, changed, confirmed: references }[kind]
-    notice.show({ kind, references: affected, label: t('office.notice.orders', affected.length) })
+    // One Undo for the batch: for as long as every order in it can still be taken back.
+    const until = ends.length > 0 ? ends.reduce((earliest, end) => (Date.parse(end) < Date.parse(earliest) ? end : earliest)) : undefined
+    notice.show({ kind, references: affected, label: t('office.notice.orders', affected.length), until })
   }
 
   const answer = useAnswerCancel()

@@ -8,7 +8,7 @@ import { outcomes, problems } from './signing.ts'
 
 /** The columns an order is read from, with its lines. Row-level security decides which orders. */
 export const orderColumns =
-  'reference, location_id, status, placed_by_name, placed_by_email, placed_by_phone, sent_at, delivery_date, moved_from, moved_at, delivery_time, note, revision, chef_change, cancel_request, confirmed_at, delivered_at, ' +
+  'reference, location_id, status, placed_by_name, placed_by_email, placed_by_phone, sent_at, delivery_date, moved_from, moved_at, delivery_time, note, revision, chef_change, cancel_request, confirmed_at, undo_until, delivered_at, ' +
   'order_items (id, position, product_id, name_en, name_es, unit_en, unit_es, quantity, unit_price_cents, original_quantity, removal_reason, changed_at, added_at, substitutes)'
 
 /** What was signed, for the screens that show it. */
@@ -90,6 +90,7 @@ export const orderRow = z.object({
   chef_change: chefChange.nullable(),
   cancel_request: z.object({ at: z.string(), by: z.string(), keptAt: z.string().optional() }).nullable(),
   confirmed_at: z.string().nullable(),
+  undo_until: z.string().nullable(),
   delivered_at: z.string().nullable(),
   order_items: z.array(itemRow),
   invoices: z.array(z.object({ number: z.string(), status: z.string(), imported: z.boolean(), pdf_path: z.string().nullable() })).optional(),
@@ -193,6 +194,7 @@ export function orderFrom(row: z.infer<typeof orderRow>): PastOrder {
     ...(row.chef_change ? { chefChange: row.chef_change } : {}),
     ...(row.cancel_request ? { cancelRequest: row.cancel_request } : {}),
     ...(row.confirmed_at ? { confirmedAt: row.confirmed_at } : {}),
+    ...(row.confirmed_at && row.undo_until ? { undoUntil: row.undo_until } : {}),
     ...(row.delivered_at ? { deliveredAt: row.delivered_at } : {}),
     lines,
     requests,
