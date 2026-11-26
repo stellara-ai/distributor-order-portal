@@ -73,7 +73,7 @@ as $$
   join public.orders o on o.id = c.order_id
   join public.business_settings s on s.business_id = c.business_id
   where c.undone_at is null and c.invoice_id is null
-    and o.undo_until <= clock_timestamp()
+    and coalesce(o.undo_until, c.confirmed_at + interval '2 minutes') <= clock_timestamp()
     and o.status in ('confirmed', 'delivered')
     and (s.numbering = 'per_client' or s.next_invoice_number is not null)
     and not exists (select 1 from public.order_items i where i.order_id = o.id and i.quantity > 0 and i.unit_price_cents is null)
@@ -82,7 +82,8 @@ as $$
   limit 50
 $$;
 
--- Only the wait's test changes: `o.undo_until` in place of two minutes after the confirmation.
+-- Only the wait's test changes: `o.undo_until` in place of two minutes after the confirmation
+-- (still two minutes for an order without one).
 create or replace function public.issue_invoice(p_confirmation uuid)
 returns uuid
 language plpgsql
@@ -104,7 +105,7 @@ begin
   select * into o from public.orders x where x.id = asked.order_id for update;
   select * into asked from public.order_confirmations c where c.id = p_confirmation for update;
   if asked.undone_at is not null or asked.invoice_id is not null or o.status not in ('confirmed', 'delivered')
-    or clock_timestamp() < o.undo_until
+    or clock_timestamp() < coalesce(o.undo_until, asked.confirmed_at + interval '2 minutes')
     or exists (select 1 from public.invoices i where i.order_id = o.id and i.status = 'issued')
     or exists (select 1 from public.order_items i where i.order_id = o.id and i.quantity > 0 and i.unit_price_cents is null)
     or not exists (select 1 from public.order_items i where i.order_id = o.id and i.quantity > 0 and i.unit_price_cents > 0)
