@@ -9,7 +9,7 @@ import { UndoExpiredError } from '@core/orderStatus'
 
 import type { OfficeOrder } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
-import type { OfficeSettings, SettingEdit } from '../model/settings'
+import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
 const root = 'office'
@@ -268,6 +268,33 @@ export function useChangeSettings() {
       console.error('Saving the settings failed', error)
       if (context?.before) queryClient.setQueryData(key, context.before)
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+export function useMembersQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'members'], queryFn: () => source.listMembers() })
+}
+
+export function usePrinterEntriesQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'printer-entries'], queryFn: () => source.listPrinterEntries() })
+}
+
+/** Adding, changing or removing people and printers: never retried on its own; the lists and the setup card are read again after. */
+export function useTeamChange() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: { kind: 'invite'; member: NewMember } | { kind: 'member'; change: MemberChange } | { kind: 'printer'; printer: PrinterEdit } | { kind: 'removePrinter'; id: string }) => {
+      if (change.kind === 'invite') return source.inviteMember(change.member)
+      if (change.kind === 'member') return source.changeMember(change.change)
+      if (change.kind === 'printer') return source.savePrinter(change.printer)
+      return source.removePrinter(change.id)
+    },
+    retry: 0,
+    onError: (error) => console.error('Saving the change failed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }

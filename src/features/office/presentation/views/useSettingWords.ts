@@ -24,6 +24,8 @@ export function useSettingWords() {
     business: () => t('businessSettings.about.business'),
     invoices: () => t('businessSettings.about.invoices'),
     deliveries: () => t('businessSettings.about.deliveries'),
+    users: () => t('businessSettings.about.users'),
+    printers: () => t('businessSettings.about.printers'),
   }
   const settings: Partial<Record<SettingKey, () => string>> = {
     'business.name': () => t('businessSettings.business.name'),
@@ -53,7 +55,7 @@ export function useSettingWords() {
     return Array.isArray(given) ? given.join(', ') : String(given)
   }
 
-  function summary(id: SectionId, get: (key: SettingKey) => unknown): string {
+  function summary(id: SectionId, get: (key: SettingKey) => unknown, lists: { people?: number; printer?: string } = {}): string {
     if (id === 'business') return typeof get('business.name') === 'string' ? (get('business.name') as string) : t('businessSettings.notSet')
     if (id === 'invoices') {
       const first = get('invoices.numbering') === 'per_client' ? t('businessSettings.invoices.perClient') : get('invoices.firstNumber') === undefined ? t('businessSettings.summary.noNumber') : t('businessSettings.summary.next', { number: get('invoices.firstNumber') })
@@ -64,6 +66,11 @@ export function useSettingWords() {
       const days = Array.isArray(get('deliveries.weekdays')) ? (get('deliveries.weekdays') as number[]) : []
       if (days.length === 7) return t('businessSettings.summary.everyDay')
       return days.length === 0 ? t('businessSettings.summary.noDays') : [...days].sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7)).map(weekday).join(' ')
+    }
+    if (id === 'users') return lists.people === undefined ? '' : t('businessSettings.summary.people', lists.people)
+    if (id === 'printers') {
+      const auto = get('printers.automatic') ? t('businessSettings.summary.autoOn') : t('businessSettings.summary.autoOff')
+      return lists.printer ? `${lists.printer} · ${auto}` : t('businessSettings.summary.noPrinter')
     }
     return ''
   }

@@ -36,6 +36,8 @@ const printJobRows = z.array(
 )
 const printAnswer = z.object({ status: z.enum(['sending', 'sent']) })
 const changedOrder = z.object({ reference: z.string() })
+const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), role: z.enum(['admin', 'driver']), you: z.boolean() }))
+const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
   editor: z.enum(['admin', 'platform']),
   values: z.record(z.string(), z.unknown()),
@@ -174,6 +176,20 @@ export function createSupabaseOffice(): OfficeSource {
     getSettings: async () => settingsAnswer.parse(await callUseCase('settings', 'readSettings', {})),
     async changeSettings(changes, confirmed) {
       await callUseCase('settings', 'changeSettings', { changes, confirmed })
+    },
+    listMembers: async () => memberRows.parse(await callUseCase('settings', 'listMembers', {})),
+    async inviteMember(member) {
+      await callUseCase('settings', 'inviteMember', member)
+    },
+    async changeMember(change) {
+      await callUseCase('settings', 'changeMember', change)
+    },
+    listPrinterEntries: async () => printerEntries.parse(await callUseCase('settings', 'listPrinters', {})),
+    async savePrinter(printer) {
+      await callUseCase('settings', 'savePrinter', printer)
+    },
+    async removePrinter(id) {
+      await callUseCase('settings', 'removePrinter', { id })
     },
   }
 }

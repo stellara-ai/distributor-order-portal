@@ -712,13 +712,19 @@
     "about": {
       "business": "Como aparece en las facturas y ante sus clientes.",
       "invoices": "Numeración, la espera antes de facturar y el texto.",
-      "deliveries": "Los días de entrega y cuándo cierran los pedidos."
+      "deliveries": "Los días de entrega y cuándo cierran los pedidos.",
+      "users": "Quién trabaja en su oficina y quién reparte.",
+      "printers": "Dónde se imprimen las facturas, por correo."
     },
     "summary": {
       "next": "Siguiente {number}",
       "noNumber": "Sin primer número",
       "noDays": "Sin días de entrega",
-      "everyDay": "Todos los días"
+      "everyDay": "Todos los días",
+      "people": "Nadie | 1 persona | {n} personas",
+      "autoOn": "Imprime solo",
+      "autoOff": "Imprime al pedirlo",
+      "noPrinter": "Sin impresora"
     },
     "business": {
       "name": "Nombre",
@@ -771,6 +777,48 @@
       "numberUsed": "Ese número ya se usó en una factura. Elija uno mayor.",
       "invalid": "Revise este valor.",
       "notSaved": "No se guardó. Revise la conexión e intente otra vez."
+    },
+    "on": "Sí",
+    "off": "No",
+    "removeAgain": "Toque otra vez para quitar",
+    "printers": {
+      "automatic": "Imprimir automáticamente",
+      "automaticHint": "Cada factura va a la impresora principal en cuanto se emite.",
+      "title": "Impresoras",
+      "none": "Aún no hay impresoras.",
+      "add": "Agregar impresora",
+      "edit": "Impresora",
+      "name": "Nombre",
+      "email": "Correo de la impresora",
+      "emailHint": "La dirección donde la impresora recibe documentos.",
+      "makeDefault": "Impresora principal",
+      "default": "Principal",
+      "save": "Guardar impresora",
+      "remove": "Quitar impresora"
+    },
+    "users": {
+      "add": "Agregar persona",
+      "addButton": "Agregar",
+      "edit": "Persona",
+      "name": "Nombre",
+      "email": "Correo",
+      "emailHint": "Entra con este correo y el código que recibe.",
+      "phone": "Teléfono",
+      "role": "Función",
+      "office": "Oficina",
+      "driver": "Chofer",
+      "officeHint": "Pedidos, facturas, ajustes y la pantalla del chofer.",
+      "driverHint": "Solo la pantalla del chofer.",
+      "language": "Idioma",
+      "save": "Guardar",
+      "remove": "Quitar del negocio",
+      "you": "usted",
+      "added": "Se agregó a {name}. Ya puede entrar con {email}.",
+      "copyLink": "Copiar el enlace para entrar",
+      "copied": "Copiado",
+      "lastOffice": "La oficina necesita al menos una persona.",
+      "already": "Esta persona ya está en el negocio con otra función.",
+      "chefsHint": "Los chefs se agregan en la página de su cliente."
     }
   }
 }

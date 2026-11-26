@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { RefusedError } from '@core/orderInput'
 import { isShown, resolve, type SectionId, sectionStates, type SettingKey, settingSpecs, setupProgress } from '@core/settings'
 import { useDesk } from '@/shared/useDesk'
-import { useChangeSettings, useSettingsQuery } from '../../data/queries'
+import { useChangeSettings, useMembersQuery, usePrinterEntriesQuery, useSettingsQuery } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
 import BusinessSettings from '../components/settings/BusinessSettings.vue'
 import ConfirmChange from '../components/settings/ConfirmChange.vue'
@@ -14,6 +14,8 @@ import InvoiceSettings from '../components/settings/InvoiceSettings.vue'
 import SettingsNav from '../components/settings/SettingsNav.vue'
 import SetupCard from '../components/settings/SetupCard.vue'
 import OfficeLayout from './OfficeLayout.vue'
+import PrintersPane from './PrintersPane.vue'
+import UsersPane from './UsersPane.vue'
 import { useSettingWords } from './useSettingWords'
 
 /**
@@ -30,7 +32,9 @@ const changing = useChangeSettings()
 const words = useSettingWords()
 
 /** The sections built so far, in the order they are listed. */
-const built: SectionId[] = ['business', 'invoices', 'deliveries']
+const built: SectionId[] = ['business', 'invoices', 'deliveries', 'users', 'printers']
+const members = useMembersQuery()
+const printers = usePrinterEntriesQuery()
 
 const values = computed(() => ({ business: settings.data.value?.values ?? {} }))
 const get = (key: SettingKey) => resolve(values.value, key)
@@ -48,7 +52,7 @@ const current = computed<SectionId | undefined>(() => {
 })
 
 const items = computed(() =>
-  built.map((id) => ({ id, label: words.section(id), summary: words.summary(id, get), needed: (states.value.find((state) => state.id === id)?.missing.length ?? 0) > 0 })),
+  built.map((id) => ({ id, label: words.section(id), summary: words.summary(id, get, { people: members.data.value?.length, printer: printers.data.value?.find((item) => item.isDefault)?.name }), needed: (states.value.find((state) => state.id === id)?.missing.length ?? 0) > 0 })),
 )
 const nextStep = computed(() => {
   const next = progress.value.next
@@ -130,6 +134,8 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <BusinessSettings v-if="current === 'business'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
               <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <UsersPane v-else-if="current === 'users'" />
+              <PrintersPane v-else-if="current === 'printers'" :get="get" :saved="saved" @save="save" />
             </div>
           </section>
         </div>

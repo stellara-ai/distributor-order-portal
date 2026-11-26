@@ -13,3 +13,45 @@ export interface SettingEdit {
   key: SettingKey
   value: unknown
 }
+
+/** Someone in the business's office, or a driver. */
+export interface Member {
+  id: string
+  name: string
+  email: string
+  phone?: string
+  role: 'admin' | 'driver'
+  /** The person reading. */
+  you: boolean
+}
+
+export interface NewMember {
+  name: string
+  email: string
+  phone: string
+  role: 'admin' | 'driver'
+  language: 'en' | 'es'
+}
+
+export interface MemberChange {
+  id: string
+  name: string
+  phone: string
+  role: 'admin' | 'driver'
+  remove: boolean
+}
+
+/** A printer as Settings shows it: with the address invoices are emailed to. */
+export interface PrinterEntry {
+  id: string
+  name: string
+  email: string
+  isDefault: boolean
+}
+
+export interface PrinterEdit {
+  id?: string
+  name: string
+  email: string
+  isDefault: boolean
+}
