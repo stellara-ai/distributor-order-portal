@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { type DriveLine, type DriveOrder, loadProgress, pickByProduct, pickByStop, stopItems, stopsOf } from '../pickList.ts'
+import { type DriveLine, type DriveOrder, loadProgress, pickByProduct, pickByStop, routeLink, stopItems, stopsOf } from '../pickList.ts'
 
 const produce = { id: 'cat-produce', name: { en: 'Produce', es: 'Frutas y verduras' }, position: 0 }
 const dairy = { id: 'cat-dairy', name: { en: 'Dairy', es: 'Lácteos' }, position: 1 }
@@ -123,5 +123,41 @@ describe('loading by stop', () => {
       ['First', 1],
     ])
     expect(byStop[0]?.items.map((item) => [item.total, item.loaded])).toEqual([[3000, false]])
+  })
+})
+
+describe("the driver's own order", () => {
+  it('comes first, a place not in it after the rest by time, and delivered stops last', () => {
+    const orders = [
+      order('1001', 'A', [line('a', 'p', 'Tomatoes', 1000)], { deliveryTime: { kind: 'exact', at: '08:00' } }),
+      order('1002', 'B', [line('b', 'p', 'Tomatoes', 1000)]),
+      order('1003', 'C', [line('c', 'p', 'Tomatoes', 1000)]),
+      order('1004', 'D', [], { status: 'delivered', deliveredAt: '2026-11-26T12:00:00Z' }),
+    ]
+    expect(stopsOf(orders, ['loc-C', 'loc-B']).map((stop) => stop.location.name)).toEqual(['C', 'B', 'A', 'D'])
+    expect(pickByStop(orders, ['loc-C', 'loc-B']).map(({ stop, number }) => [stop.location.name, number])).toEqual([
+      ['A', 3],
+      ['B', 2],
+      ['C', 1],
+    ])
+  })
+})
+
+describe('the route in Google Maps', () => {
+  const at = (name: string, street: string, extra: Partial<DriveOrder> = {}) =>
+    order(String(Math.random()), name, [], { location: { id: `loc-${name}`, name, clientName: 'C', address: [street, 'Miami, FL'] }, ...extra })
+
+  it('runs from where the phone is through the next stops to deliver, four at most, in order', () => {
+    const stops = stopsOf([at('A', '1 A St'), at('B', '2 B St'), at('C', '3 C St'), at('D', '4 D St'), at('E', '5 E St'), at('Z', '9 Z St', { status: 'delivered' })])
+    const link = new URL(routeLink(stops) ?? '')
+    expect(link.searchParams.get('origin')).toBeNull()
+    expect(link.searchParams.get('waypoints')).toBe('1 A St, Miami, FL|2 B St, Miami, FL|3 C St, Miami, FL')
+    expect(link.searchParams.get('destination')).toBe('4 D St, Miami, FL')
+    expect(link.searchParams.get('travelmode')).toBe('driving')
+  })
+
+  it('is one destination for a single stop, and nothing when all are delivered', () => {
+    expect(new URL(routeLink(stopsOf([at('A', '1 A St')])) ?? '').searchParams.get('waypoints')).toBeNull()
+    expect(routeLink(stopsOf([at('A', '1 A St', { status: 'delivered' })]))).toBeUndefined()
   })
 })

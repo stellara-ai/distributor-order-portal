@@ -9,7 +9,7 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import PillTrack from '@/shared/PillTrack.vue'
-import { useOrdersQuery, useSetLoaded } from '../../data/queries'
+import { useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
 import DaySwitch from '../components/DaySwitch.vue'
 import PickRow from '../components/PickRow.vue'
@@ -41,7 +41,8 @@ const groups = computed(() => pickByProduct(orders.data.value ?? [], lang.value)
 const progress = computed(() => loadProgress(groups.value))
 const toLoad = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => !product.loaded) })).filter((group) => group.products.length > 0))
 const loaded = computed(() => groups.value.flatMap((group) => group.products.filter((product) => product.loaded)))
-const byStop = computed(() => pickByStop(orders.data.value ?? []))
+const chosen = useStopOrderQuery(day)
+const byStop = computed(() => pickByStop(orders.data.value ?? [], chosen.data.value ?? []))
 
 function groupName(key: string, name: { en: string; es: string } | undefined): string {
   if (key === 'requests') return t('drive.load.specials')

@@ -81,3 +81,35 @@ export function useInvoiceOrders(day: Ref<IsoDate | undefined>) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders', day.value] }),
   })
 }
+
+/** The order the driver chose for the day's stops. */
+export function useStopOrderQuery(day: Ref<IsoDate | undefined>) {
+  const source = useDrivingSource()
+  return useQuery({
+    queryKey: [root, source.key, 'stop-order', day],
+    queryFn: () => source.getStopOrder(day.value as IsoDate),
+    enabled: computed(() => day.value !== undefined),
+  })
+}
+
+/** Saves the order of the stops. The list shows it at once; if it cannot be saved, it goes back and the screen says so. */
+export function useSetStopOrder(day: Ref<IsoDate | undefined>) {
+  const source = useDrivingSource()
+  const queryClient = useQueryClient()
+  const key = computed(() => [root, source.key, 'stop-order', day.value])
+  return useMutation({
+    mutationFn: (locations: string[]) => source.setStopOrder(day.value as IsoDate, locations),
+    retry: 0,
+    async onMutate(locations) {
+      await queryClient.cancelQueries({ queryKey: key.value })
+      const before = queryClient.getQueryData<string[]>(key.value)
+      queryClient.setQueryData(key.value, locations)
+      return { before }
+    },
+    onError(error, _locations, context) {
+      console.error('Saving the stop order failed', error)
+      queryClient.setQueryData(key.value, context?.before)
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key.value }),
+  })
+}

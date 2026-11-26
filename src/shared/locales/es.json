@@ -644,7 +644,16 @@
       "delivered": "Entregado {time}",
       "noInvoice": "Sin factura aún",
       "orders": "Ningún pedido | {n} pedido | {n} pedidos",
-      "someNoInvoice": "{n} sin factura"
+      "someNoInvoice": "{n} sin factura",
+      "reorder": "Ordenar",
+      "reorderHint": "Arrastre o use las flechas",
+      "done": "Listo",
+      "notSaved": "El orden no se guardó. Revise la señal.",
+      "drag": "Arrastrar {name}",
+      "moveUp": "Subir {name}",
+      "moveDown": "Bajar {name}",
+      "route": "Ruta en Maps",
+      "routeNext": "Siguiente parada | Siguientes {n} paradas"
     },
     "stop": {
       "map": "Mapa",

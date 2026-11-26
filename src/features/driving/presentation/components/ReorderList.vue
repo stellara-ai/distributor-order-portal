@@ -1,0 +1,133 @@
+<script setup lang="ts">
+import { ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import AppIcon from '@/shared/AppIcon.vue'
+
+/**
+ * The day's stops in the driver's order, to put in another: drag one by its handle, or move it
+ * up or down a place with the arrows. The finger keeps hold of the stop while it moves, and the
+ * others make room. Emits the new order each time a stop is let go or moved.
+ */
+const props = defineProps<{ items: { id: string; name: string; detail: string }[] }>()
+const emit = defineEmits<{ reorder: [ids: string[]] }>()
+const { t } = useI18n()
+
+const order = ref(props.items.map((item) => item.id))
+watch(
+  () => props.items.map((item) => item.id).join(),
+  () => (order.value = props.items.map((item) => item.id)),
+)
+const byId = (id: string) => props.items.find((item) => item.id === id)
+
+function move(from: number, to: number) {
+  if (to < 0 || to >= order.value.length) return
+  const next = [...order.value]
+  const [id] = next.splice(from, 1)
+  if (id === undefined) return
+  next.splice(to, 0, id)
+  order.value = next
+  emit('reorder', next)
+}
+
+// Dragging: the held stop follows the finger; passing the middle of a neighbour swaps them.
+const list = useTemplateRef<HTMLOListElement>('list')
+const dragging = ref<string>()
+const offset = ref(0)
+let startY = 0
+let before: string[] = []
+
+function rows(): HTMLElement[] {
+  return [...(list.value?.querySelectorAll<HTMLElement>(':scope > li') ?? [])]
+}
+
+function grab(event: PointerEvent, id: string) {
+  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  dragging.value = id
+  startY = event.clientY
+  offset.value = 0
+  before = [...order.value]
+}
+
+function follow(event: PointerEvent) {
+  if (!dragging.value) return
+  offset.value = event.clientY - startY
+  const index = order.value.indexOf(dragging.value)
+  const all = rows()
+  const held = all[index]
+  if (!held) return
+  const gap = 8
+  const below = all[index + 1]
+  const above = all[index - 1]
+  if (below && offset.value > below.offsetHeight / 2) {
+    swap(index, index + 1)
+    startY += below.offsetHeight + gap
+    offset.value -= below.offsetHeight + gap
+  } else if (above && offset.value < -above.offsetHeight / 2) {
+    swap(index, index - 1)
+    startY -= above.offsetHeight + gap
+    offset.value += above.offsetHeight + gap
+  }
+}
+
+function swap(from: number, to: number) {
+  const next = [...order.value]
+  const [id] = next.splice(from, 1)
+  if (id !== undefined) next.splice(to, 0, id)
+  order.value = next
+}
+
+function letGo() {
+  if (!dragging.value) return
+  dragging.value = undefined
+  offset.value = 0
+  if (order.value.join() !== before.join()) emit('reorder', order.value)
+}
+</script>
+
+<template>
+  <ol ref="list" class="space-y-2">
+    <li
+      v-for="(id, index) in order"
+      :key="id"
+      class="flex items-center gap-2 rounded-lg border border-line bg-chosen py-2 pr-2 pl-1"
+      :class="dragging === id ? 'relative z-10 shadow-float' : 'transition-transform duration-150'"
+      :style="dragging === id ? { transform: `translateY(${offset}px)` } : undefined"
+    >
+      <button
+        type="button"
+        class="flex size-12 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted active:cursor-grabbing active:bg-tap"
+        :aria-label="t('drive.stops.drag', { name: byId(id)?.name ?? '' })"
+        @pointerdown="grab($event, id)"
+        @pointermove="follow"
+        @pointerup="letGo"
+        @pointercancel="letGo"
+      >
+        <AppIcon name="grip" :size="26" />
+      </button>
+      <span class="tabular w-7 shrink-0 text-center text-lg font-bold text-brand-text">{{ index + 1 }}</span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-lg leading-snug font-semibold [overflow-wrap:anywhere]">{{ byId(id)?.name }}</span>
+        <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ byId(id)?.detail }}</span>
+      </span>
+      <button
+        type="button"
+        class="pressable flex size-12 shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap disabled:opacity-40"
+        :disabled="index === 0"
+        :aria-label="t('drive.stops.moveUp', { name: byId(id)?.name ?? '' })"
+        @click="move(index, index - 1)"
+      >
+        <AppIcon name="arrow-up" :size="22" />
+      </button>
+      <button
+        type="button"
+        class="pressable flex size-12 shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap disabled:opacity-40"
+        :disabled="index === order.length - 1"
+        :aria-label="t('drive.stops.moveDown', { name: byId(id)?.name ?? '' })"
+        @click="move(index, index + 1)"
+      >
+        <AppIcon name="arrow-down" :size="22" />
+      </button>
+    </li>
+  </ol>
+</template>

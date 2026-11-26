@@ -33,6 +33,9 @@ export function createDriverStore({ asPerson, asServer, userId, via }: { asPerso
       return z.number().parse(savedBy('Loading the truck', answer))
     },
     order: async (reference) => readOrder(asPerson, { business_id: await business(), reference }),
+    async setStopOrder(day, locations) {
+      savedBy('Saving the stop order', await asServer.rpc('set_stop_order', { p_user: userId, p_business: await business(), p_day: day, p_locations: locations }))
+    },
     async invoice(reference, revision) {
       const answer = await asServer.rpc('confirm_order', { p_user: userId, p_via: via, p_business: await business(), p_reference: reference, p_seen_revision: revision })
       savedBy('Invoicing the order', answer)

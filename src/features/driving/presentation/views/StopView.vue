@@ -6,7 +6,7 @@ import { useRouter } from 'vue-router'
 import { stopItems, stopsOf } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
-import { useDriveSessionQuery, useInvoiceOrders, useOrdersQuery, useSetLoaded } from '../../data/queries'
+import { useDriveSessionQuery, useInvoiceOrders, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import OrderAtStop from '../components/OrderAtStop.vue'
 import DriveFrame from './DriveFrame.vue'
 import { useDriveDay } from './useDriveDay'
@@ -28,7 +28,8 @@ const loading = useSetLoaded(day)
 const invoicing = useInvoiceOrders(day)
 useWakeLock()
 
-const stops = computed(() => stopsOf(orders.data.value ?? []))
+const chosen = useStopOrderQuery(day)
+const stops = computed(() => stopsOf(orders.data.value ?? [], chosen.data.value ?? []))
 const open = computed(() => stops.value.find((stop) => stop.location.id === props.place && !stop.delivered))
 const done = computed(() => stops.value.find((stop) => stop.location.id === props.place && stop.delivered))
 const location = computed(() => (open.value ?? done.value)?.location)
