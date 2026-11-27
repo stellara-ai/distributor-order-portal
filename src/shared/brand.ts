@@ -105,3 +105,15 @@ export function barMark(brand: BusinessBrand | undefined, theme: Theme): BarMark
   const wordmark = dark ? brand?.mark?.wordmarkDark : brand?.mark?.wordmark
   return { ...(brand?.mark?.icon ? { icon: brand.mark.icon } : {}), ...(wordmark ? { wordmark } : {}) }
 }
+
+/** Who the person is working for, as the top of their menu shows it: the business's name and app icon. */
+export interface BusinessBadge {
+  name: string
+  icon?: string
+}
+
+/** The badge for a business, once its name is known. */
+export function businessBadge(brand: BusinessBrand | undefined): BusinessBadge | undefined {
+  if (!brand?.name) return undefined
+  return { name: brand.name, ...(brand.mark?.icon ? { icon: brand.mark.icon } : {}) }
+}

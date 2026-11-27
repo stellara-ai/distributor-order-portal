@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { barMark, brandVariables } from '../brand'
+import { barMark, brandVariables, businessBadge } from '../brand'
 
 describe("a business's brand on screen", () => {
   it('passes every colour the business saved to the stylesheet, which adapts them to each appearance', () => {
@@ -67,6 +67,14 @@ describe('the business in the top bar', () => {
     expect(barMark({ mark: { icon: 'icon.png', wordmark: 'light.png' } }, 'dark')).toEqual({ icon: 'icon.png' })
     expect(barMark({ name: 'Mercado' }, 'light')).toEqual({})
     expect(barMark(undefined, 'light')).toEqual({})
+  })
+})
+
+describe('the business at the top of the person’s menu', () => {
+  it('shows its name and app icon, once the name is known', () => {
+    expect(businessBadge({ name: 'Mercado', mark: { icon: 'icon.png', wordmark: 'light.png' } })).toEqual({ name: 'Mercado', icon: 'icon.png' })
+    expect(businessBadge({ name: 'Mercado' })).toEqual({ name: 'Mercado' })
+    expect(businessBadge({ primary: '#1a4d8f' })).toBeUndefined()
   })
 })
 

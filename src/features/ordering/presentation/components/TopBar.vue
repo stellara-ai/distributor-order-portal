@@ -80,7 +80,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-lg bg-on-bar" aria-hidden="true" />
       </RouterLink>
       <!-- On the narrowest screens the cart takes its place, so the location can be read; every list still has it. -->
-      <ProfileMenu :class="cart ? '@max-[18rem]/app:hidden' : ''" :person="person" show-start-view />
+      <ProfileMenu :class="cart ? '@max-[18rem]/app:hidden' : ''" :person="person" :business="businessName ? { name: businessName, icon: businessMark?.icon } : undefined" show-start-view />
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
     <!-- A phone's bar is one row: the title is read aloud there but not shown. -->

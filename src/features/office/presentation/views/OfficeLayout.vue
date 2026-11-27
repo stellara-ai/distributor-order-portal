@@ -5,6 +5,7 @@ import type { RouteLocationRaw } from 'vue-router'
 import { useBusinessBrand } from '@/shared/barMark'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
 import AppIcon from '@/shared/AppIcon.vue'
+import { businessBadge } from '@/shared/brand'
 import BusinessName from '@/shared/BusinessName.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
@@ -65,7 +66,7 @@ const mark = useBusinessBrand(() => session.data.value?.brand)
         >
           <AppIcon name="truck" />
         </RouterLink>
-        <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person">
+        <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person" :business="businessBadge(session.data.value?.brand)">
           <template #links="{ close }">
             <RouterLink :to="{ name: 'office-settings' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
               <AppIcon name="settings" :size="20" />
