@@ -1,11 +1,11 @@
 ---
 name: frontend-architecture
-description: "House rules for how a Vue or React app is laid out: feature folders and what may import what, one data-access layer between components and the API, one home each for server state, global client state and local state, when a component must be split, and how inputs behave on touch devices (search drawers, keeping the focused field above the keyboard, bars anchored to the keyboard). Use when scaffolding a new Vue or React project (including from an empty folder), adding a feature or screen, deciding where a file, store, composable or hook belongs, refactoring structure, reviewing or auditing frontend code architecture, or migrating an existing Vue or React app to these rules in stages. Reads package.json to pick Vue or React and loads the matching framework skills. Not for visual design, styling, animation or accessibility review in general, and not for backend, database or API design: production-app-blueprint sets those."
+description: "House rules for how a Vue or React app is laid out: feature folders and what may import what, one data-access layer between components and the API, one home each for server state, global client state and local state, when a component must be split, how inputs behave on touch devices (search drawers, keeping the focused field above the keyboard, bars anchored to the keyboard), how screens move, the states every data area and action button shows (loading, empty, error, refreshing, busy), and where actions, sheets and notices sit, with the motion standard (Emil Kowalski's skills, Vaul's sheets). Use when scaffolding a new Vue or React project (including from an empty folder), adding a feature or screen, deciding where a file, store, composable or hook belongs, refactoring structure, reviewing or auditing frontend code architecture, or migrating an existing Vue or React app to these rules in stages, or deciding how a screen loads, reports an error, confirms an action or opens a sheet. Reads package.json to pick Vue or React and loads the matching framework skills. Not for visual design, styling or accessibility review in general (Impeccable and the Emil Kowalski skills cover how a screen looks and the detail of each motion), and not for backend, database or API design: production-app-blueprint sets those."
 ---
 
 # Frontend architecture
 
-Version: v2.0 · 2026-11-26 (v2.0: rule 6, inputs on touch devices; v1.0: first version: five rules, scaffold, review and retrofit modes) · Decisions: `DECISIONS.md` in the stellara-skills repo.
+Version: v3.1 · 2026-11-27 (v3.1: rules 8 and 9 trimmed to what must exist and where, their detail in `references/ui-states.md`; v3.0: rules 7 to 9, moving between screens, UI states and feedback, placement, sheets and motion; v2.0: rule 6, inputs on touch devices; v1.0: first version: five rules, scaffold, review and retrofit modes) · Decisions: `DECISIONS.md` in the stellara-skills repo.
 
 How a Vue or React app is laid out, so that any feature can be changed, moved or deleted without reading the others. The rules are few and each has a reason; apply the reason when a case does not fit the wording.
 
@@ -13,6 +13,7 @@ How a Vue or React app is laid out, so that any feature can be changed, moved or
 
 - **Above it:** `production-app-blueprint` sets the four layers, use cases as the only write path, validation, the single error shape and the Definition of Done. This skill is its front-end detail and never overrides it. A project's own CLAUDE.md overrides both.
 - **Below it:** the framework skills (`vue-best-practices` and `vue-pinia-best-practices`; a React skill if one is installed) decide how a component, composable, hook, store or test is written. This skill decides only where things live and what may import what.
+- **Beside it, for motion:** Emil Kowalski's skills (`emilkowalski/skills`: `animate`, `gestures`, `emil-design-eng`, `choreograph`, `review-animations`) are the standard for how anything moves. Rules 7 and 9 say what moves and where it is built; those skills set each motion's detail.
 - **Not here:** visual design, component internals, testing technique, anything on the server.
 
 ## Step 1: find the framework
@@ -40,7 +41,7 @@ The framework skills' examples sometimes fetch inside a component or a store, or
 | "Review", "audit", "check the architecture" | Review | `references/review-checklist.md` |
 | An existing app that does not follow the rules | Retrofit | `references/retrofit.md`. If the project has a migration file, read it first and resume from it |
 
-## The seven rules
+## The nine rules
 
 ### 1. Feature folders, and one direction for imports
 
@@ -150,6 +151,33 @@ Screens change the way native apps do, from one shared route stage installed onc
 
 **Why:** people know these motions from every app on their phone; they say "deeper" and "back" without words. Built once and driven by the routes, every new screen moves correctly on its first day, and no screen drifts into a motion of its own.
 
+### 8. UI states and feedback: five states, one button, built once
+
+Every area of a screen fed by the server, and every button that waits for it, says what is happening the same way on every screen, through pieces built once in `shared/`. A screen uses them; it never draws its own loading line or borrows another screen's words.
+
+- **Loaders:** chosen by the wait and whether the layout is known; shown only after 250 ms and, once shown, for at least 400 ms, through one timing helper.
+- **Five states for every data area:** loading, loaded, empty (with the next step), error (with Try again), refreshing. **An error never replaces data:** a failed refresh keeps it on screen with a notice; the error state is only for an area with nothing to show.
+- **One async button** for every action that waits: off at once, busy for screen readers, a spinner with its words (alone when icon-only), never changing size.
+- **Errors inline,** beside what failed, mapped once to one error shape with one message per language. Notices only for Undo, Saved and Sent.
+- **Offline:** what is on screen stays readable; only actions safe to repeat, with an ID made on the device, wait for the signal; money and numbering are blocked with a reason.
+
+`references/ui-states.md` has the loader table, the button and notice detail, the building blocks with their interfaces, and the checks.
+
+**Why:** a loading line written per screen drifts (one screen ends up saying "Loading orders…" over settings), a blanked list after a failed refresh hides what the person was looking at, and a button that does not change when pressed gets pressed twice. One set of pieces makes every new screen behave correctly on its first day.
+
+### 9. Placement, sheets and motion
+
+On a phone, placement follows the thumb, and things move the way the phone's own apps do.
+
+- **The main action** sits in one sticky bottom action bar, with a slot kept for a command or microphone button. Information and rare actions at the top; destructive actions away from common ones.
+- **Confirms and choices are bottom sheets on a phone,** safe choice nearest the thumb; never a centered confirm on a phone.
+- **Targets at least 44 by 44 points;** safe areas from one shared utility.
+- **Notices float in one place,** above whatever bar is at the bottom.
+- **One sheet component the app owns,** with Vaul's motion inside it and the library behind it swappable; screens use only that component. Every gesture has a visible alternative.
+- **Motion is small,** confirms an action, never makes anyone wait, runs on transform and opacity, and is off under reduced motion. Its detail comes from the Emil Kowalski skills; the sheet's values are in `references/ui-states.md`.
+
+**Why:** a phone is held in one hand; what is pressed most must be where the thumb already is, and what moves must move as the rest of the phone does, or the app feels like a website. A sheet built once, with its motion inside, means no screen invents its own.
+
 ## The lint config carries rules 1, 2 and 4
 
 `references/lint-boundaries.md` holds the ESLint config that enforces the import directions, the single API layer and the no-store-in-components rule. Scaffold installs it as errors; retrofit installs it as warnings and tightens it step by step. When lint and this file disagree, fix the config and say so; do not silence a rule in a file without an approved exception.
@@ -157,10 +185,6 @@ Screens change the way native apps do, from one shared route stage installed onc
 ## When a rule does not fit
 
 Say which rule, what it would cost to follow here, and what you propose instead. Do not bend it silently and do not force it. If the person agrees, record the exception where the project keeps its decisions (in a retrofit, the migration file's exceptions table), with the reason and what would make it worth revisiting. Review mode skips recorded exceptions and reports how many it skipped.
-
-### This project's exceptions
-
-Recorded in `docs/frontend-migration.md`, "Exceptions (approved by the owner)": FA-EX-001 (`@core` beside the server code), FA-EX-002 (the draft order in Pinia), FA-EX-003 (the prototypes), and FA-EX-004 (one flat `src/shared` folder instead of `shared/ui` and `shared/lib`, 2026-11-27).
 
 ## Finishing any task in this skill
 

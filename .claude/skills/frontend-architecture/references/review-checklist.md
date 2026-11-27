@@ -49,6 +49,26 @@ Mark each check pass, fail or not applicable with the reason. A check you did no
 - [ ] The viewport meta tag has `interactive-widget=resizes-content`; no `100vh` or `h-screen` for full-height layouts
 - [ ] The screens were tried on iPhone Safari, iPhone Chrome and Android Chrome with the keyboard open, including a search with no results. If not, report "not run", never "pass"
 
+**Moving between screens (rule 7)**
+- [ ] One shared route stage moves every screen; every route sets `meta.depth`, and screens under one tab bar share `meta.tabs`; no screen animates its own arrival
+- [ ] Back to a list shows the item last opened chosen and in view, kept in the URL
+- [ ] Checklists mark a tapped row in place and settle it about a second after the last tap, with Undo, through the shared list transition and hold helper
+
+**UI states and feedback (rule 8)**
+- [ ] Every data area uses the shared region pieces: loading (after 250 ms, at least 400 ms), loaded, empty with a next step, error with Try again, refreshing; no screen writes its own loading line or borrows another screen's words
+- [ ] A refresh that fails keeps the data on screen with a "could not refresh" notice; the error state appears only with nothing to show
+- [ ] Every button that waits uses the shared async button: off at once, `aria-busy`, spinner with words (alone when icon-only), fixed size, inline error on failure
+- [ ] Errors are shown inline beside what failed; notices only for Undo, Saved and Sent; failed actions mapped to the one error shape
+- [ ] Offline: only actions safe to repeat, with a device-made ID, are kept for later; money and numbering are blocked with a reason
+- [ ] Each state was seen on a slow network and offline, in each language. If not, report "not run", never "pass"
+
+**Placement, sheets and motion (rule 9)**
+- [ ] The main action is in the one sticky bottom action bar (safe area, keyboard aware, command slot); destructive actions are away from common ones
+- [ ] Confirms and choices are bottom sheets on a phone, safe choice nearest the thumb; no centered confirm on a phone
+- [ ] Targets at least 44 by 44 points with space between; safe areas from one shared utility
+- [ ] Every sheet and drawer goes through the one sheet component with Vaul's motion (0.5 s, `cubic-bezier(0.32, 0.72, 0, 1)`, drag to dismiss at 25 % or 0.4 px/ms, the screen behind scaled back); every gesture has a visible alternative
+- [ ] Motion runs on transform and opacity, confirms an action, never makes anyone wait, and is off under reduced motion
+
 **Enforcement**
 - [ ] The house lint config is installed, and at what level (errors, or warnings with a ratchet)
 - [ ] The project's CLAUDE.md states the rules

@@ -3,11 +3,11 @@
   "skills": {
     "frontend-architecture": {
       "source": "stellara-ai/stellara-skills",
-      "ref": "frontend-v2.0.0",
-      "commit": "fb4252526431dba0ba8c6580a36e7ce764e3e961",
+      "ref": "frontend-v3.1.0",
+      "commit": "d04c82c312f99ca44afd53ec7ff1fa83ad89d44b",
       "sourceType": "github",
       "skillPath": "skills/engineering/frontend-architecture/SKILL.md",
-      "computedHash": "880e898f919727585cc01dd845d65732d38f1c91fd5144ded309b30a3c381d9b"
+      "computedHash": "aec5d5f43df066ad01e110994114097a521b0bc06764f5adab62b0bc224a4094"
     },
     "vue-best-practices": {
       "source": "vuejs-ai/skills",

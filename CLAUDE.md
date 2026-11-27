@@ -152,7 +152,7 @@ The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready
 Single-context. Terms are in `docs/architecture.md`, "Words used in the code"; decisions are in `docs/decisions.md`. See `docs/agents/domain.md`.
 
 <!-- stellara-frontend:start -->
-<!-- stellara-frontend: mode=internal tag=frontend-v2.0.0 frameworks=vue -->
+<!-- stellara-frontend: mode=internal tag=frontend-v3.1.0 frameworks=vue -->
 ## Frontend architecture
 
 This project follows fixed rules for how its Vue or React code is laid out. Once the lint config is in place (`eslint.architecture.js`), lint enforces most of them. Use the `frontend-architecture` skill for structure questions, new features and architecture reviews.
@@ -172,16 +172,24 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 - A component in `components/` takes props and emits events. It imports no query and no store.
 - About 200 lines in a file, 100 in a template, or 7 props is a prompt to ask whether it is doing two jobs.
 
-**Moving between screens**
-- One shared stage moves every screen, as a phone's apps do: `RouteStage` in `src/shared/RouteStage.vue`, the rules in `src/shared/routeMotion.ts`. Each route sets `meta.depth` (a list 0, what it opens 1); screens under one tab bar share `meta.tabs` and change in place. A screen never animates its own arrival.
-- Back to a list shows the row last opened chosen (`ui-chosen`) and in view, kept in the URL.
-- A checklist marks a tapped row where it is, then about a second after the last tap slides it to where done rows go, with a short Undo: the `ui-list` transition in `src/assets/main.css` and the hold helper `useSettling` (now in the driver's Load screen; moved to `src/shared` when a second screen needs it).
-
 **Inputs on touch devices**
 - An input that filters or reveals results below it (search, add a product, pick a customer or location) opens in the shared full-screen drawer, input at the top, a search over a whole page's list included; the results keep a minimum height and say "No match for '{query}'" when empty.
 - Every other field stays in place; the one shared keep-visible helper keeps it above the keyboard. Number fields use `inputmode="decimal"`.
 - Bottom-anchored inputs (chat, command bar) follow `visualViewport`. The viewport meta has `interactive-widget=resizes-content`; heights use `dvh`, never `vh`.
 - Try each screen on iPhone Safari, iPhone Chrome and Android Chrome with the keyboard open, including a search with no results.
+
+**Moving between screens**
+- One shared route stage moves every screen, as a phone's apps do. Each route sets `meta.depth` (a list 0, what it opens 1); screens under one tab bar share `meta.tabs` and change in place. A screen never animates its own arrival.
+- Back to a list shows the row last opened chosen and in view, kept in the URL. A checklist marks a tapped row in place, then settles it about a second after the last tap, with Undo.
+
+**Loading, errors and buttons**
+- Every data area uses the shared region pieces: a skeleton after 250 ms (at least 400 ms once shown), empty with a next step, error with Try again only when there is nothing to show; a failed refresh keeps the data under a "could not refresh" notice.
+- Every button that waits uses the shared async button: off at once, `aria-busy`, a spinner with its words (alone when icon-only), never changing size.
+- Errors are inline beside what failed. Notices only for Undo, Saved and Sent. Offline, only actions safe to repeat (with a device-made ID) wait for the signal.
+
+**Placement, sheets and motion**
+- The main action sits in the one sticky bottom action bar. Confirms are bottom sheets on a phone, safe choice nearest the thumb. Targets at least 44 by 44 points.
+- Every sheet and drawer goes through the one sheet component, with Vaul's motion (0.5 s, `cubic-bezier(0.32, 0.72, 0, 1)`, drag to dismiss, the screen behind scaled back). Motion follows Emil Kowalski's skills and is off under reduced motion.
 
 ### Framework skills: house rules win
 
@@ -197,4 +205,8 @@ Where `vue-best-practices` or `vue-pinia-best-practices` disagrees with the rule
 The skills are committed in this project, so a fresh clone needs no install step.
 <!-- stellara-frontend:end -->
 
-The shared pieces for touch inputs here: `SheetDialog` with `search` is the full-screen drawer (field in its `pinned` slot), and `useKeepFocusedVisible` in `src/shared/keepFocusedVisible.ts` is the keep-visible helper, installed once in `App.vue`. No bottom-anchored input exists yet.
+**Where these live in this project** (all in `src/shared`, one flat folder: exception FA-EX-004; every exception is in `docs/frontend-migration.md`, "Exceptions (approved by the owner)"):
+- Screens: `RouteStage.vue` with the rules in `routeMotion.ts`; the chosen row is `ui-chosen` (`ui-chosen-card` on a rounded card); the checklist is the `ui-list` transition in `src/assets/main.css` with the hold helper `useSettling` (in the driver's Load screen; moved to `src/shared` when a second screen needs it).
+- Touch inputs: `SheetDialog` with `search` is the full-screen drawer (field in its `pinned` slot); `useKeepFocusedVisible` in `keepFocusedVisible.ts` is the keep-visible helper, installed once in `App.vue`. No bottom-anchored input exists yet.
+- Loading and errors: `useRegion`/`regionOf` (`region.ts`), `AsyncRegion`, `RegionNotice`, `useShownAfter`, `SkeletonShapes`, `LoadingSpinner`, `AsyncButton`, `toProblem` (`problem.ts`); shared words under `common` in the locale files. The plan and its progress: `docs/ui-states-plan.md`.
+- Sheets and bars: `SheetDialog` (bottom sheet on a phone, centered dialog wider; `header` slot), `SideDrawer` (from the right), `ConfirmSheet`; `vaul-vue` is used only inside `SheetDialog` and `SideDrawer`. `BottomActionBar` (notice slot, reserved `command` slot) and `NoticeHost` (`#notice-host`, placed by `useBottomChrome`).
