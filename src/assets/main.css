@@ -8,7 +8,7 @@
  * var(--brand-*) directly, so the values follow the appearance and the business.
  */
 :root {
-  --brand-primary: var(--business-primary, #5b4cd9);
+  --brand-primary: var(--business-primary, #7c3aed);
   --brand-contrast: var(--business-on-primary, #ffffff);
   /* The colour of main buttons. */
   --brand-action: var(--brand-primary);
@@ -21,6 +21,8 @@
   --brand-bar: var(--business-bar, var(--color-ground));
   --brand-on-bar: var(--business-on-bar, var(--color-ink));
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
+  /* The page's background: the business's own in light appearance, when it has set one. Dark and high contrast set their own below. */
+  --color-ground: var(--business-ground, #f5f5f7);
 }
 
 @theme inline {
@@ -606,6 +608,7 @@ html:has(.office-desk) {
 
 /* High contrast only: the bold labels, lines and boxes the calm appearances leave out. */
 @custom-variant hc (&:where(:root[data-theme="contrast"] *));
+@custom-variant dark (&:where(:root[data-theme="dark"] *));
 
 /* A label over a column, a field or a group: plain and quiet, printed capitals in high contrast. */
 @utility quiet-label {

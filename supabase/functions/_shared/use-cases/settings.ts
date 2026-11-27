@@ -8,7 +8,7 @@
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
-import { type Editor, planChange, sectionStates, type SettingFacts, type SettingKey, type SettingValues, setupProgress } from '../core/settings.ts'
+import { type BrandImage, brandImages, type Editor, planChange, sectionStates, type SettingFacts, type SettingKey, type SettingValues, setupProgress } from '../core/settings.ts'
 import { parsed } from './chefOrders.ts'
 import { type Image, imageFrom } from './recordDelivery.ts'
 
@@ -20,11 +20,11 @@ export interface SettingsStore {
   read(): Promise<{ values: BusinessValues; facts: SettingFacts; onboarded: boolean }>
   /** Writes the new values in one step, with what they were for the audit record; marks setup complete once. */
   save(values: BusinessValues, before: BusinessValues, onboarded: boolean): Promise<void>
-  /** Keeps a logo, wordmark or icon in the business's public folder. Gives its path. */
+  /** Keeps a logo, wordmark (each for light or dark screens) or icon in the business's public folder. Gives its path. */
   keepBrandImage(kind: BrandImage, image: Image): Promise<string>
 }
 
-export type BrandImage = 'logo' | 'wordmark' | 'icon'
+export type { BrandImage }
 
 export async function readSettings(store: SettingsStore): Promise<{ editor: Editor; values: BusinessValues; facts: SettingFacts; onboarded: boolean }> {
   const editor = await store.editor()
@@ -53,7 +53,8 @@ export async function changeSettings(store: SettingsStore, input: unknown): Prom
     if (!plan.ok) throw new RefusedError(plan.refusal === 'not_allowed' ? 'not_allowed' : 'invalid', plan.refusal)
     if (plan.confirm && !confirmed) throw new RefusedError('needs_confirmation')
     if (!(plan.key in before)) before[plan.key] = plan.from
-    after[plan.key] = plan.to
+    // A cleared setting is sent as null, so the database removes it.
+    after[plan.key] = plan.to === undefined ? null : plan.to
     current = { business: { ...current.business, [plan.key]: plan.to } }
   }
   const progress = setupProgress(sectionStates(current, facts))
@@ -71,7 +72,7 @@ function pngSize(bytes: Uint8Array): { width: number; height: number } {
   return { width: view.getUint32(16), height: view.getUint32(20) }
 }
 
-const imageInput = z.object({ kind: z.enum(['logo', 'wordmark', 'icon']), data: z.string().min(1).max(1_500_000) })
+const imageInput = z.object({ kind: z.enum(brandImages), data: z.string().min(1).max(1_500_000) })
 
 /**
  * Keeps the business's logo, wordmark or app icon and sets it. A PNG or JPG up to 1 MB; the app

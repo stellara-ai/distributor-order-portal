@@ -5,6 +5,7 @@ import { computed, type Ref } from 'vue'
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
+import type { BrandImage } from '@core/settings'
 import { UndoExpiredError } from '@core/orderStatus'
 
 import type { OfficeOrder } from '../model'
@@ -304,7 +305,7 @@ export function useBrandImage() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ kind, file }: { kind: 'logo' | 'wordmark' | 'icon'; file: File }) => source.setBrandImage(kind, file),
+    mutationFn: ({ kind, file }: { kind: BrandImage; file: File }) => source.setBrandImage(kind, file),
     retry: 0,
     onError: (error) => console.error('Keeping the image failed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),

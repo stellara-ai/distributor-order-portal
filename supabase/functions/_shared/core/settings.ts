@@ -9,6 +9,7 @@
 
 import * as z from 'zod'
 
+import { readableGround } from './contrast.ts'
 import { deliverySetting } from './deliverySetting.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. */
@@ -24,6 +25,10 @@ const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const text = (max: number) => z.string().trim().min(1).max(max)
 const path = z.string().min(1).max(300)
 
+/** The business's images: a logo and a wordmark for light screens and for dark ones, and the app icon. */
+export const brandImages = ['logo', 'logoDark', 'wordmark', 'wordmarkDark', 'icon'] as const
+export type BrandImage = (typeof brandImages)[number]
+
 interface Spec {
   section: SectionId
   schema: z.ZodType
@@ -35,6 +40,8 @@ interface Spec {
   risky?: boolean
   /** Needed before the business takes orders, when it shows. */
   required?: boolean
+  /** May be cleared (a value of null), so the default applies again: Stellara's look for a brand setting. */
+  clearable?: boolean
   /** Shown only when this holds; a hidden setting keeps its value and is never missing. */
   shownWhen?: (get: (key: string) => unknown) => boolean
 }
@@ -50,13 +57,17 @@ const specs = {
   'business.timeZone': { section: 'business', schema: text(64), default: 'America/New_York', levels: business, editors: office },
   'business.documentLanguage': { section: 'business', schema: z.enum(['en', 'es']), default: 'en', levels: ['business', 'client'], editors: office },
 
-  'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office },
-  'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office },
-  'brand.logo': { section: 'brand', schema: path, levels: business, editors: office },
-  'brand.wordmark': { section: 'brand', schema: path, levels: business, editors: office },
-  'brand.icon': { section: 'brand', schema: path, levels: business, editors: office },
+  'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  /** The page's background in light appearance; dark and high contrast keep their own. Light enough for the page's text to read. */
+  'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), levels: business, editors: office, clearable: true },
+  'brand.logo': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
+  'brand.logoDark': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
+  'brand.wordmark': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
+  'brand.wordmarkDark': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
+  'brand.icon': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
   /** The name under the app's icon on a phone; the first word of the business's name until set. */
-  'brand.appName': { section: 'brand', schema: text(12), levels: business, editors: office },
+  'brand.appName': { section: 'brand', schema: text(12), levels: business, editors: office, clearable: true },
 
   'invoices.numbering': { section: 'invoices', schema: z.enum(['shared', 'per_client']), default: 'shared', levels: business, editors: office, risky: true },
   'invoices.firstNumber': {
@@ -178,6 +189,7 @@ export type ChangePlan =
       key: SettingKey
       level: Level
       from: unknown
+      /** Undefined when the change clears the setting. */
       to: unknown
       /** Ask before saving: it is about money or numbering. */
       confirm: boolean
@@ -198,7 +210,9 @@ export function planChange(values: SettingValues, change: SettingChange, editor:
   if (!spec.editors.includes(editor)) return { ok: false, refusal: 'not_allowed' }
   if (!spec.levels.includes(level)) return { ok: false, refusal: 'wrong_level' }
   if (!isShown(values, change.key)) return { ok: false, refusal: 'not_shown' }
-  const parsed = spec.schema.safeParse(change.value)
+  // Null clears a setting that may be cleared; its default applies again.
+  const clearing = change.value === null && spec.clearable === true
+  const parsed = clearing ? { success: true as const, data: undefined } : spec.schema.safeParse(change.value)
   if (!parsed.success) return { ok: false, refusal: 'invalid' }
 
   const after: SettingValues = { ...values, [level]: { ...values[level], [change.key]: parsed.data } }

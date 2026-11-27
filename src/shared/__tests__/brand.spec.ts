@@ -46,4 +46,9 @@ describe("a business's brand on screen", () => {
     expect(brandVariables({ primary: '#1a4d8f' })['--business-text']).toBeUndefined()
     expect(brandVariables({ primary: '#ffd400', onPrimary: '#000000' })['--business-on-primary']).toBe('#000000')
   })
+
+  it('sets the page’s background only when its text still reads on it', () => {
+    expect(brandVariables({ background: '#FBF7EF' })['--business-ground']).toBe('#fbf7ef')
+    expect(brandVariables({ background: '#333333' })['--business-ground']).toBeUndefined()
+  })
 })

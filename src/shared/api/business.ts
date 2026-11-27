@@ -15,6 +15,7 @@ const branding = z.object({
   onBar: z.string().optional(),
   barDark: z.string().optional(),
   onBarDark: z.string().optional(),
+  background: z.string().optional(),
 })
 const businessRow = z.object({
   id: z.string(),

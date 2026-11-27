@@ -4,11 +4,11 @@ description: The count sheet a kitchen already fills in, made live, and the offi
 colors:
   # Light appearance. The brand and bar entries are fallbacks: a business sets its own (see Colors).
   on-brand: "#ffffff"
-  brand: "#5b4cd9"
-  brand-text: "#5b4cd9"
-  brand-tint: "color-mix(in oklab, #5b4cd9 7%, #f5f5f7)"
-  brand-press: "color-mix(in oklab, #5b4cd9 82%, black)"
-  brand-edge: "#5b4cd9"
+  brand: "#7c3aed"
+  brand-text: "#7c3aed"
+  brand-tint: "color-mix(in oklab, #7c3aed 7%, #f5f5f7)"
+  brand-press: "color-mix(in oklab, #7c3aed 82%, black)"
+  brand-edge: "#7c3aed"
   bar: "#f5f5f7"
   on-bar: "#1d1d1f"
   bar-press: "color-mix(in oklab, #f5f5f7 86%, black)"
@@ -136,7 +136,7 @@ One system serves two surfaces. Ordering (`src/features/ordering/presentation`) 
 
 **Key Characteristics:**
 - A cool light ground with white cards, and dark and high contrast appearances.
-- Each business's colours arrive as variables; Stellara's indigo is only the base.
+- Each business's colours arrive as variables; Stellara's electric violet (#7c3aed) is only the base.
 - Rows in cards under quiet headings, with numbers that line up in columns.
 - One corner radius, two weights, one soft shadow.
 - The total and the next step stay pinned together.
@@ -150,7 +150,7 @@ Six CSS variables carry a business's colours. They come from the database with t
 
 | Business variable | Base when not set | Becomes | Used for |
 |---|---|---|---|
-| `--business-primary` | Stellara indigo (`brand`) | `--brand-primary` | Source of every brand derivation |
+| `--business-primary` | Stellara's electric violet (`brand`) | `--brand-primary` | Source of every brand derivation |
 | `--business-on-primary` | `on-brand` | `--brand-contrast` | Text and icons on the brand colour |
 | `--business-bar` | the page's `ground` | `--brand-bar`, light and high contrast | Top bar and phone status bar |
 | `--business-on-bar` | `ink` | `--brand-on-bar`, light and high contrast | Text and icons on the top bar |

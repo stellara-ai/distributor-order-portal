@@ -2,7 +2,7 @@ import { cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
 import { RefusedError } from '@core/orderInput'
-import { planChange, type SettingValues } from '@core/settings'
+import { type BrandImage, planChange, type SettingValues } from '@core/settings'
 import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
@@ -176,7 +176,7 @@ export function createOfficePrototypeSource(
 
   // Brand images for this tab, shown from the file itself.
   const brandImages = new Map<string, string>()
-  async function keepBrandImage(kind: 'logo' | 'wordmark' | 'icon', file: File) {
+  async function keepBrandImage(kind: BrandImage, file: File) {
     if (file.size > 1_048_576) throw new RefusedError('invalid', 'too_large')
     if (kind === 'icon' && file.type !== 'image/png') throw new RefusedError('invalid', 'icon_png')
     const path = `demo/${kind}-${crypto.randomUUID()}`

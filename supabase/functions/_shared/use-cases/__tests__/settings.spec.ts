@@ -68,11 +68,25 @@ function png(width: number, height: number): string {
   return btoa(String.fromCharCode(...bytes))
 }
 
+describe('using the default look', () => {
+  it('sends a cleared brand setting as null, so the database removes it', async () => {
+    const store = storeWith({ ...ready, 'brand.logo': 'biz/logo-1.png' })
+    await changeSettings(store, { changes: [{ key: 'brand.logo', value: null }] })
+    expect(store.save).toHaveBeenCalledWith({ 'brand.logo': null }, { 'brand.logo': 'biz/logo-1.png' }, false)
+  })
+})
+
 describe('brand images', () => {
   it('keeps a logo and sets it', async () => {
     const store = storeWith(ready)
     await expect(setBrandImage(store, { kind: 'logo', data: png(800, 200) })).resolves.toEqual({ path: 'biz/logo-1.png' })
     expect(store.save).toHaveBeenCalledWith({ 'brand.logo': 'biz/logo-1.png' }, { 'brand.logo': undefined }, false)
+  })
+
+  it('keeps a logo for dark screens apart from the light one', async () => {
+    const store = storeWith(ready)
+    await expect(setBrandImage(store, { kind: 'logoDark', data: png(800, 200) })).resolves.toEqual({ path: 'biz/logoDark-1.png' })
+    expect(store.save).toHaveBeenCalledWith({ 'brand.logoDark': 'biz/logoDark-1.png' }, { 'brand.logoDark': undefined }, false)
   })
 
   it('takes only a square PNG of at least 512 for the app icon, and refuses what is not an image', async () => {
