@@ -58,10 +58,40 @@ export function readableOnWhite(hex: string): string {
   return INK
 }
 
-/** What a business's two colors become on screen, and whether either needed help to read. */
+/** A second color strong enough to mark a chosen tab or a link on a light page: 3 to 1 against white. */
+export function showsOnWhite(hex: string): boolean {
+  return HEX.test(hex) && contrast(hex, WHITE) >= 3
+}
+
+/** Hue (0 to 360), saturation and lightness (0 to 1). */
+function hsl(hex: string): [number, number, number] {
+  const [r, g, b] = channels(hex).map((part) => part / 255) as [number, number, number]
+  const max = Math.max(r, g, b)
+  const min = Math.min(r, g, b)
+  const lightness = (max + min) / 2
+  if (max === min) return [0, 0, lightness]
+  const delta = max - min
+  const saturation = delta / (1 - Math.abs(2 * lightness - 1))
+  const hue = max === r ? ((g - b) / delta) % 6 : max === g ? (b - r) / delta + 2 : (r - g) / delta + 4
+  return [(hue * 60 + 360) % 360, saturation, lightness]
+}
+
+/**
+ * A color a person could take for "problem" (red) or "waiting" (amber) on a link or a tab: a
+ * clear red, orange or amber. Pale, greyed and very dark tones are not.
+ */
+export function nearStateColor(hex: string): boolean {
+  if (!HEX.test(hex)) return false
+  const [hue, saturation, lightness] = hsl(hex)
+  return saturation >= 0.5 && lightness >= 0.25 && lightness <= 0.7 && (hue >= 345 || hue <= 50)
+}
+
+/** What a business's two colors become on screen, and whether either needed help to read. The bar's color is the second (secondary) color. */
 export function brandColors(primary: string | undefined, bar: string | undefined) {
   return {
     ...(primary ? { onPrimary: textOn(primary), text: readableOnWhite(primary), primaryAdjusted: readableOnWhite(primary) !== primary.toLowerCase() } : {}),
     ...(bar ? { onBar: textOn(bar) } : {}),
+    // The second color marks chosen tabs and links only where it shows on a light page; else the main color does.
+    ...(bar && showsOnWhite(bar) ? { onSecondary: textOn(bar), secondaryText: readableOnWhite(bar) } : {}),
   }
 }

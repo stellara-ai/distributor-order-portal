@@ -41,7 +41,7 @@ const open = computed(() => props.desk || props.needed || opened.value)
     >
       <AppIcon name="calendar" :size="20" class="shrink-0" />
       <span class="min-w-0 flex-1 font-bold">{{ summary }}</span>
-      <span class="shrink-0 text-sm font-semibold text-brand-text">{{ opened ? t('order.delivery.close') : t('order.delivery.change') }}</span>
+      <span class="shrink-0 text-sm font-semibold text-secondary-text">{{ opened ? t('order.delivery.close') : t('order.delivery.change') }}</span>
     </button>
     <div v-show="open" :id="id" :class="desk || needed ? '' : 'mt-3'">
       <slot />

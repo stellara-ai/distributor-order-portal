@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { readableGround } from '@core/contrast'
+import { nearStateColor, readableGround, showsOnWhite } from '@core/contrast'
 import { appShortName } from '@core/installName'
 import { RefusedError } from '@core/orderInput'
 import type { BrandImage, SettingKey } from '@core/settings'
@@ -16,7 +16,8 @@ import SettingText from '../components/settings/SettingText.vue'
 import UseDefault from '../components/settings/UseDefault.vue'
 
 /**
- * The business's look: its colors and the page's background, previewed as its people will see
+ * The business's look: its main and secondary colors (the secondary is the top bar's, and marks the
+ * chosen tab and links) and the page's background, previewed as its people will see
  * them, and its logo and wordmark (each for light and for dark screens) and app icon. A background
  * too dark for the page's text is refused here and again on the server. The app never shows a logo in the top bar; the logo is for invoices and
  * the sign-in page, the icon for the phone's home screen.
@@ -36,6 +37,12 @@ const url = (key: SettingKey) => {
 }
 const primary = computed(() => text('brand.primary'))
 const bar = computed(() => text('brand.bar'))
+/** Said of the second color, which is saved either way: it looks like a status, or is too light to mark tabs and links. */
+const secondaryWarning = computed(() => {
+  if (!bar.value) return undefined
+  if (nearStateColor(bar.value)) return t('businessSettings.brand.likeStatus')
+  return showsOnWhite(bar.value) ? undefined : t('businessSettings.brand.tooLightForLinks')
+})
 const background = computed(() => text('brand.background'))
 const tooDark = ref(false)
 
@@ -92,7 +99,7 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
         <UseDefault v-if="primary" @clear="clear('brand.primary')" />
       </div>
     </SettingRow>
-    <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']">
+    <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']" :warning="secondaryWarning">
       <div class="flex flex-wrap items-center gap-3">
         <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="color('brand.bar', ($event.target as HTMLInputElement).value)" />
         <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="color('brand.bar', $event)" />

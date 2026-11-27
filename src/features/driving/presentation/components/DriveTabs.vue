@@ -35,7 +35,7 @@ const tabs = computed<{ name: string; icon: IconName; label: string }[]>(() => [
         >
           <span
             class="flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-150"
-            :class="isExactActive ? 'bg-brand-tint text-brand-text hc:bg-ink hc:text-ground' : ''"
+            :class="isExactActive ? 'bg-secondary-tint text-secondary-text hc:bg-ink hc:text-ground' : ''"
           >
             <AppIcon :name="tab.icon" :size="26" />
           </span>

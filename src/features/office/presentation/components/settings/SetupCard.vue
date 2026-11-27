@@ -16,7 +16,7 @@ const { t } = useI18n()
     <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-well" aria-hidden="true">
       <div class="h-full rounded-full bg-brand transition-[width] duration-300" :style="{ width: `${(done / total) * 100}%` }" />
     </div>
-    <RouterLink v-if="next" :to="next.to" class="pressable mt-3 -mx-1 flex min-h-11 items-center rounded-lg px-1 font-semibold text-brand-text underline-offset-4 hover:underline">
+    <RouterLink v-if="next" :to="next.to" class="pressable mt-3 -mx-1 flex min-h-11 items-center rounded-lg px-1 font-semibold text-secondary-text underline-offset-4 hover:underline">
       {{ t('businessSettings.setup.next', { what: next.label }) }}
     </RouterLink>
   </section>

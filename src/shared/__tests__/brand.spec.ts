@@ -47,6 +47,11 @@ describe("a business's brand on screen", () => {
     expect(brandVariables({ primary: '#ffd400', onPrimary: '#000000' })['--business-on-primary']).toBe('#000000')
   })
 
+  it('makes the bar’s color the second color, for tabs and links, where it shows on a light page', () => {
+    expect(brandVariables({ bar: '#0b6e4f' })).toMatchObject({ '--business-secondary': '#0b6e4f', '--business-on-secondary': '#ffffff', '--business-secondary-text': '#0b6e4f' })
+    expect(brandVariables({ bar: '#ffffff' })['--business-secondary']).toBeUndefined()
+  })
+
   it('sets the page’s background only when its text still reads on it', () => {
     expect(brandVariables({ background: '#FBF7EF' })['--business-ground']).toBe('#fbf7ef')
     expect(brandVariables({ background: '#333333' })['--business-ground']).toBeUndefined()

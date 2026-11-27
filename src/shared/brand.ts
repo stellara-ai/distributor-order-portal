@@ -13,7 +13,7 @@ export interface BusinessBrand {
   primary?: string
   /** Text and icons on the primary color. */
   onPrimary?: string
-  /** The top bar in light appearances, when it should differ from the primary color. */
+  /** The business's second (secondary) color: the top bar in light appearances, and the chosen tab and links. */
   bar?: string
   onBar?: string
   /** The top bar in dark appearance. */
@@ -31,7 +31,7 @@ export interface BarMark {
   wordmark?: string
 }
 
-import { readableGround, readableOnWhite, textOn } from '@core/contrast'
+import { readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
 
 import type { Theme } from './appearance'
 
@@ -68,6 +68,12 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
     if (text !== primary) variables['--business-text'] = text
   }
   if (bar) variables['--business-on-bar'] ??= textOn(bar)
+  // The bar's color is the business's second color: the chosen tab and links, where it shows on a light page.
+  if (bar && showsOnWhite(bar)) {
+    variables['--business-secondary'] = bar
+    variables['--business-on-secondary'] = textOn(bar)
+    variables['--business-secondary-text'] = readableOnWhite(bar)
+  }
   return variables
 }
 
@@ -75,7 +81,7 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
 export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
   for (const [, name] of fields) root.style.removeProperty(name)
-  root.style.removeProperty('--business-text')
+  for (const name of ['--business-text', '--business-secondary', '--business-on-secondary', '--business-secondary-text']) root.style.removeProperty(name)
   for (const [name, value] of Object.entries(brandVariables(brand))) root.style.setProperty(name, value)
   matchStatusBar()
 }

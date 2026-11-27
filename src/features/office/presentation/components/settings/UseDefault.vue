@@ -8,7 +8,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <button type="button" class="pressable min-h-11 rounded-lg px-3 font-semibold text-brand-text active:bg-tap disabled:opacity-60" :disabled="busy" @click="emit('clear')">
+  <button type="button" class="pressable min-h-11 rounded-lg px-3 font-semibold text-secondary-text active:bg-tap disabled:opacity-60" :disabled="busy" @click="emit('clear')">
     {{ t('businessSettings.brand.useDefault') }}
   </button>
 </template>

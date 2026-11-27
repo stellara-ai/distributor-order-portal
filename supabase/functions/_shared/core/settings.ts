@@ -58,6 +58,7 @@ const specs = {
   'business.documentLanguage': { section: 'business', schema: z.enum(['en', 'es']), default: 'en', levels: ['business', 'client'], editors: office },
 
   'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  /** The secondary color: the top bar, the chosen tab and links (the main color marks those until it shows on a light page). */
   'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
   /** The page's background in light appearance; dark and high contrast keep their own. Light enough for the page's text to read. */
   'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), levels: business, editors: office, clearable: true },

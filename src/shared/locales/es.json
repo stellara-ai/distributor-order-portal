@@ -830,8 +830,8 @@
       "adjusted": "El texto en su color se muestra un poco más oscuro para que se lea.",
       "primary": "Color principal",
       "primaryHint": "Botones principales, filas elegidas y cantidades.",
-      "bar": "Color de la barra",
-      "barHint": "La barra de arriba en cada pantalla.",
+      "bar": "Color secundario",
+      "barHint": "La barra de arriba, la pestaña elegida y los enlaces. Mientras tanto, la barra queda neutra y pestañas y enlaces usan el color principal.",
       "logo": "Logo",
       "logoHint": "En facturas y la página para entrar. Un PNG con fondo transparente, para que se vea bien sobre cualquier color. Uno para modo claro y otro para oscuro. Hasta 1 MB.",
       "wordmark": "Nombre en imagen",
@@ -853,7 +853,12 @@
       "light": "Modo claro",
       "dark": "Modo oscuro",
       "useDefault": "Usar el predeterminado",
-      "solidBackground": "Esta imagen tiene fondo sólido y se ve como un recuadro sobre pantallas de color. Un PNG con fondo transparente se ve mejor."
+      "solidBackground": "Esta imagen tiene fondo sólido y se ve como un recuadro sobre pantallas de color. Un PNG con fondo transparente se ve mejor.",
+      "likeStatus": "Los rojos y ámbar pueden parecer un problema o una espera en enlaces y pestañas. Guardado, pero otro color se lee mejor.",
+      "tooLightForLinks": "Muy claro para marcar pestañas y enlaces, que siguen con el color principal. La barra de arriba lo usa.",
+      "sampleTab": "Lo de siempre",
+      "sampleOtherTab": "Todo",
+      "sampleLink": "Ver factura"
     }
   },
   "install": {

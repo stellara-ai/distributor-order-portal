@@ -90,7 +90,7 @@ const copyClass =
           <button
             v-if="reachable"
             type="button"
-            class="-my-3.5 min-w-0 py-3.5 text-left font-semibold text-brand-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
+            class="-my-3.5 min-w-0 py-3.5 text-left font-semibold text-secondary-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
             :aria-label="t('office.contact.open', { name: person.name })"
             :aria-expanded="desk ? cardOpen : undefined"
             :aria-controls="desk ? cardId : undefined"
@@ -163,7 +163,7 @@ const copyClass =
           :href="`tel:${reach.phone.value}`"
           class="raised pressable flex min-h-16 items-center gap-3 rounded-lg border border-key-edge bg-key px-4 py-2 active:bg-tap"
         >
-          <AppIcon name="phone" class="text-brand-text" />
+          <AppIcon name="phone" class="text-secondary-text" />
           <span class="min-w-0 flex-1">
             <span class="block font-bold">{{ t('office.contact.call') }}</span>
             <span class="tabular block text-sm text-muted">{{ formatPhone(reach.phone.value) }}</span>
@@ -175,7 +175,7 @@ const copyClass =
           :href="`mailto:${reach.email.value}`"
           class="raised pressable flex min-h-16 items-center gap-3 rounded-lg border border-key-edge bg-key px-4 py-2 active:bg-tap"
         >
-          <AppIcon name="mail" class="text-brand-text" />
+          <AppIcon name="mail" class="text-secondary-text" />
           <span class="min-w-0 flex-1">
             <span class="block font-bold">{{ t('office.contact.email') }}</span>
             <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ reach.email.value }}</span>

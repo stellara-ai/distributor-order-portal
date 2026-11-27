@@ -20,6 +20,11 @@
   /* The top bar: the page's own ground until a business sets a color for it. */
   --brand-bar: var(--business-bar, var(--color-ground));
   --brand-on-bar: var(--business-on-bar, var(--color-ink));
+  /* The second color: a chosen tab and links. The main color until the business sets one that shows on a light page. */
+  --brand-secondary: var(--business-secondary, var(--brand-action));
+  --brand-on-secondary: var(--business-on-secondary, var(--brand-contrast));
+  --brand-secondary-text: var(--business-secondary-text, var(--brand-text));
+  --brand-secondary-tint: color-mix(in oklab, var(--brand-secondary) 7%, var(--color-ground));
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
   /* The page's background: the business's own in light appearance, when it has set one. Dark and high contrast set their own below. */
   --color-ground: var(--business-ground, #f5f5f7);
@@ -33,6 +38,10 @@
   --color-brand-edge: var(--brand-edge);
   --color-waiting-edge: var(--waiting-edge);
   --color-brand-press: color-mix(in oklab, var(--brand-action) 82%, black);
+  --color-secondary: var(--brand-secondary);
+  --color-on-secondary: var(--brand-on-secondary);
+  --color-secondary-text: var(--brand-secondary-text);
+  --color-secondary-tint: var(--brand-secondary-tint);
   --color-bar: var(--brand-bar);
   --color-on-bar: var(--brand-on-bar);
   --color-bar-press: color-mix(in oklab, var(--brand-bar) 86%, black);
@@ -169,6 +178,8 @@
 
   --brand-text: color-mix(in oklab, var(--brand-primary) 55%, white);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 24%, var(--color-chosen));
+  --brand-secondary-text: color-mix(in oklab, var(--brand-secondary) 55%, white);
+  --brand-secondary-tint: color-mix(in oklab, var(--brand-secondary) 24%, var(--color-chosen));
   --brand-bar: var(--business-bar-dark, var(--color-ground));
   --brand-on-bar: var(--business-on-bar-dark, var(--color-ink));
 }
@@ -203,6 +214,10 @@
   --brand-text: color-mix(in oklab, var(--brand-primary) 62%, black);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 14%, white);
   --brand-edge: var(--brand-text);
+  --brand-secondary: color-mix(in oklab, var(--business-secondary, var(--brand-primary)) 62%, black);
+  --brand-on-secondary: #ffffff;
+  --brand-secondary-text: color-mix(in oklab, var(--business-secondary, var(--brand-primary)) 62%, black);
+  --brand-secondary-tint: color-mix(in oklab, var(--business-secondary, var(--brand-primary)) 14%, white);
   --waiting-edge: var(--color-waiting);
 
   --font-weight-figure: 600;
