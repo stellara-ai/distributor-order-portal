@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from './AppIcon.vue'
 import type { Region } from './region'
+import RegionNotice from './RegionNotice.vue'
 import SkeletonShapes from './SkeletonShapes.vue'
 import { useShownAfter } from './useShownAfter'
 
@@ -33,13 +34,7 @@ const updating = useShownAfter(() => region.refreshing, { delay: 1000 })
     </button>
   </div>
   <div v-else class="relative">
-    <div v-if="region.state === 'stale'" class="mb-2 flex items-center gap-2 rounded-lg bg-waiting-tint px-3 py-1.5 text-sm text-waiting" role="status">
-      <AppIcon name="alert" :size="18" class="shrink-0" />
-      <span class="min-w-0 flex-1">{{ t('common.couldNotRefresh') }}</span>
-      <button type="button" class="pressable -my-1 min-h-11 shrink-0 rounded-lg px-2 font-semibold underline underline-offset-4 active:bg-tap" @click="emit('retry')">
-        {{ t('common.retry') }}
-      </button>
-    </div>
+    <RegionNotice class="mb-2" :region="region" @retry="emit('retry')" />
     <p v-if="updating" class="ui-motion-enter pointer-events-none absolute top-1 right-2 z-10 rounded-full bg-chosen px-2.5 py-0.5 text-xs text-muted shadow-chosen" role="status">
       {{ t('common.updating') }}
     </p>

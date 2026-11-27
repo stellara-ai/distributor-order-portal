@@ -19,6 +19,8 @@ import { useHeldNote } from './changeOrder'
 import { isOpen, ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
 import { useDesk } from '@/shared/useDesk'
+import { useRegion } from '@/shared/region'
+import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
@@ -51,8 +53,9 @@ const held = sendState.held
 const layout = ref<InstanceType<typeof OrderLayout>>()
 const editing = ref<string>()
 
-const loading = computed(() => order.session.isPending.value || order.catalog.isPending.value)
-const failed = computed(() => order.session.isError.value || order.catalog.isError.value)
+const { region } = useRegion(order.session, order.catalog)
+const loading = computed(() => region.value.state === 'loading')
+const failed = computed(() => region.value.state === 'error')
 
 const note = computed({
   get: () => order.draft.value?.note ?? '',
@@ -204,6 +207,7 @@ function addToLatest() {
     :action-detail="order.location.value?.name"
     @action="send"
   >
+    <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <div v-else-if="order.isEmpty.value && editing === undefined" class="px-4 py-12 text-center desk:px-0">
       <p class="mx-auto max-w-md text-lg font-semibold text-balance">{{ asksToCancel ? t('order.cancel.allZero') : order.change.value ? t('order.change.empty') : t('order.reviewEmpty') }}</p>

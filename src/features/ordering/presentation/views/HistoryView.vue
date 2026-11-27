@@ -13,6 +13,8 @@ import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
 import HistoryTabs from '../components/HistoryTabs.vue'
+import { useRegion } from '@/shared/region'
+import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import PastOrderContent from '../components/PastOrderContent.vue'
@@ -36,7 +38,8 @@ const cancel = useCancelRequest(order)
 const sendState = useSendState(order)
 const history = useHistoryQuery(order.locationId)
 // The orders wait on the session: if it never arrived, they never will.
-const failed = computed(() => order.session.isLoadingError.value || history.isError.value)
+const { region } = useRegion(order.session, history)
+const failed = computed(() => region.value.state === 'error')
 const desk = useDesk()
 
 // Back returns to the list the chef came from.
@@ -155,11 +158,8 @@ function apply(past: PastOrder) {
     :back="{ name: backTo }"
     :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
   >
-    <ListStatus
-      v-if="history.isPending.value || failed || !split"
-      :failed="failed"
-      @retry="retry"
-    />
+    <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
+    <ListStatus v-if="region.state === 'loading' || failed || !split" :failed="failed" @retry="retry" />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
     <div v-else>
       <HistoryTabs v-model="view" class="mx-4 mt-2 md:w-1/2 desk:mx-0 desk:mt-0" />

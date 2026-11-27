@@ -8,6 +8,8 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { usePreferencesStore } from '@/shared/preferences'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
+import { useRegion } from '@/shared/region'
+import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
@@ -54,8 +56,10 @@ const groups = computed(() => {
   return groupByCategory(usualProducts, catalog.categories)
 })
 
-const loading = computed(() => order.session.isPending.value || order.catalog.isPending.value || order.usual.isPending.value)
-const failed = computed(() => order.session.isError.value || order.catalog.isError.value || order.usual.isError.value)
+// An error only while there is nothing to show; a failed refresh keeps the list, under a notice.
+const { region } = useRegion(order.session, order.catalog, order.usual)
+const loading = computed(() => region.value.state === 'loading')
+const failed = computed(() => region.value.state === 'error')
 
 // A location that has not ordered yet starts on the full catalog.
 watch(
@@ -104,6 +108,7 @@ watch(showHint, (shown) => {
       <p v-if="showHint" class="pt-2 text-sm text-muted sm:pt-3">{{ t('order.usualHint') }}</p>
     </div>
     <ColumnHeader />
+    <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
       <section v-if="added.length > 0 || order.requests.value.length > 0" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0" aria-labelledby="added-heading">
