@@ -3,6 +3,7 @@ import { inject, type InjectionKey } from 'vue'
 
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
+import type { BrandImage } from '@core/settings'
 
 import type { Catalog } from '@/shared/catalogTypes'
 import type { Member, MemberChange, NewMember, OfficeSettings, PrinterEdit, PrinterEntry, SettingEdit } from '../model/settings'
@@ -69,7 +70,7 @@ export interface OfficeSource {
   savePrinter(printer: PrinterEdit): Promise<void>
   removePrinter(id: string): Promise<void>
   /** Keeps a logo, wordmark or app icon and sets it. Throws a `RefusedError` saying why a file is refused. */
-  setBrandImage(kind: 'logo' | 'wordmark' | 'icon', file: File): Promise<void>
+  setBrandImage(kind: BrandImage, file: File): Promise<void>
   /** Where a kept brand image can be shown from. */
   brandImageUrl(path: string): string
 }

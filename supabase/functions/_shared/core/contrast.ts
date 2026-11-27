@@ -34,6 +34,15 @@ export const READABLE = 4.5
 const WHITE = '#ffffff'
 const INK = '#111111'
 
+/** The grey of quiet text, the lightest text on the page's background, and the border of a field. */
+const MUTED = '#68686d'
+const FIELD_EDGE = '#86868b'
+
+/** A background the page still reads on: its quietest text at 4.5 to 1, a field's border at 3 to 1. */
+export function readableGround(hex: string): boolean {
+  return HEX.test(hex) && contrast(hex, MUTED) >= READABLE && contrast(hex, FIELD_EDGE) >= 3
+}
+
 /** The text colour that reads best on a filled colour: white, or near-black. */
 export function textOn(fill: string): string {
   return contrast(fill, WHITE) >= contrast(fill, INK) ? WHITE : INK

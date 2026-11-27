@@ -75,6 +75,12 @@ describe('brand images', () => {
     expect(store.save).toHaveBeenCalledWith({ 'brand.logo': 'biz/logo-1.png' }, { 'brand.logo': undefined }, false)
   })
 
+  it('keeps a logo for dark screens apart from the light one', async () => {
+    const store = storeWith(ready)
+    await expect(setBrandImage(store, { kind: 'logoDark', data: png(800, 200) })).resolves.toEqual({ path: 'biz/logoDark-1.png' })
+    expect(store.save).toHaveBeenCalledWith({ 'brand.logoDark': 'biz/logoDark-1.png' }, { 'brand.logoDark': undefined }, false)
+  })
+
   it('takes only a square PNG of at least 512 for the app icon, and refuses what is not an image', async () => {
     expect(await refusal(setBrandImage(storeWith(ready), { kind: 'icon', data: png(512, 300) }))).toBe('invalid')
     expect(await refusal(setBrandImage(storeWith(ready), { kind: 'icon', data: png(256, 256) }))).toBe('invalid')

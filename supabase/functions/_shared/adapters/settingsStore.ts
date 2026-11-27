@@ -11,7 +11,7 @@ import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), logoPath: z.string().optional(), wordmarkPath: z.string().optional(), iconPath: z.string().optional(), appName: z.string().optional() }).catch({})
+const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), background: z.string().optional(), logoPath: z.string().optional(), logoDarkPath: z.string().optional(), wordmarkPath: z.string().optional(), wordmarkDarkPath: z.string().optional(), iconPath: z.string().optional(), appName: z.string().optional() }).catch({})
 const businessRow = z.object({
   name: z.string(),
   address: z.array(z.string()),
@@ -51,8 +51,11 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'business.documentLanguage': row.default_document_language,
     'brand.primary': row.branding.primary,
     'brand.bar': row.branding.bar,
+    'brand.background': row.branding.background,
     'brand.logo': row.branding.logoPath,
+    'brand.logoDark': row.branding.logoDarkPath,
     'brand.wordmark': row.branding.wordmarkPath,
+    'brand.wordmarkDark': row.branding.wordmarkDarkPath,
     'brand.icon': row.branding.iconPath,
     'brand.appName': row.branding.appName,
     'invoices.numbering': settings.numbering,

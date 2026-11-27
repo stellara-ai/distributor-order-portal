@@ -833,9 +833,9 @@
       "bar": "Color de la barra",
       "barHint": "La barra de arriba en cada pantalla.",
       "logo": "Logo",
-      "logoHint": "En facturas y la página para entrar. PNG o JPG, hasta 1 MB.",
+      "logoHint": "En facturas y la página para entrar. Uno para modo claro y otro para oscuro. PNG o JPG, hasta 1 MB.",
       "wordmark": "Nombre en imagen",
-      "wordmarkHint": "Su nombre como imagen ancha, para la página para entrar.",
+      "wordmarkHint": "Su nombre como imagen ancha, para la página para entrar. Uno para modo claro y otro para oscuro.",
       "icon": "Ícono de la app",
       "iconHint": "El ícono en la pantalla de inicio del teléfono. PNG cuadrado, de al menos 512 × 512.",
       "upload": "Subir",
@@ -846,7 +846,12 @@
       "notImage": "Ese archivo no es una imagen PNG o JPG.",
       "sampleQuantity": "12",
       "appName": "Nombre de la app en el inicio",
-      "appNameHint": "Hasta 12 letras, debajo del ícono. Mientras tanto: {name}."
+      "appNameHint": "Hasta 12 letras, debajo del ícono. Mientras tanto: {name}.",
+      "background": "Color de fondo",
+      "backgroundHint": "Detrás de cada pantalla en modo claro. Solo colores claros, para que el texto se lea.",
+      "tooDark": "Muy oscuro para leer el texto. Elija un color más claro.",
+      "light": "Modo claro",
+      "dark": "Modo oscuro"
     }
   },
   "install": {

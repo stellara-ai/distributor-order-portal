@@ -9,6 +9,7 @@
 
 import * as z from 'zod'
 
+import { readableGround } from './contrast.ts'
 import { deliverySetting } from './deliverySetting.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. */
@@ -23,6 +24,10 @@ export type Editor = 'admin' | 'platform'
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const text = (max: number) => z.string().trim().min(1).max(max)
 const path = z.string().min(1).max(300)
+
+/** The business's images: a logo and a wordmark for light screens and for dark ones, and the app icon. */
+export const brandImages = ['logo', 'logoDark', 'wordmark', 'wordmarkDark', 'icon'] as const
+export type BrandImage = (typeof brandImages)[number]
 
 interface Spec {
   section: SectionId
@@ -52,8 +57,12 @@ const specs = {
 
   'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office },
   'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office },
+  /** The page's background in light appearance; dark and high contrast keep their own. Light enough for the page's text to read. */
+  'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), levels: business, editors: office },
   'brand.logo': { section: 'brand', schema: path, levels: business, editors: office },
+  'brand.logoDark': { section: 'brand', schema: path, levels: business, editors: office },
   'brand.wordmark': { section: 'brand', schema: path, levels: business, editors: office },
+  'brand.wordmarkDark': { section: 'brand', schema: path, levels: business, editors: office },
   'brand.icon': { section: 'brand', schema: path, levels: business, editors: office },
   /** The name under the app's icon on a phone; the first word of the business's name until set. */
   'brand.appName': { section: 'brand', schema: text(12), levels: business, editors: office },

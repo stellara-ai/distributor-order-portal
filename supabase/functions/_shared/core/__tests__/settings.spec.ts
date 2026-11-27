@@ -76,6 +76,8 @@ describe('a proposed change', () => {
     expect(planChange(values, { key: 'invoices.colour' as never, value: 1 }, 'admin')).toEqual({ ok: false, refusal: 'unknown' })
     expect(planChange(values, { key: 'invoices.waitMinutes', value: 9 }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
     expect(planChange(values, { key: 'brand.primary', value: 'purple' }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
+    expect(planChange(values, { key: 'brand.background', value: '#333333' }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
+    expect(planChange(values, { key: 'brand.background', value: '#fbf7ef' }, 'admin')).toMatchObject({ ok: true, to: '#fbf7ef' })
     expect(planChange(values, { key: 'invoices.waitMinutes', value: 0, level: 'location' }, 'admin')).toEqual({ ok: false, refusal: 'wrong_level' })
     expect(planChange(values, { key: 'invoices.clientPrefix', value: 'AB', level: 'client' }, 'admin')).toEqual({ ok: false, refusal: 'not_shown' })
   })

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { brandColours, contrast, READABLE, readableOnWhite, textOn } from '../contrast.ts'
+import { brandColours, contrast, READABLE, readableGround, readableOnWhite, textOn } from '../contrast.ts'
 
 describe('readable colours', () => {
   it('measures contrast as WCAG does', () => {
@@ -23,5 +23,14 @@ describe('readable colours', () => {
     expect(brandColours('#ffd400', '#0b3d2e')).toMatchObject({ onPrimary: '#111111', primaryAdjusted: true, onBar: '#ffffff' })
     expect(brandColours('#1a4d8f', undefined)).toMatchObject({ onPrimary: '#ffffff', text: '#1a4d8f', primaryAdjusted: false })
     expect(brandColours(undefined, undefined)).toEqual({})
+  })
+
+  it('takes a background only when the page’s quietest text still reads on it', () => {
+    expect(readableGround('#f5f5f7')).toBe(true)
+    expect(readableGround('#fbf7ef')).toBe(true)
+    expect(readableGround('#ffffff')).toBe(true)
+    expect(readableGround('#cccccc')).toBe(false)
+    expect(readableGround('#1d1d1f')).toBe(false)
+    expect(readableGround('cream')).toBe(false)
   })
 })

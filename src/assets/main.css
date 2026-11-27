@@ -21,6 +21,8 @@
   --brand-bar: var(--business-bar, var(--color-ground));
   --brand-on-bar: var(--business-on-bar, var(--color-ink));
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
+  /* The page's background: the business's own in light appearance, when it has set one. Dark and high contrast set their own below. */
+  --color-ground: var(--business-ground, #f5f5f7);
 }
 
 @theme inline {

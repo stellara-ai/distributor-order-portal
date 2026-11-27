@@ -19,11 +19,13 @@ export interface BusinessBrand {
   /** The top bar in dark appearance. */
   barDark?: string
   onBarDark?: string
+  /** The page's background in light appearance. */
+  background?: string
   /** The symbol on phones and the full word mark on wider screens, for light and for dark bars. */
   logo?: { symbol: string; wordmark: string; symbolDark?: string; wordmarkDark?: string }
 }
 
-import { readableOnWhite, textOn } from '@core/contrast'
+import { readableGround, readableOnWhite, textOn } from '@core/contrast'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
@@ -34,18 +36,21 @@ const fields: [keyof BusinessBrand, string][] = [
   ['onBar', '--business-on-bar'],
   ['barDark', '--business-bar-dark'],
   ['onBarDark', '--business-on-bar-dark'],
+  ['background', '--business-ground'],
 ]
 
 /**
  * The CSS variables a brand sets. Any colour that is not a six-digit hex code is left out, so the
  * default applies. Text on the brand colour and on the bar is chosen for contrast when the business
- * has not set it, and a light brand colour gets a darker shade for text on the page.
+ * has not set it, and a light brand colour gets a darker shade for text on the page. A background
+ * too dark for the page's text is left out.
  */
 export function brandVariables(brand: BusinessBrand | undefined): Record<string, string> {
   const variables: Record<string, string> = {}
   for (const [field, name] of fields) {
     const value = brand?.[field]
-    if (typeof value === 'string' && HEX.test(value)) variables[name] = value.toLowerCase()
+    // A background the page's text would not read on is left out, as the settings refuse it.
+    if (typeof value === 'string' && HEX.test(value) && (field !== 'background' || readableGround(value))) variables[name] = value.toLowerCase()
   }
   const primary = variables['--business-primary']
   const bar = variables['--business-bar']
