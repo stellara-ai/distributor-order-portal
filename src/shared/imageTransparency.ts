@@ -1,5 +1,5 @@
 /**
- * Whether a logo has a background of its own, which shows as a box on a coloured screen. A JPG
+ * Whether a logo has a background of its own, which shows as a box on a colored screen. A JPG
  * always does; a PNG does when none of its pixels lets the screen through. Read in the browser,
  * from the file itself, before it is uploaded.
  */

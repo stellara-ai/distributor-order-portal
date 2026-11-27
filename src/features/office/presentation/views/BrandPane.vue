@@ -16,7 +16,7 @@ import SettingText from '../components/settings/SettingText.vue'
 import UseDefault from '../components/settings/UseDefault.vue'
 
 /**
- * The business's look: its colours and the page's background, previewed as its people will see
+ * The business's look: its colors and the page's background, previewed as its people will see
  * them, and its logo and wordmark (each for light and for dark screens) and app icon. A background
  * too dark for the page's text is refused here and again on the server. The app never shows a logo in the top bar; the logo is for invoices and
  * the sign-in page, the icon for the phone's home screen.
@@ -39,7 +39,7 @@ const bar = computed(() => text('brand.bar'))
 const background = computed(() => text('brand.background'))
 const tooDark = ref(false)
 
-function colour(key: 'brand.primary' | 'brand.bar' | 'brand.background', value: string) {
+function color(key: 'brand.primary' | 'brand.bar' | 'brand.background', value: string) {
   const typed = value.trim().toLowerCase()
   const hex = typed.startsWith('#') ? typed : `#${typed}`
   if (key === 'brand.background') {
@@ -49,7 +49,7 @@ function colour(key: 'brand.primary' | 'brand.bar' | 'brand.background', value: 
   emit('save', [{ key, value: hex }])
 }
 
-// A logo or wordmark with its own background shows as a box on a coloured screen: said once it is up.
+// A logo or wordmark with its own background shows as a box on a colored screen: said once it is up.
 const solid = ref<BrandImage[]>([])
 const solidWarning = (...kinds: BrandImage[]) => (kinds.some((kind) => solid.value.includes(kind)) ? t('businessSettings.brand.solidBackground') : undefined)
 
@@ -87,22 +87,22 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
     </div>
     <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
       <div class="flex flex-wrap items-center gap-3">
-        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="colour('brand.primary', ($event.target as HTMLInputElement).value)" />
-        <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#7c3aed" @save="colour('brand.primary', $event)" />
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="color('brand.primary', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#7c3aed" @save="color('brand.primary', $event)" />
         <UseDefault v-if="primary" @clear="clear('brand.primary')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']">
       <div class="flex flex-wrap items-center gap-3">
-        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="colour('brand.bar', ($event.target as HTMLInputElement).value)" />
-        <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="colour('brand.bar', $event)" />
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="color('brand.bar', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="color('brand.bar', $event)" />
         <UseDefault v-if="bar" @clear="clear('brand.bar')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.background')" :hint="t('businessSettings.brand.backgroundHint')" for-id="brand-background" :saved="saved === 'brand.background'" :error="tooDark ? t('businessSettings.brand.tooDark') : errors['brand.background']">
       <div class="flex flex-wrap items-center gap-3">
-        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? '#f5f5f7'" :aria-label="t('businessSettings.brand.background')" @change="colour('brand.background', ($event.target as HTMLInputElement).value)" />
-        <SettingText id="brand-background" class="max-w-36" :value="background ?? ''" placeholder="#f5f5f7" @save="colour('brand.background', $event)" />
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? '#f5f5f7'" :aria-label="t('businessSettings.brand.background')" @change="color('brand.background', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-background" class="max-w-36" :value="background ?? ''" placeholder="#f5f5f7" @save="color('brand.background', $event)" />
         <UseDefault v-if="background" @clear="clear('brand.background')" />
       </div>
     </SettingRow>

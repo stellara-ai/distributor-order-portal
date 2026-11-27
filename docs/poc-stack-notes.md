@@ -394,7 +394,7 @@ Built and applied 2026-11-16. Rows marked Proven were run that day.
 | Invite-only, lock one: "Allow new users to sign up" off | Proven | `/auth/v1/settings` reports `disable_signup: true`; a sign-up request returns `signup_disabled` |
 | Invite-only, lock two: the form asks with `shouldCreateUser: false` | Proven | A made-up address returns `otp_disabled` (422), no email is sent, user count unchanged |
 | Same answer for any address | Proven | The form shows "If <address> has been invited, a sign-in code is on its way to it." Known limits: the reply is faster for an unknown address, and an email-sending failure is shown only for real accounts |
-| Branding through two CSS variables, fed from the tenant row | Proven (owner saw each tenant's colours on buttons and links) | Tailwind 4 needs `@theme inline` so utilities emit `var(--brand-primary)`; colours are checked as six-digit hex in the database and again in the app before use |
+| Branding through two CSS variables, fed from the tenant row | Proven (owner saw each tenant's colors on buttons and links) | Tailwind 4 needs `@theme inline` so utilities emit `var(--brand-primary)`; colors are checked as six-digit hex in the database and again in the app before use |
 | Logo from a private bucket by short-lived signed link | Proven (owner saw each tenant's logo; signed-out read refused) | One-hour link; the header falls back to the business name if the image fails |
 
 Gotchas:
@@ -426,7 +426,7 @@ Built and applied 2026-11-17. Rows marked Proven were run that day.
 | Item | Status | Evidence |
 |---|---|---|
 | An Edge Function builds a branded, two-copy, multi-page invoice PDF | Proven | `order-pdf` with `@pdfme/pdf-lib` 6.2.8 (pure JavaScript) loaded from esm.sh. Owner downloaded invoices as the LAMO admin and the Tenant B member |
-| Well within Edge Function limits | Proven | Six builds logged: 0.08-0.19 s to draw (limit 2 s of CPU), 0.7-0.9 s end to end, mostly storage round trips; 16-20 MB of 256 MB; 11-270 KB, the larger ones carrying the full-colour word mark. A local 40-line, 2-page-per-copy build took 0.13 s |
+| Well within Edge Function limits | Proven | Six builds logged: 0.08-0.19 s to draw (limit 2 s of CPU), 0.7-0.9 s end to end, mostly storage round trips; 16-20 MB of 256 MB; 11-270 KB, the larger ones carrying the full-color word mark. A local 40-line, 2-page-per-copy build took 0.13 s |
 | Read as the caller, write with the secret key | Proven | The order, branding, logo and signature are read with the caller's token, so row-level security decides access. Only the upload to the private `tenant-documents` bucket uses the secret key; the download link is signed with the caller's token again |
 | Another tenant cannot read a tenant's stored PDF, signature or build its PDF | Proven | Tenant B member refused all three on LAMO's files and order; the LAMO admin, as a control, allowed all three (temporary dev-only check, since removed) |
 | Signed-out callers refused | Proven | `order-pdf` answers "Sign in to use this function"; the signature file answers "Object not found" |

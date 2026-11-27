@@ -56,7 +56,7 @@ function product(id: string, en: string, es: string, unitEn: string, unitEs: str
 
 
 /**
- * Stand-ins for photos a business would upload: a flat tile in the food's colour,
+ * Stand-ins for photos a business would upload: a flat tile in the food's color,
  * drawn here so the prototype shows the photo slot without using anyone's pictures.
  */
 function photo(ground: string, food: string, width = 96, height = 96): string {

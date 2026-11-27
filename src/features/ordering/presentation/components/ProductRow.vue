@@ -15,7 +15,7 @@ import { rowGrid } from './rowGrid'
 /**
  * One product, laid out the same on every screen: usual, search, review.
  * The usual quantity is grey, and a tap copies it into this order; this order's
- * quantity takes the business's colour.
+ * quantity takes the business's color.
  */
 const props = defineProps<{
   product: Product
@@ -64,7 +64,7 @@ const useUsualLabel = computed(() =>
 
 /**
  * On a phone, a grey pill while a tap would do something, plain grey text while it rests.
- * Never the business's colour, which means "in this order". The pill is smaller than its
+ * Never the business's color, which means "in this order". The pill is smaller than its
  * button, which is the target. On a tablet and a desk, the number is underlined text.
  */
 const usualPill =

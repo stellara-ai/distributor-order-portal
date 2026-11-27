@@ -23,7 +23,7 @@ means follow the approach but write it for the product's own tables.
 | Vue 3 + Vite + TypeScript strict + Tailwind 4 + Pinia, history routing | `package.json`, `vite.config.ts`, `vitest.config.ts`, `eslint.config.ts`, `src/main.ts`, `src/router/index.ts` | Pattern | Static build in `dist`, deployed to Votel. Deep links and refresh work on Votel (proven). |
 | Public build-time values | `.env.example` | Pattern | Only `VITE_` values that are safe to publish. Never a secret. |
 | The only module that talks to Supabase | `src/services/backend.ts` | Pattern | Every screen goes through it; makes the provider swappable and testable. |
-| Brand colours as CSS variables (Tailwind `@theme inline`) | `src/assets/main.css`, `src/stores/tenant.ts`, `src/App.vue` | Reuse | Colours checked as six-digit hex in the database and again in the app. |
+| Brand colors as CSS variables (Tailwind `@theme inline`) | `src/assets/main.css`, `src/stores/tenant.ts`, `src/App.vue` | Reuse | Colors checked as six-digit hex in the database and again in the app. |
 
 ## Sign-in and access
 
@@ -42,7 +42,7 @@ means follow the approach but write it for the product's own tables.
 |---|---|---|---|
 | Orders and lines with tenant checks | `supabase/migrations/20261117230000_create_orders.sql`, `20261117240000_invoice_fields.sql` | Pattern | Composite foreign keys `(id, tenant_id)` stop a line pointing at another tenant's order. Seed data is invented. |
 | Invoice PDF layout: LAMO's sample layout, auto-fit to 47 lines, continuation pages, two labelled copies, per-business settings | `supabase/functions/_shared/invoicePdf.ts` | **Reuse as is** | Pure layout, no Supabase code. Load `@pdfme/pdf-lib` from esm.sh, not `npm:` (boot error otherwise). The same file can draw the live preview in the browser. |
-| Per-business invoice settings (fields, columns, lines, colour) | `20261117250000_invoice_settings.sql`, `readInvoiceOptions` in `invoicePdf.ts` | Reuse | Invalid settings fall back to defaults. The product adds layouts per customer. |
+| Per-business invoice settings (fields, columns, lines, color) | `20261117250000_invoice_settings.sql`, `readInvoiceOptions` in `invoicePdf.ts` | Reuse | Invalid settings fall back to defaults. The product adds layouts per customer. |
 | PDF Edge Function: reads as the caller, stores privately, short-lived link, delivery signature and note | `supabase/functions/order-pdf/index.ts` | Reuse | Measured: 0.08-0.19 s to draw against a 2 s CPU limit. |
 | Orders list with PDF and Deliver buttons | `src/components/OrdersPanel.vue` | Pattern | |
 

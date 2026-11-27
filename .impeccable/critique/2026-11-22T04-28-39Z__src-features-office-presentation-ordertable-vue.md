@@ -22,7 +22,7 @@ Built for a distributor's office. Detector: 0 findings in 5 files (regex-only on
 ## Priority issues
 1. [P1] Enter confirms an order not in the current view (DeskInbox.vue selectedReference keeps ?order= across views; Enter accepts body); Enter not blocked during Confirm all; row Confirms enabled during batch. Fix: reselect view[0] on view change; Enter acts only on an order in view; block during batch. /impeccable harden
 2. [P1] 1024: location column collapses (sender unreadable); worst Spanish still scrolls sideways, Revisar clipped. Fix: notes wrap, total shrinks first. /impeccable adapt
-3. [P2] Failure notice same as success (ConfirmNotice.vue bg-ink both). Fix: problem colour, role=alert. /impeccable harden
+3. [P2] Failure notice same as success (ConfirmNotice.vue bg-ink both). Fix: problem color, role=alert. /impeccable harden
 4. [P2] Pinned pane header too tall (~250px worst) and covers the warning after Review. Fix: collapse to one line when pinned; scroll-margin. /impeccable layout
 5. [P2] Status column under All mixes actions and chips; Confirmed view chips redundant. Fix: actions only; status chip elsewhere under All. /impeccable clarify
 

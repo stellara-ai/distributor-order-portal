@@ -13,7 +13,7 @@ export type { LocalizedText, Location, OfficeRequest, OrderPerson, PastOrder, Pa
 
 /** What the signed-in user may order for, and the business's delivery settings. */
 export interface OrderingSession {
-  /** The business's colours and logo. None until the business sets them: the screens then show Stellara's defaults. */
+  /** The business's colors and logo. None until the business sets them: the screens then show Stellara's defaults. */
   brand?: BusinessBrand
   person: Person
   locations: Location[]

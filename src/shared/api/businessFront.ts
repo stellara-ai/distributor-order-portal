@@ -2,7 +2,7 @@ import * as z from 'zod'
 
 import type { BusinessBrand } from '../brand'
 
-// The colours are checked again where they reach the page (`shared/brand.ts`).
+// The colors are checked again where they reach the page (`shared/brand.ts`).
 const front = z.object({
   business: z
     .object({
@@ -17,7 +17,7 @@ const front = z.object({
 })
 
 /**
- * The business whose address the app is opened at, before anyone signs in: its name, colours and
+ * The business whose address the app is opened at, before anyone signs in: its name, colors and
  * images, for the sign-in page. Null at an address that is no business's. Throws when it cannot be
  * read, so the page shows no one's brand rather than the wrong one.
  */

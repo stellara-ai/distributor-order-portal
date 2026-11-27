@@ -17,7 +17,7 @@ describe('the person in the bar', () => {
 
   it('shows nothing while nobody is known', () => expect(initials({ name: '', email: '' })).toBe(''))
 
-  it('keeps one colour for one person', () => {
+  it('keeps one color for one person', () => {
     expect(personColor({ name: 'Ana', email })).toBe(personColor({ name: 'Ana Ruiz', email: 'ANA@example.com' }))
   })
 

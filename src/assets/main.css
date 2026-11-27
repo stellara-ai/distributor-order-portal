@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
- * Brand colours. A business's own colours arrive as --business-* variables
+ * Brand colors. A business's own colors arrive as --business-* variables
  * (`src/shared/brand.ts`, from the database); anything it has not set falls back to
  * Stellara's brand, the platform default. The --brand-* values the screens use are
  * worked out from them below, per appearance. `inline` makes the utilities emit
@@ -10,14 +10,14 @@
 :root {
   --brand-primary: var(--business-primary, #7c3aed);
   --brand-contrast: var(--business-on-primary, #ffffff);
-  /* The colour of main buttons. */
+  /* The color of main buttons. */
   --brand-action: var(--brand-primary);
-  /* Brand-coloured text and numbers (entered quantities) on the page's ground: a darker shade where a light brand colour would not read. */
+  /* Brand-colored text and numbers (entered quantities) on the page's ground: a darker shade where a light brand color would not read. */
   --brand-text: var(--business-text, var(--brand-primary));
   --brand-tint: color-mix(in oklab, var(--brand-primary) 7%, var(--color-ground));
-  /* The border of a button in the business's colour. */
+  /* The border of a button in the business's color. */
   --brand-edge: var(--brand-text);
-  /* The top bar: the page's own ground until a business sets a colour for it. */
+  /* The top bar: the page's own ground until a business sets a color for it. */
   --brand-bar: var(--business-bar, var(--color-ground));
   --brand-on-bar: var(--business-on-bar, var(--color-ink));
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
@@ -43,7 +43,7 @@
 /*
  * The ordering world: a light ground read at arm's length in a bright kitchen.
  * Neutral everywhere except the brand bar, the main action and entered quantities;
- * fixed colours carry states only.
+ * fixed colors carry states only.
  */
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -134,7 +134,7 @@
  * Appearances, chosen in settings (`src/shared/appearance.ts` sets data-theme).
  * Light is the default above. Dark is for indoors and at night. High contrast is
  * for bright sun and low vision: pure black text, no grey text, strong lines, and
- * brand colours darkened to at least 7:1 against white.
+ * brand colors darkened to at least 7:1 against white.
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -325,7 +325,7 @@ html:has(.office-desk) {
  * usually out of sight. Driven by the scrolling itself; a pane with nothing to scroll,
  * and a browser without scroll timelines, has no fade. High contrast has none.
  */
-/* How much of its own text colour a pressable control takes while the mouse is over it. */
+/* How much of its own text color a pressable control takes while the mouse is over it. */
 @property --veil {
   syntax: "<percentage>";
   inherits: false;
@@ -457,7 +457,7 @@ html:has(.office-desk) {
     outline: none;
   }
 
-  /* On the bar, the ring takes the bar's own text colour: the business's colour may be the bar itself. */
+  /* On the bar, the ring takes the bar's own text color: the business's color may be the bar itself. */
   .bg-bar :focus-visible:not(dialog *) {
     outline-color: var(--brand-on-bar);
   }
@@ -880,7 +880,7 @@ dialog[open].ui-order-drawer {
 
 /*
  * Surfaces. They sit in the components layer, so a class on the element itself
- * (a business's bar colour, the tint of a row being edited) always wins.
+ * (a business's bar color, the tint of a row being edited) always wins.
  */
 @layer components {
   .ui-card {
@@ -953,7 +953,7 @@ dialog[open].ui-order-drawer {
       background: var(--color-well);
     }
 
-    /* In dark, a card is lighter than the page: lift a hovered row toward the text colour. */
+    /* In dark, a card is lighter than the page: lift a hovered row toward the text color. */
     :root[data-theme="dark"] .ui-product-row:hover {
       background: color-mix(in oklab, var(--color-chosen) 88%, var(--color-ink));
     }

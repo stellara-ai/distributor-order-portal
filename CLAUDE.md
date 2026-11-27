@@ -40,7 +40,7 @@ A throwaway test app proved this stack before the product was built: `stellara-a
 
 - TypeScript everywhere, strict mode
 - Web app: Vue 3 with Vue Router and Pinia, Tailwind CSS, installable on phones, static build
-- UI: Tailwind 4 layout utilities and `@theme` tokens for layout, spacing and brand colours. Nuxt UI 4 for interactive and complex components (dialogs, drawers, menus, forms, tables, date pickers, toasts). The client's ordering screen and the signature pad are hand-built on Tailwind. Do not add another UI component library without asking
+- UI: Tailwind 4 layout utilities and `@theme` tokens for layout, spacing and brand colors. Nuxt UI 4 for interactive and complex components (dialogs, drawers, menus, forms, tables, date pickers, toasts). The client's ordering screen and the signature pad are hand-built on Tailwind. Do not add another UI component library without asking
 - Server data in the browser: TanStack Vue Query. Device-only state (signed-in user, draft order, language): Pinia
 - Backend: Supabase (Postgres, Auth, Storage, Edge Functions)
 - Database changes: versioned SQL migrations only
@@ -107,7 +107,7 @@ Skills shape how the work is done. They never override this file or the blueprin
 |---|---|---|
 | Always | `production-app-blueprint` | What the app must contain, and the Definition of Done |
 | Designing a module or its interface; business rules; debugging | `mattpocock/skills` (`codebase-design`, `tdd`, `domain-modeling`, `diagnosing-bugs`) | How each module is shaped and tested. Test first for pricing, numbering, invoice and permission rules |
-| Before the first screens, and to audit finished ones | Impeccable | The design system (colours as brand variables, type, spacing, components), layout, wording, accessibility |
+| Before the first screens, and to audit finished ones | Impeccable | The design system (colors as brand variables, type, spacing, components), layout, wording, accessibility |
 | While building every screen | `mobile-native` (`emilkowalski/skills`) | What makes a web app feel installed on a phone and right under a thumb |
 | As each screen is finished | `emil-design-eng` (`emilkowalski/skills`) | Press feedback and the small details that make a screen feel responsive |
 | Before a screen counts as done | `break-ui` (`emilkowalski/skills`) | Worst-case data: long Spanish names, huge quantities, an empty list, a missing price |
@@ -117,7 +117,7 @@ Skills shape how the work is done. They never override this file or the blueprin
 - **Mobile first, every screen.** Design and build each screen for a phone first, the office's screens included. The layout then adapts to tablet and desktop widths with Tailwind's responsive utilities, using the extra width instead of stretching the phone layout. Check every screen at phone and desktop widths.
 - **Touch first where orders are placed and invoices delivered.** The client's ordering screens, the delivery and signature screens, and the invoice shown at the door are built for touch: anything pressable is at least 44 by 44 points with space between neighbours, nothing depends on hover, and the main action sits within reach of the thumb. The office's other screens (catalog, price lists, settings, reports) stay mobile first and usable by touch, but may be denser and suited to a mouse and keyboard.
 - **One look for a chosen row** in every list and table, the office's and the chef's: a light brand fill, never a thin outline. A square row (a table row, a list row edge to edge) also has a 4px bar on the left (`ui-chosen`); a rounded card has the fill alone (`ui-chosen-card`), since the bar would bend round its corners. Going back to a list shows the row last opened this way, and keeps the filter it was opened from.
-- **Premium means fast and obvious** for kitchen staff on a phone: large tap targets, readable prices, few steps to send an order, and layouts that work equally well in Spanish. The design takes each business's own colours.
+- **Premium means fast and obvious** for kitchen staff on a phone: large tap targets, readable prices, few steps to send an order, and layouts that work equally well in Spanish. The design takes each business's own colors.
 - **Animation is last and small.** It confirms an action, never makes anyone wait, and switches off when the device asks for reduced motion.
 - **Four UI skills are always used for design and prototyping:** Impeccable, `mobile-native`, `emil-design-eng` and `break-ui`. The others (`gestures`, the animation skills) are used only when a screen calls for them.
 - **Read a third-party skill before using it.**

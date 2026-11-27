@@ -13,7 +13,7 @@ The office's orders inbox, order view and Confirm. Mode: Operate. Users: the dis
 
 THESIS: One order list, two working rhythms. A desk gets the office's spreadsheet: every order a row, sortable and filterable, beside the open order. A phone gets the owner's routine: the next order to confirm, full screen, one action. It refuses the category's card grid of orders and its status kanban.
 
-OWN-WORLD: The Order Guide world already built for ordering: light ground, the business's bar colour and logo, one plain sans with tabular figures, thin row rules, category-style bands, brand green for the main action and entered quantities, fixed state colours (waiting amber for New, ok green for Confirmed, problem red only for failures).
+OWN-WORLD: The Order Guide world already built for ordering: light ground, the business's bar color and logo, one plain sans with tabular figures, thin row rules, category-style bands, brand green for the main action and entered quantities, fixed state colors (waiting amber for New, ok green for Confirmed, problem red only for failures).
 
 STORY: The office sees tomorrow's truck first, spots the orders that need a look (requests to the office, products without a price), confirms the rest quickly, and can find any order by sorting or filtering.
 

@@ -6,7 +6,7 @@ Status: approved by the owner 2026-11-26, with the decisions in section 6 settle
 
 - **Who and where.** The distributor's office or owner, and Stellara staff setting a business up for them. Mostly at a desk, once and carefully, often with documents open beside it. Small fixes later from a phone (add a chef, switch the printer, change a delivery time). Mode: **Operate**.
 - **Outcome.** A new business goes from "created" to "ready to take orders" without anyone touching the database, and later changes any setting in one place. Success: LAMO's settings, done today by hand in SQL, are all made here; a second distributor is set up without Stellara writing SQL.
-- **What is true only here.** Every setting is also a tool: an AI agent can set a business up by conversation ("invoices start at 1500, deliveries Monday to Saturday"), and the same rules accept or refuse it. White label: the business sees its own colours while choosing them.
+- **What is true only here.** Every setting is also a tool: an AI agent can set a business up by conversation ("invoices start at 1500, deliveries Monday to Saturday"), and the same rules accept or refuse it. White label: the business sees its own colors while choosing them.
 - **Desk-first exception.** Designed for a desk, still fully usable on a phone (one column, no hover, 44-point targets). Recorded as an exception to "mobile first, every screen".
 - **Anti-goals.** No wizard that traps the person; no wall of fields; no setting shown that does not apply; nothing about money saved without saying what will change; no logo in the top bar (DESIGN.md).
 
@@ -32,7 +32,7 @@ Status: approved by the owner 2026-11-26, with the decisions in section 6 settle
 | Section | Holds | Needed to go live |
 |---|---|---|
 | Business | Name, address, phone, email, time zone, document language | Name, address, phone, email |
-| Brand | Logo, wordmark, app icon; primary colour and bar colour, with a live preview (bar, button, chosen row, invoice header) and the contrast check that darkens text automatically and warns when a colour cannot reach it | Nothing (Stellara's look until set) |
+| Brand | Logo, wordmark, app icon; primary color and bar color, with a live preview (bar, button, chosen row, invoice header) and the contrast check that darkens text automatically and warns when a color cannot reach it | Nothing (Stellara's look until set) |
 | Invoices | Numbering (shared or per client, and its starting numbers or prefixes), wait before invoicing, PACA trust wording, copy labels, columns, correction method | The first invoice number (or each client's prefix and number) |
 | Deliveries | Delivery days, times offered (today's Delivery times screen moves here), order cutoff | At least one delivery day |
 | Users | Office users and drivers: name, email, phone, role; invite, change role, remove. Chefs are added on their client's page (next phase) | At least one office user (always true once someone is in) |
@@ -67,7 +67,7 @@ Everything else (how keys map to columns, which table holds what) is behind the 
 
 ## 6. Decisions (owner, 2026-11-26)
 
-1. **The app icon is in scope now,** with the app made installable: a web manifest per business (its name, colours and icon) and an "Install app" item in the profile menu (the browser's own install where it offers one; on iPhone, the two steps through Share, shown in pictures).
+1. **The app icon is in scope now,** with the app made installable: a web manifest per business (its name, colors and icon) and an "Install app" item in the profile menu (the browser's own install where it offers one; on iPhone, the two steps through Share, shown in pictures).
 2. **The setup card guides and does not block.** Nothing stops orders except what already does (no first invoice number means nothing can be invoiced).
 3. **Creating a business is a tool for Stellara for now** (create it and invite its first office user through Claude); a screen after the first resale.
 

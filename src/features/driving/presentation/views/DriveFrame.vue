@@ -14,7 +14,7 @@ import DriveTabs from '../components/DriveTabs.vue'
 import { useDriveDay } from './useDriveDay'
 
 /**
- * The frame of the driver's screens: the business's bar (its colours, never Stellara's) led by the
+ * The frame of the driver's screens: the business's bar (its colors, never Stellara's) led by the
  * day being looked at, which opens the choice of days,
  * a notice when there is no signal, the screen, and the two tabs under the thumb. One column, as
  * wide as a phone held upright, on every screen.
@@ -35,7 +35,7 @@ useBusinessBrand(() => session.data.value?.brand)
 
 <template>
   <div class="flex min-h-dvh flex-col bg-ground text-ink">
-    <!-- Paints the brand colour under the status bar of an installed app. -->
+    <!-- Paints the brand color under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <header class="sticky top-0 z-20 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar hc:border-b hc:border-bar-edge">
       <div class="mx-auto flex min-h-14 max-w-2xl items-center gap-2">

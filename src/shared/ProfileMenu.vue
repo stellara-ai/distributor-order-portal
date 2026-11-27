@@ -14,7 +14,7 @@ import { useDesk } from './useDesk'
 
 /**
  * The person signed in, at the end of the bar: their initials, opening a menu with the business
- * they work for (its icon, else its initials in its colour, and its name), who they are, the
+ * they work for (its icon, else its initials in its color, and its name), who they are, the
  * settings and the way out. The menu hangs under the initials on a desk, and
  * slides in from the side on a phone and an upright tablet, as the order does. What the
  * slot holds is added to the settings.

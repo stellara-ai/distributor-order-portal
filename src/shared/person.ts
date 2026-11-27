@@ -14,7 +14,7 @@ export function initials({ name, email }: Person): string {
 /** White reads on every one of these at 4.5 to 1 or better. */
 export const personColors = ['#9a3412', '#854d0e', '#3f6212', '#166534', '#115e59', '#155e75', '#1e40af', '#5b21b6', '#86198f', '#9d174d'] as const
 
-/** Always the same colour for the same person, on every device. */
+/** Always the same color for the same person, on every device. */
 export function personColor({ email }: Person): string {
   let sum = 0
   for (const character of email.toLowerCase()) sum = (sum * 31 + (character.codePointAt(0) ?? 0)) % 1_000_003

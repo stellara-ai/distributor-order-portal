@@ -48,7 +48,7 @@ describe('changing settings', () => {
     await changeSettings(store, { changes: [{ key: 'invoices.waitMinutes', value: 0 }] })
     expect(store.save).toHaveBeenCalledWith({ 'invoices.waitMinutes': 0 }, { 'invoices.waitMinutes': 2 }, false)
     expect(await refusal(changeSettings(storeWith(ready), { changes: [{ key: 'invoices.waitMinutes', value: 30 }] }))).toBe('invalid')
-    expect(await refusal(changeSettings(storeWith(ready), { changes: [{ key: 'invoices.colour', value: 1 }] }))).toBe('invalid')
+    expect(await refusal(changeSettings(storeWith(ready), { changes: [{ key: 'invoices.color', value: 1 }] }))).toBe('invalid')
   })
 
   it('passes on the refusal of someone who is not the office', async () => {

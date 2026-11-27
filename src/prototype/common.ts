@@ -10,7 +10,7 @@ import type { BusinessBrand } from '@/shared/brand'
 import { ConnectionError } from '@/shared/connectionError'
 import { dayIn } from '@/shared/dates'
 
-/** The prototype business: it sets no colours, so it shows the base every business starts from (`src/assets/main.css`). */
+/** The prototype business: it sets no colors, so it shows the base every business starts from (`src/assets/main.css`). */
 export const prototypeBrand: BusinessBrand = {
   name: 'Mercado',
 }

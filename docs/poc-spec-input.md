@@ -81,7 +81,7 @@ QuickBooks, the Votel contact sync, passkeys. Each can be added later.
 | Date | Decision |
 |---|---|
 | 2026-11-16 | **Invite-only.** No public sign-up. An admin invites; the sign-in form gives the same answer for any address |
-| 2026-11-16 | **Branding per tenant, kept small:** logo or word mark, a primary and an accent colour, applied through CSS variables |
+| 2026-11-16 | **Branding per tenant, kept small:** logo or word mark, a primary and an accent color, applied through CSS variables |
 | 2026-11-16 | **AI proposes, code commits.** The model returns structured proposals naming a tool and its arguments; code validates, checks permission and decides. Facts (products, prices, totals) come from the database, never from the model |
 | 2026-11-16 | **Model-agnostic AI.** OpenRouter, one key; the model is configuration in the `AI_MODEL` secret, never in code, so changing model needs no deploy. Only the `AiModel` adapter knows OpenRouter exists. Send `require_parameters: true`. Set OpenRouter's privacy settings before real client data |
 | 2026-11-16 | **Autonomy is a setting.** Level 1: every change needs a tap to confirm. Level 2: clean changes apply after a short undo window. Level 3: clean changes apply at once. Start at level 1. Reads never need confirmation |
@@ -152,7 +152,7 @@ screen)
 - Columns and their order, from Quantity, Item Code, Description, Unit, Price Each,
   Amount. Description is always shown and takes the remaining width.
 - Table lines: between columns (default), full grid, or none.
-- Colour or black and white.
+- Color or black and white.
 - To add in the product: line item font size; optional Subtotal, Discount (amount or
   percentage), Tax (rate), Shipping charge; optional header fields P.O. Number, Terms,
   Rep, Via, F.O.B., Project, as on LAMO's current invoices.
@@ -387,7 +387,7 @@ above is for the product.
 
 - Main brand logo: SVG, PNG or JPG, up to 5 MB. Recommended: SVG, or PNG at least
   1000 px wide (printing needs about 700 px at the invoice's 2.4 inches), about 2.5 : 1,
-  transparent background, dark or full-colour artwork for white backgrounds.
+  transparent background, dark or full-color artwork for white backgrounds.
 - Logo for dark backgrounds (optional): same formats, light artwork.
 - On upload the browser keeps the original privately and makes right-sized PNG copies
   for the screen and the PDF, plus a grey copy for black-and-white invoices. SVGs are
@@ -404,7 +404,7 @@ above is for the product.
   centre 80 % (Android crops it round) on a solid background (iOS fills transparency with
   black). The browser makes 192 x 192 and 512 x 512 (both required to install on
   Android and Chromium) and 180 x 180 for iOS.
-- Per business also: the installed app's name, short name and theme colour.
+- Per business also: the installed app's name, short name and theme color.
 - Open question: serving these per business from one static build (section 7).
 
 ### Users and access

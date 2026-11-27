@@ -7,7 +7,7 @@ import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 
 /**
  * The driver's two places, always at the bottom under the thumb: what to load, and where to go.
- * The open one is plain to see without colour: a filled pill behind its icon and a bold name; in
+ * The open one is plain to see without color: a filled pill behind its icon and a bold name; in
  * high contrast the pill is solid and the name underlined.
  */
 defineProps<{ query: LocationQueryRaw }>()

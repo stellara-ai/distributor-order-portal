@@ -73,7 +73,7 @@ describe('a proposed change', () => {
   })
 
   it('refuses an unknown setting, a bad value, the wrong level, and one that does not apply', () => {
-    expect(planChange(values, { key: 'invoices.colour' as never, value: 1 }, 'admin')).toEqual({ ok: false, refusal: 'unknown' })
+    expect(planChange(values, { key: 'invoices.color' as never, value: 1 }, 'admin')).toEqual({ ok: false, refusal: 'unknown' })
     expect(planChange(values, { key: 'invoices.waitMinutes', value: 9 }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
     expect(planChange(values, { key: 'brand.primary', value: 'purple' }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
     expect(planChange(values, { key: 'brand.background', value: '#333333' }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })

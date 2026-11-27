@@ -10,7 +10,7 @@ import type { OrderFlag } from './inbox'
 /**
  * What an order is, in a word or two each, the same in the table, the phone's list and
  * the open order. Where it stands is plain text, with when it got there under it (the
- * slot). The rest are words on a soft fill: in colour where the office has to act, and where an order was changed, in the colour of a changed line.
+ * slot). The rest are words on a soft fill: in color where the office has to act, and where an order was changed, in the color of a changed line.
  */
 const props = defineProps<{ flags: OrderFlag[]; /** A note shows as its icon alone, named for a screen reader and on hover. */ noteIcon?: boolean }>()
 
