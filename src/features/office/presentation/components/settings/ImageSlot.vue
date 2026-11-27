@@ -3,6 +3,7 @@ import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import UseDefault from './UseDefault.vue'
 
 /** One of the business's images: how it looks now (on a dark ground when it is for dark screens), a button to choose a file, and once one is set, Use default. */
@@ -32,9 +33,13 @@ function picked(event: Event) {
     </figure>
     <input :id="id" ref="input" type="file" :accept="accept" class="sr-only" @change="picked" />
     <div class="flex flex-wrap items-center gap-1">
-      <button type="button" class="raised pressable min-h-11 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap disabled:opacity-60" :disabled="busy" @click="input?.click()">
-        {{ busy ? t('businessSettings.brand.uploading') : url ? t('businessSettings.brand.replace') : t('businessSettings.brand.upload') }}
-      </button>
+      <AsyncButton
+        class="raised pressable min-h-11 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap disabled:opacity-60"
+        :busy="busy"
+        :label="url ? t('businessSettings.brand.replace') : t('businessSettings.brand.upload')"
+        :busy-label="t('businessSettings.brand.uploading')"
+        @click="input?.click()"
+      />
       <UseDefault v-if="url" :busy="busy" @clear="emit('clear')" />
     </div>
   </div>

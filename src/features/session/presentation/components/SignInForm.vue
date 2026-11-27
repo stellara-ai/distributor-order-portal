@@ -2,6 +2,8 @@
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AsyncButton from '@/shared/AsyncButton.vue'
+
 import type { SignInProblem } from '../../model'
 
 /** Asks for the email, then for the code sent to it. */
@@ -66,7 +68,7 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
       enterkeyhint="send"
       :class="input"
     />
-    <button type="submit" :disabled="working" :class="primary">{{ working ? t('signIn.sending') : t('signIn.send') }}</button>
+    <AsyncButton type="submit" :class="primary" :busy="working" :label="t('signIn.send')" :busy-label="t('signIn.sending')" />
   </form>
 
   <form v-else @submit.prevent="emit('code', code)">
@@ -85,7 +87,7 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
       class="tabular text-center tracking-[0.25em]"
       :class="input"
     />
-    <button type="submit" :disabled="working" :class="primary">{{ working ? t('signIn.checking') : t('signIn.enter') }}</button>
+    <AsyncButton type="submit" :class="primary" :busy="working" :label="t('signIn.enter')" :busy-label="t('signIn.checking')" />
     <div class="mt-3 flex flex-wrap justify-between gap-x-3">
       <button type="button" class="-ml-2" :class="quiet" @click="emit('startOver')">{{ t('signIn.otherEmail') }}</button>
       <button type="button" class="-mr-2" :class="quiet" :disabled="!canResend" @click="emit('resend')">{{ t('signIn.resend') }}</button>

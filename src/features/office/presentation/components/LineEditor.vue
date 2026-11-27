@@ -11,6 +11,7 @@ import { MAX_PRICE_DIGITS } from '@/shared/keypad'
 import NumberPad from '@/shared/NumberPad.vue'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import type { Product } from '@/shared/catalogTypes'
 import type { OfficeOrder } from '../../model'
 import type { LineEditing, LineSaved, LineTarget, OfficeNewLine } from '../../model/lines'
@@ -340,14 +341,15 @@ defineExpose({ open, choose })
         </fieldset>
         <p v-if="problem" class="mt-3 text-sm font-semibold text-problem" role="alert">{{ problem }}</p>
         <div class="mt-5 flex flex-col gap-2">
-          <button
+          <AsyncButton
             type="submit"
             class="pressable h-12 rounded-lg font-bold active:opacity-90 disabled:opacity-50"
             :class="reason === 'substitution' ? 'bg-brand text-on-brand' : 'bg-problem text-ground'"
-            :disabled="!reason || busy"
-          >
-            {{ busy ? t('office.edit.saving') : reason === 'substitution' ? t('office.edit.chooseSubstitute') : t('office.edit.removeConfirm') }}
-          </button>
+            :busy="busy"
+            :disabled="!reason"
+            :label="reason === 'substitution' ? t('office.edit.chooseSubstitute') : t('office.edit.removeConfirm')"
+            :busy-label="t('office.edit.saving')"
+          />
           <button type="button" class="pressable h-12 rounded-lg font-semibold text-muted active:bg-well" @click="removing = false">
             {{ t('office.edit.cancel') }}
           </button>

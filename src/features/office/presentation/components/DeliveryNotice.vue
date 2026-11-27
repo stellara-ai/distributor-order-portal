@@ -7,6 +7,7 @@ import { canMoveDelivery, mayMoveTo } from '@core/deliveryMove'
 import type { IsoDate } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import DateSheet from '@/shared/DateSheet.vue'
 import { useFormat } from '@/shared/format'
 import type { OfficeOrder } from '../../model'
@@ -47,18 +48,19 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
       </span>
     </p>
     <div v-if="movable && today" class="mt-2.5 flex flex-wrap gap-2">
-      <button
-        type="button"
+      <AsyncButton
         :data-look="late ? '' : undefined"
         aria-haspopup="dialog"
         class="raised pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:opacity-60"
         :class="late ? 'border-brand bg-brand text-on-brand active:bg-brand-press' : 'border-key-edge bg-chosen text-ink active:bg-tap'"
-        :disabled="saving || dayMove.disabled"
+        :busy="saving"
+        :disabled="dayMove.disabled"
+        :busy-label="t('office.edit.saving')"
         @click="sheet?.open()"
       >
         <AppIcon name="calendar" :size="20" />
-        <span>{{ saving ? t('office.edit.saving') : t('office.day.change') }}</span>
-      </button>
+        <span>{{ t('office.day.change') }}</span>
+      </AsyncButton>
       <button
         v-if="late && (reach.phone || reach.email)"
         type="button"

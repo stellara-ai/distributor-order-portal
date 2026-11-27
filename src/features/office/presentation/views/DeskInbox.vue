@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { IsoDate } from '@core/ordering'
@@ -266,15 +267,15 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           -->
           <div v-if="ready.length > 1" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 pt-3">
             <BatchSummary id="confirm-all" :orders="ready" />
-            <button
-              type="button"
+            <AsyncButton
               aria-describedby="confirm-all"
               class="raised pressable min-h-11 rounded-lg border border-brand-edge bg-chosen px-4 text-sm font-normal hc:font-semibold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
-              :disabled="office.confirmingMany.value || !office.online.value"
+              :busy="office.confirmingMany.value"
+              :disabled="!office.online.value"
+              :label="t('office.confirmAll', ready.length)"
+              :busy-label="t('office.confirming')"
               @click="confirmReady"
-            >
-              {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', ready.length) }}
-            </button>
+            />
           </div>
           </AsyncRegion>
         </div>

@@ -16,6 +16,7 @@ defineProps<{
   canChange: boolean
   canOrderAgain: boolean
   withdrawFailed: boolean
+  withdrawing: boolean
   signature?: string
   invoice?: InvoiceLinkState
   records?: readonly HistoryRecord[]

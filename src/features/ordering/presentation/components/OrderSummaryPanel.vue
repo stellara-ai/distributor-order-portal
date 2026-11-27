@@ -2,6 +2,7 @@
 import { lineAmount } from '@core/money'
 import { useI18n } from 'vue-i18n'
 
+import AsyncButton from '@/shared/AsyncButton.vue'
 import RemoveButton from './RemoveButton.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
@@ -70,16 +71,18 @@ const format = useFormat()
         {{ t('order.summary.unpricedNote', order.summary.unpricedCount) }}
       </p>
       <p v-if="hint" class="mt-2 text-sm font-semibold text-problem">{{ hint }}</p>
-      <button
-        type="button"
+      <AsyncButton
         class="raised pressable mt-4 flex min-h-13 w-full flex-col items-center justify-center rounded-lg py-1.5 bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
-        :disabled="disabled || busy || !order.ready"
-        :aria-busy="busy"
+        :busy="busy"
+        :disabled="disabled || !order.ready"
+        :busy-label="actionLabel"
         @click="emit('action')"
       >
-        <span>{{ actionLabel }}</span>
-        <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
-      </button>
+        <span class="flex max-w-full flex-col items-center">
+          <span>{{ actionLabel }}</span>
+          <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
+        </span>
+      </AsyncButton>
       <button
         v-if="order.clearable"
         type="button"

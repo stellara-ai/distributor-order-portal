@@ -5,7 +5,8 @@
     "loadFailed": "No se pudo cargar.",
     "updating": "Actualizando…",
     "couldNotRefresh": "No se pudo actualizar. Se muestra lo guardado.",
-    "saved": "Guardado"
+    "saved": "Guardado",
+    "saving": "Guardando…"
   },
   "app": {
     "name": "Portal de Pedidos"

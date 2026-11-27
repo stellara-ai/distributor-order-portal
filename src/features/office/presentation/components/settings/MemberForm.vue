@@ -2,6 +2,7 @@
 import { ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import type { Member, MemberChange, NewMember } from '../../../model/settings'
 import SettingChoice from './SettingChoice.vue'
@@ -86,9 +87,13 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         />
       </div>
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
-      <button type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :disabled="saving">
-        {{ editing ? t('businessSettings.users.save') : t('businessSettings.users.addButton') }}
-      </button>
+      <AsyncButton
+        type="submit"
+        class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60"
+        :busy="saving"
+        :label="editing ? t('businessSettings.users.save') : t('businessSettings.users.addButton')"
+        :busy-label="t('common.saving')"
+      />
       <button
         v-if="editing && !editing.you"
         type="button"

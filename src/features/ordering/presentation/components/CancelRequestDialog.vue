@@ -2,6 +2,8 @@
 import { nextTick, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AsyncButton from '@/shared/AsyncButton.vue'
+
 /** Before the office is asked to cancel an order: it decides, and what was not saved is lost. Keeping the order is the default. */
 defineProps<{ reference: string; unsaved: boolean; busy: boolean; failed: boolean }>()
 const emit = defineEmits<{ ask: [] }>()
@@ -38,14 +40,13 @@ defineExpose({ open, close: () => dialog.value?.close() })
       >
         {{ t('order.cancel.keep') }}
       </button>
-      <button
-        type="button"
+      <AsyncButton
         class="raised pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
-        :disabled="busy"
+        :busy="busy"
+        :label="t('order.cancel.ask')"
+        :busy-label="t('order.cancel.asking')"
         @click="emit('ask')"
-      >
-        {{ busy ? t('order.cancel.asking') : t('order.cancel.ask') }}
-      </button>
+      />
     </div>
   </dialog>
 </template>

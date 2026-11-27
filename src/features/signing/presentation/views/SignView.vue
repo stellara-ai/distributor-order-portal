@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { useConnection } from '@/shared/connection'
 import { useFormat } from '@/shared/format'
 import InvoiceLink from '@/shared/InvoiceLink.vue'
@@ -188,15 +189,14 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
         <div v-if="step === 'sign' || step === 'paper'" class="mt-5">
           <p v-if="signing.problem.value" class="mb-3 font-semibold text-problem" role="alert">{{ problemText }}</p>
           <p v-else-if="!online" class="mb-3 font-semibold text-waiting" role="status">{{ t('signing.offline') }}</p>
-          <button
-            type="button"
+          <AsyncButton
             :class="main"
-            :disabled="!online || signing.saving.value || (step === 'sign' && (!signing.signerReady.value || (!signed && !signing.underEarly.value)))"
-            :aria-busy="signing.saving.value"
+            :busy="signing.saving.value"
+            :disabled="!online || (step === 'sign' && (!signing.signerReady.value || (!signed && !signing.underEarly.value)))"
+            :label="mark ? t('signing.markDelivered') : t('signing.save')"
+            :busy-label="t('signing.saving')"
             @click="signing.record(pad?.image())"
-          >
-            {{ signing.saving.value ? t('signing.saving') : mark ? t('signing.markDelivered') : t('signing.save') }}
-          </button>
+          />
         </div>
       </template>
     </main>

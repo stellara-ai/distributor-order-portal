@@ -8,6 +8,7 @@ import { orderHasChanges } from '@core/orderChanges'
 import { summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import type { OfficeOrder } from '../../model'
 import type { InvoiceState } from '../../model/invoice'
 import CancelQuestion from './CancelQuestion.vue'
@@ -77,47 +78,45 @@ const spoken = computed(() =>
         >
           {{ t('office.cancel.keep') }}
         </button>
-        <button
-          type="button"
+        <AsyncButton
           class="raised pressable min-h-13 flex-1 rounded-lg bg-problem px-3 text-base font-normal hc:font-semibold text-ground active:opacity-90 disabled:opacity-60"
-          :disabled="answering || disabled"
+          :busy="answering"
+          :disabled="disabled"
+          :label="t('office.cancel.cancel')"
+          :busy-label="t('office.edit.saving')"
           @click="question?.open()"
-        >
-          {{ answering ? t('office.edit.saving') : t('office.cancel.cancel') }}
-        </button>
+        />
       </div>
       <CancelQuestion ref="question" :reference="order.reference" @cancel="emit('answer', true)" />
     </template>
     <template v-else-if="order.status === 'sent'">
       <p v-if="nothing" class="mb-2 text-center text-sm font-semibold text-waiting">{{ t('office.nothingToInvoice') }}</p>
-      <button
-        type="button"
+      <AsyncButton
         class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
         :class="style"
-        :disabled="confirming || disabled || nothing"
+        :busy="confirming"
+        :disabled="disabled || nothing"
+        :busy-label="t('office.confirming')"
         :aria-label="spoken"
         @click="emit('confirm')"
       >
-        <template v-if="confirming">{{ t('office.confirming') }}</template>
         <!-- The arrow says "and next". A phone has room only for the short label; wider, it says the order was changed. -->
-        <template v-else>
-          <span v-if="label !== t('office.confirmShort') && !unpriced" class="max-sm:hidden">{{ label }}</span>
-          <span :class="label !== t('office.confirmShort') && !unpriced ? 'sm:hidden' : ''">{{ unpriced ? label : t('office.confirmShort') }}</span>
-          <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
-        </template>
-      </button>
+        <span v-if="label !== t('office.confirmShort') && !unpriced" class="max-sm:hidden">{{ label }}</span>
+        <span :class="label !== t('office.confirmShort') && !unpriced ? 'sm:hidden' : ''">{{ unpriced ? label : t('office.confirmShort') }}</span>
+        <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
+      </AsyncButton>
     </template>
     <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" :total="summarizeSentOrder(order).total" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable">
-        <button
-          type="button"
+        <AsyncButton
           class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
-          :disabled="undoing || disabled"
+          :busy="undoing"
+          :disabled="disabled"
+          :label="t('office.notice.undo')"
+          :busy-label="t('office.notice.undoing')"
           @click="undoQuestion?.open()"
-        >
-          {{ undoing ? t('office.notice.undoing') : t('office.notice.undo') }}
-        </button>
+        />
         <UndoQuestion ref="undoQuestion" :label="order.location.name" @undo="emit('undo')" />
       </template>
       <button

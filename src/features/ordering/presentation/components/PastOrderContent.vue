@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { cancelAsked } from '@core/cancelRequest'
 import { summarizeSentOrder } from '@core/ordering'
 
@@ -31,6 +32,7 @@ const props = defineProps<{
   canChange: boolean
   canOrderAgain: boolean
   withdrawFailed: boolean
+  withdrawing: boolean
   /** A link to the signature on its invoice. */
   signature?: string
   invoice?: InvoiceLinkState
@@ -81,14 +83,14 @@ const summary = computed(() => summarizeSentOrder(props.order))
           {{ t('signing.sign') }}
         </RouterLink>
       </div>
-      <button
+      <AsyncButton
         v-if="cancelAsked(order)"
-        type="button"
-        class="raised pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 font-normal text-brand-text active:bg-brand-tint hc:font-semibold"
+        class="raised pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 font-normal text-brand-text active:bg-brand-tint hc:font-semibold disabled:opacity-60"
+        :busy="withdrawing"
+        :label="t('order.cancel.withdraw')"
+        :busy-label="t('common.saving')"
         @click="emit('withdraw')"
-      >
-        {{ t('order.cancel.withdraw') }}
-      </button>
+      />
       <p v-if="withdrawFailed && cancelAsked(order)" class="text-center text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
       <!-- Side by side; the narrowest phone at the largest text stacks them. -->
       <div class="grid gap-2" :class="canChange ? 'grid-cols-2 @max-[17rem]/app:grid-cols-1' : ''">
