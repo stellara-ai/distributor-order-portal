@@ -7,7 +7,7 @@ import type { BusinessBrand } from '../brand'
 import type { Person } from '../person'
 import { api } from './client'
 
-// The colours are checked again where they reach the page (`shared/brand.ts`).
+// The colors are checked again where they reach the page (`shared/brand.ts`).
 const branding = z.object({
   primary: z.string().optional(),
   onPrimary: z.string().optional(),
@@ -53,12 +53,12 @@ export interface Place {
   }
 }
 
-/** The brand as the screens take it: its colours, and its bar images as public addresses. */
-function brandOf(name: string, { iconPath, wordmarkPath, wordmarkDarkPath, ...colours }: z.infer<typeof branding>): BusinessBrand {
+/** The brand as the screens take it: its colors, and its bar images as public addresses. */
+function brandOf(name: string, { iconPath, wordmarkPath, wordmarkDarkPath, ...colors }: z.infer<typeof branding>): BusinessBrand {
   const address = (path: string | undefined) => (path ? api().storage.from('brand').getPublicUrl(path).data.publicUrl : undefined)
   const mark = { icon: address(iconPath), wordmark: address(wordmarkPath), wordmarkDark: address(wordmarkDarkPath) }
   const given = Object.fromEntries(Object.entries(mark).filter(([, url]) => url !== undefined))
-  return { name, ...colours, ...(Object.keys(given).length > 0 ? { mark: given } : {}) }
+  return { name, ...colors, ...(Object.keys(given).length > 0 ? { mark: given } : {}) }
 }
 
 /**

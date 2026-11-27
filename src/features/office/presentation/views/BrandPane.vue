@@ -2,20 +2,22 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { readableGround } from '@core/contrast'
+import { nearStateColor, readableGround, showsOnWhite } from '@core/contrast'
 import { appShortName } from '@core/installName'
 import { RefusedError } from '@core/orderInput'
 import type { BrandImage, SettingKey } from '@core/settings'
 import { useBrandImage, useBrandImageUrl } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
 import BrandPreview from '../components/settings/BrandPreview.vue'
+import { hasSolidBackground } from '@/shared/imageTransparency'
 import ImageSlot from '../components/settings/ImageSlot.vue'
 import SettingRow from '../components/settings/SettingRow.vue'
 import SettingText from '../components/settings/SettingText.vue'
 import UseDefault from '../components/settings/UseDefault.vue'
 
 /**
- * The business's look: its colours and the page's background, previewed as its people will see
+ * The business's look: its main and secondary colors (the secondary is the top bar's, and marks the
+ * chosen tab and links) and the page's background, previewed as its people will see
  * them, and its logo and wordmark (each for light and for dark screens) and app icon. A background
  * too dark for the page's text is refused here and again on the server. The app never shows a logo in the top bar; the logo is for invoices and
  * the sign-in page, the icon for the phone's home screen.
@@ -35,10 +37,16 @@ const url = (key: SettingKey) => {
 }
 const primary = computed(() => text('brand.primary'))
 const bar = computed(() => text('brand.bar'))
+/** Said of the second color, which is saved either way: it looks like a status, or is too light to mark tabs and links. */
+const secondaryWarning = computed(() => {
+  if (!bar.value) return undefined
+  if (nearStateColor(bar.value)) return t('businessSettings.brand.likeStatus')
+  return showsOnWhite(bar.value) ? undefined : t('businessSettings.brand.tooLightForLinks')
+})
 const background = computed(() => text('brand.background'))
 const tooDark = ref(false)
 
-function colour(key: 'brand.primary' | 'brand.bar' | 'brand.background', value: string) {
+function color(key: 'brand.primary' | 'brand.bar' | 'brand.background', value: string) {
   const typed = value.trim().toLowerCase()
   const hex = typed.startsWith('#') ? typed : `#${typed}`
   if (key === 'brand.background') {
@@ -48,14 +56,21 @@ function colour(key: 'brand.primary' | 'brand.bar' | 'brand.background', value: 
   emit('save', [{ key, value: hex }])
 }
 
-function pick(kind: BrandImage, file: File) {
+// A logo or wordmark with its own background shows as a box on a colored screen: said once it is up.
+const solid = ref<BrandImage[]>([])
+const solidWarning = (...kinds: BrandImage[]) => (kinds.some((kind) => solid.value.includes(kind)) ? t('businessSettings.brand.solidBackground') : undefined)
+
+async function pick(kind: BrandImage, file: File) {
   uploading.value = kind
   imageError.value = undefined
+  const isSolid = kind !== 'icon' && (await hasSolidBackground(file))
+  solid.value = [...solid.value.filter((other) => other !== kind), ...(isSolid ? [kind] : [])]
   upload.mutate(
     { kind, file },
     {
       onSettled: () => (uploading.value = undefined),
       onError(error) {
+        solid.value = solid.value.filter((other) => other !== kind)
         const why = error instanceof RefusedError ? error.message : ''
         const message =
           why === 'too_large' ? t('businessSettings.brand.tooLarge') : why === 'icon_png' || why === 'icon_size' ? t('businessSettings.brand.iconRule') : error instanceof RefusedError ? t('businessSettings.brand.notImage') : t('businessSettings.errors.notSaved')
@@ -65,7 +80,10 @@ function pick(kind: BrandImage, file: File) {
   )
 }
 /** Clears a brand setting: Stellara's default applies again. The old image file is kept. */
-const clear = (key: SettingKey) => emit('save', [{ key, value: null }])
+function clear(key: SettingKey) {
+  solid.value = solid.value.filter((kind) => `brand.${kind}` !== key)
+  emit('save', [{ key, value: null }])
+}
 const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes(imageError.value.kind as BrandImage) ? imageError.value.message : undefined)
 </script>
 
@@ -76,22 +94,22 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
     </div>
     <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
       <div class="flex flex-wrap items-center gap-3">
-        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="colour('brand.primary', ($event.target as HTMLInputElement).value)" />
-        <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#7c3aed" @save="colour('brand.primary', $event)" />
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="color('brand.primary', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#7c3aed" @save="color('brand.primary', $event)" />
         <UseDefault v-if="primary" @clear="clear('brand.primary')" />
       </div>
     </SettingRow>
-    <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']">
+    <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']" :warning="secondaryWarning">
       <div class="flex flex-wrap items-center gap-3">
-        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="colour('brand.bar', ($event.target as HTMLInputElement).value)" />
-        <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="colour('brand.bar', $event)" />
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="color('brand.bar', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="color('brand.bar', $event)" />
         <UseDefault v-if="bar" @clear="clear('brand.bar')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.background')" :hint="t('businessSettings.brand.backgroundHint')" for-id="brand-background" :saved="saved === 'brand.background'" :error="tooDark ? t('businessSettings.brand.tooDark') : errors['brand.background']">
       <div class="flex flex-wrap items-center gap-3">
-        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? '#f5f5f7'" :aria-label="t('businessSettings.brand.background')" @change="colour('brand.background', ($event.target as HTMLInputElement).value)" />
-        <SettingText id="brand-background" class="max-w-36" :value="background ?? ''" placeholder="#f5f5f7" @save="colour('brand.background', $event)" />
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? '#f5f5f7'" :aria-label="t('businessSettings.brand.background')" @change="color('brand.background', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-background" class="max-w-36" :value="background ?? ''" placeholder="#f5f5f7" @save="color('brand.background', $event)" />
         <UseDefault v-if="background" @clear="clear('brand.background')" />
       </div>
     </SettingRow>
@@ -101,13 +119,13 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
         <UseDefault v-if="text('brand.appName')" @clear="clear('brand.appName')" />
       </div>
     </SettingRow>
-    <SettingRow :label="t('businessSettings.brand.logo')" :hint="t('businessSettings.brand.logoHint')" :saved="saved === 'brand.logo' || saved === 'brand.logoDark'" :error="errorFor('logo', 'logoDark')">
+    <SettingRow :label="t('businessSettings.brand.logo')" :hint="t('businessSettings.brand.logoHint')" :saved="saved === 'brand.logo' || saved === 'brand.logoDark'" :error="errorFor('logo', 'logoDark')" :warning="solidWarning('logo', 'logoDark')">
       <div class="flex flex-wrap gap-x-6 gap-y-4">
         <ImageSlot id="brand-logo" :caption="t('businessSettings.brand.light')" :url="url('brand.logo')" accept="image/png,image/jpeg" :busy="uploading === 'logo'" @pick="pick('logo', $event)" @clear="clear('brand.logo')" />
         <ImageSlot id="brand-logo-dark" dark :caption="t('businessSettings.brand.dark')" :url="url('brand.logoDark')" accept="image/png,image/jpeg" :busy="uploading === 'logoDark'" @pick="pick('logoDark', $event)" @clear="clear('brand.logoDark')" />
       </div>
     </SettingRow>
-    <SettingRow :label="t('businessSettings.brand.wordmark')" :hint="t('businessSettings.brand.wordmarkHint')" :saved="saved === 'brand.wordmark' || saved === 'brand.wordmarkDark'" :error="errorFor('wordmark', 'wordmarkDark')">
+    <SettingRow :label="t('businessSettings.brand.wordmark')" :hint="t('businessSettings.brand.wordmarkHint')" :saved="saved === 'brand.wordmark' || saved === 'brand.wordmarkDark'" :error="errorFor('wordmark', 'wordmarkDark')" :warning="solidWarning('wordmark', 'wordmarkDark')">
       <div class="flex flex-wrap gap-x-6 gap-y-4">
         <ImageSlot id="brand-wordmark" :caption="t('businessSettings.brand.light')" :url="url('brand.wordmark')" accept="image/png,image/jpeg" :busy="uploading === 'wordmark'" @pick="pick('wordmark', $event)" @clear="clear('brand.wordmark')" />
         <ImageSlot id="brand-wordmark-dark" dark :caption="t('businessSettings.brand.dark')" :url="url('brand.wordmarkDark')" accept="image/png,image/jpeg" :busy="uploading === 'wordmarkDark'" @pick="pick('wordmarkDark', $event)" @clear="clear('brand.wordmarkDark')" />

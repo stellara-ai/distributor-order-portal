@@ -59,7 +59,7 @@ const lines = computed(() => props.order.lines.filter((line) => line.quantity > 
         <RouterLink
           v-if="paper"
           :to="paper"
-          class="pressable mt-1 flex min-h-12 w-full items-center justify-center rounded-lg font-semibold text-brand-text underline underline-offset-4 active:bg-tap"
+          class="pressable mt-1 flex min-h-12 w-full items-center justify-center rounded-lg font-semibold text-secondary-text underline underline-offset-4 active:bg-tap"
         >
           {{ t('drive.stop.paper') }}
         </RouterLink>

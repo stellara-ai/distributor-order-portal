@@ -13,7 +13,7 @@ describe('the business a sign-in page is for', () => {
     vi.unstubAllEnvs()
   })
 
-  it('reads its name, colours and images by the address', async () => {
+  it('reads its name, colors and images by the address', async () => {
     answer({ business: { name: 'Mercado', primary: '#1a4d8f', mark: { wordmark: 'w.png' } } })
     await expect(readBusinessFront('portal.example.com')).resolves.toEqual({ name: 'Mercado', primary: '#1a4d8f', mark: { wordmark: 'w.png' } })
     expect(vi.mocked(fetch).mock.calls[0]?.[0]).toContain('front=1&host=portal.example.com')

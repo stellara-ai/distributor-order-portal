@@ -7,7 +7,7 @@ import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 
 /**
  * The driver's two places, always at the bottom under the thumb: what to load, and where to go.
- * The open one is plain to see without colour: a filled pill behind its icon and a bold name; in
+ * The open one is plain to see without color: a filled pill behind its icon and a bold name; in
  * high contrast the pill is solid and the name underlined.
  */
 defineProps<{ query: LocationQueryRaw }>()
@@ -35,7 +35,7 @@ const tabs = computed<{ name: string; icon: IconName; label: string }[]>(() => [
         >
           <span
             class="flex h-8 w-16 items-center justify-center rounded-full transition-colors duration-150"
-            :class="isExactActive ? 'bg-brand-tint text-brand-text hc:bg-ink hc:text-ground' : ''"
+            :class="isExactActive ? 'bg-secondary-tint text-secondary-text hc:bg-ink hc:text-ground' : ''"
           >
             <AppIcon :name="tab.icon" :size="26" />
           </span>

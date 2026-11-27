@@ -21,7 +21,7 @@ function checkEnv(): Plugin {
 
 // The app works as an installed app: a background helper keeps this build's files on the phone,
 // so the app opens at once and without signal, and says when a new version is ready. The install
-// details (name, icon, colours) are each business's own, served by the manifest server function,
+// details (name, icon, colors) are each business's own, served by the manifest server function,
 // so the plugin makes none. Only this app's own files are kept; nothing from Supabase is.
 const installable = VitePWA({
   registerType: 'prompt',

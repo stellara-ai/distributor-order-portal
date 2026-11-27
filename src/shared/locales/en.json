@@ -716,7 +716,7 @@
       "deliveries": "The days you deliver and when orders close.",
       "users": "Who works in your office and who drives.",
       "printers": "Where invoices print, by email.",
-      "brand": "Your colours, logo and app icon."
+      "brand": "Your colors, logo and app icon."
     },
     "summary": {
       "next": "Next {number}",
@@ -827,13 +827,13 @@
       "preview": "Preview",
       "sample": "Romaine hearts",
       "sampleButton": "Send order",
-      "adjusted": "Text in your colour is shown a little darker so it can be read.",
-      "primary": "Main colour",
+      "adjusted": "Text in your color is shown a little darker so it can be read.",
+      "primary": "Main color",
       "primaryHint": "Main buttons, chosen rows and quantities.",
-      "bar": "Top bar colour",
-      "barHint": "The bar at the top of every screen.",
+      "bar": "Secondary color",
+      "barHint": "The top bar, the chosen tab and links. Until set, the bar stays plain and tabs and links use the main color.",
       "logo": "Logo",
-      "logoHint": "On invoices and the sign-in page. A PNG with a transparent background, so it sits well on any colour. One for light mode, one for dark. Up to 1 MB.",
+      "logoHint": "On invoices and the sign-in page. A PNG with a transparent background, so it sits well on any color. One for light mode, one for dark. Up to 1 MB.",
       "wordmark": "Wordmark",
       "wordmarkHint": "Your name as a wide image, for the sign-in page and the top bar on a computer. A PNG with a transparent background. One for light mode, one for dark.",
       "icon": "App icon",
@@ -847,12 +847,18 @@
       "sampleQuantity": "12",
       "appName": "App name on the home screen",
       "appNameHint": "Up to 12 letters, under the icon. Until set: {name}.",
-      "background": "Background colour",
-      "backgroundHint": "Behind every screen in light mode. Light colours only, so text stays readable.",
-      "tooDark": "Too dark for text to read. Choose a lighter colour.",
+      "background": "Background color",
+      "backgroundHint": "Behind every screen in light mode. Light colors only, so text stays readable.",
+      "tooDark": "Too dark for text to read. Choose a lighter color.",
       "light": "Light mode",
       "dark": "Dark mode",
-      "useDefault": "Use default"
+      "useDefault": "Use default",
+      "solidBackground": "This image has a solid background, so it shows as a box on colored screens. A PNG with a transparent background looks better.",
+      "likeStatus": "Reds and ambers can look like a problem or a wait on links and tabs. Saved, but a different color reads more clearly.",
+      "tooLightForLinks": "Too light to mark tabs and links, which keep the main color. The top bar uses it.",
+      "sampleTab": "Your usual",
+      "sampleOtherTab": "All",
+      "sampleLink": "View invoice"
     }
   },
   "install": {

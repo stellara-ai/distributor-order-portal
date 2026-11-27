@@ -302,7 +302,7 @@ defineExpose({ open, choose })
         <button
           v-if="isRemoved && !adding && !priceOnly"
           type="button"
-          class="pressable mt-2 h-12 w-full rounded-lg font-semibold text-brand-text active:bg-brand-tint"
+          class="pressable mt-2 h-12 w-full rounded-lg font-semibold text-secondary-text active:bg-secondary-tint"
           @click="send(original)"
         >
           {{ t('office.edit.putBack', { quantity: format.quantity(original) }) }}
@@ -312,7 +312,7 @@ defineExpose({ open, choose })
           <button
             v-if="!line.added"
             type="button"
-            class="pressable flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 font-semibold text-brand-text active:bg-brand-tint"
+            class="pressable flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 font-semibold text-secondary-text active:bg-secondary-tint"
             :disabled="busy"
             @click="substitute"
           >

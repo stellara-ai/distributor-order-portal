@@ -21,7 +21,7 @@
       },
       "brand": {
         "role": "primary",
-        "displayName": "Business colour (base: Stellara indigo)",
+        "displayName": "Business color (base: Stellara indigo)",
         "canonical": "var(--brand-action, #5b4cd9)",
         "tonalRamp": [
           "oklch(15% 0.076 281)",
@@ -740,7 +740,7 @@
       },
       {
         "name": "hover",
-        "value": "120ms, 8% veil of the text colour (14% on a main button)",
+        "value": "120ms, 8% veil of the text color (14% on a main button)",
         "purpose": "Anything pressable, with a mouse only."
       },
       {
@@ -837,7 +837,7 @@
       "name": "Quantity control",
       "kind": "custom",
       "refersTo": "quantity-entered",
-      "description": "Minus, number, plus on soft fills. Tapping the number opens the pad inside the row. An entered number takes the business colour.",
+      "description": "Minus, number, plus on soft fills. Tapping the number opens the pad inside the row. An entered number takes the business color.",
       "html": "<div class=\"ds-qty\"><button class=\"ds-step\" aria-label=\"One less\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14\"/></svg></button><button class=\"ds-qty-number\" aria-label=\"Type a quantity\" aria-expanded=\"false\">3</button><button class=\"ds-step\" aria-label=\"One more\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14\"/><path d=\"M5 12h14\"/></svg></button></div>",
       "css": ".ds-qty { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem; align-items: center; gap: 0.25rem; width: 9rem; } .ds-step { width: 2.75rem; height: 2.75rem; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 0.5rem; background-color: var(--color-key, #e8e8ed); color: var(--color-ink, #1d1d1f); transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-step:active { background-color: var(--color-tap, #d2d2d7); } .ds-step:disabled { background-color: transparent; color: var(--color-off, #d2d2d7); } .ds-qty-number { height: 2.75rem; border: 0; border-radius: 0.5rem; background-color: transparent; color: var(--brand-text, #5b4cd9); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 1.3125rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-step:active:not(:disabled) { scale: 0.985; } .ds-step:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-step:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } .ds-qty-number:active:not(:disabled) { scale: 0.985; } .ds-qty-number:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-qty-number:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     },
@@ -893,17 +893,17 @@
       "name": "Option tiles",
       "kind": "custom",
       "refersTo": "option-chosen",
-      "description": "Delivery day, time and settings choices. The chosen one is solid business colour; the calendar is the last tile.",
+      "description": "Delivery day, time and settings choices. The chosen one is solid business color; the calendar is the last tile.",
       "html": "<div class=\"ds-options\"><button class=\"ds-option\" role=\"radio\" aria-checked=\"true\"><span>Wed</span><b>Nov 25</b></button><button class=\"ds-option\" role=\"radio\" aria-checked=\"false\"><span>Thu</span><b>Nov 26</b></button><button class=\"ds-option\" aria-haspopup=\"dialog\"><span>Another date</span></button></div>",
       "css": ".ds-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; } .ds-option { min-height: 3.5rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.375rem 0.25rem; border: 1px solid transparent; border-radius: 0.5rem; background-color: var(--color-key, #e8e8ed); color: var(--color-ink, #1d1d1f); font-family: -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif; font-size: 0.875rem; font-weight: 600; transition: scale 120ms cubic-bezier(0.23, 1, 0.32, 1), background-color 120ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 120ms ease, color 150ms ease; } .ds-option b { font-size: 1.0625rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-option[aria-checked=\"true\"] { background-color: var(--brand-action, #5b4cd9); color: var(--brand-contrast, #ffffff); } .ds-option:active:not(:disabled) { scale: 0.985; } .ds-option:focus-visible { outline: 3px solid var(--brand-text, #5b4cd9); outline-offset: 2px; } @media (hover: hover) and (pointer: fine) { .ds-option:hover:not(:disabled) { background-image: linear-gradient(color-mix(in oklab, currentColor 8%, transparent) 0 0); } } @media (prefers-reduced-motion: reduce) { * { transition-duration: 0ms !important; animation-duration: 0ms !important; } }"
     }
   ],
   "narrative": {
     "northStar": "The Order Guide",
-    "overview": "The count sheet the kitchen already fills in, made live. A list of products in a fixed order, a printed column for the usual quantity, an empty column to fill in, and a total that is always in view. Filling in a line turns its number the business's colour, so a glance down the column shows what is done. The office reads the same paper from the other side: a list of orders, and beside each one the single thing to do next.\n\nThe ambition is precision and restraint. Premium means fast and obvious: large targets, readable prices, few steps, and layouts that work equally well in Spanish and English. White cards sit on a cool light grey, with a soft shadow and a hairline. Everything is neutral except the main action, what has been entered or chosen, the business's bar where it sets one, and a small set of fixed state colours.\n\nOne system serves two surfaces. Ordering (`src/features/ordering/presentation`) is touch first, used one-handed in bright, wet kitchens. The office (`src/features/office/presentation`) is mobile first too, with a denser two-pane desk. Shared components are in `src/shared`; tokens are in `src/assets/main.css` and `src/shared/brand.ts`.\n\n**Decided (2026-11-24):** the colours, type sizes and weights, shadows and the single corner radius. **Still open:** the icon set, and a proper motion pass at the end of the phase. The office's sliding filter pill and its pinned buttons are on trial. The system font stays until a typeface is chosen: Apple's own is not licensed for the web.",
+    "overview": "The count sheet the kitchen already fills in, made live. A list of products in a fixed order, a printed column for the usual quantity, an empty column to fill in, and a total that is always in view. Filling in a line turns its number the business's color, so a glance down the column shows what is done. The office reads the same paper from the other side: a list of orders, and beside each one the single thing to do next.\n\nThe ambition is precision and restraint. Premium means fast and obvious: large targets, readable prices, few steps, and layouts that work equally well in Spanish and English. White cards sit on a cool light grey, with a soft shadow and a hairline. Everything is neutral except the main action, what has been entered or chosen, the business's bar where it sets one, and a small set of fixed state colors.\n\nOne system serves two surfaces. Ordering (`src/features/ordering/presentation`) is touch first, used one-handed in bright, wet kitchens. The office (`src/features/office/presentation`) is mobile first too, with a denser two-pane desk. Shared components are in `src/shared`; tokens are in `src/assets/main.css` and `src/shared/brand.ts`.\n\n**Decided (2026-11-24):** the colors, type sizes and weights, shadows and the single corner radius. **Still open:** the icon set, and a proper motion pass at the end of the phase. The office's sliding filter pill and its pinned buttons are on trial. The system font stays until a typeface is chosen: Apple's own is not licensed for the web.",
     "keyCharacteristics": [
       "A cool light ground with white cards, and dark and high contrast appearances.",
-      "Each business's colours arrive as variables; Stellara's indigo is only the base.",
+      "Each business's colors arrive as variables; Stellara's indigo is only the base.",
       "Rows in cards under quiet headings, with numbers that line up in columns.",
       "One corner radius, two weights, one soft shadow.",
       "The total and the next step stay pinned together."
@@ -916,12 +916,12 @@
       },
       {
         "name": "The Filled-In Rule",
-        "body": "A quantity in the business's colour is in this order. The usual quantity is grey text or a grey pill, never the business's colour.",
+        "body": "A quantity in the business's color is in this order. The usual quantity is grey text or a grey pill, never the business's color.",
         "section": "colors"
       },
       {
         "name": "The Flags Rule",
-        "body": "On the office's flags, colour means someone must act (Late, Cancel, No price, Request) or that the order changed (Changes, teal). Status is muted text and a note is neutral. New is said only under All; elsewhere the row's button says it.",
+        "body": "On the office's flags, color means someone must act (Late, Cancel, No price, Request) or that the order changed (Changes, teal). Status is muted text and a note is neutral. New is said only under All; elsewhere the row's button says it.",
         "section": "colors"
       },
       {
@@ -930,7 +930,7 @@
         "section": "colors"
       },
       {
-        "name": "The Never Colour Alone Rule",
+        "name": "The Never Color Alone Rule",
         "body": "Every flag has an icon and a word. In the office's table a note is an icon alone, named for a screen reader and on hover. A day that already has an order has a dot and is announced; a chosen option is also announced (`aria-pressed`, `aria-checked` or `aria-current`).",
         "section": "colors"
       },
@@ -979,12 +979,12 @@
       "Do use the token utilities (`bg-brand`, `text-brand-text`, `border-card-line`, `bg-key`), so every business, appearance and text size works at once.",
       "Do check each screen at 320px and at phone, tablet and desk widths, in Spanish, at Largest, and in all three appearances.",
       "Do show the price before anything is sent, in ink, with the unit in muted text.",
-      "Do put colour where something needs a person, and leave the rest of the office's list in grey.",
+      "Do put color where something needs a person, and leave the rest of the office's list in grey.",
       "Do use the fewest clear words in both languages, and size shared controls for the longer one."
     ],
     "donts": [
-      "Don't write a business's colours, logo or name into code, styles or this file. They come from the database.",
-      "Don't colour the usual quantity, or the office's status and notes.",
+      "Don't write a business's colors, logo or name into code, styles or this file. They come from the database.",
+      "Don't color the usual quantity, or the office's status and notes.",
       "Don't put a logo in a top bar.",
       "Don't turn order or product lists into a grid of cards or a status board. A card holds a list; it is not a tile.",
       "Don't add another radius, weight or shadow.",

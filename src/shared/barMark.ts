@@ -5,7 +5,7 @@ import { siteName } from './pageTitle'
 import { usePreferencesStore } from './preferences'
 
 /**
- * Puts the business's brand on the page once its session arrives (its colours replace Stellara's
+ * Puts the business's brand on the page once its session arrives (its colors replace Stellara's
  * defaults, its name the app's in the browser's tab), and gives its images for the top bar, following the person's appearance as it changes.
  */
 export function useBusinessBrand(brand: () => BusinessBrand | undefined): ComputedRef<BarMark> {

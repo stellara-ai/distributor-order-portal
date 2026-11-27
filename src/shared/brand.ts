@@ -1,8 +1,8 @@
 /**
- * A business's own colours and logo on screen. The business's colours are handed
+ * A business's own colors and logo on screen. The business's colors are handed
  * to the stylesheet as --business-* variables; `assets/main.css` turns them into
- * the screen's colours for each appearance (light, dark, high contrast), falling
- * back to Stellara's brand for anything the business has not set. Colours come
+ * the screen's colors for each appearance (light, dark, high contrast), falling
+ * back to Stellara's brand for anything the business has not set. Colors come
  * from the database and are checked here again: only a six-digit hex code reaches the page.
  */
 
@@ -11,9 +11,9 @@ export interface BusinessBrand {
   name?: string
   /** Main actions and entered quantities. */
   primary?: string
-  /** Text and icons on the primary colour. */
+  /** Text and icons on the primary color. */
   onPrimary?: string
-  /** The top bar in light appearances, when it should differ from the primary colour. */
+  /** The business's second (secondary) color: the top bar in light appearances, and the chosen tab and links. */
   bar?: string
   onBar?: string
   /** The top bar in dark appearance. */
@@ -31,7 +31,7 @@ export interface BarMark {
   wordmark?: string
 }
 
-import { readableGround, readableOnWhite, textOn } from '@core/contrast'
+import { readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
 
 import type { Theme } from './appearance'
 
@@ -48,9 +48,9 @@ const fields: [keyof BusinessBrand, string][] = [
 ]
 
 /**
- * The CSS variables a brand sets. Any colour that is not a six-digit hex code is left out, so the
- * default applies. Text on the brand colour and on the bar is chosen for contrast when the business
- * has not set it, and a light brand colour gets a darker shade for text on the page. A background
+ * The CSS variables a brand sets. Any color that is not a six-digit hex code is left out, so the
+ * default applies. Text on the brand color and on the bar is chosen for contrast when the business
+ * has not set it, and a light brand color gets a darker shade for text on the page. A background
  * too dark for the page's text is left out.
  */
 export function brandVariables(brand: BusinessBrand | undefined): Record<string, string> {
@@ -68,6 +68,12 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
     if (text !== primary) variables['--business-text'] = text
   }
   if (bar) variables['--business-on-bar'] ??= textOn(bar)
+  // The bar's color is the business's second color: the chosen tab and links, where it shows on a light page.
+  if (bar && showsOnWhite(bar)) {
+    variables['--business-secondary'] = bar
+    variables['--business-on-secondary'] = textOn(bar)
+    variables['--business-secondary-text'] = readableOnWhite(bar)
+  }
   return variables
 }
 
@@ -75,19 +81,19 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
 export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
   for (const [, name] of fields) root.style.removeProperty(name)
-  root.style.removeProperty('--business-text')
+  for (const name of ['--business-text', '--business-secondary', '--business-on-secondary', '--business-secondary-text']) root.style.removeProperty(name)
   for (const [name, value] of Object.entries(brandVariables(brand))) root.style.setProperty(name, value)
   matchStatusBar()
 }
 
-/** Colours the phone's status bar like the top bar, for the current brand and appearance. */
+/** Colors the phone's status bar like the top bar, for the current brand and appearance. */
 export function matchStatusBar(): void {
   const bar = getComputedStyle(document.documentElement).getPropertyValue('--brand-bar').trim()
   if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar)
 }
 
-/** The top bar's colour in an appearance, as `assets/main.css` works it out. */
-function barColour(brand: BusinessBrand | undefined, theme: Theme): string {
+/** The top bar's color in an appearance, as `assets/main.css` works it out. */
+function barColor(brand: BusinessBrand | undefined, theme: Theme): string {
   const valid = (value: string | undefined) => (value && HEX.test(value) ? value : undefined)
   if (theme === 'dark') return valid(brand?.barDark) ?? '#000000'
   if (theme === 'contrast') return valid(brand?.bar) ?? '#ffffff'
@@ -96,12 +102,12 @@ function barColour(brand: BusinessBrand | undefined, theme: Theme): string {
 
 /**
  * The business's images for the top bar, in place of its name. The wordmark is the one made for the
- * bar's colour: the dark-mode one on a dark bar (a dark bar in light mode included), the light-mode
+ * bar's color: the dark-mode one on a dark bar (a dark bar in light mode included), the light-mode
  * one on a light bar; without that one, the name stays. The app icon is a filled square and reads on
  * any bar. Never Stellara's images: a business without its own keeps its name.
  */
 export function barMark(brand: BusinessBrand | undefined, theme: Theme): BarMark {
-  const dark = textOn(barColour(brand, theme)) === '#ffffff'
+  const dark = textOn(barColor(brand, theme)) === '#ffffff'
   const wordmark = dark ? brand?.mark?.wordmarkDark : brand?.mark?.wordmark
   return { ...(brand?.mark?.icon ? { icon: brand.mark.icon } : {}), ...(wordmark ? { wordmark } : {}) }
 }

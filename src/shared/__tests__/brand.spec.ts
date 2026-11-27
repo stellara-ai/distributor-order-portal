@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { barMark, brandVariables, businessBadge, pageWordmark } from '../brand'
 
 describe("a business's brand on screen", () => {
-  it('passes every colour the business saved to the stylesheet, which adapts them to each appearance', () => {
+  it('passes every color the business saved to the stylesheet, which adapts them to each appearance', () => {
     expect(
       brandVariables({
         primary: '#527A38',
@@ -23,14 +23,14 @@ describe("a business's brand on screen", () => {
     })
   })
 
-  it('leaves out colours the business did not set, so the defaults apply', () => {
+  it('leaves out colors the business did not set, so the defaults apply', () => {
     expect(brandVariables({ primary: '#527a38', onPrimary: '#ffffff' })).toEqual({
       '--business-primary': '#527a38',
       '--business-on-primary': '#ffffff',
     })
   })
 
-  it('keeps the Stellara default for any colour that is not a six-digit hex code', () => {
+  it('keeps the Stellara default for any color that is not a six-digit hex code', () => {
     expect(brandVariables({ primary: 'red', onPrimary: '#fff', bar: 'url(x)', onBar: '#12345g' })).toEqual({})
   })
 
@@ -38,13 +38,18 @@ describe("a business's brand on screen", () => {
     expect(brandVariables(undefined)).toEqual({})
   })
 
-  it('picks readable text on the brand colour and the bar, and a darker shade of a light brand colour for text', () => {
+  it('picks readable text on the brand color and the bar, and a darker shade of a light brand color for text', () => {
     const yellow = brandVariables({ primary: '#FFD400', bar: '#0B3D2E' })
     expect(yellow['--business-on-primary']).toBe('#111111')
     expect(yellow['--business-on-bar']).toBe('#ffffff')
     expect(yellow['--business-text']).toBeDefined()
     expect(brandVariables({ primary: '#1a4d8f' })['--business-text']).toBeUndefined()
     expect(brandVariables({ primary: '#ffd400', onPrimary: '#000000' })['--business-on-primary']).toBe('#000000')
+  })
+
+  it('makes the bar’s color the second color, for tabs and links, where it shows on a light page', () => {
+    expect(brandVariables({ bar: '#0b6e4f' })).toMatchObject({ '--business-secondary': '#0b6e4f', '--business-on-secondary': '#ffffff', '--business-secondary-text': '#0b6e4f' })
+    expect(brandVariables({ bar: '#ffffff' })['--business-secondary']).toBeUndefined()
   })
 
   it('sets the page’s background only when its text still reads on it', () => {
@@ -56,7 +61,7 @@ describe("a business's brand on screen", () => {
 describe('the business in the top bar', () => {
   const mark = { icon: 'icon.png', wordmark: 'light.png', wordmarkDark: 'dark.png' }
 
-  it('takes the wordmark made for the bar’s colour, a dark bar in light mode included', () => {
+  it('takes the wordmark made for the bar’s color, a dark bar in light mode included', () => {
     expect(barMark({ mark }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'light.png' })
     expect(barMark({ mark }, 'dark')).toEqual({ icon: 'icon.png', wordmark: 'dark.png' })
     expect(barMark({ mark, bar: '#0b3d2e' }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'dark.png' })

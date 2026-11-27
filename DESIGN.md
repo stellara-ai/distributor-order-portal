@@ -126,32 +126,32 @@ components:
 
 **Creative North Star: "The Order Guide"**
 
-The count sheet the kitchen already fills in, made live. A list of products in a fixed order, a printed column for the usual quantity, an empty column to fill in, and a total that is always in view. Filling in a line turns its number the business's colour, so a glance down the column shows what is done. The office reads the same paper from the other side: a list of orders, and beside each one the single thing to do next.
+The count sheet the kitchen already fills in, made live. A list of products in a fixed order, a printed column for the usual quantity, an empty column to fill in, and a total that is always in view. Filling in a line turns its number the business's color, so a glance down the column shows what is done. The office reads the same paper from the other side: a list of orders, and beside each one the single thing to do next.
 
-The ambition is precision and restraint. Premium means fast and obvious: large targets, readable prices, few steps, and layouts that work equally well in Spanish and English. White cards sit on a cool light grey, with a soft shadow and a hairline. Everything is neutral except the main action, what has been entered or chosen, the business's bar where it sets one, and a small set of fixed state colours.
+The ambition is precision and restraint. Premium means fast and obvious: large targets, readable prices, few steps, and layouts that work equally well in Spanish and English. White cards sit on a cool light grey, with a soft shadow and a hairline. Everything is neutral except the main action, what has been entered or chosen, the business's bar where it sets one, and a small set of fixed state colors.
 
 One system serves two surfaces. Ordering (`src/features/ordering/presentation`) is touch first, used one-handed in bright, wet kitchens. The office (`src/features/office/presentation`) is mobile first too, with a denser two-pane desk. Shared components are in `src/shared`; tokens are in `src/assets/main.css` and `src/shared/brand.ts`.
 
-**Decided (2026-11-24):** the colours, type sizes and weights, shadows and the single corner radius. **Still open:** the icon set, and a proper motion pass at the end of the phase. The office's sliding filter pill and its pinned buttons are on trial. The system font stays until a typeface is chosen: Apple's own is not licensed for the web.
+**Decided (2026-11-24):** the colors, type sizes and weights, shadows and the single corner radius. **Still open:** the icon set, and a proper motion pass at the end of the phase. The office's sliding filter pill and its pinned buttons are on trial. The system font stays until a typeface is chosen: Apple's own is not licensed for the web.
 
 **Key Characteristics:**
 - A cool light ground with white cards, and dark and high contrast appearances.
-- Each business's colours arrive as variables; Stellara's electric violet (#7c3aed) is only the base.
+- Each business's colors arrive as variables; Stellara's electric violet (#7c3aed) is only the base.
 - Rows in cards under quiet headings, with numbers that line up in columns.
 - One corner radius, two weights, one soft shadow.
 - The total and the next step stay pinned together.
 
 ## Colors
 
-Neutral greys and ink, one business colour, and state colours that mean the same thing for every business.
+Neutral greys and ink, one business color, and state colors that mean the same thing for every business.
 
 ### Primary
-Six CSS variables carry a business's colours. They come from the database with the session, through `applyBrand` in `src/shared/brand.ts`, which accepts only six-digit hex codes and drops anything else. A variable that is not set uses the base, so a business may set only some of them.
+Six CSS variables carry a business's colors. They come from the database with the session, through `applyBrand` in `src/shared/brand.ts`, which accepts only six-digit hex codes and drops anything else. A variable that is not set uses the base, so a business may set only some of them.
 
 | Business variable | Base when not set | Becomes | Used for |
 |---|---|---|---|
 | `--business-primary` | Stellara's electric violet (`brand`) | `--brand-primary` | Source of every brand derivation |
-| `--business-on-primary` | `on-brand` | `--brand-contrast` | Text and icons on the brand colour |
+| `--business-on-primary` | `on-brand` | `--brand-contrast` | Text and icons on the brand color |
 | `--business-bar` | the page's `ground` | `--brand-bar`, light and high contrast | Top bar and phone status bar |
 | `--business-on-bar` | `ink` | `--brand-on-bar`, light and high contrast | Text and icons on the top bar |
 | `--business-bar-dark` | the page's `ground` | `--brand-bar`, dark | Top bar in dark |
@@ -159,10 +159,10 @@ Six CSS variables carry a business's colours. They come from the database with t
 
 What the stylesheet derives, mixed in OKLab:
 
-| Role (utility colour) | Light | Dark | High contrast |
+| Role (utility color) | Light | Dark | High contrast |
 |---|---|---|---|
 | Solid actions and chosen options (`brand`) | primary | primary | 62% primary, rest black |
-| Brand-coloured text and numbers (`brand-text`) | primary | 55% primary, rest white | 62% primary, rest black |
+| Brand-colored text and numbers (`brand-text`) | primary | 55% primary, rest white | 62% primary, rest black |
 | Border of an outlined action (`brand-edge`) | as `brand-text` | as `brand-text` | as `brand-text` |
 | Selected and open rows (`brand-tint`) | 7% primary on ground | 24% primary on `chosen` | 14% primary on white |
 | Pressed action (`brand-press`) | 82% `brand`, rest black | same | same |
@@ -171,9 +171,9 @@ What the stylesheet derives, mixed in OKLab:
 
 - **Bar and action are separate.** A business may have a strong bar, a pale one, or none of its own.
 - **Set the pairs together.** A primary without its on-primary gets white text; a bar without its on-bar gets ink. Neither is checked for contrast.
-- **Check a new brand in high contrast.** The 62% mix is meant to reach 7:1 on white; a very light business colour can fall short.
+- **Check a new brand in high contrast.** The 62% mix is meant to reach 7:1 on white; a very light business color can fall short.
 - `brand` is for fills, `brand-text` for text. They differ in dark, so never set text in `brand`.
-- The prototype business ("Mercado") sets a name and no colours, so it shows the base.
+- The prototype business ("Mercado") sets a name and no colors, so it shows the base.
 
 ### Neutral
 - **Ink** (`ink`): text and icons. **Muted** (`muted`): secondary text, and **Faint** (`faint`): an untouched zero and text on a disabled button. They are the same grey today, and both reach 4.5:1 on every neutral fill.
@@ -195,7 +195,7 @@ What the stylesheet derives, mixed in OKLab:
 Each state has a `-tint` for its ground. State text sits on its own tint or on a neutral ground. Solid amber or red with `ground` text is reserved for the action that carries that state ("Invoice without price", "Cancel order") and the Cancel flag.
 
 ### Appearances
-Each person chooses Automatic (follows the phone), Light, Dark or High contrast. `src/shared/appearance.ts` sets `data-theme` on the root. Components use token utilities. Where high contrast needs a different shape, not just another colour, they use the `hc:` variant.
+Each person chooses Automatic (follows the phone), Light, Dark or High contrast. `src/shared/appearance.ts` sets `data-theme` on the root. Components use token utilities. Where high contrast needs a different shape, not just another color, they use the `hc:` variant.
 
 Dark is for indoors and at night: a black page with lighter cards. High contrast is for bright sun and low vision, and for a kitchen that wants everything bolder: black text, no grey text, lines round soft fills, small capitals on headings, no shadows, and heavier weights. The frontmatter holds the light values; these replace them:
 
@@ -226,13 +226,13 @@ Dark is for indoors and at night: a black page with lighter cards. High contrast
 ### Named Rules
 **The Business Variable Rule.** No screen names a brand hex. Use `brand`, `brand-text`, `brand-tint`, `bar` and their partners, so the next distributor needs no code change.
 
-**The Filled-In Rule.** A quantity in the business's colour is in this order. The usual quantity is grey text or a grey pill, never the business's colour.
+**The Filled-In Rule.** A quantity in the business's color is in this order. The usual quantity is grey text or a grey pill, never the business's color.
 
-**The Flags Rule.** On the office's flags, colour means someone must act (Late, Cancel, No price, Request) or that the order changed (Changes, teal). Status is muted text and a note is neutral. New is said only under All; elsewhere the row's button says it.
+**The Flags Rule.** On the office's flags, color means someone must act (Late, Cancel, No price, Request) or that the order changed (Changes, teal). Status is muted text and a note is neutral. New is said only under All; elsewhere the row's button says it.
 
 **The Same Badge Rule.** Sent, Invoiced, Delivered and Canceled look the same to the chef and the office: blue, green, neutral, neutral.
 
-**The Never Colour Alone Rule.** Every flag has an icon and a word. In the office's table a note is an icon alone, named for a screen reader and on hover. A day that already has an order has a dot and is announced; a chosen option is also announced (`aria-pressed`, `aria-checked` or `aria-current`).
+**The Never Color Alone Rule.** Every flag has an icon and a word. In the office's table a note is an icon alone, named for a screen reader and on hover. A day that already has an order has a dot and is announced; a chosen option is also announced (`aria-pressed`, `aria-checked` or `aria-current`).
 
 **The Edge Rule.** The border of a field reaches 3:1 against `ground` and `well` in every appearance. Rules between rows, and the line round a card, stay lighter.
 
@@ -311,16 +311,16 @@ Depth says one thing: this is a card, this floats, or this button can be pressed
 - **Chosen** (`--shadow-chosen`, `0 1px 2px rgb(0 0 0 / 0.12)`): the pill of a switch or filter, a keypad key.
 - **Raised** (`--shadow-raised`, `0 1px 2px` at 14% over `0 1px 1px` at 6%; in dark a faint light top edge, none in high contrast): every primary, soft and outline button, through the one `raised` utility, which drops the lift while pressed and when disabled. Flat: keypad keys, plus and minus, buttons inside a row (the table's Invoice, Review, View), the unchosen choices of a switch or filter, buttons that are only an icon or words, tags and badges.
 - **Bar** (`--shadow-bar`, a 1px line at 8%): above the pinned bar, which is slightly see-through with a blur.
-- **Lift**: a main button under the mouse gains a soft shadow of the brand colour.
+- **Lift**: a main button under the mouse gains a soft shadow of the brand color.
 - **Sheet backdrop**: black at 45%.
 
-Surface styles (`ui-card`, `ui-segmented`, `ui-bottom-bar` and the rest) live in the components layer, so a class on the element itself always wins. Keep them there: unlayered, they once hid each business's bar colour.
+Surface styles (`ui-card`, `ui-segmented`, `ui-bottom-bar` and the rest) live in the components layer, so a class on the element itself always wins. Keep them there: unlayered, they once hid each business's bar color.
 
 ### Motion
 Small, and nothing makes a person wait. Reduced motion stops all of it.
 
 - **Press:** 0.985 scale, 120ms (`pressable`).
-- **Hover:** a veil of the control's own text colour, 8% (14% on a main button), 120ms, over whatever fills it. Only with a mouse, so it never sticks after a tap. The chosen half of a switch does not react. Where the drawing is smaller than its target, the drawing answers (`pressable-inside`).
+- **Hover:** a veil of the control's own text color, 8% (14% on a main button), 120ms, over whatever fills it. Only with a mouse, so it never sticks after a tap. The chosen half of a switch does not react. Where the drawing is smaller than its target, the drawing answers (`pressable-inside`).
 - **Switch:** the chef's pill slides 320ms, ease-out, when tapped; the office's filter pill 200ms where the filters sit in one row (on trial). By keyboard both move at once. **The list itself always changes at once.**
 - **Overlays:** dialogs and sheets 220ms, drawers 260ms, from the side they occupy. Screens slide 14px; on a phone, opening an order pushes it in like a native screen.
 - **Instant:** choosing days, times and rows, plus and minus, category shortcuts.
@@ -335,7 +335,7 @@ Dotted underlines mean "this word can be pressed": sortable headings on hover (a
 
 Scroll bars, where there is a mouse, are a slim thumb without a track, shown while scrolling or pointed at; always in high contrast. The foot of a scrolling pane fades while there is more below.
 
-Icons are one set in `src/shared/AppIcon.vue`: a 24-point grid, 1.75-point round strokes, the current text colour, decorative by default. The set is current, not decided. Add to it rather than mixing in another.
+Icons are one set in `src/shared/AppIcon.vue`: a 24-point grid, 1.75-point round strokes, the current text color, decorative by default. The set is current, not decided. Add to it rather than mixing in another.
 
 ## Components
 
@@ -345,11 +345,11 @@ Ordering, the number pad and the office screens are hand-built on Tailwind. All 
 Quiet and large; the label says exactly what happens, in regular weight.
 - **Primary:** `brand` fill, `on-brand` text, 3.25rem high. It may carry a second, smaller line (Send names the location). Pressed `brand-press`; disabled `well` with `faint` text.
 - **Soft:** `key` fill, ink text, no line. The second button, and "Add product".
-- **Outline:** `chosen` fill, a 1px `brand-edge` (or `waiting-edge`, `edge`) and text in the same colour; ink for `edge`.
+- **Outline:** `chosen` fill, a 1px `brand-edge` (or `waiting-edge`, `edge`) and text in the same color; ink for `edge`.
 - **Attention:** amber fill for "Invoice without price", amber outline for Review and "Set price". Red fill or red words for cancelling and removing.
 - **Stepping back:** when something must be dealt with first, the usual main action becomes an outline. A late order's Invoice is outlined and Change day is solid.
 - **Lift:** primary, soft and outline buttons carry the Raised shadow (the `raised` utility), gone while pressed.
-- **Focus:** 3px `brand-text` outline, 2px offset; inside a card or table it is drawn inside, so nothing clips it. On the bar it takes the bar's text colour.
+- **Focus:** 3px `brand-text` outline, 2px offset; inside a card or table it is drawn inside, so nothing clips it. On the bar it takes the bar's text color.
 
 ### Quantity and number pad (signature)
 Minus, number and plus in a 9rem group; the keys are soft fills. Off controls go pale (`off`). Tapping the number opens the pad inside the row: the row tints, the number gets a 2px ring, the keys turn white, the rest of the list keeps its place, and the last key is the solid Done. The office's line editor uses the same pad, and prices fill from the right.
@@ -391,7 +391,7 @@ Search is a soft fill with a leading icon and its own clear button. A field that
 Native dialogs: rising from the bottom on a phone, centred (28rem at most) from 640px. Drawers come from the right, full width on a phone and 26rem beyond. Title, close button, a line, then content. Closing works by Escape, by the button and by tapping outside. Short questions are centred at 24rem. Where the answer would undo, discard or cancel, the safe answer comes first.
 
 ### Navigation
-The bar is one row, with no line under it (high contrast keeps one) and no logo, on any screen or width. On a desk it starts with the business's name. Ordering: back when there is one, the location, cart when relevant, settings, orders; the title shows only on a desk, as a path. Office: back, the title, settings; from `wide` the orders title moves into the page. The phone's status bar takes the bar's colour.
+The bar is one row, with no line under it (high contrast keeps one) and no logo, on any screen or width. On a desk it starts with the business's name. Ordering: back when there is one, the location, cart when relevant, settings, orders; the title shows only on a desk, as a path. Office: back, the title, settings; from `wide` the orders title moves into the page. The phone's status bar takes the bar's color.
 
 ### Notices
 Full-width tinted strips (amber offline, red not saved) or tinted blocks with an icon, at the place they concern. After invoicing, an inverted notice (ink ground) offers Undo.
@@ -402,12 +402,12 @@ Full-width tinted strips (amber offline, red not saved) or tinted blocks with an
 - **Do** use the token utilities (`bg-brand`, `text-brand-text`, `border-card-line`, `bg-key`), so every business, appearance and text size works at once.
 - **Do** check each screen at 320px and at phone, tablet and desk widths, in Spanish, at Largest, and in all three appearances.
 - **Do** show the price before anything is sent, in ink, with the unit in muted text.
-- **Do** put colour where something needs a person, and leave the rest of the office's list in grey.
+- **Do** put color where something needs a person, and leave the rest of the office's list in grey.
 - **Do** use the fewest clear words in both languages, and size shared controls for the longer one.
 
 ### Don't:
-- **Don't** write a business's colours, logo or name into code, styles or this file. They come from the database.
-- **Don't** colour the usual quantity, or the office's status and notes.
+- **Don't** write a business's colors, logo or name into code, styles or this file. They come from the database.
+- **Don't** color the usual quantity, or the office's status and notes.
 - **Don't** put a logo in a top bar.
 - **Don't** turn order or product lists into a grid of cards or a status board. A card holds a list; it is not a tile.
 - **Don't** add another radius, weight or shadow.

@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from './AppIcon.vue'
 
 /**
- * The product search, with its own clear button: the browser's is small and in a colour of its own.
+ * The product search, with its own clear button: the browser's is small and in a color of its own.
  * With `opens`, it only opens the full-screen search: on a touch screen the typing happens there.
  */
 const query = defineModel<string>({ required: true })

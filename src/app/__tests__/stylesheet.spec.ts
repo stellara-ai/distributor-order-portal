@@ -23,10 +23,10 @@ describe('the stylesheet', () => {
   })
 })
 
-describe('the colours of a control', () => {
+describe('the colors of a control', () => {
   const css = readFileSync(new URL('../../assets/main.css', import.meta.url), 'utf8')
 
-  /** A theme's colours: the light ones, with the theme's own over them. */
+  /** A theme's colors: the light ones, with the theme's own over them. */
   function theme(name: 'light' | 'dark' | 'contrast') {
     const block = (start: string) => css.slice(css.indexOf(start), css.indexOf('\n}', css.indexOf(start)))
     const read = (text: string) => Object.fromEntries([...text.matchAll(/--color-([\w-]+):\s*(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]))
@@ -47,34 +47,34 @@ describe('the colours of a control', () => {
   }
 
   it.each(['light', 'dark', 'contrast'] as const)('show its border in glare, at 3:1 or better, in the %s appearance', (name) => {
-    const colours = theme(name)
-    expect(contrast(colours.edge as string, colours.ground as string)).toBeGreaterThanOrEqual(3)
-    expect(contrast(colours.edge as string, colours.well as string)).toBeGreaterThanOrEqual(3)
+    const colors = theme(name)
+    expect(contrast(colors.edge as string, colors.ground as string)).toBeGreaterThanOrEqual(3)
+    expect(contrast(colors.edge as string, colors.well as string)).toBeGreaterThanOrEqual(3)
   })
 
   it.each(['light', 'dark', 'contrast'] as const)('tell its fill from the row, hovered or not, with its text readable, in the %s appearance', (name) => {
-    const colours = theme(name)
-    expect(contrast(colours.tap as string, colours.ground as string)).toBeGreaterThanOrEqual(1.2)
-    expect(contrast(colours.tap as string, colours.well as string)).toBeGreaterThanOrEqual(1.15)
-    expect(contrast(colours.ink as string, colours.tap as string)).toBeGreaterThanOrEqual(7)
+    const colors = theme(name)
+    expect(contrast(colors.tap as string, colors.ground as string)).toBeGreaterThanOrEqual(1.2)
+    expect(contrast(colors.tap as string, colors.well as string)).toBeGreaterThanOrEqual(1.15)
+    expect(contrast(colors.ink as string, colors.tap as string)).toBeGreaterThanOrEqual(7)
   })
 
   it.each(['light', 'dark'] as const)('tell a plus or minus from the row by its fill, with its sign readable, in the %s appearance', (name) => {
-    const colours = theme(name)
-    expect(contrast(colours.key as string, colours.ground as string)).toBeGreaterThanOrEqual(1.12)
-    expect(contrast(colours.ink as string, colours.key as string)).toBeGreaterThanOrEqual(7)
+    const colors = theme(name)
+    expect(contrast(colors.key as string, colors.ground as string)).toBeGreaterThanOrEqual(1.12)
+    expect(contrast(colors.ink as string, colors.key as string)).toBeGreaterThanOrEqual(7)
   })
 
   it('draw the line of a plus or minus in high contrast', () => {
-    const colours = theme('contrast')
-    expect(contrast(colours['key-edge'] as string, colours.ground as string)).toBeGreaterThanOrEqual(3)
-    expect(contrast(colours['key-edge'] as string, colours.well as string)).toBeGreaterThanOrEqual(3)
+    const colors = theme('contrast')
+    expect(contrast(colors['key-edge'] as string, colors.ground as string)).toBeGreaterThanOrEqual(3)
+    expect(contrast(colors['key-edge'] as string, colors.well as string)).toBeGreaterThanOrEqual(3)
   })
 
   it.each(['light', 'dark', 'contrast'] as const)('keep every flag of an order readable in the %s appearance', (name) => {
-    const colours = theme(name)
+    const colors = theme(name)
     const least = name === 'contrast' ? 7 : 4.5
     const flags = ['new', 'ok', 'problem', 'waiting', 'by-office']
-    expect(flags.filter((flag) => contrast(colours[flag] as string, colours[`${flag}-tint`] as string) < least)).toEqual([])
+    expect(flags.filter((flag) => contrast(colors[flag] as string, colors[`${flag}-tint`] as string) < least)).toEqual([])
   })
 })

@@ -21,7 +21,7 @@ A wholesale distributor's clients order from a priced list on a phone; the offic
 
 ## Positioning
 
-Each distributor gets the app under its own domain and its own colours. Every action is a tool first and a screen second, so the office can also direct the app from an AI app, with every change confirmed before it happens.
+Each distributor gets the app under its own domain and its own colors. Every action is a tool first and a screen second, so the office can also direct the app from an AI app, with every change confirmed before it happens.
 
 ## Operating Context
 
@@ -44,7 +44,7 @@ Each distributor gets the app under its own domain and its own colours. Every ac
 
 ## Brand Commitments
 
-- Each business's own logo and colours drive the design through brand variables, loaded from the database with the session. Until a business sets its own, the app shows Stellara's brand (electric violet #7C3AED, Poppins). The first business supplied its logo and brand board (colours and Poppins) on 2026-11-17; the files stay off the repository.
+- Each business's own logo and colors drive the design through brand variables, loaded from the database with the session. Until a business sets its own, the app shows Stellara's brand (electric violet #7C3AED, Poppins). The first business supplied its logo and brand board (colors and Poppins) on 2026-11-17; the files stay off the repository.
 - "Premium means fast and obvious": large tap targets, readable prices, few steps to send an order, layouts that work equally well in Spanish.
 - Animation is last and small. It confirms an action and switches off when the device asks for reduced motion.
 

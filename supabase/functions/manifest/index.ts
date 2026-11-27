@@ -1,9 +1,9 @@
 /**
  * Each business's install details (its web app manifest): the app's name and short name, its
- * icon and colours, for the address the app is opened at. Anyone may read it, before signing in,
+ * icon and colors, for the address the app is opened at. Anyone may read it, before signing in,
  * as phones do when installing: it holds only what the sign-in page already shows.
  *
- * With `front=1`, the sign-in page's own details instead: the business's name, colours and images
+ * With `front=1`, the sign-in page's own details instead: the business's name, colors and images
  * (`{ business: null }` at an address that is no business's, where Stellara's look stays).
  */
 import { createClient } from '@supabase/supabase-js'
@@ -17,7 +17,7 @@ const HEX = /^#[0-9a-f]{6}$/i
 
 const headers = { 'Content-Type': 'application/manifest+json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=300' }
 const jsonHeaders = { ...headers, 'Content-Type': 'application/json' }
-const COLOURS = ['primary', 'bar', 'barDark', 'background'] as const
+const COLORS = ['primary', 'bar', 'barDark', 'background'] as const
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers })
@@ -39,11 +39,11 @@ Deno.serve(async (request) => {
 
     if (params.get('front') === '1') {
       if (!business) return new Response(JSON.stringify({ business: null }), { headers: jsonHeaders })
-      const colours = Object.fromEntries(COLOURS.flatMap((key) => (typeof branding[key] === 'string' && HEX.test(branding[key]) ? [[key, branding[key]]] : [])))
+      const colors = Object.fromEntries(COLORS.flatMap((key) => (typeof branding[key] === 'string' && HEX.test(branding[key]) ? [[key, branding[key]]] : [])))
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),
       )
-      return new Response(JSON.stringify({ business: { name: business.name, ...colours, mark } }), { headers: jsonHeaders })
+      return new Response(JSON.stringify({ business: { name: business.name, ...colors, mark } }), { headers: jsonHeaders })
     }
 
     const bar = typeof branding.bar === 'string' && HEX.test(branding.bar) ? branding.bar : GROUND

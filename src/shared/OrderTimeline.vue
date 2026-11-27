@@ -15,7 +15,7 @@ import { removalReasonLabel } from './removalReason'
 /**
  * What happened to the order, oldest first, as a feed: under each day, what happened first,
  * its time beside it and who below, and under a change what it did. An icon on its status
- * colour marks each kind of event, on a thin line that joins them. The same at every width.
+ * color marks each kind of event, on a thin line that joins them. The same at every width.
  */
 const props = defineProps<{
   order: PastOrder
@@ -38,7 +38,7 @@ const days = computed(() => {
   return grouped
 })
 
-/** Each kind of event in the colours of the badges and flags: sent blue, invoiced green, changed teal, a problem red or amber, the rest neutral. */
+/** Each kind of event in the colors of the badges and flags: sent blue, invoiced green, changed teal, a problem red or amber, the rest neutral. */
 const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> = {
   ordered: { icon: 'send', tone: 'bg-new-tint text-new' },
   // Asked is a light red; approved, final, is solid.

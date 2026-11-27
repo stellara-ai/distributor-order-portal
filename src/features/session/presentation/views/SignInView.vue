@@ -16,7 +16,7 @@ import { useSignIn } from './useSignIn'
 
 /**
  * The way in, for people the office invited, in the look of the business whose address it is opened
- * at: its wordmark (else its name) and colours. Stellara's logo only at an address that is no
+ * at: its wordmark (else its name) and colors. Stellara's logo only at an address that is no
  * business's; nothing while that is unknown, so no one sees the wrong brand.
  */
 const { t } = useI18n()

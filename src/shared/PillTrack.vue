@@ -25,7 +25,7 @@ defineExpose({ settle: () => void pill.value?.getBoundingClientRect() })
     <span
       ref="pill"
       aria-hidden="true"
-      class="absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-lg bg-brand shadow-chosen"
+      class="absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-lg bg-secondary shadow-chosen"
       :class="[second ? 'translate-x-[calc(100%+0.25rem)]' : 'translate-x-0', slides ? '[transition:translate_320ms_ease-out]' : '']"
     />
     <slot />

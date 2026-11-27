@@ -306,7 +306,7 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - The date is the delivery day, so Date and Ship Date agree. Two products may share a name, so the unit follows the name when the Unit column is off.
 - Removed lines do not print. An invoice waits until every line sent has a price.
 - File name, the same everywhere (stored, emailed, saved from a browser) and the PDF's title: date, number, location, as in `2026-11-26_5_Coral_Gables_Hospital.pdf`, plus `_r2` for a revision and `_signed`, `_signed_before_delivery` or `_signed_on_paper` for a signed copy. Plain letters, digits, dashes and underscores only.
-- Two copies in one PDF, printed as the same document twice. The copy labels ("Customer copy", "Merchant copy") can be turned on or off and their wording changed per business (off for LAMO, 2026-11-25); the print order and paper colour decide who keeps which.
+- Two copies in one PDF, printed as the same document twice. The copy labels ("Customer copy", "Merchant copy") can be turned on or off and their wording changed per business (off for LAMO, 2026-11-25); the print order and paper color decide who keeps which.
 
 *Auto-fit by line count (automatic, no setting):*
 
@@ -319,7 +319,7 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - On or off: business name, address, email, phone, Date, Ship Date, copy labels, page numbers.
 - Columns and their order, from Quantity, Item Code, Description, Unit, Price Each, Amount. Description is always shown and takes the remaining width.
 - Table lines: between columns (default), full grid, or none.
-- Colour or black and white (black and white for LAMO, 2026-11-25).
+- Color or black and white (black and white for LAMO, 2026-11-25).
 - To add later: line item font size; optional Subtotal, Tax (rate), Shipping charge; optional header fields P.O. Number, Terms, Rep, Via, F.O.B., Project, as on LAMO's current invoices. A Discount row is never a layout setting: it follows the invoice layout rule below.
 - Invalid or missing settings fall back to the defaults; a typo never breaks an invoice.
 

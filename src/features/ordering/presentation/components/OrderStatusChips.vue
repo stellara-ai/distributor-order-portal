@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import type { OrderStatus } from '../../model'
 
-/** Where an order stands, as the chef reads it, in the colours the office sees (`OfficeStatusChip`). A delivered order is invoiced too, and says both. */
+/** Where an order stands, as the chef reads it, in the colors the office sees (`OfficeStatusChip`). A delivered order is invoiced too, and says both. */
 const props = defineProps<{ status: OrderStatus }>()
 
 const { t } = useI18n()
