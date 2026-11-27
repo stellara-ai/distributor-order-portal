@@ -24,7 +24,10 @@ watchEffect(() => {
 </script>
 
 <template>
-  <!-- Screens move as a phone's own apps do: see shared/routeMotion.ts. -->
-  <RouteStage />
-  <UpdateNotice />
+  <!-- The app as a whole: scaled back behind an open sheet, as on a phone (shared/SheetDialog.vue). -->
+  <div data-vaul-drawer-wrapper class="min-h-dvh bg-ground">
+    <!-- Screens move as a phone's own apps do: see shared/routeMotion.ts. -->
+    <RouteStage />
+    <UpdateNotice />
+  </div>
 </template>
