@@ -2,6 +2,8 @@
 import { useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import SideDrawer from '@/shared/SideDrawer.vue'
+
 import { lineAmount, type Cents, type Thousandths } from '@core/money'
 
 import AppIcon from '@/shared/AppIcon.vue'
@@ -29,26 +31,21 @@ const emit = defineEmits<{ clear: []; remove: [id: string]; undo: [] }>()
 const { t, locale } = useI18n()
 const format = useFormat()
 const titleId = useId()
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const drawer = useTemplateRef('drawer')
 
 function clear() {
-  dialog.value?.close()
+  drawer.value?.close()
   emit('clear')
 }
 
 defineExpose({
-  open: () => dialog.value?.showModal(),
-  close: () => dialog.value?.close(),
+  open: () => drawer.value?.open(),
+  close: () => drawer.value?.close(),
 })
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="ui-order-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:w-[26rem]"
-    :aria-labelledby="titleId"
-    @click.self="dialog?.close()"
-  >
+  <SideDrawer ref="drawer" class="bg-ground" :title="t('order.summary.title')">
     <div class="flex h-full min-h-0 flex-col">
       <header class="flex shrink-0 items-center justify-between border-b border-line px-4 py-2">
         <h2 :id="titleId" class="text-lg font-bold">{{ t('order.summary.title') }}</h2>
@@ -56,7 +53,8 @@ defineExpose({
           type="button"
           class="pressable -mr-2 flex size-11 items-center justify-center rounded-lg active:bg-well"
           :aria-label="t('order.close')"
-          @click="dialog?.close()"
+          data-vaul-no-drag
+          @click="drawer?.close()"
         >
           <AppIcon name="close" />
         </button>
@@ -101,5 +99,5 @@ defineExpose({
         </button>
       </footer>
     </div>
-  </dialog>
+  </SideDrawer>
 </template>

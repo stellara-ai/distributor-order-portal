@@ -6,6 +6,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import type { InvoiceLinkState } from '@/shared/invoiceLink'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import type { PastOrder } from '../../model'
+import SideDrawer from '@/shared/SideDrawer.vue'
 import PastOrderContent from './PastOrderContent.vue'
 
 /** On a phone or tablet, the order opened from "Your orders", over the list. */
@@ -25,24 +26,16 @@ const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: []; 
 
 const { t } = useI18n()
 const headingId = useId()
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const drawer = useTemplateRef('drawer')
 
 defineExpose({
-  open: () => {
-    if (!dialog.value?.open) dialog.value?.showModal()
-  },
-  close: () => dialog.value?.close(),
+  open: () => drawer.value?.open(),
+  close: () => drawer.value?.close(),
 })
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="ui-order-drawer fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-none overflow-hidden bg-chosen p-0 text-ink shadow-float backdrop:bg-black/45 sm:w-[26rem]"
-    :aria-labelledby="headingId"
-    @click.self="dialog?.close()"
-    @close="emit('close')"
-  >
+  <SideDrawer ref="drawer" class="bg-chosen" :title="t('order.number', { reference: order.reference })" @close="emit('close')">
     <PastOrderContent
       class="h-full pt-[env(safe-area-inset-top,0px)]"
       v-bind="$props"
@@ -57,11 +50,12 @@ defineExpose({
           type="button"
           class="pressable -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well"
           :aria-label="t('order.close')"
-          @click="dialog?.close()"
+          data-vaul-no-drag
+          @click="drawer?.close()"
         >
           <AppIcon name="close" />
         </button>
       </template>
     </PastOrderContent>
-  </dialog>
+  </SideDrawer>
 </template>

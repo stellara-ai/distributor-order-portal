@@ -49,9 +49,10 @@ defineExpose({
 <template>
   <DrawerRoot v-if="phone" v-model:open="isOpen" should-scale-background :handle-only="fills">
     <DrawerPortal>
-      <DrawerOverlay class="fixed inset-0 z-50 bg-black/45" />
+      <!-- Above the side drawers (z-50): a sheet can open from one, never the other way round. -->
+      <DrawerOverlay class="fixed inset-0 z-[60] bg-black/45" />
       <DrawerContent
-        class="fixed inset-x-0 bottom-0 z-50 flex flex-col bg-ground text-ink shadow-float outline-none"
+        class="fixed inset-x-0 bottom-0 z-[60] flex flex-col bg-ground text-ink shadow-float outline-none"
         :class="fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[10px]'"
         :data-keyboard="search ? 'own' : undefined"
         :aria-describedby="undefined"
