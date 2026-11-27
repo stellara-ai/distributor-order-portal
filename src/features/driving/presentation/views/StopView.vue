@@ -85,7 +85,7 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
     <template v-else>
       <h2 class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{{ location.name }}</h2>
       <p class="text-muted [overflow-wrap:anywhere]">{{ location.clientName }}</p>
-      <!-- The address opens the map itself, and Call sits beside it: one row instead of two. -->
+      <!-- The address (in the link color, with a pin) opens the map itself, and Call sits beside it: one row instead of two. -->
       <div class="mt-2 flex items-start gap-3">
         <address class="min-w-0 flex-1 text-lg not-italic [overflow-wrap:anywhere]">
           <a
@@ -93,7 +93,7 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
             :href="map"
             target="_blank"
             rel="noopener"
-            class="pressable -mx-1 flex min-h-11 items-start gap-1.5 rounded-lg px-1 py-1 text-secondary-text underline decoration-1 underline-offset-4 active:bg-tap"
+            class="pressable -mx-1 flex min-h-11 items-start gap-1.5 rounded-lg px-1 py-1 text-secondary-text active:bg-tap"
             :aria-label="t('drive.stop.openMap', { address: location.address.join(', ') })"
           >
             <AppIcon name="pin" :size="22" class="mt-0.5 shrink-0" />
