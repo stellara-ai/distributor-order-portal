@@ -668,7 +668,6 @@
       "routeNext": "1 parada | {n} paradas"
     },
     "stop": {
-      "map": "Mapa",
       "call": "Llamar",
       "sign": "Firmar ahora",
       "paper": "Firmado en papel",
@@ -686,7 +685,8 @@
       "invoiceFailed": "No se facturó. La oficina pudo cambiarlo, o no hay señal. Intente otra vez.",
       "needsPrice": "Falta un precio de la oficina para facturar.",
       "markAllLoaded": "Ya están en el camión",
-      "invoiceComing": "Facturado. La factura viene en camino."
+      "invoiceComing": "Facturado. La factura viene en camino.",
+      "openMap": "Abrir {address} en el mapa"
     },
     "office": "Oficina",
     "call": {

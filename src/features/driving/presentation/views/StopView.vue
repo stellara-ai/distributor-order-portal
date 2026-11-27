@@ -85,23 +85,25 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
     <template v-else>
       <h2 class="text-2xl leading-tight font-bold [overflow-wrap:anywhere]">{{ location.name }}</h2>
       <p class="text-muted [overflow-wrap:anywhere]">{{ location.clientName }}</p>
-      <address class="mt-2 text-lg not-italic [overflow-wrap:anywhere]">
-        <span v-for="part in location.address" :key="part" class="block">{{ part }}</span>
-      </address>
-      <p v-if="open?.deliveryTime" class="mt-1 text-lg font-semibold"><DeliveryTimeText :time="open.deliveryTime" /></p>
-
-      <div class="mt-4 grid grid-cols-2 gap-3">
-        <a
-          v-if="map"
-          :href="map"
-          target="_blank"
-          rel="noopener"
-          class="raised pressable flex min-h-14 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key text-lg font-semibold active:bg-tap"
-        >
-          <AppIcon name="pin" :size="24" />{{ t('drive.stop.map') }}
-        </a>
-        <CallButton :people="people" />
+      <!-- The address opens the map itself, and Call sits beside it: one row instead of two. -->
+      <div class="mt-2 flex items-start gap-3">
+        <address class="min-w-0 flex-1 text-lg not-italic [overflow-wrap:anywhere]">
+          <a
+            v-if="map"
+            :href="map"
+            target="_blank"
+            rel="noopener"
+            class="pressable -mx-1 flex min-h-11 items-start gap-1.5 rounded-lg px-1 py-1 text-secondary-text underline decoration-1 underline-offset-4 active:bg-tap"
+            :aria-label="t('drive.stop.openMap', { address: location.address.join(', ') })"
+          >
+            <AppIcon name="pin" :size="22" class="mt-0.5 shrink-0" />
+            <span><span v-for="part in location.address" :key="part" class="block">{{ part }}</span></span>
+          </a>
+          <span v-for="part in location.address" v-else :key="part" class="block">{{ part }}</span>
+        </address>
+        <div class="shrink-0"><CallButton :people="people" /></div>
       </div>
+      <p v-if="open?.deliveryTime" class="mt-1 text-lg font-semibold"><DeliveryTimeText :time="open.deliveryTime" /></p>
 
       <template v-if="open">
         <div class="mt-5 rounded-lg px-4 py-3" :class="notLoaded > 0 ? 'bg-waiting-tint text-waiting' : 'bg-ok-tint text-ok'" role="status">
