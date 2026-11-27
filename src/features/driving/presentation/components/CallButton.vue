@@ -14,7 +14,7 @@ const props = defineProps<{ people: { key: string; name: string; detail: string;
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
 
-const button = 'raised pressable flex min-h-14 w-full items-center justify-center gap-2 rounded-lg border border-key-edge bg-key text-lg font-semibold active:bg-tap'
+const button = 'raised pressable flex min-h-14 w-full items-center px-4 justify-center gap-2 rounded-lg border border-key-edge bg-key text-lg font-semibold active:bg-tap'
 const only = () => (props.people.length === 1 ? props.people[0] : undefined)
 </script>
 

@@ -668,7 +668,6 @@
       "routeNext": "1 stop | {n} stops"
     },
     "stop": {
-      "map": "Map",
       "call": "Call",
       "sign": "Sign now",
       "paper": "Signed on paper",
@@ -686,7 +685,8 @@
       "invoiceFailed": "Not invoiced. The office may have changed it, or there is no signal. Try again.",
       "needsPrice": "Needs a price from the office before it can be invoiced.",
       "markAllLoaded": "They're on the truck",
-      "invoiceComing": "Invoiced. The invoice is on its way."
+      "invoiceComing": "Invoiced. The invoice is on its way.",
+      "openMap": "Open {address} in maps"
     },
     "office": "Office",
     "call": {
