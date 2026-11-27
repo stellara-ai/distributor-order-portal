@@ -117,3 +117,8 @@ export function businessBadge(brand: BusinessBrand | undefined): BusinessBadge |
   if (!brand?.name) return undefined
   return { name: brand.name, ...(brand.mark?.icon ? { icon: brand.mark.icon } : {}) }
 }
+
+/** The business's wordmark for the page's own background: the dark-mode one in dark mode, else the light-mode one. */
+export function pageWordmark(brand: BusinessBrand | undefined, theme: Theme): string | undefined {
+  return theme === 'dark' ? brand?.mark?.wordmarkDark : brand?.mark?.wordmark
+}

@@ -1,20 +1,33 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { useBusinessBrand } from '@/shared/barMark'
+import { pageWordmark } from '@/shared/brand'
 import type { AppLocale } from '@/shared/i18n'
+import { usePageTitle } from '@/shared/pageTitle'
 import { usePreferencesStore } from '@/shared/preferences'
+import { useBusinessFrontQuery } from '../../data/queries'
 import { safeRedirect } from '../../model'
 import { useSessionStore } from '../../state/session'
 import SignInForm from '../components/SignInForm.vue'
 import { useSignIn } from './useSignIn'
 
-/** The way in, for people the office invited. */
+/**
+ * The way in, for people the office invited, in the look of the business whose address it is opened
+ * at: its wordmark (else its name) and colours. Stellara's logo only at an address that is no
+ * business's; nothing while that is unknown, so no one sees the wrong brand.
+ */
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const session = useSessionStore()
 const preferences = usePreferencesStore()
+const front = useBusinessFrontQuery()
+useBusinessBrand(() => front.data.value ?? undefined)
+const wordmark = computed(() => pageWordmark(front.data.value ?? undefined, preferences.theme))
+usePageTitle(() => t('signIn.title'))
 
 const signIn = useSignIn((user) => {
   session.set(user)
@@ -30,9 +43,16 @@ const languages: { value: AppLocale; label: string }[] = [
 
 <template>
   <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-    <!-- Stellara's mark, the base look until a business's own sign-in page is set. -->
-    <img src="/brand-default/logo-light.png" :alt="t('signIn.brand')" class="mx-auto mb-6 h-10 w-auto dark:hidden" width="1200" height="324" />
-    <img src="/brand-default/logo-dark.png" :alt="t('signIn.brand')" class="mx-auto mb-6 hidden h-10 w-auto dark:block" width="1200" height="324" />
+    <div class="mb-6 flex min-h-12 items-center justify-center">
+      <template v-if="front.data.value">
+        <img v-if="wordmark" :src="wordmark" :alt="front.data.value.name" class="h-12 w-auto max-w-64 object-contain" />
+        <p v-else class="text-center text-2xl leading-tight font-bold text-brand-text [overflow-wrap:anywhere]">{{ front.data.value.name }}</p>
+      </template>
+      <template v-else-if="front.data.value === null">
+        <img src="/brand-default/logo-light.png" :alt="t('signIn.brand')" class="h-10 w-auto dark:hidden" width="1200" height="324" />
+        <img src="/brand-default/logo-dark.png" :alt="t('signIn.brand')" class="hidden h-10 w-auto dark:block" width="1200" height="324" />
+      </template>
+    </div>
     <div class="ui-card rounded-lg p-6 max-sm:p-5">
       <h1 class="mb-5 text-2xl leading-tight font-strong">{{ t('signIn.title') }}</h1>
       <SignInForm
