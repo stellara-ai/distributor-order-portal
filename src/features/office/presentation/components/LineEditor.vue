@@ -12,6 +12,7 @@ import NumberPad from '@/shared/NumberPad.vue'
 import { removalReasonLabel } from '@/shared/removalReason'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
+import SheetDialog from '@/shared/SheetDialog.vue'
 import type { Product } from '@/shared/catalogTypes'
 import type { OfficeOrder } from '../../model'
 import type { LineEditing, LineSaved, LineTarget, OfficeNewLine } from '../../model/lines'
@@ -61,7 +62,7 @@ const category = computed(() => {
 })
 const taken = computed(() => new Set(props.order.lines.map((item) => item.productId)))
 
-const dialog = ref<HTMLDialogElement>()
+const sheet = useTemplateRef('sheet')
 const line = ref<EditorLine>()
 /** The order as it was when the line was opened: a change the kitchen makes meanwhile is never saved over unseen. */
 const revision = ref(0)
@@ -129,11 +130,11 @@ function show(target: EditorLine) {
   problem.value = undefined
   opened.value += 1
   isOpen.value = true
-  dialog.value?.showModal()
+  sheet.value?.open()
 }
 
 function close() {
-  dialog.value?.close()
+  sheet.value?.close()
 }
 
 function type(value: number) {
@@ -220,15 +221,9 @@ defineExpose({ open, choose })
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="m-0 mt-auto max-h-[94dvh] w-full max-w-none rounded-t-lg bg-ground px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] text-ink outline-none shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-lg sm:p-5"
-    :aria-label="line?.name"
-    @close="isOpen = false"
-    @click.self="close"
-  >
-    <template v-if="line">
-      <div class="flex items-start gap-2">
+  <SheetDialog ref="sheet" :title="line?.name ?? ''" @close="isOpen = false">
+    <template v-if="line" #header="{ close: shut }">
+      <div class="flex items-start gap-2 px-4 pt-2 pb-3 sm:px-5 sm:pt-4">
         <div class="min-w-0 flex-1">
           <h2 class="text-xl leading-tight font-bold [overflow-wrap:anywhere]">{{ line.name }}</h2>
           <p class="mt-1 text-sm text-muted">
@@ -242,12 +237,14 @@ defineExpose({ open, choose })
           type="button"
           class="pressable -mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well"
           :aria-label="t('order.close')"
-          @click="close"
+          data-vaul-no-drag
+          @click="shut()"
         >
           <AppIcon name="close" />
         </button>
       </div>
-
+    </template>
+    <div v-if="line" class="px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
       <template v-if="!removing">
         <div class="mt-4 grid gap-2" :class="needsPrice && !priceOnly ? 'grid-cols-2' : 'grid-cols-1'">
           <button v-if="!priceOnly" type="button" :class="[tileClass, tileState('quantity')]" :aria-pressed="field === 'quantity'" @click="field = 'quantity'">
@@ -355,8 +352,8 @@ defineExpose({ open, choose })
           </button>
         </div>
       </form>
-    </template>
-  </dialog>
+    </div>
+  </SheetDialog>
   <ProductPicker
     ref="picker"
     :title="replaced ? t('office.picker.substitute', { product: replaced.name }) : t('office.picker.add')"

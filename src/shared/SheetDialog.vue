@@ -12,7 +12,8 @@ import AppIcon from '@/shared/AppIcon.vue'
  * middle. Escape, the close button and a tap outside all close it. With `search`, it holds a field
  * that filters what is below it: on a touch screen it fills the screen, the field stays at the top
  * under the title, the keyboard covers only results, and only the handle drags. The field comes in
- * the `pinned` slot.
+ * the `pinned` slot. A sheet with a heading of its own puts it in the `header` slot (given `close`), in place of
+ * the title row; the title is then read to screen readers only.
  *
  * `vaul-vue` is used nowhere else, so it can be swapped here alone.
  */
@@ -31,8 +32,16 @@ watch(isOpen, (open, was) => {
   if (was && !open) emit('close')
 })
 
+/**
+ * Opens a frame later on a phone: when one sheet closes and the next opens at once (a product picked,
+ * back to the line), the closing one's cleanup would otherwise undo the screen's scale-back.
+ */
+function openSheet() {
+  requestAnimationFrame(() => (isOpen.value = true))
+}
+
 defineExpose({
-  open: () => (phone ? (isOpen.value = true) : dialog.value?.showModal()),
+  open: () => (phone ? openSheet() : dialog.value?.showModal()),
   close: () => (phone ? (isOpen.value = false) : dialog.value?.close()),
 })
 </script>
@@ -49,7 +58,11 @@ defineExpose({
       >
         <DrawerHandle class="mx-auto mt-2 mb-1 h-1.5 w-10 shrink-0 rounded-full bg-tap" />
         <div class="shrink-0 border-b border-line">
-          <div class="flex items-center justify-between px-4 pb-2">
+          <template v-if="$slots.header">
+            <DrawerTitle as="h2" class="sr-only">{{ title }}</DrawerTitle>
+            <slot name="header" :close="() => (isOpen = false)" />
+          </template>
+          <div v-else class="flex items-center justify-between px-4 pb-2">
             <DrawerTitle as="h2" class="text-lg font-bold">{{ title }}</DrawerTitle>
             <button type="button" data-vaul-no-drag class="pressable -mr-2 flex size-11 items-center justify-center rounded-lg active:bg-well" :aria-label="t('order.close')" @click="isOpen = false">
               <AppIcon name="close" />
@@ -75,7 +88,11 @@ defineExpose({
     @close="emit('close')"
   >
     <div class="sticky top-0 z-10 border-b border-line bg-ground">
-      <div class="flex items-center justify-between px-4 py-2">
+      <template v-if="$slots.header">
+        <h2 :id="id" class="sr-only">{{ title }}</h2>
+        <slot name="header" :close="() => dialog?.close()" />
+      </template>
+      <div v-else class="flex items-center justify-between px-4 py-2">
         <h2 :id="id" class="text-lg font-bold">{{ title }}</h2>
         <button type="button" class="pressable -mr-2 flex size-11 items-center justify-center rounded-lg active:bg-well" :aria-label="t('order.close')" @click="dialog?.close()">
           <AppIcon name="close" />
