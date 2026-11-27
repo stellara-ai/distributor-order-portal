@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import { stopCalls, stopItems, stopsOf } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
+import BottomActionBar from '@/shared/BottomActionBar.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useDriveSessionQuery, useInvoiceOrders, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import CallButton from '../components/CallButton.vue'
@@ -122,17 +123,6 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
         </p>
 
         <h3 class="quiet-label mt-6 px-1">{{ t('drive.stops.orders', open.orders.length) }}</h3>
-        <AsyncButton
-          v-if="toInvoice.length > 1"
-          class="raised pressable mt-2 min-h-14 w-full rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press disabled:opacity-60"
-          :busy="invoicing.isPending.value"
-          :label="t('drive.stop.invoiceAll', { n: toInvoice.length })"
-          :busy-label="t('drive.stop.invoicing')"
-          @click="invoice(toInvoice)"
-        />
-        <p v-if="invoicing.isError.value" class="mt-3 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
-          <AppIcon name="alert" :size="22" />{{ t('drive.stop.invoiceFailed') }}
-        </p>
         <div class="mt-3 space-y-4">
           <OrderAtStop
             v-for="order in open.orders"
@@ -157,6 +147,22 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
           </li>
         </ul>
       </section>
+
+      <!-- Invoice all, under the thumb while the orders scroll past. -->
+      <BottomActionBar v-if="toInvoice.length > 1" class="-mx-4 mt-6 px-4 pt-2.5">
+        <template #notice>
+          <p v-if="invoicing.isError.value" class="mb-2.5 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
+            <AppIcon name="alert" :size="22" />{{ t('drive.stop.invoiceFailed') }}
+          </p>
+        </template>
+        <AsyncButton
+          class="raised pressable min-h-14 w-full rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press disabled:opacity-60"
+          :busy="invoicing.isPending.value"
+          :label="t('drive.stop.invoiceAll', { n: toInvoice.length })"
+          :busy-label="t('drive.stop.invoicing')"
+          @click="invoice(toInvoice)"
+        />
+      </BottomActionBar>
     </template>
   </DriveFrame>
 </template>

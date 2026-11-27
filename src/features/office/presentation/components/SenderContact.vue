@@ -6,6 +6,7 @@ import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
 
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
+import SheetDialog from '@/shared/SheetDialog.vue'
 import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../../model'
 
@@ -28,7 +29,7 @@ const reach = computed(() => howToReach(props.order.placedBy, props.order.locati
 const reachable = computed(() => reach.value.phone !== undefined || reach.value.email !== undefined)
 
 const cardOpen = ref(false)
-const sheet = ref<HTMLDialogElement>()
+const sheet = useTemplateRef('sheet')
 const card = useTemplateRef('card')
 const copied = ref<'phone' | 'email'>()
 const problem = ref<string>()
@@ -46,7 +47,7 @@ watch(
 function openContact() {
   problem.value = undefined
   if (desk.value) cardOpen.value = !cardOpen.value
-  else sheet.value?.showModal()
+  else sheet.value?.open()
 }
 
 /** From the notice on a late order: opens it, and takes the keyboard there. */
@@ -136,27 +137,18 @@ const copyClass =
     </div>
 
     <!-- Phone and tablet: Call and Email as large buttons, under the thumb. -->
-    <dialog
-      v-if="!desk"
-      ref="sheet"
-      class="m-0 mt-auto max-h-[85dvh] w-full max-w-none rounded-t-lg bg-ground p-0 text-ink outline-none shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-lg"
-      :aria-label="t('office.contact.open', { name: person.name })"
-      @click.self="sheet?.close()"
-    >
-      <div class="flex items-start gap-2 border-b border-line px-4 py-3">
-        <div class="min-w-0 flex-1">
-          <h2 class="text-lg leading-tight font-bold [overflow-wrap:anywhere]">{{ person.name }}</h2>
-          <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.name }}</p>
+    <SheetDialog v-if="!desk" ref="sheet" :title="t('office.contact.open', { name: person.name })">
+      <template #header="{ close }">
+        <div class="flex items-start gap-2 px-4 pb-3">
+          <div class="min-w-0 flex-1">
+            <h2 class="text-lg leading-tight font-bold [overflow-wrap:anywhere]">{{ person.name }}</h2>
+            <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ order.location.name }}</p>
+          </div>
+          <button type="button" data-vaul-no-drag class="pressable -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well" :aria-label="t('order.close')" @click="close()">
+            <AppIcon name="close" />
+          </button>
         </div>
-        <button
-          type="button"
-          class="pressable -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well"
-          :aria-label="t('order.close')"
-          @click="sheet?.close()"
-        >
-          <AppIcon name="close" />
-        </button>
-      </div>
+      </template>
       <div class="space-y-2 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <a
           v-if="reach.phone"
@@ -183,6 +175,6 @@ const copyClass =
           </span>
         </a>
       </div>
-    </dialog>
+    </SheetDialog>
   </div>
 </template>

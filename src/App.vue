@@ -3,6 +3,7 @@ import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useKeepFocusedVisible } from './shared/keepFocusedVisible'
+import NoticeHost from './shared/NoticeHost.vue'
 import RouteStage from './shared/RouteStage.vue'
 import UpdateNotice from './shared/UpdateNotice.vue'
 import { pageTitle, siteName } from './shared/pageTitle'
@@ -24,7 +25,11 @@ watchEffect(() => {
 </script>
 
 <template>
-  <!-- Screens move as a phone's own apps do: see shared/routeMotion.ts. -->
-  <RouteStage />
-  <UpdateNotice />
+  <!-- The app as a whole: scaled back behind an open sheet, as on a phone (shared/SheetDialog.vue). -->
+  <div data-vaul-drawer-wrapper class="min-h-dvh bg-ground">
+    <!-- Screens move as a phone's own apps do: see shared/routeMotion.ts. -->
+    <RouteStage />
+    <NoticeHost />
+    <UpdateNotice />
+  </div>
 </template>

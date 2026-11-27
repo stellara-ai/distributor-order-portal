@@ -1,52 +1,35 @@
 <script setup lang="ts">
-import { nextTick, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import AsyncButton from '@/shared/AsyncButton.vue'
+import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 
-/** Before the office is asked to cancel an order: it decides, and what was not saved is lost. Keeping the order is the default. */
+/**
+ * Before the office is asked to cancel an order: it decides, and what was not saved is lost. Keeping
+ * the order is the default. The screen closes it once the request is sent; a failure is said in it.
+ */
 defineProps<{ reference: string; unsaved: boolean; busy: boolean; failed: boolean }>()
 const emit = defineEmits<{ ask: [] }>()
 
 const { t } = useI18n()
-const dialog = useTemplateRef('dialog')
-const keepButton = useTemplateRef('keepButton')
+const sheet = useTemplateRef('sheet')
 
-async function open() {
-  dialog.value?.showModal()
-  await nextTick()
-  keepButton.value?.focus()
-}
-
-defineExpose({ open, close: () => dialog.value?.close() })
+defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close() })
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg bg-ground p-5 text-ink outline-none shadow-float backdrop:bg-black/45"
-    :aria-label="t('order.cancel.askTitle', { reference })"
+  <ConfirmSheet
+    ref="sheet"
+    :title="t('order.cancel.askTitle', { reference })"
+    :body="t('order.cancel.askBody')"
+    :action-label="t('order.cancel.ask')"
+    :safe-label="t('order.cancel.keep')"
+    :busy="busy"
+    :busy-label="t('order.cancel.asking')"
+    :error="failed ? t('order.cancel.failed') : undefined"
+    :closes-on-confirm="false"
+    @confirm="emit('ask')"
   >
-    <h2 class="text-lg font-bold">{{ t('order.cancel.askTitle', { reference }) }}</h2>
-    <p class="mt-2 text-muted">{{ t('order.cancel.askBody') }}</p>
     <p v-if="unsaved" class="mt-2 text-muted">{{ t('order.cancel.askUnsaved') }}</p>
-    <p v-if="failed" class="mt-3 text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
-    <div class="mt-5 flex flex-col gap-2">
-      <button
-        ref="keepButton"
-        type="button"
-        class="raised pressable min-h-12 rounded-lg bg-brand px-4 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
-        @click="dialog?.close()"
-      >
-        {{ t('order.cancel.keep') }}
-      </button>
-      <AsyncButton
-        class="raised pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint disabled:opacity-60"
-        :busy="busy"
-        :label="t('order.cancel.ask')"
-        :busy-label="t('order.cancel.asking')"
-        @click="emit('ask')"
-      />
-    </div>
-  </dialog>
+  </ConfirmSheet>
 </template>

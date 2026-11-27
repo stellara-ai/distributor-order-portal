@@ -6,6 +6,7 @@ import { useBusinessBrand } from '@/shared/barMark'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import { businessBadge } from '@/shared/brand'
+import BottomActionBar from '@/shared/BottomActionBar.vue'
 import BusinessName from '@/shared/BusinessName.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
@@ -110,15 +111,10 @@ const mark = useBusinessBrand(() => session.data.value?.brand)
       <slot />
     </main>
 
-    <div
-      v-if="$slots.bar"
-      class="ui-bottom-bar sticky inset-x-0 bottom-0 z-20 border-t desk:fixed border-line shadow-bar px-4 pt-2.5 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]"
-    >
-      <div class="mx-auto max-w-[46rem]">
-        <OfficeNotice :floating="false" />
-        <slot name="bar" />
-      </div>
-    </div>
+    <BottomActionBar v-if="$slots.bar" class="px-4 pt-2.5 desk:fixed">
+      <template #notice><div class="mx-auto max-w-[46rem]"><OfficeNotice :floating="false" /></div></template>
+      <div class="mx-auto max-w-[46rem]"><slot name="bar" /></div>
+    </BottomActionBar>
     <OfficeNotice v-else :floating="true" />
   </div>
 </template>

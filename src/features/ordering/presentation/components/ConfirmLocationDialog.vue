@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { Cents } from '@core/money'
 
 import { useFormat } from '@/shared/format'
+import SheetDialog from '@/shared/SheetDialog.vue'
 import type { Location } from '../../model'
 
 /**
@@ -17,14 +18,18 @@ const emit = defineEmits<{ confirm: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
-const dialog = ref<HTMLDialogElement>()
+const sheet = useTemplateRef('sheet')
+const back = useTemplateRef<HTMLButtonElement>('back')
 
-function open() {
-  dialog.value?.showModal()
+/** Focus starts on Back, so a second press of Enter on a keyboard cannot send without reading. */
+async function open() {
+  sheet.value?.open()
+  await nextTick()
+  requestAnimationFrame(() => requestAnimationFrame(() => back.value?.focus()))
 }
 
 function confirm() {
-  dialog.value?.close()
+  sheet.value?.close()
   emit('confirm')
 }
 
@@ -32,18 +37,16 @@ defineExpose({ open })
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="m-0 mt-auto w-full max-w-none rounded-t-lg bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-lg"
-    aria-labelledby="confirm-location-title"
-  >
-    <div class="px-5 pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
-      <p id="confirm-location-title" class="text-base text-muted">
-        {{ t('order.confirmLocation.title') }}
-      </p>
-      <p class="text-3xl leading-tight font-strong text-brand-text [overflow-wrap:anywhere]">{{ location.name }}</p>
-      <p class="mt-1 text-muted [overflow-wrap:anywhere]">{{ location.clientName }}</p>
-      <dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-line pt-4">
+  <SheetDialog ref="sheet" :title="t('order.confirmLocation.title')">
+    <template #header>
+      <div class="px-5 pt-2 pb-4 sm:pt-5">
+        <p class="text-base text-muted">{{ t('order.confirmLocation.title') }}</p>
+        <p class="text-3xl leading-tight font-strong text-brand-text [overflow-wrap:anywhere]">{{ location.name }}</p>
+        <p class="mt-1 text-muted [overflow-wrap:anywhere]">{{ location.clientName }}</p>
+      </div>
+    </template>
+    <div class="px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
+      <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
         <dt class="text-muted">{{ t('order.deliveryDay') }}</dt>
         <dd class="text-right font-semibold">{{ deliveryDay }}</dd>
         <template v-if="deliveryTime">
@@ -63,16 +66,16 @@ defineExpose({ open })
         >
           {{ t('order.confirmLocation.send') }}
         </button>
-        <!-- Focus starts here, so a second press of Enter on a keyboard cannot send without reading. -->
         <button
+          ref="back"
           type="button"
-          autofocus
+          data-vaul-no-drag
           class="raised pressable h-12 rounded-lg border border-key-edge bg-key font-normal hc:font-semibold active:bg-tap"
-          @click="dialog?.close()"
+          @click="sheet?.close()"
         >
           {{ t('order.confirmLocation.back') }}
         </button>
       </div>
     </div>
-  </dialog>
+  </SheetDialog>
 </template>

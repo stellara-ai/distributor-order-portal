@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type LocationQueryRaw, RouterLink } from 'vue-router'
 
 import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
+import { useBottomChrome } from '@/shared/bottomChrome'
 
 /**
  * The driver's two places, always at the bottom under the thumb: what to load, and where to go.
@@ -12,6 +13,8 @@ import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
  */
 defineProps<{ query: LocationQueryRaw }>()
 const { t } = useI18n()
+const nav = useTemplateRef('nav')
+useBottomChrome(nav)
 
 const tabs = computed<{ name: string; icon: IconName; label: string }[]>(() => [
   { name: 'drive-load', icon: 'box', label: t('drive.load.tab') },
@@ -21,6 +24,7 @@ const tabs = computed<{ name: string; icon: IconName; label: string }[]>(() => [
 
 <template>
   <nav
+    ref="nav"
     class="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-chosen pb-[env(safe-area-inset-bottom,0px)] hc:border-t-2 hc:border-ink"
     :aria-label="t('drive.tabs')"
   >

@@ -47,5 +47,7 @@ export const router = createRouter({
       meta: { public: true },
     },
   ],
-  scrollBehavior: (_to, _from, saved) => saved ?? { top: 0 },
+  // Back and forward return to where the person was; a new screen starts at its top. A change of the
+  // query alone (a filter, the order chosen in a list) is the same screen, so nothing scrolls.
+  scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? false : { top: 0 }),
 })

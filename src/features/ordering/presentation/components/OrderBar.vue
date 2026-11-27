@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
+import BottomActionBar from '@/shared/BottomActionBar.vue'
 import { useFormat } from '@/shared/format'
 import type { OrderInHand } from '../../model'
 import CurrentOrderDrawer from './CurrentOrderDrawer.vue'
@@ -38,11 +39,9 @@ const extras = computed(() => {
 
 <template>
   <!-- On touch, it stops sticking while a note is typed on a screen marked `group/note`: beside the on-screen keyboard it would cover the note. -->
-  <div
-    class="ui-bottom-bar sticky bottom-0 z-20 pointer-coarse:group-has-[textarea:focus]/note:static border-t border-line shadow-bar pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] desk:hidden"
-  >
+  <BottomActionBar class="pointer-coarse:group-has-[textarea:focus]/note:static desk:hidden">
     <!-- What became of the last send, above the button it was sent with. -->
-    <slot name="notice" />
+    <template #notice><slot name="notice" /></template>
     <!-- Where large text leaves no room beside the button, the total takes a line of its own above it. -->
     <div class="mx-auto flex items-center gap-3 px-4 pt-2.5 @max-[22rem]/app:flex-col @max-[22rem]/app:items-stretch @max-[22rem]/app:gap-2">
       <div v-if="!order.ready" class="min-w-0 flex-1" aria-hidden="true">
@@ -93,5 +92,5 @@ const extras = computed(() => {
       @remove="emit('remove', $event)"
       @undo="emit('undo')"
     />
-  </div>
+  </BottomActionBar>
 </template>

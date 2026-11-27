@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { AppLocale } from '@/shared/i18n'
 import type { Appearance, TextSize } from '@/shared/appearance'
 import { type StartView, usePreferencesStore } from '@/shared/preferences'
-import AppIcon from '@/shared/AppIcon.vue'
+import SheetDialog from '@/shared/SheetDialog.vue'
 
 /** The person's own choices: the screen language and the list ordering opens on. */
 const { t } = useI18n()
@@ -13,10 +13,10 @@ const preferences = usePreferencesStore()
 /** "Open on" only matters to people who order, so the office's sheet leaves it out. */
 defineProps<{ showStartView?: boolean }>()
 
-const dialog = ref<HTMLDialogElement>()
+const sheet = useTemplateRef('sheet')
 
 function open() {
-  dialog.value?.showModal()
+  sheet.value?.open()
 }
 
 defineExpose({ open })
@@ -53,23 +53,7 @@ function startViewLabel(view: StartView): string {
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-lg bg-ground p-0 text-ink shadow-float backdrop:bg-black/45 sm:m-auto sm:max-w-md sm:rounded-lg"
-    aria-labelledby="settings-title"
-    @click.self="dialog?.close()"
-  >
-    <div class="flex items-center justify-between border-b border-line px-4 py-2">
-      <h2 id="settings-title" class="text-lg font-bold">{{ t('settings.title') }}</h2>
-      <button
-        type="button"
-        class="pressable -mr-2 flex size-11 items-center justify-center rounded-lg active:bg-well"
-        :aria-label="t('order.close')"
-        @click="dialog?.close()"
-      >
-        <AppIcon name="close" />
-      </button>
-    </div>
+  <SheetDialog ref="sheet" :title="t('settings.title')">
     <div class="space-y-6 px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <fieldset>
         <legend class="quiet-label">{{ t('settings.language') }}</legend>
@@ -135,7 +119,7 @@ function startViewLabel(view: StartView): string {
         </div>
         <p class="mt-2 text-sm text-muted">{{ t('settings.openOnHint') }}</p>
       </fieldset>
-      <slot :close="() => dialog?.close()" />
+      <slot :close="() => sheet?.close()" />
     </div>
-  </dialog>
+  </SheetDialog>
 </template>

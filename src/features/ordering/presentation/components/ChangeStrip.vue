@@ -2,6 +2,8 @@
 import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import ConfirmSheet from '@/shared/ConfirmSheet.vue'
+
 import AppIcon from '@/shared/AppIcon.vue'
 
 /**
@@ -34,14 +36,10 @@ const message = computed(() => {
 })
 
 function leave() {
-  if (props.made && !props.closed) dialog.value?.showModal()
+  if (props.made && !props.closed) dialog.value?.open()
   else emit('leave')
 }
 
-function discard() {
-  dialog.value?.close()
-  emit('leave')
-}
 </script>
 
 <template>
@@ -65,31 +63,13 @@ function discard() {
         {{ made && !closed ? t('order.change.discard') : t('order.close') }}
       </button>
     </div>
-    <dialog
+    <ConfirmSheet
       ref="dialog"
-      class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-lg bg-ground p-5 text-ink shadow-float backdrop:bg-black/45"
-      :aria-label="t('order.change.discardTitle')"
-    >
-      <h2 class="text-lg font-bold">{{ t('order.change.discardTitle') }}</h2>
-      <p class="mt-2 text-muted">{{ t('order.change.discardBody', { reference }) }}</p>
-      <div class="mt-5 flex flex-col gap-2">
-        <!-- Focus starts on keeping the changes, so a second press of Enter loses nothing. -->
-        <button
-          type="button"
-          autofocus
-          class="raised pressable min-h-12 rounded-lg bg-brand px-4 font-normal hc:font-semibold text-on-brand active:bg-brand-press"
-          @click="dialog?.close()"
-        >
-          {{ t('order.change.keep') }}
-        </button>
-        <button
-          type="button"
-          class="raised pressable min-h-12 rounded-lg border border-problem px-4 font-semibold text-problem active:bg-problem-tint"
-          @click="discard"
-        >
-          {{ t('order.change.discardConfirm') }}
-        </button>
-      </div>
-    </dialog>
+      :title="t('order.change.discardTitle')"
+      :body="t('order.change.discardBody', { reference })"
+      :action-label="t('order.change.discardConfirm')"
+      :safe-label="t('order.change.keep')"
+      @confirm="emit('leave')"
+    />
   </section>
 </template>

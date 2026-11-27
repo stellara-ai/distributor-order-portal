@@ -695,13 +695,6 @@ html:has(.office-desk) {
   }
 }
 
-@keyframes ui-sheet-in {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.995);
-  }
-}
-
 @keyframes ui-backdrop-in {
   from {
     opacity: 0;
@@ -715,13 +708,6 @@ html:has(.office-desk) {
   }
 }
 
-@keyframes ui-drawer-in {
-  from {
-    opacity: 0;
-    transform: translateX(28px);
-  }
-}
-
 dialog[open] {
   transform-origin: center;
   animation: ui-dialog-in var(--motion-enter) var(--ease-out-premium) both;
@@ -731,25 +717,70 @@ dialog[open]::backdrop {
   animation: ui-backdrop-in 180ms ease-out both;
 }
 
-dialog[open].ui-order-drawer {
-  transform-origin: right center;
-  animation: ui-drawer-in 260ms var(--ease-out-premium) both;
+/*
+ * Native dialogs are for wider screens only (a phone's sheets and drawers move with Vaul,
+ * shared/SheetDialog.vue). The person's menu under their initials grows from the button.
+ */
+@keyframes ui-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
 }
 
-@media (max-width: 639px) {
-  dialog[open] {
-    transform-origin: center bottom;
-    animation-name: ui-sheet-in;
-  }
-
-  dialog[open].ui-order-drawer {
-    transform-origin: right center;
-    animation-name: ui-drawer-in;
-  }
+dialog[open].ui-menu-dropdown {
+  transform-origin: top right;
+  animation: ui-menu-in 150ms var(--ease-out-quick) both;
 }
 
 .ui-motion-enter {
   animation: ui-notice-in var(--motion-enter) var(--ease-out-premium) both;
+}
+
+/*
+ * A notice (a Vue Transition named `ui-notice`) rises 6px as it fades in, and leaves the way it came,
+ * quicker. Transitions, not keyframes, so a notice undone or replaced mid-rise is caught where it is.
+ */
+.ui-notice-enter-active {
+  transition:
+    opacity var(--motion-enter) var(--ease-out-premium),
+    transform var(--motion-enter) var(--ease-out-premium);
+}
+.ui-notice-leave-active {
+  transition:
+    opacity 150ms var(--ease-out-quick),
+    transform 150ms var(--ease-out-quick);
+}
+.ui-notice-enter-from,
+.ui-notice-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+/*
+ * The next order after Invoice, in the office's queue (a Transition named `ui-next`): it slides in
+ * 12px so a person working fast sees it is a different order. Entrance only, and short: the one
+ * before leaves at once.
+ */
+.ui-next-enter-active {
+  transition:
+    opacity 160ms var(--ease-out-quick),
+    transform 160ms var(--ease-out-quick);
+}
+.ui-next-enter-from {
+  opacity: 0;
+  transform: translateX(12px);
+}
+
+/* The check of a sent order, once a day or so: it settles in a moment after the screen arrives. */
+@keyframes ui-check-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+.ui-check-in {
+  animation: ui-check-in 300ms var(--ease-out-premium) 60ms both;
 }
 
 /*
