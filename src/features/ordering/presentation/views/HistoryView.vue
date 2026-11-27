@@ -203,7 +203,6 @@ function apply(past: PastOrder) {
 
     <template v-if="desk && split && orders.length > 0" #aside>
       <section v-if="selected" data-open-order class="ui-card flex min-h-72 flex-col overflow-hidden rounded-lg" :aria-labelledby="`${headingId}-open`">
-        <!-- Keyed by order: another order opens at its top, not where the last one was scrolled to. -->
         <PastOrderContent
           :key="selected.reference" v-bind="offers(selected)"
           :heading-id="`${headingId}-open`"
