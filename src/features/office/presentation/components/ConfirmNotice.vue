@@ -38,15 +38,9 @@ function title(kind: ConfirmedNotice['kind']): string {
 </script>
 
 <template>
-  <div
-    role="status"
-    aria-live="polite"
-    :class="
-      floating
-        ? 'pointer-events-none fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-30 desk:right-auto desk:left-6 desk:w-[26rem]'
-        : ''
-    "
-  >
+  <!-- Floating, it goes to the one notice place (shared/NoticeHost.vue); in a bar, it sits above the buttons. -->
+  <Teleport defer to="#notice-host" :disabled="!floating">
+  <div role="status" aria-live="polite">
     <div
       v-if="notice"
       class="ui-motion-enter pointer-events-auto flex flex-wrap items-center gap-x-2 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-ground shadow-float"
@@ -106,4 +100,5 @@ function title(kind: ConfirmedNotice['kind']): string {
     </div>
     <slot />
   </div>
+  </Teleport>
 </template>

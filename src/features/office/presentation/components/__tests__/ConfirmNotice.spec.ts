@@ -12,7 +12,8 @@ function notice(kind: ConfirmedNotice['kind'] | undefined, props: { online?: boo
   const { references = ['1042'], ...rest } = props
   return mount(ConfirmNotice, {
     props: { notice: kind && { kind, references, label: 'Main kitchen · Tomorrow', id: 1 }, floating: true, online: true, retrying: false, undoing: false, ...rest },
-    global: { plugins: [i18n] },
+    // Floating, it moves to the notice host, which this page does not have: it renders in place here.
+    global: { plugins: [i18n], stubs: { teleport: true } },
   })
 }
 

@@ -13,9 +13,10 @@ const { needRefresh, updateServiceWorker } = useRegisterSW()
 </script>
 
 <template>
+  <Teleport defer to="#notice-host">
   <div
     v-if="needRefresh"
-    class="ui-motion-enter fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 mx-auto flex max-w-md items-center gap-2 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-ground shadow-float"
+    class="ui-motion-enter pointer-events-auto flex items-center gap-2 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-ground shadow-float"
     role="status"
   >
     <span class="min-w-0 flex-1 font-semibold">{{ t('install.updated') }}</span>
@@ -26,4 +27,5 @@ const { needRefresh, updateServiceWorker } = useRegisterSW()
       <AppIcon name="close" :size="20" />
     </button>
   </div>
+  </Teleport>
 </template>

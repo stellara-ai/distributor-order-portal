@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-/** "Bananas loaded · Undo", just above the tabs for a few seconds after a tick. */
+/** "Bananas loaded · Undo", just above the tabs for a few seconds after a tick, in the one notice place. */
 defineProps<{ name: string }>()
 const emit = defineEmits<{ undo: [] }>()
 const { t } = useI18n()
 </script>
 
 <template>
+  <Teleport defer to="#notice-host">
   <div
-    class="ui-motion-enter fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] z-30 mx-auto flex max-w-2xl items-center gap-2 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-ground shadow-float"
+    class="ui-motion-enter pointer-events-auto flex items-center gap-2 rounded-lg bg-ink py-1.5 pr-1.5 pl-4 text-ground shadow-float"
     role="status"
   >
     <span class="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{{ t('drive.load.loadedNotice', { name }) }}</span>
@@ -21,4 +22,5 @@ const { t } = useI18n()
       {{ t('drive.load.undo') }}
     </button>
   </div>
+  </Teleport>
 </template>

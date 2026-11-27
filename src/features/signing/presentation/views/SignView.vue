@@ -5,6 +5,7 @@ import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
+import BottomActionBar from '@/shared/BottomActionBar.vue'
 import { useConnection } from '@/shared/connection'
 import { useFormat } from '@/shared/format'
 import InvoiceLink from '@/shared/InvoiceLink.vue'
@@ -186,9 +187,12 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
           <p class="text-muted">{{ t('signing.markLocked') }}</p>
         </section>
 
-        <div v-if="step === 'sign' || step === 'paper'" class="mt-5">
-          <p v-if="signing.problem.value" class="mb-3 font-semibold text-problem" role="alert">{{ problemText }}</p>
-          <p v-else-if="!online" class="mb-3 font-semibold text-waiting" role="status">{{ t('signing.offline') }}</p>
+        <!-- Save, under the thumb: the last step, wherever the page has scrolled. -->
+        <BottomActionBar v-if="step === 'sign' || step === 'paper'" class="-mx-4 mt-5 px-4 pt-2.5">
+          <template #notice>
+            <p v-if="signing.problem.value" class="mb-2.5 font-semibold text-problem" role="alert">{{ problemText }}</p>
+            <p v-else-if="!online" class="mb-2.5 font-semibold text-waiting" role="status">{{ t('signing.offline') }}</p>
+          </template>
           <AsyncButton
             :class="main"
             :busy="signing.saving.value"
@@ -197,7 +201,7 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
             :busy-label="t('signing.saving')"
             @click="signing.record(pad?.image())"
           />
-        </div>
+        </BottomActionBar>
       </template>
     </main>
   </div>
