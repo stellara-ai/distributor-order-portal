@@ -852,7 +852,8 @@
       "tooDark": "Too dark for text to read. Choose a lighter colour.",
       "light": "Light mode",
       "dark": "Dark mode",
-      "useDefault": "Use default"
+      "useDefault": "Use default",
+      "solidBackground": "This image has a solid background, so it shows as a box on coloured screens. A PNG with a transparent background looks better."
     }
   },
   "install": {

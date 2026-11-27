@@ -6,9 +6,10 @@ import AppIcon from '@/shared/AppIcon.vue'
 /**
  * One setting: its name (and a one-line hint where it is not obvious) on the left, its control on
  * the right; on a narrow screen the control drops under the name. A quiet "Saved" shows after a
- * save. A follow-up of another setting sits indented under it.
+ * save, and a warning (saved, but worth changing) under it. A follow-up of another setting sits
+ * indented under it.
  */
-defineProps<{ label: string; hint?: string; saved?: boolean; error?: string; followUp?: boolean; forId?: string }>()
+defineProps<{ label: string; hint?: string; saved?: boolean; error?: string; warning?: string; followUp?: boolean; forId?: string }>()
 const { t } = useI18n()
 </script>
 
@@ -25,6 +26,9 @@ const { t } = useI18n()
       </p>
       <p v-else-if="saved" class="ui-motion-enter mt-1.5 flex items-center gap-1.5 text-sm text-ok" role="status">
         <AppIcon name="check" :size="16" />{{ t('businessSettings.saved') }}
+      </p>
+      <p v-if="warning && !error" class="mt-1.5 flex items-start gap-1.5 text-sm text-waiting" role="status">
+        <AppIcon name="alert" :size="16" class="mt-px shrink-0" />{{ warning }}
       </p>
     </div>
   </div>

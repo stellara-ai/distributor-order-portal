@@ -852,7 +852,8 @@
       "tooDark": "Muy oscuro para leer el texto. Elija un color más claro.",
       "light": "Modo claro",
       "dark": "Modo oscuro",
-      "useDefault": "Usar el predeterminado"
+      "useDefault": "Usar el predeterminado",
+      "solidBackground": "Esta imagen tiene fondo sólido y se ve como un recuadro sobre pantallas de color. Un PNG con fondo transparente se ve mejor."
     }
   },
   "install": {
