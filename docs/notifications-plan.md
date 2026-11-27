@@ -1,0 +1,72 @@
+# Notifications: plan
+
+Approved by the owner on 2026-11-27: in-app, email and phone push first; SMS from the owner's already-approved number for now; WhatsApp switched on when approved; every other question at its default. **Everything is configurable, including language, even where no screen sets it yet** (owner).
+
+## What it is
+
+When something happens to an order, the people who need to know are told, on the channels they chose, in their language. Each notification is also readable by an agent ("what's new for me") and each person's choices can be changed by voice or text ("stop texting me about deliveries"), as every feature is.
+
+## How it works
+
+1. **One outbox.** The same database step that changes an order writes the notifications it causes: who gets it, the event, the channel, the language, a short payload, and a key built from the event, the order and its version. The key is unique, so a retry or a repeated action never sends twice.
+2. **One sender.** A worker on the database clock (as invoices are issued today) sends what is waiting in the outbox through one adapter per channel, retries with a growing wait, and records sent, failed or skipped with the reason.
+3. **Channels, behind adapters the app owns:**
+   - **In-app:** each person's list, newest first, read and unread; a live cue when something new arrives (Supabase Realtime, already part of `supabase-js`).
+   - **Email:** through Votel, as sign-in codes and printing already are.
+   - **Phone push:** the installed app on a phone or desk (web push; on iPhone only once the app is installed). Keys kept as Supabase secrets, typed by the owner.
+   - **SMS:** from the owner's approved number for now; LAMO's own registered number when it has one (see below).
+   - **WhatsApp:** when the business account and its message templates are approved.
+4. **Who gets what is data, not code.** Each event × channel has a default per role; the business may change its defaults; each person may change their own. Nothing about who, which channel, or the wording is hardcoded.
+5. **Language.** Each message is written in its reader's language (the person's language, else the business's document language), from message templates per event, channel and language. Templates live as data with the app's wording as the default, so a business can later word its own.
+
+## Events (v1)
+
+| Side | Event | Default channels |
+|---|---|---|
+| Chef | Order confirmed (invoiced) | In-app, email, push |
+| Chef | Changed by the office (substitution, price, removed line) | In-app, email, push |
+| Chef | Delivery day moved | In-app, email, push |
+| Chef | Delivered, with a link to the invoice or receipt (a link, never an attachment) | In-app, email |
+| Chef | Cancel request answered | In-app, email, push |
+| Office | New order | In-app (push and email off until each person turns them on) |
+| Office | Changed by the chef | In-app |
+| Office | Cancel requested | In-app, push |
+| Office | Still not invoiced after its cutoff | In-app |
+| Office | Delivery signed | In-app |
+
+Chef notifications go to the person who placed the order, and to the location's notification addresses (a list kept per location; set by the office). Every office person gets office events in-app. No quiet hours in v1; a per-person quiet-hours setting can be added to the preferences without changing anything else.
+
+The chef's reminder before the cutoff stays in phase 1B, as the roadmap says.
+
+## SMS and WhatsApp
+
+- **SMS now:** the owner's number +18457774748, already approved. It is not in LAMO's Votel account (that account has no numbers and no 10DLC registration as of 2026-11-27), so the app sends through the account that holds it, with that account's key kept as a Supabase secret.
+- **SMS for production:** carriers tie a 10DLC number to the brand and use it was registered for. LAMO's order texts should go out under LAMO's own brand and campaign, registered in Votel (Settings → Phone → SMS, done by the account owner). The sending number is a business setting, so the switch is a change of data.
+- **WhatsApp:** the business account (Meta business verification) and message templates per event and language, registered by the owner; switched on per event when approved.
+
+## Data (one migration, shown before it is applied)
+
+- `notification_events`: the catalog of events with their default channels per role (seeded; changeable per business).
+- `notification_preferences`: per person, per event, per channel, on or off (absent: the business's default, else the catalog's).
+- `notification_templates`: subject and body per event, channel and language; the app's wording seeded; a business's own wording overrides.
+- `location_notification_addresses`: extra addresses per location.
+- `notifications`: the outbox and the in-app list (recipient, event, channel, language, payload, dedupe key, status, attempts, next try, sent, read).
+- `push_subscriptions`: each person's installed devices.
+- Business settings: the SMS sending number, WhatsApp on or off, per-business default overrides.
+- Row-level security: a person reads only their own notifications and preferences; the office reads its business's settings; only the server writes the outbox.
+
+## Order of work
+
+| Step | Work | Estimate |
+|---|---|---|
+| 1 | Migration (shown first); the outbox, rules for who gets what, templates in English and Spanish; the worker; email | 1.5 days |
+| 2 | In-app list and live cue (office's "new order came in" included); per-person settings screen; agent tools | 1.5 days |
+| 3 | Phone push | 1.5 days |
+| 4 | SMS from the owner's number | 0.5 day |
+| 5 | WhatsApp, when approved | 1 day |
+
+Checks: tests for who gets what, language choice and the no-double-send key; each event triggered in the demo and on staging; each channel received on a real device; English and Spanish.
+
+## Progress
+
+- 2026-11-27: plan approved.
