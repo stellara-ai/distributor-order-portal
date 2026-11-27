@@ -6,19 +6,21 @@ import { useAccount } from './account'
 import { useInstall } from './install'
 import InstallHelp from './InstallHelp.vue'
 import AppIcon from './AppIcon.vue'
+import type { BusinessBadge } from './brand'
 import { initials, type Person, personColor } from './person'
 import SettingsDialog from './SettingsDialog.vue'
 import SignOut from './SignOut.vue'
 import { useDesk } from './useDesk'
 
 /**
- * The person signed in, at the end of the bar: their initials, opening a menu with who
- * they are, the settings and the way out. The menu hangs under the initials on a desk, and
+ * The person signed in, at the end of the bar: their initials, opening a menu with the business
+ * they work for (its icon, else its initials in its colour, and its name), who they are, the
+ * settings and the way out. The menu hangs under the initials on a desk, and
  * slides in from the side on a phone and an upright tablet, as the order does. What the
  * slot holds is added to the settings.
  */
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ person?: Person; /** Passed to the settings. */ showStartView?: boolean }>()
+const props = defineProps<{ person?: Person; business?: BusinessBadge; /** Passed to the settings. */ showStartView?: boolean }>()
 
 const { t } = useI18n()
 const account = useAccount()
@@ -97,6 +99,13 @@ async function install() {
         <AppIcon name="close" />
       </button>
     </header>
+    <div v-if="business" class="flex items-center gap-3 border-b border-line px-4 py-3">
+      <img v-if="business.icon" :src="business.icon" alt="" class="size-9 shrink-0 rounded-lg" />
+      <span v-else class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-sm font-semibold text-on-brand" aria-hidden="true">
+        {{ initials({ name: business.name, email: '' }) }}
+      </span>
+      <p class="min-w-0 font-semibold [overflow-wrap:anywhere]">{{ business.name }}</p>
+    </div>
     <div class="border-b border-line px-4 py-3">
       <p v-if="shown.name" class="font-semibold [overflow-wrap:anywhere]">{{ shown.name }}</p>
       <p class="text-sm text-muted [overflow-wrap:anywhere]">{{ shown.email }}</p>

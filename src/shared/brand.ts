@@ -21,11 +21,19 @@ export interface BusinessBrand {
   onBarDark?: string
   /** The page's background in light appearance. */
   background?: string
-  /** The symbol on phones and the full word mark on wider screens, for light and for dark bars. */
-  logo?: { symbol: string; wordmark: string; symbolDark?: string; wordmarkDark?: string }
+  /** Addresses of the business's images for the top bar: the app icon on phones, the wordmark (for light and for dark bars) on a desk. */
+  mark?: { icon?: string; wordmark?: string; wordmarkDark?: string }
+}
+
+/** What leads the top bar in place of the business's name: the icon on a phone, a wordmark on a desk. */
+export interface BarMark {
+  icon?: string
+  wordmark?: string
 }
 
 import { readableGround, readableOnWhite, textOn } from '@core/contrast'
+
+import type { Theme } from './appearance'
 
 const HEX = /^#[0-9a-f]{6}$/i
 
@@ -76,4 +84,41 @@ export function applyBrand(brand: BusinessBrand | undefined): void {
 export function matchStatusBar(): void {
   const bar = getComputedStyle(document.documentElement).getPropertyValue('--brand-bar').trim()
   if (bar) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar)
+}
+
+/** The top bar's colour in an appearance, as `assets/main.css` works it out. */
+function barColour(brand: BusinessBrand | undefined, theme: Theme): string {
+  const valid = (value: string | undefined) => (value && HEX.test(value) ? value : undefined)
+  if (theme === 'dark') return valid(brand?.barDark) ?? '#000000'
+  if (theme === 'contrast') return valid(brand?.bar) ?? '#ffffff'
+  return valid(brand?.bar) ?? (brand?.background && HEX.test(brand.background) && readableGround(brand.background) ? brand.background : '#f5f5f7')
+}
+
+/**
+ * The business's images for the top bar, in place of its name. The wordmark is the one made for the
+ * bar's colour: the dark-mode one on a dark bar (a dark bar in light mode included), the light-mode
+ * one on a light bar; without that one, the name stays. The app icon is a filled square and reads on
+ * any bar. Never Stellara's images: a business without its own keeps its name.
+ */
+export function barMark(brand: BusinessBrand | undefined, theme: Theme): BarMark {
+  const dark = textOn(barColour(brand, theme)) === '#ffffff'
+  const wordmark = dark ? brand?.mark?.wordmarkDark : brand?.mark?.wordmark
+  return { ...(brand?.mark?.icon ? { icon: brand.mark.icon } : {}), ...(wordmark ? { wordmark } : {}) }
+}
+
+/** Who the person is working for, as the top of their menu shows it: the business's name and app icon. */
+export interface BusinessBadge {
+  name: string
+  icon?: string
+}
+
+/** The badge for a business, once its name is known. */
+export function businessBadge(brand: BusinessBrand | undefined): BusinessBadge | undefined {
+  if (!brand?.name) return undefined
+  return { name: brand.name, ...(brand.mark?.icon ? { icon: brand.mark.icon } : {}) }
+}
+
+/** The business's wordmark for the page's own background: the dark-mode one in dark mode, else the light-mode one. */
+export function pageWordmark(brand: BusinessBrand | undefined, theme: Theme): string | undefined {
+  return theme === 'dark' ? brand?.mark?.wordmarkDark : brand?.mark?.wordmark
 }

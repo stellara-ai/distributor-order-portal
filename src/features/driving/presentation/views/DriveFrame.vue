@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
-import { applyBrand } from '@/shared/brand'
+import { useBusinessBrand } from '@/shared/barMark'
+import { businessBadge } from '@/shared/brand'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
@@ -30,8 +30,7 @@ const online = useConnection()
 const session = useDriveSessionQuery()
 const { days, day, choose, dayQuery } = useDriveDay()
 usePageTitle(() => props.title)
-
-watch(() => session.data.value?.brand, applyBrand, { immediate: true })
+useBusinessBrand(() => session.data.value?.brand)
 </script>
 
 <template>
@@ -50,7 +49,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
             <DayMenu v-if="days.data.value" :days="days.data.value.days" :today="days.data.value.today" :chosen="day" @choose="choose" />
           </div>
         </template>
-        <ProfileMenu :person="session.data.value?.person">
+        <ProfileMenu :person="session.data.value?.person" :business="businessBadge(session.data.value?.brand)">
           <!-- Only for someone who also works in the office; a driver's menu has no way into it. -->
           <template v-if="session.data.value?.office" #links="{ close }">
             <RouterLink :to="{ name: 'office-inbox' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">

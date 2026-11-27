@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
-import { applyBrand } from '@/shared/brand'
+import { useBusinessBrand } from '@/shared/barMark'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
@@ -21,12 +21,10 @@ import TopBar from '../components/TopBar.vue'
 import { useKeepChangeCurrent, useOrder } from './useOrder'
 
 /**
- * The frame of every ordering screen: the brand bar, the connection notice,
- * the list, and the order's next step (a bar on a phone, a panel on a desktop), or,
- * where there is none, a cart in the top bar for an order being prepared.
+ * The frame of every ordering screen: the brand bar, the connection notice, the list, and the order's next step (a bar
+ * on a phone, a panel on a desktop), or, where there is none, a cart in the top bar for an order being prepared.
  * It says when a sent order is being changed, and settles a send whose result is unknown, on whichever screen the person
- * is: it says so beside the next step, holds the order still, and asks the office
- * whether it arrived.
+ * is: it says so beside the next step, holds the order still, and asks the office whether it arrived.
  */
 const props = withDefaults(
   defineProps<{
@@ -54,10 +52,8 @@ const { t } = useI18n()
 const router = useRouter()
 const online = useConnection()
 const order = useOrder()
+const mark = useBusinessBrand(() => order.session.data.value?.brand)
 usePageTitle(() => props.title)
-
-// The business's colours replace Stellara's defaults once the session arrives.
-watch(() => order.session.data.value?.brand, applyBrand, { immediate: true })
 
 const send = useSendState(order)
 useResolveSends(send)
@@ -128,6 +124,7 @@ const sendNotice = computed(() => ({
       :back="back"
       :back-label="backLabel"
       :business-name="order.session.data.value?.brand?.name"
+      :business-mark="mark"
       :person="order.session.data.value?.person"
       :locations="order.locations.value"
       :location="order.location.value"

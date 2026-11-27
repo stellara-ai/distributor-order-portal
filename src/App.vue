@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useKeepFocusedVisible } from './shared/keepFocusedVisible'
 import RouteStage from './shared/RouteStage.vue'
 import UpdateNotice from './shared/UpdateNotice.vue'
-import { pageTitle } from './shared/pageTitle'
+import { pageTitle, siteName } from './shared/pageTitle'
 import { usePreferencesStore } from './shared/preferences'
 
 const { t, locale } = useI18n()
@@ -18,7 +18,7 @@ useKeepFocusedVisible()
 
 // The page title and language follow the chosen language.
 watchEffect(() => {
-  document.title = pageTitle.value ? `${pageTitle.value}${t('order.summary.separator')}${t('app.name')}` : t('app.name')
+  document.title = pageTitle.value ? `${pageTitle.value}${t('order.summary.separator')}${siteName.value ?? t('app.name')}` : (siteName.value ?? t('app.name'))
   document.documentElement.lang = locale.value
 })
 </script>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { brandVariables } from '../brand'
+import { barMark, brandVariables, businessBadge, pageWordmark } from '../brand'
 
 describe("a business's brand on screen", () => {
   it('passes every colour the business saved to the stylesheet, which adapts them to each appearance', () => {
@@ -52,3 +52,39 @@ describe("a business's brand on screen", () => {
     expect(brandVariables({ background: '#333333' })['--business-ground']).toBeUndefined()
   })
 })
+
+describe('the business in the top bar', () => {
+  const mark = { icon: 'icon.png', wordmark: 'light.png', wordmarkDark: 'dark.png' }
+
+  it('takes the wordmark made for the bar’s colour, a dark bar in light mode included', () => {
+    expect(barMark({ mark }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'light.png' })
+    expect(barMark({ mark }, 'dark')).toEqual({ icon: 'icon.png', wordmark: 'dark.png' })
+    expect(barMark({ mark, bar: '#0b3d2e' }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'dark.png' })
+    expect(barMark({ mark, barDark: '#f2efe6' }, 'dark')).toEqual({ icon: 'icon.png', wordmark: 'light.png' })
+  })
+
+  it('keeps the name where the business has not uploaded the image the bar needs', () => {
+    expect(barMark({ mark: { icon: 'icon.png', wordmark: 'light.png' } }, 'dark')).toEqual({ icon: 'icon.png' })
+    expect(barMark({ name: 'Mercado' }, 'light')).toEqual({})
+    expect(barMark(undefined, 'light')).toEqual({})
+  })
+})
+
+describe('the business at the top of the person’s menu', () => {
+  it('shows its name and app icon, once the name is known', () => {
+    expect(businessBadge({ name: 'Mercado', mark: { icon: 'icon.png', wordmark: 'light.png' } })).toEqual({ name: 'Mercado', icon: 'icon.png' })
+    expect(businessBadge({ name: 'Mercado' })).toEqual({ name: 'Mercado' })
+    expect(businessBadge({ primary: '#1a4d8f' })).toBeUndefined()
+  })
+})
+
+describe('the business on the sign-in page', () => {
+  it('takes the wordmark made for the page’s appearance', () => {
+    const brand = { name: 'Mercado', mark: { wordmark: 'light.png', wordmarkDark: 'dark.png' } }
+    expect(pageWordmark(brand, 'light')).toBe('light.png')
+    expect(pageWordmark(brand, 'contrast')).toBe('light.png')
+    expect(pageWordmark(brand, 'dark')).toBe('dark.png')
+    expect(pageWordmark({ name: 'Mercado', mark: { wordmark: 'light.png' } }, 'dark')).toBeUndefined()
+  })
+})
+
