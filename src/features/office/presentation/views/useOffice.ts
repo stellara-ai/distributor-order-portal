@@ -7,6 +7,7 @@ import { undoUntil } from '@core/orderStatus'
 import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
 import { ConnectionError } from '@/shared/connectionError'
+import { useRegion } from '@/shared/region'
 import { isStale, isUndoExpired, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { Undoable } from '../../model/notice'
@@ -30,8 +31,10 @@ export function useOffice() {
 
   const today = computed(() => session.data.value?.today)
   const all = computed(() => orders.data.value ?? [])
-  const loading = computed(() => session.isPending.value || orders.isPending.value)
-  const failed = computed(() => session.isError.value || orders.isError.value)
+  // The orders area: an error only while there is nothing to show; a failed refresh keeps the list.
+  const { region, retry } = useRegion(session, orders)
+  const loading = computed(() => region.value.state === 'loading')
+  const failed = computed(() => region.value.state === 'error')
 
   /** "Today", "Tomorrow", or the date. */
   function deliveryLabel(date: IsoDate): string {
@@ -174,10 +177,5 @@ export function useOffice() {
     }
   }
 
-  function retry() {
-    session.refetch()
-    orders.refetch()
-  }
-
-  return { session, orders, all, today, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
+  return { session, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
 }

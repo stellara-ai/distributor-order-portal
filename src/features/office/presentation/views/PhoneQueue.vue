@@ -7,6 +7,7 @@ import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
@@ -78,18 +79,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
     </template>
 
     <div class="mx-auto max-w-3xl px-4 py-5 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
-      <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
-      <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
-        <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-        <button
-          type="button"
-          class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
-          @click="office.retry"
-        >
-          {{ t('order.retry') }}
-        </button>
-      </div>
-      <template v-else>
+      <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
         <div v-if="day && day.total > 0" class="ui-card mb-5 rounded-lg p-4 max-sm:mb-2 max-sm:p-2.5">
           <p class="tabular text-sm font-semibold text-muted">
             {{ t('office.progress', { confirmed: day.confirmed, total: day.total }) }}
@@ -139,7 +129,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
             {{ t('office.allOrders') }}
           </RouterLink>
         </div>
-      </template>
+      </AsyncRegion>
     </div>
 
     <template v-if="current" #bar>

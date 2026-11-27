@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { IsoDate } from '@core/ordering'
@@ -227,19 +228,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
         </div>
 
         <div ref="tableArea" class="scroll-fade -mr-(--scroll-lane) min-h-0 flex-1 overflow-x-auto overflow-y-scroll overscroll-contain pb-6">
-          <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
-          <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
-            <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-            <button
-              type="button"
-              class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
-              @click="office.retry"
-            >
-              {{ t('order.retry') }}
-            </button>
-          </div>
+          <AsyncRegion :region="office.region.value" shape="rows" @retry="office.retry">
           <!-- An empty Ready view points to what is left, rather than looking finished. -->
-          <div v-else-if="view.length === 0 && filter === 'ready' && needingLook > 0" class="py-10 text-center">
+          <div v-if="view.length === 0 && filter === 'ready' && needingLook > 0" class="py-10 text-center">
             <p class="text-muted">{{ t('office.readyEmpty', needingLook) }}</p>
             <button
               type="button"
@@ -273,7 +264,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             Under Ready, "Confirm all" comes after the last order, lined up with the row
             Confirms: reaching it means passing every order it will confirm.
           -->
-          <div v-if="ready.length > 1 && !office.loading.value && !office.failed.value" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 pt-3">
+          <div v-if="ready.length > 1" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 pt-3">
             <BatchSummary id="confirm-all" :orders="ready" />
             <button
               type="button"
@@ -285,6 +276,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', ready.length) }}
             </button>
           </div>
+          </AsyncRegion>
         </div>
       </section>
 
