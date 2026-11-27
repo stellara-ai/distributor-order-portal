@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
-import { applyBrand } from '@/shared/brand'
+import { useBusinessBrand } from '@/shared/barMark'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
 import AppIcon from '@/shared/AppIcon.vue'
 import BusinessName from '@/shared/BusinessName.vue'
@@ -33,9 +32,7 @@ const online = useConnection()
 const desk = useDesk()
 const session = useOfficeSessionQuery()
 usePageTitle(() => props.title)
-
-// The business's colours replace Stellara's defaults once the session arrives.
-watch(() => session.data.value?.brand, applyBrand, { immediate: true })
+const mark = useBusinessBrand(() => session.data.value?.brand)
 </script>
 
 <template>
@@ -53,7 +50,7 @@ watch(() => session.data.value?.brand, applyBrand, { immediate: true })
           <AppIcon name="chevron-left" />
         </RouterLink>
         <template v-if="titleInPage">
-          <BusinessName class="min-w-0 shrink" :name="session.data.value?.brand?.name" />
+          <BusinessName class="min-w-0 shrink" :name="session.data.value?.brand?.name" :mark="mark" />
           <h1 class="ml-2 truncate border-l border-bar-edge py-1.5 pl-4 text-lg leading-none font-semibold wide:hidden">{{ title }}</h1>
           <span class="flex-1" />
         </template>

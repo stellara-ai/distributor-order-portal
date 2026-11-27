@@ -16,6 +16,9 @@ const branding = z.object({
   barDark: z.string().optional(),
   onBarDark: z.string().optional(),
   background: z.string().optional(),
+  iconPath: z.string().optional(),
+  wordmarkPath: z.string().optional(),
+  wordmarkDarkPath: z.string().optional(),
 })
 const businessRow = z.object({
   id: z.string(),
@@ -50,6 +53,14 @@ export interface Place {
   }
 }
 
+/** The brand as the screens take it: its colours, and its bar images as public addresses. */
+function brandOf(name: string, { iconPath, wordmarkPath, wordmarkDarkPath, ...colours }: z.infer<typeof branding>): BusinessBrand {
+  const address = (path: string | undefined) => (path ? api().storage.from('brand').getPublicUrl(path).data.publicUrl : undefined)
+  const mark = { icon: address(iconPath), wordmark: address(wordmarkPath), wordmarkDark: address(wordmarkDarkPath) }
+  const given = Object.fromEntries(Object.entries(mark).filter(([, url]) => url !== undefined))
+  return { name, ...colours, ...(Object.keys(given).length > 0 ? { mark: given } : {}) }
+}
+
 /**
  * The business the signed-in person opens in this role: their first, until each business has its
  * own address. `staff` is the business's own people: the office or a driver.
@@ -80,7 +91,7 @@ export async function placeOf(role: 'admin' | 'client' | 'staff'): Promise<Place
       address,
       email,
       phone,
-      brand: { name, ...row.businesses.branding },
+      brand: brandOf(name, row.businesses.branding),
       timeZone: row.businesses.time_zone,
       deliveryWeekdays: row.businesses.delivery_weekdays,
       deliveryTimes: row.businesses.delivery_times,

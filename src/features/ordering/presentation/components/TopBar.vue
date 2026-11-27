@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import type { BarMark } from '@/shared/brand'
 import BusinessName from '@/shared/BusinessName.vue'
 import type { Person } from '@/shared/person'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
@@ -27,6 +28,8 @@ defineProps<{
   backLabel?: string
   /** The business's name, where the bar has room for it. */
   businessName?: string
+  /** The business's images, in place of its name. */
+  businessMark?: BarMark
   person?: Person
   locations: Location[]
   location?: Location
@@ -47,7 +50,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
     :class="titleHidden ? 'pb-1 desk:pt-1.5 desk:pb-1.5' : 'pb-1 desk:pt-1.5 desk:pb-3.5'"
   >
     <div class="mx-auto flex max-w-[88rem] items-center gap-1 desk:px-8">
-      <BusinessName class="mr-1 shrink-0 border-r border-bar-edge py-2 pr-5 max-desk:hidden" :name="businessName" />
+      <BusinessName class="mr-1 shrink-0 border-r border-bar-edge py-2 pr-5 max-desk:hidden" :name="businessName" :mark="businessMark" />
       <!-- A desk shows the way back on the title line instead, when it has a name. -->
       <RouterLink
         v-if="back"
