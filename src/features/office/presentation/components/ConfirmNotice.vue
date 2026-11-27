@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { type ConfirmedNotice, isSettled, offersUndo } from '../../model/notice'
 import { undoKeyLabel } from './undoKey'
 
@@ -64,15 +65,15 @@ function title(kind: ConfirmedNotice['kind']): string {
         </span>
       </p>
       <span class="ml-auto flex items-center">
-        <button
+        <AsyncButton
           v-if="notice.kind === 'failed'"
-          type="button"
           class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15 disabled:opacity-60"
-          :disabled="retrying || !online"
+          :busy="retrying"
+          :disabled="!online"
+          :label="t('office.notice.tryAgain')"
+          :busy-label="t('office.confirming')"
           @click="emit('retry')"
-        >
-          {{ retrying ? t('office.confirming') : t('office.notice.tryAgain') }}
-        </button>
+        />
         <template v-else-if="notice.kind === 'changed'">
           <button
             v-if="notice.references.length === 1 && notice.references[0]"

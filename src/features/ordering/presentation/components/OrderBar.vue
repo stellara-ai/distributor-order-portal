@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { useFormat } from '@/shared/format'
 import type { OrderInHand } from '../../model'
 import CurrentOrderDrawer from './CurrentOrderDrawer.vue'
@@ -66,16 +67,18 @@ const extras = computed(() => {
         <p v-if="hint" class="w-full text-sm font-semibold text-problem">{{ hint }}</p>
         <p v-else-if="extras" class="w-full truncate text-xs text-muted">{{ extras }}</p>
       </div>
-      <button
-        type="button"
+      <AsyncButton
         class="raised pressable flex min-h-13 max-w-[55%] min-w-32 shrink-0 flex-col items-center justify-center rounded-lg py-1.5 bg-brand px-6 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint @max-[22rem]/app:max-w-none"
-        :disabled="disabled || busy || !order.ready"
-        :aria-busy="busy"
+        :busy="busy"
+        :disabled="disabled || !order.ready"
+        :busy-label="actionLabel"
         @click="emit('action')"
       >
-        <span>{{ actionLabel }}</span>
-        <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
-      </button>
+        <span class="flex max-w-full flex-col items-center">
+          <span>{{ actionLabel }}</span>
+          <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
+        </span>
+      </AsyncButton>
     </div>
     <CurrentOrderDrawer
       ref="drawer"

@@ -5,7 +5,8 @@
     "loadFailed": "This didn’t load.",
     "updating": "Updating…",
     "couldNotRefresh": "Couldn’t refresh. Showing what was saved.",
-    "saved": "Saved"
+    "saved": "Saved",
+    "saving": "Saving…"
   },
   "app": {
     "name": "Order Portal"

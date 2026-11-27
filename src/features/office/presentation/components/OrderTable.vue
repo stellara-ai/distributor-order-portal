@@ -8,6 +8,7 @@ import type { IsoDate } from '@core/ordering'
 import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import type { OfficeOrder } from '../../model'
 import { isLate, isReady, needsPrice, orderFlags, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
@@ -154,17 +155,18 @@ const sortButton =
           :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-chosen group-hover:bg-well']"
           class="px-2 py-2 max-wide:px-1.5 text-right"
         >
-          <button
+          <AsyncButton
             v-if="isReady(order, today)"
-            type="button"
             class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg border border-brand-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-brand-text active:bg-brand-tint disabled:opacity-60"
-            :disabled="confirming === order.reference || batching || !online"
+            :busy="confirming === order.reference"
+            :disabled="batching || !online"
+            :busy-label="t('office.confirming')"
             :aria-label="`${t('office.confirmShort')}: ${order.location.name}`"
             @click.stop="emit('confirm', order.reference)"
           >
-            {{ confirming === order.reference ? t('office.confirming') : t('office.confirmShort') }}
+            {{ t('office.confirmShort') }}
             <AppIcon name="chevron-right" :size="16" class="shrink-0 max-wide:hidden" />
-          </button>
+          </AsyncButton>
           <button
             v-else-if="order.status === 'sent' || needsPrice(order)"
             type="button"

@@ -47,5 +47,8 @@ export function useCancelRequest(order: ReturnType<typeof useOrder>) {
   /** The order whose request could not be taken back, to say it beside its button. */
   const withdrawFailed = computed(() => (mutation.isError.value && mutation.variables.value?.cancel === false ? mutation.variables.value.reference : undefined))
 
-  return { canAsk, open, withdrawFailed, ask, withdraw: (past: PastOrder) => send(past, false), busy: mutation.isPending, failed: mutation.isError }
+  /** The order whose request is being taken back right now. */
+  const withdrawing = computed(() => (mutation.isPending.value && mutation.variables.value?.cancel === false ? mutation.variables.value.reference : undefined))
+
+  return { canAsk, open, withdrawFailed, withdrawing, ask, withdraw: (past: PastOrder) => send(past, false), busy: mutation.isPending, failed: mutation.isError }
 }

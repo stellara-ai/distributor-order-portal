@@ -36,7 +36,7 @@ Words shared by every screen live under `common` in the locale files.
 |---|---|---|
 | 0 | `common` words; "Loading orders…" off the screens that are not order lists | Done 2026-11-27 |
 | 1 | `useShownAfter`, `SkeletonShapes`, `LoadingSpinner`, `AsyncRegion`, `RegionNotice`, `toProblem`; data kept on a failed refresh; office lists, Settings and its panes, the chef's lists; axe as a dev-only check | Done 2026-11-27 |
-| 2 | `AsyncButton` on every async button | Next |
+| 2 | `AsyncButton` on every async button | Done 2026-11-27 |
 | — | Then: the "UI states & mobile standards" section for the frontend-architecture skill in stellara-skills, diff shown to the owner before committing. It carries the loader standards and decisions above and the motion taken from Emil Kowalski's work (Vaul's sheets and drawers: 0.5 s, `cubic-bezier(0.32, 0.72, 0, 1)`, drag to dismiss at 25 % or 0.4 px/ms, the screen behind scaled back; press feedback; notices; list settling), as part of the UI architecture (owner, 2026-11-27). Motion follows Emil Kowalski's skills (`emilkowalski/skills`: `animate`, `gestures`, `emil-design-eng`, `choreograph`, `review-animations`), named there as the standard for any animation; Phase 3's sheets are built with them | After 2 |
 | 3 | `ConfirmSheet`, `NoticeHost`, `BottomActionBar` (command slot); Invoice all and Sign sticky; sheets and drawers move like Vaul (0.5 s, `cubic-bezier(0.32, 0.72, 0, 1)`, drag to dismiss at 25 % or 0.4 px/ms, the screen behind scales back) through `vaul-vue`, version pinned, used only inside `SheetDialog` so it can be swapped | By 2026-12-06, else after launch |
 | 4 | Driver error messages, vibration, offline capture of Loaded ticks and signatures | After notifications |
@@ -48,6 +48,7 @@ Words shared by every screen live under `common` in the locale files.
 
 - 2026-11-27: Phase 0 done and merged. Owner approved `vaul-vue` (with `reka-ui` and `@vueuse/core`) for Phase 3, and Phase 1 started.
 - 2026-11-27: Phase 1 done on branch `feedback-phase-1`. The chef's screens keep `ListStatus` (now on the shared skeleton and delay) for nothing-to-show, with `RegionNotice` over kept data, since the catalog moves its list into the search drawer; the office's screens and Settings use `AsyncRegion`.
+- 2026-11-27: Phase 2 done on branch `feedback-phase-2`: `AsyncButton` (off at once, busy words and spinner after 250 ms, every label in one cell so the width never changes, `aria-busy`, optional ✓ done) on the office's Confirm, Confirm all, Cancel, Undo, Try again, Change day, Save delivery times, Remove line, image upload, and the people and printer forms; the chef's Send order (bar and panel), Ask to cancel and Take back; the driver's Invoice, Invoice all, Mark all loaded and Load all; signing's Save; sign-in's two buttons. `AsyncButton` takes its look from the classes given rather than a `variant` prop, so no button changed its look. The print dialog keeps its per-printer status line.
 
 ## Running axe
 

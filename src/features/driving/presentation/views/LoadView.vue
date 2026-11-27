@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { loadProgress, pickByProduct, pickByStop } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
@@ -128,14 +129,13 @@ function undo() {
           <div class="h-full rounded-full bg-brand transition-[width] duration-300" :style="{ width: `${(progress.loaded / progress.total) * 100}%` }" />
         </div>
       </div>
-      <button
-        type="button"
+      <AsyncButton
         class="raised pressable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-key-edge bg-key font-semibold active:bg-tap disabled:opacity-60"
-        :disabled="loading.isPending.value"
+        :busy="loading.isPending.value"
         @click="toggleAll"
       >
         <AppIcon :name="allLoaded ? 'close' : 'check'" :size="20" />{{ allLoaded ? t('drive.load.unloadAll') : t('drive.load.loadAll') }}
-      </button>
+      </AsyncButton>
 
       <template v-if="view === 'product'">
         <section v-for="group in toLoad" :key="group.key" class="mt-6">

@@ -2,6 +2,7 @@
 import { ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import type { PrinterEdit, PrinterEntry } from '../../../model/settings'
 
@@ -48,9 +49,13 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         <span>{{ t('businessSettings.printers.makeDefault') }}</span>
       </label>
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
-      <button type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :disabled="saving">
-        {{ t('businessSettings.printers.save') }}
-      </button>
+      <AsyncButton
+        type="submit"
+        class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60"
+        :busy="saving"
+        :label="t('businessSettings.printers.save')"
+        :busy-label="t('common.saving')"
+      />
       <button v-if="editing" type="button" class="pressable min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint" :disabled="saving" @click="removing ? emit('remove', editing.id) : (removing = true)">
         {{ removing ? t('businessSettings.removeAgain') : t('businessSettings.printers.remove') }}
       </button>

@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { type DeliveryPeriod, deliveryPeriods, type DeliveryTimeSetting, type OfferedRange, rangesToFix } from '@core/delivery'
 
 import { useDeliveryTime } from '@/shared/deliveryTime'
@@ -53,13 +54,14 @@ function setPeriod(period: DeliveryPeriod, range: OfferedRange) {
       />
     </div>
     <p v-if="nothingOn" class="mt-3 text-sm text-muted">{{ t('office.deliveryTimes.none') }}</p>
-    <button
+    <AsyncButton
       type="submit"
       class="raised pressable mt-5 min-h-13 w-full rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
-      :disabled="!changed || toFix.length > 0 || saving || !online"
-    >
-      {{ saving ? t('office.deliveryTimes.saving') : t('office.deliveryTimes.save') }}
-    </button>
+      :busy="saving"
+      :disabled="!changed || toFix.length > 0 || !online"
+      :label="t('office.deliveryTimes.save')"
+      :busy-label="t('office.deliveryTimes.saving')"
+    />
     <p class="mt-3 min-h-6 text-sm font-semibold" role="status">
       <span v-if="failed && changed" class="text-problem">{{ t('office.deliveryTimes.failed') }}</span>
       <span v-else-if="saved && !changed" class="text-ok">{{ t('office.deliveryTimes.saved') }}</span>

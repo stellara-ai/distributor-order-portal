@@ -9,6 +9,7 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
@@ -115,15 +116,15 @@ const view = computed(() =>
     <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
     <div v-if="filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <BatchSummary id="confirm-all" class="mb-2 justify-center" :orders="view" />
-      <button
-        type="button"
+      <AsyncButton
         aria-describedby="confirm-all"
         class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
-        :disabled="office.confirmingMany.value || !office.online.value"
+        :busy="office.confirmingMany.value"
+        :disabled="!office.online.value"
+        :label="t('office.confirmAll', view.length)"
+        :busy-label="t('office.confirming')"
         @click="office.confirmMany(view.map((order) => order.reference))"
-      >
-        {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', view.length) }}
-      </button>
+      />
     </div>
     </AsyncRegion>
   </OfficeLayout>

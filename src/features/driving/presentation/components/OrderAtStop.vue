@@ -5,6 +5,7 @@ import { type RouteLocationRaw, RouterLink } from 'vue-router'
 
 import { changedSinceLoaded, isLoaded } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncButton from '@/shared/AsyncButton.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import type { DriveOrder } from '../../model'
@@ -64,15 +65,14 @@ const lines = computed(() => props.order.lines.filter((line) => line.quantity > 
           {{ t('drive.stop.paper') }}
         </RouterLink>
       </template>
-      <button
+      <AsyncButton
         v-else-if="order.status === 'sent' && mayInvoice && !order.needsPrice"
-        type="button"
         class="raised pressable flex min-h-14 w-full items-center justify-center rounded-lg border border-key-edge bg-key text-lg font-semibold active:bg-tap disabled:opacity-60"
-        :disabled="invoicing"
+        :busy="invoicing"
+        :label="t('drive.stop.invoice')"
+        :busy-label="t('drive.stop.invoicing')"
         @click="emit('invoice')"
-      >
-        {{ invoicing ? t('drive.stop.invoicing') : t('drive.stop.invoice') }}
-      </button>
+      />
       <p v-else-if="!order.invoiced" class="flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 font-semibold text-waiting" role="status">
         <AppIcon name="clock" :size="22" />{{ order.status !== 'sent' ? t('drive.stop.invoiceComing') : order.needsPrice ? t('drive.stop.needsPrice') : t('drive.stop.noInvoice') }}
       </p>

@@ -123,6 +123,7 @@ function offers(past: PastOrder) {
     canChange: order.canStartChange(past),
     canOrderAgain: !sendState.locked.value && !order.change.value,
     withdrawFailed: cancel.withdrawFailed.value === past.reference,
+    withdrawing: cancel.withdrawing.value === past.reference,
     signature: past.signed ? signature.data.value : undefined,
     records: past.reference === opened.value?.reference ? (steps.data.value ?? undefined) : undefined,
     invoice: invoiceLinkState(past.invoice, invoiceLink.data.value, invoiceLink.isError.value),
