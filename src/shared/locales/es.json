@@ -851,7 +851,8 @@
       "backgroundHint": "Detrás de cada pantalla en modo claro. Solo colores claros, para que el texto se lea.",
       "tooDark": "Muy oscuro para leer el texto. Elija un color más claro.",
       "light": "Modo claro",
-      "dark": "Modo oscuro"
+      "dark": "Modo oscuro",
+      "useDefault": "Usar el predeterminado"
     }
   },
   "install": {

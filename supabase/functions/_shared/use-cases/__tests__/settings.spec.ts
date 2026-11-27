@@ -68,6 +68,14 @@ function png(width: number, height: number): string {
   return btoa(String.fromCharCode(...bytes))
 }
 
+describe('using the default look', () => {
+  it('sends a cleared brand setting as null, so the database removes it', async () => {
+    const store = storeWith({ ...ready, 'brand.logo': 'biz/logo-1.png' })
+    await changeSettings(store, { changes: [{ key: 'brand.logo', value: null }] })
+    expect(store.save).toHaveBeenCalledWith({ 'brand.logo': null }, { 'brand.logo': 'biz/logo-1.png' }, false)
+  })
+})
+
 describe('brand images', () => {
   it('keeps a logo and sets it', async () => {
     const store = storeWith(ready)

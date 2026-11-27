@@ -1,6 +1,7 @@
 -- The logo and wordmark for dark screens (brand.logoDark, brand.wordmarkDark) and the page's
 -- background colour in light appearance (brand.background): the business settings save function
 -- learns them, kept in branding.logoDarkPath, branding.wordmarkDarkPath and branding.background.
+-- A brand value saved as null is removed from branding ("Use default"), so Stellara's applies again.
 -- Nothing else in the function changes.
 
 create or replace function public.save_business_settings(p_user uuid, p_via text, p_business uuid, p_values jsonb, p_before jsonb, p_onboarded boolean default false)
@@ -41,7 +42,8 @@ begin
     email = coalesce(p_values ->> 'business.email', b.email),
     time_zone = coalesce(p_values ->> 'business.timeZone', b.time_zone),
     default_document_language = coalesce(p_values ->> 'business.documentLanguage', b.default_document_language),
-    branding = b.branding
+    -- A setting saved as null is cleared, so the app's default applies again.
+    branding = jsonb_strip_nulls(b.branding
       || case when p_values ? 'brand.primary' then jsonb_build_object('primary', p_values -> 'brand.primary') else '{}' end
       || case when p_values ? 'brand.bar' then jsonb_build_object('bar', p_values -> 'brand.bar') else '{}' end
       || case when p_values ? 'brand.logo' then jsonb_build_object('logoPath', p_values -> 'brand.logo') else '{}' end
@@ -50,7 +52,7 @@ begin
       || case when p_values ? 'brand.appName' then jsonb_build_object('appName', p_values -> 'brand.appName') else '{}' end
       || case when p_values ? 'brand.logoDark' then jsonb_build_object('logoDarkPath', p_values -> 'brand.logoDark') else '{}' end
       || case when p_values ? 'brand.wordmarkDark' then jsonb_build_object('wordmarkDarkPath', p_values -> 'brand.wordmarkDark') else '{}' end
-      || case when p_values ? 'brand.background' then jsonb_build_object('background', p_values -> 'brand.background') else '{}' end,
+      || case when p_values ? 'brand.background' then jsonb_build_object('background', p_values -> 'brand.background') else '{}' end),
     delivery_weekdays = coalesce((select array_agg(value::smallint) from jsonb_array_elements_text(p_values -> 'deliveries.weekdays')), b.delivery_weekdays),
     delivery_times = coalesce(p_values -> 'deliveries.times', b.delivery_times),
     order_cutoff = case when p_values ? 'deliveries.cutoff' then (p_values ->> 'deliveries.cutoff')::time else b.order_cutoff end,

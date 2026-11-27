@@ -851,7 +851,8 @@
       "backgroundHint": "Behind every screen in light mode. Light colours only, so text stays readable.",
       "tooDark": "Too dark for text to read. Choose a lighter colour.",
       "light": "Light mode",
-      "dark": "Dark mode"
+      "dark": "Dark mode",
+      "useDefault": "Use default"
     }
   },
   "install": {

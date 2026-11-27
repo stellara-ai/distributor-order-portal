@@ -82,6 +82,12 @@ describe('a proposed change', () => {
     expect(planChange(values, { key: 'invoices.clientPrefix', value: 'AB', level: 'client' }, 'admin')).toEqual({ ok: false, refusal: 'not_shown' })
   })
 
+  it('clears a brand setting so the default applies again, and nothing else', () => {
+    const branded: SettingValues = { business: { ...ready, 'brand.primary': '#1a4d8f' } }
+    expect(planChange(branded, { key: 'brand.primary', value: null }, 'admin')).toMatchObject({ ok: true, from: '#1a4d8f', to: undefined })
+    expect(planChange(branded, { key: 'business.name', value: null }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
+  })
+
   it('trims what is typed, and lets a location differ from its business', () => {
     expect(planChange(values, { key: 'business.name', value: '  Mercado Foods  ' }, 'admin')).toMatchObject({ ok: true, to: 'Mercado Foods' })
     expect(planChange(values, { key: 'history.clientSeesChanges', value: false, level: 'location' }, 'admin')).toMatchObject({ ok: true, level: 'location', from: undefined, to: false })

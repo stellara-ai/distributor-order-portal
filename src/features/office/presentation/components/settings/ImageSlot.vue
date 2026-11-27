@@ -3,10 +3,11 @@ import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import UseDefault from './UseDefault.vue'
 
-/** One of the business's images: how it looks now (on a dark ground when it is for dark screens), and a button to choose a file. */
+/** One of the business's images: how it looks now (on a dark ground when it is for dark screens), a button to choose a file, and once one is set, Use default. */
 defineProps<{ id: string; url?: string; accept: string; busy: boolean; square?: boolean; dark?: boolean; caption?: string }>()
-const emit = defineEmits<{ pick: [file: File] }>()
+const emit = defineEmits<{ pick: [file: File]; clear: [] }>()
 const { t } = useI18n()
 const input = useTemplateRef<HTMLInputElement>('input')
 
@@ -30,8 +31,11 @@ function picked(event: Event) {
       <figcaption v-if="caption" class="mt-1 text-sm text-muted">{{ caption }}</figcaption>
     </figure>
     <input :id="id" ref="input" type="file" :accept="accept" class="sr-only" @change="picked" />
-    <button type="button" class="raised pressable min-h-11 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap disabled:opacity-60" :disabled="busy" @click="input?.click()">
-      {{ busy ? t('businessSettings.brand.uploading') : url ? t('businessSettings.brand.replace') : t('businessSettings.brand.upload') }}
-    </button>
+    <div class="flex flex-wrap items-center gap-1">
+      <button type="button" class="raised pressable min-h-11 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap disabled:opacity-60" :disabled="busy" @click="input?.click()">
+        {{ busy ? t('businessSettings.brand.uploading') : url ? t('businessSettings.brand.replace') : t('businessSettings.brand.upload') }}
+      </button>
+      <UseDefault v-if="url" :busy="busy" @clear="emit('clear')" />
+    </div>
   </div>
 </template>

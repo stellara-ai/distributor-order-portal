@@ -12,6 +12,7 @@ import BrandPreview from '../components/settings/BrandPreview.vue'
 import ImageSlot from '../components/settings/ImageSlot.vue'
 import SettingRow from '../components/settings/SettingRow.vue'
 import SettingText from '../components/settings/SettingText.vue'
+import UseDefault from '../components/settings/UseDefault.vue'
 
 /**
  * The business's look: its colours and the page's background, previewed as its people will see
@@ -63,6 +64,8 @@ function pick(kind: BrandImage, file: File) {
     },
   )
 }
+/** Clears a brand setting: Stellara's default applies again. The old image file is kept. */
+const clear = (key: SettingKey) => emit('save', [{ key, value: null }])
 const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes(imageError.value.kind as BrandImage) ? imageError.value.message : undefined)
 </script>
 
@@ -72,40 +75,46 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
       <BrandPreview :name="text('business.name') ?? ''" :primary="primary" :bar="bar" :background="background" />
     </div>
     <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="colour('brand.primary', ($event.target as HTMLInputElement).value)" />
         <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#7c3aed" @save="colour('brand.primary', $event)" />
+        <UseDefault v-if="primary" @clear="clear('brand.primary')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']">
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="colour('brand.bar', ($event.target as HTMLInputElement).value)" />
         <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="colour('brand.bar', $event)" />
+        <UseDefault v-if="bar" @clear="clear('brand.bar')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.background')" :hint="t('businessSettings.brand.backgroundHint')" for-id="brand-background" :saved="saved === 'brand.background'" :error="tooDark ? t('businessSettings.brand.tooDark') : errors['brand.background']">
-      <div class="flex items-center gap-3">
+      <div class="flex flex-wrap items-center gap-3">
         <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? '#f5f5f7'" :aria-label="t('businessSettings.brand.background')" @change="colour('brand.background', ($event.target as HTMLInputElement).value)" />
         <SettingText id="brand-background" class="max-w-36" :value="background ?? ''" placeholder="#f5f5f7" @save="colour('brand.background', $event)" />
+        <UseDefault v-if="background" @clear="clear('brand.background')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.appName')" :hint="t('businessSettings.brand.appNameHint', { name: appShortName(text('business.name') ?? '') })" for-id="brand-app-name" :saved="saved === 'brand.appName'" :error="errors['brand.appName']">
-      <SettingText id="brand-app-name" class="max-w-56" :value="text('brand.appName') ?? ''" :placeholder="appShortName(text('business.name') ?? '')" @save="emit('save', [{ key: 'brand.appName', value: $event }])" />
+      <div class="flex flex-wrap items-center gap-3">
+        <SettingText id="brand-app-name" class="max-w-56" :value="text('brand.appName') ?? ''" :placeholder="appShortName(text('business.name') ?? '')" @save="emit('save', [{ key: 'brand.appName', value: $event }])" />
+        <UseDefault v-if="text('brand.appName')" @clear="clear('brand.appName')" />
+      </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.logo')" :hint="t('businessSettings.brand.logoHint')" :saved="saved === 'brand.logo' || saved === 'brand.logoDark'" :error="errorFor('logo', 'logoDark')">
       <div class="flex flex-wrap gap-x-6 gap-y-4">
-        <ImageSlot id="brand-logo" :caption="t('businessSettings.brand.light')" :url="url('brand.logo')" accept="image/png,image/jpeg" :busy="uploading === 'logo'" @pick="pick('logo', $event)" />
-        <ImageSlot id="brand-logo-dark" dark :caption="t('businessSettings.brand.dark')" :url="url('brand.logoDark')" accept="image/png,image/jpeg" :busy="uploading === 'logoDark'" @pick="pick('logoDark', $event)" />
+        <ImageSlot id="brand-logo" :caption="t('businessSettings.brand.light')" :url="url('brand.logo')" accept="image/png,image/jpeg" :busy="uploading === 'logo'" @pick="pick('logo', $event)" @clear="clear('brand.logo')" />
+        <ImageSlot id="brand-logo-dark" dark :caption="t('businessSettings.brand.dark')" :url="url('brand.logoDark')" accept="image/png,image/jpeg" :busy="uploading === 'logoDark'" @pick="pick('logoDark', $event)" @clear="clear('brand.logoDark')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.wordmark')" :hint="t('businessSettings.brand.wordmarkHint')" :saved="saved === 'brand.wordmark' || saved === 'brand.wordmarkDark'" :error="errorFor('wordmark', 'wordmarkDark')">
       <div class="flex flex-wrap gap-x-6 gap-y-4">
-        <ImageSlot id="brand-wordmark" :caption="t('businessSettings.brand.light')" :url="url('brand.wordmark')" accept="image/png,image/jpeg" :busy="uploading === 'wordmark'" @pick="pick('wordmark', $event)" />
-        <ImageSlot id="brand-wordmark-dark" dark :caption="t('businessSettings.brand.dark')" :url="url('brand.wordmarkDark')" accept="image/png,image/jpeg" :busy="uploading === 'wordmarkDark'" @pick="pick('wordmarkDark', $event)" />
+        <ImageSlot id="brand-wordmark" :caption="t('businessSettings.brand.light')" :url="url('brand.wordmark')" accept="image/png,image/jpeg" :busy="uploading === 'wordmark'" @pick="pick('wordmark', $event)" @clear="clear('brand.wordmark')" />
+        <ImageSlot id="brand-wordmark-dark" dark :caption="t('businessSettings.brand.dark')" :url="url('brand.wordmarkDark')" accept="image/png,image/jpeg" :busy="uploading === 'wordmarkDark'" @pick="pick('wordmarkDark', $event)" @clear="clear('brand.wordmarkDark')" />
       </div>
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.icon')" :hint="t('businessSettings.brand.iconHint')" :saved="saved === 'brand.icon'" :error="errorFor('icon')">
-      <ImageSlot id="brand-icon" square :url="url('brand.icon')" accept="image/png" :busy="uploading === 'icon'" @pick="pick('icon', $event)" />
+      <ImageSlot id="brand-icon" square :url="url('brand.icon')" accept="image/png" :busy="uploading === 'icon'" @pick="pick('icon', $event)" @clear="clear('brand.icon')" />
     </SettingRow>
   </div>
 </template>

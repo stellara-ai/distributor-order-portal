@@ -53,7 +53,8 @@ export async function changeSettings(store: SettingsStore, input: unknown): Prom
     if (!plan.ok) throw new RefusedError(plan.refusal === 'not_allowed' ? 'not_allowed' : 'invalid', plan.refusal)
     if (plan.confirm && !confirmed) throw new RefusedError('needs_confirmation')
     if (!(plan.key in before)) before[plan.key] = plan.from
-    after[plan.key] = plan.to
+    // A cleared setting is sent as null, so the database removes it.
+    after[plan.key] = plan.to === undefined ? null : plan.to
     current = { business: { ...current.business, [plan.key]: plan.to } }
   }
   const progress = setupProgress(sectionStates(current, facts))
