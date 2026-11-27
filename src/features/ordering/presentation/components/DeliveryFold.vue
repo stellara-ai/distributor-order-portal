@@ -43,8 +43,16 @@ const open = computed(() => props.desk || props.needed || opened.value)
       <span class="min-w-0 flex-1 font-bold">{{ summary }}</span>
       <span class="shrink-0 text-sm font-semibold text-secondary-text">{{ opened ? t('order.delivery.close') : t('order.delivery.change') }}</span>
     </button>
-    <div v-show="open" :id="id" :class="desk || needed ? '' : 'mt-3'">
-      <slot />
+    <!-- Opens to its height rather than snapping, so Send does not jump down under the thumb. -->
+    <div
+      :id="id"
+      class="grid transition-[grid-template-rows,opacity,margin] duration-200 ease-(--ease-out-quick)"
+      :class="[open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0', open && !desk && !needed ? 'mt-3' : '']"
+      :inert="!open"
+    >
+      <div class="-m-1.5 min-h-0 overflow-hidden p-1.5">
+        <slot />
+      </div>
     </div>
   </div>
 </template>

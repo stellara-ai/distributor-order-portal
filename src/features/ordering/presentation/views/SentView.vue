@@ -43,7 +43,7 @@ function change() {
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="region.state === 'loading' || failed" :failed="failed" @retry="retry" />
     <section v-else-if="sent && summary" class="mx-auto max-w-lg px-4 py-8 text-center" role="status">
-      <span class="mx-auto flex size-16 items-center justify-center rounded-lg bg-ok-tint text-ok">
+      <span class="ui-check-in mx-auto flex size-16 items-center justify-center rounded-lg bg-ok-tint text-ok">
         <AppIcon name="check" :size="36" />
       </span>
       <h2 class="mt-4 text-2xl font-bold">{{ sent.chefChange ? t('order.change.savedHeading') : t('order.sentHeading') }}</h2>

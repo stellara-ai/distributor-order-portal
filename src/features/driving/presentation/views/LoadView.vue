@@ -196,6 +196,6 @@ function undo() {
       </template>
     </template>
 
-    <LoadedNotice v-if="lastLoaded" :name="lastLoaded.name" @undo="undo" />
+    <LoadedNotice :name="lastLoaded?.name" @undo="undo" />
   </DriveFrame>
 </template>

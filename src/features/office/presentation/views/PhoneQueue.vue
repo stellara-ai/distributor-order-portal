@@ -106,18 +106,21 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         </div>
 
         <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>
-        <OrderDetail
-          v-if="current"
-          class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
-          :key="current.reference"
-          :order="current"
-          :delivery-label="office.deliveryLabel(current.deliveryDate)"
-          :today="office.today.value"
-          :day-move="office.dayMove.value"
-          :editing="editing"
-          @move="moveDay(current, $event)"
-        />
-        <div v-else class="py-12 text-center">
+        <!-- The next order slides in a little, so it reads as a different one. -->
+        <Transition name="ui-next">
+          <OrderDetail
+            v-if="current"
+            class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
+            :key="current.reference"
+            :order="current"
+            :delivery-label="office.deliveryLabel(current.deliveryDate)"
+            :today="office.today.value"
+            :day-move="office.dayMove.value"
+            :editing="editing"
+            @move="moveDay(current, $event)"
+          />
+        </Transition>
+        <div v-if="!current" class="py-12 text-center">
           <span class="mx-auto flex size-14 items-center justify-center rounded-lg bg-ok-tint text-ok">
             <AppIcon name="check" :size="30" />
           </span>

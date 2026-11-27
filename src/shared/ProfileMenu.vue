@@ -86,7 +86,7 @@ async function install() {
   <dialog
     v-if="desk"
     ref="menu"
-    class="fixed bottom-auto left-auto m-0 max-h-[80dvh] w-72 overflow-y-auto overscroll-contain rounded-lg border border-line bg-ground p-0 text-ink shadow-float backdrop:bg-transparent"
+    class="ui-menu-dropdown fixed bottom-auto left-auto m-0 max-h-[80dvh] w-72 overflow-y-auto overscroll-contain rounded-lg border border-line bg-ground p-0 text-ink shadow-float backdrop:bg-transparent"
     :style="place"
     :aria-label="t('profile.title')"
     @click.self="menu?.close()"
