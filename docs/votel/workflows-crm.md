@@ -54,6 +54,12 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 
 - The host is the agency's white-label app address, `https://app.stellarasystems.com`, for a sub-account too. The key is made inside the sub-account with the Admin role. Codes sent this way carried the sub-account's own sender.
 
+**Sending a text: the number's ID (verified 2026-11-27)**
+
+- `POST /api/sms/send` takes `from_phone_number_id` (the number's ID in Votel), `to_number` (E.164) and `text`; not the number itself (API reference, read 2026-11-27).
+- The public API has no "list my numbers" call. `GET /api/sms/reporting/phone-number-performance?period=90d` lists every number of the key's account with its `phone_number_id`, including numbers that have never sent a text (run with an account key, 2026-11-27).
+- A key acts in the account it was made in: to text from a number in a parent account, use a key made in that parent account.
+
 **Attachments (verified 2026-11-25)**
 
 - `POST /api/emails/test` takes `attachments`: an array of objects, each with a link Votel fetches. The format is not in the API reference. Objects with `url`, `filename`, `name` and `content_type` arrived attached under their file name; which keys it reads was not separated.

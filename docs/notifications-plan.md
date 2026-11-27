@@ -40,7 +40,7 @@ The chef's reminder before the cutoff stays in phase 1B, as the roadmap says.
 
 ## SMS and WhatsApp
 
-- **SMS now:** the owner's number +18457774748, already approved. It is not in LAMO's Votel account (that account has no numbers and no 10DLC registration as of 2026-11-27), so the app sends through the account that holds it, the owner's Kerwin Londono parent account (owner, 2026-11-27), with that account's key kept as a Supabase secret typed by the owner.
+- **SMS now:** the owner's number +18457774748, already approved. It is not in LAMO's Votel account (that account has no numbers and no 10DLC registration as of 2026-11-27), so the app sends through the account that holds it, the owner's Kerwin Londono parent account (owner, 2026-11-27), with that account's key kept as the Supabase secret `VOTEL_SMS_API_KEY`, typed by the owner. The number's Votel ID is `2d320d83-3844-431f-bfba-052cf35c4cf7` (not secret; kept in the business's `notification_options`, with the number).
 - **SMS for production:** carriers tie a 10DLC number to the brand and use it was registered for. LAMO's order texts should go out under LAMO's own brand and campaign, registered in Votel (Settings → Phone → SMS, done by the account owner). The sending number is a business setting, so the switch is a change of data.
 - **WhatsApp:** the business account (Meta business verification) and message templates per event and language, registered by the owner; switched on per event when approved.
 
