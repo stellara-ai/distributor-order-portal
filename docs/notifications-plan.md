@@ -44,16 +44,20 @@ The chef's reminder before the cutoff stays in phase 1B, as the roadmap says.
 - **SMS for production:** carriers tie a 10DLC number to the brand and use it was registered for. LAMO's order texts should go out under LAMO's own brand and campaign, registered in Votel (Settings → Phone → SMS, done by the account owner). The sending number is a business setting, so the switch is a change of data.
 - **WhatsApp:** the business account (Meta business verification) and message templates per event and language, registered by the owner; switched on per event when approved.
 
-## Data (one migration, shown before it is applied)
+## Data (migrations shown before they are applied)
 
-- `notification_events`: the catalog of events with their default channels per role (seeded; changeable per business).
-- `notification_preferences`: per person, per event, per channel, on or off (absent: the business's default, else the catalog's).
-- `notification_templates`: subject and body per event, channel and language; the app's wording seeded; a business's own wording overrides.
-- `location_notification_addresses`: extra addresses per location.
-- `notifications`: the outbox and the in-app list (recipient, event, channel, language, payload, dedupe key, status, attempts, next try, sent, read).
+The catalog of events, their default channels per role and the app's own wording (English and Spanish) live in code (`core/notifications.ts`), since every table carries a business. The database holds what a business or a person changed:
+
+- `notification_defaults`: a business's own default per event, role and channel.
+- `notification_preferences`: a person's own choice per event and channel.
+- `notification_templates`: a business's own wording per event, channel and language.
+- `location_notification_addresses`: more addresses for a location's chef notifications (email, SMS, WhatsApp), each with its language.
+- `notifications`: the outbox and the in-app list (recipient or address, event, channel, language, payload, unique dedupe key, status, attempts, next try, sent, read); live to its reader through Realtime.
 - `push_subscriptions`: each person's installed devices.
-- Business settings: the SMS sending number, WhatsApp on or off, per-business default overrides.
-- Row-level security: a person reads only their own notifications and preferences; the office reads its business's settings; only the server writes the outbox.
+- `business_settings.notification_options`: the number texts go out from, WhatsApp on or off.
+- Row-level security: a person reads only their own in-app notifications, choices and devices; the office reads its business's defaults, wording and addresses; only the server writes.
+
+First migration: the tables above. Second: writing the outbox from each order change, and the worker that sends it.
 
 ## Order of work
 
