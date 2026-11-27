@@ -1,4 +1,12 @@
 {
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "loadFailed": "This didn’t load.",
+    "updating": "Updating…",
+    "couldNotRefresh": "Couldn’t refresh. Showing what was saved.",
+    "saved": "Saved"
+  },
   "app": {
     "name": "Order Portal"
   },

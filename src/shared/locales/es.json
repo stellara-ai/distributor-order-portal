@@ -1,4 +1,12 @@
 {
+  "common": {
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "loadFailed": "No se pudo cargar.",
+    "updating": "Actualizando…",
+    "couldNotRefresh": "No se pudo actualizar. Se muestra lo guardado.",
+    "saved": "Guardado"
+  },
   "app": {
     "name": "Portal de Pedidos"
   },

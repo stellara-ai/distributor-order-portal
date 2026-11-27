@@ -17,7 +17,7 @@ const save = useSaveDeliveryTimes()
   <OfficeLayout :title="t('office.deliveryTimes.title')" :back="{ name: 'office-settings-section', params: { section: 'deliveries' } }">
     <div class="desk:h-full desk:overflow-y-auto">
       <div class="mx-auto max-w-xl px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
-        <p v-if="times.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+        <p v-if="times.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('common.loading') }}</p>
         <DeliveryTimesForm
           v-else-if="times.data.value"
           :setting="times.data.value"
@@ -28,13 +28,13 @@ const save = useSaveDeliveryTimes()
           @save="save.mutate($event)"
         />
         <div v-else class="py-10 text-center" role="alert">
-          <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+          <p class="font-semibold">{{ t('common.loadFailed') }}</p>
           <button
             type="button"
             class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
             @click="times.refetch()"
           >
-            {{ t('order.retry') }}
+            {{ t('common.retry') }}
           </button>
         </div>
       </div>

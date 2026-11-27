@@ -48,7 +48,7 @@ function remove(id: string) {
     </div>
     <div class="border-t border-line px-4 py-3.5">
       <p class="font-semibold">{{ t('businessSettings.printers.title') }}</p>
-      <p v-if="printers.isPending.value" class="mt-2 text-muted" role="status">{{ t('office.loading') }}</p>
+      <p v-if="printers.isPending.value" class="mt-2 text-muted" role="status">{{ t('common.loading') }}</p>
       <p v-else-if="(printers.data.value ?? []).length === 0" class="mt-1 text-muted">{{ t('businessSettings.printers.none') }}</p>
       <ul v-else class="mt-2 divide-y divide-line rounded-lg border border-line">
         <li v-for="printer in printers.data.value" :key="printer.id">
