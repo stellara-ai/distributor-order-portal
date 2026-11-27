@@ -73,4 +73,4 @@ Checks: tests for who gets what, language choice and the no-double-send key; eac
 
 ## Progress
 
-- 2026-11-27: plan approved. First migration applied as `20261127212740_notifications`.
+- 2026-11-27: plan approved. First migration applied as `20261127212740_notifications`. `VOTEL_SMS_API_KEY` saved by the owner; LAMO's `notification_options.sms` set on staging (number, its Votel ID, `account: parent`) with the owner's approval.
