@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
@@ -60,19 +61,9 @@ async function confirm(reference: string) {
       <InvoicePrinting :key="reference" :reference="reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
-      <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
-      <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
-        <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-        <button
-          type="button"
-          class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
-          @click="office.retry"
-        >
-          {{ t('order.retry') }}
-        </button>
-      </div>
+      <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
       <OrderDetail
-        v-else-if="order"
+        v-if="order"
         class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
         :order="order"
         :delivery-label="office.deliveryLabel(order.deliveryDate)"
@@ -85,6 +76,7 @@ async function confirm(reference: string) {
         @move="office.moveDay(order, $event)"
       />
       <p v-else class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
+      </AsyncRegion>
     </div>
 
     <template v-if="order" #bar>

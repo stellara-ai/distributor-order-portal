@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 
 import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
+import { useRegion } from '@/shared/region'
 import { useMembersQuery, useTeamChange } from '../../data/queries'
 import type { MemberChange, NewMember } from '../../model/settings'
 import MemberForm from '../components/settings/MemberForm.vue'
@@ -15,6 +17,7 @@ import MemberForm from '../components/settings/MemberForm.vue'
  */
 const { t } = useI18n()
 const members = useMembersQuery()
+const { region, retry } = useRegion(members)
 const change = useTeamChange()
 const form = useTemplateRef('form')
 const error = ref<string>()
@@ -72,8 +75,8 @@ async function copyLink() {
         <AppIcon :name="copied ? 'check' : 'copy'" :size="18" />{{ copied ? t('businessSettings.users.copied') : t('businessSettings.users.copyLink') }}
       </button>
     </div>
-    <p v-if="members.isPending.value" class="text-muted" role="status">{{ t('common.loading') }}</p>
-    <ul v-else class="divide-y divide-line rounded-lg border border-line">
+    <AsyncRegion :region="region" :count="3" @retry="retry">
+    <ul class="divide-y divide-line rounded-lg border border-line">
       <li v-for="member in members.data.value" :key="member.id">
         <button type="button" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap" @click="(error = undefined), form?.open(member)">
           <span class="min-w-0 flex-1">
@@ -85,6 +88,7 @@ async function copyLink() {
         </button>
       </li>
     </ul>
+    </AsyncRegion>
     <button type="button" class="raised pressable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-key-edge bg-key font-semibold active:bg-tap" @click="(error = undefined), form?.open()">
       <AppIcon name="plus" :size="20" />{{ t('businessSettings.users.add') }}
     </button>

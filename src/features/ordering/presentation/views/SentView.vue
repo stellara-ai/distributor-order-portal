@@ -10,6 +10,8 @@ import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery } from '../../data/queries'
+import { useRegion } from '@/shared/region'
+import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import { useOrder } from './useOrder'
@@ -24,7 +26,8 @@ const order = useOrder()
 const retry = useReload()
 const history = useHistoryQuery(order.locationId)
 // The orders wait on the session: if it never arrived, they never will.
-const failed = computed(() => order.session.isLoadingError.value || history.isError.value)
+const { region } = useRegion(order.session, history)
+const failed = computed(() => region.value.state === 'error')
 
 const sent = computed(() => history.data.value?.find((item) => item.reference === props.reference))
 const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : undefined))
@@ -37,7 +40,8 @@ function change() {
 <template>
   <!-- The heading below already says the order went through; the bar's title is for screen readers only. -->
   <OrderLayout :title="sent?.chefChange ? t('order.change.savedTitle') : t('order.sentTitle')" title-hidden one-order>
-    <ListStatus v-if="history.isPending.value || failed" :failed="failed" @retry="retry" />
+    <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
+    <ListStatus v-if="region.state === 'loading' || failed" :failed="failed" @retry="retry" />
     <section v-else-if="sent && summary" class="mx-auto max-w-lg px-4 py-8 text-center" role="status">
       <span class="mx-auto flex size-16 items-center justify-center rounded-lg bg-ok-tint text-ok">
         <AppIcon name="check" :size="36" />

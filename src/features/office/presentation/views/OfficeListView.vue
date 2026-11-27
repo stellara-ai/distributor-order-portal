@@ -9,6 +9,7 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
@@ -74,19 +75,9 @@ const view = computed(() =>
     <div class="px-4 pt-4 pb-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
     </div>
-    <p v-if="office.loading.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
-    <div v-else-if="office.failed.value" class="py-10 text-center" role="alert">
-      <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-      <button
-        type="button"
-        class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap"
-        @click="office.retry"
-      >
-        {{ t('order.retry') }}
-      </button>
-    </div>
-    <p v-else-if="view.length === 0" class="px-4 py-10 text-center text-muted">{{ t('office.emptyFilter') }}</p>
-    <ul v-else class="space-y-3 px-4 pb-6 max-sm:space-y-1.5 max-sm:px-2">
+    <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
+    <p v-if="view.length === 0" class="py-10 text-center text-muted">{{ t('office.emptyFilter') }}</p>
+    <ul v-else class="space-y-3 pb-6 max-sm:space-y-1.5">
       <li v-for="order in view" :key="order.reference" class="ui-card overflow-hidden rounded-lg">
         <a
           :href="router.resolve(orderLink(order.reference)).href"
@@ -122,7 +113,7 @@ const view = computed(() =>
     </ul>
 
     <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
-    <div v-if="filter === 'ready' && view.length > 1 && !office.loading.value && !office.failed.value" class="px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+    <div v-if="filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <BatchSummary id="confirm-all" class="mb-2 justify-center" :orders="view" />
       <button
         type="button"
@@ -134,5 +125,6 @@ const view = computed(() =>
         {{ office.confirmingMany.value ? t('office.confirming') : t('office.confirmAll', view.length) }}
       </button>
     </div>
+    </AsyncRegion>
   </OfficeLayout>
 </template>

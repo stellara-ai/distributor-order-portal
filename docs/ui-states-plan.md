@@ -18,8 +18,8 @@ Approved by the owner on 2026-11-27, with defaults except where noted. Resume fr
 |---|---|
 | `useShownAfter(busy, { delay, atLeast })` | The no-flicker timing every loader uses |
 | `AsyncRegion.vue` | The five states for a data area, from its queries; slots for the data, empty and error |
-| `Skeleton.vue` | Rows, a line or a block |
-| `Spinner.vue` | One spinner; still under reduced motion |
+| `SkeletonShapes.vue` | Rows, a line or a block |
+| `LoadingSpinner.vue` | One spinner; still under reduced motion |
 | `AsyncButton.vue` | `busy`, `label`, `busyLabel`, `variant`, `iconOnly`, `done` |
 | `ConfirmSheet.vue` | Confirms as a bottom sheet, on `SheetDialog` |
 | `useNotices()` + `NoticeHost.vue` | Undo, Saved, Sent; above whatever bar is at the bottom |
@@ -35,10 +35,10 @@ Words shared by every screen live under `common` in the locale files.
 | Phase | Work | When |
 |---|---|---|
 | 0 | `common` words; "Loading orders…" off the screens that are not order lists | Done 2026-11-27 |
-| 1 | `useShownAfter`, `Skeleton`, `Spinner`, `AsyncRegion`, `toProblem`; data kept on a failed refresh; office lists, Settings and its panes, the chef's lists; axe as a dev-only check | Next |
-| 2 | `AsyncButton` on every async button | After 1 |
-| — | Then: the "UI states & mobile standards" section for the frontend-architecture skill in stellara-skills, diff shown to the owner before committing | After 2 |
-| 3 | `ConfirmSheet`, `NoticeHost`, `BottomActionBar` (command slot); Invoice all and Sign sticky | By 2026-12-06, else after launch |
+| 1 | `useShownAfter`, `SkeletonShapes`, `LoadingSpinner`, `AsyncRegion`, `RegionNotice`, `toProblem`; data kept on a failed refresh; office lists, Settings and its panes, the chef's lists; axe as a dev-only check | Done 2026-11-27 |
+| 2 | `AsyncButton` on every async button | Next |
+| — | Then: the "UI states & mobile standards" section for the frontend-architecture skill in stellara-skills, diff shown to the owner before committing. It carries the loader standards and decisions above and the motion taken from Emil Kowalski's work (Vaul's sheets and drawers: 0.5 s, `cubic-bezier(0.32, 0.72, 0, 1)`, drag to dismiss at 25 % or 0.4 px/ms, the screen behind scaled back; press feedback; notices; list settling), as part of the UI architecture (owner, 2026-11-27). Motion follows Emil Kowalski's skills (`emilkowalski/skills`: `animate`, `gestures`, `emil-design-eng`, `choreograph`, `review-animations`), named there as the standard for any animation; Phase 3's sheets are built with them | After 2 |
+| 3 | `ConfirmSheet`, `NoticeHost`, `BottomActionBar` (command slot); Invoice all and Sign sticky; sheets and drawers move like Vaul (0.5 s, `cubic-bezier(0.32, 0.72, 0, 1)`, drag to dismiss at 25 % or 0.4 px/ms, the screen behind scales back) through `vaul-vue`, version pinned, used only inside `SheetDialog` so it can be swapped | By 2026-12-06, else after launch |
 | 4 | Driver error messages, vibration, offline capture of Loaded ticks and signatures | After notifications |
 | 5 | `StagedStatus` with the AI command bar | With voice |
 
@@ -46,4 +46,10 @@ Words shared by every screen live under `common` in the locale files.
 
 ## Progress
 
-- 2026-11-27: Phase 0 done on branch `feedback-phase-0`.
+- 2026-11-27: Phase 0 done and merged. Owner approved `vaul-vue` (with `reka-ui` and `@vueuse/core`) for Phase 3, and Phase 1 started.
+- 2026-11-27: Phase 1 done on branch `feedback-phase-1`. The chef's screens keep `ListStatus` (now on the shared skeleton and delay) for nothing-to-show, with `RegionNotice` over kept data, since the catalog moves its list into the search drawer; the office's screens and Settings use `AsyncRegion`.
+
+## Running axe
+
+`axe-core` is a dev dependency. The page's security policy blocks injected scripts, so load it from the dev server's own address: with `npm run dev` running, in the browser add `<script src="/node_modules/axe-core/axe.min.js">` (Playwright: `page.addScriptTag({ url: 'http://localhost:5173/node_modules/axe-core/axe.min.js' })`), then `await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })`. 2026-11-27: no violations on the office list (phone), Settings → Users (desk) and the chef's usual list (phone).
+

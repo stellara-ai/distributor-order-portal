@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 
 import { RefusedError } from '@core/orderInput'
 import { isShown, resolve, type SectionId, sectionStates, type SettingKey, settingSpecs, setupProgress } from '@core/settings'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
+import { useRegion } from '@/shared/region'
 import { useDesk } from '@/shared/useDesk'
 import { useChangeSettings, useMembersQuery, usePrinterEntriesQuery, useSettingsQuery } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
@@ -29,6 +31,7 @@ const props = defineProps<{ section?: string }>()
 const { t } = useI18n()
 const desk = useDesk()
 const settings = useSettingsQuery()
+const { region, retry } = useRegion(settings)
 const changing = useChangeSettings()
 const words = useSettingWords()
 
@@ -113,13 +116,8 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
   <OfficeLayout :title="title" :back="back">
     <div class="desk:h-full desk:overflow-y-auto">
       <div class="mx-auto max-w-6xl px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
-        <p v-if="settings.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('common.loading') }}</p>
-        <div v-else-if="settings.isError.value" class="py-10 text-center" role="alert">
-          <p class="font-semibold">{{ t('common.loadFailed') }}</p>
-          <button type="button" class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="settings.refetch()">{{ t('common.retry') }}</button>
-        </div>
-
-        <div v-else class="desk:grid desk:grid-cols-[20rem_minmax(0,1fr)] desk:items-start desk:gap-6">
+        <AsyncRegion :region="region" shape="form" @retry="retry">
+        <div class="desk:grid desk:grid-cols-[20rem_minmax(0,1fr)] desk:items-start desk:gap-6">
           <!-- The list: always on a desk; on a phone, until a section is opened. -->
           <div v-if="desk || !current" class="space-y-4 desk:sticky desk:top-0">
             <SetupCard v-if="progress.done < progress.total" :done="progress.done" :total="progress.total" :next="nextStep" />
@@ -141,6 +139,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
             </div>
           </section>
         </div>
+        </AsyncRegion>
       </div>
     </div>
     <ConfirmChange ref="confirm" :rows="confirmRows" @save="confirmed" @keep="pending = []" />

@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 
 import type { SettingKey } from '@core/settings'
 import AppIcon from '@/shared/AppIcon.vue'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
+import { useRegion } from '@/shared/region'
 import { usePrinterEntriesQuery, useTeamChange } from '../../data/queries'
 import type { PrinterEdit, SettingEdit } from '../../model/settings'
 import PrinterForm from '../components/settings/PrinterForm.vue'
@@ -15,6 +17,7 @@ defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
 const { t } = useI18n()
 const printers = usePrinterEntriesQuery()
+const { region, retry } = useRegion(printers)
 const change = useTeamChange()
 const form = useTemplateRef('form')
 const error = ref<string>()
@@ -48,8 +51,8 @@ function remove(id: string) {
     </div>
     <div class="border-t border-line px-4 py-3.5">
       <p class="font-semibold">{{ t('businessSettings.printers.title') }}</p>
-      <p v-if="printers.isPending.value" class="mt-2 text-muted" role="status">{{ t('common.loading') }}</p>
-      <p v-else-if="(printers.data.value ?? []).length === 0" class="mt-1 text-muted">{{ t('businessSettings.printers.none') }}</p>
+      <AsyncRegion class="mt-2" :region="region" :count="2" @retry="retry">
+      <p v-if="(printers.data.value ?? []).length === 0" class="mt-1 text-muted">{{ t('businessSettings.printers.none') }}</p>
       <ul v-else class="mt-2 divide-y divide-line rounded-lg border border-line">
         <li v-for="printer in printers.data.value" :key="printer.id">
           <button type="button" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap" @click="(error = undefined), form?.open(printer)">
@@ -63,6 +66,7 @@ function remove(id: string) {
           </button>
         </li>
       </ul>
+      </AsyncRegion>
       <button type="button" class="raised pressable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-key-edge bg-key font-semibold active:bg-tap" @click="(error = undefined), form?.open()">
         <AppIcon name="plus" :size="20" />{{ t('businessSettings.printers.add') }}
       </button>

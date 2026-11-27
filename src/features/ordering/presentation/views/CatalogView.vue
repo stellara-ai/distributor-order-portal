@@ -10,6 +10,8 @@ import SearchField from '@/shared/SearchField.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import CategoryBand from '../components/CategoryBand.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
+import { useRegion } from '@/shared/region'
+import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
@@ -62,8 +64,10 @@ const groups = computed(() => {
 const noMatches = computed(() => trimmed.value !== '' && groups.value.length === 0)
 /** A typo must not become a request the office has to read and price. */
 const meant = computed(() => (noMatches.value ? closeMatches(order.products.value, trimmed.value) : []))
-const loading = computed(() => order.session.isPending.value || order.catalog.isPending.value)
-const failed = computed(() => order.session.isError.value || order.catalog.isError.value)
+// An error only while there is nothing to show; a failed refresh keeps the list, under a notice.
+const { region } = useRegion(order.session, order.catalog)
+const loading = computed(() => region.value.state === 'loading')
+const failed = computed(() => region.value.state === 'error')
 const hasUsual = computed(() => (order.usual.data.value?.length ?? 0) > 0)
 
 
@@ -134,6 +138,7 @@ onMounted(() => {
       <div id="catalog-search-results" class="pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" />
     </SheetDialog>
     <ColumnHeader v-if="loading || failed || groups.length > 0 || meant.length > 0" />
+    <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <!-- One list: in the full-screen search while it is open, on the page otherwise. -->
     <Teleport v-else defer to="#catalog-search-results" :disabled="!searching">
