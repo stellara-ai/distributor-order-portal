@@ -113,10 +113,10 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
   <OfficeLayout :title="title" :back="back">
     <div class="desk:h-full desk:overflow-y-auto">
       <div class="mx-auto max-w-6xl px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
-        <p v-if="settings.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+        <p v-if="settings.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('common.loading') }}</p>
         <div v-else-if="settings.isError.value" class="py-10 text-center" role="alert">
-          <p class="font-semibold">{{ t('order.loadFailed') }}</p>
-          <button type="button" class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="settings.refetch()">{{ t('order.retry') }}</button>
+          <p class="font-semibold">{{ t('common.loadFailed') }}</p>
+          <button type="button" class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 active:bg-tap" @click="settings.refetch()">{{ t('common.retry') }}</button>
         </div>
 
         <div v-else class="desk:grid desk:grid-cols-[20rem_minmax(0,1fr)] desk:items-start desk:gap-6">

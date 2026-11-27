@@ -72,7 +72,7 @@ async function copyLink() {
         <AppIcon :name="copied ? 'check' : 'copy'" :size="18" />{{ copied ? t('businessSettings.users.copied') : t('businessSettings.users.copyLink') }}
       </button>
     </div>
-    <p v-if="members.isPending.value" class="text-muted" role="status">{{ t('office.loading') }}</p>
+    <p v-if="members.isPending.value" class="text-muted" role="status">{{ t('common.loading') }}</p>
     <ul v-else class="divide-y divide-line rounded-lg border border-line">
       <li v-for="member in members.data.value" :key="member.id">
         <button type="button" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap" @click="(error = undefined), form?.open(member)">

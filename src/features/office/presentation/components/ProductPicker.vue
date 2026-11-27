@@ -78,12 +78,12 @@ defineExpose({ open, close: () => sheet.value?.close() })
     </template>
 
     <div v-if="failed" class="px-4 py-8 text-center" role="alert">
-      <p class="font-semibold">{{ t('order.loadFailed') }}</p>
+      <p class="font-semibold">{{ t('common.loadFailed') }}</p>
       <button type="button" class="raised pressable mt-3 h-11 rounded-lg border border-key-edge bg-key px-5 font-normal hc:font-semibold active:bg-tap" @click="emit('retry')">
-        {{ t('order.retry') }}
+        {{ t('common.retry') }}
       </button>
     </div>
-    <p v-else-if="!products" class="px-4 py-8 text-center text-muted" role="status">{{ t('office.loading') }}</p>
+    <p v-else-if="!products" class="px-4 py-8 text-center text-muted" role="status">{{ t('common.loading') }}</p>
     <p v-else-if="found.length === 0 && typed" class="px-4 py-8 text-center text-muted [overflow-wrap:anywhere]" role="status">{{ t('order.noMatches', { query: typed }) }}</p>
     <div v-else class="pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
       <template v-for="group in groups" :key="group.key">

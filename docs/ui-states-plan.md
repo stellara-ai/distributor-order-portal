@@ -1,0 +1,49 @@
+# Loading, feedback and touch layout: plan
+
+Approved by the owner on 2026-11-27, with defaults except where noted. Resume from **Progress** at the bottom.
+
+## Rules
+
+- **Loader by wait and layout.** Nothing under about 250 ms. A known layout loading for the first time gets a skeleton; a short action gets a spinner in its button; multi-step or AI work gets staged status text; a known percentage gets a progress bar. Loaders appear after 250 ms and, once shown, stay at least 400 ms. The 400 ms minimum never applies to the quiet "Updating" cue.
+- **Five states for every data area:** loading, loaded, empty (with the next action), error (with Try again), refreshing (data stays, small "Updating" cue). A failed refresh never replaces data on screen: the data stays with a "Couldn't refresh" strip.
+- **Buttons, by kind, not by screen width.** Icon-only: spinner alone. With words: words stay, spinner added ("Sending…"). Disabled while busy, `aria-busy`, width locked (CSS: both labels in one cell), a short ✓ where the screen stays, the label back and an inline error on failure.
+- **Errors inline**, next to what failed. Notices only for Undo, Saved and Sent.
+- **Placement.** Frequent and main actions at the bottom, information and rare actions at the top, destructive away from common. Confirms are bottom sheets on a phone, the safe choice nearest the thumb. One sticky bottom action bar, aware of the safe area and the keyboard, with a reserved slot for the command (microphone) button. Targets at least 44 px with space between.
+- **Offline.** Only actions that are safe to repeat, with an ID made on the device, are captured and sent later: the driver's Loaded ticks and signatures (owner, 2026-11-27). The chef's draft order is already on the device. Send order, Confirm and Invoice stay blocked with a clear message; an invoice waits for signal.
+- **No chef tab bar** (owner: keep the room). **Vibration on Android only.** "New order came in" belongs to the notifications work.
+
+## Shared pieces (`src/shared`, flat: FA-EX-004)
+
+| Piece | Job |
+|---|---|
+| `useShownAfter(busy, { delay, atLeast })` | The no-flicker timing every loader uses |
+| `AsyncRegion.vue` | The five states for a data area, from its queries; slots for the data, empty and error |
+| `Skeleton.vue` | Rows, a line or a block |
+| `Spinner.vue` | One spinner; still under reduced motion |
+| `AsyncButton.vue` | `busy`, `label`, `busyLabel`, `variant`, `iconOnly`, `done` |
+| `ConfirmSheet.vue` | Confirms as a bottom sheet, on `SheetDialog` |
+| `useNotices()` + `NoticeHost.vue` | Undo, Saved, Sent; above whatever bar is at the bottom |
+| `BottomActionBar.vue` | The one sticky bar, with the command slot |
+| `toProblem(error)` | One error shape: offline, refused, stale, failed |
+| `haptic(kind)` | Android vibration |
+| `StagedStatus.vue` | Spec only until the AI command bar: heard, steps, result |
+
+Words shared by every screen live under `common` in the locale files.
+
+## Phases
+
+| Phase | Work | When |
+|---|---|---|
+| 0 | `common` words; "Loading orders…" off the screens that are not order lists | Done 2026-11-27 |
+| 1 | `useShownAfter`, `Skeleton`, `Spinner`, `AsyncRegion`, `toProblem`; data kept on a failed refresh; office lists, Settings and its panes, the chef's lists; axe as a dev-only check | Next |
+| 2 | `AsyncButton` on every async button | After 1 |
+| — | Then: the "UI states & mobile standards" section for the frontend-architecture skill in stellara-skills, diff shown to the owner before committing | After 2 |
+| 3 | `ConfirmSheet`, `NoticeHost`, `BottomActionBar` (command slot); Invoice all and Sign sticky | By 2026-12-06, else after launch |
+| 4 | Driver error messages, vibration, offline capture of Loaded ticks and signatures | After notifications |
+| 5 | `StagedStatus` with the AI command bar | With voice |
+
+**Checks per phase:** lint, type check, tests; Playwright at 390 and 1280 px with a slow network and offline; English and Spanish; two brands in light, dark and high contrast; axe; real iPhone Safari, iPhone Chrome and Android Chrome for phase 3.
+
+## Progress
+
+- 2026-11-27: Phase 0 done on branch `feedback-phase-0`.

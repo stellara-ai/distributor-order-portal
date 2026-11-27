@@ -158,6 +158,10 @@ Screens change the way native apps do, from one shared route stage installed onc
 
 Say which rule, what it would cost to follow here, and what you propose instead. Do not bend it silently and do not force it. If the person agrees, record the exception where the project keeps its decisions (in a retrofit, the migration file's exceptions table), with the reason and what would make it worth revisiting. Review mode skips recorded exceptions and reports how many it skipped.
 
+### This project's exceptions
+
+Recorded in `docs/frontend-migration.md`, "Exceptions (approved by the owner)": FA-EX-001 (`@core` beside the server code), FA-EX-002 (the draft order in Pinia), FA-EX-003 (the prototypes), and FA-EX-004 (one flat `src/shared` folder instead of `shared/ui` and `shared/lib`, 2026-11-27).
+
 ## Finishing any task in this skill
 
 Run the project's lint, type check and tests, and report each as pass, fail or not applicable with the reason. Never report a check as passing without having run it.
