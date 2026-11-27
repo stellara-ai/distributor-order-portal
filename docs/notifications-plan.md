@@ -34,6 +34,8 @@ When something happens to an order, the people who need to know are told, on the
 | Office | Still not invoiced after its cutoff | In-app |
 | Office | Delivery signed | In-app |
 
+**The office hears every office event; a chef only the events they are subscribed to, out of those the business allows chefs** (owner, 2026-11-27). Which chef events are allowed is a business setting with a per-location override (`notification_allowances`; absent, all five); a location that hides the history of changes from its chefs is never offered "changed by the office". A chef's subscription is their per-event, per-channel choice, on by default for the allowed events.
+
 Chef notifications go to the person who placed the order, and to the location's notification addresses (a list kept per location; set by the office). Every office person gets office events in-app. No quiet hours in v1; a per-person quiet-hours setting can be added to the preferences without changing anything else.
 
 The chef's reminder before the cutoff stays in phase 1B, as the roadmap says.
@@ -52,6 +54,8 @@ The catalog of events, their default channels per role and the app's own wording
 - `notification_preferences`: a person's own choice per event and channel.
 - `notification_templates`: a business's own wording per event, channel and language.
 - `location_notification_addresses`: more addresses for a location's chef notifications (email, SMS, WhatsApp), each with its language.
+- `notification_allowances`: which chef events a business allows, and a location's own answer.
+- `notification_events`: each order step that should tell someone, written by the database in the same transaction as the step (from its audit record). A confirmation becomes an event when its invoice is issued, after the time to undo, so nobody hears of a confirmation that was taken back.
 - `notifications`: the outbox and the in-app list (recipient or address, event, channel, language, payload, unique dedupe key, status, attempts, next try, sent, read); live to its reader through Realtime.
 - `push_subscriptions`: each person's installed devices.
 - `business_settings.notification_options`: the number texts go out from, WhatsApp on or off.
