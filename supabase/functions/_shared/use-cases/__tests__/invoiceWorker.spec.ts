@@ -11,7 +11,7 @@ let finished: unknown[][]
 const sendDocument = vi.fn(async () => undefined)
 const draw = vi.fn(async () => new Uint8Array([1]))
 const keepPdf = vi.fn(async () => undefined)
-const run = () => runInvoiceWorker({ store, email: { sendSignInCode: async () => undefined, sendDocument }, draw })
+const run = () => runInvoiceWorker({ store, email: { sendSignInCode: async () => undefined, sendDocument, sendNotification: async () => undefined }, draw })
 
 beforeEach(() => {
   vi.resetAllMocks()

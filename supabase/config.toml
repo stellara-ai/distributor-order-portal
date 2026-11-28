@@ -20,6 +20,10 @@ verify_jwt = true
 [functions.invoices]
 verify_jwt = false
 
+# Called by the database's clock too, with the same secret.
+[functions.notify]
+verify_jwt = false
+
 [functions.signing]
 verify_jwt = true
 

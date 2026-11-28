@@ -73,4 +73,18 @@ describe('the sign-in email', () => {
     expect(body).toMatchObject({ recipient_emails: 'printer@example.com', subject: '42', is_marketing: false, reply_to: 'office@example.com' })
     expect(body.attachments).toMatchObject([{ url: 'https://files/42.pdf', filename: 'invoice-42.pdf' }])
   })
+
+  it('sends a notification with its words escaped and a button only to an https link', async () => {
+    const send = answer(200)
+    const words = { open: 'Open the order', why: 'Change it in settings.' }
+    await sender().sendNotification('chef@example.com', { title: 'Order 1 <b>confirmed</b>', body: 'Tom & Jerry’s', link: 'https://order.example.com/order/history?order=1&x="y"', ...words })
+    const body = JSON.parse(String(send.mock.calls[0]?.[1]?.body))
+    expect(body).toMatchObject({ recipient_emails: 'chef@example.com', subject: 'Order 1 <b>confirmed</b>', is_marketing: false })
+    expect(body.content).toContain('Order 1 &#60;b&#62;confirmed&#60;/b&#62;')
+    expect(body.content).toContain('Tom &#38; Jerry’s')
+    expect(body.content).toContain('href="https://order.example.com/order/history?order=1&#38;x=&#34;y&#34;"')
+
+    await sender().sendNotification('chef@example.com', { title: 't', body: 'b', link: 'javascript:alert(1)', ...words })
+    expect(JSON.parse(String(send.mock.calls[1]?.[1]?.body)).content).not.toContain('href')
+  })
 })

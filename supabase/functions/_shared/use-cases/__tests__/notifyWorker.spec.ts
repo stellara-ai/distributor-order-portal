@@ -1,0 +1,150 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+import { type Claimed, type EventContext, type Finish, type NotifyStore, type Outgoing, runNotifyWorker, UndeliverableError } from '../notifyWorker.ts'
+
+const now = new Date('2026-11-28T15:00:00Z')
+const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
+
+const context = (overrides: Partial<EventContext['audience']> = {}): EventContext => ({
+  businessId: 'b',
+  audience: {
+    people: [
+      { membershipId: 'office', role: 'admin', language: 'en', email: 'office@example.com', phone: null },
+      { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null },
+    ],
+    addresses: [],
+    locationId: 'loc',
+    clientSeesChanges: true,
+    businessDefaults: [],
+    preferences: [],
+    allowances: [],
+    ...overrides,
+  },
+  facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-29', invoice: '33' },
+  templates: [],
+  links: { chef: 'https://order.example.com/order/history?order=1035', office: 'https://order.example.com/office/orders/1035' },
+})
+
+let store: NotifyStore
+let added: Outgoing[]
+let expanded: number[]
+let finished: [string, Finish][]
+const email = vi.fn(async (message: Claimed) => void message)
+const run = () => runNotifyWorker({ store, senders: { email }, now: () => now })
+
+beforeEach(() => {
+  vi.resetAllMocks()
+  added = []
+  expanded = []
+  finished = []
+  store = {
+    pendingEvents: async () => [],
+    contextOf: async () => context(),
+    add: async (rows) => void added.push(...rows),
+    markExpanded: async (ids) => void expanded.push(...ids),
+    lateCandidates: async () => [],
+    claim: async () => [],
+    finish: async (id, outcome) => void finished.push([id, outcome]),
+  }
+})
+
+describe('the notification worker', () => {
+  it('does nothing when nothing waits', async () => {
+    expect(await run()).toEqual({ made: 0, sent: 0, failed: 0, problems: [] })
+  })
+
+  it('turns a confirmation into the chef’s notifications, in Spanish, linked to the order, once per channel', async () => {
+    store.pendingEvents = async () => [{ id: 7, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'issue_invoice' } }]
+    expect((await run()).made).toBe(2)
+    expect(added.map((row) => [row.membershipId, row.channel, row.language, row.dedupeKey])).toEqual([
+      ['chef', 'in_app', 'es', 'event:7:chef:in_app'],
+      ['chef', 'email', 'es', 'event:7:chef:email'],
+    ])
+    expect(added[1]?.address).toBe('chef@example.com')
+    expect(added[0]?.payload).toEqual({
+      title: 'Pedido 1035 confirmado',
+      body: 'Fresh Co confirmó el pedido 1035 para el dom, 29 de nov. Factura 33.',
+      reference: '1035',
+      link: 'https://order.example.com/order/history?order=1035',
+    })
+    expect(expanded).toEqual([7])
+  })
+
+  it('links office events to the office’s order page', async () => {
+    store.pendingEvents = async () => [{ id: 8, event: 'order_new', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'chef', details: {} }]
+    await run()
+    expect(added.map((row) => [row.membershipId, row.channel, row.payload.link])).toEqual([['office', 'in_app', 'https://order.example.com/office/orders/1035']])
+  })
+
+  it('marks an event done even when it tells nobody', async () => {
+    store.pendingEvents = async () => [{ id: 9, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: null, details: {} }]
+    store.contextOf = async () => context({ allowances: [{ locationId: null, event: 'order_confirmed', allowed: false }] })
+    await run()
+    expect(added).toEqual([])
+    expect(expanded).toEqual([9])
+  })
+
+  it('says how a cancel request was answered', async () => {
+    store.pendingEvents = async () => [{ id: 10, event: 'cancel_answered', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'keep_order' } }]
+    await run()
+    expect(added[0]?.payload.title).toBe('Pedido 1035 no cancelado')
+  })
+
+  it('holds the office’s changes until the sitting is over, then tells the last only', async () => {
+    store.pendingEvents = async () => [
+      { id: 1, event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'office', details: {} },
+      { id: 2, event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(6), actorMembershipId: 'office', details: {} },
+      { id: 3, event: 'order_changed_by_office', orderId: 'p', createdAt: minutesAgo(2), actorMembershipId: 'office', details: {} },
+    ]
+    await run()
+    expect(expanded).toEqual([1, 2])
+    expect(new Set(added.map((row) => row.dedupeKey.split(':')[1]))).toEqual(new Set(['2']))
+  })
+
+  it('tells the office of an order past its cutoff, keyed by the order and its day', async () => {
+    store.lateCandidates = async () => [
+      { orderId: 'late', deliveryDate: '2026-11-28', cutoff: '15:00', timeZone: 'America/New_York' },
+      { orderId: 'fine', deliveryDate: '2026-11-30', cutoff: '15:00', timeZone: 'America/New_York' },
+    ]
+    const asked: string[] = []
+    store.contextOf = async (source) => (asked.push(`${source.event}:${source.orderId}`), context())
+    await run()
+    expect(asked).toEqual(['order_not_invoiced:late'])
+    expect(added.map((row) => row.dedupeKey)).toEqual(['late:late:2026-11-28:office:in_app'])
+  })
+
+  it('sends what is due and records it', async () => {
+    const message: Claimed = { id: 'n1', channel: 'email', address: 'chef@example.com', membershipId: 'chef', language: 'es', payload: { title: 't', body: 'b', reference: '1' }, attempts: 1 }
+    store.claim = async () => [message]
+    expect((await run()).sent).toBe(1)
+    expect(email).toHaveBeenCalledWith(message)
+    expect(finished).toEqual([['n1', { status: 'sent' }]])
+  })
+
+  it('tries a failed send again later, waiting longer each time, and lets it stop no other', async () => {
+    const message = (id: string, attempts: number): Claimed => ({ id, channel: 'email', address: 'x@example.com', membershipId: null, language: 'en', payload: { title: 't', body: 'b', reference: '1' }, attempts })
+    store.claim = async () => [message('bad', 2), message('good', 1)]
+    email.mockImplementation(async (sent) => {
+      if (sent.id === 'bad') throw new Error('The email provider did not accept the email (status 502).')
+    })
+    const result = await run()
+    expect(result).toMatchObject({ sent: 1, failed: 1 })
+    expect(result.problems).toEqual(['message: The email provider did not accept the email (status 502).'])
+    expect(finished[0]).toEqual(['bad', { status: 'failed', error: 'The email provider did not accept the email (status 502).', nextTryAt: '2026-11-28T15:05:00.000Z' }])
+    expect(finished[1]).toEqual(['good', { status: 'sent' }])
+  })
+
+  it('skips a send that can never work', async () => {
+    store.claim = async () => [{ id: 'n', channel: 'email', address: null, membershipId: 'm', language: 'en', payload: { title: 't', body: 'b', reference: '1' }, attempts: 1 }]
+    email.mockRejectedValue(new UndeliverableError('No address'))
+    await run()
+    expect(finished).toEqual([['n', { status: 'skipped', error: 'No address' }]])
+  })
+
+  it('claims nothing when no channel beyond the list has a sender', async () => {
+    const claim = vi.fn(async () => [])
+    store.claim = claim
+    await runNotifyWorker({ store, senders: {}, now: () => now })
+    expect(claim).not.toHaveBeenCalled()
+  })
+})
