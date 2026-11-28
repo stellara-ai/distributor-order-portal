@@ -877,5 +877,16 @@
     "add": "Elija Agregar a inicio y luego Agregar.",
     "updated": "Hay una versión nueva.",
     "reload": "Recargar"
+  },
+  "notifications": {
+    "title": "Avisos",
+    "openUnread": "Avisos, {count} sin leer",
+    "markAllRead": "Marcar leídos",
+    "marking": "Marcando…",
+    "markFailed": "No se marcaron. Intente de nuevo.",
+    "empty": "Nada todavía",
+    "emptyHint": "Aquí verá los avisos de sus pedidos.",
+    "unread": "Sin leer:",
+    "many": "9+"
   }
 }
