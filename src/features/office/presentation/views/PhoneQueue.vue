@@ -22,8 +22,8 @@ import { useOffice } from './useOffice'
 /**
  * The phone: "Confirm and next". The next order to confirm fills the screen, in
  * the same order of work as the desk table; Confirm and next sits under the thumb.
- * Skip, or a swipe left, goes to the next order, and a swipe right back to the one before (past
- * the last, round to the first); All orders is one tap away.
+ * Skip, or a swipe left, goes to the next order, and a swipe right back to the one before; the
+ * queue ends at its last order. All orders is one tap away.
  */
 const { t, locale } = useI18n()
 const office = useOffice()
@@ -55,6 +55,10 @@ const day = computed(() => (office.session.data.value ? progress(office.all.valu
 const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
 
 const pager = useTemplateRef('pager')
+/** While an order slides in, Invoice and Skip wait: they act on the order that comes to rest. */
+const turning = ref(false)
+/** Skip goes to the next order; the queue ends at its last. */
+const hasNext = computed(() => index.value >= 0 && index.value < queue.value.length - 1)
 /** A turn heads for another order (a swipe, or Skip): it is the one on screen now. The page stays where it is: nothing else moves while it turns. */
 function show(reference: string) {
   shown.value = reference
@@ -120,8 +124,8 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           :items="queue"
           :key-of="(order) => order.reference"
           :current="current.reference"
-          circular
           @change="show"
+          @turning="turning = $event"
         >
           <template #default="{ item, active }">
             <OrderDetail
@@ -155,8 +159,9 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
       <!-- "Confirm without price" needs its line: where it cannot share it, Skip goes below. -->
       <div class="flex gap-2" :class="cancelAsked(current) ? 'flex-col-reverse' : needsALook(current) ? '@max-[20rem]/app:flex-col-reverse' : ''">
         <button
-          v-if="queue.length > 1"
+          v-if="hasNext"
           type="button"
+          :disabled="turning"
           class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap"
           @click="pager?.next()"
         >
@@ -167,7 +172,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           :order="current"
           :late="isLate(current, office.today.value)"
           :confirming="office.confirming.value === current.reference"
-          :disabled="!office.online.value"
+          :disabled="!office.online.value || turning"
           :answering="office.answering.value"
           :answer-failed="office.answerFailed.value"
           :undoing="office.undoing.value"
