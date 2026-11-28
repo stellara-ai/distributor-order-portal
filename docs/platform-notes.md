@@ -62,3 +62,8 @@ Facts checked against vendor documentation on 2026-11-15. Re-check before relyin
 - The build produces a `dist` folder of static files. That, not the source, is what a host serves.
 - Values with a `VITE_` prefix are copied into the built files and are public. Anything that would cause harm in a stranger's hands must never have a `VITE_` name.
 - History-mode routing needs the host to answer unknown paths with `index.html`. Without that, opening or refreshing a deep link returns not-found.
+
+## Swiping between pages on a phone
+
+- Verified 2026-11-28 by trying both side by side on a phone, with a page that renders heavy content (a full order) on each page. A JavaScript carousel that moves the pages itself, frame by frame, stutters whenever the app does other work during a turn (drawing the next page, live data arriving): trimming that work helps but does not cure it. The browser's own scrolling with CSS scroll-snap (`scroll-snap-type: x mandatory`, a page per snap, `scroll-snap-stop: always`) stays smooth however busy the page is, because the phone's scrolling engine moves the pages, separately from the app's code, and feels native. Rejected: the carousel library. Kept: native scroll-snap with no library.
+- With scroll-snap, the app learns which page it landed on only once scrolling ends (`scrollend`, with a short quiet-time fallback where a browser lacks it). Anything that acts on "the page on screen" (a money action such as Invoice) must wait while pages move, or it can act on the page just left.
