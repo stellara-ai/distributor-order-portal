@@ -877,5 +877,16 @@
     "add": "Choose Add to Home Screen, then Add.",
     "updated": "A new version is ready.",
     "reload": "Reload"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "openUnread": "Notifications, {count} unread",
+    "markAllRead": "Mark all read",
+    "marking": "Marking…",
+    "markFailed": "Couldn’t mark them read. Try again.",
+    "empty": "Nothing yet",
+    "emptyHint": "Order updates show up here.",
+    "unread": "Unread:",
+    "many": "9+"
   }
 }

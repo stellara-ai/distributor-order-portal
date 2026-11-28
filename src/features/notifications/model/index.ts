@@ -1,0 +1,27 @@
+/** One in-app notification, as its reader sees it: the words were written for them, in their language. */
+export interface AppNotification {
+  id: string
+  title: string
+  body: string
+  /** Where in the app it leads: a path, such as /office/orders/1035. */
+  to?: string
+  createdAt: string
+  read: boolean
+}
+
+/** How many of the newest the list shows. */
+export const LIST_SIZE = 50
+
+/**
+ * The path a notification's link leads to in this app. Links are written whole for email, with
+ * the business's own address; inside the app only the path and query count, so it opens here.
+ */
+export function pathOf(link: string | undefined): string | undefined {
+  if (!link) return undefined
+  try {
+    const { pathname, search } = new URL(link)
+    return pathname.startsWith('/') ? `${pathname}${search}` : undefined
+  } catch {
+    return undefined
+  }
+}

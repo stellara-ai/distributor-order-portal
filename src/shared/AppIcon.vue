@@ -41,6 +41,7 @@ export type IconName =
   | 'grip'
   | 'download'
   | 'share'
+  | 'bell'
 
 defineProps<{ name: IconName; size?: number }>()
 
@@ -69,6 +70,7 @@ const paths: Record<IconName, string[]> = {
   tag: ['M4 4h7l9 9-7 7-9-9z', 'M8 8h.01'],
   chat: ['M4 5h16v11h-8l-4 4v-4H4z'],
   inbox: ['M4 13l2.5-8h11L20 13v6H4z', 'M4 13h5l1 3h4l1-3h5'],
+  bell: ['M6 9a6 6 0 0 1 12 0c0 6 2.5 8 2.5 8h-17S6 15 6 9z', 'M10 20.5a2.2 2.2 0 0 0 4 0'],
   truck: ['M2.5 5.5h11v11h-11z', 'M13.5 9.5h4l4 3.5v3.5h-8', 'M7 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'M17.5 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'],
   send: ['M20 4L4 11l6 3 3 6z', 'M20 4L10 14'],
   printer: ['M7 8V3.5h10V8', 'M7 17H4V8h16v9h-3', 'M7 13.5h10v7H7z'],

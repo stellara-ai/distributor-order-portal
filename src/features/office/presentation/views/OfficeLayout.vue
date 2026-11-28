@@ -11,6 +11,7 @@ import BusinessName from '@/shared/BusinessName.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import { useDesk } from '@/shared/useDesk'
+import { useNotificationBell } from '@/shared/notificationBell'
 import { useOfficeSessionQuery } from '../../data/queries'
 import InvoiceProblems from './InvoiceProblems.vue'
 import OfficeNotice from './OfficeNotice.vue'
@@ -21,6 +22,7 @@ import OfficeNotice from './OfficeNotice.vue'
  * held under the thumb (the `bar` slot), which takes its own room after the screen. The notice after Confirm sits just above
  * that bar, or floats at the bottom where there is none.
  */
+const bell = useNotificationBell()
 const props = defineProps<{
   title: string
   /** Where the back arrow goes. No arrow when absent. */
@@ -67,6 +69,7 @@ const mark = useBusinessBrand(() => session.data.value?.brand)
         >
           <AppIcon name="truck" />
         </RouterLink>
+        <component :is="bell" v-if="bell" />
         <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person" :business="businessBadge(session.data.value?.brand)">
           <template #links="{ close }">
             <RouterLink :to="{ name: 'office-settings' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">

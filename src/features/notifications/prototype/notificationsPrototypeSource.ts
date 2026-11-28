@@ -1,0 +1,22 @@
+import type { NotificationsSource } from '../data/source'
+import type { AppNotification } from '../model'
+
+const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
+
+/** Invented notifications for the demo, kept in memory: no real business, person or order. */
+export function createNotificationsPrototypeSource(): NotificationsSource {
+  let notifications: AppNotification[] = [
+    { id: 'p1', title: 'New order 1042', body: 'Sample Kitchen sent order 1042 for tomorrow.', to: '/office/orders/1042', createdAt: minutesAgo(4), read: false },
+    { id: 'p2', title: 'Cancel asked: order 1039', body: 'Corner Café asked to cancel order 1039.', to: '/office/orders/1039', createdAt: minutesAgo(38), read: false },
+    { id: 'p3', title: 'Order 1035 signed', body: 'Sample Kitchen signed for order 1035.', createdAt: minutesAgo(26 * 60), read: true },
+  ]
+  return {
+    key: 'prototype',
+    list: async () => notifications,
+    countUnread: async () => notifications.filter((notification) => !notification.read).length,
+    async markRead(which) {
+      notifications = notifications.map((notification) => (which === 'all' || which.includes(notification.id) ? { ...notification, read: true } : notification))
+    },
+    listen: () => () => undefined,
+  }
+}

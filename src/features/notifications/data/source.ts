@@ -1,0 +1,24 @@
+import { inject, type InjectionKey } from 'vue'
+
+import type { AppNotification } from '../model'
+
+/** The person's in-app notifications: from Supabase in the app, invented ones in the demo. */
+export interface NotificationsSource {
+  /** Part of every query key, so data from two sources never mixes in the cache. */
+  readonly key: string
+  /** The newest, newest first. */
+  list(): Promise<AppNotification[]>
+  countUnread(): Promise<number>
+  /** Safe to call again: one already read stays as it was. */
+  markRead(which: string[] | 'all'): Promise<void>
+  /** Calls `changed` when a new one may have come. Gives the way to stop. */
+  listen(changed: () => void): () => void
+}
+
+export const notificationsSourceKey: InjectionKey<NotificationsSource> = Symbol('notifications-source')
+
+export function useNotificationsSource(): NotificationsSource {
+  const source = inject(notificationsSourceKey)
+  if (!source) throw new Error('No notifications source was provided above this screen.')
+  return source
+}

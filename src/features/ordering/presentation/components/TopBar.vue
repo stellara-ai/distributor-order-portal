@@ -7,6 +7,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import type { BarMark } from '@/shared/brand'
 import BusinessName from '@/shared/BusinessName.vue'
 import type { Person } from '@/shared/person'
+import { useNotificationBell } from '@/shared/notificationBell'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
 import CartLink from './CartLink.vue'
 import LocationDialog from './LocationDialog.vue'
@@ -41,6 +42,7 @@ defineProps<{
 const emit = defineEmits<{ chooseLocation: [id: string] }>()
 
 const { t } = useI18n()
+const bell = useNotificationBell()
 const dialog = ref<InstanceType<typeof LocationDialog>>()
 </script>
 
@@ -80,6 +82,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-lg bg-on-bar" aria-hidden="true" />
       </RouterLink>
       <!-- On the narrowest screens the cart takes its place, so the location can be read; every list still has it. -->
+      <component :is="bell" v-if="bell" />
       <ProfileMenu :class="cart ? '@max-[18rem]/app:hidden' : ''" :person="person" :business="businessName ? { name: businessName, icon: businessMark?.icon } : undefined" show-start-view />
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
