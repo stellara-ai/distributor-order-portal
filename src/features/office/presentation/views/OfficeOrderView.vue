@@ -5,7 +5,6 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
-import StepArrows from '@/shared/StepArrows.vue'
 import { useSwipeNav } from '@/shared/swipe'
 import { useDesk } from '@/shared/useDesk'
 import { filterIn, filterOrders, isLate, nextToConfirm, sortOrders } from '../components/inbox'
@@ -22,8 +21,8 @@ import { useOffice } from './useOffice'
 /**
  * One order on a phone or tablet, opened from All orders, with Confirm under the thumb.
  * Confirming opens the next order waiting, in the list's order, or goes back to the
- * list when none is left. The arrows at the top, or a swipe, step through the list it was opened
- * from, in the list's order. A desk opens it beside the table.
+ * list when none is left. A swipe steps through the list it was opened from, in the list's order:
+ * left to the next, right to the one before. A desk opens it beside the table.
  */
 const props = defineProps<{ reference: string }>()
 
@@ -81,17 +80,6 @@ async function confirm(reference: string) {
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
-      <StepArrows
-        v-if="order && index >= 0 && listed.length > 1"
-        class="mb-2"
-        :position="t('office.position', { at: index + 1, total: listed.length })"
-        :previous-label="t('office.previousOrder')"
-        :next-label="t('office.nextOrder')"
-        :can-previous="canStep(-1)"
-        :can-next="canStep(1)"
-        @previous="step(-1)"
-        @next="step(1)"
-      />
       <div ref="swipeArea">
       <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'">
       <OrderDetail

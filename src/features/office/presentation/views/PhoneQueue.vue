@@ -2,14 +2,15 @@
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { cancelAsked } from '@core/cancelRequest'
+
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
-import StepArrows from '@/shared/StepArrows.vue'
 import { useSwipeNav } from '@/shared/swipe'
-import { filterOrders, isLate, progress, sortOrders } from '../components/inbox'
+import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
@@ -21,8 +22,8 @@ import { useOffice } from './useOffice'
 /**
  * The phone: "Confirm and next". The next order to confirm fills the screen, in
  * the same order of work as the desk table; Confirm and next sits under the thumb.
- * The arrows at the top, or a swipe, step to the next order and back (past the last, round to the
- * first); All orders is one tap away.
+ * Skip, or a swipe left, goes to the next order, and a swipe right back to the one before (past
+ * the last, round to the first); All orders is one tap away.
  */
 const { t, locale } = useI18n()
 const office = useOffice()
@@ -117,17 +118,6 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         </div>
 
         <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>
-        <StepArrows
-          v-if="current && queue.length > 1"
-          class="mb-2"
-          :position="t('office.position', { at: index + 1, total: queue.length })"
-          :previous-label="t('office.previousOrder')"
-          :next-label="t('office.nextOrder')"
-          can-previous
-          can-next
-          @previous="step(-1)"
-          @next="step(1)"
-        />
         <!-- The next order slides in a little, from the side it came from, so it reads as a different one. -->
         <div ref="swipeArea">
         <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'">
@@ -161,18 +151,30 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
 
     <template v-if="current" #bar>
       <OrderTotal :order="current" />
-      <OrderActions
-        :order="current"
-        :late="isLate(current, office.today.value)"
-        :confirming="office.confirming.value === current.reference"
-        :disabled="!office.online.value"
-        :answering="office.answering.value"
-        :answer-failed="office.answerFailed.value"
-        :undoing="office.undoing.value"
-        @confirm="confirmNext"
-        @answer="office.answerCancel(current, $event)"
-        @undo="office.undo({ references: [current.reference], label: office.orderLabel(current) })"
-      />
+      <!-- "Confirm without price" needs its line: where it cannot share it, Skip goes below. -->
+      <div class="flex gap-2" :class="cancelAsked(current) ? 'flex-col-reverse' : needsALook(current) ? '@max-[20rem]/app:flex-col-reverse' : ''">
+        <button
+          v-if="queue.length > 1"
+          type="button"
+          class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap"
+          @click="step(1)"
+        >
+          {{ t('office.skip') }}
+        </button>
+        <OrderActions
+          class="min-w-0 flex-1"
+          :order="current"
+          :late="isLate(current, office.today.value)"
+          :confirming="office.confirming.value === current.reference"
+          :disabled="!office.online.value"
+          :answering="office.answering.value"
+          :answer-failed="office.answerFailed.value"
+          :undoing="office.undoing.value"
+          @confirm="confirmNext"
+          @answer="office.answerCancel(current, $event)"
+          @undo="office.undo({ references: [current.reference], label: office.orderLabel(current) })"
+        />
+      </div>
     </template>
   </OfficeLayout>
 </template>

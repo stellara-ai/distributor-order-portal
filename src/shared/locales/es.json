@@ -496,9 +496,7 @@
       "failed": "Factura no disponible."
     },
     "driverScreen": "Pantalla del chofer",
-    "previousOrder": "Pedido anterior",
-    "nextOrder": "Pedido siguiente",
-    "position": "{at} de {total}"
+    "skip": "Saltar"
   },
   "prototype": {
     "title": "Prototipo",

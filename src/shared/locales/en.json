@@ -496,9 +496,7 @@
       "failed": "Invoice not ready."
     },
     "driverScreen": "Driver screen",
-    "previousOrder": "Previous order",
-    "nextOrder": "Next order",
-    "position": "{at} of {total}"
+    "skip": "Skip"
   },
   "prototype": {
     "title": "Prototype",
