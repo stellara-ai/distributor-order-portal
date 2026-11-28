@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { cancelAsked } from '@core/cancelRequest'
+
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
+import { useSwipeNav } from '@/shared/swipe'
 import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
@@ -20,7 +22,8 @@ import { useOffice } from './useOffice'
 /**
  * The phone: "Confirm and next". The next order to confirm fills the screen, in
  * the same order of work as the desk table; Confirm and next sits under the thumb.
- * Skip moves an order to the back of today's queue; All orders is one tap away.
+ * Skip, or a swipe left, goes to the next order, and a swipe right back to the one before (past
+ * the last, round to the first); All orders is one tap away.
  */
 const { t, locale } = useI18n()
 const office = useOffice()
@@ -36,23 +39,32 @@ const queue = computed(() =>
   ),
 )
 
-const skipped = ref<string[]>([])
+/** The order on screen, and where it stood: once confirmed it leaves the queue, and the one after it takes its place. */
+const shown = ref<string>()
+const lastIndex = ref(0)
 const current = computed(
-  () => queue.value.find((order) => !skipped.value.includes(order.reference)) ?? queue.value[0],
+  () => queue.value.find((order) => order.reference === shown.value) ?? queue.value[Math.min(lastIndex.value, queue.value.length - 1)],
 )
+const index = computed(() => (current.value ? queue.value.indexOf(current.value) : -1))
+watch(index, (at) => {
+  if (at >= 0) lastIndex.value = at
+})
+const direction = ref<'next' | 'previous'>('next')
 const editing = useLineEditing(current)
 
 const day = computed(() => (office.session.data.value ? progress(office.all.value, office.session.data.value.today, office.session.data.value.timeZone) : undefined))
 const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
 
-function skip() {
-  if (!current.value) return
-  const reference = current.value.reference
-  // Once every order has been skipped, the queue starts over from the top.
-  const everyOtherSkipped = queue.value.every((order) => order.reference === reference || skipped.value.includes(order.reference))
-  skipped.value = everyOtherSkipped ? [] : [...skipped.value, reference]
+/** One order on, or back; past either end it goes round. */
+function step(by: 1 | -1) {
+  const count = queue.value.length
+  if (count < 2 || index.value < 0) return
+  shown.value = queue.value[(index.value + by + count) % count]?.reference
+  direction.value = by === 1 ? 'next' : 'previous'
   window.scrollTo({ top: 0 })
 }
+const many = () => queue.value.length > 1
+useSwipeNav(useTemplateRef('swipeArea'), { next: () => step(1), previous: () => step(-1), canNext: many, canPrevious: many })
 
 async function confirmNext() {
   if (!current.value) return
@@ -106,8 +118,9 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         </div>
 
         <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>
-        <!-- The next order slides in a little, so it reads as a different one. -->
-        <Transition name="ui-next">
+        <!-- The next order slides in a little, from the side it came from, so it reads as a different one. -->
+        <div ref="swipeArea">
+        <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'">
           <OrderDetail
             v-if="current"
             class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
@@ -120,6 +133,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
             @move="moveDay(current, $event)"
           />
         </Transition>
+        </div>
         <div v-if="!current" class="py-12 text-center">
           <span class="mx-auto flex size-14 items-center justify-center rounded-lg bg-ok-tint text-ok">
             <AppIcon name="check" :size="30" />
@@ -143,7 +157,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           v-if="queue.length > 1"
           type="button"
           class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap"
-          @click="skip"
+          @click="step(1)"
         >
           {{ t('office.skip') }}
         </button>

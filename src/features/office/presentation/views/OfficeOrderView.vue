@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
+import { useSwipeNav } from '@/shared/swipe'
 import { useDesk } from '@/shared/useDesk'
-import { filterIn, isLate, nextToConfirm, sortOrders } from '../components/inbox'
+import { filterIn, filterOrders, isLate, nextToConfirm, sortOrders } from '../components/inbox'
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
@@ -20,7 +21,8 @@ import { useOffice } from './useOffice'
 /**
  * One order on a phone or tablet, opened from All orders, with Confirm under the thumb.
  * Confirming opens the next order waiting, in the list's order, or goes back to the
- * list when none is left. A desk opens it beside the table.
+ * list when none is left. A swipe steps through the list it was opened from, in the list's order:
+ * left to the next, right to the one before. A desk opens it beside the table.
  */
 const props = defineProps<{ reference: string }>()
 
@@ -44,6 +46,22 @@ const invoice = useInvoice(order)
 const steps = useOrderHistoryQuery(order)
 const signature = useSignatureQuery(computed(() => order.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
 
+/** The list it was opened from, as that list shows it: where this order stands, and its neighbours. */
+const listed = computed(() =>
+  sortOrders(filterOrders(office.all.value, view.value ?? 'all', office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
+)
+const index = computed(() => listed.value.findIndex((item) => item.reference === props.reference))
+const direction = ref<'next' | 'previous'>('next')
+const canStep = (by: 1 | -1) => index.value >= 0 && index.value + by >= 0 && index.value + by < listed.value.length
+
+function step(by: 1 | -1) {
+  const neighbour = canStep(by) ? listed.value[index.value + by] : undefined
+  if (!neighbour) return
+  direction.value = by === 1 ? 'next' : 'previous'
+  void router.replace({ name: 'office-order', params: { reference: neighbour.reference }, query: route.query })
+}
+useSwipeNav(useTemplateRef('swipeArea'), { next: () => step(1), previous: () => step(-1), canNext: () => canStep(1), canPrevious: () => canStep(-1) })
+
 async function confirm(reference: string) {
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
   const listed = sortOrders(office.all.value, { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value)
@@ -62,8 +80,11 @@ async function confirm(reference: string) {
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
+      <div ref="swipeArea">
+      <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'">
       <OrderDetail
         v-if="order"
+        :key="reference"
         class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
         :order="order"
         :delivery-label="office.deliveryLabel(order.deliveryDate)"
@@ -75,7 +96,9 @@ async function confirm(reference: string) {
         number-in-title
         @move="office.moveDay(order, $event)"
       />
-      <p v-else class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
+      </Transition>
+      </div>
+      <p v-if="!order" class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
       </AsyncRegion>
     </div>
 

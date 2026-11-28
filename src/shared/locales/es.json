@@ -342,7 +342,6 @@
     "confirmShort": "Facturar",
     "confirmNext": "Facturar y seguir",
     "confirming": "Facturando…",
-    "skip": "Saltar",
     "nextToConfirm": "Siguiente por facturar",
     "progress": "{confirmed} de {total} facturados",
     "allOrders": "Todos los pedidos",
@@ -496,7 +495,8 @@
       "loading": "Preparando…",
       "failed": "Factura no disponible."
     },
-    "driverScreen": "Pantalla del chofer"
+    "driverScreen": "Pantalla del chofer",
+    "skip": "Saltar"
   },
   "prototype": {
     "title": "Prototipo",

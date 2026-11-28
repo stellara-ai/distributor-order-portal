@@ -24,6 +24,8 @@ export interface OfficeSource {
   getSession(): Promise<OfficeSession>
   /** Every order of the business's clients, newest first. */
   listOrders(): Promise<OfficeOrder[]>
+  /** Calls `changed` when an order may have been added or changed. Gives the way to stop. */
+  listenForOrders(changed: () => void): () => void
   /** Confirms a sent order as the office saw it: refused when it changed since, when nothing on it has a price, or while the kitchen asks to cancel it. Safe to call again: a confirmed order stays confirmed. */
   confirmOrder(reference: string, revision: number): Promise<OfficeOrder>
   /** Takes back the confirmation made at that time, for two minutes. Refused when there is a later one. Safe to call again: a sent order stays sent. */

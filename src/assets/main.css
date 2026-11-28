@@ -771,6 +771,16 @@ dialog[open].ui-menu-dropdown {
   opacity: 0;
   transform: translateX(12px);
 }
+/* Going back to the previous order (the arrow or a swipe right): the same, from the other side. */
+.ui-previous-enter-active {
+  transition:
+    opacity 160ms var(--ease-out-quick),
+    transform 160ms var(--ease-out-quick);
+}
+.ui-previous-enter-from {
+  opacity: 0;
+  transform: translateX(-12px);
+}
 
 /* The check of a sent order, once a day or so: it settles in a moment after the screen arrives. */
 @keyframes ui-check-in {
