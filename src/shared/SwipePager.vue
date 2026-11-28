@@ -1,16 +1,20 @@
 <script setup lang="ts" generic="T">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
+import SkeletonShapes from './SkeletonShapes.vue'
+
 /**
  * Items shown one at a time, swiped between as pages turn: the next one comes in beside the one
  * under the finger, and a flick carries on at the finger's speed. The phone itself does the turning
  * (the browser's own scrolling, snapped a page at a time), so a turn stays smooth however busy the
  * page is. Left for the next, right for the one before. Every item has its page, so a turn never
  * lays the pages out again. The parent hears of a turn once it has come to rest, so nothing it does
- * for the new page is done while pages move: the pages two either side of where the last turn came
- * to rest are drawn ahead (so even a quick second turn lands on a drawn page), and the drawing moves
- * on once a turn has come to rest. A page not drawn keeps a sliver of height, since the browser
- * scrolls only as far as pages with height reach. When it goes round, the pages are placed so the one at rest has
+ * for the new page is done while pages move. The pages two either side of the one under the finger
+ * are drawn ahead as it moves, one a frame and the way it is heading first, so even quick turns one
+ * after another land on drawn pages; pages up to three away stay drawn, so turning back is instant,
+ * and farther ones are let go once a turn has come to rest. A page not drawn yet shows grey shapes
+ * where the order will be, never a blank. A page keeps a sliver of height in any case, since the
+ * browser scrolls only as far as pages with height reach. When it goes round, the pages are placed so the one at rest has
  * pages on both sides. Each page is its own layer. The pages beside cannot be focused, pressed or
  * read aloud (inert).
  *
@@ -42,12 +46,65 @@ const rested = ref(Math.max(0, currentIndex.value))
 /** A finger came down where a swipe may not start: the pages stay put until it lifts. */
 const held = ref(false)
 
-/** Drawn: two pages either side of where turns rest, round the ends when circular; and the one on screen, always. */
+/** Drawn ahead: this far either side of the page under the finger. */
+const AHEAD = 2
+/** Kept drawn: this far either side of where turns rest. */
+const KEPT = 3
+
+/** How far apart two pages are, round the ends when circular. */
+function apart(a: number, b: number): number {
+  const distance = Math.abs(a - b)
+  return props.circular === true ? Math.min(distance, props.items.length - distance) : distance
+}
+/** From one page to another the short way: ahead is positive. */
+function offset(from: number, to: number): number {
+  const count = props.items.length
+  let by = to - from
+  if (props.circular === true && by > count / 2) by -= count
+  if (props.circular === true && by < -count / 2) by += count
+  return by
+}
+const keysAround = (index: number, reach: number) => props.items.filter((_, at) => apart(at, index) <= reach).map(props.keyOf)
+
+/** The pages drawn, by key, so a change in the list keeps them. */
+const drawn = ref(new Set<string>())
+function drawAround(index: number) {
+  for (const key of keysAround(index, AHEAD)) drawn.value.add(key)
+}
+function letGoFar(index: number) {
+  const kept = new Set(keysAround(index, KEPT))
+  for (const key of [...drawn.value]) if (!kept.has(key)) drawn.value.delete(key)
+}
+drawAround(rested.value)
+
+/** Drawn: what was drawn ahead or kept; and the one on screen, always. */
 function near(index: number): boolean {
   if (index === currentIndex.value) return true
-  const count = props.items.length
-  const apart = Math.abs(index - rested.value)
-  return apart <= 2 || (props.circular === true && count - apart <= 2)
+  const item = props.items[index]
+  return item !== undefined && drawn.value.has(props.keyOf(item))
+}
+
+/** The page under the finger, and which way it was last heading. */
+let heading = rested.value
+let direction = 0
+/** Drawing ahead while pages move: the nearest page not drawn, the way it is heading first, one a frame. */
+function nextToDraw(): string | undefined {
+  const due = props.items
+    .map((item, at) => ({ key: props.keyOf(item), by: offset(heading, at) }))
+    .filter(({ key, by }) => Math.abs(by) <= AHEAD && !drawn.value.has(key))
+    .sort((a, b) => Math.abs(a.by) - Math.abs(b.by) || (b.by * direction > 0 ? 1 : 0) - (a.by * direction > 0 ? 1 : 0))
+  return due[0]?.key
+}
+let drawing = 0
+function drawSoon() {
+  if (drawing === 0 && typeof requestAnimationFrame !== 'undefined') drawing = requestAnimationFrame(drawOne)
+}
+function drawOne() {
+  drawing = 0
+  const key = nextToDraw()
+  if (key === undefined) return
+  drawn.value.add(key)
+  drawSoon()
 }
 
 /** Going round needs a page on each side of the one at rest. */
@@ -89,6 +146,20 @@ const endsByItself = typeof window !== 'undefined' && 'onscrollend' in window
 let touching = false
 let moving = false
 let quiet: ReturnType<typeof setTimeout> | undefined
+let measuring = 0
+/** Once a frame while pages move: which page is under the finger now. */
+function measure() {
+  measuring = 0
+  const element = viewport.value
+  const width = pageWidth()
+  if (!element || width === 0) return
+  const under = indexAt(Math.min(Math.max(Math.round(element.scrollLeft / width), 0), props.items.length - 1))
+  if (under !== heading) {
+    direction = Math.sign(offset(heading, under))
+    heading = under
+  }
+  drawSoon()
+}
 
 function touched(event: TouchEvent) {
   touching = true
@@ -107,6 +178,7 @@ function waitForQuiet() {
 }
 function scrolled() {
   moving = true
+  if (measuring === 0 && typeof requestAnimationFrame !== 'undefined') measuring = requestAnimationFrame(measure)
   if (!endsByItself) waitForQuiet()
 }
 
@@ -125,6 +197,9 @@ function settled() {
     rested.value = landing
     void nextTick(() => pin(landing))
   }
+  heading = landing
+  letGoFar(landing)
+  drawSoon()
   const item = props.items[landing]
   if (item !== undefined && props.keyOf(item) !== props.current) emit('change', props.keyOf(item))
 }
@@ -143,6 +218,9 @@ watch(
   () => props.items.map(props.keyOf).join('|'),
   async () => {
     rested.value = Math.max(0, currentIndex.value)
+    heading = rested.value
+    drawAround(rested.value)
+    letGoFar(rested.value)
     await nextTick()
     pin(rested.value)
   },
@@ -151,6 +229,9 @@ watch(
 watch(currentIndex, async (index) => {
   if (index >= 0 && index !== rested.value) {
     rested.value = index
+    heading = index
+    drawAround(index)
+    letGoFar(index)
     await nextTick()
     pin(index)
   }
@@ -174,6 +255,8 @@ onMounted(() => {
 })
 onBeforeUnmount(() => {
   clearTimeout(quiet)
+  if (drawing !== 0) cancelAnimationFrame(drawing)
+  if (measuring !== 0) cancelAnimationFrame(measuring)
   resized?.disconnect()
   viewport.value?.removeEventListener('scrollend', settled)
 })
@@ -206,6 +289,7 @@ defineExpose({
         :inert="index !== currentIndex"
       >
         <slot v-if="near(index)" :item="item" :active="index === currentIndex" />
+        <SkeletonShapes v-else shape="detail" />
       </div>
     </div>
   </div>
