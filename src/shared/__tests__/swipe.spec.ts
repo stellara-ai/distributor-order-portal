@@ -3,7 +3,7 @@ import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick, ref } from 'vue'
 
-import { swipeOutcome, useSwipeNav } from '../swipe'
+import { leaveMs, swipeOutcome, useSwipeNav } from '../swipe'
 
 describe('when a swipe moves on', () => {
   it('moves on past a quarter of the width, or on a flick, and stays otherwise', () => {
@@ -15,10 +15,22 @@ describe('when a swipe moves on', () => {
   })
 })
 
+describe('how long the rest of the way takes', () => {
+  it('goes at the finger’s speed, within a short range', () => {
+    expect(leaveMs(300, 3)).toBe(120)
+    expect(leaveMs(300, 1.5)).toBe(200)
+    expect(leaveMs(300, 0.1)).toBe(250)
+    expect(leaveMs(900, 0.1)).toBe(260)
+  })
+})
+
 describe('swiping between items', () => {
   const next = vi.fn()
   const previous = vi.fn()
-  afterEach(() => vi.resetAllMocks())
+  afterEach(() => {
+    vi.resetAllMocks()
+    vi.useRealTimers()
+  })
 
   async function area(canNext = true) {
     const Area = defineComponent({
@@ -46,12 +58,22 @@ describe('swiping between items', () => {
     event('pointerup', to, y)
   }
 
-  it('goes to the next on a swipe left, the previous on a swipe right', async () => {
+  it('goes to the next on a swipe left, the previous on a swipe right, once the one shown has left', async () => {
+    vi.useFakeTimers()
     const { element } = await area()
     expect(element.style.touchAction).toBe('pan-y')
     swipe(element, 300, 100)
+    expect(element.style.transform).toBe('translateX(-400px)')
+    expect(next).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(300)
     expect(next).toHaveBeenCalledOnce()
+    // A swipe while the next one arrives waits.
     swipe(element, 100, 300)
+    await vi.advanceTimersByTimeAsync(400)
+    expect(previous).not.toHaveBeenCalled()
+    expect(element.style.transform).toBe('')
+    swipe(element, 100, 300)
+    await vi.advanceTimersByTimeAsync(700)
     expect(previous).toHaveBeenCalledOnce()
   })
 

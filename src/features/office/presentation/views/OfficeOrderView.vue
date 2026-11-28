@@ -51,16 +51,17 @@ const listed = computed(() =>
   sortOrders(filterOrders(office.all.value, view.value ?? 'all', office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
 )
 const index = computed(() => listed.value.findIndex((item) => item.reference === props.reference))
-const direction = ref<'next' | 'previous'>('next')
+/** How the order on screen changed: a swipe moves it itself, so then the order does not also slide in. */
+const direction = ref<'next' | 'previous' | 'swipe'>('next')
 const canStep = (by: 1 | -1) => index.value >= 0 && index.value + by >= 0 && index.value + by < listed.value.length
 
-function step(by: 1 | -1) {
+async function step(by: 1 | -1, swiped = false) {
   const neighbour = canStep(by) ? listed.value[index.value + by] : undefined
   if (!neighbour) return
-  direction.value = by === 1 ? 'next' : 'previous'
-  void router.replace({ name: 'office-order', params: { reference: neighbour.reference }, query: route.query })
+  direction.value = swiped ? 'swipe' : by === 1 ? 'next' : 'previous'
+  return router.replace({ name: 'office-order', params: { reference: neighbour.reference }, query: route.query })
 }
-useSwipeNav(useTemplateRef('swipeArea'), { next: () => step(1), previous: () => step(-1), canNext: () => canStep(1), canPrevious: () => canStep(-1) })
+useSwipeNav(useTemplateRef('swipeArea'), { next: () => step(1, true), previous: () => step(-1, true), canNext: () => canStep(1), canPrevious: () => canStep(-1) })
 
 async function confirm(reference: string) {
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
@@ -80,8 +81,9 @@ async function confirm(reference: string) {
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
+      <div class="-mx-2 overflow-x-clip px-2">
       <div ref="swipeArea">
-      <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'">
+      <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'" :css="direction !== 'swipe'">
       <OrderDetail
         v-if="order"
         :key="reference"
@@ -97,6 +99,7 @@ async function confirm(reference: string) {
         @move="office.moveDay(order, $event)"
       />
       </Transition>
+      </div>
       </div>
       <p v-if="!order" class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>
       </AsyncRegion>

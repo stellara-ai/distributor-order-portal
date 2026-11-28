@@ -49,22 +49,23 @@ const index = computed(() => (current.value ? queue.value.indexOf(current.value)
 watch(index, (at) => {
   if (at >= 0) lastIndex.value = at
 })
-const direction = ref<'next' | 'previous'>('next')
+/** How the order on screen changed: a swipe moves it itself, so then the order does not also slide in. */
+const direction = ref<'next' | 'previous' | 'swipe'>('next')
 const editing = useLineEditing(current)
 
 const day = computed(() => (office.session.data.value ? progress(office.all.value, office.session.data.value.today, office.session.data.value.timeZone) : undefined))
 const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
 
 /** One order on, or back; past either end it goes round. */
-function step(by: 1 | -1) {
+function step(by: 1 | -1, swiped = false) {
   const count = queue.value.length
   if (count < 2 || index.value < 0) return
   shown.value = queue.value[(index.value + by + count) % count]?.reference
-  direction.value = by === 1 ? 'next' : 'previous'
+  direction.value = swiped ? 'swipe' : by === 1 ? 'next' : 'previous'
   window.scrollTo({ top: 0 })
 }
 const many = () => queue.value.length > 1
-useSwipeNav(useTemplateRef('swipeArea'), { next: () => step(1), previous: () => step(-1), canNext: many, canPrevious: many })
+useSwipeNav(useTemplateRef('swipeArea'), { next: () => step(1, true), previous: () => step(-1, true), canNext: many, canPrevious: many })
 
 async function confirmNext() {
   if (!current.value) return
@@ -119,8 +120,9 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
 
         <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>
         <!-- The next order slides in a little, from the side it came from, so it reads as a different one. -->
+        <div class="-mx-2 overflow-x-clip px-2">
         <div ref="swipeArea">
-        <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'">
+        <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'" :css="direction !== 'swipe'">
           <OrderDetail
             v-if="current"
             class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
@@ -133,6 +135,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
             @move="moveDay(current, $event)"
           />
         </Transition>
+        </div>
         </div>
         <div v-if="!current" class="py-12 text-center">
           <span class="mx-auto flex size-14 items-center justify-center rounded-lg bg-ok-tint text-ok">
