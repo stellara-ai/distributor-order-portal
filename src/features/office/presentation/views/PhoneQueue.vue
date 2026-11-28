@@ -55,10 +55,9 @@ const day = computed(() => (office.session.data.value ? progress(office.all.valu
 const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
 
 const pager = useTemplateRef('pager')
-/** A turn heads for another order (a swipe, or Skip): it is the one on screen now, shown from its top. */
+/** A turn heads for another order (a swipe, or Skip): it is the one on screen now. The page stays where it is: nothing else moves while it turns. */
 function show(reference: string) {
   shown.value = reference
-  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 async function confirmNext() {

@@ -1,15 +1,18 @@
 <script setup lang="ts" generic="T">
 import emblaCarouselVue from 'embla-carousel-vue'
 import type { EmblaCarouselType } from 'embla-carousel'
-import { computed, nextTick, onBeforeUnmount, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 /**
  * Items shown one at a time, swiped between as pages turn: the next one comes in beside the one
  * under the finger, and a flick carries on at the finger's speed (Embla Carousel's physics, caught
  * again mid-turn). Left for the next, right for the one before. Every item has its page, so a turn
- * never lays the pages out again; only the one on screen and its neighbours are drawn, the others
- * are empty until they come near. The parent hears of a turn as soon as its target is known. The
- * pages beside cannot be focused or pressed.
+ * never lays the pages out again. The parent hears of a turn as soon as its target is known, so
+ * every button acts on the page landed on; but nothing is drawn or resized while pages move: the
+ * pages two either side of where the last turn came to rest are drawn ahead (so even a quick second
+ * turn lands on a drawn page), and the drawing moves on once a turn has come to rest. Each page is
+ * its own layer, as in Embla's own examples, and text is not selected while dragging. The pages
+ * beside cannot be focused, pressed or read aloud (inert).
  *
  * A swipe never starts near a screen edge (the phone's own back gesture), on a field, on anything
  * that scrolls sideways, or on what is marked `data-no-swipe`; scrolling up and down always wins.
@@ -34,12 +37,16 @@ const blocked = 'input, textarea, select, [contenteditable], [data-no-swipe], .o
 
 const currentIndex = computed(() => props.items.findIndex((item) => props.keyOf(item) === props.current))
 
-/** Drawn: the one on screen and the one on each side of it, round the ends when circular. */
+/** Where the last turn came to rest: drawing and sizing follow it, never a turn in motion. */
+const rested = ref(Math.max(0, currentIndex.value))
+const dragging = ref(false)
+
+/** Drawn: two pages either side of where turns rest, round the ends when circular; and the one on screen, always. */
 function near(index: number): boolean {
-  const at = currentIndex.value
+  if (index === currentIndex.value) return true
   const count = props.items.length
-  const apart = Math.abs(index - at)
-  return apart <= 1 || (props.circular === true && count - apart <= 1)
+  const apart = Math.abs(index - rested.value)
+  return apart <= 2 || (props.circular === true && count - apart <= 2)
 }
 
 /** Each page's last width, so only a change of width lays them out again. */
@@ -80,9 +87,17 @@ function tapped(event: MouseEvent) {
 }
 
 function selected(api: EmblaCarouselType) {
+  // What was pressed on the page being left lets go of the focus, which that page can no longer hold.
+  const focused = document.activeElement
+  if (focused instanceof HTMLElement && api.rootNode().contains(focused)) focused.blur()
   const landing = props.items[api.selectedScrollSnap()]
   if (landing !== undefined && props.keyOf(landing) !== props.current) emit('change', props.keyOf(landing))
 }
+function settled(api: EmblaCarouselType) {
+  rested.value = api.selectedScrollSnap()
+}
+const grabbed = () => void (dragging.value = true)
+const released = () => void (dragging.value = false)
 
 // The list changed (an order invoiced, a new one in): the pages are laid out again on the one on screen.
 watch(
@@ -90,20 +105,29 @@ watch(
   async ([api]) => {
     if (!api) return
     await nextTick()
-    api.reInit({ startIndex: Math.max(0, currentIndex.value), loop: props.circular === true })
+    rested.value = Math.max(0, currentIndex.value)
+    api.reInit({ startIndex: rested.value, loop: props.circular === true })
   },
   { immediate: true },
 )
 // The one on screen chosen from outside (after Invoice): straight to it.
 watch(currentIndex, (index) => {
   const api = embla.value
-  if (api && index >= 0 && api.selectedScrollSnap() !== index) api.scrollTo(index, true)
+  if (api && index >= 0 && api.selectedScrollSnap() !== index) {
+    api.scrollTo(index, true)
+    rested.value = index
+  }
 })
+const listeners = { select: selected, settle: settled, pointerDown: grabbed, pointerUp: released } as const
 watch(embla, (api, was) => {
-  was?.off('select', selected)
-  api?.on('select', selected)
+  for (const [name, listener] of Object.entries(listeners)) {
+    was?.off(name as keyof typeof listeners, listener)
+    api?.on(name as keyof typeof listeners, listener)
+  }
 })
-onBeforeUnmount(() => embla.value?.off('select', selected))
+onBeforeUnmount(() => {
+  for (const [name, listener] of Object.entries(listeners)) embla.value?.off(name as keyof typeof listeners, listener)
+})
 
 defineExpose({
   next: () => embla.value?.scrollNext(),
@@ -113,14 +137,13 @@ defineExpose({
 
 <template>
   <div ref="viewport" class="overflow-hidden" style="touch-action: pan-y pinch-zoom" @pointerdown.capture="pressed" @click.capture="tapped">
-    <div class="flex items-start">
+    <div class="flex items-start" :class="dragging ? 'select-none' : ''">
       <div
         v-for="(item, index) in items"
         :key="keyOf(item)"
-        class="min-w-0 shrink-0 grow-0 basis-full px-1"
-        :class="index === currentIndex ? '' : 'max-h-dvh overflow-hidden'"
+        class="min-w-0 shrink-0 grow-0 basis-full px-1 [transform:translate3d(0,0,0)]"
+        :class="index === rested ? '' : 'max-h-dvh overflow-hidden'"
         :inert="index !== currentIndex"
-        :aria-hidden="index !== currentIndex || undefined"
       >
         <slot v-if="near(index)" :item="item" :active="index === currentIndex" />
       </div>
