@@ -342,7 +342,6 @@
     "confirmShort": "Invoice",
     "confirmNext": "Invoice and next",
     "confirming": "Invoicing…",
-    "skip": "Skip",
     "nextToConfirm": "Next to invoice",
     "progress": "{confirmed} of {total} invoiced",
     "allOrders": "All orders",
@@ -496,7 +495,10 @@
       "loading": "Preparing…",
       "failed": "Invoice not ready."
     },
-    "driverScreen": "Driver screen"
+    "driverScreen": "Driver screen",
+    "previousOrder": "Previous order",
+    "nextOrder": "Next order",
+    "position": "{at} of {total}"
   },
   "prototype": {
     "title": "Prototype",

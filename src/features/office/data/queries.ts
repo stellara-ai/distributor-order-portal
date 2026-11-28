@@ -1,6 +1,6 @@
 import type { PastOrder } from '@/shared/orderTypes'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, type Ref } from 'vue'
+import { computed, onScopeDispose, type Ref } from 'vue'
 
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
@@ -20,14 +20,24 @@ export function useOfficeSessionQuery() {
   return useQuery({ queryKey: [root, source.key, 'session'], queryFn: () => source.getSession() })
 }
 
-/** Every order, refreshed every half minute so new orders arrive while the inbox is open. */
+/**
+ * Every order. A new or changed order arrives live (`useLiveOrders`); fetched again every five
+ * minutes and on return to the app as the safety net, since a live line can drop without saying so.
+ */
 export function useOfficeOrdersQuery() {
   const source = useOfficeSource()
   return useQuery({
     queryKey: [root, source.key, 'orders'],
     queryFn: () => source.listOrders(),
-    refetchInterval: 30_000,
+    refetchInterval: 300_000,
   })
+}
+
+/** The live doorbell for the office's orders: one per screen, in the office's frame. */
+export function useLiveOrders() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  onScopeDispose(source.listenForOrders(() => void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })))
 }
 
 /** Refused because the order changed since the office saw it. */

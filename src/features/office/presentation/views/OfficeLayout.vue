@@ -12,7 +12,7 @@ import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import { useDesk } from '@/shared/useDesk'
 import { useNotificationBell } from '@/shared/notificationBell'
-import { useOfficeSessionQuery } from '../../data/queries'
+import { useLiveOrders, useOfficeSessionQuery } from '../../data/queries'
 import InvoiceProblems from './InvoiceProblems.vue'
 import OfficeNotice from './OfficeNotice.vue'
 
@@ -23,6 +23,8 @@ import OfficeNotice from './OfficeNotice.vue'
  * that bar, or floats at the bottom where there is none.
  */
 const bell = useNotificationBell()
+// New and changed orders arrive live on every office screen.
+useLiveOrders()
 const props = defineProps<{
   title: string
   /** Where the back arrow goes. No arrow when absent. */

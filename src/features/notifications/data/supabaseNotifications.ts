@@ -1,5 +1,5 @@
 import { api } from '@/shared/api/client'
-import { onRowsAdded } from '@/shared/api/live'
+import { onRowsChanged } from '@/shared/api/live'
 import { callUseCase } from '@/shared/api/useCase'
 import * as z from 'zod'
 
@@ -35,6 +35,6 @@ export function createSupabaseNotifications(): NotificationsSource {
     async markRead(which) {
       await callUseCase('notifications', 'markRead', which === 'all' ? { all: true } : { ids: which })
     },
-    listen: (changed) => onRowsAdded('notifications', changed),
+    listen: (changed) => onRowsChanged('notifications', changed, 'INSERT'),
   }
 }

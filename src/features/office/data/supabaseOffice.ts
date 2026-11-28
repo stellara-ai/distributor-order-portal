@@ -8,6 +8,7 @@ import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
 import { fileLink } from '@/shared/api/files'
+import { onRowsChanged } from '@/shared/api/live'
 import { readOrderHistory } from '@/shared/api/orderHistory'
 import { callUseCase } from '@/shared/api/useCase'
 import { isIssuedHere, latestCopy, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
@@ -107,6 +108,7 @@ export function createSupabaseOffice(): OfficeSource {
       return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays }
     },
     listOrders: () => orders(),
+    listenForOrders: (changed) => onRowsChanged('orders', changed),
     getCatalog: createCatalogReader(),
     getDeliveryTimes: async () => (await placeOf('admin')).business.deliveryTimes,
     async getInvoice(reference): Promise<OfficeInvoice | null> {
