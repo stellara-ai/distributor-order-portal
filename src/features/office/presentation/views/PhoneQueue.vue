@@ -14,6 +14,7 @@ import { filterOrders, isLate, needsALook, progress, sortOrders } from '../compo
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
+import QueueProgress from '../components/QueueProgress.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import type { OfficeOrder } from '../../model'
 import { useLineEditing } from './useLineEditing'
@@ -52,7 +53,6 @@ watch(index, (at) => {
 const editing = useLineEditing(current)
 
 const day = computed(() => (office.session.data.value ? progress(office.all.value, office.session.data.value.today, office.session.data.value.timeZone) : undefined))
-const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
 
 const pager = useTemplateRef('pager')
 /** While an order slides in, Invoice and Skip wait: they act on the order that comes to rest. */
@@ -90,20 +90,9 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
 
     <div class="mx-auto max-w-3xl px-4 py-5 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
-        <div v-if="day && day.total > 0" class="ui-card mb-5 rounded-lg p-4 max-sm:mb-2 max-sm:p-2.5">
-          <p class="tabular text-sm font-semibold text-muted">
-            {{ t('office.progress', { confirmed: day.confirmed, total: day.total }) }}
-          </p>
-          <div
-            class="mt-1.5 h-2 overflow-hidden rounded-lg bg-well"
-            role="progressbar"
-            :aria-valuenow="day.confirmed"
-            aria-valuemin="0"
-            :aria-valuemax="day.total"
-            :aria-label="t('office.progress', { confirmed: day.confirmed, total: day.total })"
-          >
-            <div class="h-full rounded-lg bg-brand" :style="{ width: `${percent}%` }" />
-          </div>
+        <div v-if="day && (day.confirmed > 0 || queue.length > 0)" class="ui-card mb-5 rounded-lg p-4 max-sm:mb-2 max-sm:p-2.5">
+          <!-- Where this order stands among those waiting, and the day's invoicing, in one bar that follows the swipe. -->
+          <QueueProgress :invoiced="day.confirmed" :waiting="queue.length" :position="current ? index + 1 : undefined" />
           <!-- Confirm all, from the queue: it opens the Ready list, where the button follows the orders it confirms. -->
           <RouterLink
             v-if="readyCount > 1"
