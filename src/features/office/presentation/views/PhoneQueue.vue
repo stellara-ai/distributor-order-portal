@@ -93,19 +93,19 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         <div v-if="day && (day.confirmed > 0 || queue.length > 0)" class="ui-card mb-5 rounded-lg p-4 max-sm:mb-2 max-sm:p-2.5">
           <!-- Where this order stands among those waiting, and the day's invoicing, in one bar that follows the swipe. -->
           <QueueProgress :invoiced="day.confirmed" :waiting="queue.length" :position="current ? index + 1 : undefined" />
-          <!-- Confirm all, from the queue: it opens the Ready list, where the button follows the orders it confirms. -->
+          <!-- Invoice all, from the queue: a quiet way into the Ready list, where the button follows the orders it invoices. -->
           <RouterLink
             v-if="readyCount > 1"
             :to="{ name: 'office-all', query: { view: 'ready' } }"
-            class="raised pressable mt-3 flex min-h-11 items-center justify-between gap-2 rounded-lg border border-brand-edge px-3 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
+            class="pressable -mx-1 -mb-1.5 mt-1 flex min-h-11 items-center justify-between gap-2 rounded-lg px-1 text-sm font-semibold text-secondary-text active:bg-tap"
           >
-            <span>{{ t('office.readyToConfirm', readyCount) }}</span>
-            <AppIcon name="chevron-right" :size="20" class="shrink-0" />
+            <span>{{ t('office.readyShort', { n: readyCount }) }}</span>
+            <AppIcon name="chevron-right" :size="18" class="shrink-0" />
           </RouterLink>
         </div>
 
         <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>
-        <!-- Swiped between as pages turn; past the last comes the first again. -->
+        <!-- Swiped between as pages turn; the queue ends at its last order. -->
         <SwipePager
           v-if="current"
           ref="pager"
@@ -145,13 +145,13 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
 
     <template v-if="current" #bar>
       <OrderTotal :order="current" />
-      <!-- "Confirm without price" needs its line: where it cannot share it, Skip goes below. -->
-      <div class="flex gap-2" :class="cancelAsked(current) ? 'flex-col-reverse' : needsALook(current) ? '@max-[20rem]/app:flex-col-reverse' : ''">
+      <!-- Skip sits beside the main button, under the thumb; where the actions need the width, it goes below. -->
+      <div class="flex items-end gap-2" :class="cancelAsked(current) ? 'flex-col-reverse items-stretch' : needsALook(current) ? '@max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch' : ''">
         <button
           v-if="hasNext"
           type="button"
-          :disabled="turning"
-          class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap"
+          :disabled="turning || office.confirming.value !== undefined"
+          class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
           @click="pager?.next()"
         >
           {{ t('office.skip') }}

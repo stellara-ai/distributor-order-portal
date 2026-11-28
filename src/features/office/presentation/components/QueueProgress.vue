@@ -3,11 +3,12 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 /**
- * Where the office is in today's invoicing, read at a glance while swiping: one segment per order,
- * green for each invoiced, the business's color for the one on screen, grey for those waiting.
- * The words say where the one on screen stands among those waiting ("2 of 5 to invoice"), and how
- * many are invoiced. Past `MOST` segments they would be too thin to read, so the bar is filled
- * instead.
+ * Where the office is among the orders still to invoice, read at a glance while swiping: one
+ * segment per order waiting, the one on screen in the business's color, the others outlined. The
+ * words and the bar count the same orders ("2 of 5 to invoice"), and a screen reader hears those
+ * words; how many are invoiced today sits beside them as a plain number. Past `MOST` orders the
+ * segments would be too thin to read, so the bar fills up to the one on screen instead. With
+ * nothing waiting, it says how many were invoiced, on a full bar.
  */
 const { invoiced, waiting, position } = defineProps<{
   invoiced: number
@@ -19,41 +20,35 @@ const { invoiced, waiting, position } = defineProps<{
 const { t } = useI18n()
 
 const MOST = 20
-const total = computed(() => invoiced + waiting)
-const segmented = computed(() => total.value <= MOST)
-type Segment = 'invoiced' | 'current' | 'waiting'
-const segments = computed<Segment[]>(() => [
-  ...Array.from({ length: invoiced }, (): Segment => 'invoiced'),
-  ...Array.from({ length: waiting }, (_, at): Segment => (at + 1 === position ? 'current' : 'waiting')),
-])
-const look: Record<Segment, string> = {
-  invoiced: 'bg-ok',
-  current: 'bg-brand',
-  waiting: 'bg-well hc:border hc:border-line-strong',
-}
+const said = computed(() => (position ? t('office.queuePosition', { at: position, total: waiting }) : t('office.progress', { confirmed: invoiced, total: invoiced })))
+const segmented = computed(() => position !== undefined && waiting <= MOST)
+const filled = computed(() => (position ? (position / waiting) * 100 : 100))
 </script>
 
 <template>
   <div>
     <p class="flex items-baseline justify-between gap-3 text-sm">
-      <span class="tabular font-semibold" aria-live="polite">
-        {{ position ? t('office.queuePosition', { at: position, total: waiting }) : t('office.progress', { confirmed: invoiced, total }) }}
-      </span>
+      <span class="tabular font-semibold" aria-live="polite">{{ said }}</span>
       <span v-if="position" class="tabular shrink-0 text-muted">{{ t('office.invoicedCount', invoiced) }}</span>
     </p>
     <div
       class="mt-1.5 h-2"
       role="progressbar"
-      :aria-valuenow="invoiced"
+      :aria-valuenow="position ?? invoiced"
       aria-valuemin="0"
-      :aria-valuemax="total"
-      :aria-label="t('office.progress', { confirmed: invoiced, total })"
+      :aria-valuemax="position ? waiting : invoiced"
+      :aria-label="said"
     >
-      <div v-if="segmented" class="flex h-full gap-[3px]">
-        <span v-for="(segment, at) in segments" :key="at" class="h-full min-w-0 flex-1 rounded-[2px] transition-colors duration-150" :class="look[segment]" />
+      <div v-if="segmented" class="flex h-full gap-1">
+        <span
+          v-for="at in waiting"
+          :key="at"
+          class="h-full min-w-0 flex-1 rounded-sm transition-colors duration-150"
+          :class="at === position ? 'bg-brand' : 'border border-edge'"
+        />
       </div>
-      <div v-else class="h-full overflow-hidden rounded-lg bg-well">
-        <div class="h-full rounded-lg bg-ok" :style="{ width: `${total > 0 ? (invoiced / total) * 100 : 0}%` }" />
+      <div v-else class="h-full overflow-hidden rounded-sm border border-edge">
+        <div class="h-full transition-[width] duration-150" :class="position ? 'bg-brand' : 'bg-ok'" :style="{ width: `${filled}%` }" />
       </div>
     </div>
   </div>

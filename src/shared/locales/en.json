@@ -442,7 +442,6 @@
     "showThem": "Show it | Show them",
     "setPrice": "Set price",
     "confirmWithoutPrice": "Invoice without price",
-    "readyToConfirm": "1 ready to invoice | {n} ready to invoice",
     "deliveryTimes": {
       "title": "Delivery times",
       "intro": "The times chefs may ask for when they order. They always choose a day; a time is optional.",
@@ -498,7 +497,13 @@
     "driverScreen": "Driver screen",
     "skip": "Skip",
     "queuePosition": "{at} of {total} to invoice",
-    "invoicedCount": "{n} invoiced"
+    "invoicedCount": "{n} invoiced",
+    "withoutPrice": {
+      "title": "Invoice without a price?",
+      "body": "Lines with no price add nothing to the total. Once issued, the invoice is locked.",
+      "back": "Go back"
+    },
+    "readyShort": "{n} ready · Invoice all"
   },
   "prototype": {
     "title": "Prototype",
