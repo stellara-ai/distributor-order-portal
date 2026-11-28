@@ -64,7 +64,14 @@ export function useSwipeNav(
       if (Math.abs(dy) > DECIDE_PX && Math.abs(dy) >= Math.abs(dx)) return void (start = undefined)
       if (Math.abs(dx) < DECIDE_PX || Math.abs(dx) < Math.abs(dy) * 1.2) return
       dragging = true
-      element.setPointerCapture(event.pointerId)
+      // Keeps the finger's moves coming here if it slides off; a finger already gone has nothing to keep.
+      if (element.hasPointerCapture?.(event.pointerId) === false) {
+        try {
+          element.setPointerCapture(event.pointerId)
+        } catch {
+          // The swipe still works without it.
+        }
+      }
       element.style.transition = 'none'
     }
     if (!still()) place(element, dx)
