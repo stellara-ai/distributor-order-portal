@@ -29,7 +29,8 @@ const props = defineProps<{
   /** Past the last comes the first again, and before the first the last. */
   circular?: boolean
 }>()
-const emit = defineEmits<{ change: [key: string] }>()
+/** `turning`: pages are moving; whatever acts on the one on screen waits until it says false. */
+const emit = defineEmits<{ change: [key: string]; turning: [moving: boolean] }>()
 defineSlots<{ default(props: { item: T; active: boolean }): unknown }>()
 
 const EDGE_PX = 24
@@ -144,7 +145,9 @@ function tapped(event: MouseEvent) {
 
 const endsByItself = typeof window !== 'undefined' && 'onscrollend' in window
 let touching = false
-let moving = false
+/** Pages are moving: from the first scroll until a turn comes to rest. */
+const moving = ref(false)
+watch(moving, (now) => emit('turning', now))
 let quiet: ReturnType<typeof setTimeout> | undefined
 let measuring = 0
 /** Once a frame while pages move: which page is under the finger now. */
@@ -165,19 +168,19 @@ function touched(event: TouchEvent) {
   touching = true
   const x = event.touches[0]?.clientX
   const edge = x !== undefined && (x < EDGE_PX || x > window.innerWidth - EDGE_PX)
-  if (!moving && (edge || (event.target as Element | null)?.closest(blocked))) held.value = true
+  if (!moving.value && (edge || (event.target as Element | null)?.closest(blocked))) held.value = true
 }
 function lifted() {
   touching = false
   held.value = false
-  if (!endsByItself && moving) waitForQuiet()
+  if (!endsByItself && moving.value) waitForQuiet()
 }
 function waitForQuiet() {
   clearTimeout(quiet)
   quiet = setTimeout(settled, QUIET_MS)
 }
 function scrolled() {
-  moving = true
+  moving.value = true
   if (measuring === 0 && typeof requestAnimationFrame !== 'undefined') measuring = requestAnimationFrame(measure)
   if (!endsByItself) waitForQuiet()
 }
@@ -187,7 +190,7 @@ function settled() {
   const element = viewport.value
   const width = pageWidth()
   if (!element || width === 0 || touching) return
-  moving = false
+  moving.value = false
   const place = Math.min(Math.max(Math.round(element.scrollLeft / width), 0), props.items.length - 1)
   const landing = indexAt(place)
   if (landing !== rested.value) {

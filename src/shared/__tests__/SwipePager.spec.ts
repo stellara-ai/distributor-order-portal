@@ -40,4 +40,10 @@ describe('the swipe pager', () => {
     await wrapper.setProps({ current: 'b' })
     expect(pages(wrapper).map((page) => page.text())).toEqual(['a', 'b*', 'c', 'd', '', '', ''])
   })
+
+  it('says pages are moving from the first scroll, so the screen holds what acts on the order', async () => {
+    const wrapper = pager('d')
+    await wrapper.find('div').trigger('scroll')
+    expect(wrapper.emitted('turning')?.[0]).toEqual([true])
+  })
 })

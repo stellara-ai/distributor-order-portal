@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -53,6 +53,9 @@ const listed = computed(() =>
 /** What a swipe turns through: that list, or this order alone once it is no longer in it (just invoiced from Ready). */
 const pages = computed(() => (listed.value.some((item) => item.reference === props.reference) ? listed.value : order.value ? [order.value] : []))
 
+/** While an order slides in, its buttons wait: they act on the order that comes to rest. */
+const turning = ref(false)
+
 /** A turn settled on another order: it is the one on screen now, and the way back leads to it. */
 function show(reference: string) {
   void router.replace({ name: 'office-order', params: { reference }, query: route.query })
@@ -76,7 +79,7 @@ async function confirm(reference: string) {
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
-      <SwipePager v-if="order" class="-mx-1" :items="pages" :key-of="(item) => item.reference" :current="reference" @change="show">
+      <SwipePager v-if="order" class="-mx-1" :items="pages" :key-of="(item) => item.reference" :current="reference" @change="show" @turning="turning = $event">
         <template #default="{ item, active }">
           <OrderDetail
             class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
@@ -103,7 +106,7 @@ async function confirm(reference: string) {
         :order="order"
         :late="isLate(order, office.today.value)"
         :confirming="office.confirming.value === order.reference"
-        :disabled="!office.online.value"
+        :disabled="!office.online.value || turning"
         :answering="office.answering.value"
         :answer-failed="office.answerFailed.value"
         :undoing="office.undoing.value"
