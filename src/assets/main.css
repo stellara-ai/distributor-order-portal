@@ -757,31 +757,6 @@ dialog[open].ui-menu-dropdown {
   transform: translateY(6px);
 }
 
-/*
- * The next order after Invoice, in the office's queue (a Transition named `ui-next`): it slides in
- * 12px so a person working fast sees it is a different order. Entrance only, and short: the one
- * before leaves at once.
- */
-.ui-next-enter-active {
-  transition:
-    opacity 160ms var(--ease-out-quick),
-    transform 160ms var(--ease-out-quick);
-}
-.ui-next-enter-from {
-  opacity: 0;
-  transform: translateX(12px);
-}
-/* Going back to the previous order (the arrow or a swipe right): the same, from the other side. */
-.ui-previous-enter-active {
-  transition:
-    opacity 160ms var(--ease-out-quick),
-    transform 160ms var(--ease-out-quick);
-}
-.ui-previous-enter-from {
-  opacity: 0;
-  transform: translateX(-12px);
-}
-
 /* The check of a sent order, once a day or so: it settles in a moment after the screen arrives. */
 @keyframes ui-check-in {
   from {

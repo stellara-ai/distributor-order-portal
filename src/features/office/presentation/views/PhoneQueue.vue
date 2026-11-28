@@ -9,7 +9,7 @@ import type { IsoDate } from '@core/ordering'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
-import { useSwipeNav } from '@/shared/swipe'
+import SwipePager from '@/shared/SwipePager.vue'
 import { filterOrders, isLate, needsALook, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
@@ -49,23 +49,17 @@ const index = computed(() => (current.value ? queue.value.indexOf(current.value)
 watch(index, (at) => {
   if (at >= 0) lastIndex.value = at
 })
-/** How the order on screen changed: a swipe moves it itself, so then the order does not also slide in. */
-const direction = ref<'next' | 'previous' | 'swipe'>('next')
 const editing = useLineEditing(current)
 
 const day = computed(() => (office.session.data.value ? progress(office.all.value, office.session.data.value.today, office.session.data.value.timeZone) : undefined))
 const percent = computed(() => (day.value && day.value.total > 0 ? (day.value.confirmed / day.value.total) * 100 : 0))
 
-/** One order on, or back; past either end it goes round. */
-function step(by: 1 | -1, swiped = false) {
-  const count = queue.value.length
-  if (count < 2 || index.value < 0) return
-  shown.value = queue.value[(index.value + by + count) % count]?.reference
-  direction.value = swiped ? 'swipe' : by === 1 ? 'next' : 'previous'
-  window.scrollTo({ top: 0 })
+const pager = useTemplateRef('pager')
+/** A turn heads for another order (a swipe, or Skip): it is the one on screen now, shown from its top. */
+function show(reference: string) {
+  shown.value = reference
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'smooth' })
 }
-const many = () => queue.value.length > 1
-useSwipeNav(useTemplateRef('swipeArea'), { next: () => step(1, true), previous: () => step(-1, true), canNext: many, canPrevious: many })
 
 async function confirmNext() {
   if (!current.value) return
@@ -119,24 +113,29 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         </div>
 
         <h2 class="sr-only">{{ t('office.nextToConfirm') }}</h2>
-        <!-- The next order slides in a little, from the side it came from, so it reads as a different one. -->
-        <div class="-mx-2 overflow-x-clip px-2">
-        <div ref="swipeArea">
-        <Transition :name="direction === 'previous' ? 'ui-previous' : 'ui-next'" :css="direction !== 'swipe'">
-          <OrderDetail
-            v-if="current"
-            class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
-            :key="current.reference"
-            :order="current"
-            :delivery-label="office.deliveryLabel(current.deliveryDate)"
-            :today="office.today.value"
-            :day-move="office.dayMove.value"
-            :editing="editing"
-            @move="moveDay(current, $event)"
-          />
-        </Transition>
-        </div>
-        </div>
+        <!-- Swiped between as pages turn; past the last comes the first again. -->
+        <SwipePager
+          v-if="current"
+          ref="pager"
+          class="-mx-1"
+          :items="queue"
+          :key-of="(order) => order.reference"
+          :current="current.reference"
+          circular
+          @change="show"
+        >
+          <template #default="{ item, active }">
+            <OrderDetail
+              class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
+              :order="item"
+              :delivery-label="office.deliveryLabel(item.deliveryDate)"
+              :today="office.today.value"
+              :day-move="office.dayMove.value"
+              :editing="editing"
+              @move="active && moveDay(item, $event)"
+            />
+          </template>
+        </SwipePager>
         <div v-if="!current" class="py-12 text-center">
           <span class="mx-auto flex size-14 items-center justify-center rounded-lg bg-ok-tint text-ok">
             <AppIcon name="check" :size="30" />
@@ -160,7 +159,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           v-if="queue.length > 1"
           type="button"
           class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap"
-          @click="step(1)"
+          @click="pager?.next()"
         >
           {{ t('office.skip') }}
         </button>
