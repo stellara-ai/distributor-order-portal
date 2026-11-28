@@ -19,6 +19,7 @@
     "@pdfme/pdf-lib": "6.2.8",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/vue-query": "^5.108.2",
+    "embla-carousel-vue": "8.6.0",
     "pinia": "^4.1.0",
     "reka-ui": "2.12.0",
     "vaul-vue": "0.4.1",
