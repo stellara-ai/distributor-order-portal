@@ -7,7 +7,8 @@ import type { AppNotification } from '../../model'
 
 /**
  * The person's notifications, newest first: unread ones in bold with a dot. A notification that
- * leads somewhere is one large row to press; empty, it says what will come here.
+ * leads somewhere is one large row to press, with an arrow on a phone only; empty, it says what will
+ * come here.
  */
 defineProps<{ notifications: AppNotification[] }>()
 const emit = defineEmits<{ open: [notification: AppNotification] }>()
@@ -27,7 +28,7 @@ const { dateTime } = useFormat()
         :is="notification.to ? 'button' : 'div'"
         :type="notification.to ? 'button' : undefined"
         class="flex w-full min-h-16 items-start gap-3 px-4 py-3 text-left"
-        :class="notification.to ? 'pressable active:bg-tap' : ''"
+        :class="notification.to ? 'pressable active:bg-tap hover:bg-well' : ''"
         @click="notification.to && emit('open', notification)"
       >
         <span class="mt-2 size-2 shrink-0 rounded-full" :class="notification.read ? '' : 'bg-brand'" aria-hidden="true" />
@@ -38,7 +39,8 @@ const { dateTime } = useFormat()
           <span class="mt-0.5 block text-sm text-muted [overflow-wrap:anywhere]">{{ notification.body }}</span>
           <span class="tabular mt-1 block text-xs text-muted">{{ dateTime(notification.createdAt) }}</span>
         </span>
-        <AppIcon v-if="notification.to" name="chevron-right" :size="20" class="mt-1 shrink-0 text-muted" />
+        <!-- On a phone the arrow says the row opens a screen; a desk opens it in place, so it shows none. -->
+        <AppIcon v-if="notification.to" name="chevron-right" :size="20" class="mt-1 shrink-0 text-muted desk:hidden" />
       </component>
     </li>
   </ul>
