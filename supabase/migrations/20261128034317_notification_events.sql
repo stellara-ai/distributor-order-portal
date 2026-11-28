@@ -19,6 +19,7 @@ create table public.notification_allowances (
   unique nulls not distinct (business_id, location_id, event),
   foreign key (location_id, business_id) references public.locations (id, business_id) on delete cascade
 );
+alter table public.notification_allowances enable row level security;
 
 create policy "The office reads what its chefs may subscribe to" on public.notification_allowances for select to authenticated
   using (business_id in (select private.my_businesses(array['admin'])));
@@ -42,6 +43,8 @@ create table public.notification_events (
   foreign key (order_id, business_id) references public.orders (id, business_id) on delete restrict
 );
 create index on public.notification_events (created_at) where expanded_at is null;
+-- Only the server reads and writes events: row-level security on, no policies.
+alter table public.notification_events enable row level security;
 
 -- Which events an audited step makes. A confirmation is told when its invoice is issued (after the time to
 -- undo), never at the press, so nobody hears of a confirmation that was then taken back.
