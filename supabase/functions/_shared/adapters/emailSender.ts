@@ -9,6 +9,17 @@ export interface EmailSender {
   sendSignInCode(to: string, code: string): Promise<void>
   /** An email that is only the document, as a printer takes it. The link must open without signing in. */
   sendDocument(to: string, document: { subject: string; fileName: string; url: string }): Promise<void>
+  /** A notification: its title as the subject, its text, and a button to the order when there is a link. */
+  sendNotification(to: string, message: NotificationEmail): Promise<void>
+}
+
+export interface NotificationEmail {
+  title: string
+  body: string
+  link?: string
+  /** The words around it: the button's and why it came. */
+  open: string
+  why: string
 }
 
 export class EmailSendError extends Error {
@@ -56,6 +67,25 @@ function signInEmail(code: string): { subject: string; content: string } {
   }
 }
 
+const escape = (text: string) => text.replace(/[&<>"']/g, (character) => `&#${character.charCodeAt(0)};`)
+
+function notificationEmail({ title, body, link, open, why }: NotificationEmail): { subject: string; content: string } {
+  const button = link && /^https:\/\//.test(link)
+    ? `<p style="margin:24px 0;"><a href="${escape(link)}" style="display:inline-block;background-color:#1d1d1f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px;">${escape(open)}</a></p>`
+    : ''
+  return {
+    subject: title,
+    content: [
+      '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d1d1f;background-color:#ffffff;max-width:480px;margin:0 auto;padding:24px;">',
+      `<p style="font-size:18px;font-weight:bold;margin:0 0 8px;">${escape(title)}</p>`,
+      `<p style="font-size:16px;margin:0;">${escape(body)}</p>`,
+      button,
+      `<p style="font-size:13px;color:#6e6e73;margin:24px 0 0;">${escape(why)}</p>`,
+      '</div>',
+    ].join(''),
+  }
+}
+
 /**
  * Votel's template endpoint does not put the caller's values into the email, so the message
  * is built here and sent whole through `/api/emails/test` (proof of concept, 2026-11-15).
@@ -91,6 +121,7 @@ export function createVotelEmailSender(config: VotelConfig): EmailSender {
     sendDocument: (to, { subject, fileName, url }) =>
       // A printer may print the body as a page of its own, so there is nothing in it.
       send(to, { subject, content: '<p>&nbsp;</p>', attachments: [{ url, filename: fileName, name: fileName, content_type: 'application/pdf' }] }, DOCUMENT_TIMEOUT_MS),
+    sendNotification: (to, message) => send(to, notificationEmail(message), SEND_TIMEOUT_MS),
   }
 }
 

@@ -78,3 +78,4 @@ Checks: tests for who gets what, language choice and the no-double-send key; eac
 ## Progress
 
 - 2026-11-27: plan approved. First migration applied as `20261127212740_notifications`.  Second migration applied as `20261128034317_notification_events` (allowances, events from audited steps, claim and wake; the clock is added with the deploy). `VOTEL_SMS_API_KEY` saved by the owner; LAMO's `notification_options.sms` set on staging (number, its Votel ID, `account: parent`) with the owner's approval.
+- 2026-11-28: the rules for who is told, on which channels, in which language (`core/notifications.ts`), the wording in English and Spanish (`core/notificationWords.ts`), the sender (`use-cases/notifyWorker.ts`, the `notify` function) with email and the in-app list, all tested; not deployed. The office's line edits were not yet events: a migration adding them is drafted. The office's changes to an order are told once, five minutes after the last.

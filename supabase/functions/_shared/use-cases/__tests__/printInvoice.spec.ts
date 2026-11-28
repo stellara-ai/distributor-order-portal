@@ -18,7 +18,7 @@ let store: PrintStore
 let finished: unknown[][]
 const sendDocument = vi.fn(async () => undefined)
 const draw = vi.fn(async () => new Uint8Array([1]))
-const print = (what: unknown = input) => printInvoice({ store, email: { sendSignInCode: async () => undefined, sendDocument }, draw }, what)
+const print = (what: unknown = input) => printInvoice({ store, email: { sendSignInCode: async () => undefined, sendDocument, sendNotification: async () => undefined }, draw }, what)
 const refusal = (work: Promise<unknown>) => work.then(() => 'allowed', (error: unknown) => (error instanceof RefusedError ? error.refusal : error))
 
 beforeEach(() => {
