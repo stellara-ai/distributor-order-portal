@@ -12,10 +12,10 @@ import SkeletonShapes from './SkeletonShapes.vue'
  * for the new page is done while pages move. The pages two either side of the one under the finger
  * are drawn ahead as it moves, one a frame and the way it is heading first, so even quick turns one
  * after another land on drawn pages; pages up to three away stay drawn, so turning back is instant,
- * and farther ones are let go once a turn has come to rest. A page not drawn yet shows grey shapes
- * where the order will be, never a blank. A page keeps a sliver of height in any case, since the
+ * and farther ones are let go once a turn has come to rest. A page within reach but not drawn yet
+ * shows grey shapes where the order will be; pages beyond reach are empty and cost nothing. A page keeps a sliver of height in any case, since the
  * browser scrolls only as far as pages with height reach. When it goes round, the pages are placed so the one at rest has
- * pages on both sides. Each page is its own layer. The pages beside cannot be focused, pressed or
+ * pages on both sides. Each page within reach is its own layer. The pages beside cannot be focused, pressed or
  * read aloud (inert).
  *
  * A swipe never starts near a screen edge (the phone's own back gesture), on a field, on anything
@@ -83,6 +83,15 @@ function near(index: number): boolean {
   if (index === currentIndex.value) return true
   const item = props.items[index]
   return item !== undefined && drawn.value.has(props.keyOf(item))
+}
+
+/**
+ * Within reach of where turns rest: only these pages are their own layer and show grey shapes
+ * until drawn. The rest stay empty, however long the list: a phone that kept hundreds of layers
+ * would run out of memory (Safari closed the page with 212 orders, 2026-11-29).
+ */
+function close(index: number): boolean {
+  return near(index) || apart(index, rested.value) <= KEPT
 }
 
 /** The page under the finger, and which way it was last heading. */
@@ -286,13 +295,13 @@ defineExpose({
       <div
         v-for="(item, index) in items"
         :key="keyOf(item)"
-        class="min-h-px min-w-0 shrink-0 grow-0 basis-full snap-center snap-always px-1 [transform:translate3d(0,0,0)]"
-        :class="index === rested ? '' : 'max-h-dvh overflow-hidden'"
+        class="min-h-px min-w-0 shrink-0 grow-0 basis-full snap-center snap-always px-1"
+        :class="[index === rested ? '' : 'max-h-dvh overflow-hidden', close(index) ? '[transform:translate3d(0,0,0)]' : '']"
         :style="round ? { order: placeOf(index) } : undefined"
         :inert="index !== currentIndex"
       >
         <slot v-if="near(index)" :item="item" :active="index === currentIndex" />
-        <SkeletonShapes v-else shape="detail" />
+        <SkeletonShapes v-else-if="close(index)" shape="detail" />
       </div>
     </div>
   </div>

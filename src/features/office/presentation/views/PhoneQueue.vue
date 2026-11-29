@@ -7,7 +7,9 @@ import type { IsoDate } from '@core/ordering'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
+import SkeletonShapes from '@/shared/SkeletonShapes.vue'
 import SwipePager from '@/shared/SwipePager.vue'
+import { useShownAfter } from '@/shared/useShownAfter'
 import { filterOrders, isLate, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
@@ -68,6 +70,8 @@ async function confirmNext() {
 async function moveDay(order: OfficeOrder, day: IsoDate) {
   if (await office.moveDay(order, day)) window.scrollTo({ top: 0 })
 }
+/** While the orders load, the bottom bar shows grey shapes where the total and the main button will be. */
+const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 </script>
 
 <template>
@@ -137,6 +141,9 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         @answer="office.answerCancel(current, $event)"
         @undo="office.undo({ references: [current.reference], label: office.orderLabel(current) })"
       />
+    </template>
+    <template v-else-if="barLoading" #bar>
+      <SkeletonShapes shape="bar" />
     </template>
   </OfficeLayout>
 </template>

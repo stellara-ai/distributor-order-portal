@@ -5,7 +5,9 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
+import SkeletonShapes from '@/shared/SkeletonShapes.vue'
 import SwipePager from '@/shared/SwipePager.vue'
+import { useShownAfter } from '@/shared/useShownAfter'
 import { useDesk } from '@/shared/useDesk'
 import { filterIn, filterOrders, isLate, nextToConfirm, sortOrders } from '../components/inbox'
 import InvoicePrinting from './InvoicePrinting.vue'
@@ -70,6 +72,8 @@ async function confirm(reference: string) {
   if (next) router.replace({ name: 'office-order', params: { reference: next.reference }, query: route.query })
   else router.push(list.value)
 }
+/** While the orders load, the bottom bar shows grey shapes where the total and the main button will be. */
+const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 </script>
 
 <template>
@@ -117,6 +121,9 @@ async function confirm(reference: string) {
         @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
         @retry-invoice="invoice.retry"
       />
+    </template>
+    <template v-else-if="barLoading" #bar>
+      <SkeletonShapes shape="bar" />
     </template>
   </OfficeLayout>
 </template>

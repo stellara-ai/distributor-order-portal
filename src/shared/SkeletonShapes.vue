@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /**
- * Grey shapes where data will be, in the layout it will have: list rows, cards, a detail, or a
- * form's rows. Hidden from screen readers; the region around it says "Loading…". Still when the
+ * Grey shapes where data will be, in the layout it will have: list rows, cards, a detail, a
+ * form's rows, or the bottom bar's total and main button (so the bar is there from the start, at
+ * its own height, and nothing below the order jumps when it fills in). Hidden from screen readers; the region around it says "Loading…". Still when the
  * device asks for reduced motion.
  */
-const { shape = 'rows', count = 6 } = defineProps<{ shape?: 'rows' | 'cards' | 'detail' | 'form'; count?: number }>()
+const { shape = 'rows', count = 6 } = defineProps<{ shape?: 'rows' | 'cards' | 'detail' | 'form' | 'bar'; count?: number }>()
 const pulse = 'animate-pulse rounded-lg bg-well motion-reduce:animate-none'
 </script>
 
@@ -25,6 +26,13 @@ const pulse = 'animate-pulse rounded-lg bg-well motion-reduce:animate-none'
     <span class="block h-7 w-1/2" :class="pulse" />
     <span class="block h-4 w-1/3" :class="pulse" />
     <span v-for="line in count" :key="line" class="block h-11" :class="pulse" />
+  </div>
+  <div v-else-if="shape === 'bar'" aria-hidden="true">
+    <div class="mb-2 flex min-h-9 items-center justify-between gap-3">
+      <span class="h-4 w-20" :class="pulse" />
+      <span class="h-7 w-32" :class="pulse" />
+    </div>
+    <span class="block h-13" :class="pulse" />
   </div>
   <div v-else class="divide-y divide-line" aria-hidden="true">
     <div v-for="row in count" :key="row" class="flex items-center gap-6 px-4 py-4">
