@@ -16,7 +16,7 @@
     "back": "Volver al inicio"
   },
   "settings": {
-    "title": "Ajustes",
+    "title": "Preferencias",
     "language": "Idioma · Language",
     "appearance": "Apariencia",
     "appearanceAuto": "Automática",
@@ -29,8 +29,7 @@
     "textLarge": "Grande",
     "textLargest": "Máximo",
     "openOn": "Abrir en",
-    "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento.",
-    "business": "Ajustes del negocio"
+    "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
   },
   "order": {
     "usualTitle": "Lo de siempre",
@@ -702,8 +701,8 @@
     "dayMenu": "Día: {day}. Elegir otro"
   },
   "businessSettings": {
-    "title": "Ajustes del negocio",
-    "open": "Ajustes del negocio",
+    "title": "Negocio",
+    "open": "Negocio",
     "saved": "Guardado",
     "needed": "Falta",
     "notSet": "Sin definir",
@@ -713,7 +712,7 @@
       "next": "Falta: {what}"
     },
     "sections": {
-      "business": "Negocio",
+      "business": "Datos",
       "brand": "Marca",
       "invoices": "Facturas",
       "deliveries": "Entregas",

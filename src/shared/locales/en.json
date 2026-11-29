@@ -16,7 +16,7 @@
     "back": "Back to the start"
   },
   "settings": {
-    "title": "Settings",
+    "title": "Preferences",
     "language": "Language · Idioma",
     "appearance": "Appearance",
     "appearanceAuto": "Automatic",
@@ -29,8 +29,7 @@
     "textLarge": "Large",
     "textLargest": "Largest",
     "openOn": "Open on",
-    "openOnHint": "The list you see first when you open the app. You can switch at the top at any time.",
-    "business": "Business settings"
+    "openOnHint": "The list you see first when you open the app. You can switch at the top at any time."
   },
   "order": {
     "usualTitle": "Your usual",
@@ -702,8 +701,8 @@
     "dayMenu": "Day: {day}. Choose another"
   },
   "businessSettings": {
-    "title": "Business settings",
-    "open": "Business settings",
+    "title": "Business",
+    "open": "Business",
     "saved": "Saved",
     "needed": "Needed",
     "notSet": "Not set",
@@ -713,7 +712,7 @@
       "next": "Still needed: {what}"
     },
     "sections": {
-      "business": "Business",
+      "business": "Details",
       "brand": "Brand",
       "invoices": "Invoices",
       "deliveries": "Deliveries",
