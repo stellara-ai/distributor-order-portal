@@ -54,19 +54,13 @@ const day = computed(() => (office.session.data.value ? progress(office.all.valu
 
 /** While an order slides in, Invoice waits: it acts on the order that comes to rest. */
 const turning = ref(false)
-/** Where a swipe has the queue while it moves, so the progress bar's dot follows the finger. */
-const movedTo = ref<number>()
-function turned(moving: boolean) {
-  turning.value = moving
-  if (!moving) movedTo.value = undefined
-}
 /** A swipe heads for another order: it is the one on screen now. The page stays where it is: nothing else moves while it turns. */
 function show(reference: string) {
   shown.value = reference
 }
 
 async function confirmNext() {
-  if (!current.value || turning.value) return
+  if (!current.value) return
   const ok = await office.confirmOne(current.value.reference)
   if (ok) window.scrollTo({ top: 0 })
 }
@@ -92,8 +86,8 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
     <div class="mx-auto max-w-3xl px-4 py-5 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
         <div v-if="day && (day.confirmed > 0 || queue.length > 0)" class="ui-card mb-5 rounded-lg p-4 max-sm:mb-2 max-sm:p-2.5">
-          <!-- The day's invoicing in one bar, with a dot on the order on screen that follows the swipe. -->
-          <QueueProgress :invoiced="day.confirmed" :waiting="queue.length" :position="current ? index + 1 : undefined" :at="movedTo" />
+          <!-- Where this order stands among those waiting, and the day's invoicing, in one bar that follows the swipe. -->
+          <QueueProgress :invoiced="day.confirmed" :waiting="queue.length" :position="current ? index + 1 : undefined" />
           <!-- Invoice all, from the queue: a quiet way into the Ready list, where the button follows the orders it invoices. -->
           <RouterLink
             v-if="readyCount > 1"
@@ -114,8 +108,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
           :key-of="(order) => order.reference"
           :current="current.reference"
           @change="show"
-          @turning="turned"
-          @moved="turning && (movedTo = $event)"
+          @turning="turning = $event"
         >
           <template #default="{ item, active }">
             <OrderDetail
@@ -150,8 +143,7 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         :order="current"
         :late="isLate(current, office.today.value)"
         :confirming="office.confirming.value === current.reference"
-        :disabled="!office.online.value"
-        :turning="turning"
+        :disabled="!office.online.value || turning"
         :answering="office.answering.value"
         :answer-failed="office.answerFailed.value"
         :undoing="office.undoing.value"

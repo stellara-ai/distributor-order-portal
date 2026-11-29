@@ -3,66 +3,52 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 /**
- * The day's orders as one bar, in the order of work: those invoiced fill it from the left, and
- * those still waiting follow in the queue's order. The fill grows only when an order is invoiced;
- * a dot marks the order on screen and follows the swipe, so moving through the queue never looks
- * like work done. It reads the same for three orders or three hundred. The words carry the exact
- * numbers ("2 of 5 to invoice · 3 invoiced"), and a screen reader hears them. With nothing
- * waiting, it says how many were invoiced, on a full bar.
+ * Where the office is among the orders still to invoice, read at a glance while swiping: one
+ * segment per order waiting, the one on screen in the business's color, the others outlined. The
+ * words and the bar count the same orders ("2 of 5 to invoice"), and a screen reader hears those
+ * words; how many are invoiced today sits beside them as a plain number. Past `MOST` orders the
+ * segments would be too thin to read, so the bar fills up to the one on screen instead. With
+ * nothing waiting, it says how many were invoiced, on a full bar.
  */
-const { invoiced, waiting, position, at } = defineProps<{
+const { invoiced, waiting, position } = defineProps<{
   invoiced: number
   /** Orders still to invoice, the one on screen included. */
   waiting: number
   /** The one on screen among those waiting, from 1; none when nothing waits. */
   position?: number
-  /** Where a swipe has the queue now, from 0 and between orders while it moves; the dot follows it. */
-  at?: number
 }>()
 const { t } = useI18n()
 
-const total = computed(() => invoiced + waiting)
+const MOST = 20
 const said = computed(() => (position ? t('office.queuePosition', { at: position, total: waiting }) : t('office.progress', { confirmed: invoiced, total: invoiced })))
-const done = computed(() => t('office.invoicedCount', invoiced))
-const filled = computed(() => (total.value === 0 ? 0 : (invoiced / total.value) * 100))
-/** The order on screen along what is left: the first waiting sits where the green ends, the last at the bar's end. */
-const dot = computed(() => {
-  if (!position || total.value === 0) return undefined
-  if (waiting === 1) return 100
-  const place = Math.min(Math.max(at ?? position - 1, 0), waiting - 1)
-  return filled.value + (100 - filled.value) * (place / (waiting - 1))
-})
-/** While a swipe moves the dot it follows the finger; otherwise it glides to its place. */
-const tracking = computed(() => at !== undefined)
+const segmented = computed(() => position !== undefined && waiting <= MOST)
+const filled = computed(() => (position ? (position / waiting) * 100 : 100))
 </script>
 
 <template>
   <div>
     <p class="flex items-baseline justify-between gap-3 text-sm">
       <span class="tabular font-semibold" aria-live="polite">{{ said }}</span>
-      <span v-if="position" class="tabular shrink-0 text-muted">{{ done }}</span>
+      <span v-if="position" class="tabular shrink-0 text-muted">{{ t('office.invoicedCount', invoiced) }}</span>
     </p>
     <div
-      class="relative mt-2.5 mb-1 h-1.5 rounded-full bg-track"
+      class="mt-1.5 h-2"
       role="progressbar"
-      :aria-valuenow="invoiced"
+      :aria-valuenow="position ?? invoiced"
       aria-valuemin="0"
-      :aria-valuemax="total"
+      :aria-valuemax="position ? waiting : invoiced"
       :aria-label="said"
-      :aria-valuetext="position ? `${said} · ${done}` : said"
     >
-      <div
-        class="h-full rounded-full bg-ok motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-drawer"
-        :style="{ width: `${waiting === 0 ? 100 : filled}%` }"
-      />
-      <div
-        v-if="dot !== undefined"
-        data-dot
-        class="pointer-events-none absolute inset-0"
-        :class="tracking ? '' : 'motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-drawer'"
-        :style="{ transform: `translateX(${dot}%)` }"
-      >
-        <span class="absolute top-1/2 left-0 size-3.5 -translate-1/2 rounded-full bg-brand ring-2 ring-chosen" />
+      <div v-if="segmented" class="flex h-full gap-1">
+        <span
+          v-for="at in waiting"
+          :key="at"
+          class="h-full min-w-0 flex-1 rounded-sm transition-colors duration-150"
+          :class="at === position ? 'bg-brand' : 'border border-edge'"
+        />
+      </div>
+      <div v-else class="h-full overflow-hidden rounded-sm border border-edge">
+        <div class="h-full transition-[width] duration-150" :class="position ? 'bg-brand' : 'bg-ok'" :style="{ width: `${filled}%` }" />
       </div>
     </div>
   </div>

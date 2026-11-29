@@ -34,8 +34,6 @@ const props = defineProps<{
   confirming: boolean
   /** No connection, or a batch is running. */
   disabled: boolean
-  /** Pages are moving: presses wait for the order that comes to rest, and nothing greys out. */
-  turning?: boolean
   answering: boolean
   answerFailed: boolean
   undoing: boolean
@@ -59,13 +57,11 @@ const nothing = computed(() => !hasSomethingToInvoice(props.order))
 const label = computed(() => (orderHasChanges(props.order) ? t('office.confirmWithChanges') : t('office.confirmShort')))
 const style = computed(() => (props.late ? 'border border-brand-edge bg-chosen text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'))
 const priceStyle = computed(() => (props.late ? 'border border-waiting-edge bg-chosen text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'))
-/** Something has no price: the main button sets it, and invoicing as it is is the smaller choice. */
-const pricing = computed(() => unpriced.value && !nothing.value)
 const spoken = computed(() => (props.confirming || orderHasChanges(props.order) ? undefined : t('office.confirmNext')))
 </script>
 
 <template>
-  <div :class="turning ? 'pointer-events-none' : ''">
+  <div>
     <template v-if="asked">
       <p v-if="answerFailed" class="mb-2 text-center text-sm font-semibold text-problem" role="alert">{{ t('office.cancel.failed') }}</p>
       <div class="flex gap-2 @max-[22rem]/app:flex-col">
@@ -91,55 +87,49 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
     </template>
     <template v-else-if="order.status === 'sent'">
       <p v-if="nothing" class="mb-2 text-center text-sm font-semibold text-waiting">{{ t('office.nothingToInvoice') }}</p>
-      <!-- Something has no price: pricing it comes first; invoicing it as it is asks first. The
-           choice opens and closes above the main button, so the bar grows and shrinks, never jumps. -->
-      <div
-        class="grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-500 motion-safe:ease-drawer"
-        :class="pricing ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
-        :inert="!pricing"
-      >
-        <div class="min-h-0 overflow-hidden">
-          <AsyncButton
-            class="mb-2 flex min-h-11 w-full items-center justify-center rounded-lg px-3 text-sm font-semibold text-waiting active:bg-waiting-tint disabled:opacity-60"
-            :busy="confirming && pricing"
-            :disabled="disabled"
-            :label="t('office.confirmWithoutPrice')"
-            :busy-label="t('office.confirming')"
-            @click="withoutPrice?.open()"
-          />
-        </div>
-      </div>
-      <ConfirmSheet
-        ref="withoutPrice"
-        :title="t('office.withoutPrice.title')"
-        :body="t('office.withoutPrice.body')"
-        :action-label="t('office.confirmWithoutPrice')"
-        :safe-label="t('office.withoutPrice.back')"
-        :destructive="false"
-        @confirm="emit('confirm')"
-      />
-      <!-- One button, Set price or Invoice: from one order to the next, its color and words fade across. -->
+      <!-- Something has no price: pricing it comes first; invoicing it as it is asks first. -->
+      <template v-if="unpriced && !nothing">
+        <AsyncButton
+          class="mb-2 flex min-h-11 w-full items-center justify-center rounded-lg px-3 text-sm font-semibold text-waiting active:bg-waiting-tint disabled:opacity-60"
+          :busy="confirming"
+          :disabled="disabled"
+          :label="t('office.confirmWithoutPrice')"
+          :busy-label="t('office.confirming')"
+          @click="withoutPrice?.open()"
+        />
+        <button
+          type="button"
+          class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
+          :class="priceStyle"
+          :disabled="disabled || confirming"
+          @click="firstLineToLook()?.click()"
+        >
+          {{ t('office.setPrice') }}
+          <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
+        </button>
+        <ConfirmSheet
+          ref="withoutPrice"
+          :title="t('office.withoutPrice.title')"
+          :body="t('office.withoutPrice.body')"
+          :action-label="t('office.confirmWithoutPrice')"
+          :safe-label="t('office.withoutPrice.back')"
+          :destructive="false"
+          @confirm="emit('confirm')"
+        />
+      </template>
       <AsyncButton
-        data-main
+        v-else
         class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
-        :class="pricing ? priceStyle : style"
-        :busy="confirming && !pricing"
-        :disabled="disabled || (pricing ? confirming : nothing)"
+        :class="style"
+        :busy="confirming"
+        :disabled="disabled || nothing"
         :busy-label="t('office.confirming')"
-        :aria-label="pricing ? undefined : spoken"
-        @click="pricing ? firstLineToLook()?.click() : emit('confirm')"
+        :aria-label="spoken"
+        @click="emit('confirm')"
       >
-        <span class="grid">
-          <span class="col-start-1 row-start-1 inline-flex items-center justify-center motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-drawer" :class="pricing ? '' : 'opacity-0'" :aria-hidden="!pricing">
-            {{ t('office.setPrice') }}
-          </span>
-          <span class="col-start-1 row-start-1 inline-flex items-center justify-center motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-drawer" :class="pricing ? 'opacity-0' : ''" :aria-hidden="pricing">
-            <!-- A phone has room only for the short label; wider, it says the order was changed. -->
-            <span v-if="label !== t('office.confirmShort')" class="max-sm:hidden">{{ label }}</span>
-            <span :class="label !== t('office.confirmShort') ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
-          </span>
-        </span>
-        <!-- The arrow says "and next", or "to the line". -->
+        <!-- The arrow says "and next". A phone has room only for the short label; wider, it says the order was changed. -->
+        <span v-if="label !== t('office.confirmShort')" class="max-sm:hidden">{{ label }}</span>
+        <span :class="label !== t('office.confirmShort') ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
         <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
       </AsyncButton>
     </template>

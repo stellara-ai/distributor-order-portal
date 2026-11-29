@@ -62,7 +62,6 @@ function show(reference: string) {
 }
 
 async function confirm(reference: string) {
-  if (turning.value) return
   // Worked out before the list refreshes, so "next" is next in the list as it was shown.
   const listed = sortOrders(office.all.value, { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value)
   const next = nextToConfirm(listed, reference)
@@ -107,8 +106,7 @@ async function confirm(reference: string) {
         :order="order"
         :late="isLate(order, office.today.value)"
         :confirming="office.confirming.value === order.reference"
-        :disabled="!office.online.value"
-        :turning="turning"
+        :disabled="!office.online.value || turning"
         :answering="office.answering.value"
         :answer-failed="office.answerFailed.value"
         :undoing="office.undoing.value"
