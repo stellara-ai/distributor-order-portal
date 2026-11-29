@@ -2,16 +2,21 @@
  * Who is told of an order's event, on which channels and in which language. The app's defaults
  * live here; a business may change its defaults, which chef events its chefs may hear (per
  * location), and each person their own channels. The office hears every office event (each
- * person picks only the channels); a chef hears only the allowed events they are subscribed to.
+ * person picks only the channels); a chef hears only the allowed events they are subscribed to;
+ * drivers hear of orders that change what goes on the truck today or tomorrow.
  *
  * Pure, no I/O: the sender reads the data and calls `recipientsOf`.
  */
 
 export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered'] as const
 export const officeEvents = ['order_new', 'order_changed_by_chef', 'cancel_requested', 'order_not_invoiced', 'delivery_signed'] as const
+/** What a driver needs on the road: a new order, its lines changed, canceled, or its day moved. */
+export const driverEvents = ['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved'] as const
+export const allEvents = [...chefEvents, ...officeEvents, ...driverEvents] as const
 export type ChefEvent = (typeof chefEvents)[number]
 export type OfficeEvent = (typeof officeEvents)[number]
-export type NotificationEvent = ChefEvent | OfficeEvent
+export type DriverEvent = (typeof driverEvents)[number]
+export type NotificationEvent = ChefEvent | OfficeEvent | DriverEvent
 
 export const channels = ['in_app', 'email', 'push', 'sms', 'whatsapp'] as const
 export type Channel = (typeof channels)[number]
@@ -19,9 +24,11 @@ export type Language = 'en' | 'es'
 export type Role = 'admin' | 'driver' | 'client'
 
 export const isChefEvent = (event: NotificationEvent): event is ChefEvent => (chefEvents as readonly string[]).includes(event)
+export const isOfficeEvent = (event: NotificationEvent): event is OfficeEvent => (officeEvents as readonly string[]).includes(event)
+export const isDriverEvent = (event: NotificationEvent): event is DriverEvent => (driverEvents as readonly string[]).includes(event)
 
-/** The role an event is for: chef events go to clients' people, office events to the office. */
-export const roleOf = (event: NotificationEvent): Role => (isChefEvent(event) ? 'client' : 'admin')
+/** The role an event is for: chef events go to clients' people, office events to the office, driver events to drivers. */
+export const roleOf = (event: NotificationEvent): Role => (isChefEvent(event) ? 'client' : isDriverEvent(event) ? 'driver' : 'admin')
 
 /** The app's own default channels per event, for the role it is for (plan, 2026-11-27). */
 export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
@@ -35,6 +42,10 @@ export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
   cancel_requested: ['in_app', 'push'],
   order_not_invoiced: ['in_app'],
   delivery_signed: ['in_app'],
+  driver_order_new: ['in_app', 'push'],
+  driver_order_changed: ['in_app', 'push'],
+  driver_order_canceled: ['in_app', 'push'],
+  driver_delivery_moved: ['in_app', 'push'],
 }
 
 export interface BusinessDefault {
@@ -115,7 +126,7 @@ export function onByDefault(event: NotificationEvent, role: Role, channel: Chann
 
 /** A person's channel: their own choice, else the default. The office's in-app list always has every office event. */
 export function channelOn(person: Pick<Person, 'membershipId' | 'role'>, event: NotificationEvent, channel: Channel, defaults: readonly BusinessDefault[], preferences: readonly Preference[]): boolean {
-  if (channel === 'in_app' && !isChefEvent(event)) return true
+  if (channel === 'in_app' && isOfficeEvent(event)) return true
   const own = preferences.find((value) => value.membershipId === person.membershipId && value.event === event && value.channel === channel)
   return own?.enabled ?? onByDefault(event, person.role, channel, defaults)
 }
@@ -151,9 +162,13 @@ export function choicesFor(
   offered: readonly Channel[] = offeredChannels,
 ): Choice[] {
   const events: readonly NotificationEvent[] =
-    person.role === 'admin' ? officeEvents : person.role === 'client' ? chefEvents.filter((event) => places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges))) : []
+    person.role === 'admin'
+      ? officeEvents
+      : person.role === 'client'
+        ? chefEvents.filter((event) => places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges)))
+        : driverEvents
   return events.flatMap((event) =>
-    offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' && !isChefEvent(event) })),
+    offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' && isOfficeEvent(event) })),
   )
 }
 
@@ -206,23 +221,27 @@ export interface PendingEvent {
   createdAt: string
 }
 
+/** Changes told once a sitting is over, as one: the office's to the chef, and anyone's to the drivers. */
+const bundled = (event: NotificationEvent) => event === 'order_changed_by_office' || event === 'driver_order_changed'
+
 /**
- * Which waiting events to send now and which a later one replaces. The office's changes to an
- * order are told once the sitting is over, as one: the last of them, five minutes after it.
+ * Which waiting events to send now and which a later one replaces. Changes to an order are told
+ * once the sitting is over, as one: the last of them, five minutes after it.
  */
 export function readyEvents<T extends PendingEvent>(events: readonly T[], now: Date): { ready: T[]; replaced: T[]; waiting: T[] } {
   const latest = new Map<string, T>()
+  const keyOf = (event: T) => `${event.event}:${event.orderId}`
   for (const event of events) {
-    if (event.event !== 'order_changed_by_office') continue
-    const known = latest.get(event.orderId)
-    if (!known || Date.parse(event.createdAt) > Date.parse(known.createdAt) || (event.createdAt === known.createdAt && event.id > known.id)) latest.set(event.orderId, event)
+    if (!bundled(event.event)) continue
+    const known = latest.get(keyOf(event))
+    if (!known || Date.parse(event.createdAt) > Date.parse(known.createdAt) || (event.createdAt === known.createdAt && event.id > known.id)) latest.set(keyOf(event), event)
   }
   const ready: T[] = []
   const replaced: T[] = []
   const waiting: T[] = []
   for (const event of events) {
-    if (event.event !== 'order_changed_by_office') ready.push(event)
-    else if (latest.get(event.orderId) !== event) replaced.push(event)
+    if (!bundled(event.event)) ready.push(event)
+    else if (latest.get(keyOf(event)) !== event) replaced.push(event)
     else if (now.getTime() - Date.parse(event.createdAt) >= SITTING_MS) ready.push(event)
     else waiting.push(event)
   }
@@ -243,12 +262,44 @@ export const MAX_ATTEMPTS = 6
  * day has passed: the cutoff on the day before, in the business's time zone. Dates are ISO days.
  */
 export function pastCutoff(deliveryDate: string, cutoff: string, timeZone: string, now: Date): boolean {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
-  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? ''
-  const today = `${part('year')}-${part('month')}-${part('day')}`
-  const time = `${part('hour')}:${part('minute')}`
+  const { today, time } = clockIn(timeZone, now)
   const dayBefore = new Date(`${deliveryDate}T00:00:00Z`)
   dayBefore.setUTCDate(dayBefore.getUTCDate() - 1)
   const cutoffDay = dayBefore.toISOString().slice(0, 10)
   return today > cutoffDay || (today === cutoffDay && time >= cutoff.slice(0, 5))
 }
+
+/** The day (ISO) and the time ("HH:MM") in a time zone. */
+function clockIn(timeZone: string, now: Date): { today: string; time: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
+  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? ''
+  return { today: `${part('year')}-${part('month')}-${part('day')}`, time: `${part('hour')}:${part('minute')}` }
+}
+
+/**
+ * Whether a driver hears of an order: its delivery day, or the day it moved from, is today or
+ * tomorrow where the business is. Later orders wait until drivers plan for them.
+ */
+export function inDriverWindow(days: readonly (string | undefined)[], timeZone: string, now: Date): boolean {
+  const { today } = clockIn(timeZone, now)
+  const next = new Date(`${today}T12:00:00Z`)
+  next.setUTCDate(next.getUTCDate() + 1)
+  const tomorrow = next.toISOString().slice(0, 10)
+  return days.some((day) => day === today || day === tomorrow)
+}
+
+/** A line as it goes on the truck: how many, of what. Prices never. */
+export interface TruckLine {
+  productId: string | null
+  quantity: number
+  name: { en: string; es: string }
+  unit: { en: string; es: string }
+}
+
+/** What is on the truck for an order, as one string: the same lines give the same key, whatever their prices. */
+export const truckKey = (lines: readonly TruckLine[]): string =>
+  lines
+    .filter((line) => line.quantity > 0)
+    .map((line) => `${line.productId ?? line.name.en}:${line.quantity}`)
+    .sort()
+    .join('|')

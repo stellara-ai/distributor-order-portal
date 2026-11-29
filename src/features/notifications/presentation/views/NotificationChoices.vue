@@ -27,6 +27,8 @@ const events = computed(() => {
   return [...rows.entries()].map(([event, switches]) => ({ event, switches }))
 })
 const anyLocked = computed(() => (choices.data.value ?? []).some((choice) => choice.locked))
+/** A driver hears only of orders for today and tomorrow, and the screen says so. */
+const forDriver = computed(() => (choices.data.value ?? []).some((choice) => choice.event.startsWith('driver_')))
 
 const eventLabels: Record<string, () => string> = {
   order_new: () => t('notifications.choices.events.order_new'),
@@ -39,6 +41,10 @@ const eventLabels: Record<string, () => string> = {
   delivery_moved: () => t('notifications.choices.events.delivery_moved'),
   order_delivered: () => t('notifications.choices.events.order_delivered'),
   cancel_answered: () => t('notifications.choices.events.cancel_answered'),
+  driver_order_new: () => t('notifications.choices.events.driver_order_new'),
+  driver_order_changed: () => t('notifications.choices.events.driver_order_changed'),
+  driver_order_canceled: () => t('notifications.choices.events.driver_order_canceled'),
+  driver_delivery_moved: () => t('notifications.choices.events.driver_delivery_moved'),
 }
 const channelLabels: Record<string, () => string> = {
   in_app: () => t('notifications.choices.channels.in_app'),
@@ -84,6 +90,7 @@ function flip(choice: NotificationChoice) {
         </li>
       </ul>
       <p v-if="anyLocked" class="mt-2 text-sm text-muted">{{ t('notifications.choices.lockedHint') }}</p>
+      <p v-if="forDriver" class="mt-2 text-sm text-muted">{{ t('notifications.choices.driverHint') }}</p>
     </AsyncRegion>
   </fieldset>
 </template>

@@ -19,11 +19,17 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
     const person = { membershipId: 'demo', role: demoRole() }
     return choicesFor(person, [{ id: 'demo-location', seesChanges: true }], [], [], preferences)
   }
-  let notifications: AppNotification[] = [
-    { id: 'p1', title: 'New order 1042', body: 'Sample Kitchen sent order 1042 for tomorrow.', to: '/office/orders/1042', createdAt: minutesAgo(4), read: false },
-    { id: 'p2', title: 'Cancel asked: order 1039', body: 'Corner Café asked to cancel order 1039.', to: '/office/orders/1039', createdAt: minutesAgo(38), read: false },
-    { id: 'p3', title: 'Order 1035 signed', body: 'Sample Kitchen signed for order 1035.', createdAt: minutesAgo(26 * 60), read: true },
-  ]
+  let notifications: AppNotification[] =
+    demoRole() === 'driver'
+      ? [
+          { id: 'd1', title: 'New order 1052 for tomorrow', body: 'Sample Kitchen, tomorrow:\n6 Case · Roma tomatoes\n2 Sack · Yellow onions\nNote: Back door', to: '/drive', createdAt: minutesAgo(6), read: false },
+          { id: 'd2', title: 'Order 1048 changed', body: 'Corner Café, today. Now:\n4 Case · Lemons\n1 Case · Cilantro', to: '/drive', createdAt: minutesAgo(52), read: true },
+        ]
+      : [
+          { id: 'p1', title: 'New order 1042', body: 'Sample Kitchen sent order 1042 for tomorrow.', to: '/office/orders/1042', createdAt: minutesAgo(4), read: false },
+          { id: 'p2', title: 'Cancel asked: order 1039', body: 'Corner Café asked to cancel order 1039.', to: '/office/orders/1039', createdAt: minutesAgo(38), read: false },
+          { id: 'p3', title: 'Order 1035 signed', body: 'Sample Kitchen signed for order 1035.', createdAt: minutesAgo(26 * 60), read: true },
+        ]
   return {
     key: 'prototype',
     list: async () => notifications,

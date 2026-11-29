@@ -7,7 +7,7 @@
 
 import * as z from 'zod'
 
-import { type Allowance, type BusinessDefault, channels, type ChefPlace, type Choice, choicesFor, chefEvents, officeEvents, type Preference, type Role } from '../core/notifications.ts'
+import { allEvents, type Allowance, type BusinessDefault, channels, type ChefPlace, type Choice, choicesFor, type Preference, type Role } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -45,7 +45,7 @@ export async function myChoices(store: NotificationStore): Promise<{ choices: Ch
   return { choices: choicesFor(context, context.places, context.allowances, context.defaults, context.preferences) }
 }
 
-const choiceInput = z.object({ event: z.enum([...chefEvents, ...officeEvents]), channel: z.enum(channels), enabled: z.boolean() })
+const choiceInput = z.object({ event: z.enum(allEvents), channel: z.enum(channels), enabled: z.boolean() })
 
 /** Turns one event on or off on one channel, for the caller only. Only a switch they are shown, and never a locked one. */
 export async function setChoice(store: NotificationStore, raw: unknown): Promise<{ choices: Choice[] }> {

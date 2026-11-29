@@ -6,6 +6,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useBusinessBrand } from '@/shared/barMark'
 import { businessBadge } from '@/shared/brand'
 import { useConnection } from '@/shared/connection'
+import { useNotificationBell } from '@/shared/notificationBell'
 import { usePageTitle } from '@/shared/pageTitle'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
 import { useDriveSessionQuery } from '../../data/queries'
@@ -15,7 +16,7 @@ import { useDriveDay } from './useDriveDay'
 
 /**
  * The frame of the driver's screens: the business's bar (its colors, never Stellara's) led by the
- * day being looked at, which opens the choice of days,
+ * day being looked at, which opens the choice of days, then the bell and the profile,
  * a notice when there is no signal, the screen, and the two tabs under the thumb. One column, as
  * wide as a phone held upright, on every screen.
  */
@@ -31,6 +32,8 @@ const session = useDriveSessionQuery()
 const { days, day, choose, dayQuery } = useDriveDay()
 usePageTitle(() => props.title)
 useBusinessBrand(() => session.data.value?.brand)
+/** New and changed orders for today and tomorrow, as the office and chefs have theirs. */
+const bell = useNotificationBell()
 </script>
 
 <template>
@@ -49,6 +52,7 @@ useBusinessBrand(() => session.data.value?.brand)
             <DayMenu v-if="days.data.value" :days="days.data.value.days" :today="days.data.value.today" :chosen="day" @choose="choose" />
           </div>
         </template>
+        <component :is="bell" v-if="bell" />
         <ProfileMenu :person="session.data.value?.person" :business="businessBadge(session.data.value?.brand)">
           <!-- Only for someone who also works in the office; a driver's menu has no way into it. -->
           <template v-if="session.data.value?.office" #links="{ close }">

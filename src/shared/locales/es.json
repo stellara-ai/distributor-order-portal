@@ -912,8 +912,13 @@
         "order_changed_by_office": "Cambio de la oficina",
         "delivery_moved": "Día de entrega cambiado",
         "order_delivered": "Entregado",
-        "cancel_answered": "Respuesta a cancelar"
-      }
+        "cancel_answered": "Respuesta a cancelar",
+        "driver_order_new": "Pedido nuevo",
+        "driver_order_changed": "Pedido cambiado",
+        "driver_order_canceled": "Pedido cancelado",
+        "driver_delivery_moved": "Día cambiado"
+      },
+      "driverHint": "De pedidos para hoy o mañana."
     }
   }
 }

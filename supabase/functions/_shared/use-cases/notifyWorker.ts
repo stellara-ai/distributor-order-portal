@@ -6,7 +6,7 @@
  * tried again later. Each notification's key is unique, so nothing is made or sent twice.
  */
 
-import { type Audience, type Channel, dedupeKey, isChefEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, recipientsOf } from '../core/notifications.ts'
+import { type Audience, type Channel, dedupeKey, inDriverWindow, isChefEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 
 export interface EventSource {
@@ -24,7 +24,17 @@ export interface EventContext {
   facts: Omit<MessageFacts, 'variant'>
   templates: Template[]
   /** The order's page for its reader, when the business has a web address. */
-  links: { chef?: string; office?: string }
+  links: { chef?: string; office?: string; driver?: string }
+  /** For a driver event: the days that decide whether drivers hear of it, and what is on the truck. */
+  driving?: {
+    /** The order's delivery day, and the day it moved from. */
+    days: (string | undefined)[]
+    timeZone: string
+    /** The order's lines now, as a key (`truckKey`). */
+    truck: string
+    /** The lines drivers were last told of for this order, if they were. */
+    lastTold?: string
+  }
 }
 
 export interface Payload {
@@ -32,6 +42,8 @@ export interface Payload {
   body: string
   reference: string
   link?: string
+  /** What drivers were told is on the truck (`truckKey`), so a change that leaves it so tells them nothing. */
+  truck?: string
 }
 
 export interface Outgoing {
@@ -106,7 +118,8 @@ export function notificationsOf(source: EventSource, key: string, context: Event
   const recipients = recipientsOf({ ...context.audience, event: source.event, actorMembershipId: source.actorMembershipId, available })
   const variant = variantOf(source.event, source.details)
   const facts: MessageFacts = { ...context.facts, ...(variant ? { variant } : {}) }
-  const link = isChefEvent(source.event) ? context.links.chef : context.links.office
+  const link = isChefEvent(source.event) ? context.links.chef : isDriverEvent(source.event) ? context.links.driver : context.links.office
+  const truck = (source.event === 'driver_order_new' || source.event === 'driver_order_changed') && context.driving ? { truck: context.driving.truck } : {}
   return recipients.map((recipient) => ({
     businessId: context.businessId,
     ...(recipient.membershipId ? { membershipId: recipient.membershipId } : {}),
@@ -115,9 +128,20 @@ export function notificationsOf(source: EventSource, key: string, context: Event
     channel: recipient.channel,
     language: recipient.language,
     orderId: source.orderId,
-    payload: { ...wordsFor(source.event, recipient.channel, recipient.language, facts, context.templates), reference: context.facts.reference, ...(link ? { link } : {}) },
+    payload: { ...wordsFor(source.event, recipient.channel, recipient.language, facts, context.templates), reference: context.facts.reference, ...(link ? { link } : {}), ...truck },
     dedupeKey: dedupeKey(key, recipient),
   }))
+}
+
+/**
+ * Drivers hear of an order only when it is for today or tomorrow (or moved from one of them), and of
+ * a change only when what goes on the truck is not what they were last told: pricing a line tells
+ * them nothing.
+ */
+export function driversHear(source: EventSource, context: EventContext, now: Date): boolean {
+  const driving = context.driving
+  if (!driving || !inDriverWindow(driving.days, driving.timeZone, now)) return false
+  return source.event !== 'driver_order_changed' || driving.truck !== driving.lastTold
 }
 
 export async function runNotifyWorker({ store, senders, now = () => new Date() }: { store: NotifyStore; senders: Senders; now?: () => Date }): Promise<NotifyResult> {
@@ -131,7 +155,9 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
     }
   }
   const make = async (source: EventSource, key: string) => {
-    const made = notificationsOf(source, key, await store.contextOf(source), available)
+    const context = await store.contextOf(source)
+    if (isDriverEvent(source.event) && !driversHear(source, context, now())) return
+    const made = notificationsOf(source, key, context, available)
     if (made.length > 0) await store.add(made)
     result.made += made.length
   }

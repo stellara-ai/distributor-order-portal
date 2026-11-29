@@ -2,11 +2,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { chefEvents, channels, type ChefEvent, isChefEvent, officeEvents } from '../core/notifications.ts'
+import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverEvent, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { rowsOf } from './orderTables.ts'
 
-const event = z.enum([...chefEvents, ...officeEvents])
+const event = z.enum(allEvents)
 const channel = z.enum(channels)
 const language = z.enum(['en', 'es'])
 const role = z.enum(['admin', 'driver', 'client'])
@@ -19,9 +19,10 @@ const pendingRows = z.array(z.object({
   actor_membership_id: z.string().nullable(),
   details: z.record(z.string(), z.unknown()),
 }))
-const orderRow = z.object({ business_id: z.string(), location_id: z.string(), reference: z.string(), delivery_date: z.string(), placed_by: z.string().nullable() })
+const orderRow = z.object({ business_id: z.string(), location_id: z.string(), reference: z.string(), delivery_date: z.string(), placed_by: z.string().nullable(), note: z.string() })
 const locationRow = z.object({ name: z.string(), client_sees_changes: z.boolean().nullable() })
-const businessRow = z.object({ name: z.string(), client_sees_changes: z.boolean() })
+const businessRow = z.object({ name: z.string(), client_sees_changes: z.boolean(), time_zone: z.string() })
+const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
 const memberRows = z.array(z.object({ id: z.string(), role, language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })) }))
 const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional() })
 const claimedRows = z.array(z.object({ id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
@@ -32,6 +33,24 @@ const EVENTS_PER_RUN = 100
 export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
   const read = async <T>(what: string, schema: z.ZodType<T>, query: PromiseLike<{ data: unknown; error: { code: string; message: string } | null }>) => rowsOf(what, schema, await query)
 
+  /**
+   * The drivers who hear of an order. Every active driver for now; once routes exist (decided
+   * 2026-11-29), the driver of the route the order's kitchen is on that day, and every driver
+   * when it is on none.
+   */
+  const driversFor = (businessId: string) =>
+    read('the drivers', memberRows, asServer.from('memberships').select('id, role, language, email, phone, all_locations, membership_locations (location_id)').eq('business_id', businessId).eq('role', 'driver').is('removed_at', null))
+
+  /** What goes on the truck for an order now, and what drivers were last told of it. */
+  async function truckOf(orderId: string, day: string, wasDay: string | undefined, timeZone: string) {
+    const [items, told] = await Promise.all([
+      read('the lines', itemRows, asServer.from('order_items').select('product_id, quantity, name_en, name_es, unit_en, unit_es').eq('order_id', orderId).order('position')),
+      read('what drivers were told', z.array(z.object({ payload: z.object({ truck: z.string().optional() }) })), asServer.from('notifications').select('payload').eq('order_id', orderId).in('event', ['driver_order_new', 'driver_order_changed']).order('created_at', { ascending: false }).limit(1)),
+    ])
+    const lines: TruckLine[] = items.map((item) => ({ productId: item.product_id, quantity: item.quantity, name: { en: item.name_en, es: item.name_es }, unit: { en: item.unit_en, es: item.unit_es } }))
+    return { lines, days: [day, wasDay] as (string | undefined)[], timeZone, truck: truckKey(lines), lastTold: told[0]?.payload.truck }
+  }
+
   return {
     async pendingEvents() {
       const query = asServer.from('notification_events').select('id, event, order_id, created_at, actor_membership_id, details').is('expanded_at', null).order('id').limit(EVENTS_PER_RUN)
@@ -40,16 +59,17 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     },
 
     async contextOf(source) {
-      const order = await read('the order', orderRow, asServer.from('orders').select('business_id, location_id, reference, delivery_date, placed_by').eq('id', source.orderId).single())
+      const order = await read('the order', orderRow, asServer.from('orders').select('business_id, location_id, reference, delivery_date, placed_by, note').eq('id', source.orderId).single())
       const businessId = order.business_id
       const [location, business, hosts, invoices] = await Promise.all([
         read('the location', locationRow, asServer.from('locations').select('name, client_sees_changes').eq('id', order.location_id).single()),
-        read('the business', businessRow, asServer.from('businesses').select('name, client_sees_changes').eq('id', businessId).single()),
+        read('the business', businessRow, asServer.from('businesses').select('name, client_sees_changes, time_zone').eq('id', businessId).single()),
         read('the addresses', z.array(z.object({ host: z.string() })), asServer.from('business_domains').select('host').eq('business_id', businessId).order('host').limit(1)),
         read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('order_id', source.orderId).eq('status', 'issued').order('revision', { ascending: false }).limit(1)),
       ])
 
       const chef = isChefEvent(source.event)
+      const driver = isDriverEvent(source.event)
       const members = asServer.from('memberships').select('id, role, language, email, phone, all_locations, membership_locations (location_id)').eq('business_id', businessId).is('removed_at', null)
       const people = chef
         ? order.placed_by
@@ -57,7 +77,9 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
               // Told only while they may still see the location.
               .filter((member) => member.all_locations || member.membership_locations.some((place) => place.location_id === order.location_id))
           : []
-        : await read('the office', memberRows, members.eq('role', 'admin'))
+        : driver
+          ? await driversFor(businessId)
+          : await read('the office', memberRows, members.eq('role', 'admin'))
       const ids = people.map((person) => person.id)
 
       const [defaults, preferences, allowances, addresses, templates] = await Promise.all([
@@ -74,6 +96,8 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         read('the wording', z.array(z.object({ event, channel, language, subject: z.string().nullable(), body: z.string() })), asServer.from('notification_templates').select('event, channel, language, subject, body').eq('business_id', businessId).eq('event', source.event)),
       ])
 
+      const driving = driver ? await truckOf(source.orderId, order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined, business.time_zone) : undefined
+
       const host = hosts[0]?.host
       const reference = encodeURIComponent(order.reference)
       const context: EventContext = {
@@ -87,9 +111,17 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           preferences: preferences.map((value) => ({ membershipId: value.membership_id, event: value.event, channel: value.channel, enabled: value.enabled })),
           allowances: allowances.map((value) => ({ locationId: value.location_id, event: value.event as ChefEvent, allowed: value.allowed })),
         },
-        facts: { business: business.name, reference: order.reference, location: location.name, date: order.delivery_date, ...(invoices[0] ? { invoice: invoices[0].number } : {}) },
+        facts: {
+          business: business.name,
+          reference: order.reference,
+          location: location.name,
+          date: order.delivery_date,
+          ...(invoices[0] ? { invoice: invoices[0].number } : {}),
+          ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}) } : {}),
+        },
         templates,
-        links: host ? { chef: `https://${host}/order/history?order=${reference}`, office: `https://${host}/office/orders/${reference}` } : {},
+        links: host ? { chef: `https://${host}/order/history?order=${reference}`, office: `https://${host}/office/orders/${reference}`, driver: `https://${host}/drive` } : {},
+        ...(driving ? { driving: { days: driving.days, timeZone: driving.timeZone, truck: driving.truck, ...(driving.lastTold ? { lastTold: driving.lastTold } : {}) } } : {}),
       }
       return context
     },
