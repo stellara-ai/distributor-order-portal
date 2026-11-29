@@ -350,7 +350,7 @@
     "back": "Back",
     "offline": "No connection. The list may be out of date, and orders can be invoiced once you are back online.",
     "status": {
-      "sent": "New",
+      "sent": "To invoice",
       "confirmed": "Invoiced",
       "delivered": "Delivered",
       "canceled": "Canceled"

@@ -350,7 +350,7 @@
     "back": "Atrás",
     "offline": "Sin conexión. La lista puede no estar al día; podrá facturar al volver la conexión.",
     "status": {
-      "sent": "Nuevo",
+      "sent": "Por facturar",
       "confirmed": "Facturado",
       "delivered": "Entregado",
       "canceled": "Cancelado"
