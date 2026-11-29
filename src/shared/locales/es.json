@@ -495,7 +495,6 @@
       "failed": "Factura no disponible."
     },
     "driverScreen": "Pantalla del chofer",
-    "skip": "Saltar",
     "queuePosition": "{at} de {total} por facturar",
     "invoicedCount": "1 facturado | {n} facturados",
     "withoutPrice": {

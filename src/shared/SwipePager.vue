@@ -29,8 +29,12 @@ const props = defineProps<{
   /** Past the last comes the first again, and before the first the last. */
   circular?: boolean
 }>()
-/** `turning`: pages are moving; whatever acts on the one on screen waits until it says false. */
-const emit = defineEmits<{ change: [key: string]; turning: [moving: boolean] }>()
+/**
+ * `turning`: pages are moving; whatever acts on the one on screen waits until it says false.
+ * `moved`: where the pages are, once a frame while they move: an item's index, between two while
+ * one turns (going round, the nearest).
+ */
+const emit = defineEmits<{ change: [key: string]; turning: [moving: boolean]; moved: [at: number] }>()
 defineSlots<{ default(props: { item: T; active: boolean }): unknown }>()
 
 const EDGE_PX = 24
@@ -156,7 +160,9 @@ function measure() {
   const element = viewport.value
   const width = pageWidth()
   if (!element || width === 0) return
-  const under = indexAt(Math.min(Math.max(Math.round(element.scrollLeft / width), 0), props.items.length - 1))
+  const place = Math.min(Math.max(element.scrollLeft / width, 0), props.items.length - 1)
+  emit('moved', round.value ? indexAt(Math.round(place)) : place)
+  const under = indexAt(Math.round(place))
   if (under !== heading) {
     direction = Math.sign(offset(heading, under))
     heading = under

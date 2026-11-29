@@ -495,7 +495,6 @@
       "failed": "Invoice not ready."
     },
     "driverScreen": "Driver screen",
-    "skip": "Skip",
     "queuePosition": "{at} of {total} to invoice",
     "invoicedCount": "{n} invoiced",
     "withoutPrice": {
