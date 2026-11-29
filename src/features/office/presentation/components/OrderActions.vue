@@ -5,7 +5,6 @@ import { useI18n } from 'vue-i18n'
 import { cancelAsked } from '@core/cancelRequest'
 import { hasSomethingToInvoice } from '@core/invoicing'
 import { orderHasChanges } from '@core/orderChanges'
-import { summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
@@ -133,7 +132,7 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
         <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
       </AsyncButton>
     </template>
-    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" :total="summarizeSentOrder(order).total" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
+    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable">
         <AsyncButton
