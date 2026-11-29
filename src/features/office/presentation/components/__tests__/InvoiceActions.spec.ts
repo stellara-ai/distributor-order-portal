@@ -8,17 +8,17 @@ import InvoiceActions from '../InvoiceActions.vue'
 
 enableAutoUnmount(afterEach)
 
-const actions = (invoice: InvoiceState) => mount(InvoiceActions, { props: { invoice, total: 80615 }, global: { plugins: [i18n] } })
+const actions = (invoice: InvoiceState) => mount(InvoiceActions, { props: { invoice }, global: { plugins: [i18n] } })
 
 describe('the invoice and Print', () => {
-  it.each<InvoiceState>([{ kind: 'loading' }, { kind: 'failed' }, { kind: 'ready', number: '5042', url: 'blob:1', open: 'https://files/5042.pdf' }])('says the total when $kind', (state) => {
-    expect(actions(state).text()).toContain('$806.15')
+  it.each<InvoiceState>([{ kind: 'loading' }, { kind: 'failed' }, { kind: 'ready', number: '5042', url: 'blob:1', open: 'https://files/5042.pdf' }])('leaves the total to the line above when $kind', (state) => {
+    expect(actions(state).text()).not.toContain('$')
   })
 
   it('names the invoice by its number and opens the PDF in the browser’s viewer', () => {
     const link = actions({ kind: 'ready', number: '5042', url: 'blob:1', open: 'https://files/5042.pdf' }).get('a')
     expect(link.attributes()).toMatchObject({ href: 'https://files/5042.pdf', target: '_blank', rel: 'noopener' })
-    expect(link.text()).toBe('Invoice 5042$806.15')
+    expect(link.text()).toBe('View invoice 5042')
   })
 
   it('prints that PDF', async () => {

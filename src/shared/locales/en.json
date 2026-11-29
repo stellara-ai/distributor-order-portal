@@ -343,7 +343,6 @@
     "confirmNext": "Invoice and next",
     "confirming": "Invoicing…",
     "nextToConfirm": "Next to invoice",
-    "progress": "{confirmed} of {total} invoiced",
     "allOrders": "All orders",
     "allCaughtUp": "No orders waiting to be invoiced.",
     "emptyFilter": "No orders here.",
@@ -351,7 +350,7 @@
     "back": "Back",
     "offline": "No connection. The list may be out of date, and orders can be invoiced once you are back online.",
     "status": {
-      "sent": "New",
+      "sent": "To invoice",
       "confirmed": "Invoiced",
       "delivered": "Delivered",
       "canceled": "Canceled"
@@ -441,8 +440,7 @@
     "readyEmpty": "Nothing ready. 1 order to review. | Nothing ready. {n} orders to review.",
     "showThem": "Show it | Show them",
     "setPrice": "Set price",
-    "confirmWithoutPrice": "Invoice without price",
-    "readyToConfirm": "1 ready to invoice | {n} ready to invoice",
+    "confirmWithoutPrice": "Invoice, no price",
     "deliveryTimes": {
       "title": "Delivery times",
       "intro": "The times chefs may ask for when they order. They always choose a day; a time is optional.",
@@ -489,14 +487,20 @@
       "offline": "Not sent. Check the connection."
     },
     "invoice": {
-      "open": "Invoice {number}",
+      "open": "View invoice {number}",
       "print": "Print",
       "printNumber": "Print invoice {number}",
       "loading": "Preparing…",
       "failed": "Invoice not ready."
     },
     "driverScreen": "Driver screen",
-    "skip": "Skip"
+    "queueCount": "{at} / {total}",
+    "queueSpoken": "Order {at} of {total} to invoice",
+    "withoutPrice": {
+      "title": "Invoice without a price?",
+      "body": "Lines with no price add nothing to the total. Once issued, the invoice is locked.",
+      "back": "Go back"
+    }
   },
   "prototype": {
     "title": "Prototype",

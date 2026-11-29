@@ -12,7 +12,6 @@ import { orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
 
-import { dayIn } from '@/shared/dates'
 import type { AppLocale } from '@/shared/i18n'
 import type { OfficeOrder } from '../../model'
 
@@ -148,18 +147,6 @@ export function batchTotals(orders: readonly OfficeOrder[]): { total: Cents; cli
     total: sumCents(orders.map((order) => summarizeSentOrder(order).total)),
     clients: new Set(orders.map((order) => order.location.clientName)).size,
   }
-}
-
-/**
- * The orders still to be delivered and how many of them the office has confirmed. A late
- * order counts, and still does on the day it is confirmed, so confirming it moves the count on.
- */
-export function progress(orders: readonly OfficeOrder[], today: IsoDate, timeZone: string): { confirmed: number; total: number } {
-  const confirmedToday = (order: OfficeOrder) => order.status === 'confirmed' && order.confirmedAt !== undefined && dayIn(order.confirmedAt, timeZone) === today
-  const ahead = orders.filter(
-    (order) => order.status !== 'delivered' && order.status !== 'canceled' && (order.deliveryDate >= today || isLate(order, today) || confirmedToday(order)),
-  )
-  return { confirmed: ahead.filter((order) => order.status === 'confirmed').length, total: ahead.length }
 }
 
 /** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, whether it was changed. */

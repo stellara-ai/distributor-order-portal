@@ -4,23 +4,22 @@ import { useI18n } from 'vue-i18n'
 
 import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
 
-import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../../model'
 
 /**
- * "Sent …", and under it "by María López", where the name opens how to reach her: on a phone, a
+ * Who sent it, "María López", where the name opens how to reach her: on a phone, a
  * sheet with Call and Email under the thumb; on a desk, a small card under the
  * line with the number and address written out to read or copy, since a desk
  * computer seldom places calls. Where she has no phone or email of her own, her
- * location's is offered, and the card says whose it is.
+ * location's is offered, and the card says whose it is. When it was sent is in the order's history,
+ * at its foot, with every other step.
  */
 const props = defineProps<{ order: OfficeOrder }>()
 
 const { t } = useI18n()
-const format = useFormat()
 const desk = useDesk()
 const cardId = useId()
 
@@ -84,23 +83,25 @@ const copyClass =
 
 <template>
   <div>
-    <p class="text-sm whitespace-nowrap text-muted">{{ t('office.sentAt', { time: format.dateTime(order.sentAt) }) }}</p>
-    <p class="flex items-baseline gap-1 text-sm text-muted">
-      <i18n-t keypath="office.sentBy" scope="global">
-        <template #name>
-          <button
-            v-if="reachable"
-            type="button"
-            class="-my-3.5 min-w-0 py-3.5 text-left font-semibold text-secondary-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
-            :aria-label="t('office.contact.open', { name: person.name })"
-            :aria-expanded="desk ? cardOpen : undefined"
-            :aria-controls="desk ? cardId : undefined"
-            :aria-haspopup="desk ? undefined : 'dialog'"
-            @click="openContact"
-          >{{ person.name }}</button>
-          <span v-else class="font-semibold text-ink [overflow-wrap:anywhere]">{{ person.name }}</span>
-        </template>
-      </i18n-t>
+    <!-- Just the name, marked by a person: who sent it goes without saying, and the mark says it can be pressed. -->
+    <p class="flex items-baseline text-sm">
+      <button
+        v-if="reachable"
+        type="button"
+        class="-my-3 inline-flex min-w-0 items-center gap-1.5 py-3 text-left font-semibold text-secondary-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
+        :aria-label="t('office.contact.open', { name: person.name })"
+        :aria-expanded="desk ? cardOpen : undefined"
+        :aria-controls="desk ? cardId : undefined"
+        :aria-haspopup="desk ? undefined : 'dialog'"
+        @click="openContact"
+      >
+        <AppIcon name="person" :size="16" />
+        <span class="min-w-0">{{ person.name }}</span>
+      </button>
+      <span v-else class="inline-flex min-w-0 items-center gap-1.5 font-semibold text-ink [overflow-wrap:anywhere]">
+        <AppIcon name="person" :size="16" class="text-muted" />
+        <span class="min-w-0">{{ person.name }}</span>
+      </span>
     </p>
 
     <!-- Desk: the number and address written out, to read, copy, or open in the computer's own apps. -->

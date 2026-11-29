@@ -343,7 +343,6 @@
     "confirmNext": "Facturar y seguir",
     "confirming": "Facturando…",
     "nextToConfirm": "Siguiente por facturar",
-    "progress": "{confirmed} de {total} facturados",
     "allOrders": "Todos los pedidos",
     "allCaughtUp": "No hay pedidos por facturar.",
     "emptyFilter": "No hay pedidos aquí.",
@@ -351,7 +350,7 @@
     "back": "Atrás",
     "offline": "Sin conexión. La lista puede no estar al día; podrá facturar al volver la conexión.",
     "status": {
-      "sent": "Nuevo",
+      "sent": "Por facturar",
       "confirmed": "Facturado",
       "delivered": "Entregado",
       "canceled": "Cancelado"
@@ -442,7 +441,6 @@
     "showThem": "Verlo | Verlos",
     "setPrice": "Poner precio",
     "confirmWithoutPrice": "Facturar sin precio",
-    "readyToConfirm": "1 listo para facturar | {n} listos para facturar",
     "deliveryTimes": {
       "title": "Horas de entrega",
       "intro": "Las horas que los chefs pueden pedir al ordenar. Siempre eligen un día; la hora es opcional.",
@@ -489,14 +487,20 @@
       "offline": "No se envió. Revise la conexión."
     },
     "invoice": {
-      "open": "Factura {number}",
+      "open": "Ver factura {number}",
       "print": "Imprimir",
       "printNumber": "Imprimir la factura {number}",
       "loading": "Preparando…",
       "failed": "Factura no disponible."
     },
     "driverScreen": "Pantalla del chofer",
-    "skip": "Saltar"
+    "queueCount": "{at} / {total}",
+    "queueSpoken": "Pedido {at} de {total} por facturar",
+    "withoutPrice": {
+      "title": "¿Facturar sin precio?",
+      "body": "Las líneas sin precio no suman al total. Una vez emitida, la factura queda cerrada.",
+      "back": "Volver"
+    }
   },
   "prototype": {
     "title": "Prototipo",

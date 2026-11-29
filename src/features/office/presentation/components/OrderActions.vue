@@ -5,10 +5,10 @@ import { useI18n } from 'vue-i18n'
 import { cancelAsked } from '@core/cancelRequest'
 import { hasSomethingToInvoice } from '@core/invoicing'
 import { orderHasChanges } from '@core/orderChanges'
-import { summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
+import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 import type { OfficeOrder } from '../../model'
 import type { InvoiceState } from '../../model/invoice'
 import CancelQuestion from './CancelQuestion.vue'
@@ -20,9 +20,10 @@ import UndoQuestion from './UndoQuestion.vue'
 import { useUndoWindow } from './useUndoWindow'
 
 /**
- * What the office can do with the open order, the same on every screen: invoice it, in
- * one press that says when a price is missing; or answer the kitchen's cancel request
- * first. An invoiced order can be taken back for a while, and asks for a price it lacks; after that
+ * What the office can do with the open order, the same on every screen: invoice it in one
+ * press; or, when something on it has no price, set that price first (the main button opens the
+ * line), with invoicing it as it is a second, smaller choice that asks before it issues anything,
+ * since an issued invoice is locked; or answer the kitchen's cancel request first. An invoiced order can be taken back for a while, and asks for a price it lacks; after that
  * its invoice, with its total, takes the place of all that. Otherwise, where the order stands.
  */
 const props = defineProps<{
@@ -45,23 +46,17 @@ const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: []; pri
 const { t } = useI18n()
 const question = useTemplateRef('question')
 const undoQuestion = useTemplateRef('undoQuestion')
+const withoutPrice = useTemplateRef('withoutPrice')
 const undoable = useUndoWindow(() => props.order)
 
 const asked = computed(() => cancelAsked(props.order))
 const unpriced = computed(() => needsALook(props.order))
 const nothing = computed(() => !hasSomethingToInvoice(props.order))
 
-const label = computed(() => {
-  if (unpriced.value) return t('office.confirmWithoutPrice')
-  return orderHasChanges(props.order) ? t('office.confirmWithChanges') : t('office.confirmShort')
-})
-const style = computed(() => {
-  if (unpriced.value) return `${props.late ? 'border border-waiting-edge bg-chosen text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'} @max-[22rem]/app:text-base`
-  return props.late ? 'border border-brand-edge bg-chosen text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'
-})
-const spoken = computed(() =>
-  props.confirming || orderHasChanges(props.order) || unpriced.value ? undefined : t('office.confirmNext'),
-)
+const label = computed(() => (orderHasChanges(props.order) ? t('office.confirmWithChanges') : t('office.confirmShort')))
+const style = computed(() => (props.late ? 'border border-brand-edge bg-chosen text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'))
+const priceStyle = computed(() => (props.late ? 'border border-waiting-edge bg-chosen text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'))
+const spoken = computed(() => (props.confirming || orderHasChanges(props.order) ? undefined : t('office.confirmNext')))
 </script>
 
 <template>
@@ -91,7 +86,38 @@ const spoken = computed(() =>
     </template>
     <template v-else-if="order.status === 'sent'">
       <p v-if="nothing" class="mb-2 text-center text-sm font-semibold text-waiting">{{ t('office.nothingToInvoice') }}</p>
+      <!-- Something has no price: pricing it is the main button; invoicing it as it is sits beside it
+           and asks first. One row, the same height as Invoice alone, so the bar never changes size. -->
+      <div v-if="unpriced && !nothing" class="flex gap-2 @max-[20rem]/app:flex-col-reverse">
+        <AsyncButton
+          class="raised pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-lg border border-key-edge bg-key px-3 text-base leading-tight font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
+          :busy="confirming"
+          :disabled="disabled"
+          :label="t('office.confirmWithoutPrice')"
+          :busy-label="t('office.confirming')"
+          @click="withoutPrice?.open()"
+        />
+        <button
+          type="button"
+          class="raised pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-lg px-3 text-base leading-tight font-normal hc:font-semibold disabled:bg-well disabled:text-faint"
+          :class="priceStyle"
+          :disabled="disabled || confirming"
+          @click="firstLineToLook()?.click()"
+        >
+          {{ t('office.setPrice') }}
+        </button>
+        <ConfirmSheet
+          ref="withoutPrice"
+          :title="t('office.withoutPrice.title')"
+          :body="t('office.withoutPrice.body')"
+          :action-label="t('office.confirmWithoutPrice')"
+          :safe-label="t('office.withoutPrice.back')"
+          :destructive="false"
+          @confirm="emit('confirm')"
+        />
+      </div>
       <AsyncButton
+        v-else
         class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
         :class="style"
         :busy="confirming"
@@ -101,12 +127,12 @@ const spoken = computed(() =>
         @click="emit('confirm')"
       >
         <!-- The arrow says "and next". A phone has room only for the short label; wider, it says the order was changed. -->
-        <span v-if="label !== t('office.confirmShort') && !unpriced" class="max-sm:hidden">{{ label }}</span>
-        <span :class="label !== t('office.confirmShort') && !unpriced ? 'sm:hidden' : ''">{{ unpriced ? label : t('office.confirmShort') }}</span>
+        <span v-if="label !== t('office.confirmShort')" class="max-sm:hidden">{{ label }}</span>
+        <span :class="label !== t('office.confirmShort') ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
         <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
       </AsyncButton>
     </template>
-    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" :total="summarizeSentOrder(order).total" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
+    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable">
         <AsyncButton
