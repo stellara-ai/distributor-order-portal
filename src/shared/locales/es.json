@@ -890,6 +890,30 @@
     "empty": "Nada todavía",
     "emptyHint": "Aquí verá los avisos de sus pedidos.",
     "unread": "Sin leer:",
-    "many": "9+"
+    "many": "9+",
+    "choices": {
+      "title": "Avisos",
+      "failed": "No se guardó. Intente de nuevo.",
+      "lockedHint": "La app siempre muestra los avisos de la oficina.",
+      "channels": {
+        "in_app": "App",
+        "email": "Correo",
+        "push": "Teléfono",
+        "sms": "Texto",
+        "whatsapp": "WhatsApp"
+      },
+      "events": {
+        "order_new": "Pedido nuevo",
+        "order_changed_by_chef": "Cambio del chef",
+        "cancel_requested": "Pide cancelar",
+        "order_not_invoiced": "Sin facturar a tiempo",
+        "delivery_signed": "Entrega firmada",
+        "order_confirmed": "Pedido confirmado",
+        "order_changed_by_office": "Cambio de la oficina",
+        "delivery_moved": "Día de entrega cambiado",
+        "order_delivered": "Entregado",
+        "cancel_answered": "Respuesta a cancelar"
+      }
+    }
   }
 }

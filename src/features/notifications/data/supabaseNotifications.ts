@@ -15,6 +15,8 @@ const rows = z.array(
   }),
 )
 
+const choices = z.object({ choices: z.array(z.object({ event: z.string(), channel: z.string(), on: z.boolean(), locked: z.boolean() })) })
+
 /** Reads through row-level security, which shows each person only their own; marks read through the use case. */
 export function createSupabaseNotifications(): NotificationsSource {
   return {
@@ -34,6 +36,12 @@ export function createSupabaseNotifications(): NotificationsSource {
     },
     async markRead(which) {
       await callUseCase('notifications', 'markRead', which === 'all' ? { all: true } : { ids: which })
+    },
+    async myChoices() {
+      return choices.parse(await callUseCase('notifications', 'myChoices', {})).choices
+    },
+    async setChoice(choice) {
+      return choices.parse(await callUseCase('notifications', 'setChoice', choice)).choices
     },
     listen: (changed) => onRowsChanged('notifications', changed, 'INSERT'),
   }

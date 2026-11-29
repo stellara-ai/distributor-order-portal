@@ -8,8 +8,10 @@ import { officeSourceKey } from '@/features/office/data/source'
 import { createOfficePrototypeSource } from '@/features/office/prototype/officePrototypeSource'
 import { notificationsSourceKey } from '@/features/notifications/data/source'
 import NotificationBell from '@/features/notifications/presentation/views/NotificationBell.vue'
+import NotificationChoices from '@/features/notifications/presentation/views/NotificationChoices.vue'
 import { createNotificationsPrototypeSource } from '@/features/notifications/prototype/notificationsPrototypeSource'
 import { notificationBellKey } from '@/shared/notificationBell'
+import { notificationChoicesKey } from '@/shared/notificationChoices'
 import { orderingSourceKey } from '@/features/ordering/data/source'
 import { createPrototypeSource } from '@/features/ordering/prototype/prototypeSource'
 import type { DatasetId } from './fixtures'
@@ -37,6 +39,7 @@ provide(
 )
 provide(notificationsSourceKey, createNotificationsPrototypeSource())
 provide(notificationBellKey, NotificationBell)
+provide(notificationChoicesKey, NotificationChoices)
 provide(drivingSourceKey, createDrivingPrototypeSource(props.dataset, { isOffline: props.isOffline }))
 </script>
 

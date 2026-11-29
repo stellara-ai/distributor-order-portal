@@ -114,10 +114,47 @@ export function onByDefault(event: NotificationEvent, role: Role, channel: Chann
 }
 
 /** A person's channel: their own choice, else the default. The office's in-app list always has every office event. */
-export function channelOn(person: Person, event: NotificationEvent, channel: Channel, defaults: readonly BusinessDefault[], preferences: readonly Preference[]): boolean {
+export function channelOn(person: Pick<Person, 'membershipId' | 'role'>, event: NotificationEvent, channel: Channel, defaults: readonly BusinessDefault[], preferences: readonly Preference[]): boolean {
   if (channel === 'in_app' && !isChefEvent(event)) return true
   const own = preferences.find((value) => value.membershipId === person.membershipId && value.event === event && value.channel === channel)
   return own?.enabled ?? onByDefault(event, person.role, channel, defaults)
+}
+
+/** The channels a person may choose now: those the app can send on. Push and texts join as their senders do. */
+export const offeredChannels: readonly Channel[] = ['in_app', 'email']
+
+/** One switch a person sees: an event on a channel, on or off for them, and whether it is theirs to change. */
+export interface Choice {
+  event: NotificationEvent
+  channel: Channel
+  on: boolean
+  /** The office's in-app list always has every office event. */
+  locked: boolean
+}
+
+/** A chef's location, and whether it shows its chefs the history of changes. */
+export interface ChefPlace {
+  id: string
+  seesChanges: boolean
+}
+
+/**
+ * What a person may choose, and how each stands for them now: the office every office event; a chef
+ * the chef events the business allows at one of their locations at least; a driver nothing yet.
+ */
+export function choicesFor(
+  person: Pick<Person, 'membershipId' | 'role'>,
+  places: readonly ChefPlace[],
+  allowances: readonly Allowance[],
+  defaults: readonly BusinessDefault[],
+  preferences: readonly Preference[],
+  offered: readonly Channel[] = offeredChannels,
+): Choice[] {
+  const events: readonly NotificationEvent[] =
+    person.role === 'admin' ? officeEvents : person.role === 'client' ? chefEvents.filter((event) => places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges))) : []
+  return events.flatMap((event) =>
+    offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' && !isChefEvent(event) })),
+  )
 }
 
 const where = (person: Person, channel: Channel): string | undefined | null =>

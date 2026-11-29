@@ -890,6 +890,30 @@
     "empty": "Nothing yet",
     "emptyHint": "Order updates show up here.",
     "unread": "Unread:",
-    "many": "9+"
+    "many": "9+",
+    "choices": {
+      "title": "Notifications",
+      "failed": "Not saved. Try again.",
+      "lockedHint": "The app always shows the office's notifications.",
+      "channels": {
+        "in_app": "App",
+        "email": "Email",
+        "push": "Phone",
+        "sms": "Text",
+        "whatsapp": "WhatsApp"
+      },
+      "events": {
+        "order_new": "New order",
+        "order_changed_by_chef": "Chef's change",
+        "cancel_requested": "Cancel asked",
+        "order_not_invoiced": "Not invoiced in time",
+        "delivery_signed": "Delivery signed",
+        "order_confirmed": "Order confirmed",
+        "order_changed_by_office": "Office's change",
+        "delivery_moved": "Delivery day moved",
+        "order_delivered": "Delivered",
+        "cancel_answered": "Cancel answered"
+      }
+    }
   }
 }

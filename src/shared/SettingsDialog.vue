@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { AppLocale } from '@/shared/i18n'
 import type { Appearance, TextSize } from '@/shared/appearance'
 import { type StartView, usePreferencesStore } from '@/shared/preferences'
+import { useNotificationChoices } from '@/shared/notificationChoices'
 import SheetDialog from '@/shared/SheetDialog.vue'
 
 /** The person's own choices: the screen language and the list ordering opens on. */
@@ -14,6 +15,8 @@ const preferences = usePreferencesStore()
 defineProps<{ showStartView?: boolean }>()
 
 const sheet = useTemplateRef('sheet')
+/** The person's notification switches, where the app gives them (not in a demo without them). */
+const choices = useNotificationChoices()
 
 function open() {
   sheet.value?.open()
@@ -119,6 +122,7 @@ function startViewLabel(view: StartView): string {
         </div>
         <p class="mt-2 text-sm text-muted">{{ t('settings.openOnHint') }}</p>
       </fieldset>
+      <component :is="choices" v-if="choices" />
       <slot :close="() => sheet?.close()" />
     </div>
   </SheetDialog>

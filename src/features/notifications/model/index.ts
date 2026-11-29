@@ -25,3 +25,11 @@ export function pathOf(link: string | undefined): string | undefined {
     return undefined
   }
 }
+
+/** One switch in Preferences: an event on a channel, on or off for this person, and whether it is theirs to change. */
+export interface NotificationChoice {
+  event: string
+  channel: string
+  on: boolean
+  locked: boolean
+}
