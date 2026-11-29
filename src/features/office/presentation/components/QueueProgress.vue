@@ -25,11 +25,12 @@ const total = computed(() => invoiced + waiting)
 const said = computed(() => (position ? t('office.queuePosition', { at: position, total: waiting }) : t('office.progress', { confirmed: invoiced, total: invoiced })))
 const done = computed(() => t('office.invoicedCount', invoiced))
 const filled = computed(() => (total.value === 0 ? 0 : (invoiced / total.value) * 100))
-/** The middle of the order on screen's share of the bar. */
+/** The order on screen along what is left: the first waiting sits where the green ends, the last at the bar's end. */
 const dot = computed(() => {
   if (!position || total.value === 0) return undefined
+  if (waiting === 1) return 100
   const place = Math.min(Math.max(at ?? position - 1, 0), waiting - 1)
-  return ((invoiced + place + 0.5) / total.value) * 100
+  return filled.value + (100 - filled.value) * (place / (waiting - 1))
 })
 /** While a swipe moves the dot it follows the finger; otherwise it glides to its place. */
 const tracking = computed(() => at !== undefined)
@@ -51,14 +52,14 @@ const tracking = computed(() => at !== undefined)
       :aria-valuetext="position ? `${said} · ${done}` : said"
     >
       <div
-        class="h-full rounded-full bg-ok motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-(--ease-out-premium)"
+        class="h-full rounded-full bg-ok motion-safe:transition-[width] motion-safe:duration-500 motion-safe:ease-drawer"
         :style="{ width: `${waiting === 0 ? 100 : filled}%` }"
       />
       <div
         v-if="dot !== undefined"
         data-dot
         class="pointer-events-none absolute inset-0"
-        :class="tracking ? '' : 'motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-(--ease-out-premium)'"
+        :class="tracking ? '' : 'motion-safe:transition-transform motion-safe:duration-500 motion-safe:ease-drawer'"
         :style="{ transform: `translateX(${dot}%)` }"
       >
         <span class="absolute top-1/2 left-0 size-3.5 -translate-1/2 rounded-full bg-brand ring-2 ring-chosen" />

@@ -94,7 +94,7 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
       <!-- Something has no price: pricing it comes first; invoicing it as it is asks first. The
            choice opens and closes above the main button, so the bar grows and shrinks, never jumps. -->
       <div
-        class="grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-200 motion-safe:ease-(--ease-out-premium)"
+        class="grid motion-safe:transition-[grid-template-rows,opacity] motion-safe:duration-500 motion-safe:ease-drawer"
         :class="pricing ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'"
         :inert="!pricing"
       >
@@ -130,10 +130,10 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
         @click="pricing ? firstLineToLook()?.click() : emit('confirm')"
       >
         <span class="grid">
-          <span class="col-start-1 row-start-1 inline-flex items-center justify-center motion-safe:transition-opacity motion-safe:duration-150" :class="pricing ? '' : 'opacity-0'" :aria-hidden="!pricing">
+          <span class="col-start-1 row-start-1 inline-flex items-center justify-center motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-drawer" :class="pricing ? '' : 'opacity-0'" :aria-hidden="!pricing">
             {{ t('office.setPrice') }}
           </span>
-          <span class="col-start-1 row-start-1 inline-flex items-center justify-center motion-safe:transition-opacity motion-safe:duration-150" :class="pricing ? 'opacity-0' : ''" :aria-hidden="pricing">
+          <span class="col-start-1 row-start-1 inline-flex items-center justify-center motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-drawer" :class="pricing ? 'opacity-0' : ''" :aria-hidden="pricing">
             <!-- A phone has room only for the short label; wider, it says the order was changed. -->
             <span v-if="label !== t('office.confirmShort')" class="max-sm:hidden">{{ label }}</span>
             <span :class="label !== t('office.confirmShort') ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>

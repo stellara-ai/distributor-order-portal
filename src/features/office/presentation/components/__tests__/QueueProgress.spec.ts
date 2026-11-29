@@ -23,9 +23,12 @@ describe('the queue’s progress', () => {
     expect(fill(bar({ invoiced: 2, waiting: 6, position: 5 }))).toContain('width: 25%')
   })
 
-  it('puts the dot on the order on screen, among the day’s orders in the order of work', () => {
-    // 2 invoiced, then 6 waiting: the 3rd waiting is the 5th of 8, its middle at 56.25%.
-    expect(dot(bar({ invoiced: 2, waiting: 6, position: 3 }))).toContain('translateX(56.25%)')
+  it('puts the dot on the order on screen, from where the green ends to the end of the bar', () => {
+    // 2 invoiced of 8 fill 25%; the 6 waiting spread from there to the end.
+    expect(dot(bar({ invoiced: 2, waiting: 6, position: 1 }))).toContain('translateX(25%)')
+    expect(dot(bar({ invoiced: 2, waiting: 6, position: 3 }))).toContain('translateX(55%)')
+    expect(dot(bar({ invoiced: 2, waiting: 6, position: 6 }))).toContain('translateX(100%)')
+    expect(dot(bar({ invoiced: 7, waiting: 1, position: 1 }))).toContain('translateX(100%)')
   })
 
   it('moves the dot with a swipe, between two orders while it turns', () => {

@@ -135,6 +135,8 @@
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
+  /* The sheets' own curve (Vaul): steep at first, then a long gentle settle. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --motion-fast: 120ms;
   --motion-enter: 220ms;
 }
