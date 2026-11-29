@@ -10,7 +10,7 @@ import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import type { OfficeOrder } from '../../model'
-import { isLate, isReady, needsPrice, orderFlags, otherFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
+import { isLate, isReady, needsPrice, orderFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 
 /**
@@ -30,8 +30,6 @@ const props = defineProps<{
   today: IsoDate | undefined
   /** True in the views that mix statuses: the Status heading then sorts by it. */
   showStatus: boolean
-  /** Under All, a new order says so; elsewhere its button does. */
-  showNew: boolean
   /** Without a connection a row's Confirm is off, as the open order's is. */
   online: boolean
   /** "Confirm all" is running: the rows wait for it. */
@@ -62,8 +60,9 @@ function sorts(key: SortKey): boolean {
   return key !== 'status' || props.showStatus
 }
 
+/** Every order says where it stands, in every view, as on the phone. */
 function flagsOf(order: OfficeOrder) {
-  return props.showNew ? orderFlags(order, props.today) : otherFlags(order, props.today)
+  return orderFlags(order, props.today)
 }
 
 function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {

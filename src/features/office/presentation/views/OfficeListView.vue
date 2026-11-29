@@ -14,7 +14,7 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterIn, filterOrders, type InboxFilter, isLate, otherFlags, sortOrders } from '../components/inbox'
+import { filterIn, filterOrders, type InboxFilter, isLate, orderFlags, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderFlags from '../components/OrderFlags.vue'
 import { useOffice } from './useOffice'
@@ -108,7 +108,7 @@ const view = computed(() =>
           <!-- A canceled order's total is not money coming in. -->
           <span class="tabular self-start" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-figure'">{{ format.money(summarizeSentOrder(order).total) }}</span>
           <AppIcon name="chevron-right" :size="20" class="col-start-3 row-span-2 row-start-1 text-muted" />
-          <OrderFlags class="col-span-2 mt-1.5" :flags="otherFlags(order, office.today.value)" />
+          <OrderFlags class="col-span-2 mt-1.5" :flags="orderFlags(order, office.today.value)" />
         </a>
       </li>
     </ul>

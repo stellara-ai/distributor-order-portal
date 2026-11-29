@@ -46,8 +46,7 @@ const props = defineProps<{
   numberInTitle?: boolean
   /** Its recorded steps, where read. */
   records?: readonly HistoryRecord[]
-  /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). In the
-   * queue every order is to invoice, so it does not say so; what needs a look still shows. */
+  /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). */
   place?: { at: number; total: number }
 }>()
 const emit = defineEmits<{ move: [day: IsoDate] }>()
@@ -58,7 +57,7 @@ const editor = ref<InstanceType<typeof LineEditor>>()
 const contact = useTemplateRef('contact')
 
 const summary = computed(() => summarizeSentOrder(props.order))
-const flags = computed(() => orderFlags(props.order, props.today).filter((flag) => !(props.place && flag === 'sent')))
+const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
 const editable = computed(() => canChangeOrder(props.order))
 
@@ -123,7 +122,7 @@ function rowKey(row: EditorLine): string {
           {{ order.location.clientName }}<template v-if="!numberInTitle">{{ t('order.summary.separator') }}<span class="font-strong whitespace-nowrap text-ink">{{ t('office.orderRef', { reference: order.reference }) }}</span></template>
         </p>
         <SenderContact ref="contact" :order="order" />
-        <OrderFlags v-if="flags.length > 0" class="mt-2" :flags="flags" />
+        <OrderFlags class="mt-2" :flags="flags" />
       </div>
     </header>
 

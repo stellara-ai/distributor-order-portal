@@ -179,7 +179,3 @@ function wasChanged(order: OfficeOrder): boolean {
   return (order.status === 'sent' || order.status === 'confirmed') && (orderHasChanges(order) || order.moved !== undefined)
 }
 
-/** The flags without New, for the lists: a row's Invoice or Review already says it. */
-export function otherFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
-  return orderFlags(order, today).filter((flag) => flag !== 'sent')
-}
