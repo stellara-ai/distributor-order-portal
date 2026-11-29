@@ -19,6 +19,19 @@ function pager(current: string, circular = false) {
 const pages = (wrapper: ReturnType<typeof pager>) => wrapper.findAll('.flex.items-start > div')
 
 describe('the swipe pager', () => {
+  it('builds only the pages within reach of a long list, so a phone never runs out of memory', () => {
+    const many = Array.from({ length: 212 }, (_, index) => ({ reference: String(index) }))
+    const wrapper = mount(SwipePager<{ reference: string }>, {
+      props: { items: many, keyOf: (order: { reference: string }) => order.reference, current: '100' },
+      slots: { default: ({ item }: { item: { reference: string } }) => h('p', item.reference) },
+      attachTo: document.body,
+    })
+    const all = wrapper.findAll('.flex.items-start > div')
+    expect(all).toHaveLength(212)
+    expect(all.filter((page) => page.classes().some((name) => name.includes('translate3d'))).length).toBeLessThanOrEqual(7)
+    expect(all.filter((page) => page.element.childElementCount > 0).length).toBeLessThanOrEqual(7)
+  })
+
   it('keeps a page for every item but draws only the one on screen and two either side', () => {
     const wrapper = pager('d')
     expect(pages(wrapper)).toHaveLength(7)
