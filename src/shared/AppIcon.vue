@@ -42,6 +42,7 @@ export type IconName =
   | 'download'
   | 'share'
   | 'bell'
+  | 'person'
 
 defineProps<{ name: IconName; size?: number }>()
 
@@ -61,6 +62,7 @@ const paths: Record<IconName, string[]> = {
   note: ['M5 4h14v12l-4 4H5z', 'M15 20v-4h4', 'M8 9h8', 'M8 13h5'],
   'arrow-up': ['M12 19V5', 'M6 11l6-6 6 6'],
   'arrow-down': ['M12 5v14', 'M6 13l6 6 6-6'],
+  person: ['M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8z', 'M4.5 20a7.5 7.5 0 0 1 15 0'],
   phone: ['M6 3.5h3l1.8 4.5-2.3 1.4a11 11 0 0 0 6.1 6.1l1.4-2.3 4.5 1.8v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5.5a2 2 0 0 1 2-2z'],
   mail: ['M4 6h16v12H4z', 'M4 7l8 6 8-6'],
   copy: ['M9 9h10v10H9z', 'M5 15V5h10'],

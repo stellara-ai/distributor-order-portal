@@ -83,19 +83,25 @@ const copyClass =
 
 <template>
   <div>
-    <!-- Just the name: who sent it goes without saying. -->
+    <!-- Just the name, marked by a person: who sent it goes without saying, and the mark says it can be pressed. -->
     <p class="flex items-baseline text-sm">
       <button
         v-if="reachable"
         type="button"
-        class="-my-3.5 min-w-0 py-3.5 text-left font-semibold text-secondary-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
+        class="-my-3 inline-flex min-w-0 items-center gap-1.5 py-3 text-left font-semibold text-secondary-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
         :aria-label="t('office.contact.open', { name: person.name })"
         :aria-expanded="desk ? cardOpen : undefined"
         :aria-controls="desk ? cardId : undefined"
         :aria-haspopup="desk ? undefined : 'dialog'"
         @click="openContact"
-      >{{ person.name }}</button>
-      <span v-else class="font-semibold text-ink [overflow-wrap:anywhere]">{{ person.name }}</span>
+      >
+        <AppIcon name="person" :size="16" />
+        <span class="min-w-0">{{ person.name }}</span>
+      </button>
+      <span v-else class="inline-flex min-w-0 items-center gap-1.5 font-semibold text-ink [overflow-wrap:anywhere]">
+        <AppIcon name="person" :size="16" class="text-muted" />
+        <span class="min-w-0">{{ person.name }}</span>
+      </span>
     </p>
 
     <!-- Desk: the number and address written out, to read, copy, or open in the computer's own apps. -->
