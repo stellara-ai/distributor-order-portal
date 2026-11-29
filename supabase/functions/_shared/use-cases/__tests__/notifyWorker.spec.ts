@@ -148,3 +148,41 @@ describe('the notification worker', () => {
     expect(claim).not.toHaveBeenCalled()
   })
 })
+
+describe('telling drivers', () => {
+  const lines = [{ productId: 'a', quantity: 3, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } }]
+  const driverContext = (driving: Partial<NonNullable<EventContext['driving']>> = {}): EventContext => ({
+    ...context({ people: [{ membershipId: 'driver', role: 'driver', language: 'es', email: 'driver@example.com', phone: null }] }),
+    facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', lines },
+    links: { driver: 'https://order.example.com/drive' },
+    driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3', ...driving },
+  })
+  const pending = (event: string) => async () => [{ id: 20, event: event as 'driver_order_new', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'chef', details: {} }]
+
+  it('tells them of a new order for today, with its lines, in their language, linked to their screen', async () => {
+    store.pendingEvents = pending('driver_order_new')
+    store.contextOf = async () => driverContext()
+    await run()
+    expect(added.map((row) => [row.membershipId, row.channel])).toEqual([['driver', 'in_app']])
+    expect(added[0]?.payload).toMatchObject({ title: 'Pedido nuevo 1035 para el sáb, 28 de nov', body: 'Main Kitchen, sáb, 28 de nov:\n3 Caja · Tomates roma', link: 'https://order.example.com/drive', truck: 'a:3' })
+    expect(expanded).toEqual([20])
+  })
+
+  it('tells them nothing of an order for later in the week, and marks it done', async () => {
+    store.pendingEvents = pending('driver_order_new')
+    store.contextOf = async () => driverContext({ days: ['2026-12-02', undefined] })
+    await run()
+    expect(added).toEqual([])
+    expect(expanded).toEqual([20])
+  })
+
+  it('tells them nothing when a change leaves the truck as they were told, such as a price', async () => {
+    store.pendingEvents = pending('driver_order_changed')
+    store.contextOf = async () => driverContext({ lastTold: 'a:3' })
+    await run()
+    expect(added).toEqual([])
+    store.contextOf = async () => driverContext({ lastTold: 'a:2' })
+    await run()
+    expect(added.map((row) => row.event)).toEqual(['driver_order_changed'])
+  })
+})

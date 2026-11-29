@@ -5,11 +5,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { channels, chefEvents, officeEvents } from '../core/notifications.ts'
+import { allEvents, channels, chefEvents } from '../core/notifications.ts'
 import type { ChoiceContext, NotificationStore } from '../use-cases/notifications.ts'
 import { rowsOf } from './orderTables.ts'
 
-const event = z.enum([...chefEvents, ...officeEvents])
+const event = z.enum(allEvents)
 const channel = z.enum(channels)
 const role = z.enum(['admin', 'driver', 'client'])
 

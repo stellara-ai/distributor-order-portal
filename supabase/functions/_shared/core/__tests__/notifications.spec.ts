@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { type Audience, chefMayHear, choicesFor, dedupeKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
+import { type Audience, chefMayHear, choicesFor, dedupeKey, inDriverWindow, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
 
 const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null })
 const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100' }
@@ -186,7 +186,47 @@ describe('a person’s own choices', () => {
     expect(on(choicesFor({ membershipId: 'o', role: 'admin' }, [], [], defaults, mine), 'order_new', 'email')?.on).toBe(false)
   })
 
-  it('give a driver nothing to choose yet', () => {
-    expect(choicesFor({ membershipId: 'd', role: 'driver' }, [], [], [], [])).toEqual([])
+  it('give a driver the driver events, in the app on by default and theirs to turn off', () => {
+    const choices = choicesFor({ membershipId: 'd', role: 'driver' }, [], [], [], [])
+    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved']))
+    expect(on(choices, 'driver_order_new', 'in_app')).toMatchObject({ on: true, locked: false })
+    expect(on(choices, 'driver_order_new', 'email')).toMatchObject({ on: false, locked: false })
+  })
+})
+
+describe('what drivers hear of', () => {
+  const zone = 'America/New_York'
+  // Ten at night of the 28th in New York: today is the 28th, tomorrow the 29th.
+  const night = new Date('2026-11-29T03:00:00Z')
+
+  it('orders for today or tomorrow where the business is, or moved from one of them', () => {
+    expect(inDriverWindow(['2026-11-28'], zone, night)).toBe(true)
+    expect(inDriverWindow(['2026-11-29'], zone, night)).toBe(true)
+    expect(inDriverWindow(['2026-11-30'], zone, night)).toBe(false)
+    expect(inDriverWindow(['2026-12-03', '2026-11-29'], zone, night)).toBe(true)
+    expect(inDriverWindow(['2026-12-03', undefined], zone, night)).toBe(false)
+  })
+
+  it('know a truck by its lines and quantities, never by prices or their order', () => {
+    const line = (productId: string, quantity: number) => ({ productId, quantity, name: { en: productId, es: productId }, unit: { en: 'Case', es: 'Caja' } })
+    expect(truckKey([line('a', 3), line('b', 2)])).toBe(truckKey([line('b', 2), line('a', 3)]))
+    expect(truckKey([line('a', 3)])).not.toBe(truckKey([line('a', 4)]))
+    expect(truckKey([line('a', 3), line('b', 0)])).toBe(truckKey([line('a', 3)]))
+  })
+
+  it('hear of a run of changes once, five minutes after the last', () => {
+    const at = (minutes: number) => new Date(night.getTime() - minutes * 60_000).toISOString()
+    const { ready, replaced, waiting } = readyEvents(
+      [
+        { id: 1, event: 'driver_order_changed', orderId: 'o', createdAt: at(9) },
+        { id: 2, event: 'driver_order_changed', orderId: 'o', createdAt: at(6) },
+        { id: 3, event: 'order_changed_by_office', orderId: 'o', createdAt: at(6) },
+        { id: 4, event: 'driver_order_new', orderId: 'p', createdAt: at(1) },
+      ],
+      night,
+    )
+    expect(ready.map((event) => event.id)).toEqual([2, 3, 4])
+    expect(replaced.map((event) => event.id)).toEqual([1])
+    expect(waiting).toEqual([])
   })
 })

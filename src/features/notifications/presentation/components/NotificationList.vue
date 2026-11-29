@@ -36,7 +36,7 @@ const { dateTime } = useFormat()
           <span class="block [overflow-wrap:anywhere]" :class="notification.read ? 'font-normal' : 'font-semibold'">
             <span v-if="!notification.read" class="sr-only">{{ t('notifications.unread') }} </span>{{ notification.title }}
           </span>
-          <span class="mt-0.5 block text-sm text-muted [overflow-wrap:anywhere]">{{ notification.body }}</span>
+          <span class="mt-0.5 block text-sm whitespace-pre-line text-muted [overflow-wrap:anywhere]">{{ notification.body }}</span>
           <span class="tabular mt-1 block text-xs text-muted">{{ dateTime(notification.createdAt) }}</span>
         </span>
         <!-- On a phone the arrow says the row opens a screen; a desk opens it in place, so it shows none. -->

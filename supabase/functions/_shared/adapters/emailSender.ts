@@ -78,7 +78,7 @@ function notificationEmail({ title, body, link, open, why }: NotificationEmail):
     content: [
       '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d1d1f;background-color:#ffffff;max-width:480px;margin:0 auto;padding:24px;">',
       `<p style="font-size:18px;font-weight:bold;margin:0 0 8px;">${escape(title)}</p>`,
-      `<p style="font-size:16px;margin:0;">${escape(body)}</p>`,
+      `<p style="font-size:16px;margin:0;white-space:pre-line;">${escape(body)}</p>`,
       button,
       `<p style="font-size:13px;color:#6e6e73;margin:24px 0 0;">${escape(why)}</p>`,
       '</div>',
