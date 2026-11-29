@@ -253,7 +253,6 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :delivery-label="(date) => office.deliveryLabel(date)"
             :today="office.today.value"
             :show-status="filter === 'confirmed' || filter === 'all'"
-            :show-new="filter === 'all'"
             :online="office.online.value"
             :batching="office.confirmingMany.value"
             @select="select"
