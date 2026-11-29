@@ -1,6 +1,6 @@
 import { inject, type InjectionKey } from 'vue'
 
-import type { AppNotification } from '../model'
+import type { AppNotification, NotificationChoice } from '../model'
 
 /** The person's in-app notifications: from Supabase in the app, invented ones in the demo. */
 export interface NotificationsSource {
@@ -11,6 +11,10 @@ export interface NotificationsSource {
   countUnread(): Promise<number>
   /** Safe to call again: one already read stays as it was. */
   markRead(which: string[] | 'all'): Promise<void>
+  /** The person's own switches: the events they may hear, on each channel offered. */
+  myChoices(): Promise<NotificationChoice[]>
+  /** Turns one on or off; gives back how they all stand. */
+  setChoice(choice: { event: string; channel: string; enabled: boolean }): Promise<NotificationChoice[]>
   /** Calls `changed` when a new one may have come. Gives the way to stop. */
   listen(changed: () => void): () => void
 }

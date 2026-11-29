@@ -1,14 +1,39 @@
 /**
- * A person's in-app notifications in Supabase. Only the server writes the table, so the change is
- * made with the server's key, and only on rows of the caller's own memberships.
+ * A person's own notifications and choices in Supabase. Only the server writes these tables, so
+ * changes are made with the server's key, and only for the caller's own membership.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import type { NotificationStore } from '../use-cases/notifications.ts'
+import { channels, chefEvents, officeEvents } from '../core/notifications.ts'
+import type { ChoiceContext, NotificationStore } from '../use-cases/notifications.ts'
 import { rowsOf } from './orderTables.ts'
 
+const event = z.enum([...chefEvents, ...officeEvents])
+const channel = z.enum(channels)
+const role = z.enum(['admin', 'driver', 'client'])
+
+const membershipRows = z.array(z.object({
+  id: z.string(),
+  business_id: z.string(),
+  role,
+  client_id: z.string().nullable(),
+  all_locations: z.boolean(),
+  membership_locations: z.array(z.object({ location_id: z.string() })),
+}))
+const locationRows = z.array(z.object({ id: z.string(), client_sees_changes: z.boolean().nullable() }))
+const businessRows = z.array(z.object({ client_sees_changes: z.boolean() }))
+const defaultRows = z.array(z.object({ event, role, channel, enabled: z.boolean() }))
+const allowanceRows = z.array(z.object({ location_id: z.string().nullable(), event: z.enum(chefEvents), allowed: z.boolean() }))
+const preferenceRows = z.array(z.object({ event, channel, enabled: z.boolean() }))
+
 export function createNotificationStore({ asServer, userId }: { asServer: SupabaseClient; userId: string }): NotificationStore {
+  const read = async <T>(what: string, schema: z.ZodType<T>, query: PromiseLike<{ data: unknown; error: { code: string; message: string } | null }>) => rowsOf(what, schema, await query)
+
+  /** The caller's membership; one business per person for now, so the first one. */
+  const membership = async () =>
+    (await read('the membership', membershipRows, asServer.from('memberships').select('id, business_id, role, client_id, all_locations, membership_locations (location_id)').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)))[0]
+
   return {
     async markRead(which) {
       const mine = rowsOf('the memberships', z.array(z.object({ id: z.string() })), await asServer.from('memberships').select('id').eq('user_id', userId).is('removed_at', null))
@@ -24,5 +49,44 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
       if (error) throw new Error(`Marking the notifications read failed: ${error.code}`)
       return data.length
     },
+
+    async choiceContext(): Promise<ChoiceContext | undefined> {
+      const mine = await membership()
+      if (!mine) return undefined
+      const business = mine.business_id
+      const [defaults, preferences, allowances, places] = await Promise.all([
+        read('the defaults', defaultRows, asServer.from('notification_defaults').select('event, role, channel, enabled').eq('business_id', business)),
+        read('the choices', preferenceRows, asServer.from('notification_preferences').select('event, channel, enabled').eq('membership_id', mine.id)),
+        mine.role === 'client' ? read('the allowances', allowanceRows, asServer.from('notification_allowances').select('location_id, event, allowed').eq('business_id', business)) : [],
+        mine.role === 'client' && mine.client_id ? placesOf(mine.client_id, mine.all_locations ? undefined : mine.membership_locations.map((row) => row.location_id), business) : [],
+      ])
+      return {
+        membershipId: mine.id,
+        role: mine.role,
+        places,
+        allowances: allowances.map((row) => ({ locationId: row.location_id, event: row.event, allowed: row.allowed })),
+        defaults: defaults.map((row) => ({ event: row.event, role: row.role, channel: row.channel, enabled: row.enabled })),
+        preferences: preferences.map((row) => ({ membershipId: mine.id, event: row.event, channel: row.channel, enabled: row.enabled })),
+      }
+    },
+
+    async setChoice({ event: chosen, channel: on, enabled }) {
+      const mine = await membership()
+      if (!mine) throw new Error('Saving the choice failed: no membership')
+      const { error } = await asServer.rpc('set_notification_choice', { p_user: userId, p_business: mine.business_id, p_event: chosen, p_channel: on, p_enabled: enabled })
+      if (error) throw new Error(`Saving the choice failed: ${error.code}`)
+    },
+  }
+
+  /** A chef's locations (all their client's, or those listed), each with whether it shows changes. */
+  async function placesOf(clientId: string, listed: string[] | undefined, business: string) {
+    let query = asServer.from('locations').select('id, client_sees_changes').eq('client_id', clientId).eq('active', true)
+    if (listed) query = query.in('id', listed)
+    const [locations, owner] = await Promise.all([
+      read('the locations', locationRows, query),
+      read('the business', businessRows, asServer.from('businesses').select('client_sees_changes').eq('id', business)),
+    ])
+    const fallback = owner[0]?.client_sees_changes ?? true
+    return locations.map((row) => ({ id: row.id, seesChanges: row.client_sees_changes ?? fallback }))
   }
 }

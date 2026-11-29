@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { onScopeDispose, type Ref } from 'vue'
 
-import type { AppNotification } from '../model'
+import type { AppNotification, NotificationChoice } from '../model'
 import { useNotificationsSource } from './source'
 
 const root = 'notifications'
@@ -46,5 +46,32 @@ export function useMarkRead() {
     },
     onError: (error) => console.error('Marking notifications read failed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+/** The person's own switches, read when Preferences opens. */
+export function useChoicesQuery() {
+  const source = useNotificationsSource()
+  return useQuery({ queryKey: [root, source.key, 'choices'], queryFn: () => source.myChoices() })
+}
+
+/** A switch flips at once on the screen; the server's answer settles it, and a refusal puts it back. */
+export function useSetChoice() {
+  const source = useNotificationsSource()
+  const queryClient = useQueryClient()
+  const key = [root, source.key, 'choices']
+  return useMutation({
+    mutationFn: (choice: { event: string; channel: string; enabled: boolean }) => source.setChoice(choice),
+    onMutate: async (choice) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<NotificationChoice[]>(key)
+      queryClient.setQueryData<NotificationChoice[]>(key, before?.map((row) => (row.event === choice.event && row.channel === choice.channel ? { ...row, on: choice.enabled } : row)))
+      return { before }
+    },
+    onError: (error, _choice, context) => {
+      console.error('Saving a notification choice failed', error)
+      queryClient.setQueryData(key, context?.before)
+    },
+    onSuccess: (choices) => queryClient.setQueryData(key, choices),
   })
 }

@@ -14,10 +14,11 @@ import { markScrolling } from './app/scrollbars'
 import { guard } from './app/session'
 import { accountKey } from './shared/account'
 import { notificationBellKey } from './shared/notificationBell'
+import { notificationChoicesKey } from './shared/notificationChoices'
 import { createSupabaseDriving, drivingSourceKey } from './features/driving'
 import { createSupabaseOffice, officeSourceKey } from './features/office'
 import { createSupabaseOrdering, orderingSourceKey } from './features/ordering'
-import { createSupabaseNotifications, NotificationBell, notificationsSourceKey } from './features/notifications'
+import { createSupabaseNotifications, NotificationBell, NotificationChoices, notificationsSourceKey } from './features/notifications'
 import { createSupabaseSession, sessionSourceKey } from './features/session'
 import { createSupabaseSigning, signingSourceKey } from './features/signing'
 
@@ -48,6 +49,7 @@ if (!demo) {
   app.provide(accountKey, createAccount(router, session))
   app.provide(notificationsSourceKey, createSupabaseNotifications())
   app.provide(notificationBellKey, NotificationBell)
+  app.provide(notificationChoicesKey, NotificationChoices)
   // Before the router starts, so no screen opens unguarded.
   guard(router, session, () => queryClient.clear())
 }

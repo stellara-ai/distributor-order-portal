@@ -1,0 +1,89 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import AsyncRegion from '@/shared/AsyncRegion.vue'
+import { useRegion } from '@/shared/region'
+import { useChoicesQuery, useSetChoice } from '../../data/queries'
+import type { NotificationChoice } from '../../model'
+
+/**
+ * Which events reach the person, and how: one row per event, one switch per channel the app can
+ * send on (in the app and by email today; phone and text join as they are added). The office's
+ * in-app switches stay on: the list always has every office event. Nothing to choose, nothing shown.
+ */
+const { t } = useI18n()
+const choices = useChoicesQuery()
+const setChoice = useSetChoice()
+const { region, retry } = useRegion(choices)
+
+/** The switch that could not be saved, to say so beside it. */
+const failed = ref<string>()
+const keyOf = (choice: Pick<NotificationChoice, 'event' | 'channel'>) => `${choice.event}:${choice.channel}`
+
+const events = computed(() => {
+  const rows = new Map<string, NotificationChoice[]>()
+  for (const choice of (choices.data.value ?? []).filter((row) => eventLabels[row.event] && channelLabels[row.channel])) rows.set(choice.event, [...(rows.get(choice.event) ?? []), choice])
+  return [...rows.entries()].map(([event, switches]) => ({ event, switches }))
+})
+const anyLocked = computed(() => (choices.data.value ?? []).some((choice) => choice.locked))
+
+const eventLabels: Record<string, () => string> = {
+  order_new: () => t('notifications.choices.events.order_new'),
+  order_changed_by_chef: () => t('notifications.choices.events.order_changed_by_chef'),
+  cancel_requested: () => t('notifications.choices.events.cancel_requested'),
+  order_not_invoiced: () => t('notifications.choices.events.order_not_invoiced'),
+  delivery_signed: () => t('notifications.choices.events.delivery_signed'),
+  order_confirmed: () => t('notifications.choices.events.order_confirmed'),
+  order_changed_by_office: () => t('notifications.choices.events.order_changed_by_office'),
+  delivery_moved: () => t('notifications.choices.events.delivery_moved'),
+  order_delivered: () => t('notifications.choices.events.order_delivered'),
+  cancel_answered: () => t('notifications.choices.events.cancel_answered'),
+}
+const channelLabels: Record<string, () => string> = {
+  in_app: () => t('notifications.choices.channels.in_app'),
+  email: () => t('notifications.choices.channels.email'),
+  push: () => t('notifications.choices.channels.push'),
+  sms: () => t('notifications.choices.channels.sms'),
+  whatsapp: () => t('notifications.choices.channels.whatsapp'),
+}
+/** An event or channel this screen has no words for yet is not shown, never named by its code. */
+const eventLabel = (event: string) => eventLabels[event]?.() ?? ''
+const channelLabel = (channel: string) => channelLabels[channel]?.() ?? ''
+
+function flip(choice: NotificationChoice) {
+  if (choice.locked) return
+  failed.value = undefined
+  setChoice.mutate({ event: choice.event, channel: choice.channel, enabled: !choice.on }, { onError: () => (failed.value = keyOf(choice)) })
+}
+</script>
+
+<template>
+  <fieldset v-if="region.state !== 'loaded' || events.length > 0">
+    <legend class="quiet-label">{{ t('notifications.choices.title') }}</legend>
+    <AsyncRegion :region="region" shape="rows" :count="3" @retry="retry">
+      <ul class="mt-2 divide-y divide-line">
+        <li v-for="{ event, switches } in events" :key="event" class="py-2">
+          <div class="flex items-center gap-3">
+            <span class="min-w-0 flex-1 leading-tight">{{ eventLabel(event) }}</span>
+            <button
+              v-for="choice in switches"
+              :key="choice.channel"
+              type="button"
+              class="flex min-h-11 min-w-18 shrink-0 items-center justify-center rounded-lg px-2.5 text-sm font-semibold"
+              :class="choice.locked ? 'border border-brand-edge bg-chosen text-brand-text' : choice.on ? 'pressable bg-brand text-on-brand' : 'pressable border border-key-edge bg-key text-muted active:bg-tap'"
+              :aria-pressed="choice.on"
+              :aria-disabled="choice.locked || undefined"
+              :aria-label="`${eventLabel(event)}: ${channelLabel(choice.channel)}`"
+              @click="flip(choice)"
+            >
+              {{ channelLabel(choice.channel) }}
+            </button>
+          </div>
+          <p v-if="failed && switches.some((choice) => keyOf(choice) === failed)" class="mt-1 text-sm font-semibold text-problem" role="alert">{{ t('notifications.choices.failed') }}</p>
+        </li>
+      </ul>
+      <p v-if="anyLocked" class="mt-2 text-sm text-muted">{{ t('notifications.choices.lockedHint') }}</p>
+    </AsyncRegion>
+  </fieldset>
+</template>
