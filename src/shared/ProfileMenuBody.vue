@@ -36,7 +36,7 @@ const { t } = useI18n()
       <span>{{ t('install.menu') }}</span>
     </button>
     <button type="button" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="emit('settings')">
-      <AppIcon name="sliders" :size="20" />
+      <AppIcon name="settings" :size="20" />
       <span>{{ t('settings.title') }}</span>
     </button>
     <SignOut v-if="account" :account="account" />
