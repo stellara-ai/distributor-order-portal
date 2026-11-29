@@ -134,6 +134,7 @@ Skills shape how the work is done. They never override this file or the blueprin
 | Build to `dist` for production (reads `.env.production.local`) | `npm run build` |
 | Build to `dist` for staging (reads `.env.staging.local`) | `npm run build:staging` |
 | Preview the build | `npm run preview` |
+| Upload the staging build to the LAMO Portal site (after `npm run build:staging` and copying `dist/index.html` to `dist/bunnycdn_errors/404.html`; the owner types the storage password; then purge the cache in Votel) | `scripts/upload-dist.sh` |
 
 Migrate and deploy commands are added in the tasks that create them (1.7 and 1.3).
 
