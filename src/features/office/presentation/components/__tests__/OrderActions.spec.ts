@@ -31,19 +31,24 @@ const actions = (products: [number | null, number][]) =>
     global: { plugins: [i18n], stubs: { teleport: true } },
     attachTo: document.body,
   })
-const button = (wrapper: ReturnType<typeof actions>, words: string) => wrapper.findAll('button').find((item) => item.text().includes(words))
+const button = (wrapper: ReturnType<typeof actions>, words: string) => wrapper.findAll('button').find((item) => item.text().includes(words) && item.element.closest('[inert]') === null)
+/** What the main button says: its other words are there, faded out, for the next order. */
+const main = (wrapper: ReturnType<typeof actions>) => wrapper.find('[data-main] [aria-hidden="false"]').text()
 
 describe('invoicing from the order', () => {
   it('invoices a priced order in one press', async () => {
     const wrapper = actions([[100, 1000]])
-    await button(wrapper, 'Invoice')?.trigger('click')
+    expect(main(wrapper)).toBe('Invoice')
+    // Invoicing without a price stays folded away, out of reach.
+    expect(wrapper.find('[inert]').text()).toContain('Invoice without price')
+    await wrapper.find('[data-main]').trigger('click')
     expect(wrapper.emitted('confirm')).toHaveLength(1)
   })
 
   it('puts setting the price first when something has none, and never invoices it in one press', async () => {
     const wrapper = actions([[null, 2000], [100, 1000]])
-    const texts = wrapper.findAll('button').map((item) => item.text())
-    expect(texts.some((text) => text.includes('Set price'))).toBe(true)
+    expect(main(wrapper)).toBe('Set price')
+    await wrapper.find('[data-main]').trigger('click')
     await button(wrapper, 'Invoice without price')?.trigger('click')
     expect(wrapper.emitted('confirm')).toBeUndefined()
   })

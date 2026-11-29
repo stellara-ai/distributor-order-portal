@@ -66,7 +66,7 @@ function show(reference: string) {
 }
 
 async function confirmNext() {
-  if (!current.value) return
+  if (!current.value || turning.value) return
   const ok = await office.confirmOne(current.value.reference)
   if (ok) window.scrollTo({ top: 0 })
 }
@@ -150,7 +150,8 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
         :order="current"
         :late="isLate(current, office.today.value)"
         :confirming="office.confirming.value === current.reference"
-        :disabled="!office.online.value || turning"
+        :disabled="!office.online.value"
+        :turning="turning"
         :answering="office.answering.value"
         :answer-failed="office.answerFailed.value"
         :undoing="office.undoing.value"
