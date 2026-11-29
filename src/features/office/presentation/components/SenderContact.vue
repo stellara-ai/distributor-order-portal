@@ -10,7 +10,7 @@ import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../../model'
 
 /**
- * "by María López", where the name opens how to reach her: on a phone, a
+ * Who sent it, "María López", where the name opens how to reach her: on a phone, a
  * sheet with Call and Email under the thumb; on a desk, a small card under the
  * line with the number and address written out to read or copy, since a desk
  * computer seldom places calls. Where she has no phone or email of her own, her
@@ -83,22 +83,19 @@ const copyClass =
 
 <template>
   <div>
-    <p class="flex items-baseline gap-1 text-sm text-muted">
-      <i18n-t keypath="office.sentBy" scope="global">
-        <template #name>
-          <button
-            v-if="reachable"
-            type="button"
-            class="-my-3.5 min-w-0 py-3.5 text-left font-semibold text-secondary-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
-            :aria-label="t('office.contact.open', { name: person.name })"
-            :aria-expanded="desk ? cardOpen : undefined"
-            :aria-controls="desk ? cardId : undefined"
-            :aria-haspopup="desk ? undefined : 'dialog'"
-            @click="openContact"
-          >{{ person.name }}</button>
-          <span v-else class="font-semibold text-ink [overflow-wrap:anywhere]">{{ person.name }}</span>
-        </template>
-      </i18n-t>
+    <!-- Just the name: who sent it goes without saying. -->
+    <p class="flex items-baseline text-sm">
+      <button
+        v-if="reachable"
+        type="button"
+        class="-my-3.5 min-w-0 py-3.5 text-left font-semibold text-secondary-text underline-offset-4 [overflow-wrap:anywhere] hover:underline hc:underline hc:decoration-dotted"
+        :aria-label="t('office.contact.open', { name: person.name })"
+        :aria-expanded="desk ? cardOpen : undefined"
+        :aria-controls="desk ? cardId : undefined"
+        :aria-haspopup="desk ? undefined : 'dialog'"
+        @click="openContact"
+      >{{ person.name }}</button>
+      <span v-else class="font-semibold text-ink [overflow-wrap:anywhere]">{{ person.name }}</span>
     </p>
 
     <!-- Desk: the number and address written out, to read, copy, or open in the computer's own apps. -->
