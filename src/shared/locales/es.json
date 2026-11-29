@@ -496,13 +496,11 @@
     "driverScreen": "Pantalla del chofer",
     "queueCount": "{at} / {total}",
     "queueSpoken": "Pedido {at} de {total} por facturar",
-    "invoicedCount": "1 facturado | {n} facturados",
     "withoutPrice": {
       "title": "¿Facturar sin precio?",
       "body": "Las líneas sin precio no suman al total. Una vez emitida, la factura queda cerrada.",
       "back": "Volver"
-    },
-    "readyShort": "{n} listos · Facturar todos"
+    }
   },
   "prototype": {
     "title": "Prototipo",

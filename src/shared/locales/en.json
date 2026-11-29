@@ -496,13 +496,11 @@
     "driverScreen": "Driver screen",
     "queueCount": "{at} / {total}",
     "queueSpoken": "Order {at} of {total} to invoice",
-    "invoicedCount": "{n} invoiced",
     "withoutPrice": {
       "title": "Invoice without a price?",
       "body": "Lines with no price add nothing to the total. Once issued, the invoice is locked.",
       "back": "Go back"
-    },
-    "readyShort": "{n} ready · Invoice all"
+    }
   },
   "prototype": {
     "title": "Prototype",
