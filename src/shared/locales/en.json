@@ -343,7 +343,6 @@
     "confirmNext": "Invoice and next",
     "confirming": "Invoicing…",
     "nextToConfirm": "Next to invoice",
-    "progress": "{confirmed} of {total} invoiced",
     "allOrders": "All orders",
     "allCaughtUp": "No orders waiting to be invoiced.",
     "emptyFilter": "No orders here.",
@@ -495,7 +494,8 @@
       "failed": "Invoice not ready."
     },
     "driverScreen": "Driver screen",
-    "queuePosition": "{at} of {total} to invoice",
+    "queueCount": "{at} / {total}",
+    "queueSpoken": "Order {at} of {total} to invoice",
     "invoicedCount": "{n} invoiced",
     "withoutPrice": {
       "title": "Invoice without a price?",

@@ -343,7 +343,6 @@
     "confirmNext": "Facturar y seguir",
     "confirming": "Facturando…",
     "nextToConfirm": "Siguiente por facturar",
-    "progress": "{confirmed} de {total} facturados",
     "allOrders": "Todos los pedidos",
     "allCaughtUp": "No hay pedidos por facturar.",
     "emptyFilter": "No hay pedidos aquí.",
@@ -495,7 +494,8 @@
       "failed": "Factura no disponible."
     },
     "driverScreen": "Pantalla del chofer",
-    "queuePosition": "{at} de {total} por facturar",
+    "queueCount": "{at} / {total}",
+    "queueSpoken": "Pedido {at} de {total} por facturar",
     "invoicedCount": "1 facturado | {n} facturados",
     "withoutPrice": {
       "title": "¿Facturar sin precio?",

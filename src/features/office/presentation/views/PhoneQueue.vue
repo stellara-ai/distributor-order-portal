@@ -12,7 +12,7 @@ import { filterOrders, isLate, progress, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
-import QueueProgress from '../components/QueueProgress.vue'
+import QueueCount from '../components/QueueCount.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import type { OfficeOrder } from '../../model'
 import { useLineEditing } from './useLineEditing'
@@ -85,14 +85,14 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
 
     <div class="mx-auto max-w-3xl px-4 py-5 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
-        <div v-if="day && (day.confirmed > 0 || queue.length > 0)" class="ui-card mb-5 rounded-lg p-4 max-sm:mb-2 max-sm:p-2.5">
-          <!-- Where this order stands among those waiting, and the day's invoicing, in one bar that follows the swipe. -->
-          <QueueProgress :invoiced="day.confirmed" :waiting="queue.length" :position="current ? index + 1 : undefined" />
-          <!-- Invoice all, from the queue: a quiet way into the Ready list, where the button follows the orders it invoices. -->
+        <!-- Where the office is, as phones count pages, and Invoice all: one quiet line above the order. -->
+        <div v-if="day && (day.confirmed > 0 || queue.length > 0)" class="mb-1 flex flex-wrap items-center justify-between gap-x-4 px-1 max-sm:px-0.5">
+          <QueueCount :invoiced="day.confirmed" :waiting="queue.length" :position="current ? index + 1 : undefined" />
+          <!-- A quiet way into the Ready list, where the button follows the orders it invoices. -->
           <RouterLink
             v-if="readyCount > 1"
             :to="{ name: 'office-all', query: { view: 'ready' } }"
-            class="pressable -mx-1 -mb-1.5 mt-1 flex min-h-11 items-center justify-between gap-2 rounded-lg px-1 text-sm font-semibold text-secondary-text active:bg-tap"
+            class="pressable -mx-1 flex min-h-11 items-center gap-1 rounded-lg px-1 text-sm font-semibold text-secondary-text active:bg-tap"
           >
             <span>{{ t('office.readyShort', { n: readyCount }) }}</span>
             <AppIcon name="chevron-right" :size="18" class="shrink-0" />
