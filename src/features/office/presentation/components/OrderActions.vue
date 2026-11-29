@@ -87,10 +87,11 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
     </template>
     <template v-else-if="order.status === 'sent'">
       <p v-if="nothing" class="mb-2 text-center text-sm font-semibold text-waiting">{{ t('office.nothingToInvoice') }}</p>
-      <!-- Something has no price: pricing it comes first; invoicing it as it is asks first. -->
-      <template v-if="unpriced && !nothing">
+      <!-- Something has no price: pricing it is the main button; invoicing it as it is sits beside it
+           and asks first. One row, the same height as Invoice alone, so the bar never changes size. -->
+      <div v-if="unpriced && !nothing" class="flex gap-2 @max-[20rem]/app:flex-col-reverse">
         <AsyncButton
-          class="mb-2 flex min-h-11 w-full items-center justify-center rounded-lg px-3 text-sm font-semibold text-waiting active:bg-waiting-tint disabled:opacity-60"
+          class="raised pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-lg border border-key-edge bg-key px-3 text-base leading-tight font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
           :busy="confirming"
           :disabled="disabled"
           :label="t('office.confirmWithoutPrice')"
@@ -99,13 +100,12 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
         />
         <button
           type="button"
-          class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
+          class="raised pressable flex min-h-13 min-w-0 flex-1 items-center justify-center rounded-lg px-3 text-base leading-tight font-normal hc:font-semibold disabled:bg-well disabled:text-faint"
           :class="priceStyle"
           :disabled="disabled || confirming"
           @click="firstLineToLook()?.click()"
         >
           {{ t('office.setPrice') }}
-          <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
         </button>
         <ConfirmSheet
           ref="withoutPrice"
@@ -116,7 +116,7 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
           :destructive="false"
           @confirm="emit('confirm')"
         />
-      </template>
+      </div>
       <AsyncButton
         v-else
         class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"

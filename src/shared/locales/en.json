@@ -441,7 +441,7 @@
     "readyEmpty": "Nothing ready. 1 order to review. | Nothing ready. {n} orders to review.",
     "showThem": "Show it | Show them",
     "setPrice": "Set price",
-    "confirmWithoutPrice": "Invoice without price",
+    "confirmWithoutPrice": "Invoice, no price",
     "deliveryTimes": {
       "title": "Delivery times",
       "intro": "The times chefs may ask for when they order. They always choose a day; a time is optional.",
