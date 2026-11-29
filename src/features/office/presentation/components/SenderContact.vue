@@ -4,23 +4,22 @@ import { useI18n } from 'vue-i18n'
 
 import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
 
-import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../../model'
 
 /**
- * "Sent …", and under it "by María López", where the name opens how to reach her: on a phone, a
+ * "by María López", where the name opens how to reach her: on a phone, a
  * sheet with Call and Email under the thumb; on a desk, a small card under the
  * line with the number and address written out to read or copy, since a desk
  * computer seldom places calls. Where she has no phone or email of her own, her
- * location's is offered, and the card says whose it is.
+ * location's is offered, and the card says whose it is. When it was sent is in the order's history,
+ * at its foot, with every other step.
  */
 const props = defineProps<{ order: OfficeOrder }>()
 
 const { t } = useI18n()
-const format = useFormat()
 const desk = useDesk()
 const cardId = useId()
 
@@ -84,7 +83,6 @@ const copyClass =
 
 <template>
   <div>
-    <p class="text-sm whitespace-nowrap text-muted">{{ t('office.sentAt', { time: format.dateTime(order.sentAt) }) }}</p>
     <p class="flex items-baseline gap-1 text-sm text-muted">
       <i18n-t keypath="office.sentBy" scope="global">
         <template #name>
