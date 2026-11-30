@@ -1014,7 +1014,8 @@
       "discardPhoto": "Descartar",
       "undoPhoto": "Deshacer",
       "reviewPhoto": "Foto nueva por revisar",
-      "generateFailed": "No se pudo pedir la foto. Inténtalo de nuevo."
+      "generateFailed": "No se pudo pedir la foto. Inténtalo de nuevo.",
+      "noPhoto": "Sin foto"
     },
     "clients": {
       "add": "Agregar cliente",

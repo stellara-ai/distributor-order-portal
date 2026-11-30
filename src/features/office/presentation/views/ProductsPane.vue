@@ -38,12 +38,13 @@ const importer = useTemplateRef('importer')
 const lang = computed(() => locale.value as AppLocale)
 const book = computed(() => products.data.value)
 
-const filters = ['all', 'noCode', 'traceability', 'inactive'] as const
+const filters = ['all', 'noCode', 'noPhoto', 'traceability', 'inactive'] as const
 type Filter = (typeof filters)[number]
 const filter = computed<Filter>(() => filters.find((item) => item === route.query.show) ?? 'all')
 const passes: Record<Filter, (product: ProductRecord) => boolean> = {
   all: () => true,
   noCode: (product) => product.itemCode === null,
+  noPhoto: (product) => !product.photo,
   traceability: (product) => product.traceability,
   inactive: (product) => !product.active,
 }
@@ -51,6 +52,7 @@ const count = (which: Filter) => book.value?.products.filter(passes[which]).leng
 const filterWords: Record<Filter, () => string> = {
   all: () => t('businessSettings.products.all'),
   noCode: () => t('businessSettings.products.noCode'),
+  noPhoto: () => t('businessSettings.products.noPhoto'),
   traceability: () => t('businessSettings.products.traceabilityShort'),
   inactive: () => t('businessSettings.products.inactive'),
 }

@@ -1014,7 +1014,8 @@
       "discardPhoto": "Discard",
       "undoPhoto": "Undo",
       "reviewPhoto": "New photo to review",
-      "generateFailed": "Couldn't ask for a photo. Try again."
+      "generateFailed": "Couldn't ask for a photo. Try again.",
+      "noPhoto": "No photo"
     },
     "clients": {
       "add": "Add client",
