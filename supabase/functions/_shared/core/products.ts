@@ -36,6 +36,18 @@ export interface ProductBook {
   products: ProductRecord[]
   /** In the order the business lists them. */
   categories: CategoryRecord[]
+  /** The business has a photo generator, so a photo can be generated. */
+  photoGenerator?: boolean
+}
+
+/** A photo asked of the generator, while it is on its way or still waits for an answer. */
+export interface PhotoRequest {
+  id: string
+  productId: string
+  /** waiting: on its way; applied: taken at once (Undo); ready: waits for Keep or Discard. */
+  status: 'waiting' | 'applied' | 'ready'
+  photo?: { large: string; thumb: string }
+  createdAt: string
 }
 
 /** A category by its id, or a new one by its name (in both languages until someone translates it). */

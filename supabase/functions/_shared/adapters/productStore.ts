@@ -58,11 +58,13 @@ export function createProductStore({ asPerson, asServer, userId, via }: { asPers
   return {
     async book() {
       const id = await business()
-      const [categories, products] = await Promise.all([
+      const [categories, products, generator] = await Promise.all([
         asPerson.from('categories').select('id, name_en, name_es').eq('business_id', id).order('position').order('name_en'),
         asPerson.from('products').select('id, item_code, name_en, name_es, unit_en, unit_es, category_id, traceability_list, active, photo_path, thumb_path').eq('business_id', id).order('name_en'),
+        asServer.rpc('photo_generator', { p_business: id }),
       ])
       return {
+        photoGenerator: Boolean(generator.data),
         categories: rowsOf('the categories', categoryRows, categories).map((row) => ({ id: row.id, name: { en: row.name_en, es: row.name_es } })),
         products: rowsOf('the products', productRows, products).map((row) => ({
           id: row.id,

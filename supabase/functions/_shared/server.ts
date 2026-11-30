@@ -15,6 +15,8 @@ const statuses: Record<Refusal, number> = {
   not_issued: 409,
   number_used: 409,
   last_office_member: 409,
+  last_manager: 409,
+  in_use: 409,
   needs_confirmation: 409,
   failed: 500,
 }

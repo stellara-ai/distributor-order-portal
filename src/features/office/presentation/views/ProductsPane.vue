@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -10,14 +10,14 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import type { AppLocale } from '@/shared/i18n'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { useRegion } from '@/shared/region'
+import LoadingSpinner from '@/shared/LoadingSpinner.vue'
 import ProductThumb from '@/shared/ProductThumb.vue'
 import SearchField from '@/shared/SearchField.vue'
-import { squarePhotos } from '@/shared/squarePhoto'
-import { useDesk } from '@/shared/useDesk'
-import { useImportProducts, useProductPhotoLinks, useProductsQuery, useSaveProduct, useSetProductPhoto } from '../../data/productQueries'
+import { useImportProducts, useProductsQuery, useSaveProduct } from '../../data/productQueries'
 import ImportSheet from '../components/products/ImportSheet.vue'
 import ProductFinder from '../components/products/ProductFinder.vue'
 import ProductForm from '../components/products/ProductForm.vue'
+import { useProductPhotos } from './useProductPhotos'
 
 /**
  * Negocio, Productos: every product by category, those without an item code called out until each
@@ -74,7 +74,7 @@ const chosen = ref<string>()
 const error = ref<string>()
 function open(product?: ProductRecord) {
   error.value = undefined
-  photoError.value = undefined
+  photos.clearError()
   chosen.value = product?.id
   finder.value?.close()
   form.value?.open(product)
@@ -90,29 +90,20 @@ function save(product: ProductValues) {
 }
 const taken = (code: string, except?: string) => (book.value ? codeTaken(book.value, code, except) : false)
 
-// Photos: the small ones beside each row on a desk (phones show none), the open product's large one in its sheet.
-const desk = useDesk()
-const setPhoto = useSetProductPhoto()
-const openPhoto = computed(() => book.value?.products.find((product) => product.id === chosen.value)?.photo?.large)
-const listed = computed(() => (desk.value ? (book.value?.products ?? []).flatMap((product) => (product.photo ? [product.photo.thumb ?? product.photo.large] : [])) : []))
-const links = useProductPhotoLinks(computed(() => [...listed.value, ...(openPhoto.value ? [openPhoto.value] : [])]))
-const thumbOf = (product: ProductRecord) => (product.photo ? links.data.value?.get(product.photo.thumb ?? product.photo.large) : undefined)
-const making = ref(false)
-const photoError = ref<string>()
-const formPhoto = computed(() => ({ url: openPhoto.value ? links.data.value?.get(openPhoto.value) : undefined, busy: making.value || setPhoto.isPending.value, error: photoError.value }))
-const photoFailed = (failure: unknown) => (photoError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.products.photoNotSaved'))
-async function pickPhoto(productId: string, file: File) {
-  photoError.value = undefined
-  making.value = true
-  try {
-    setPhoto.mutate({ productId, photo: await squarePhotos(file) }, { onError: photoFailed })
-  } catch {
-    photoError.value = t('businessSettings.products.unreadablePhoto')
-  } finally {
-    making.value = false
-  }
-}
-const removePhoto = (productId: string) => ((photoError.value = undefined), setPhoto.mutate({ productId, photo: null }, { onError: photoFailed }))
+const photos = useProductPhotos(book, chosen)
+const { desk, thumbOf, requestOf } = photos
+
+// A notice's link opens its product: /office/settings/products?product=<id>.
+watch(
+  () => [route.query.product, book.value] as const,
+  ([asked, loaded]) => {
+    const product = typeof asked === 'string' ? loaded?.products.find((item) => item.id === asked) : undefined
+    if (!product) return
+    open(product)
+    void router.replace({ query: { ...route.query, product: undefined } })
+  },
+  { immediate: true },
+)
 
 function download() {
   if (!book.value) return
@@ -170,6 +161,8 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
                   <span v-else class="font-semibold text-waiting">{{ t('businessSettings.products.noCode') }}</span>
                   <template v-if="product.unit[lang]">{{ t('order.summary.separator') }}{{ product.unit[lang] }}</template>
                 </span>
+                <span v-if="requestOf(product.id)?.status === 'waiting'" class="flex items-center gap-1.5 text-sm text-muted"><LoadingSpinner :size="14" />{{ t('businessSettings.products.generatingShort') }}</span>
+                <span v-else-if="requestOf(product.id)?.status === 'ready'" class="block text-sm font-semibold text-brand-text">{{ t('businessSettings.products.reviewPhoto') }}</span>
               </span>
               <span v-if="product.traceability" class="shrink-0 rounded-full bg-well px-2 py-0.5 text-xs font-semibold">{{ t('businessSettings.products.traceabilityShort') }}</span>
               <span v-if="!product.active" class="shrink-0 rounded-full bg-well px-2 py-0.5 text-xs font-semibold text-muted">{{ t('businessSettings.products.inactive') }}</span>
@@ -188,7 +181,7 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
     <p class="mt-1.5 text-sm text-muted">{{ t('businessSettings.products.spreadsheetHint') }}</p>
 
     <ProductFinder ref="finder" :products="book?.products ?? []" :lang="lang" @pick="open" />
-    <ProductForm ref="form" :categories="categories" :taken="taken" :saving="saving.isPending.value" :error="error" :photo="formPhoto" @save="save" @photo="pickPhoto" @remove-photo="removePhoto" />
+    <ProductForm ref="form" :categories="categories" :taken="taken" :saving="saving.isPending.value" :error="error" :photo="photos.sheet.value" @save="save" @photo="photos.pick" @remove-photo="photos.remove" @generate-photo="photos.generate" @answer-photo="photos.answer" />
     <ImportSheet ref="importer" :book="book" :importing="importing.isPending.value" :error="importError" :done="imported" @import="bringBack" />
   </div>
 </template>

@@ -1005,7 +1005,16 @@
       "changePhoto": "Cambiar foto",
       "removePhoto": "Quitar foto",
       "unreadablePhoto": "No se puede leer. Usa una foto JPEG, PNG o WebP.",
-      "photoNotSaved": "No se guardó la foto. Inténtalo de nuevo."
+      "photoNotSaved": "No se guardó la foto. Inténtalo de nuevo.",
+      "generatePhoto": "Generar foto",
+      "generating": "Generando… Puedes cerrar; te avisaremos.",
+      "generatingShort": "Generando foto…",
+      "newPhoto": "Foto nueva",
+      "keepPhoto": "Dejar",
+      "discardPhoto": "Descartar",
+      "undoPhoto": "Deshacer",
+      "reviewPhoto": "Foto nueva por revisar",
+      "generateFailed": "No se pudo pedir la foto. Inténtalo de nuevo."
     },
     "clients": {
       "add": "Agregar cliente",

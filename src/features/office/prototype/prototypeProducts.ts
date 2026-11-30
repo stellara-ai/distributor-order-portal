@@ -1,5 +1,5 @@
 import { RefusedError } from '@core/orderInput'
-import { codeTaken, planImport, type ProductBook, type ProductValues } from '@core/products'
+import { codeTaken, type PhotoRequest, planImport, type ProductBook, type ProductValues } from '@core/products'
 
 import type { Catalog } from '@/shared/catalogTypes'
 
@@ -11,6 +11,7 @@ import type { Catalog } from '@/shared/catalogTypes'
  */
 export function createPrototypeProducts(catalog: Catalog) {
   const book: ProductBook = {
+    photoGenerator: true,
     categories: catalog.categories.map(({ id, name }) => ({ id, name: { ...name } })),
     products: catalog.products.map((product, at) => ({
       id: product.id,
@@ -42,7 +43,51 @@ export function createPrototypeProducts(catalog: Catalog) {
     return id
   }
 
+  // Generating: a photo "arrives" a few seconds later, borrowed from another demo product.
+  const requests: PhotoRequest[] = []
+  const listeners = new Set<() => void>()
+  const told = () => listeners.forEach((changed) => changed())
+  function arrive(request: PhotoRequest) {
+    const product = book.products.find((item) => item.id === request.productId)
+    const borrowed = book.products.find((item) => item.photo && item.id !== request.productId)?.photo
+    if (!product || !borrowed) return
+    request.photo = { large: borrowed.large, thumb: borrowed.thumb ?? borrowed.large }
+    if (product.photo) request.status = 'ready'
+    else {
+      request.status = 'applied'
+      product.photo = { ...request.photo }
+    }
+    told()
+  }
+  const photoRequests = {
+    list: () => [...requests],
+    listen(changed: () => void) {
+      listeners.add(changed)
+      return () => void listeners.delete(changed)
+    },
+    generate(productId: string) {
+      const waiting = requests.find((request) => request.productId === productId && request.status === 'waiting')
+      if (waiting) return { requestId: waiting.id, started: false }
+      const request: PhotoRequest = { id: crypto.randomUUID(), productId, status: 'waiting', createdAt: new Date().toISOString() }
+      requests.unshift(request)
+      setTimeout(() => arrive(request), 4000)
+      return { requestId: request.id, started: true }
+    },
+    answer(requestId: string, answer: 'keep' | 'discard' | 'undo') {
+      const request = requests.find((item) => item.id === requestId)
+      const product = book.products.find((item) => item.id === request?.productId)
+      if (!request || !product || !request.photo) throw new RefusedError('closed')
+      if (answer === 'keep' && request.status === 'ready') product.photo = { ...request.photo }
+      else if (answer === 'undo' && request.status === 'applied') delete product.photo
+      else if (!(answer === 'discard' && request.status === 'ready')) throw new RefusedError('closed')
+      // Answered: it leaves the list, as the server's does.
+      requests.splice(requests.indexOf(request), 1)
+      told()
+    },
+  }
+
   return {
+    photoRequests,
     book: () => book,
     save(values: ProductValues): string {
       if (values.id && !book.products.some((item) => item.id === values.id)) throw new RefusedError('not_allowed')

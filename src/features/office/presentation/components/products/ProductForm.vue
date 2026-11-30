@@ -22,9 +22,15 @@ const props = defineProps<{
   saving: boolean
   error?: string
   /** The open product's photo, its saving, and why it was not saved. */
-  photo?: { url?: string; busy: boolean; error?: string }
+  photo?: { url?: string; busy: boolean; error?: string; canGenerate: boolean; request?: { id: string; status: 'waiting' | 'applied' | 'ready'; url?: string } }
 }>()
-const emit = defineEmits<{ save: [product: ProductValues]; photo: [productId: string, file: File]; removePhoto: [productId: string] }>()
+const emit = defineEmits<{
+  save: [product: ProductValues]
+  photo: [productId: string, file: File]
+  removePhoto: [productId: string]
+  generatePhoto: [productId: string]
+  answerPhoto: [requestId: string, answer: 'keep' | 'discard' | 'undo']
+}>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
 
@@ -79,7 +85,14 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
 <template>
   <SheetDialog ref="sheet" :title="editing ? t('businessSettings.products.editTitle') : t('businessSettings.products.newTitle')">
     <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
-      <ProductPhoto v-if="editing && photo" :url="photo.url" :busy="photo.busy" :error="photo.error" @pick="editing && emit('photo', editing, $event)" @remove="editing && emit('removePhoto', editing)" />
+      <ProductPhoto
+        v-if="editing && photo"
+        v-bind="photo"
+        @pick="editing && emit('photo', editing, $event)"
+        @remove="editing && emit('removePhoto', editing)"
+        @generate="editing && emit('generatePhoto', editing)"
+        @answer="(requestId, answer) => emit('answerPhoto', requestId, answer)"
+      />
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.products.code') }}</span>
         <input v-model="code" :class="field" :maxlength="codeMax" required autocomplete="off" autocapitalize="characters" spellcheck="false" :aria-invalid="tried && codeTaken" aria-describedby="product-code-taken" />

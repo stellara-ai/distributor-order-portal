@@ -65,12 +65,16 @@ const roleEntries = z.array(z.object({ id: z.string(), ready: z.enum(['admin', '
 const savedRoute = z.object({ id: z.string() }).partial().passthrough()
 const localized = z.object({ en: z.string(), es: z.string() })
 const productBook = z.object({
+  photoGenerator: z.boolean().optional(),
   categories: z.array(z.object({ id: z.string(), name: localized })),
   products: z.array(
     z.object({ id: z.string(), itemCode: z.string().nullable(), name: localized, unit: localized, categoryId: z.string(), traceability: z.boolean(), active: z.boolean(), photo: z.object({ large: z.string(), thumb: z.string().nullable() }).optional() }),
   ),
 })
 const imported = z.object({ added: z.number(), changed: z.number(), same: z.number() })
+const photoRequestRows = z.array(
+  z.object({ id: z.string(), product_id: z.string(), status: z.enum(['waiting', 'applied', 'ready']), photo: z.object({ large: z.string(), thumb: z.string() }).nullable(), created_at: z.string() }),
+)
 const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
@@ -243,6 +247,17 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('settings', 'setProductPhoto', photo ? { productId, large: await base64Of(photo.large), thumb: await base64Of(photo.thumb) } : { productId, remove: true })
     },
     productPhotoLinks: createPhotoLinks(),
+    async listPhotoRequests() {
+      const since = new Date(Date.now() - 86_400_000).toISOString()
+      const { data, error } = await api().from('product_photo_requests').select('id, product_id, status, photo, created_at').in('status', ['waiting', 'applied', 'ready']).gte('created_at', since).order('created_at', { ascending: false })
+      if (error) throw new Error(`Reading the photo requests failed: ${error.code}`)
+      return photoRequestRows.parse(data).map((row) => ({ id: row.id, productId: row.product_id, status: row.status, ...(row.photo ? { photo: row.photo } : {}), createdAt: row.created_at }))
+    },
+    listenForPhotoRequests: (changed) => onRowsChanged('product_photo_requests', changed),
+    generateProductPhoto: async (productId) => z.object({ requestId: z.string(), started: z.boolean() }).parse(await callUseCase('settings', 'generateProductPhoto', { productId })),
+    async answerProductPhoto(requestId, answer) {
+      await callUseCase('settings', 'answerProductPhoto', { requestId, answer })
+    },
     productPhotos: (() => {
       const read = createProductPhotoReader()
       return () => read()
