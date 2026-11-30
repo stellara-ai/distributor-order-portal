@@ -25,9 +25,9 @@ function order(products: [number | null, number][]): OfficeOrder {
   }
 }
 
-const actions = (products: [number | null, number][]) =>
+const actions = (products: [number | null, number][], may = { invoice: true, edit: true }) =>
   mount(OrderActions, {
-    props: { order: order(products), late: false, confirming: false, disabled: false, answering: false, answerFailed: false, undoing: false },
+    props: { order: order(products), late: false, may, confirming: false, disabled: false, answering: false, answerFailed: false, undoing: false },
     global: { plugins: [i18n], stubs: { teleport: true } },
     attachTo: document.body,
   })
@@ -48,5 +48,10 @@ describe('invoicing from the order', () => {
     expect(asIs).toBeDefined()
     await asIs?.trigger('click')
     expect(wrapper.emitted('confirm')).toBeUndefined()
+  })
+
+  it('has no Invoice for someone who may not invoice', () => {
+    const wrapper = actions([[500, 1000]], { invoice: false, edit: true })
+    expect(button(wrapper, 'Invoice')).toBeUndefined()
   })
 })

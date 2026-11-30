@@ -147,7 +147,7 @@ function type(value: number) {
 function settle(result: LineSaved) {
   if (result === 'saved') close()
   else if (result === 'stale') problem.value = t('office.edit.stale')
-  else problem.value = result === 'offline' ? t('office.edit.offline') : t('office.edit.failed')
+  else problem.value = result === 'offline' ? t('office.edit.offline') : result === 'notAllowed' ? t('common.notAllowed') : t('office.edit.failed')
 }
 
 async function send(next: Thousandths, extra: { reason?: RemovalReason; unitPrice?: Cents } = {}) {

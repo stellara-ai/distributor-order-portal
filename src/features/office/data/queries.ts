@@ -11,6 +11,7 @@ import { UndoExpiredError } from '@core/orderStatus'
 import type { OfficeOrder } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { ClientChange } from '../model/clients'
+import type { RoleChange } from '../model/roles'
 import type { RouteChange } from '../model/routes'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
@@ -300,11 +301,13 @@ export function useTeamChange() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (change: { kind: 'invite'; member: NewMember } | { kind: 'member'; change: MemberChange } | { kind: 'printer'; printer: PrinterEdit } | { kind: 'removePrinter'; id: string }) => {
+    /** Gives the new person's id when adding someone. */
+    mutationFn: async (change: { kind: 'invite'; member: NewMember } | { kind: 'member'; change: MemberChange } | { kind: 'printer'; printer: PrinterEdit } | { kind: 'removePrinter'; id: string }): Promise<string | undefined> => {
       if (change.kind === 'invite') return source.inviteMember(change.member)
-      if (change.kind === 'member') return source.changeMember(change.change)
-      if (change.kind === 'printer') return source.savePrinter(change.printer)
-      return source.removePrinter(change.id)
+      if (change.kind === 'member') await source.changeMember(change.change)
+      else if (change.kind === 'printer') await source.savePrinter(change.printer)
+      else await source.removePrinter(change.id)
+      return undefined
     },
     retry: 0,
     onError: (error) => console.error('Saving the change failed', error),
@@ -382,4 +385,22 @@ export function useLinePhotos() {
   const shown = computed(() => session.data.value !== undefined && session.data.value.brand?.productPhotos !== false)
   const photos = useQuery({ queryKey: [root, source.key, 'product-photos'], queryFn: () => source.productPhotos(), enabled: shown, staleTime: 45 * 60_000 })
   return computed(() => (shown.value ? (photos.data.value ?? {}) : undefined))
+}
+
+/** The business's roles, for Negocio, Roles and the people forms. */
+export function useRolesQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'roles'], queryFn: () => source.listRoles() })
+}
+
+/** One change to roles, or to who holds one: never retried on its own; the roles and people are read again after. */
+export function useRoleChange() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: RoleChange) => source.changeRoles(change),
+    retry: 0,
+    onError: (error) => console.error('Saving the role failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
 }

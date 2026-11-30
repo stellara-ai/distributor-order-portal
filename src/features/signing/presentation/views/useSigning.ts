@@ -4,6 +4,7 @@ import { isMarkComplete, type LineMark, lineProblems, type Outcome } from '@core
 
 import { randomId } from '@/shared/deviceStorage'
 import { invoiceLinkState } from '@/shared/invoiceLink'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useInvoiceLinkQuery, useRecordDelivery, useSignableInvoiceQuery } from '../../data/queries'
 import { type DeliveryRecord, SigningError, type SigningProblem, type SigningRole } from '../../model'
 
@@ -91,7 +92,7 @@ export function useSigning(reference: string, role: SigningRole, mark: boolean) 
       })
       step.value = 'done'
     } catch (error) {
-      problem.value = error instanceof SigningError ? error.problem : 'failed'
+      problem.value = error instanceof SigningError ? error.problem : isNotAllowed(error) ? 'notAllowed' : 'failed'
     }
   }
 

@@ -35,10 +35,10 @@ export const router = createRouter({
       ? demoRoutes
       : [
           ...sessionScreens,
-          // Each role sees only its own screens: a driver never opens the office's or a chef's.
-          { path: '/order', meta: { roles: ['client'] as const }, children: [...orderingScreens, clientSigning] },
-          { path: '/office', meta: { roles: ['admin'] as const }, children: [...officeScreens, ...officeSigning] },
-          { path: '/drive', meta: { roles: ['admin', 'driver'] as const }, children: [...drivingScreens, ...driverSigning] },
+          // Each person sees only the screens their permissions open: a driver never opens the office's or a customer's.
+          { path: '/order', meta: { opens: ['ordering'] as const }, children: [...orderingScreens, clientSigning] },
+          { path: '/office', meta: { opens: ['orders', 'settings'] as const }, children: [...officeScreens, ...officeSigning] },
+          { path: '/drive', meta: { opens: ['drive'] as const }, children: [...drivingScreens, ...driverSigning] },
         ] satisfies RouteRecordRaw[]),
     {
       path: '/:pathMatch(.*)*',

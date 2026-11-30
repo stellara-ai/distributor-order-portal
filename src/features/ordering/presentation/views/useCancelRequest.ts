@@ -3,6 +3,7 @@ import { useRouter } from 'vue-router'
 
 import { canAskToCancel } from '@core/cancelRequest'
 
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useAskToCancel } from '../../data/queries'
 import type { PastOrder } from '../../model'
 import type { useOrder } from './useOrder'
@@ -50,5 +51,5 @@ export function useCancelRequest(order: ReturnType<typeof useOrder>) {
   /** The order whose request is being taken back right now. */
   const withdrawing = computed(() => (mutation.isPending.value && mutation.variables.value?.cancel === false ? mutation.variables.value.reference : undefined))
 
-  return { canAsk, open, withdrawFailed, withdrawing, ask, withdraw: (past: PastOrder) => send(past, false), busy: mutation.isPending, failed: mutation.isError }
+  return { canAsk, open, withdrawFailed, withdrawing, ask, withdraw: (past: PastOrder) => send(past, false), busy: mutation.isPending, failed: mutation.isError, refused: computed(() => isNotAllowed(mutation.error.value)) }
 }

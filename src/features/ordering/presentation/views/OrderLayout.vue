@@ -106,6 +106,7 @@ const changeState = computed(() => {
 const sendNotice = computed(() => ({
   state: send.state.value,
   notSent: send.notSent.value,
+  notAllowed: send.notAllowed.value,
   change: changeState.value,
   canceled: order.changeCanceled.value,
   // Review's own button becomes "Check again".
@@ -145,13 +146,10 @@ const sendNotice = computed(() => ({
     />
     <!-- Without a button to sit beside, under the strip, which already says it when the office has confirmed the order. -->
     <SendNotice v-if="!actionLabel && !order.changeClosed.value" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
-    <p
-      v-if="!online && !send.locked.value"
-      class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting"
-      role="status"
-    >
-      <AppIcon name="offline" :size="20" />
-      <span>{{ t('order.offline') }}</span>
+    <!-- Where the person may only view: their role there; nothing below can be added or sent. -->
+    <p v-if="!order.may.value.place" class="flex items-center gap-2 bg-well px-4 py-2.5 text-sm font-semibold" role="status"><AppIcon name="lock" :size="18" /><span>{{ t('order.viewOnly') }}</span></p>
+    <p v-else-if="!online && !send.locked.value" class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting" role="status">
+      <AppIcon name="offline" :size="20" /><span>{{ t('order.offline') }}</span>
     </p>
     <p
       v-else-if="!order.drafts.saved"
@@ -206,7 +204,7 @@ const sendNotice = computed(() => ({
     </div>
 
     <OrderBar
-      v-if="actionLabel"
+      v-if="actionLabel && order.may.value.place"
       :order="inHand"
       :action-label="actionLabel"
       :disabled="actionDisabled"

@@ -2,6 +2,7 @@ import { StaleOrderError } from '@core/chefChanges'
 import { deliverySetting } from '@core/deliverySetting'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
 import { RefusedError } from '@core/orderInput'
+import { isPermission, type Permission } from '@core/permissions'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
@@ -16,6 +17,7 @@ import { isIssuedHere, latestCopy, orderColumns, orderFrom, orderRow, signedColu
 import { UndoExpiredError } from '@core/orderStatus'
 import { dayIn } from '@/shared/dates'
 import type { OfficeInvoice } from '../model/invoice'
+import type { RoleEntry } from '../model/roles'
 import type { OfficeOrder } from '../model'
 import type { OfficeSource } from './source'
 
@@ -57,10 +59,11 @@ const clientSummaries = z.array(z.object({ id: z.string(), name: z.string(), act
 const clientDetail = z.object({
   client: z.object({ id: z.string(), name: z.string(), billingAddress: z.array(z.string()), language: z.enum(['en', 'es']).nullable(), active: z.boolean() }),
   locations: z.array(z.object({ id: z.string(), name: z.string(), address: z.array(z.string()), active: z.boolean(), phone: z.string().optional(), email: z.string().optional(), notify: z.array(z.string()) })),
-  people: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), language: z.enum(['en', 'es']), all: z.boolean(), locations: z.array(z.string()) })),
+  people: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), language: z.enum(['en', 'es']), all: z.boolean(), locations: z.array(z.string()), roleId: z.string(), locationRoles: z.record(z.string(), z.string()) })),
 })
+const roleEntries = z.array(z.object({ id: z.string(), ready: z.enum(['admin', 'billing', 'driver', 'customer', 'customer_view']).optional(), name: z.string().optional(), description: z.string().optional(), permissions: z.array(z.string().refine(isPermission)), people: z.number() }))
 const savedRoute = z.object({ id: z.string() }).partial().passthrough()
-const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), role: z.enum(['admin', 'driver']), you: z.boolean() }))
+const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), role: z.enum(['admin', 'driver']), roleId: z.string(), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
   editor: z.enum(['admin', 'platform']),
@@ -120,7 +123,10 @@ export function createSupabaseOffice(): OfficeSource {
     key: 'supabase',
     async getSession() {
       const { business, person } = await placeOf('admin')
-      return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays }
+      const held = await api().rpc('my_permissions', { p_business: business.id })
+      if (held.error) throw new Error(`Reading what the person may do failed: ${held.error.code}`)
+      const permissions = z.array(z.string()).parse(held.data ?? []).filter(isPermission) as Permission[]
+      return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays, permissions }
     },
     listOrders: () => orders(),
     listenForOrders: (changed) => onRowsChanged('orders', changed),
@@ -204,7 +210,7 @@ export function createSupabaseOffice(): OfficeSource {
     },
     listMembers: async () => memberRows.parse(await callUseCase('settings', 'listMembers', {})),
     async inviteMember(member) {
-      await callUseCase('settings', 'inviteMember', member)
+      return savedRoute.parse(await callUseCase('settings', 'inviteMember', member)).id
     },
     async changeMember(change) {
       await callUseCase('settings', 'changeMember', change)
@@ -226,6 +232,12 @@ export function createSupabaseOffice(): OfficeSource {
       const read = createProductPhotoReader()
       return () => read()
     })(),
+    listRoles: async () => roleEntries.parse(await callUseCase('settings', 'listRoles', {})) as RoleEntry[],
+    async changeRoles(change) {
+      const { kind, ...input } = change
+      const action = { save: 'saveRole', remove: 'removeRole', member: 'setMemberRole', location: 'setLocationRole' }[kind]
+      return savedRoute.parse(await callUseCase('settings', action, input)).id
+    },
     listClients: async () => clientSummaries.parse(await callUseCase('settings', 'listClients', {})),
     getClient: async (id) => clientDetail.parse(await callUseCase('settings', 'clientDetail', { id })),
     async changeClients(change) {

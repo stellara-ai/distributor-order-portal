@@ -1,20 +1,22 @@
 import { watch } from 'vue'
 import type { Router } from 'vue-router'
 
-import { type Role, type SessionSource, useSessionStore } from '@/features/session'
+import { mayOpen, type Permission } from '@core/permissions'
+
+import { type SessionSource, useSessionStore } from '@/features/session'
 
 /**
  * Keeps the store in step with the person signed in, everyone else out of every screen that is
- * not public, and each person to the screens of their roles: a driver never opens the office's.
+ * not public, and each person to the screens their permissions open: a driver never opens the office's.
  * The server checks every read and change again; this only keeps people where they belong.
  */
 export function guard(router: Router, source: SessionSource, forget: () => void): void {
   const session = useSessionStore()
-  /** The signed-in person's roles, read once per person. */
-  let roles: Promise<Set<Role> | undefined> | undefined
+  /** The signed-in person's permissions, in every business, read once per person. */
+  let roles: Promise<Permission[] | undefined> | undefined
   const rolesOf = () =>
     (roles ??= source.listMemberships().then(
-      (memberships) => new Set(memberships.map((membership) => membership.role)),
+      (memberships) => memberships.flatMap((membership) => membership.permissions),
       (error: unknown) => {
         // Unread, the screen opens and the server refuses what is not theirs; reading is tried again next time.
         console.error('Reading the roles failed', error)
@@ -45,10 +47,11 @@ export function guard(router: Router, source: SessionSource, forget: () => void)
     await known
     if (!session.user && !to.meta.public) return { name: 'sign-in', query: to.fullPath === '/' ? {} : { redirect: to.fullPath }, replace: true }
     if (session.user && to.name === 'sign-in') return { name: 'home', replace: true }
-    const wanted = to.matched.flatMap((record) => record.meta.roles ?? [])
+    // Each level asks its own: Negocio's settings inside the office open for whoever keeps them.
+    const wanted = to.matched.map((record) => record.meta.opens).filter((parts) => parts !== undefined)
     if (session.user && wanted.length > 0) {
       const mine = await rolesOf()
-      if (mine && !wanted.some((role) => mine.has(role))) return { name: 'home', replace: true }
+      if (mine && !wanted.every((parts) => parts.some((part) => mayOpen(mine, part)))) return { name: 'home', replace: true }
     }
     return true
   })

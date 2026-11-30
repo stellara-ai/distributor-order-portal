@@ -6,6 +6,7 @@ import type { SettingKey } from '@core/settings'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { usePrinterEntriesQuery, useTeamChange } from '../../data/queries'
 import type { PrinterEdit, SettingEdit } from '../../model/settings'
 import PrinterForm from '../components/settings/PrinterForm.vue'
@@ -27,10 +28,10 @@ function done() {
   form.value?.close()
 }
 function save(printer: PrinterEdit) {
-  change.mutate({ kind: 'printer', printer }, { onSuccess: done, onError: () => (error.value = t('businessSettings.errors.notSaved')) })
+  change.mutate({ kind: 'printer', printer }, { onSuccess: done, onError: (failure) => (error.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.errors.notSaved')) })
 }
 function remove(id: string) {
-  change.mutate({ kind: 'removePrinter', id }, { onSuccess: done, onError: () => (error.value = t('businessSettings.errors.notSaved')) })
+  change.mutate({ kind: 'removePrinter', id }, { onSuccess: done, onError: (failure) => (error.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.errors.notSaved')) })
 }
 </script>
 

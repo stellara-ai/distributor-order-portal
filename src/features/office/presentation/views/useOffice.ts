@@ -8,6 +8,7 @@ import { useFormat } from '@/shared/format'
 import { useConnection } from '@/shared/connection'
 import { ConnectionError } from '@/shared/connectionError'
 import { useRegion } from '@/shared/region'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { isStale, isUndoExpired, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { Undoable } from '../../model/notice'
@@ -30,6 +31,11 @@ export function useOffice() {
   const notice = useNoticeStore()
 
   const today = computed(() => session.data.value?.today)
+  /** What the person may do with orders; the server checks again. */
+  const may = computed(() => {
+    const held = session.data.value?.permissions ?? []
+    return { invoice: held.includes('orders.invoice'), edit: held.includes('orders.edit') }
+  })
   const all = computed(() => orders.data.value ?? [])
   // The orders area: an error only while there is nothing to show; a failed refresh keeps the list.
   const { region, retry } = useRegion(session, orders)
@@ -70,7 +76,7 @@ export function useOffice() {
       movedOn()
       return true
     } catch (error) {
-      notice.show({ kind: isStale(error) ? 'changed' : 'failed', references: [reference], label })
+      notice.show({ kind: isNotAllowed(error) ? 'notAllowed' : isStale(error) ? 'changed' : 'failed', references: [reference], label })
       return false
     } finally {
       confirming.value = undefined
@@ -94,19 +100,20 @@ export function useOffice() {
     }))
     const failed: string[] = []
     const changed: string[] = []
+    const refused: string[] = []
     const ends: string[] = []
     for (const order of listed) {
       try {
         const end = undoUntil(await confirm.mutateAsync(order))
         if (end) ends.push(end)
       } catch (error) {
-        ;(isStale(error) ? changed : failed).push(order.reference)
+        ;(isNotAllowed(error) ? refused : isStale(error) ? changed : failed).push(order.reference)
       }
     }
     confirmingMany.value = false
     movedOn()
-    const kind = failed.length > 0 ? 'failed' : changed.length > 0 ? 'changed' : 'confirmed'
-    const affected = { failed, changed, confirmed: references }[kind]
+    const kind = refused.length > 0 ? 'notAllowed' : failed.length > 0 ? 'failed' : changed.length > 0 ? 'changed' : 'confirmed'
+    const affected = { notAllowed: refused, failed, changed, confirmed: references }[kind]
     // One Undo for the batch: for as long as every order in it can still be taken back.
     const until = ends.length > 0 ? ends.reduce((earliest, end) => (Date.parse(end) < Date.parse(earliest) ? end : earliest)) : undefined
     notice.show({ kind, references: affected, label: t('office.notice.orders', affected.length), until })
@@ -141,7 +148,7 @@ export function useOffice() {
       movedOn()
       return true
     } catch (error) {
-      const kind = isUndoExpired(error) ? 'undoExpired' : isStale(error) ? 'undoChanged' : error instanceof ConnectionError ? 'undoUnknown' : 'undoFailed'
+      const kind = isNotAllowed(error) ? 'notAllowed' : isUndoExpired(error) ? 'undoExpired' : isStale(error) ? 'undoChanged' : error instanceof ConnectionError ? 'undoUnknown' : 'undoFailed'
       notice.show({ kind, references, label })
       return false
     }
@@ -150,11 +157,15 @@ export function useOffice() {
   const move = useMoveDelivery()
   const moving = ref<string>()
   const moveFailed = ref<string>()
+  /** The move was refused: the person may not change orders. */
+  const moveRefused = ref(false)
   const dayMove = computed<DayMove>(() => ({
     deliveryWeekdays: session.data.value?.deliveryWeekdays ?? [],
     saving: moving.value,
     failed: moveFailed.value,
+    notAllowed: moveRefused.value,
     disabled: !online.value,
+    allowed: may.value.edit,
   }))
 
   /** Moves the order, as the office sees it, to another delivery day; resolves to whether it worked. A failure is said on the order. */
@@ -163,19 +174,21 @@ export function useOffice() {
     if (moving.value) return false
     moving.value = reference
     moveFailed.value = undefined
+    moveRefused.value = false
     try {
       await move.mutateAsync({ reference, revision, day })
       notice.show({ kind: 'moved', references: [reference], label: orderLabel({ ...order, deliveryDate: day }) })
       movedOn()
       return true
-    } catch {
+    } catch (error) {
       // Its cause is logged where it is sent.
       moveFailed.value = reference
+      moveRefused.value = isNotAllowed(error)
       return false
     } finally {
       moving.value = undefined
     }
   }
 
-  return { session, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
+  return { session, may, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, answerRefused: computed(() => isNotAllowed(answer.error.value)), undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
 }

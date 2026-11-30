@@ -1,3 +1,4 @@
+import type { Permission } from '@core/permissions'
 import type { ContactDetails } from '@core/contacts'
 import type { IsoDate, Weekday } from '@core/ordering'
 
@@ -29,4 +30,6 @@ export interface OfficeSession {
   timeZone: string
   /** The days of the week the business delivers. */
   deliveryWeekdays: Weekday[]
+  /** What the person may do here; the screens show only that, and the server checks again. */
+  permissions: Permission[]
 }

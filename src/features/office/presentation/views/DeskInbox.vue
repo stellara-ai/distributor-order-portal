@@ -200,7 +200,7 @@ function onKey(event: KeyboardEvent) {
     event.preventDefault()
   } else if (event.key === 'Enter' && (onRow || target === document.body) && selected.value?.status === 'sent') {
     // Down, down, Enter must not confirm an order without a price, a late one, nor one asked to be canceled: Enter goes to what to look at, and only the buttons act.
-    if (isReady(selected.value, office.today.value)) confirm(selected.value.reference)
+    if (office.may.value.invoice && isReady(selected.value, office.today.value)) confirm(selected.value.reference)
     else {
       goToLook()
       movedOn()
@@ -257,6 +257,7 @@ const photos = useLinePhotos()
             :show-status="filter === 'confirmed' || filter === 'all'"
             :online="office.online.value"
             :batching="office.confirmingMany.value"
+            :may-invoice="office.may.value.invoice"
             @select="select"
             @sort="toggleSort"
             @confirm="confirm"
@@ -266,7 +267,7 @@ const photos = useLinePhotos()
             Under Ready, "Confirm all" comes after the last order, lined up with the row
             Confirms: reaching it means passing every order it will confirm.
           -->
-          <div v-if="ready.length > 1" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 pt-3">
+          <div v-if="office.may.value.invoice && ready.length > 1" class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 px-2 pt-3">
             <BatchSummary id="confirm-all" :orders="ready" />
             <AsyncButton
               aria-describedby="confirm-all"
@@ -305,10 +306,11 @@ const photos = useLinePhotos()
           <OrderActions
             :order="selected"
             :late="isLate(selected, office.today.value)"
+            :may="office.may.value"
             :confirming="office.confirming.value === selected.reference"
             :disabled="office.confirmingMany.value || !office.online.value"
             :answering="office.answering.value"
-            :answer-failed="office.answerFailed.value"
+            :answer-failed="office.answerFailed.value" :answer-refused="office.answerRefused.value"
             :undoing="office.undoing.value"
             :invoice="invoice.state.value"
             :view="filter"

@@ -22,7 +22,7 @@ export interface ClientSummary {
 export interface ClientDetail {
   client: { id: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }
   locations: { id: string; name: string; address: string[]; active: boolean; phone?: string; email?: string; notify: string[] }[]
-  people: { id: string; name: string; email: string; phone?: string; language: 'en' | 'es'; all: boolean; locations: string[] }[]
+  people: { id: string; name: string; email: string; phone?: string; language: 'en' | 'es'; all: boolean; locations: string[]; roleId: string; locationRoles: Record<string, string> }[]
 }
 
 export interface ClientStore {

@@ -28,6 +28,16 @@ export interface ClientPerson {
   /** All of the client's locations, or those listed. */
   all: boolean
   locations: string[]
+  /** Their role, which says what they may do. */
+  roleId: string
+  /** Another role at some of their locations, by location. */
+  locationRoles: Record<string, string>
+}
+
+/** A client's person's role, and another at some of their locations, as chosen on their form. */
+export interface PersonRoleChoice {
+  roleId: string
+  locationRoles: Record<string, string>
 }
 
 /** One client's page: its own details, its locations and its people. */

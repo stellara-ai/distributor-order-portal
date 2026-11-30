@@ -7,6 +7,7 @@ import { routeLink, STOPS_PER_ROUTE, stopItems, stopsOf } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useOrdersQuery, useSetStopOrder, useStopOrderQuery } from '../../data/queries'
 import ReorderList from '@/shared/ReorderList.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import StopCard from '../components/StopCard.vue'
 import DriveFrame from './DriveFrame.vue'
 import { useDriveDay } from './useDriveDay'
@@ -67,7 +68,7 @@ const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: 'nume
         </button>
       </div>
       <p v-if="saving.isError.value" class="mt-3 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
-        <AppIcon name="alert" :size="22" />{{ t('drive.stops.notSaved') }}
+        <AppIcon name="alert" :size="22" />{{ isNotAllowed(saving.error.value) ? t('common.notAllowed') : t('drive.stops.notSaved') }}
       </p>
       <ReorderList class="mt-3" :items="reorderItems" @reorder="saving.mutate" />
     </template>

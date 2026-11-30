@@ -6,12 +6,14 @@ import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useClientChange, useClientQuery } from '../../data/queries'
-import type { ClientChange } from '../../model/clients'
+import type { ClientChange, PersonRoleChoice } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
 import LocationForm from '../components/clients/LocationForm.vue'
 import PersonForm from '../components/clients/PersonForm.vue'
 import OfficeLayout from './OfficeLayout.vue'
+import { usePersonRoles } from './usePersonRoles'
 
 /**
  * One client: its details (pressed to change them), its locations (each opens to change it, and a
@@ -23,6 +25,7 @@ const { t } = useI18n()
 const detail = useClientQuery(computed(() => props.clientId))
 const { region, retry } = useRegion(detail)
 const change = useClientChange()
+const personRoles = usePersonRoles()
 const clientForm = useTemplateRef('clientForm')
 const locationForm = useTemplateRef('locationForm')
 const personForm = useTemplateRef('personForm')
@@ -35,24 +38,39 @@ const placeNames = computed(() => (data.value?.locations ?? []).map(({ id, name 
 const where = (person: { all: boolean; locations: string[] }) =>
   person.all ? t('businessSettings.clients.allLocations') : placeNames.value.filter((place) => person.locations.includes(place.id)).map((place) => place.name).join(', ')
 
-function run(clientChange: ClientChange, done: () => void) {
-  change.mutate(clientChange, {
-    onSuccess() {
-      error.value = undefined
-      done()
-    },
-    onError(failure) {
-      const refusal = failure instanceof RefusedError ? failure.refusal : undefined
-      error.value = refusal !== 'invalid' ? t('businessSettings.clients.notSaved') : clientChange.kind === 'invite' ? t('businessSettings.clients.already') : t('businessSettings.clients.nameTaken')
-    },
-  })
+function failed(clientChange: ClientChange, failure: unknown) {
+  const refusal = failure instanceof RefusedError ? failure.refusal : undefined
+  error.value = isNotAllowed(failure)
+    ? t('common.notAllowed')
+    : refusal === 'last_manager'
+      ? t('businessSettings.roles.lastManager')
+      : refusal !== 'invalid'
+        ? t('businessSettings.clients.notSaved')
+        : clientChange.kind === 'invite'
+          ? t('businessSettings.clients.already')
+          : t('businessSettings.clients.nameTaken')
 }
-function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }) {
-  run({ kind: 'invite', clientId: props.clientId, ...person }, () => {
+/** Saves one change, then the person's roles when it is a person; the form stays open on a failure. */
+async function save(clientChange: ClientChange, done: () => void, roles?: PersonRoleChoice) {
+  try {
+    const id = await change.mutateAsync(clientChange)
+    if (roles && clientChange.kind === 'invite' && id) await personRoles.apply(id, roles, clientChange)
+    if (roles && clientChange.kind === 'person' && !clientChange.remove) {
+      await personRoles.apply(clientChange.id, roles, clientChange, data.value?.people.find((person) => person.id === clientChange.id))
+    }
+    error.value = undefined
+    done()
+  } catch (failure) {
+    failed(clientChange, failure)
+  }
+}
+const run = (clientChange: ClientChange, done: () => void) => void save(clientChange, done)
+function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }, roles: PersonRoleChoice) {
+  void save({ kind: 'invite', clientId: props.clientId, ...person }, () => {
     personForm.value?.close()
     added.value = { name: person.name, email: person.email.trim().toLowerCase() }
     copied.value = false
-  })
+  }, roles)
 }
 async function copyLink() {
   await navigator.clipboard.writeText(`${location.origin}/sign-in`)
@@ -107,7 +125,7 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
                 <span class="min-w-0 flex-1">
                   <span class="block font-semibold [overflow-wrap:anywhere]">{{ person.name }}</span>
                   <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ person.email }}</span>
-                  <span class="block text-sm [overflow-wrap:anywhere]">{{ where(person) }}</span>
+                  <span class="block text-sm [overflow-wrap:anywhere]">{{ [personRoles.roleName(person.roleId), where(person)].filter(Boolean).join(t('order.summary.separator')) }}</span>
                 </span>
                 <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
               </button>
@@ -120,6 +138,14 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
 
     <ClientForm ref="clientForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
     <LocationForm ref="locationForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'location', clientId, ...$event }, () => locationForm?.close())" />
-    <PersonForm ref="personForm" :locations="placeNames" :saving="change.isPending.value" :error="error" @invite="invite" @change="run({ kind: 'person', ...$event }, () => personForm?.close())" />
+    <PersonForm
+      ref="personForm"
+      :locations="placeNames"
+      :roles="personRoles.choices.value"
+      :saving="change.isPending.value || personRoles.saving.value"
+      :error="error"
+      @invite="invite"
+      @change="(person, roles) => save({ kind: 'person', ...person }, () => personForm?.close(), roles)"
+    />
   </OfficeLayout>
 </template>

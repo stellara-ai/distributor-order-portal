@@ -21,7 +21,7 @@ export function useSendState(order: Order) {
   const online = useConnection()
   const inFlight = useSendsInFlight()
   const findSubmitted = useFindSubmitted()
-  const { checking, checkFailed, notSentAt } = storeToRefs(useSendsStore())
+  const { checking, checkFailed, notSentAt, notAllowedAt } = storeToRefs(useSendsStore())
 
   const locked = computed(() => order.draft.value?.sending === true)
   /** Another tab pressed Send and is settling it. */
@@ -36,15 +36,26 @@ export function useSendState(order: Order) {
   })
 
   /** Nothing on the order can change: its send is being settled, or the office closed it to changes. */
-  const held = computed(() => locked.value || order.changeClosed.value)
+  // Where the person may only view, nothing is added or changed.
+  const held = computed(() => locked.value || order.changeClosed.value || !order.may.value.place)
 
   /** True where the office is known not to have the order last sent, unless there is no sending it again. */
   const notSent = computed(() => !locked.value && notSentAt.value !== undefined && notSentAt.value === order.draftKey.value && !order.changeClosed.value)
+
+  /** The server refused the last send: this person may not send or change it here. */
+  const notAllowed = computed(() => !locked.value && notAllowedAt.value !== undefined && notAllowedAt.value === order.draftKey.value)
+
+  /** The server answered no to this person: nothing arrived, so the order opens again at once. */
+  function refused(key: string) {
+    order.drafts.unlock(key)
+    notAllowedAt.value = key
+  }
 
   /** Pressing Send: the order locks before the request leaves. */
   function begin(key: string) {
     checkFailed.value = false
     notSentAt.value = undefined
+    notAllowedAt.value = undefined
     order.drafts.markSending(key)
   }
 
@@ -78,9 +89,10 @@ export function useSendState(order: Order) {
 
   function dismissNotSent() {
     notSentAt.value = undefined
+    notAllowedAt.value = undefined
   }
 
-  return { state, locked, held, elsewhere, notSent, begin, check, dismissNotSent }
+  return { state, locked, held, elsewhere, notSent, notAllowed, begin, refused, check, dismissNotSent }
 }
 
 /**

@@ -2,6 +2,7 @@ import { cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
 import { RefusedError } from '@core/orderInput'
+import { type Permission, type ReadyRole, readyRoles } from '@core/permissions'
 import { type BrandImage, planChange, type SettingValues } from '@core/settings'
 import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable } from '@core/invoicing'
@@ -16,6 +17,7 @@ import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderType
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { OfficeSource } from '../data/source'
 import type { ClientChange, ClientDetail } from '../model/clients'
+import type { RoleChange } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
@@ -145,8 +147,8 @@ export function createOfficePrototypeSource(
 
   // The office's people and printers for this tab. Settings and the Print screen share the printers.
   let members: Member[] = [
-    { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, role: 'admin', you: true },
-    { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', role: 'driver', you: false },
+    { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, role: 'admin', roleId: 'role-admin', you: true },
+    { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', role: 'driver', roleId: 'role-driver', you: false },
   ]
   // Two invented routes over the demo's kitchens; the rest are on no route, as a new business's would be.
   const kitchens = book.dataset.officeLocations
@@ -192,7 +194,7 @@ export function createOfficePrototypeSource(
     return {
       client: { id, name: clientName, billingAddress: [], language: null, active: true },
       locations: locations.map((location) => ({ id: location.id, name: location.name, address: [], active: true, ...(location.phone ? { phone: location.phone } : {}), notify: [] })),
-      people: [{ id: `${id}-person`, name: index === 0 ? 'Ana Ruiz' : 'Sam Lee', email: `orders${index + 1}@client.example.com`, language: 'es', all: true, locations: [] }],
+      people: [{ id: `${id}-person`, name: index === 0 ? 'Ana Ruiz' : 'Sam Lee', email: `orders${index + 1}@client.example.com`, language: 'es', all: true, locations: [], roleId: 'role-customer', locationRoles: {} }],
     }
   })
   /** What the use cases do: names unique, a person somewhere, one place per person. */
@@ -226,7 +228,7 @@ export function createOfficePrototypeSource(
       const known = entry.people.find((person) => person.email === email)
       if (known) return known.id
       const id = crypto.randomUUID()
-      entry.people = [...entry.people, { id, name: change.name.trim(), email, ...(change.phone ? { phone: change.phone } : {}), language: change.language, all: change.all, locations: change.locations }]
+      entry.people = [...entry.people, { id, name: change.name.trim(), email, ...(change.phone ? { phone: change.phone } : {}), language: change.language, all: change.all, locations: change.locations, roleId: 'role-customer', locationRoles: {} }]
       return id
     }
     if (!change.remove && !change.all && change.locations.length === 0) throw new RefusedError('invalid')
@@ -234,6 +236,56 @@ export function createOfficePrototypeSource(
       entry.people = change.remove
         ? entry.people.filter((person) => person.id !== change.id)
         : entry.people.map((person) => (person.id === change.id ? { ...person, name: change.name.trim(), ...(change.phone ? { phone: change.phone } : {}), all: change.all, locations: change.locations } : person))
+    }
+    return undefined
+  }
+  // The five ready-made roles, as every business starts; the demo's own changes stay in this tab.
+  let roles: { id: string; ready?: ReadyRole; name?: string; description?: string; permissions: Permission[] }[] = (Object.keys(readyRoles) as ReadyRole[]).map((ready) => ({ id: `role-${ready}`, ready, permissions: [...readyRoles[ready]] }))
+  const holders = () => [...members.map((member) => member.roleId), ...clientBook.flatMap((entry) => entry.people.flatMap((person) => [person.roleId, ...Object.values(person.locationRoles)]))]
+  /** What the use cases do: names unique, a role someone holds stays, someone keeps People and roles. */
+  function changeRoles(change: RoleChange): string | undefined {
+    const managers = () => members.filter((member) => roles.find((role) => role.id === member.roleId)?.permissions.includes('team.manage')).length
+    if (change.kind === 'save') {
+      if (change.name && roles.some((role) => role.id !== change.id && role.name?.toLowerCase() === change.name?.trim().toLowerCase())) throw new RefusedError('invalid', 'name_taken')
+      const id = change.id ?? crypto.randomUUID()
+      const before = roles.find((role) => role.id === id)
+      const rest: (typeof roles)[number] = { ...(before ?? { id, permissions: [] }) }
+      delete rest.description
+      // Administrador may do everything, whatever was sent.
+      const permissions = before?.ready === 'admin' ? before.permissions : [...new Set(change.permissions)]
+      const after = { ...rest, id, ...(change.name ? { name: change.name.trim() } : {}), ...(change.description?.trim() ? { description: change.description.trim() } : {}), permissions }
+      const kept = roles
+      roles = before ? roles.map((role) => (role.id === id ? after : role)) : [...roles, after]
+      if (managers() === 0) {
+        roles = kept
+        throw new RefusedError('last_manager')
+      }
+      return id
+    }
+    if (change.kind === 'remove') {
+      if (holders().includes(change.id)) throw new RefusedError('in_use')
+      if (roles.find((role) => role.id === change.id)?.ready) throw new RefusedError('not_allowed')
+      roles = roles.filter((role) => role.id !== change.id)
+      return undefined
+    }
+    if (change.kind === 'member') {
+      const before = members
+      members = members.map((member) => (member.id === change.memberId ? { ...member, roleId: change.roleId } : member))
+      for (const entry of clientBook) entry.people = entry.people.map((person) => (person.id === change.memberId ? { ...person, roleId: change.roleId } : person))
+      if (managers() === 0) {
+        members = before
+        throw new RefusedError('last_manager')
+      }
+      return undefined
+    }
+    for (const entry of clientBook) {
+      entry.people = entry.people.map((person) => {
+        if (person.id !== change.memberId) return person
+        const locationRoles = { ...person.locationRoles }
+        if (change.roleId) locationRoles[change.locationId] = change.roleId
+        else delete locationRoles[change.locationId]
+        return { ...person, locationRoles }
+      })
     }
     return undefined
   }
@@ -245,11 +297,14 @@ export function createOfficePrototypeSource(
   // What the use cases will do: one role each, never the last person in the office, one default printer.
   function invite(member: NewMember) {
     const email = member.email.trim().toLowerCase()
-    if (members.some((item) => item.email === email)) {
-      if (members.some((item) => item.email === email && item.role !== member.role)) throw new RefusedError('invalid', 'already_member')
-      return
+    const known = members.find((item) => item.email === email)
+    if (known) {
+      if (known.role !== member.role) throw new RefusedError('invalid', 'already_member')
+      return known.id
     }
-    members = [...members, { id: crypto.randomUUID(), name: member.name.trim(), email, ...(member.phone ? { phone: member.phone } : {}), role: member.role, you: false }]
+    const id = crypto.randomUUID()
+    members = [...members, { id, name: member.name.trim(), email, ...(member.phone ? { phone: member.phone } : {}), role: member.role, roleId: member.role === 'admin' ? 'role-admin' : 'role-driver', you: false }]
+    return id
   }
   function changeMember(change: MemberChange) {
     const offices = members.filter((item) => item.role === 'admin' && item.id !== change.id)
@@ -301,7 +356,7 @@ export function createOfficePrototypeSource(
 
   return {
     key: `office-prototype-${datasetId}`,
-    getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays })),
+    getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin] })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     // The demo's orders change only here, and it says so itself.
     listenForOrders: () => () => undefined,
@@ -345,6 +400,8 @@ export function createOfficePrototypeSource(
     listRoutes: () => call(() => ({ ...routeBook, drivers: members.map(({ id, name }) => ({ id, name })) })),
     changeRoutes: (change) => call(() => changeRoutes(change), 400),
     productPhotos: () => call(() => Object.fromEntries(book.dataset.catalog.products.flatMap((product) => (product.photo ? [[product.id, product.photo]] : [])))),
+    listRoles: () => call(() => roles.map((role) => ({ ...role, people: holders().filter((id) => id === role.id).length }))),
+    changeRoles: (change) => call(() => changeRoles(change), 400),
     listClients: () =>
       call(() => clientBook.map(({ client, locations, people }) => ({ id: client.id, name: client.name, active: client.active, locations: locations.length, people: people.length })).sort((a, b) => a.name.localeCompare(b.name))),
     getClient: (id) =>

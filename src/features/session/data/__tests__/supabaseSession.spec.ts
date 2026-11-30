@@ -64,11 +64,22 @@ describe('signing in through Supabase', () => {
     expect(from).not.toHaveBeenCalled()
 
     auth.getSession.mockResolvedValue({ data: { session: { user: { id: 'ana' } } } })
-    const rows = [{ id: 'm', name: 'Ana', role: 'admin', businesses: { id: 'b', name: 'Mercado' } }]
+    const rows = [
+      {
+        id: 'm',
+        name: 'Ana',
+        roles: { ready: 'customer_view', name: null, permissions: ['order.open'] },
+        membership_locations: [{ roles: { permissions: ['order.open', 'orders.place', 'made.up'] } }, { roles: null }],
+        businesses: { id: 'b', name: 'Mercado' },
+      },
+    ]
     const is = vi.fn().mockResolvedValue({ data: rows, error: null })
     const eq = vi.fn(() => ({ is }))
     from.mockReturnValue({ select: () => ({ eq }) })
-    expect(await createSupabaseSession().listMemberships()).toEqual([{ id: 'm', name: 'Ana', role: 'admin', business: { id: 'b', name: 'Mercado' } }])
+    // A role held at a location counts too; a permission the app does not know is left out.
+    expect(await createSupabaseSession().listMemberships()).toEqual([
+      { id: 'm', name: 'Ana', role: { ready: 'customer_view' }, permissions: ['order.open', 'orders.place'], business: { id: 'b', name: 'Mercado' } },
+    ])
     expect(eq).toHaveBeenCalledWith('user_id', 'ana')
     expect(is).toHaveBeenCalledWith('removed_at', null)
   })

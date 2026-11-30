@@ -10,6 +10,7 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import PillTrack from '@/shared/PillTrack.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useLinePhotos, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
 import LoadedNotice from '../components/LoadedNotice.vue'
@@ -62,6 +63,12 @@ const byStop = computed(() =>
   })),
 )
 
+/** The widest number in the view, so the numbers line up and a list of single digits sits close to its ticks. */
+const digits = computed(() => {
+  const totals = view.value === 'stop' ? byStop.value.flatMap((block) => block.items.map((item) => item.total)) : groups.value.flatMap((group) => group.products.map((product) => product.total))
+  return Math.max(1, ...totals.map((total) => format.quantity(total).length))
+})
+
 function groupName(key: string, name: { en: string; es: string } | undefined): string {
   if (key === 'requests') return t('drive.load.specials')
   return name ? name[lang.value] : t('drive.load.other')
@@ -111,7 +118,7 @@ function undo() {
     </PillTrack>
 
     <p v-if="loading.isError.value" class="mt-4 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
-      <AppIcon name="alert" :size="22" />{{ t('drive.load.notSaved') }}
+      <AppIcon name="alert" :size="22" />{{ isNotAllowed(loading.error.value) ? t('common.notAllowed') : t('drive.load.notSaved') }}
     </p>
 
     <p v-if="orders.isPending.value || days.isPending.value" class="mt-8 text-center text-muted" role="status">{{ t('drive.loading') }}</p>
@@ -146,6 +153,7 @@ function undo() {
           <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
             <li v-for="product in group.products" :key="product.key" class="bg-chosen">
               <PickRow
+                :digits="digits"
                 :quantity="format.quantity(product.total)"
                 :name="product.name[lang]"
                 :unit="product.unit?.[lang]"
@@ -164,6 +172,7 @@ function undo() {
           <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
             <li v-for="product in loaded" :key="product.key" class="bg-chosen">
               <PickRow
+                :digits="digits"
                 :quantity="format.quantity(product.total)"
                 :name="product.name[lang]"
                 :unit="product.unit?.[lang]"
@@ -187,6 +196,7 @@ function undo() {
           <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
             <li v-for="item in items" :key="item.key" class="bg-chosen">
               <PickRow
+                :digits="digits"
                 :quantity="format.quantity(item.total)"
                 :name="item.name[lang]"
                 :unit="item.unit?.[lang]"

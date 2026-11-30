@@ -29,6 +29,8 @@ export function useOrder() {
     () => locations.value.find((item) => item.id === preferences.locationId) ?? locations.value[0],
   )
   const locationId = computed(() => location.value?.id)
+  /** What the person may do here; everything where the session does not say (the demo). */
+  const may = computed(() => (locationId.value && session.data.value?.mayAt?.[locationId.value]) || { place: true, change: true })
 
   const catalog = useCatalogQuery(locationId)
   const usual = useUsualQuery(locationId)
@@ -151,7 +153,7 @@ export function useOrder() {
 
   /** Whether this order can be taken up to change: not confirmed, and no other being changed or sent. */
   function canStartChange(past: PastOrder): boolean {
-    if (!canChefChange(past.status) || cancelAsked(past) || draft.value?.sending) return false
+    if (!may.value.change || !canChefChange(past.status) || cancelAsked(past) || draft.value?.sending) return false
     return !change.value || change.value.reference === past.reference
   }
 
@@ -192,6 +194,7 @@ export function useOrder() {
     locations,
     location,
     locationId,
+    may,
     draftKey,
     change,
     changing,

@@ -1,7 +1,9 @@
 import * as z from 'zod'
 
 import { api } from '@/shared/api/client'
-import { roles, SignInError, type SignedInUser } from '../model'
+import { isPermission, type Permission, readyRoles } from '@core/permissions'
+
+import { SignInError, type SignedInUser } from '../model'
 import type { SessionSource } from './source'
 
 interface AuthProblem {
@@ -25,8 +27,19 @@ function userOf(user: { id: string; email?: string } | null | undefined): Signed
   return user ? { id: user.id, email: user.email ?? '' } : undefined
 }
 
+const roleRow = z.object({
+  ready: z.enum(Object.keys(readyRoles) as [keyof typeof readyRoles, ...(keyof typeof readyRoles)[]]).nullable(),
+  name: z.string().nullable(),
+  permissions: z.array(z.string()),
+})
 const membershipRows = z.array(
-  z.object({ id: z.string(), name: z.string(), role: z.enum(roles), businesses: z.object({ id: z.string(), name: z.string() }) }),
+  z.object({
+    id: z.string(),
+    name: z.string(),
+    roles: roleRow,
+    membership_locations: z.array(z.object({ roles: roleRow.pick({ permissions: true }).nullable() })),
+    businesses: z.object({ id: z.string(), name: z.string() }),
+  }),
 )
 
 export function createSupabaseSession(): SessionSource {
@@ -60,9 +73,21 @@ export function createSupabaseSession(): SessionSource {
       const userId = session.session?.user.id
       if (!userId) return []
       // The office reads everyone's, so a person asks for their own.
-      const { data, error } = await api().from('memberships').select('id, name, role, businesses (id, name)').eq('user_id', userId).is('removed_at', null)
+      const { data, error } = await api()
+        .from('memberships')
+                // Each link to roles named: memberships reach roles directly and through their locations.
+        .select('id, name, roles!memberships_role_id_business_id_fkey (ready, name, permissions), membership_locations (roles!membership_locations_role_id_business_id_fkey (permissions)), businesses (id, name)')
+        .eq('user_id', userId)
+        .is('removed_at', null)
       if (error) throw new Error(`Reading memberships failed: ${error.code}`)
-      return membershipRows.parse(data).map(({ businesses, ...membership }) => ({ ...membership, business: businesses }))
+      return membershipRows.parse(data).map(({ id, name, roles, membership_locations, businesses }) => ({
+        id,
+        name,
+        role: { ...(roles.ready ? { ready: roles.ready } : {}), ...(roles.name ? { name: roles.name } : {}) },
+        // A role held at one of their locations counts there, so it may open ordering too.
+        permissions: [...new Set([...roles.permissions, ...membership_locations.flatMap((place) => place.roles?.permissions ?? [])])].filter(isPermission) as Permission[],
+        business: businesses,
+      }))
     },
   }
 }

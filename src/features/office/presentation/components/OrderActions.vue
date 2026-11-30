@@ -30,11 +30,15 @@ const props = defineProps<{
   order: OfficeOrder
   /** Its delivery day has passed: what to do first is above, so invoicing it steps back. */
   late: boolean
+  /** What the person may do: invoice it; answer a cancel request, or undo an invoice. */
+  may: { invoice: boolean; edit: boolean }
   confirming: boolean
   /** No connection, or a batch is running. */
   disabled: boolean
   answering: boolean
   answerFailed: boolean
+  /** The answer was refused: the person may not change orders. */
+  answerRefused?: boolean
   undoing: boolean
   /** Absent while the order has no invoice. */
   invoice?: InvoiceState
@@ -61,8 +65,8 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
 
 <template>
   <div>
-    <template v-if="asked">
-      <p v-if="answerFailed" class="mb-2 text-center text-sm font-semibold text-problem" role="alert">{{ t('office.cancel.failed') }}</p>
+    <template v-if="asked && may.edit">
+      <p v-if="answerFailed" class="mb-2 text-center text-sm font-semibold text-problem" role="alert">{{ answerRefused ? t('common.notAllowed') : t('office.cancel.failed') }}</p>
       <div class="flex gap-2 @max-[22rem]/app:flex-col">
         <button
           type="button"
@@ -84,7 +88,7 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
       </div>
       <CancelQuestion ref="question" :reference="order.reference" @cancel="emit('answer', true)" />
     </template>
-    <template v-else-if="order.status === 'sent'">
+    <template v-else-if="order.status === 'sent' && may.invoice">
       <p v-if="nothing" class="mb-2 text-center text-sm font-semibold text-waiting">{{ t('office.nothingToInvoice') }}</p>
       <!-- Something has no price: pricing it is the main button; invoicing it as it is sits beside it
            and asks first. One row, the same height as Invoice alone, so the bar never changes size. -->
@@ -134,7 +138,7 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
     </template>
     <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
-      <template v-if="undoable">
+      <template v-if="undoable && may.edit">
         <AsyncButton
           class="raised pressable min-h-13 rounded-lg border border-key-edge bg-key px-3.5 font-normal hc:font-semibold active:bg-tap disabled:opacity-60"
           :busy="undoing"

@@ -6,6 +6,7 @@ import { useRouter } from 'vue-router'
 import type { DeliveryTimeChoice } from '@core/delivery'
 
 import { useDeliveryTime } from '@/shared/deliveryTime'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery, useSendOrder } from '../../data/queries'
@@ -141,6 +142,8 @@ function sendNow() {
         order.drafts.clear(key)
         router.replace({ name: 'order-sent', params: { reference: sent.reference } })
       },
+      // A plain no from the server: said as it is, never as an order lost on the way.
+      onError: (error) => isNotAllowed(error) && sendState.refused(key),
     },
   )
 }
@@ -375,6 +378,7 @@ function addToLatest() {
       :unsaved="order.changeMade.value"
       :busy="cancel.busy.value"
       :failed="cancel.failed.value"
+      :refused="cancel.refused.value"
       @ask="order.changing.value && cancel.ask(order.changing.value)"
     />
   </OrderLayout>

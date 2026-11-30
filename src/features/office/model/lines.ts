@@ -25,13 +25,15 @@ export interface OfficeNewLine {
 }
 
 /** How a change to a line ended. `stale`: the order changed since the office opened it. */
-export type LineSaved = 'saved' | 'stale' | 'offline' | 'failed'
+export type LineSaved = 'saved' | 'stale' | 'offline' | 'notAllowed' | 'failed'
 
 /** What changing an order's lines needs from the screen it is on. */
 export interface LineEditing {
   /** The client's catalog; undefined until it is asked for and arrives. */
   catalog: Catalog | undefined
   catalogFailed: boolean
+  /** The person may change orders' lines and prices. */
+  allowed: boolean
   /** A change is on its way. */
   saving: boolean
   /** Asks for the catalog. */

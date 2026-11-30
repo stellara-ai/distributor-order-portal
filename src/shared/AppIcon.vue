@@ -25,6 +25,7 @@ export type IconName =
   | 'phone'
   | 'mail'
   | 'copy'
+  | 'lock'
   | 'calendar'
   | 'clock'
   | 'edit'
@@ -49,6 +50,7 @@ defineProps<{ name: IconName; size?: number }>()
 
 const paths: Record<IconName, string[]> = {
   'chevron-down': ['M6 9l6 6 6-6'],
+  lock: ['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4'],
   'chevron-left': ['M15 6l-6 6 6 6'],
   'chevron-right': ['M9 6l6 6-6 6'],
   search: ['M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13z', 'M15.5 15.5L20 20'],

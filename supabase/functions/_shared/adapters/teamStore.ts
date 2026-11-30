@@ -12,7 +12,7 @@ import type { TeamStore } from '../use-cases/team.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const memberRows = z.array(z.object({ id: z.string(), user_id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), role: z.enum(['admin', 'driver']) }))
+const memberRows = z.array(z.object({ id: z.string(), user_id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), role: z.enum(['admin', 'driver']), role_id: z.string() }))
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), is_default: z.boolean() }))
 
 export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): TeamStore {
@@ -27,8 +27,8 @@ export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson:
   return {
     async members() {
       const id = await business()
-      const result = await asPerson.from('memberships').select('id, user_id, name, email, phone, role').eq('business_id', id).in('role', ['admin', 'driver']).is('removed_at', null).order('name')
-      return rowsOf('the office', memberRows, result).map(({ id: memberId, user_id: user, phone, ...rest }) => ({ id: memberId, ...rest, ...(phone ? { phone } : {}), you: user === userId }))
+      const result = await asPerson.from('memberships').select('id, user_id, name, email, phone, role, role_id').eq('business_id', id).in('role', ['admin', 'driver']).is('removed_at', null).order('name')
+      return rowsOf('the office', memberRows, result).map(({ id: memberId, user_id: user, phone, role_id: roleId, ...rest }) => ({ id: memberId, ...rest, roleId, ...(phone ? { phone } : {}), you: user === userId }))
     },
     async signInFor(email) {
       const made = await asServer.auth.admin.createUser({ email, email_confirm: true })

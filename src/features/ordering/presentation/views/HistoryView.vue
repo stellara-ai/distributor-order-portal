@@ -121,7 +121,7 @@ function offers(past: PastOrder) {
     photos: photos.value,
     changing: order.change.value?.reference === past.reference,
     canChange: order.canStartChange(past),
-    canOrderAgain: !sendState.locked.value && !order.change.value,
+    canOrderAgain: order.may.value.place && !sendState.locked.value && !order.change.value,
     withdrawFailed: cancel.withdrawFailed.value === past.reference,
     withdrawing: cancel.withdrawing.value === past.reference,
     signature: past.signed ? signature.data.value : undefined,

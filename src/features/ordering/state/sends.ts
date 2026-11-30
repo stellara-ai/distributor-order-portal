@@ -12,6 +12,8 @@ export const useSendsStore = defineStore('order-sends', () => {
   const checkFailed = ref(false)
   /** The order, by its draft key, whose last send is known not to have arrived, until it sends again or closes the notice. */
   const notSentAt = ref<string>()
+  /** The order, by its draft key, whose send the server refused: the person may not send it there. */
+  const notAllowedAt = ref<string>()
 
-  return { checking, checkFailed, notSentAt }
+  return { checking, checkFailed, notSentAt, notAllowedAt }
 })

@@ -11,12 +11,23 @@ import type { Location, OfficeRequest } from '@/shared/orderTypes'
 export type { Catalog, Category, Product } from '@/shared/catalogTypes'
 export type { LocalizedText, Location, OfficeRequest, OrderPerson, PastOrder, PastOrderLine } from '@/shared/orderTypes'
 
+/** What a person may do at one location: send orders there, and change or cancel them. */
+export interface LocationMay {
+  place: boolean
+  change: boolean
+}
+
 /** What the signed-in user may order for, and the business's delivery settings. */
 export interface OrderingSession {
   /** The business's colors and logo. None until the business sets them: the screens then show Stellara's defaults. */
   brand?: BusinessBrand
   person: Person
   locations: Location[]
+  /**
+   * What the person may do at each location, from their role there: a location missing here allows
+   * everything (the demo). The server checks every send and change again.
+   */
+  mayAt?: Record<string, LocationMay>
   deliveryWeekdays: Weekday[]
   /** The times the office lets a chef ask for. */
   deliveryTimes: DeliveryTimeSetting

@@ -10,6 +10,7 @@ import { useBrandImage, useBrandImageUrl } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
 import BrandPreview from '../components/settings/BrandPreview.vue'
 import { hasSolidBackground } from '@/shared/imageTransparency'
+import { isNotAllowed } from '@/shared/notAllowed'
 import ImageSlot from '../components/settings/ImageSlot.vue'
 import SettingChoice from '../components/settings/SettingChoice.vue'
 import SettingRow from '../components/settings/SettingRow.vue'
@@ -73,8 +74,9 @@ async function pick(kind: BrandImage, file: File) {
       onError(error) {
         solid.value = solid.value.filter((other) => other !== kind)
         const why = error instanceof RefusedError ? error.message : ''
-        const message =
-          why === 'too_large' ? t('businessSettings.brand.tooLarge') : why === 'icon_png' || why === 'icon_size' ? t('businessSettings.brand.iconRule') : error instanceof RefusedError ? t('businessSettings.brand.notImage') : t('businessSettings.errors.notSaved')
+        const message = isNotAllowed(error)
+          ? t('common.notAllowed')
+          : why === 'too_large' ? t('businessSettings.brand.tooLarge') : why === 'icon_png' || why === 'icon_size' ? t('businessSettings.brand.iconRule') : error instanceof RefusedError ? t('businessSettings.brand.notImage') : t('businessSettings.errors.notSaved')
         imageError.value = { kind, message }
       },
     },

@@ -45,6 +45,8 @@ const signerRows = z.array(z.object({ id: z.string(), name: z.string() }))
 function signingError(error: unknown): SigningError {
   if (error instanceof ConnectionError) return new SigningError('offline')
   if (error instanceof RefusedError && (error.refusal === 'closed' || error.refusal === 'not_issued')) return new SigningError('closed')
+  // Said as it is, so the person asks their office rather than trying again.
+  if (error instanceof RefusedError && error.refusal === 'not_allowed') return new SigningError('notAllowed')
   return new SigningError('failed')
 }
 

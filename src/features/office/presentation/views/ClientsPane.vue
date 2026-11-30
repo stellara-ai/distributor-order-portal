@@ -9,6 +9,7 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import SearchField from '@/shared/SearchField.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useClientChange, useClientsQuery } from '../../data/queries'
 import ClientForm from '../components/clients/ClientForm.vue'
 
@@ -40,7 +41,7 @@ function save(client: { name: string; billingAddress: string[]; language: 'en' |
         form.value?.close()
         if (id) void router.push({ name: 'office-client', params: { clientId: id } })
       },
-      onError: (failure) => (error.value = failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.clients.nameTaken') : t('businessSettings.clients.notSaved')),
+      onError: (failure) => (error.value = isNotAllowed(failure) ? t('common.notAllowed') : failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.clients.nameTaken') : t('businessSettings.clients.notSaved')),
     },
   )
 }

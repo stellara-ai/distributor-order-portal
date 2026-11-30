@@ -8,6 +8,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import SheetDialog from '@/shared/SheetDialog.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useRouteChange, useRoutesQuery } from '../../data/queries'
 import RouteForm from '../components/routes/RouteForm.vue'
 
@@ -33,7 +34,7 @@ const unrouted = computed(() => {
 const driverName = (id: string | null) => book.value?.drivers.find((person) => person.id === id)?.name ?? t('businessSettings.routes.noDriver')
 
 const refused = (failure: unknown) =>
-  failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.routes.nameTaken') : t('businessSettings.routes.notSaved')
+  isNotAllowed(failure) ? t('common.notAllowed') : failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.routes.nameTaken') : t('businessSettings.routes.notSaved')
 
 function save(route: { id?: string; name: string; driverId: string | null }) {
   change.mutate(

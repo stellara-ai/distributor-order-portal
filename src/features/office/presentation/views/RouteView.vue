@@ -9,6 +9,7 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import ReorderList from '@/shared/ReorderList.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useRouteChange, useRoutesQuery } from '../../data/queries'
 import type { RouteChange } from '../../model/routes'
 import DayChangeSheet from '../components/routes/DayChangeSheet.vue'
@@ -68,7 +69,7 @@ function run(routeChange: RouteChange, done?: () => void) {
       error.value = undefined
       done?.()
     },
-    onError: (failure) => (error.value = failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.routes.nameTaken') : t('businessSettings.routes.notSaved')),
+    onError: (failure) => (error.value = isNotAllowed(failure) ? t('common.notAllowed') : failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.routes.nameTaken') : t('businessSettings.routes.notSaved')),
   })
 }
 const setStops = (locations: string[], done?: () => void) => run({ kind: 'stops', id: props.routeId, locations }, done)
