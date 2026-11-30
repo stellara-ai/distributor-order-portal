@@ -16,7 +16,7 @@ import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
-import { useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
+import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
@@ -75,6 +75,8 @@ async function confirm(reference: string) {
 }
 /** While the orders load, the bottom bar shows grey shapes where the total and the main button will be. */
 const barLoading = useShownAfter(() => office.region.value.state === 'loading')
+/** Each product's photo beside its line, unless the business turned them off. */
+const photos = useLinePhotos()
 </script>
 
 <template>
@@ -87,6 +89,7 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
       <SwipePager v-if="order" class="-mx-1" :items="pages" :key-of="(item) => item.reference" :current="reference" @change="show" @turning="turning = $event">
         <template #default="{ item, active }">
           <OrderDetail
+            :photos="photos"
             class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
             :order="item"
             :delivery-label="office.deliveryLabel(item.deliveryDate)"

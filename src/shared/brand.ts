@@ -21,6 +21,8 @@ export interface BusinessBrand {
   onBarDark?: string
   /** The page's background in light appearance. */
   background?: string
+  /** A small photo beside each product; off only when the business turns it off. */
+  productPhotos?: boolean
   /** Addresses of the business's images for the top bar: the app icon on phones, the wordmark (for light and for dark bars) on a desk. */
   mark?: { icon?: string; wordmark?: string; wordmarkDark?: string }
 }

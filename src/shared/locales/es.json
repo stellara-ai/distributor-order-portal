@@ -875,7 +875,9 @@
       "tooLightForLinks": "Muy claro para marcar pestañas y enlaces, que siguen con el color principal. La barra de arriba lo usa.",
       "sampleTab": "Lo de siempre",
       "sampleOtherTab": "Todo",
-      "sampleLink": "Ver factura"
+      "sampleLink": "Ver factura",
+      "productPhotos": "Fotos de productos",
+      "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, el chofer y el cliente."
     },
     "routes": {
       "add": "Agregar ruta",

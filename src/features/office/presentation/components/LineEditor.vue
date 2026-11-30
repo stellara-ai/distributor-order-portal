@@ -41,7 +41,7 @@ type Field = 'quantity' | 'price'
  * On a phone it rises from the bottom, under the thumb. The change is checked by
  * the shared rules where it is saved.
  */
-const props = defineProps<{ order: OfficeOrder; editing: LineEditing }>()
+const props = defineProps<{ order: OfficeOrder; editing: LineEditing; /** Products show their photo in the list to add from. */ showPhotos?: boolean }>()
 
 const { t, locale } = useI18n()
 const lang = computed(() => locale.value as AppLocale)
@@ -358,6 +358,7 @@ defineExpose({ open, choose })
     ref="picker"
     :title="replaced ? t('office.picker.substitute', { product: replaced.name }) : t('office.picker.add')"
     :products="editing.catalog?.products"
+    :show-photos="showPhotos"
     :failed="editing.catalogFailed"
     :taken="taken"
     :category="category"

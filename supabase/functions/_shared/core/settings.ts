@@ -69,6 +69,8 @@ const specs = {
   'brand.icon': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
   /** The name under the app's icon on a phone; the first word of the business's name until set. */
   'brand.appName': { section: 'brand', schema: text(12), levels: business, editors: office, clearable: true },
+  /** A small photo beside each product on the office's, the driver's and the customer's screens. */
+  'brand.productPhotos': { section: 'brand', schema: z.boolean(), default: true, levels: business, editors: office },
 
   'invoices.numbering': { section: 'invoices', schema: z.enum(['shared', 'per_client']), default: 'shared', levels: business, editors: office, risky: true },
   'invoices.firstNumber': {
