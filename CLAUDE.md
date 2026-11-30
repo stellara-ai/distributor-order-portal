@@ -69,6 +69,7 @@ Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its
 - App secrets stay in Supabase. Votel "Public" variables may hold browser-safe values only.
 - Publishing, sending email or SMS, and deleting in Votel need the owner's explicit approval.
 - When a Votel behavior is verified or an UNVERIFIED item is settled, update the matching file in `docs/votel/` with the source and date.
+- Votel pieces this app needs are named and packaged by the rule in `docs/votel/app-services.md`: one snapshot for the product (`Distribution · Order Portal`), one services agent with a workflow per service, a separate agent only for what talks to people, built and changed only in the agency account.
 
 ## Reusable lessons
 

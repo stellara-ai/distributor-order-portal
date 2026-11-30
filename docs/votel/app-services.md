@@ -21,6 +21,17 @@ Any workflow step can be offered to an app this way, not only images: `generate_
 6. **Answer:** an outbound `webhook` step POSTs the step's outputs (for an image, `{{stage_outputs.<step>.image_url}}` and `.file_path`) to the app's callback. The app accepts a callback only for a request id it issued itself: unguessable, still waiting, used once. So no shared secret has to be copied into every sub-account.
 7. **Asynchronous:** the webhook answers at once with a queued job; the result arrives later at the callback. The app shows a waiting state until then.
 
+## Rule: how a Stellara app's Votel pieces are named and packaged (owner, 2026-11-30)
+
+This holds for this app and for every future Stellara app that integrates with Votel.
+
+1. **One product, one package.** Everything in Votel an app needs (agents and their workflows, forms, fields) goes into **one snapshot named for the product**, `<Product line> · <App>` (here `Distribution · Order Portal`), versioned. A new client sub-account gets it with one apply; changes go out with Push Updates. Never a snapshot per feature.
+2. **One services agent per app** for everything that runs in the background (webhook in, a step, webhook out), named `<Product line> · Services · <App>` (here `Distribution · Services · Order Portal`), with **one workflow per service** ("Product photo", later others). A workflow can be switched off on its own.
+3. **A separate agent only for what talks to people** (a phone or chat agent that takes orders), named `<Product line> · <Role> · <App>`, in the same package.
+4. **Names follow the agency's pattern** `<Line> · <Kind> · <Name>` (as "Legal · Front desk · EN"), and the product's agents sit in an agent folder named for the line (`Distribution`), created on the Agents page.
+5. **Built and changed only in the agency account**; sub-account copies are never edited (an edited copy is not updated by Push Updates).
+6. Votel's tools rename agents but not snapshots: a snapshot's name is changed in Library, Snapshots. Re-applying the same snapshot updates the copy in place (same agent id, no duplicate; verified 2026-11-30); applying a different snapshot holding the same agent may copy it again.
+
 ## Facts found (2026-11-30)
 
 - Votel's public HTTP API has no image generation; it exists only as a workflow step and as an assistant (MCP) tool. Source: `get_api_reference`.
