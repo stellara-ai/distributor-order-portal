@@ -1,11 +1,14 @@
-/** The business's settings, printers and own people: read them, and change them through the shared rules. */
+/** The business's settings, printers, own people and routes: read them, and change them through the shared rules. */
 import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
+import { createRouteStore } from '../_shared/adapters/routeStore.ts'
 import { createTeamStore } from '../_shared/adapters/teamStore.ts'
 import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
+import { listRoutes, moveStopForDay, removeRoute, type RouteStore, saveRoute, setDayDriver, setRouteStops } from '../_shared/use-cases/routes.ts'
 import { changeSettings, readSettings, setBrandImage } from '../_shared/use-cases/settings.ts'
 import { changeMember, inviteMember, listMembers, listPrinters, removePrinter, savePrinter, type TeamStore } from '../_shared/use-cases/team.ts'
 
 const settings = (run: (store: ReturnType<typeof createSettingsStore>, input: unknown) => Promise<unknown>): Action => (caller, input) => run(createSettingsStore(caller), input)
+const routes = (run: (store: RouteStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRouteStore(caller), input)
 const team = (run: (store: TeamStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createTeamStore(caller), input)
 
 serveUseCases('settings', {
@@ -18,4 +21,10 @@ serveUseCases('settings', {
   listPrinters: team((store) => listPrinters(store)),
   savePrinter: team(savePrinter),
   removePrinter: team(removePrinter),
+  listRoutes: routes((store) => listRoutes(store)),
+  saveRoute: routes(saveRoute),
+  removeRoute: routes(removeRoute),
+  setRouteStops: routes(setRouteStops),
+  setDayDriver: routes(setDayDriver),
+  moveStopForDay: routes(moveStopForDay),
 })
