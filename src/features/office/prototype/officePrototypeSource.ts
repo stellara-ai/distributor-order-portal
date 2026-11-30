@@ -15,6 +15,7 @@ import { createOrderBook } from '@/prototype/orderBook'
 import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderTypes'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { OfficeSource } from '../data/source'
+import type { ClientChange, ClientDetail } from '../model/clients'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
@@ -183,6 +184,59 @@ export function createOfficePrototypeSource(
     }
     return undefined
   }
+  // The demo's clients, made from its locations: each client's name once, its locations under it, one person each.
+  const clientNames = [...new Set(kitchens.map((location) => location.clientName))]
+  let clientBook: ClientDetail[] = clientNames.map((clientName, index) => {
+    const id = `client-${index + 1}`
+    const locations = kitchens.filter((location) => location.clientName === clientName)
+    return {
+      client: { id, name: clientName, billingAddress: [], language: null, active: true },
+      locations: locations.map((location) => ({ id: location.id, name: location.name, address: [], active: true, ...(location.phone ? { phone: location.phone } : {}), notify: [] })),
+      people: [{ id: `${id}-person`, name: index === 0 ? 'Ana Ruiz' : 'Sam Lee', email: `orders${index + 1}@client.example.com`, language: 'es', all: true, locations: [] }],
+    }
+  })
+  /** What the use cases do: names unique, a person somewhere, one place per person. */
+  function changeClients(change: ClientChange): string | undefined {
+    const named = (name: string, others: { id: string; name: string }[], id?: string) => {
+      if (others.some((item) => item.id !== id && item.name.toLowerCase() === name.trim().toLowerCase())) throw new RefusedError('invalid', 'name_taken')
+    }
+    if (change.kind === 'client') {
+      named(change.name, clientBook.map((entry) => entry.client), change.id)
+      const id = change.id ?? crypto.randomUUID()
+      const client = { id, name: change.name.trim(), billingAddress: change.billingAddress.filter(Boolean), language: change.language, active: change.active }
+      const before = clientBook.find((entry) => entry.client.id === id)
+      clientBook = before ? clientBook.map((entry) => (entry.client.id === id ? { ...entry, client } : entry)) : [...clientBook, { client, locations: [], people: [] }]
+      return id
+    }
+    if (change.kind === 'location') {
+      const entry = clientBook.find((item) => item.client.id === change.clientId)
+      if (!entry) throw new RefusedError('not_allowed')
+      named(change.name, entry.locations, change.id)
+      const id = change.id ?? crypto.randomUUID()
+      const location = { id, name: change.name.trim(), address: change.address.filter(Boolean), active: change.active, ...(change.phone ? { phone: change.phone } : {}), ...(change.email ? { email: change.email } : {}), notify: change.notify }
+      entry.locations = [...entry.locations.filter((item) => item.id !== id), location].sort((a, b) => a.name.localeCompare(b.name))
+      return id
+    }
+    if (change.kind === 'invite') {
+      if (!change.all && change.locations.length === 0) throw new RefusedError('invalid')
+      const entry = clientBook.find((item) => item.client.id === change.clientId)
+      if (!entry) throw new RefusedError('not_allowed')
+      const email = change.email.trim().toLowerCase()
+      if (clientBook.some((item) => item !== entry && item.people.some((person) => person.email === email)) || members.some((member) => member.email === email)) throw new RefusedError('invalid', 'already_member')
+      const known = entry.people.find((person) => person.email === email)
+      if (known) return known.id
+      const id = crypto.randomUUID()
+      entry.people = [...entry.people, { id, name: change.name.trim(), email, ...(change.phone ? { phone: change.phone } : {}), language: change.language, all: change.all, locations: change.locations }]
+      return id
+    }
+    if (!change.remove && !change.all && change.locations.length === 0) throw new RefusedError('invalid')
+    for (const entry of clientBook) {
+      entry.people = change.remove
+        ? entry.people.filter((person) => person.id !== change.id)
+        : entry.people.map((person) => (person.id === change.id ? { ...person, name: change.name.trim(), ...(change.phone ? { phone: change.phone } : {}), all: change.all, locations: change.locations } : person))
+    }
+    return undefined
+  }
   let printers: PrinterEntry[] = [
     { id: 'front', name: 'Front office', email: 'front@print.example.com', isDefault: true },
     { id: 'warehouse', name: 'Warehouse', email: 'warehouse@print.example.com', isDefault: false },
@@ -290,6 +344,15 @@ export function createOfficePrototypeSource(
     listPrinterEntries: () => call(() => printers),
     listRoutes: () => call(() => ({ ...routeBook, drivers: members.map(({ id, name }) => ({ id, name })) })),
     changeRoutes: (change) => call(() => changeRoutes(change), 400),
+    listClients: () =>
+      call(() => clientBook.map(({ client, locations, people }) => ({ id: client.id, name: client.name, active: client.active, locations: locations.length, people: people.length })).sort((a, b) => a.name.localeCompare(b.name))),
+    getClient: (id) =>
+      call(() => {
+        const found = clientBook.find((entry) => entry.client.id === id)
+        if (!found) throw new RefusedError('not_allowed')
+        return found
+      }),
+    changeClients: (change) => call(() => changeClients(change), 400),
     savePrinter: (edit) => call(() => savePrinter(edit), 400),
     removePrinter: (id) => call(() => removePrinter(id), 400),
     async setBrandImage(kind, file) {

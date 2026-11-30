@@ -10,6 +10,7 @@ import { UndoExpiredError } from '@core/orderStatus'
 
 import type { OfficeOrder } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
+import type { ClientChange } from '../model/clients'
 import type { RouteChange } from '../model/routes'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
@@ -344,5 +345,29 @@ export function useRouteChange() {
     retry: 0,
     onError: (error) => console.error('Saving the route failed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'routes'] }),
+  })
+}
+
+/** The business's clients, for Negocio, Clientes. */
+export function useClientsQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'clients'], queryFn: () => source.listClients() })
+}
+
+/** One client's page. */
+export function useClientQuery(id: Ref<string>) {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: computed(() => [root, source.key, 'clients', id.value]), queryFn: () => source.getClient(id.value) })
+}
+
+/** One change to a client: never retried on its own. Everything the office reads is read again after, as names show on orders and routes. */
+export function useClientChange() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: ClientChange) => source.changeClients(change),
+    retry: 0,
+    onError: (error) => console.error('Saving the client failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }

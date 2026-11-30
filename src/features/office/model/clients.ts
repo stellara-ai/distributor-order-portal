@@ -1,0 +1,45 @@
+/** A client in the list: how many locations and people it has. */
+export interface ClientSummary {
+  id: string
+  name: string
+  active: boolean
+  locations: number
+  people: number
+}
+
+export interface ClientLocation {
+  id: string
+  name: string
+  address: string[]
+  active: boolean
+  /** The phone and email the office calls. */
+  phone?: string
+  email?: string
+  /** Emails that also hear of its orders. */
+  notify: string[]
+}
+
+export interface ClientPerson {
+  id: string
+  name: string
+  email: string
+  phone?: string
+  language: 'en' | 'es'
+  /** All of the client's locations, or those listed. */
+  all: boolean
+  locations: string[]
+}
+
+/** One client's page: its own details, its locations and its people. */
+export interface ClientDetail {
+  client: { id: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }
+  locations: ClientLocation[]
+  people: ClientPerson[]
+}
+
+/** One change to a client, as the office makes it. */
+export type ClientChange =
+  | { kind: 'client'; id?: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }
+  | { kind: 'location'; clientId: string; id?: string; name: string; address: string[]; active: boolean; phone: string; email: string; notify: string[] }
+  | { kind: 'invite'; clientId: string; name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }
+  | { kind: 'person'; id: string; name: string; phone: string; all: boolean; locations: string[]; remove: boolean }
