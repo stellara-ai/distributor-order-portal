@@ -59,7 +59,8 @@ const contact = useTemplateRef('contact')
 const summary = computed(() => summarizeSentOrder(props.order))
 const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
-const editable = computed(() => canChangeOrder(props.order))
+/** Once its invoice is issued the order is locked: nothing on it opens, as the server refuses any change. */
+const editable = computed(() => canChangeOrder(props.order) && !props.order.invoiced)
 
 // Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
 const rows = computed<(EditorLine & { id: string; instead?: string; opens: boolean })[]>(() => {
@@ -90,8 +91,8 @@ const rows = computed<(EditorLine & { id: string; instead?: string; opens: boole
   return withSubstitutes(all).map((row) => ({
     ...row,
     instead: row.added?.substitutes && names.get(row.added.substitutes),
-    // After delivery only a line still without a price opens, to price it.
-    opens: editable.value || canPriceLine(props.order, row),
+    // Before its invoice is issued, a line still without a price opens to price it, even after delivery.
+    opens: !props.order.invoiced && (editable.value || canPriceLine(props.order, row)),
   }))
 })
 
