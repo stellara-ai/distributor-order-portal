@@ -18,11 +18,10 @@ import type { LineEditing } from '../../model/lines'
 import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import type { DayMove } from './dayMove'
-import DeliveryRecords from '@/shared/DeliveryRecords.vue'
-import OrderTimeline from '@/shared/OrderTimeline.vue'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import DeliveryNotice from './DeliveryNotice.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
+import OrderFoot from './OrderFoot.vue'
 import OrderFlags from './OrderFlags.vue'
 import SenderContact from './SenderContact.vue'
 
@@ -46,6 +45,8 @@ const props = defineProps<{
   numberInTitle?: boolean
   /** Its recorded steps, where read. */
   records?: readonly HistoryRecord[]
+  /** Its recorded steps are being read: the history waits for them, so no step appears on its own later. */
+  historyLoading?: boolean
   /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). */
   place?: { at: number; total: number }
 }>()
@@ -209,11 +210,7 @@ function rowKey(row: EditorLine): string {
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
-    <!-- What happened to it, and the signature, come after the lines, as on the client's screen. -->
-    <div class="mt-5 space-y-2 border-t border-line pt-3">
-      <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" details />
-      <OrderTimeline :order="order" :records="records" />
-    </div>
+    <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" />
 
     <LineEditor ref="editor" :order="order" :editing="editing" />
   </article>

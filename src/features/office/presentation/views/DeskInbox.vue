@@ -289,6 +289,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             :day-move="office.dayMove.value"
             :signature="signature.data.value"
             :records="steps.data.value ?? undefined"
+            :history-loading="steps.isPending.value"
             :editing="editing"
             @move="moveDay(selected, $event)"
           />

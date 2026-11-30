@@ -1,0 +1,41 @@
+<script setup lang="ts">
+import DeliveryRecords from '@/shared/DeliveryRecords.vue'
+import type { HistoryRecord } from '@/shared/orderHistory'
+import OrderTimeline from '@/shared/OrderTimeline.vue'
+import { useShownAfter } from '@/shared/useShownAfter'
+import type { OfficeOrder } from '../../model'
+
+/**
+ * The foot of an order, after its lines: what happened to it, then the signature. The history shows
+ * whole once its recorded steps are read (grey rows if that takes a moment), so no step appears on
+ * its own later; the signature comes last, in a frame kept from the start, so nothing pushes the
+ * page as it arrives.
+ */
+const props = defineProps<{
+  order: OfficeOrder
+  records?: readonly HistoryRecord[]
+  /** Its recorded steps are being read. */
+  historyLoading?: boolean
+  /** A link to the signature on its invoice. */
+  signature?: string
+}>()
+
+/** Grey rows only once the wait lasts, as everywhere. */
+const waiting = useShownAfter(() => props.historyLoading === true)
+const pulse = 'animate-pulse rounded-lg bg-well motion-reduce:animate-none'
+</script>
+
+<template>
+  <div class="mt-5 space-y-2 border-t border-line pt-3">
+    <div v-if="historyLoading" class="min-h-24" aria-hidden="true">
+      <template v-if="waiting">
+        <div v-for="row in 2" :key="row" class="flex items-center gap-3 py-2">
+          <span class="size-9 shrink-0" :class="pulse" />
+          <span class="h-4 flex-1" :class="pulse" />
+        </div>
+      </template>
+    </div>
+    <OrderTimeline v-else :order="order" :records="records" />
+    <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" details />
+  </div>
+</template>
