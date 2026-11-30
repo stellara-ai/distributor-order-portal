@@ -54,9 +54,28 @@ describe('the swipe pager', () => {
     expect(pages(wrapper).map((page) => page.text())).toEqual(['a', 'b*', 'c', 'd', '', '', ''])
   })
 
-  it('says pages are moving from the first scroll, so the screen holds what acts on the order', async () => {
-    const wrapper = pager('d')
+  /** The pages scrolled to a place, as the phone reports it: 100 wide each, so page 3 rests at 300. */
+  async function scrollTo(wrapper: ReturnType<typeof pager>, left: number) {
+    const viewport = wrapper.find('div').element
+    Object.defineProperty(viewport, 'clientWidth', { configurable: true, value: 100 })
+    Object.defineProperty(viewport, 'scrollLeft', { configurable: true, value: left })
     await wrapper.find('div').trigger('scroll')
+  }
+
+  it('says pages are moving from the first scroll toward another, so the screen holds what acts on the order', async () => {
+    const wrapper = pager('d')
+    await scrollTo(wrapper, 330)
     expect(wrapper.emitted('turning')?.[0]).toEqual([true])
+  })
+
+  it('says nothing when pulled past the first or the last, or set where it already rests', async () => {
+    const first = pager('a')
+    await scrollTo(first, -40)
+    expect(first.emitted('turning')).toBeUndefined()
+    const last = pager('g')
+    await scrollTo(last, 640)
+    expect(last.emitted('turning')).toBeUndefined()
+    await scrollTo(last, 600)
+    expect(last.emitted('turning')).toBeUndefined()
   })
 })
