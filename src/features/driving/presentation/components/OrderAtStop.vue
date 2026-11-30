@@ -42,7 +42,7 @@ const lines = computed(() => props.order.lines.filter((line) => line.quantity > 
     </header>
     <ul class="divide-y divide-line">
       <li v-for="line in lines" :key="line.id" class="flex items-center gap-3 px-3 py-3">
-        <span class="tabular min-w-14 shrink-0 text-right text-[1.75rem] leading-none font-bold">{{ format.quantity(line.quantity) }}</span>
+        <span class="tabular min-w-10 shrink-0 text-right text-[1.75rem] leading-none font-bold">{{ format.quantity(line.quantity) }}</span>
         <ProductThumb v-if="photos" :src="line.productId ? photos[line.productId] : undefined" />
         <span class="min-w-0 flex-1">
           <span class="block text-lg leading-snug font-semibold [overflow-wrap:anywhere]">{{ line.name[lang] }}</span>

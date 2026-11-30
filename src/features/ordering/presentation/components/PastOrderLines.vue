@@ -70,7 +70,8 @@ const rows = computed(() => withSubstitutes(all.value))
 /** Photos that did not load: their place stays, empty. */
 const failed = reactive(new Set<string>())
 
-const quantityWidth = computed(() => quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 2))
+// As wide as the longest quantity, so the product's name and photo get the room.
+const quantityWidth = computed(() => quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 0))
 </script>
 
 <template>

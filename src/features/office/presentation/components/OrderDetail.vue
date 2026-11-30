@@ -98,7 +98,12 @@ const rows = computed<(EditorLine & { id: string; instead?: string; opens: boole
   }))
 })
 
-const columns = computed(() => `${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 3)} minmax(0, 1fr)`)
+/**
+ * The quantity column fits the order's longest quantity. From a tablet up it is at least as wide as
+ * its heading; on a phone the heading is only read aloud, as the big numbers say what they are, so
+ * the product's name and photo get the room.
+ */
+const columns = computed(() => `max(var(--qty-floor), ${quantityColumn(rows.value.map((row) => format.quantity(row.quantity)), 0)}) minmax(0, 1fr)`)
 
 function rowKey(row: EditorLine): string {
   return row.target.kind === 'product' ? `p-${row.target.productId}` : `r-${row.target.requestId}`
@@ -106,7 +111,7 @@ function rowKey(row: EditorLine): string {
 </script>
 
 <template>
-  <article :aria-labelledby="`order-${order.reference}`">
+  <article :aria-labelledby="`order-${order.reference}`" class="[--qty-floor:0rem] sm:[--qty-floor:3rem]">
     <!-- On a desk the order's name stays in view while its lines scroll, so a jump to a line never loses which order it is. -->
     <header
       class="ui-detail-header desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:px-6 desk:pt-5 desk:pb-3 wider:-top-6 wider:-mx-8 wider:-mt-6 wider:px-8 wider:pt-6 wider:pb-4"
@@ -144,7 +149,7 @@ function rowKey(row: EditorLine): string {
       :style="{ gridTemplateColumns: columns }"
       class="mt-5 max-sm:mt-2 max-sm:pb-0 grid gap-x-3 pr-3 pb-1.5 wider:mt-6 wider:pb-2 quiet-label"
     >
-      <span class="text-right">{{ t('office.lines.quantity') }}</span>
+      <span class="text-right"><span class="max-sm:sr-only">{{ t('office.lines.quantity') }}</span></span>
       <span class="flex justify-between gap-3">
         <span>{{ t('office.lines.products', { count: summary.productCount }) }}</span>
         <span>{{ t('office.lines.amount') }}</span>
