@@ -5,6 +5,7 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
+import SettlingBar from '@/shared/SettlingBar.vue'
 import SkeletonShapes from '@/shared/SkeletonShapes.vue'
 import SwipePager from '@/shared/SwipePager.vue'
 import { useShownAfter } from '@/shared/useShownAfter'
@@ -104,23 +105,25 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
     </div>
 
     <template v-if="order" #bar>
-      <!-- The total above the actions, on every order, so the bar keeps one layout as orders are swiped. -->
-      <OrderTotal :order="order" />
-      <OrderActions
-        :order="order"
-        :late="isLate(order, office.today.value)"
-        :confirming="office.confirming.value === order.reference"
-        :disabled="!office.online.value || turning"
-        :answering="office.answering.value"
-        :answer-failed="office.answerFailed.value"
-        :undoing="office.undoing.value"
-        :invoice="invoice.state.value"
-        :view="view"
-        @confirm="confirm(order.reference)"
-        @answer="office.answerCancel(order, $event)"
-        @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
-        @retry-invoice="invoice.retry"
-      />
+      <SettlingBar :moving="turning">
+        <!-- The total above the actions, on every order, so the bar keeps one layout as orders are swiped. -->
+        <OrderTotal :order="order" />
+        <OrderActions
+          :order="order"
+          :late="isLate(order, office.today.value)"
+          :confirming="office.confirming.value === order.reference"
+          :disabled="!office.online.value || turning"
+          :answering="office.answering.value"
+          :answer-failed="office.answerFailed.value"
+          :undoing="office.undoing.value"
+          :invoice="invoice.state.value"
+          :view="view"
+          @confirm="confirm(order.reference)"
+          @answer="office.answerCancel(order, $event)"
+          @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
+          @retry-invoice="invoice.retry"
+        />
+      </SettlingBar>
     </template>
     <template v-else-if="barLoading" #bar>
       <SkeletonShapes shape="bar" />
