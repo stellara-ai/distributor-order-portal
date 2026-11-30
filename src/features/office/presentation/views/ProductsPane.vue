@@ -98,11 +98,12 @@ watch(
   () => [route.query.product, book.value] as const,
   ([asked, loaded]) => {
     const product = typeof asked === 'string' ? loaded?.products.find((item) => item.id === asked) : undefined
-    if (!product) return
+    // Only once the sheet is on the page: with the products already read, this runs before it is drawn.
+    if (!product || !form.value) return
     open(product)
     void router.replace({ query: { ...route.query, product: undefined } })
   },
-  { immediate: true },
+  { immediate: true, flush: 'post' },
 )
 
 function download() {
