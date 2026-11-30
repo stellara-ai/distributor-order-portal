@@ -668,7 +668,8 @@
       "moveUp": "Move {name} up",
       "moveDown": "Move {name} down",
       "route": "Directions",
-      "routeNext": "1 stop | {n} stops"
+      "routeNext": "1 stop | {n} stops",
+      "unrouted": "No route"
     },
     "stop": {
       "call": "Call",
@@ -720,7 +721,8 @@
       "printers": "Printers",
       "signing": "Signing",
       "clientsSee": "What clients see",
-      "drivers": "Drivers"
+      "drivers": "Drivers",
+      "routes": "Routes"
     },
     "about": {
       "business": "As it appears on invoices and to your clients.",
@@ -728,7 +730,8 @@
       "deliveries": "The days you deliver and when orders close.",
       "users": "Who works in your office and who drives.",
       "printers": "Where invoices print, by email.",
-      "brand": "Your colors, logo and app icon."
+      "brand": "Your colors, logo and app icon.",
+      "routes": "Each route is the kitchens one driver delivers to. A driver sees and hears of their route's orders."
     },
     "summary": {
       "next": "Next {number}",
@@ -871,6 +874,46 @@
       "sampleTab": "Your usual",
       "sampleOtherTab": "All",
       "sampleLink": "View invoice"
+    },
+    "routes": {
+      "add": "Add route",
+      "name": "Name",
+      "driver": "Driver",
+      "noDriver": "No driver",
+      "stopsCount": "{n} stop | {n} stops",
+      "unroutedTitle": "On no route",
+      "unroutedHint": "Every driver sees these kitchens' orders until they're on a route.",
+      "addToRoute": "Add to a route",
+      "empty": "No routes yet. Every driver sees every order.",
+      "summary": "{routes} routes · {unrouted} on no route",
+      "summaryDone": "{routes} routes",
+      "summaryNone": "No routes",
+      "stops": "Stops",
+      "addStop": "Add kitchen",
+      "pickKitchen": "Add a kitchen",
+      "onRoute": "On {route}",
+      "noStops": "No stops yet.",
+      "forADay": "For one day",
+      "otherDriver": "Other driver for a day",
+      "moveStop": "Move for a day",
+      "removeStop": "Remove from route",
+      "day": "Day",
+      "toRoute": "To route",
+      "drives": "{driver} drives",
+      "movedOut": "{kitchen} goes on {route}",
+      "movedIn": "{kitchen} comes on this route",
+      "takeBack": "Undo",
+      "save": "Save",
+      "newTitle": "New route",
+      "editTitle": "Edit route",
+      "remove": "Remove route",
+      "removeAgain": "Tap again: its kitchens go on no route",
+      "nameTaken": "Another route has that name.",
+      "notSaved": "Not saved. Try again.",
+      "notFound": "This route no longer exists.",
+      "edit": "Edit",
+      "whichRoute": "Which route?",
+      "back": "Routes"
     }
   },
   "install": {

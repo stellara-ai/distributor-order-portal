@@ -668,7 +668,8 @@
       "moveUp": "Subir {name}",
       "moveDown": "Bajar {name}",
       "route": "Cómo llegar",
-      "routeNext": "1 parada | {n} paradas"
+      "routeNext": "1 parada | {n} paradas",
+      "unrouted": "Sin ruta"
     },
     "stop": {
       "call": "Llamar",
@@ -720,7 +721,8 @@
       "printers": "Impresoras",
       "signing": "Firma",
       "clientsSee": "Lo que ven los clientes",
-      "drivers": "Choferes"
+      "drivers": "Choferes",
+      "routes": "Rutas"
     },
     "about": {
       "business": "Como aparece en las facturas y ante sus clientes.",
@@ -728,7 +730,8 @@
       "deliveries": "Los días de entrega y cuándo cierran los pedidos.",
       "users": "Quién trabaja en su oficina y quién reparte.",
       "printers": "Dónde se imprimen las facturas, por correo.",
-      "brand": "Sus colores, logo e ícono de la app."
+      "brand": "Sus colores, logo e ícono de la app.",
+      "routes": "Cada ruta es las cocinas a las que entrega un chofer. Cada chofer ve y recibe avisos de los pedidos de su ruta."
     },
     "summary": {
       "next": "Siguiente {number}",
@@ -871,6 +874,46 @@
       "sampleTab": "Lo de siempre",
       "sampleOtherTab": "Todo",
       "sampleLink": "Ver factura"
+    },
+    "routes": {
+      "add": "Agregar ruta",
+      "name": "Nombre",
+      "driver": "Chofer",
+      "noDriver": "Sin chofer",
+      "stopsCount": "{n} parada | {n} paradas",
+      "unroutedTitle": "Sin ruta",
+      "unroutedHint": "Todos los choferes ven los pedidos de estas cocinas hasta que estén en una ruta.",
+      "addToRoute": "Agregar a una ruta",
+      "empty": "Aún no hay rutas. Todos los choferes ven todos los pedidos.",
+      "summary": "{routes} rutas · {unrouted} sin ruta",
+      "summaryDone": "{routes} rutas",
+      "summaryNone": "Sin rutas",
+      "stops": "Paradas",
+      "addStop": "Agregar cocina",
+      "pickKitchen": "Agregar una cocina",
+      "onRoute": "En {route}",
+      "noStops": "Aún no hay paradas.",
+      "forADay": "Por un día",
+      "otherDriver": "Otro chofer por un día",
+      "moveStop": "Mover por un día",
+      "removeStop": "Quitar de la ruta",
+      "day": "Día",
+      "toRoute": "A la ruta",
+      "drives": "Maneja {driver}",
+      "movedOut": "{kitchen} va en {route}",
+      "movedIn": "{kitchen} viene a esta ruta",
+      "takeBack": "Quitar",
+      "save": "Guardar",
+      "newTitle": "Ruta nueva",
+      "editTitle": "Editar ruta",
+      "remove": "Eliminar ruta",
+      "removeAgain": "Toque de nuevo: sus cocinas quedan sin ruta",
+      "nameTaken": "Otra ruta ya tiene ese nombre.",
+      "notSaved": "No se guardó. Intente de nuevo.",
+      "notFound": "Esta ruta ya no existe.",
+      "edit": "Editar",
+      "whichRoute": "¿Qué ruta?",
+      "back": "Rutas"
     }
   },
   "install": {

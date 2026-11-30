@@ -6,7 +6,7 @@ import { useRoute } from 'vue-router'
 import { routeLink, STOPS_PER_ROUTE, stopItems, stopsOf } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useOrdersQuery, useSetStopOrder, useStopOrderQuery } from '../../data/queries'
-import ReorderList from '../components/ReorderList.vue'
+import ReorderList from '@/shared/ReorderList.vue'
 import StopCard from '../components/StopCard.vue'
 import DriveFrame from './DriveFrame.vue'
 import { useDriveDay } from './useDriveDay'
@@ -101,6 +101,7 @@ const clock = computed(() => new Intl.DateTimeFormat(locale.value, { hour: 'nume
             :number="index + 1"
             :name="stop.location.name"
             :client-name="stop.location.clientName"
+            :unrouted="stop.location.unrouted"
             :street="stop.location.address[0]"
             :time="stop.delivered ? undefined : stop.deliveryTime"
             :products="stopItems(stop).length"

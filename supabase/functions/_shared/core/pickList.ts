@@ -49,6 +49,8 @@ export interface DrivePlace {
   address: string[]
   /** Those with a phone, whoever receives first. */
   contacts: DriveContact[]
+  /** On no route while the business has routes: every driver sees it, and the office should place it. */
+  unrouted?: boolean
 }
 
 /** One order, as the driver needs it. */

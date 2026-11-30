@@ -11,6 +11,7 @@ import type { OfficeOrder, OfficeSession } from '../model'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { Printer, PrintProblem } from '../model/printing'
+import type { RouteBook, RouteChange } from '../model/routes'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -71,6 +72,10 @@ export interface OfficeSource {
   listPrinterEntries(): Promise<PrinterEntry[]>
   savePrinter(printer: PrinterEdit): Promise<void>
   removePrinter(id: string): Promise<void>
+  /** The routes, their stops and the day's changes. */
+  listRoutes(): Promise<RouteBook>
+  /** Makes one change to the routes; a new route gives its id. Throws a `RefusedError` (`name_taken` for a name in use). */
+  changeRoutes(change: RouteChange): Promise<string | undefined>
   /** Keeps a logo, wordmark or app icon and sets it. Throws a `RefusedError` saying why a file is refused. */
   setBrandImage(kind: BrandImage, file: File): Promise<void>
   /** Where a kept brand image can be shown from. */
