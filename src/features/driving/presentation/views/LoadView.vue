@@ -62,6 +62,12 @@ const byStop = computed(() =>
   })),
 )
 
+/** The widest number in the view, so the numbers line up and a list of single digits sits close to its ticks. */
+const digits = computed(() => {
+  const totals = view.value === 'stop' ? byStop.value.flatMap((block) => block.items.map((item) => item.total)) : groups.value.flatMap((group) => group.products.map((product) => product.total))
+  return Math.max(1, ...totals.map((total) => format.quantity(total).length))
+})
+
 function groupName(key: string, name: { en: string; es: string } | undefined): string {
   if (key === 'requests') return t('drive.load.specials')
   return name ? name[lang.value] : t('drive.load.other')
@@ -146,6 +152,7 @@ function undo() {
           <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
             <li v-for="product in group.products" :key="product.key" class="bg-chosen">
               <PickRow
+                :digits="digits"
                 :quantity="format.quantity(product.total)"
                 :name="product.name[lang]"
                 :unit="product.unit?.[lang]"
@@ -164,6 +171,7 @@ function undo() {
           <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
             <li v-for="product in loaded" :key="product.key" class="bg-chosen">
               <PickRow
+                :digits="digits"
                 :quantity="format.quantity(product.total)"
                 :name="product.name[lang]"
                 :unit="product.unit?.[lang]"
@@ -187,6 +195,7 @@ function undo() {
           <TransitionGroup name="ui-list" tag="ul" class="relative mt-2 divide-y divide-line overflow-hidden rounded-lg border border-line bg-chosen">
             <li v-for="item in items" :key="item.key" class="bg-chosen">
               <PickRow
+                :digits="digits"
                 :quantity="format.quantity(item.total)"
                 :name="item.name[lang]"
                 :unit="item.unit?.[lang]"

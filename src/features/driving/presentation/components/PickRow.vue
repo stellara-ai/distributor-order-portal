@@ -11,6 +11,8 @@ import ProductThumb from '@/shared/ProductThumb.vue'
  */
 defineProps<{
   quantity: string
+  /** The widest number in the list, in characters: every number takes that width. */
+  digits?: number
   name: string
   unit?: string
   /** Where it goes, already written: "2 Main kitchen · 3 Cafeteria". */
@@ -41,7 +43,7 @@ const { t } = useI18n()
     >
       <AppIcon name="check" :size="24" />
     </span>
-    <span class="tabular min-w-10 shrink-0 text-right text-[1.75rem] leading-none font-bold" :class="loaded ? 'text-muted' : 'text-ink'">{{ quantity }}</span>
+    <span class="tabular shrink-0 text-right text-[1.75rem] leading-none font-bold" :class="loaded ? 'text-muted' : 'text-ink'" :style="{ minWidth: `${digits ?? 2}ch` }">{{ quantity }}</span>
     <ProductThumb v-if="photo !== undefined" :src="photo || undefined" :class="loaded ? 'opacity-60' : ''" />
     <span class="min-w-0 flex-1">
       <span class="block text-lg leading-snug font-semibold [overflow-wrap:anywhere]" :class="loaded ? 'text-muted' : ''">{{ name }}</span>
