@@ -116,6 +116,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
           :value="all ? 'all' : 'some'"
           @choose="(all = $event === 'all'), (missing = false)"
         />
+        <p v-if="!all" class="mt-1.5 text-sm text-muted">{{ t('businessSettings.clients.someHint') }}</p>
         <ul v-if="!all" class="mt-2 divide-y divide-line rounded-lg border border-line">
           <li v-for="location in locations" :key="location.id">
             <button type="button" class="pressable flex min-h-12 w-full items-center gap-3 px-3 text-left active:bg-tap" :aria-pressed="chosen.includes(location.id)" @click="toggle(location.id)">
