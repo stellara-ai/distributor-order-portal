@@ -15,6 +15,7 @@ export const sectionNeeds: Partial<Record<SectionId, Permission>> = {
   clients: 'clients.manage',
   routes: 'routes.manage',
   products: 'products.manage',
+  prices: 'prices.set',
   printers: 'printing.manage',
 }
 

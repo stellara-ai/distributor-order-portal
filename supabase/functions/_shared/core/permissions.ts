@@ -41,11 +41,8 @@ export const needsClient = (held: readonly Permission[]): boolean => held.some((
 export const opens = {
   /** The office's orders: the inbox, every order, one order. */
   orders: ['office.open'],
-  /**
-   * Negocio, the business's settings: each section asks its own. Prices join when their section
-   * exists; until then "Set prices" opens nothing there.
-   */
-  settings: ['settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage', 'products.manage'],
+  /** Negocio, the business's settings: each section asks its own. */
+  settings: ['settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage', 'products.manage', 'prices.set'],
   /** The driver's screens. */
   drive: ['drive.open', 'loading.mark', 'deliveries.record'],
   /** A client's ordering screens. */

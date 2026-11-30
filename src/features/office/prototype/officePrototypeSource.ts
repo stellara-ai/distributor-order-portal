@@ -22,6 +22,7 @@ import type { RouteBook, RouteChange } from '../model/routes'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
 import { prototypeInvoice } from './prototypeInvoice'
+import { createPrototypePrices } from './prototypePrices'
 import { createPrototypeProducts } from './prototypeProducts'
 
 /** A line the office added and took back to zero leaves the order. */
@@ -188,6 +189,14 @@ export function createOfficePrototypeSource(
     }
     return undefined
   }
+  const clientNamesOf = () => [...new Set(kitchens.map((location) => location.clientName))]
+  // The demo's price lists: one, priced from the first client's catalog, used by every client.
+  const firstCatalog = clientNamesOf().length > 0 ? book.catalogFor(clientNamesOf()[0] ?? '').products : []
+  const prices = createPrototypePrices(
+    Object.fromEntries(firstCatalog.flatMap((product) => (product.unitPrice === null ? [] : [[product.id, product.unitPrice]]))),
+    () => products.book().products,
+    () => clientBook,
+  )
   // The demo's clients, made from its locations: each client's name once, its locations under it, one person each.
   const clientNames = [...new Set(kitchens.map((location) => location.clientName))]
   let clientBook: ClientDetail[] = clientNames.map((clientName, index) => {
@@ -419,8 +428,15 @@ export function createOfficePrototypeSource(
       call(() => {
         const found = clientBook.find((entry) => entry.client.id === id)
         if (!found) throw new RefusedError('not_allowed')
-        return found
+        return { ...found, client: { ...found.client, priceListId: prices.listOfClient(id) }, locations: found.locations.map((location) => ({ ...location, priceListId: prices.listOfLocation(location.id) })) }
       }),
+    listPriceLists: () => call(() => prices.summaries()),
+    getPriceList: (id) => call(() => prices.detail(id)),
+    savePriceList: (list) => call(() => prices.save(list), 400),
+    removePriceList: (id) => call(() => prices.remove(id), 400),
+    setPrices: (listId, changes) => call(() => prices.setPrices(listId, changes), 300),
+    importPrices: (listId, table) => call(() => prices.importTable(listId, table), 600),
+    assignPriceList: (target, listId) => call(() => prices.assign(target, listId), 300),
     changeClients: (change) => call(() => changeClients(change), 400),
     savePrinter: (edit) => call(() => savePrinter(edit), 400),
     removePrinter: (id) => call(() => removePrinter(id), 400),

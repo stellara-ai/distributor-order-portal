@@ -57,8 +57,8 @@ const routeBook = z.object({
 })
 const clientSummaries = z.array(z.object({ id: z.string(), name: z.string(), active: z.boolean(), locations: z.number(), people: z.number() }))
 const clientDetail = z.object({
-  client: z.object({ id: z.string(), name: z.string(), billingAddress: z.array(z.string()), language: z.enum(['en', 'es']).nullable(), active: z.boolean() }),
-  locations: z.array(z.object({ id: z.string(), name: z.string(), address: z.array(z.string()), active: z.boolean(), phone: z.string().optional(), email: z.string().optional(), notify: z.array(z.string()) })),
+  client: z.object({ id: z.string(), name: z.string(), billingAddress: z.array(z.string()), language: z.enum(['en', 'es']).nullable(), active: z.boolean(), priceListId: z.string().nullable().optional() }),
+  locations: z.array(z.object({ id: z.string(), name: z.string(), address: z.array(z.string()), active: z.boolean(), phone: z.string().optional(), email: z.string().optional(), notify: z.array(z.string()), priceListId: z.string().nullable().optional() })),
   people: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), language: z.enum(['en', 'es']), all: z.boolean(), locations: z.array(z.string()), roleId: z.string(), locationRoles: z.record(z.string(), z.string()) })),
 })
 const roleEntries = z.array(z.object({ id: z.string(), ready: z.enum(['admin', 'billing', 'driver', 'customer', 'customer_view']).optional(), name: z.string().optional(), description: z.string().optional(), permissions: z.array(z.string().refine(isPermission)), people: z.number() }))
@@ -72,6 +72,10 @@ const productBook = z.object({
   ),
 })
 const imported = z.object({ added: z.number(), changed: z.number(), same: z.number() })
+const priceListSummaries = z.array(
+  z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), priced: z.number(), clients: z.array(z.object({ id: z.string(), name: z.string() })), locations: z.array(z.object({ id: z.string(), name: z.string(), clientName: z.string() })) }),
+)
+const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), prices: z.record(z.string(), z.number()) })
 const photoRequestRows = z.array(
   z.object({ id: z.string(), product_id: z.string(), status: z.enum(['waiting', 'applied', 'ready']), photo: z.object({ large: z.string(), thumb: z.string() }).nullable(), created_at: z.string() }),
 )
@@ -247,6 +251,19 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('settings', 'setProductPhoto', photo ? { productId, large: await base64Of(photo.large), thumb: await base64Of(photo.thumb) } : { productId, remove: true })
     },
     productPhotoLinks: createPhotoLinks(),
+    listPriceLists: async () => priceListSummaries.parse(await callUseCase('settings', 'listPriceLists', {})),
+    getPriceList: async (id) => priceListDetail.parse(await callUseCase('settings', 'priceListDetail', { id })),
+    savePriceList: async (list) => z.object({ id: z.string() }).parse(await callUseCase('settings', 'savePriceList', list)).id,
+    async removePriceList(id) {
+      await callUseCase('settings', 'removePriceList', { id })
+    },
+    async setPrices(listId, changes) {
+      await callUseCase('settings', 'setPrices', { listId, changes })
+    },
+    importPrices: async (listId, table) => z.object({ set: z.number(), removed: z.number(), same: z.number() }).parse(await callUseCase('settings', 'importPrices', { listId, table })),
+    async assignPriceList(target, listId) {
+      await callUseCase('settings', 'assignPriceList', { ...target, listId })
+    },
     async listPhotoRequests() {
       const since = new Date(Date.now() - 86_400_000).toISOString()
       const { data, error } = await api().from('product_photo_requests').select('id, product_id, status, photo, created_at').in('status', ['waiting', 'applied', 'ready']).gte('created_at', since).order('created_at', { ascending: false })

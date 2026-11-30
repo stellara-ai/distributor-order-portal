@@ -7,10 +7,13 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import { isNotAllowed } from '@/shared/notAllowed'
+import SheetDialog from '@/shared/SheetDialog.vue'
+import { useAssignPriceList, usePriceListsQuery } from '../../data/priceQueries'
 import { useClientChange, useClientQuery } from '../../data/queries'
 import type { ClientChange, PersonRoleChoice } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
 import LocationForm from '../components/clients/LocationForm.vue'
+import PriceListChoice from '../components/clients/PriceListChoice.vue'
 import PersonForm from '../components/clients/PersonForm.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import { usePersonRoles } from './usePersonRoles'
@@ -29,6 +32,11 @@ const personRoles = usePersonRoles()
 const clientForm = useTemplateRef('clientForm')
 const locationForm = useTemplateRef('locationForm')
 const personForm = useTemplateRef('personForm')
+const listSheet = useTemplateRef('listSheet')
+const assign = useAssignPriceList()
+const priceLists = usePriceListsQuery()
+const lists = computed(() => (priceLists.data.value ?? []).map(({ id, name }) => ({ id, name })))
+const listName = (id: string | null | undefined) => lists.value.find((list) => list.id === id)?.name
 const error = ref<string>()
 const added = ref<{ name: string; email: string }>()
 const copied = ref(false)
@@ -65,6 +73,20 @@ async function save(clientChange: ClientChange, done: () => void, roles?: Person
   }
 }
 const run = (clientChange: ClientChange, done: () => void) => void save(clientChange, done)
+/** A location, then its own price list when that changed (a new one gets its id from the save). */
+async function saveLocation(place: Omit<Extract<ClientChange, { kind: 'location' }>, 'kind' | 'clientId'>, listId: string | null) {
+  try {
+    const saved = await change.mutateAsync({ kind: 'location', clientId: props.clientId, ...place })
+    const id = place.id ?? saved
+    const before = data.value?.locations.find((item) => item.id === place.id)?.priceListId ?? null
+    if (id && listId !== before) await assign.mutateAsync({ target: { locationId: id }, listId })
+    error.value = undefined
+    locationForm.value?.close()
+  } catch (failure) {
+    failed({ kind: 'location', clientId: props.clientId, ...place }, failure)
+  }
+}
+const chooseList = (listId: string | null) => listId && assign.mutate({ target: { clientId: props.clientId }, listId }, { onSuccess: () => listSheet.value?.close(), onError: (failure) => failed({ kind: 'client', name: '', billingAddress: [], language: null, active: true }, failure) })
 function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }, roles: PersonRoleChoice) {
   void save({ kind: 'invite', clientId: props.clientId, ...person }, () => {
     personForm.value?.close()
@@ -95,6 +117,11 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
             <span class="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-semibold"><AppIcon name="edit" :size="18" />{{ t('businessSettings.clients.edit') }}</span>
           </button>
 
+          <button v-if="lists.length > 0" type="button" class="ui-card pressable mt-3 flex min-h-12 w-full items-center gap-3 rounded-lg px-4 py-2 text-left active:bg-tap" @click="(error = undefined), listSheet?.open()">
+            <span class="min-w-0 flex-1 [overflow-wrap:anywhere]"><span class="text-muted">{{ t('businessSettings.prices.list') }}{{ t('order.summary.separator') }}</span><span class="font-semibold">{{ listName(data.client.priceListId) ?? t('businessSettings.prices.none') }}</span></span>
+            <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
+          </button>
+
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.locations') }}</h2>
           <p v-if="data.locations.length === 0" class="text-muted">{{ t('businessSettings.clients.noLocations') }}</p>
           <ul v-else class="ui-card divide-y divide-line overflow-hidden rounded-lg">
@@ -103,6 +130,7 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
                 <span class="min-w-0 flex-1">
                   <span class="block font-semibold [overflow-wrap:anywhere]">{{ place.name }}</span>
                   <span v-if="place.address[0]" class="block text-sm text-muted [overflow-wrap:anywhere]">{{ place.address[0] }}</span>
+                  <span v-if="listName(place.priceListId)" class="block text-sm [overflow-wrap:anywhere]">{{ t('businessSettings.prices.list') }}{{ t('order.summary.separator') }}{{ listName(place.priceListId) }}</span>
                 </span>
                 <span v-if="!place.active" class="shrink-0 rounded-md bg-well px-2 py-0.5 text-sm font-semibold text-muted">{{ t('businessSettings.clients.inactive') }}</span>
                 <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
@@ -137,7 +165,13 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
     </div>
 
     <ClientForm ref="clientForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
-    <LocationForm ref="locationForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'location', clientId, ...$event }, () => locationForm?.close())" />
+    <LocationForm ref="locationForm" :lists="lists" :saving="change.isPending.value || assign.isPending.value" :error="error" @save="saveLocation" />
+    <SheetDialog ref="listSheet" :title="t('businessSettings.prices.list')">
+      <div class="p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+        <PriceListChoice :lists="lists" :value="data?.client.priceListId ?? null" @choose="chooseList" />
+        <p v-if="error" class="mt-2 text-sm font-semibold text-problem" role="alert">{{ error }}</p>
+      </div>
+    </SheetDialog>
     <PersonForm
       ref="personForm"
       :locations="placeNames"

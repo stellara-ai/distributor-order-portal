@@ -3,6 +3,7 @@ import { inject, type InjectionKey } from 'vue'
 
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
+import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
 import type { BrandImage } from '@core/settings'
 
@@ -92,6 +93,20 @@ export interface OfficeSource {
   importProducts(table: string[][]): Promise<{ added: number; changed: number; same: number }>
   /** Sets a product's photo in its two sizes, or takes it off with none. Throws a `RefusedError` (`invalid` for a file that is not a photo). */
   setProductPhoto(productId: string, photo: { large: Blob; thumb: Blob } | null): Promise<void>
+  /** The business's price lists, with who orders at each. */
+  listPriceLists(): Promise<PriceListSummary[]>
+  /** One list with every price on it. */
+  getPriceList(id: string): Promise<PriceListDetail>
+  /** A new list (a copy of another when named), or one renamed or made the default; gives its id. Throws a `RefusedError` (`invalid` for a name in use). */
+  savePriceList(list: { id?: string; name: string; copyFrom?: string; isDefault: boolean }): Promise<string>
+  /** Throws a `RefusedError` (`in_use` while a client, a location or the default uses it). */
+  removePriceList(id: string): Promise<void>
+  /** Sets prices in cents, or takes products off the list with null. Reaches new orders only. */
+  setPrices(listId: string, changes: { productId: string; price: number | null }[]): Promise<void>
+  /** Brings back a price spreadsheet, all its rows or none. */
+  importPrices(listId: string, table: string[][]): Promise<{ set: number; removed: number; same: number }>
+  /** A client's list, or a location's own (null: its client's). */
+  assignPriceList(target: { clientId: string } | { locationId: string }, listId: string | null): Promise<void>
   /** Photos asked of the generator in the last day that are on their way or wait for an answer. */
   listPhotoRequests(): Promise<PhotoRequest[]>
   /** Calls `changed` when a photo request may have changed. Gives the way to stop. */
