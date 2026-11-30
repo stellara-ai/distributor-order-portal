@@ -12,6 +12,7 @@ import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { Printer, PrintProblem } from '../model/printing'
 import type { ClientChange, ClientDetail, ClientSummary } from '../model/clients'
+import type { RoleChange, RoleEntry } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 
 /**
@@ -67,7 +68,8 @@ export interface OfficeSource {
   /** The office and the drivers. */
   listMembers(): Promise<Member[]>
   /** Adds someone with a sign-in they can use straight away. Throws a `RefusedError`. */
-  inviteMember(member: NewMember): Promise<void>
+  /** Gives the person's id. */
+  inviteMember(member: NewMember): Promise<string | undefined>
   changeMember(change: MemberChange): Promise<void>
   /** The printers with their addresses, for Settings. */
   listPrinterEntries(): Promise<PrinterEntry[]>
@@ -77,6 +79,10 @@ export interface OfficeSource {
   listRoutes(): Promise<RouteBook>
   /** Makes one change to the routes; a new route gives its id. Throws a `RefusedError` (`name_taken` for a name in use). */
   changeRoutes(change: RouteChange): Promise<string | undefined>
+  /** The business's roles, with how many people hold each. */
+  listRoles(): Promise<RoleEntry[]>
+  /** Makes one change to roles; a new role gives its id. Throws a `RefusedError` (`in_use`, `last_manager`, `invalid`). */
+  changeRoles(change: RoleChange): Promise<string | undefined>
   /** Each product's photo by its id, for the order's lines. A product without a photo is left out. */
   productPhotos(): Promise<Record<string, string>>
   /** The business's clients, with how many locations and people each has. */

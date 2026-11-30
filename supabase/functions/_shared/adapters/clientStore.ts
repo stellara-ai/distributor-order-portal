@@ -23,7 +23,7 @@ const locationRows = z.array(z.object({
   location_contacts: z.array(z.object({ role: z.string(), phone: z.string().nullable(), email: z.string().nullable(), active: z.boolean() })),
   location_notification_addresses: z.array(z.object({ channel: z.string(), address: z.string() })),
 }))
-const peopleRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), language, all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })) }))
+const peopleRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), language, all_locations: z.boolean(), role_id: z.string(), membership_locations: z.array(z.object({ location_id: z.string(), role_id: z.string().nullable() })) }))
 
 type Caller = { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }
 
@@ -60,7 +60,7 @@ export function createClientStore(caller: Caller): ClientStore {
       if (!found) return undefined
       const [locations, people] = await Promise.all([
         asPerson.from('locations').select('id, name, address, active, location_contacts (role, phone, email, active), location_notification_addresses (channel, address)').eq('client_id', clientId).order('name'),
-        asPerson.from('memberships').select('id, name, email, phone, language, all_locations, membership_locations (location_id)').eq('client_id', clientId).eq('role', 'client').is('removed_at', null).order('name'),
+        asPerson.from('memberships').select('id, name, email, phone, language, all_locations, role_id, membership_locations (location_id, role_id)').eq('client_id', clientId).eq('role', 'client').is('removed_at', null).order('name'),
       ])
       return {
         client: { id: found.id, name: found.name, billingAddress: found.billing_address, language: found.document_language, active: found.active },
@@ -84,6 +84,8 @@ export function createClientStore(caller: Caller): ClientStore {
           language: row.language,
           all: row.all_locations,
           locations: row.membership_locations.map((place) => place.location_id),
+          roleId: row.role_id,
+          locationRoles: Object.fromEntries(row.membership_locations.flatMap((place) => (place.role_id ? [[place.location_id, place.role_id]] : []))),
         })),
       }
     },

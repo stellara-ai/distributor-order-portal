@@ -723,7 +723,8 @@
       "clientsSee": "What clients see",
       "drivers": "Drivers",
       "routes": "Routes",
-      "clients": "Clients"
+      "clients": "Clients",
+      "roles": "Roles"
     },
     "about": {
       "business": "As it appears on invoices and to your clients.",
@@ -733,7 +734,8 @@
       "printers": "Where invoices print, by email.",
       "brand": "Your colors, logo and app icon.",
       "routes": "Each route is the locations one driver delivers to. A driver sees and hears of their route's orders.",
-      "clients": "Each client, its locations, and the people who order for them."
+      "clients": "Each client, its locations, and the people who order for them.",
+      "roles": "Each role is what people may do. Give each person one."
     },
     "summary": {
       "next": "Next {number}",
@@ -970,6 +972,115 @@
       "search": "Find a client",
       "back": "Clients",
       "line": "Line {n}"
+    },
+    "roles": {
+      "ready": {
+        "admin": "Administrator",
+        "billing": "Billing",
+        "driver": "Driver",
+        "customer": "Customer",
+        "customer_view": "Customer, view only"
+      },
+      "groups": {
+        "office": "Office",
+        "business": "Business",
+        "delivery": "Delivery",
+        "ordering": "Ordering (for clients)"
+      },
+      "permissions": {
+        "office_open": {
+          "label": "Open the office",
+          "hint": "See orders and invoices"
+        },
+        "orders_edit": {
+          "label": "Change orders",
+          "hint": "Lines, day, cancel requests"
+        },
+        "orders_invoice": {
+          "label": "Invoice"
+        },
+        "prices_set": {
+          "label": "Set prices"
+        },
+        "settings_manage": {
+          "label": "Settings",
+          "hint": "Business details, invoices, deliveries, look"
+        },
+        "team_manage": {
+          "label": "People and roles"
+        },
+        "clients_manage": {
+          "label": "Clients",
+          "hint": "Clients, locations and their people"
+        },
+        "routes_manage": {
+          "label": "Routes"
+        },
+        "printing_manage": {
+          "label": "Printers"
+        },
+        "drive_open": {
+          "label": "Driver screens",
+          "hint": "Load and deliver"
+        },
+        "loading_mark": {
+          "label": "Load"
+        },
+        "deliveries_record": {
+          "label": "Record deliveries"
+        },
+        "order_open": {
+          "label": "Open ordering",
+          "hint": "Only at their client's locations"
+        },
+        "orders_place": {
+          "label": "Place orders"
+        },
+        "orders_change": {
+          "label": "Change orders",
+          "hint": "Change, or ask to cancel"
+        },
+        "deliveries_sign": {
+          "label": "Sign deliveries",
+          "hint": "On their own phone"
+        }
+      },
+      "title": "Roles",
+      "about": "Each role is what people may do. Give each person one.",
+      "add": "Add role",
+      "newTitle": "New role",
+      "name": "Name",
+      "people": "{n} person | {n} people",
+      "copy": "Copy",
+      "copyName": "{name} (copy)",
+      "remove": "Remove",
+      "removeAgain": "Tap again to remove",
+      "inUse": "Someone holds this role. Give them another first.",
+      "lastManager": "Someone must keep People and roles.",
+      "notSaved": "Not saved. Try again.",
+      "nameTaken": "Another role has that name.",
+      "notFound": "This role no longer exists.",
+      "role": "Role",
+      "otherHere": "Another role here",
+      "ownRole": "Their own role",
+      "back": "Roles",
+      "saved": "Saved",
+      "readyAbout": {
+        "admin": "Can do everything.",
+        "billing": "Orders, invoices and prices.",
+        "driver": "Loads the truck and delivers.",
+        "customer": "Orders for their locations and signs.",
+        "customer_view": "Sees their orders. Cannot order."
+      },
+      "builtIn": "Built-in",
+      "description": "What it's for",
+      "adminLocked": "Administrator can always do everything.",
+      "count": "{on} of {all}",
+      "save": "Save changes",
+      "discard": "Discard",
+      "unsaved": "Unsaved changes",
+      "leaveTitle": "Discard your changes?",
+      "leaveKeep": "Keep editing"
     }
   },
   "install": {

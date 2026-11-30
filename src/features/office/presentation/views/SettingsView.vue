@@ -7,7 +7,7 @@ import { isShown, resolve, type SectionId, sectionStates, type SettingKey, setti
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import { useDesk } from '@/shared/useDesk'
-import { useChangeSettings, useMembersQuery, usePrinterEntriesQuery, useClientsQuery, useRoutesQuery, useSettingsQuery } from '../../data/queries'
+import { useChangeSettings, useMembersQuery, usePrinterEntriesQuery, useClientsQuery, useRolesQuery, useRoutesQuery, useSettingsQuery } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
 import BusinessSettings from '../components/settings/BusinessSettings.vue'
 import ConfirmChange from '../components/settings/ConfirmChange.vue'
@@ -19,6 +19,7 @@ import BrandPane from './BrandPane.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import PrintersPane from './PrintersPane.vue'
 import ClientsPane from './ClientsPane.vue'
+import RolesPane from './RolesPane.vue'
 import RoutesPane from './RoutesPane.vue'
 import UsersPane from './UsersPane.vue'
 import { useSettingWords } from './useSettingWords'
@@ -38,11 +39,12 @@ const changing = useChangeSettings()
 const words = useSettingWords()
 
 /** The sections built so far, in the order they are listed. */
-const built: SectionId[] = ['business', 'brand', 'invoices', 'deliveries', 'users', 'clients', 'routes', 'printers']
+const built: SectionId[] = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'printers']
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
 const clients = useClientsQuery()
+const roleList = useRolesQuery()
 /** Kitchens on no route are the office's to-do once there are routes. */
 const routeCounts = computed(() => {
   const book = routes.data.value
@@ -70,7 +72,7 @@ const items = computed(() =>
   built.map((id) => ({
     id,
     label: words.section(id),
-    summary: words.summary(id, get, { people: members.data.value?.length, printer: printers.data.value?.find((item) => item.isDefault)?.name, ...(routeCounts.value ? { routes: routeCounts.value } : {}), ...(clients.data.value ? { clients: clients.data.value.length } : {}) }),
+    summary: words.summary(id, get, { people: members.data.value?.length, printer: printers.data.value?.find((item) => item.isDefault)?.name, ...(routeCounts.value ? { routes: routeCounts.value } : {}), ...(clients.data.value ? { clients: clients.data.value.length } : {}), ...(roleList.data.value ? { roles: roleList.data.value.length } : {}) }),
     needed: (states.value.find((state) => state.id === id)?.missing.length ?? 0) > 0 || (id === 'routes' && (routeCounts.value?.unrouted ?? 0) > 0),
   })),
 )
@@ -151,6 +153,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
               <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <UsersPane v-else-if="current === 'users'" />
+              <RolesPane v-else-if="current === 'roles'" />
               <ClientsPane v-else-if="current === 'clients'" />
               <RoutesPane v-else-if="current === 'routes'" />
               <PrintersPane v-else-if="current === 'printers'" :get="get" :saved="saved" @save="save" />

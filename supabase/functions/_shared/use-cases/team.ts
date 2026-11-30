@@ -15,6 +15,8 @@ export interface Member {
   email: string
   phone?: string
   role: 'admin' | 'driver'
+  /** Their role, which says what they may do. */
+  roleId: string
   /** The person asking. */
   you: boolean
 }

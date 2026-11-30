@@ -24,6 +24,12 @@ describe('the business’s roles', () => {
     expect(roles.saveRole).toHaveBeenCalledWith({ name: 'Precios', permissions: ['prices.set', 'office.open'] })
   })
 
+  it('saves what a role is for, trimmed', async () => {
+    const roles = store()
+    await saveRole(roles, { id: a, description: '  Solo factura ', permissions: ['orders.invoice'] })
+    expect(roles.saveRole).toHaveBeenCalledWith({ id: a, description: 'Solo factura', permissions: ['orders.invoice'] })
+  })
+
   it('changes a role’s permissions and keeps its name when none is given', async () => {
     const roles = store()
     await saveRole(roles, { id: a, permissions: [] })

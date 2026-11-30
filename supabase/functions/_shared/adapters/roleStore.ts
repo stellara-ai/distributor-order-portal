@@ -15,6 +15,7 @@ const roleRows = z.array(z.object({
   id: z.string(),
   ready: z.enum(Object.keys(readyRoles) as [keyof typeof readyRoles, ...(keyof typeof readyRoles)[]]).nullable(),
   name: z.string().nullable(),
+  description: z.string().nullable(),
   permissions: z.array(z.string()),
 }))
 const holderRows = z.array(z.object({ role_id: z.string() }))
@@ -33,7 +34,7 @@ export function createRoleStore({ asPerson, asServer, userId, via }: { asPerson:
     async roles() {
       const id = await business()
       const [roles, members, places] = await Promise.all([
-        asServer.from('roles').select('id, ready, name, permissions').eq('business_id', id).order('created_at'),
+        asServer.from('roles').select('id, ready, name, description, permissions').eq('business_id', id).order('created_at'),
         asServer.from('memberships').select('role_id').eq('business_id', id).is('removed_at', null),
         asServer.from('membership_locations').select('role_id').eq('business_id', id).not('role_id', 'is', null),
       ])
@@ -42,12 +43,13 @@ export function createRoleStore({ asPerson, asServer, userId, via }: { asPerson:
         id: row.id,
         ...(row.ready ? { ready: row.ready } : {}),
         ...(row.name ? { name: row.name } : {}),
+        ...(row.description ? { description: row.description } : {}),
         permissions: row.permissions.filter(isPermission) as Permission[],
         people: held.filter((holder) => holder.role_id === row.id).length,
       }))
     },
     async saveRole(role) {
-      const answer = await asServer.rpc('save_role', { ...(await who()), p_role: role.id ?? null, p_name: role.name ?? null, p_permissions: role.permissions })
+      const answer = await asServer.rpc('save_role', { ...(await who()), p_role: role.id ?? null, p_name: role.name ?? null, p_description: role.description ?? null, p_permissions: role.permissions })
       if (answer.error?.code === '23505') throw new RefusedError('invalid', 'name_taken')
       return z.string().parse(savedBy('Saving the role', answer))
     },

@@ -7,6 +7,10 @@
 -- Then the office's own functions for roles (team.manage): make or change a role (its name and
 -- permissions), remove one no one holds, give a person a role, and give a client's person another
 -- role at one of their locations. The business always keeps someone who may manage people and roles.
+-- A role may say in a line what it is for. The ready-made roles cannot be removed, and Administrador
+-- always holds every permission: renamed or described, it stays the role that may do everything.
+
+alter table public.roles add column description text check (char_length(description) <= 200);
 
 create function private.default_role()
 returns trigger
@@ -40,9 +44,9 @@ begin
 end;
 $$;
 
--- Makes a role, or changes its name and permissions. A ready-made role keeps its key; renamed, it
--- shows its new name. Gives its id.
-create function public.save_role(p_user uuid, p_via text, p_business uuid, p_role uuid, p_name text, p_permissions text[])
+-- Makes a role, or changes its name, line and permissions, all at once. A ready-made role keeps its
+-- key; renamed, it shows its new name. Administrador keeps every permission. Gives its id.
+create function public.save_role(p_user uuid, p_via text, p_business uuid, p_role uuid, p_name text, p_description text, p_permissions text[])
 returns uuid
 language plpgsql
 set search_path = ''
@@ -51,24 +55,29 @@ declare
   who uuid := private.require(p_user, p_business, 'team.manage');
   saved uuid;
   kept text[] := array(select distinct p from unnest(p_permissions) as p order by p);
+  line text := nullif(trim(coalesce(p_description, '')), '');
 begin
   if not private.permissions_ok(kept) then raise exception 'invalid' using errcode = 'P0001'; end if;
   if p_role is null then
     if nullif(trim(coalesce(p_name, '')), '') is null then raise exception 'invalid' using errcode = 'P0001'; end if;
-    insert into public.roles (business_id, name, permissions) values (p_business, trim(p_name), kept) returning id into saved;
+    insert into public.roles (business_id, name, description, permissions) values (p_business, trim(p_name), line, kept) returning id into saved;
   else
-    update public.roles r set name = coalesce(nullif(trim(coalesce(p_name, '')), ''), r.name), permissions = kept
+    update public.roles r set
+      name = coalesce(nullif(trim(coalesce(p_name, '')), ''), r.name),
+      description = line,
+      -- Administrador may do everything, whatever was sent.
+      permissions = case when r.ready = 'admin' then r.permissions else kept end
     where r.id = p_role and r.business_id = p_business returning r.id into saved;
     if saved is null then raise exception 'not_allowed' using errcode = 'P0001'; end if;
   end if;
   perform private.keeps_a_manager(p_business);
   insert into public.audit_log (business_id, membership_id, via, action, entity, entity_id, details)
-  values (p_business, who, p_via, 'save_role', 'role', saved, jsonb_build_object('name', trim(coalesce(p_name, '')), 'permissions', to_jsonb(kept)));
+  values (p_business, who, p_via, 'save_role', 'role', saved, jsonb_build_object('name', trim(coalesce(p_name, '')), 'description', line, 'permissions', to_jsonb(kept)));
   return saved;
 end;
 $$;
 
--- Removes a role no one holds, at their own or at a location.
+-- Removes a role the business made, once no one holds it, at their own or at a location.
 create function public.remove_role(p_user uuid, p_via text, p_business uuid, p_role uuid)
 returns void
 language plpgsql
@@ -85,7 +94,7 @@ begin
     select r.id from public.roles r where r.business_id = p_business
       and r.ready = case m.role when 'admin' then 'admin' when 'driver' then 'driver' else 'customer' end)
   where m.role_id = p_role;
-  delete from public.roles r where r.id = p_role and r.business_id = p_business;
+  delete from public.roles r where r.id = p_role and r.business_id = p_business and r.ready is null;
   if not found then raise exception 'not_allowed' using errcode = 'P0001'; end if;
   insert into public.audit_log (business_id, membership_id, via, action, entity, entity_id)
   values (p_business, who, p_via, 'remove_role', 'role', p_role);
@@ -138,14 +147,14 @@ $$;
 
 revoke execute on function
   private.keeps_a_manager(uuid),
-  public.save_role(uuid, text, uuid, uuid, text, text[]),
+  public.save_role(uuid, text, uuid, uuid, text, text, text[]),
   public.remove_role(uuid, text, uuid, uuid),
   public.set_member_role(uuid, text, uuid, uuid, uuid),
   public.set_location_role(uuid, text, uuid, uuid, uuid, uuid)
 from public, anon, authenticated;
 grant execute on function
   private.keeps_a_manager(uuid),
-  public.save_role(uuid, text, uuid, uuid, text, text[]),
+  public.save_role(uuid, text, uuid, uuid, text, text, text[]),
   public.remove_role(uuid, text, uuid, uuid),
   public.set_member_role(uuid, text, uuid, uuid, uuid),
   public.set_location_role(uuid, text, uuid, uuid, uuid, uuid)

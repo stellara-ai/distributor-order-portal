@@ -18,6 +18,8 @@ export interface RoleEntry {
   ready?: ReadyRole
   /** The business's own name for it, when it has one. */
   name?: string
+  /** What it is for, in the business's words. */
+  description?: string
   permissions: Permission[]
   /** How many people hold it, at their own or at a location. */
   people: number
@@ -25,9 +27,9 @@ export interface RoleEntry {
 
 export interface RoleStore {
   roles(): Promise<RoleEntry[]>
-  /** Gives the role's id. Refuses a name another role has, or a change leaving no one who may manage people. */
-  saveRole(role: { id?: string; name?: string; permissions: Permission[] }): Promise<string>
-  /** Refuses a role someone holds. */
+  /** Gives the role's id. Refuses a name another role has, or a change leaving no one who may manage people. No description clears it. Administrador keeps every permission. */
+  saveRole(role: { id?: string; name?: string; description?: string; permissions: Permission[] }): Promise<string>
+  /** Refuses a role someone holds, and a ready-made one. */
   removeRole(id: string): Promise<void>
   setMemberRole(memberId: string, roleId: string): Promise<void>
   setLocationRole(memberId: string, locationId: string, roleId: string | null): Promise<void>
@@ -35,18 +37,18 @@ export interface RoleStore {
 
 const id = z.uuid()
 const permission = z.string().refine(isPermission)
-const roleInput = z.object({ id: id.optional(), name: z.string().trim().min(1).max(60).optional(), permissions: z.array(permission).max(50) })
+const roleInput = z.object({ id: id.optional(), name: z.string().trim().min(1).max(60).optional(), description: z.string().trim().max(200).optional(), permissions: z.array(permission).max(50) })
 
 export const listRoles = (store: RoleStore): Promise<RoleEntry[]> => store.roles()
 
-/** A new role needs a name; a role changed keeps its name unless a new one is given. */
+/** A new role needs a name; a role changed keeps its name unless a new one is given, and takes the line given (none clears it). */
 export async function saveRole(store: RoleStore, raw: unknown): Promise<{ id: string }> {
   const role = parsed(
     roleInput.refine((given) => given.id !== undefined || given.name !== undefined),
     raw,
   )
   const permissions = [...new Set(role.permissions)] as Permission[]
-  return { id: await store.saveRole({ ...(role.id ? { id: role.id } : {}), ...(role.name ? { name: role.name } : {}), permissions }) }
+  return { id: await store.saveRole({ ...(role.id ? { id: role.id } : {}), ...(role.name ? { name: role.name } : {}), ...(role.description ? { description: role.description } : {}), permissions }) }
 }
 
 export async function removeRole(store: RoleStore, raw: unknown): Promise<{ id: string }> {

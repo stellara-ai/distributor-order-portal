@@ -723,7 +723,8 @@
       "clientsSee": "Lo que ven los clientes",
       "drivers": "Choferes",
       "routes": "Rutas",
-      "clients": "Clientes"
+      "clients": "Clientes",
+      "roles": "Roles"
     },
     "about": {
       "business": "Como aparece en las facturas y ante sus clientes.",
@@ -733,7 +734,8 @@
       "printers": "Dónde se imprimen las facturas, por correo.",
       "brand": "Sus colores, logo e ícono de la app.",
       "routes": "Cada ruta es los locales a los que entrega un chofer. Cada chofer ve y recibe avisos de los pedidos de su ruta.",
-      "clients": "Cada cliente, sus locales y las personas que piden por ellos."
+      "clients": "Cada cliente, sus locales y las personas que piden por ellos.",
+      "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona."
     },
     "summary": {
       "next": "Siguiente {number}",
@@ -970,6 +972,115 @@
       "search": "Buscar cliente",
       "back": "Clientes",
       "line": "Línea {n}"
+    },
+    "roles": {
+      "ready": {
+        "admin": "Administrador",
+        "billing": "Facturación",
+        "driver": "Chofer",
+        "customer": "Cliente",
+        "customer_view": "Cliente, solo ver"
+      },
+      "groups": {
+        "office": "Oficina",
+        "business": "Negocio",
+        "delivery": "Reparto",
+        "ordering": "Pedidos (para clientes)"
+      },
+      "permissions": {
+        "office_open": {
+          "label": "Abrir la oficina",
+          "hint": "Ver pedidos y facturas"
+        },
+        "orders_edit": {
+          "label": "Cambiar pedidos",
+          "hint": "Líneas, día, pedidos de cancelar"
+        },
+        "orders_invoice": {
+          "label": "Facturar"
+        },
+        "prices_set": {
+          "label": "Poner precios"
+        },
+        "settings_manage": {
+          "label": "Ajustes",
+          "hint": "Datos del negocio, facturas, entregas, aspecto"
+        },
+        "team_manage": {
+          "label": "Personas y roles"
+        },
+        "clients_manage": {
+          "label": "Clientes",
+          "hint": "Clientes, locales y sus personas"
+        },
+        "routes_manage": {
+          "label": "Rutas"
+        },
+        "printing_manage": {
+          "label": "Impresoras"
+        },
+        "drive_open": {
+          "label": "Pantallas del chofer",
+          "hint": "Cargar y entregar"
+        },
+        "loading_mark": {
+          "label": "Cargar"
+        },
+        "deliveries_record": {
+          "label": "Registrar entregas"
+        },
+        "order_open": {
+          "label": "Abrir pedidos",
+          "hint": "Solo en los locales de su cliente"
+        },
+        "orders_place": {
+          "label": "Hacer pedidos"
+        },
+        "orders_change": {
+          "label": "Cambiar pedidos",
+          "hint": "Cambiar o pedir cancelar"
+        },
+        "deliveries_sign": {
+          "label": "Firmar entregas",
+          "hint": "En su propio teléfono"
+        }
+      },
+      "title": "Roles",
+      "about": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
+      "add": "Agregar rol",
+      "newTitle": "Rol nuevo",
+      "name": "Nombre",
+      "people": "{n} persona | {n} personas",
+      "copy": "Copiar",
+      "copyName": "{name} (copia)",
+      "remove": "Eliminar",
+      "removeAgain": "Toque de nuevo para eliminar",
+      "inUse": "Alguien tiene este rol. Dele otro primero.",
+      "lastManager": "Alguien debe conservar Personas y roles.",
+      "notSaved": "No se guardó. Intente de nuevo.",
+      "nameTaken": "Ya hay un rol con ese nombre.",
+      "notFound": "Este rol ya no existe.",
+      "role": "Rol",
+      "otherHere": "Otro rol aquí",
+      "ownRole": "Su propio rol",
+      "back": "Roles",
+      "saved": "Guardado",
+      "readyAbout": {
+        "admin": "Puede hacerlo todo.",
+        "billing": "Pedidos, facturas y precios.",
+        "driver": "Carga el camión y entrega.",
+        "customer": "Pide para sus locales y firma.",
+        "customer_view": "Ve sus pedidos. No puede pedir."
+      },
+      "builtIn": "Incluido",
+      "description": "Para qué es",
+      "adminLocked": "Administrador siempre puede hacerlo todo.",
+      "count": "{on} de {all}",
+      "save": "Guardar cambios",
+      "discard": "Descartar",
+      "unsaved": "Cambios sin guardar",
+      "leaveTitle": "¿Descartar los cambios?",
+      "leaveKeep": "Seguir editando"
     }
   },
   "install": {

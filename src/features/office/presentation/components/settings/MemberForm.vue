@@ -11,8 +11,9 @@ import SettingChoice from './SettingChoice.vue'
  * Adding someone to the office or as a driver, or changing someone: name, email (only when
  * adding), phone, role, and the language their emails come in. Removing is at the bottom, in red.
  */
-const emit = defineEmits<{ invite: [member: NewMember]; change: [change: MemberChange] }>()
-defineProps<{ saving: boolean; error?: string }>()
+/** The emitted role is the one chosen; its kind (office or driver) follows from what the role may do. */
+const emit = defineEmits<{ invite: [member: NewMember, roleId: string]; change: [change: MemberChange, roleId: string] }>()
+const props = defineProps<{ saving: boolean; error?: string; roles: { id: string; name: string; office: boolean }[] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
 
@@ -22,7 +23,9 @@ const editing = ref<Member>()
 const name = ref('')
 const email = ref('')
 const phone = ref('')
-const role = ref<'admin' | 'driver'>('driver')
+const roleId = ref('')
+/** Office when the role opens the office or manages any part of the business; a driver otherwise. */
+const kind = (): 'admin' | 'driver' => (props.roles.find((item) => item.id === roleId.value)?.office ? 'admin' : 'driver')
 const language = ref<'en' | 'es'>('es')
 
 function open(member?: Member) {
@@ -31,14 +34,14 @@ function open(member?: Member) {
   name.value = member?.name ?? ''
   email.value = member?.email ?? ''
   phone.value = member?.phone ?? ''
-  role.value = member?.role ?? 'driver'
+  roleId.value = member?.roleId ?? props.roles.find((item) => !item.office)?.id ?? props.roles[0]?.id ?? ''
   sheet.value?.open()
 }
 defineExpose({ open, close: () => sheet.value?.close() })
 
 function submit() {
-  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, role: role.value, remove: false })
-  else emit('invite', { name: name.value, email: email.value, phone: phone.value, role: role.value, language: language.value })
+  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, role: kind(), remove: false }, roleId.value)
+  else emit('invite', { name: name.value, email: email.value, phone: phone.value, role: kind(), language: language.value }, roleId.value)
 }
 
 const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
@@ -62,17 +65,8 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         <input v-model="phone" type="tel" inputmode="tel" :class="field" maxlength="40" autocomplete="off" />
       </label>
       <div>
-        <p class="mb-1 font-semibold">{{ t('businessSettings.users.role') }}</p>
-        <SettingChoice
-          :label="t('businessSettings.users.role')"
-          :options="[
-            { value: 'admin', label: t('businessSettings.users.office') },
-            { value: 'driver', label: t('businessSettings.users.driver') },
-          ]"
-          :value="role"
-          @choose="role = $event"
-        />
-        <p class="mt-1.5 text-sm text-muted">{{ role === 'admin' ? t('businessSettings.users.officeHint') : t('businessSettings.users.driverHint') }}</p>
+        <p class="mb-1 font-semibold">{{ t('businessSettings.roles.role') }}</p>
+        <SettingChoice :label="t('businessSettings.roles.role')" :options="roles.map((item) => ({ value: item.id, label: item.name }))" :value="roleId" @choose="roleId = $event" />
       </div>
       <div v-if="!editing">
         <p class="mb-1 font-semibold">{{ t('businessSettings.users.language') }}</p>
@@ -99,7 +93,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         type="button"
         class="pressable min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint"
         :disabled="saving"
-        @click="removing ? emit('change', { id: editing.id, name, phone, role, remove: true }) : (removing = true)"
+        @click="removing ? emit('change', { id: editing.id, name, phone, role: kind(), remove: true }, roleId) : (removing = true)"
       >
         {{ removing ? t('businessSettings.removeAgain') : t('businessSettings.users.remove') }}
       </button>
