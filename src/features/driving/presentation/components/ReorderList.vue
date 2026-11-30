@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, useTemplateRef, watch } from 'vue'
+import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
@@ -7,7 +7,9 @@ import AppIcon from '@/shared/AppIcon.vue'
 /**
  * The day's stops in the driver's order, to put in another: drag one by its handle, or move it
  * up or down a place with the arrows. The finger keeps hold of the stop while it moves, and the
- * others make room. Emits the new order each time a stop is let go or moved.
+ * others make room. Emits the new order each time a stop is let go or moved. The finger is followed
+ * on the whole screen while it holds a stop, so letting go anywhere, at any moment, always lets go:
+ * a stop moved past its neighbour can lose the finger on a phone, and would otherwise stay held.
  */
 const props = defineProps<{ items: { id: string; name: string; detail: string }[] }>()
 const emit = defineEmits<{ reorder: [ids: string[]] }>()
@@ -41,16 +43,31 @@ function rows(): HTMLElement[] {
   return [...(list.value?.querySelectorAll<HTMLElement>(':scope > li') ?? [])]
 }
 
+/** The finger holding a stop, so a second finger changes nothing. */
+let holding: number | undefined
+
 function grab(event: PointerEvent, id: string) {
-  ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+  if (dragging.value) return
+  holding = event.pointerId
   dragging.value = id
   startY = event.clientY
   offset.value = 0
   before = [...order.value]
+  window.addEventListener('pointermove', follow)
+  window.addEventListener('pointerup', letGo)
+  window.addEventListener('pointercancel', letGo)
 }
 
+function stopFollowing() {
+  window.removeEventListener('pointermove', follow)
+  window.removeEventListener('pointerup', letGo)
+  window.removeEventListener('pointercancel', letGo)
+  holding = undefined
+}
+onBeforeUnmount(stopFollowing)
+
 function follow(event: PointerEvent) {
-  if (!dragging.value) return
+  if (!dragging.value || event.pointerId !== holding) return
   offset.value = event.clientY - startY
   const index = order.value.indexOf(dragging.value)
   const all = rows()
@@ -77,8 +94,9 @@ function swap(from: number, to: number) {
   order.value = next
 }
 
-function letGo() {
-  if (!dragging.value) return
+function letGo(event: PointerEvent) {
+  if (!dragging.value || event.pointerId !== holding) return
+  stopFollowing()
   dragging.value = undefined
   offset.value = 0
   if (order.value.join() !== before.join()) emit('reorder', order.value)
@@ -99,9 +117,6 @@ function letGo() {
         class="flex size-12 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted active:cursor-grabbing active:bg-tap"
         :aria-label="t('drive.stops.drag', { name: byId(id)?.name ?? '' })"
         @pointerdown="grab($event, id)"
-        @pointermove="follow"
-        @pointerup="letGo"
-        @pointercancel="letGo"
       >
         <AppIcon name="grip" :size="26" />
       </button>
