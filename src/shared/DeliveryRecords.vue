@@ -21,6 +21,8 @@ const { t } = useI18n()
 /** With `details`, a record that says nothing more is not shown at all. */
 const shown = computed(() => (props.details ? props.records.filter((record) => (record.signerName && !record.byClient) || record.problems.length > 0) : props.records))
 const format = useFormat()
+/** A signature was drawn: its frame is kept from the start, so the image fills a space already there. */
+const signed = computed(() => props.records.some((record) => record.signaturePath))
 
 function outcomeText(outcome: Outcome): string {
   if (outcome === 'all_received') return t('signing.everything')
@@ -36,7 +38,7 @@ function problemText(problem: Problem): string {
 </script>
 
 <template>
-  <section v-if="shown.length > 0 || signature" class="rounded-lg bg-well px-4 py-3 text-sm">
+  <section v-if="shown.length > 0 || signature || signed" class="rounded-lg bg-well px-4 py-3 text-sm">
     <div v-for="record in shown" :key="record.signedAt" class="not-first:mt-3">
       <p v-if="!details" class="font-semibold" :class="record.outcome === 'exceptions' || record.outcome === 'not_checked' ? 'text-waiting' : ''">{{ outcomeText(record.outcome) }}</p>
       <p v-if="!details" class="text-muted [overflow-wrap:anywhere]">
@@ -53,5 +55,6 @@ function problemText(problem: Problem): string {
     </div>
     <!-- On white in every appearance, as it was drawn. -->
     <img v-if="signature" :src="signature" :alt="t('signing.sign')" :class="shown.length > 0 ? 'mt-2' : ''" class="h-20 max-w-full rounded-lg bg-white object-contain px-2" />
+    <span v-else-if="signed" :class="shown.length > 0 ? 'mt-2' : ''" class="block h-20 w-48 max-w-full animate-pulse rounded-lg bg-white motion-reduce:animate-none" aria-hidden="true" />
   </section>
 </template>

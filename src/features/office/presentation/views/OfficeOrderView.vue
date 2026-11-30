@@ -94,6 +94,7 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
             :day-move="office.dayMove.value"
             :signature="active ? signature.data.value : undefined"
             :records="active ? (steps.data.value ?? undefined) : undefined"
+            :history-loading="!active || steps.isPending.value"
             :editing="editing"
             number-in-title
             @move="active && office.moveDay(item, $event)"
