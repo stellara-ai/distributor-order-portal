@@ -1,0 +1,29 @@
+# Votel as a service behind an app
+
+How an app on this stack (Vue static build, Supabase backend) uses Votel without Votel becoming its database or backend. Each use sits behind one interface in the app, so it can move to another provider by changing one adapter. Written in general terms; product specifics stay in `docs/build-spec.md`.
+
+| Use | How the app reaches Votel | Who pays | Status |
+|---|---|---|---|
+| Hosting the built web app | The build (`dist`) is uploaded to the Website's storage zone with its storage password (kept in the macOS Keychain, read by `scripts/upload-dist.sh`); the CDN cache is purged with the MCP `purge_cache` tool | The account that owns the Website | Verified 2026-11-30 |
+| Sending email (sign-in codes, notices) | A Supabase Edge Function calls Votel's email API with the sub-account's secret key (`sk_...`, `X-API-Key`), kept in Supabase secrets | The sending account | Verified 2026-11-25 (see `workflows-crm.md`) |
+| Generating images (product photos) | The app's server POSTs to a workflow's webhook trigger; the workflow runs `generate_image` and POSTs the result to the app's callback | The account the workflow runs in | Proof 2026-11-30, see below |
+| CRM sync and campaigns | Planned: the email API key plus contact and event endpoints | The sub-account | Parked |
+
+## Pattern: a Votel workflow as a service ("webhook in, step, webhook out")
+
+Any workflow step can be offered to an app this way, not only images: `generate_image`, `generate_content` / `llm` (text), `sms`, `email`, `send_document`, `create_agent`.
+
+1. **Template in the agency account.** Build the agent and its workflow there, test there (tests bill the agency), and make every later change there.
+2. **Copies by snapshot.** Apply the snapshot to each client sub-account that needs it; later versions go out with Push Updates (Library, Snapshots). A change made in a copy is lost at the next update.
+3. **The copy runs in the client's sub-account**, so the client's account pays for what it uses.
+4. **Trigger:** a webhook trigger. Its URL (`/api/webhooks/<account>/<agent>/<trigger>`) is created when the agent goes live and shows only in the workflow builder: the MCP tools do not return it. Copy it once per copy and keep it per business on the app's server, never in the browser.
+5. **Payload:** the POST body is read as `{{trigger.payload.<key>}}`. In the Agent Simulator (`test_agent_workflow`) the keys must be passed nested as `{"trigger": {"payload": {...}}}`, or they resolve empty.
+6. **Answer:** an outbound `webhook` step POSTs the step's outputs (for an image, `{{stage_outputs.<step>.image_url}}` and `.file_path`) to the app's callback. The app accepts a callback only for a request id it issued itself: unguessable, still waiting, used once. So no shared secret has to be copied into every sub-account.
+7. **Asynchronous:** the webhook answers at once with a queued job; the result arrives later at the callback. The app shows a waiting state until then.
+
+## Facts found (2026-11-30)
+
+- Votel's public HTTP API has no image generation; it exists only as a workflow step and as an assistant (MCP) tool. Source: `get_api_reference`.
+- `generate_image` providers: `openai` (default model `gpt-image-2`), `gemini`, `ideogram`. The step's docs say each image is billed at about $0.25, with no price per model. UNVERIFIED: whether the real charge differs by model; check Balance Activity after a run.
+- Going live with an agent needs the owner's word each time; the workflow fires only while the agent is live.
+- The agent needs no channel of its own to run a webhook workflow; a chat channel with no widget and no greeting reaches no one.
