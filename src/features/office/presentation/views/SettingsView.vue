@@ -10,6 +10,7 @@ import { useRegion } from '@/shared/region'
 import { useDesk } from '@/shared/useDesk'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { useChangeSettings, useMembersQuery, useOfficeSessionQuery, usePrinterEntriesQuery, useClientsQuery, useRolesQuery, useRoutesQuery, useSettingsQuery } from '../../data/queries'
+import { usePriceListsQuery } from '../../data/priceQueries'
 import { useProductsQuery } from '../../data/productQueries'
 import { sectionsFor, type SettingEdit } from '../../model/settings'
 import BusinessSettings from '../components/settings/BusinessSettings.vue'
@@ -21,6 +22,7 @@ import SetupCard from '../components/settings/SetupCard.vue'
 import BrandPane from './BrandPane.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import PrintersPane from './PrintersPane.vue'
+import PricesPane from './PricesPane.vue'
 import ProductsPane from './ProductsPane.vue'
 import ClientsPane from './ClientsPane.vue'
 import RolesPane from './RolesPane.vue'
@@ -46,13 +48,14 @@ const words = useSettingWords()
 /** The sections built so far, in the order they are listed. */
 const office = useOfficeSessionQuery()
 /** Those the person may open: each asks its own permission. */
-const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'printers'], office.data.value?.permissions ?? []))
+const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers'], office.data.value?.permissions ?? []))
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
 const clients = useClientsQuery()
 const roleList = useRolesQuery()
 const productBook = useProductsQuery(computed(() => built.value.includes('products')))
+const priceLists = usePriceListsQuery(computed(() => built.value.includes('prices')))
 /** Kitchens on no route are the office's to-do once there are routes. */
 const routeCounts = computed(() => {
   const book = routes.data.value
@@ -87,7 +90,7 @@ const items = computed(() =>
   built.value.map((id) => ({
     id,
     label: words.section(id),
-    summary: words.summary(id, get, { people: members.data.value?.length, printer: printers.data.value?.find((item) => item.isDefault)?.name, ...(routeCounts.value ? { routes: routeCounts.value } : {}), ...(clients.data.value ? { clients: clients.data.value.length } : {}), ...(roleList.data.value ? { roles: roleList.data.value.length } : {}), ...(productBook.data.value ? { products: productBook.data.value.products } : {}) }),
+    summary: words.summary(id, get, { people: members.data.value?.length, printer: printers.data.value?.find((item) => item.isDefault)?.name, ...(routeCounts.value ? { routes: routeCounts.value } : {}), ...(clients.data.value ? { clients: clients.data.value.length } : {}), ...(roleList.data.value ? { roles: roleList.data.value.length } : {}), ...(productBook.data.value ? { products: productBook.data.value.products } : {}), ...(priceLists.data.value ? { priceLists: priceLists.data.value.length } : {}) }),
     needed: (states.value.find((state) => state.id === id)?.missing.length ?? 0) > 0 || (id === 'routes' && (routeCounts.value?.unrouted ?? 0) > 0) || (id === 'products' && (productBook.data.value?.products.some((product) => product.itemCode === null) ?? false)),
   })),
 )
@@ -172,6 +175,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <ClientsPane v-else-if="current === 'clients'" />
               <RoutesPane v-else-if="current === 'routes'" />
               <ProductsPane v-else-if="current === 'products'" />
+              <PricesPane v-else-if="current === 'prices'" />
               <PrintersPane v-else-if="current === 'printers'" :get="get" :saved="saved" @save="save" />
             </div>
           </section>

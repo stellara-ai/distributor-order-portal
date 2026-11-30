@@ -6,13 +6,14 @@ import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import type { ClientLocation } from '../../../model/clients'
 import SettingChoice from '../settings/SettingChoice.vue'
+import PriceListChoice from './PriceListChoice.vue'
 
 /**
  * Making a location of a client, or changing one: its name and address, the phone and email the
  * office calls it on, the emails that also hear of its orders (one per line), and whether it is active.
  */
-defineProps<{ saving: boolean; error?: string }>()
-const emit = defineEmits<{ save: [location: { id?: string; name: string; address: string[]; active: boolean; phone: string; email: string; notify: string[] }] }>()
+defineProps<{ saving: boolean; error?: string; lists?: { id: string; name: string }[] }>()
+const emit = defineEmits<{ save: [location: { id?: string; name: string; address: string[]; active: boolean; phone: string; email: string; notify: string[] }, priceListId: string | null] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
 
@@ -23,6 +24,8 @@ const phone = ref('')
 const email = ref('')
 const notify = ref('')
 const active = ref(true)
+/** Its own price list; null: its client's. */
+const priceListId = ref<string | null>(null)
 
 function open(location?: ClientLocation) {
   editing.value = location?.id
@@ -32,13 +35,14 @@ function open(location?: ClientLocation) {
   email.value = location?.email ?? ''
   notify.value = (location?.notify ?? []).join('\n')
   active.value = location?.active ?? true
+  priceListId.value = location?.priceListId ?? null
   sheet.value?.open()
 }
 defineExpose({ open, close: () => sheet.value?.close() })
 
 function submit() {
   const listed = notify.value.split(/[\n,;]+/).map((item) => item.trim()).filter(Boolean)
-  emit('save', { ...(editing.value ? { id: editing.value } : {}), name: name.value, address: address.value, active: active.value, phone: phone.value, email: email.value, notify: listed })
+  emit('save', { ...(editing.value ? { id: editing.value } : {}), name: name.value, address: address.value, active: active.value, phone: phone.value, email: email.value, notify: listed }, priceListId.value)
 }
 const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
 </script>
@@ -70,6 +74,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         <span class="block text-sm text-muted">{{ t('businessSettings.clients.notifyHint') }}</span>
         <textarea v-model="notify" rows="3" class="mt-1 w-full rounded-lg border border-edge bg-chosen px-3 py-2 text-base" autocomplete="off" inputmode="email" />
       </label>
+      <PriceListChoice v-if="lists && lists.length > 1" :lists="lists" :value="priceListId" for-location @choose="priceListId = $event" />
       <SettingChoice
         v-if="editing"
         :label="t('businessSettings.clients.active')"

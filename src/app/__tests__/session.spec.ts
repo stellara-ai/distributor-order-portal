@@ -106,9 +106,10 @@ describe('the demo', () => {
     expect((await visit('/drive', Promise.resolve(ana), ['customer'])).router.currentRoute.value.path).toBe('/')
   })
 
-  it('opens Negocio to whoever keeps a section of it, never to Billing or a driver', async () => {
+  it('opens Negocio to whoever keeps a section of it (Billing sets prices), never to a driver', async () => {
     expect((await visit('/office', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/office')
-    expect((await visit('/office/settings', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/')
+    expect((await visit('/office/settings', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/office/settings')
+    expect((await visit('/office/settings/prices/x', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/office/settings/prices/x')
     expect((await visit('/office/settings', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/office/settings')
     expect((await visit('/office/settings', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/')
   })

@@ -1,13 +1,15 @@
-/** The business's settings, printers, own people, routes, clients and products: read them, and change them through the shared rules. */
+/** The business's settings, printers, own people, routes, clients, products and price lists: read them, and change them through the shared rules. */
 import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
 import { createClientStore } from '../_shared/adapters/clientStore.ts'
 import { createPhotoGeneration } from '../_shared/adapters/photoStore.ts'
+import { createPriceStore } from '../_shared/adapters/priceStore.ts'
 import { createProductStore } from '../_shared/adapters/productStore.ts'
 import { createRoleStore } from '../_shared/adapters/roleStore.ts'
 import { createRouteStore } from '../_shared/adapters/routeStore.ts'
 import { createTeamStore } from '../_shared/adapters/teamStore.ts'
 import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
 import { changeCustomer, clientDetail, type ClientStore, inviteCustomer, listClients, saveClient, saveLocation } from '../_shared/use-cases/clients.ts'
+import { assignPriceList, importPrices, listPriceLists, priceListDetail, type PriceStore, removePriceList, savePriceList, setPrices } from '../_shared/use-cases/priceLists.ts'
 import { importProducts, listProducts, type ProductStore, saveProduct, setProductPhoto } from '../_shared/use-cases/products.ts'
 import { answerProductPhoto, generateProductPhoto, type PhotoGeneration } from '../_shared/use-cases/productPhotos.ts'
 import { listRoles, removeRole, type RoleStore, saveRole, setLocationRole, setMemberRole } from '../_shared/use-cases/roles.ts'
@@ -19,6 +21,7 @@ const settings = (run: (store: ReturnType<typeof createSettingsStore>, input: un
 const clients = (run: (store: ClientStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createClientStore(caller), input)
 const products = (run: (store: ProductStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createProductStore(caller), input)
 const photos = (run: (store: PhotoGeneration, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createPhotoGeneration(caller), input)
+const prices = (run: (store: PriceStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createPriceStore(caller), input)
 const roles = (run: (store: RoleStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRoleStore(caller), input)
 const routes = (run: (store: RouteStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRouteStore(caller), input)
 const team = (run: (store: TeamStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createTeamStore(caller), input)
@@ -56,4 +59,11 @@ serveUseCases('settings', {
   setProductPhoto: products(setProductPhoto),
   generateProductPhoto: photos(generateProductPhoto),
   answerProductPhoto: photos(answerProductPhoto),
+  listPriceLists: prices((store) => listPriceLists(store)),
+  priceListDetail: prices(priceListDetail),
+  savePriceList: prices(savePriceList),
+  removePriceList: prices(removePriceList),
+  setPrices: prices(setPrices),
+  importPrices: prices(importPrices),
+  assignPriceList: prices(assignPriceList),
 })

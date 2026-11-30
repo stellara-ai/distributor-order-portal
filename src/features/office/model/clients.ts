@@ -17,6 +17,8 @@ export interface ClientLocation {
   email?: string
   /** Emails that also hear of its orders. */
   notify: string[]
+  /** Its own price list, when it differs from its client's. */
+  priceListId?: string | null
 }
 
 export interface ClientPerson {
@@ -42,7 +44,8 @@ export interface PersonRoleChoice {
 
 /** One client's page: its own details, its locations and its people. */
 export interface ClientDetail {
-  client: { id: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }
+  /** `priceListId`: the list the client orders at. */
+  client: { id: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean; priceListId?: string | null }
   locations: ClientLocation[]
   people: ClientPerson[]
 }

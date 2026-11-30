@@ -14,12 +14,13 @@ import { createTeamStore } from './teamStore.ts'
 const placeRows = z.array(z.object({ business_id: z.string() }))
 const language = z.enum(['en', 'es'])
 const summaryRows = z.array(z.object({ id: z.string(), name: z.string(), active: z.boolean(), locations: z.array(z.object({ id: z.string() })), memberships: z.array(z.object({ id: z.string(), removed_at: z.string().nullable() })) }))
-const clientRow = z.object({ id: z.string(), name: z.string(), billing_address: z.array(z.string()), document_language: language.nullable(), active: z.boolean() })
+const clientRow = z.object({ id: z.string(), name: z.string(), billing_address: z.array(z.string()), document_language: language.nullable(), active: z.boolean(), price_list_id: z.string().nullable() })
 const locationRows = z.array(z.object({
   id: z.string(),
   name: z.string(),
   address: z.array(z.string()),
   active: z.boolean(),
+  price_list_id: z.string().nullable(),
   location_contacts: z.array(z.object({ role: z.string(), phone: z.string().nullable(), email: z.string().nullable(), active: z.boolean() })),
   location_notification_addresses: z.array(z.object({ channel: z.string(), address: z.string() })),
 }))
@@ -56,14 +57,14 @@ export function createClientStore(caller: Caller): ClientStore {
     },
     async client(clientId) {
       const id = await business()
-      const found = rowsOf('the client', clientRow.nullable(), await asPerson.from('clients').select('id, name, billing_address, document_language, active').eq('business_id', id).eq('id', clientId).maybeSingle())
+      const found = rowsOf('the client', clientRow.nullable(), await asPerson.from('clients').select('id, name, billing_address, document_language, active, price_list_id').eq('business_id', id).eq('id', clientId).maybeSingle())
       if (!found) return undefined
       const [locations, people] = await Promise.all([
-        asPerson.from('locations').select('id, name, address, active, location_contacts (role, phone, email, active), location_notification_addresses (channel, address)').eq('client_id', clientId).order('name'),
+        asPerson.from('locations').select('id, name, address, active, price_list_id, location_contacts (role, phone, email, active), location_notification_addresses (channel, address)').eq('client_id', clientId).order('name'),
         asPerson.from('memberships').select('id, name, email, phone, language, all_locations, role_id, membership_locations (location_id, role_id)').eq('client_id', clientId).is('removed_at', null).order('name'),
       ])
       return {
-        client: { id: found.id, name: found.name, billingAddress: found.billing_address, language: found.document_language, active: found.active },
+        client: { id: found.id, name: found.name, billingAddress: found.billing_address, language: found.document_language, active: found.active, priceListId: found.price_list_id },
         locations: rowsOf('the locations', locationRows, locations).map((row) => {
           const contact = row.location_contacts.find((item) => item.role === 'orders' && item.active)
           return {
@@ -74,6 +75,7 @@ export function createClientStore(caller: Caller): ClientStore {
             ...(contact?.phone ? { phone: contact.phone } : {}),
             ...(contact?.email ? { email: contact.email } : {}),
             notify: row.location_notification_addresses.filter((item) => item.channel === 'email').map((item) => item.address),
+            priceListId: row.price_list_id,
           }
         }),
         people: rowsOf('the people', peopleRows, people).map((row) => ({
