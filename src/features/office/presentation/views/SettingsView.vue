@@ -7,8 +7,8 @@ import { isShown, resolve, type SectionId, sectionStates, type SettingKey, setti
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import { useDesk } from '@/shared/useDesk'
-import { useChangeSettings, useMembersQuery, usePrinterEntriesQuery, useClientsQuery, useRolesQuery, useRoutesQuery, useSettingsQuery } from '../../data/queries'
-import type { SettingEdit } from '../../model/settings'
+import { useChangeSettings, useMembersQuery, useOfficeSessionQuery, usePrinterEntriesQuery, useClientsQuery, useRolesQuery, useRoutesQuery, useSettingsQuery } from '../../data/queries'
+import { sectionsFor, type SettingEdit } from '../../model/settings'
 import BusinessSettings from '../components/settings/BusinessSettings.vue'
 import ConfirmChange from '../components/settings/ConfirmChange.vue'
 import DeliverySettings from '../components/settings/DeliverySettings.vue'
@@ -39,7 +39,9 @@ const changing = useChangeSettings()
 const words = useSettingWords()
 
 /** The sections built so far, in the order they are listed. */
-const built: SectionId[] = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'printers']
+const office = useOfficeSessionQuery()
+/** Those the person may open: each asks its own permission. */
+const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'printers'], office.data.value?.permissions ?? []))
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
@@ -60,16 +62,16 @@ const states = computed(() => sectionStates(values.value, settings.data.value?.f
 const progress = computed(() => setupProgress(states.value))
 
 const current = computed<SectionId | undefined>(() => {
-  const asked = built.find((id) => id === props.section)
+  const asked = built.value.find((id) => id === props.section)
   if (asked) return asked
   // On a desk a section is always open: the next one setup needs, else the first.
   if (!desk.value) return undefined
   const next = progress.value.next?.section
-  return next && built.includes(next) ? next : built[0]
+  return next && built.value.includes(next) ? next : built.value[0]
 })
 
 const items = computed(() =>
-  built.map((id) => ({
+  built.value.map((id) => ({
     id,
     label: words.section(id),
     summary: words.summary(id, get, { people: members.data.value?.length, printer: printers.data.value?.find((item) => item.isDefault)?.name, ...(routeCounts.value ? { routes: routeCounts.value } : {}), ...(clients.data.value ? { clients: clients.data.value.length } : {}), ...(roleList.data.value ? { roles: roleList.data.value.length } : {}) }),
@@ -78,7 +80,7 @@ const items = computed(() =>
 )
 const nextStep = computed(() => {
   const next = progress.value.next
-  if (!next || !built.includes(next.section)) return undefined
+  if (!next || !built.value.includes(next.section)) return undefined
   return { label: next.key ? words.setting(next.key) : words.section(next.section), to: { name: 'office-settings-section', params: { section: next.section } } }
 })
 

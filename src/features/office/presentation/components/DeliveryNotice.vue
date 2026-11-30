@@ -49,6 +49,7 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
     </p>
     <div v-if="movable && today" class="mt-2.5 flex flex-wrap gap-2">
       <AsyncButton
+        v-if="dayMove.allowed"
         :data-look="late ? '' : undefined"
         aria-haspopup="dialog"
         class="raised pressable flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:opacity-60"

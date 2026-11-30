@@ -30,6 +30,11 @@ export function useOffice() {
   const notice = useNoticeStore()
 
   const today = computed(() => session.data.value?.today)
+  /** What the person may do with orders; the server checks again. */
+  const may = computed(() => {
+    const held = session.data.value?.permissions ?? []
+    return { invoice: held.includes('orders.invoice'), edit: held.includes('orders.edit') }
+  })
   const all = computed(() => orders.data.value ?? [])
   // The orders area: an error only while there is nothing to show; a failed refresh keeps the list.
   const { region, retry } = useRegion(session, orders)
@@ -155,6 +160,7 @@ export function useOffice() {
     saving: moving.value,
     failed: moveFailed.value,
     disabled: !online.value,
+    allowed: may.value.edit,
   }))
 
   /** Moves the order, as the office sees it, to another delivery day; resolves to whether it worked. A failure is said on the order. */
@@ -177,5 +183,5 @@ export function useOffice() {
     }
   }
 
-  return { session, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
+  return { session, may, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
 }

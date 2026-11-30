@@ -1,6 +1,10 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
+
+import { mayOpen } from '@core/permissions'
+import { sectionIds } from '@core/settings'
 
 import { useBusinessBrand } from '@/shared/barMark'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
@@ -13,6 +17,7 @@ import { usePageTitle } from '@/shared/pageTitle'
 import { useDesk } from '@/shared/useDesk'
 import { useNotificationBell } from '@/shared/notificationBell'
 import { useLiveOrders, useOfficeSessionQuery } from '../../data/queries'
+import { sectionsFor } from '../../model/settings'
 import InvoiceProblems from './InvoiceProblems.vue'
 import OfficeNotice from './OfficeNotice.vue'
 
@@ -39,6 +44,10 @@ const desk = useDesk()
 const session = useOfficeSessionQuery()
 usePageTitle(() => props.title)
 const mark = useBusinessBrand(() => session.data.value?.brand)
+const held = computed(() => session.data.value?.permissions ?? [])
+/** The links to other parts show only to whoever may open them. */
+const drives = computed(() => mayOpen(held.value, 'drive'))
+const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length > 0)
 </script>
 
 <template>
@@ -64,6 +73,7 @@ const mark = useBusinessBrand(() => session.data.value?.brand)
         <slot name="actions" />
         <!-- On a desk only, where the bar has room: a phone reaches it from the menu. -->
         <RouterLink
+          v-if="drives"
           :to="{ name: 'drive-load' }"
           class="pressable hidden size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press desk:flex"
           :aria-label="t('office.driverScreen')"
@@ -74,11 +84,11 @@ const mark = useBusinessBrand(() => session.data.value?.brand)
         <component :is="bell" v-if="bell" />
         <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person" :business="businessBadge(session.data.value?.brand)">
           <template #links="{ close }">
-            <RouterLink :to="{ name: 'office-settings' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
+            <RouterLink v-if="keepsSettings" :to="{ name: 'office-settings' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
               <AppIcon name="store" :size="20" />
               <span>{{ t('businessSettings.open') }}</span>
             </RouterLink>
-            <RouterLink :to="{ name: 'drive-load' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
+            <RouterLink v-if="drives" :to="{ name: 'drive-load' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
               <AppIcon name="truck" :size="20" />
               <span>{{ t('office.driverScreen') }}</span>
             </RouterLink>

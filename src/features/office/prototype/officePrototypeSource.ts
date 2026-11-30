@@ -356,7 +356,7 @@ export function createOfficePrototypeSource(
 
   return {
     key: `office-prototype-${datasetId}`,
-    getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays })),
+    getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin] })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     // The demo's orders change only here, and it says so itself.
     listenForOrders: () => () => undefined,

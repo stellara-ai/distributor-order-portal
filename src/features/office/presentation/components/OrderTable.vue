@@ -34,6 +34,8 @@ const props = defineProps<{
   online: boolean
   /** "Confirm all" is running: the rows wait for it. */
   batching: boolean
+  /** The person may invoice: each ready row has its Invoice button. */
+  mayInvoice: boolean
 }>()
 
 const emit = defineEmits<{
@@ -155,7 +157,7 @@ const sortButton =
           class="px-2 py-2 max-wide:px-1.5 text-right"
         >
           <AsyncButton
-            v-if="isReady(order, today)"
+            v-if="mayInvoice && isReady(order, today)"
             class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg border border-brand-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-brand-text active:bg-brand-tint disabled:opacity-60"
             :busy="confirming === order.reference"
             :disabled="batching || !online"

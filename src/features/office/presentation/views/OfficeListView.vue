@@ -114,7 +114,7 @@ const view = computed(() =>
     </ul>
 
     <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
-    <div v-if="filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+    <div v-if="office.may.value.invoice && filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
       <BatchSummary id="confirm-all" class="mb-2 justify-center" :orders="view" />
       <AsyncButton
         aria-describedby="confirm-all"

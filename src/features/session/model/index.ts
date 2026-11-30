@@ -3,14 +3,14 @@ export interface SignedInUser {
   email: string
 }
 
-export const roles = ['admin', 'driver', 'client'] as const
-export type Role = (typeof roles)[number]
+import type { Permission, ReadyRole } from '@core/permissions'
 
-/** The signed-in person's place in one business. */
+/** The signed-in person's place in one business: their role, and all it and their roles at locations allow. */
 export interface Membership {
   id: string
   name: string
-  role: Role
+  role: { ready?: ReadyRole; name?: string }
+  permissions: Permission[]
   business: { id: string; name: string }
 }
 

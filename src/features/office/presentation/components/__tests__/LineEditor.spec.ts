@@ -27,7 +27,7 @@ const milk: EditorLine = { target: { kind: 'product', productId: 'milk' }, name:
 
 async function opened(result: LineSaved, saving = false) {
   const edit = vi.fn<LineEditing['edit']>().mockResolvedValue(result)
-  const editing: LineEditing = { catalog: undefined, catalogFailed: false, saving, wantCatalog: vi.fn(), retryCatalog: vi.fn(), edit, add: vi.fn<LineEditing['add']>() }
+  const editing: LineEditing = { catalog: undefined, catalogFailed: false, allowed: true, saving, wantCatalog: vi.fn(), retryCatalog: vi.fn(), edit, add: vi.fn<LineEditing['add']>() }
   const wrapper = mount(LineEditor, { props: { order, editing }, global: { plugins: [i18n] }, attachTo: document.body })
   wrapper.vm.open(milk)
   await flushPromises()

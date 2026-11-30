@@ -9,4 +9,6 @@ export interface DayMove {
   failed: string | undefined
   /** No connection. */
   disabled: boolean
+  /** The person may change orders; anyone else still sees the day and may call. */
+  allowed: boolean
 }

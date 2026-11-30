@@ -3,7 +3,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
-import type { Role, SessionSource } from '@/features/session'
+import { readyRoles, type ReadyRole } from '@core/permissions'
+
+import type { SessionSource } from '@/features/session'
 import { isDemo } from '../demo'
 import { guard } from '../session'
 
@@ -11,11 +13,11 @@ type User = Awaited<ReturnType<SessionSource['currentUser']>>
 const ana = { id: 'ana', email: 'ana@example.com' }
 const screen = { render: () => null }
 
-async function visit(path: string, current: Promise<User>, roles: Role[] = ['admin']) {
+async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = ['admin']) {
   let changed: (user: User) => void = () => undefined
   const source = {
     currentUser: () => current,
-    listMemberships: async () => roles.map((role) => ({ id: role, name: 'Ana', role, business: { id: 'b', name: 'B' } })),
+    listMemberships: async () => roles.map((role) => ({ id: role, name: 'Ana', role: { ready: role }, permissions: [...readyRoles[role]], business: { id: 'b', name: 'B' } })),
     onChange: (listen) => {
       changed = listen
       return () => undefined
@@ -27,8 +29,15 @@ async function visit(path: string, current: Promise<User>, roles: Role[] = ['adm
       { path: '/sign-in', name: 'sign-in', component: screen, meta: { public: true } },
       { path: '/', name: 'home', component: screen },
       { path: '/orders', component: screen },
-      { path: '/office', meta: { roles: ['admin'] }, children: [{ path: '', component: screen }] },
-      { path: '/drive', meta: { roles: ['admin', 'driver'] }, children: [{ path: '', component: screen }] },
+      {
+        path: '/office',
+        meta: { opens: ['orders', 'settings'] },
+        children: [
+          { path: '', component: screen, meta: { opens: ['orders'] } },
+          { path: 'settings', component: screen, meta: { opens: ['settings'] } },
+        ],
+      },
+      { path: '/drive', meta: { opens: ['drive'] }, children: [{ path: '', component: screen }] },
     ],
   })
   const forget = vi.fn()
@@ -93,6 +102,12 @@ describe('the demo', () => {
     expect((await visit('/drive', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/drive')
     expect((await visit('/office', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/office')
     expect((await visit('/drive', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/drive')
-    expect((await visit('/drive', Promise.resolve(ana), ['client'])).router.currentRoute.value.path).toBe('/')
+    expect((await visit('/drive', Promise.resolve(ana), ['customer'])).router.currentRoute.value.path).toBe('/')
+  })
+
+  it('opens Negocio to whoever keeps any of it, never to a driver', async () => {
+    expect((await visit('/office', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/office')
+    expect((await visit('/office/settings', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/office/settings')
+    expect((await visit('/office/settings', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/')
   })
 })

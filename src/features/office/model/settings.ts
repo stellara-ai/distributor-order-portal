@@ -1,4 +1,28 @@
-import type { Editor, SettingFacts, SettingKey, SettingValues } from '@core/settings'
+import type { Permission } from '@core/permissions'
+import type { Editor, SectionId, SettingFacts, SettingKey, SettingValues } from '@core/settings'
+
+/** The permission each section of Negocio asks; the server checks each change again. */
+export const sectionNeeds: Partial<Record<SectionId, Permission>> = {
+  business: 'settings.manage',
+  brand: 'settings.manage',
+  invoices: 'settings.manage',
+  deliveries: 'settings.manage',
+  signing: 'settings.manage',
+  clientsSee: 'settings.manage',
+  drivers: 'settings.manage',
+  users: 'team.manage',
+  roles: 'team.manage',
+  clients: 'clients.manage',
+  routes: 'routes.manage',
+  printers: 'printing.manage',
+}
+
+/** The sections someone holding these permissions may open, in the order given. */
+export const sectionsFor = <T extends SectionId>(sections: readonly T[], held: readonly Permission[]): T[] =>
+  sections.filter((id) => {
+    const needs = sectionNeeds[id]
+    return needs !== undefined && held.includes(needs)
+  })
 
 /** A business's settings as the office reads them: what is set, what its lists hold, and who is reading. */
 export interface OfficeSettings {

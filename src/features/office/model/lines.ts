@@ -32,6 +32,8 @@ export interface LineEditing {
   /** The client's catalog; undefined until it is asked for and arrives. */
   catalog: Catalog | undefined
   catalogFailed: boolean
+  /** The person may change orders' lines and prices. */
+  allowed: boolean
   /** A change is on its way. */
   saving: boolean
   /** Asks for the catalog. */

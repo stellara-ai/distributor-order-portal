@@ -33,3 +33,28 @@ export type ReadyRole = keyof typeof readyRoles
 
 /** Ordering permissions need a client: someone holding them without one would have powers over nothing. */
 export const needsClient = (held: readonly Permission[]): boolean => held.some((permission) => (permissionGroups.ordering as readonly string[]).includes(permission))
+
+/**
+ * Which permissions open each part of the app: any one of them does. The screens ask this to show
+ * only what a person may do; every action and read is checked again on the server.
+ */
+export const opens = {
+  /** The office's orders: the inbox, every order, one order. */
+  orders: ['office.open'],
+  /** Negocio, the business's settings: each section asks its own. */
+  settings: ['settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage', 'products.manage', 'prices.set'],
+  /** The driver's screens. */
+  drive: ['drive.open', 'loading.mark', 'deliveries.record'],
+  /** A client's ordering screens. */
+  ordering: ['order.open'],
+} as const satisfies Record<string, readonly Permission[]>
+
+export type AppPart = keyof typeof opens
+
+/** Whether someone holding these permissions may open that part of the app. */
+export const mayOpen = (held: readonly Permission[], part: AppPart): boolean => (opens[part] as readonly Permission[]).some((permission) => held.includes(permission))
+
+/** Where someone starts: the office's orders, else the settings they keep, else the driver's screens, else ordering. */
+export function startingPart(held: readonly Permission[]): AppPart | undefined {
+  return (['orders', 'settings', 'drive', 'ordering'] as const).find((part) => mayOpen(held, part))
+}

@@ -1,5 +1,6 @@
 import { orderRow as savedOrder } from '@core/orderRows'
 import type { IsoDate } from '@core/ordering'
+import { isPermission, mayOpen, type Permission } from '@core/permissions'
 import { onMyScreens } from '@core/routes'
 import * as z from 'zod'
 
@@ -110,14 +111,11 @@ export function createSupabaseDriving(): DrivingSource {
     key: 'supabase',
     async getSession() {
       const { person, business } = await placeOf('staff')
-      const { data: signedIn } = await api().auth.getSession()
-      const userId = signedIn.session?.user.id
-      if (!userId) throw new Error('Nobody is signed in.')
-      const { data, error } = await api().from('memberships').select('id').eq('business_id', business.id).eq('user_id', userId).eq('role', 'admin').is('removed_at', null).limit(1)
-      if (error) throw new Error(`Reading the roles failed: ${error.code}`)
-      const may = await api().rpc('may_invoice', { p_business: business.id })
-      if (may.error) throw new Error(`Reading who may invoice failed: ${may.error.code}`)
-      return { person, brand: business.brand, office: (data ?? []).length > 0, mayInvoice: may.data === true }
+      const held = await api().rpc('my_permissions', { p_business: business.id })
+      if (held.error) throw new Error(`Reading what the person may do failed: ${held.error.code}`)
+      const permissions = z.array(z.string()).parse(held.data ?? []).filter(isPermission) as Permission[]
+      // The office's link shows to whoever may open the office's orders.
+      return { person, brand: business.brand, office: mayOpen(permissions, 'orders'), mayInvoice: permissions.includes('orders.invoice') }
     },
     async getDays() {
       const { business } = await placeOf('staff')

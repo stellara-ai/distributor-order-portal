@@ -2,7 +2,7 @@ import { StaleOrderError } from '@core/chefChanges'
 import { deliverySetting } from '@core/deliverySetting'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
 import { RefusedError } from '@core/orderInput'
-import { isPermission } from '@core/permissions'
+import { isPermission, type Permission } from '@core/permissions'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
@@ -123,7 +123,10 @@ export function createSupabaseOffice(): OfficeSource {
     key: 'supabase',
     async getSession() {
       const { business, person } = await placeOf('admin')
-      return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays }
+      const held = await api().rpc('my_permissions', { p_business: business.id })
+      if (held.error) throw new Error(`Reading what the person may do failed: ${held.error.code}`)
+      const permissions = z.array(z.string()).parse(held.data ?? []).filter(isPermission) as Permission[]
+      return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays, permissions }
     },
     listOrders: () => orders(),
     listenForOrders: (changed) => onRowsChanged('orders', changed),
