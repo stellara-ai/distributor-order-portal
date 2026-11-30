@@ -147,8 +147,8 @@ export function createOfficePrototypeSource(
 
   // The office's people and printers for this tab. Settings and the Print screen share the printers.
   let members: Member[] = [
-    { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, role: 'admin', roleId: 'role-admin', you: true },
-    { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', role: 'driver', roleId: 'role-driver', you: false },
+    { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, roleId: 'role-admin', you: true },
+    { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', roleId: 'role-driver', you: false },
   ]
   // Two invented routes over the demo's kitchens; the rest are on no route, as a new business's would be.
   const kitchens = book.dataset.officeLocations
@@ -294,25 +294,25 @@ export function createOfficePrototypeSource(
     { id: 'warehouse', name: 'Warehouse', email: 'warehouse@print.example.com', isDefault: false },
   ]
 
-  // What the use cases will do: one role each, never the last person in the office, one default printer.
+  // What the use cases will do: one place each, someone always keeps People and roles, one default printer.
   function invite(member: NewMember) {
     const email = member.email.trim().toLowerCase()
     const known = members.find((item) => item.email === email)
-    if (known) {
-      if (known.role !== member.role) throw new RefusedError('invalid', 'already_member')
-      return known.id
-    }
+    if (known) return known.id
     const id = crypto.randomUUID()
-    members = [...members, { id, name: member.name.trim(), email, ...(member.phone ? { phone: member.phone } : {}), role: member.role, roleId: member.role === 'admin' ? 'role-admin' : 'role-driver', you: false }]
+    members = [...members, { id, name: member.name.trim(), email, ...(member.phone ? { phone: member.phone } : {}), roleId: member.roleId, you: false }]
     return id
   }
   function changeMember(change: MemberChange) {
-    const offices = members.filter((item) => item.role === 'admin' && item.id !== change.id)
-    const leaving = change.remove || change.role !== 'admin'
-    if (leaving && members.find((item) => item.id === change.id)?.role === 'admin' && offices.length === 0) throw new RefusedError('last_office_member')
+    const before = members
     members = change.remove
       ? members.filter((item) => item.id !== change.id)
-      : members.map((item) => (item.id === change.id ? { ...item, name: change.name.trim(), role: change.role, ...(change.phone ? { phone: change.phone } : {}) } : item))
+      : members.map((item) => (item.id === change.id ? { ...item, name: change.name.trim(), roleId: change.roleId ?? item.roleId, ...(change.phone ? { phone: change.phone } : {}) } : item))
+    const keepers = members.filter((member) => roles.find((role) => role.id === member.roleId)?.permissions.includes('team.manage'))
+    if (keepers.length === 0) {
+      members = before
+      throw new RefusedError('last_manager')
+    }
   }
   function savePrinter(edit: PrinterEdit) {
     const isDefault = edit.isDefault || printers.filter((item) => item.id !== edit.id).length === 0

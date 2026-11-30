@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { allEvents, channels, chefEvents } from '../core/notifications.ts'
+import { audienceOf } from '../core/permissions.ts'
 import type { ChoiceContext, NotificationStore } from '../use-cases/notifications.ts'
 import { rowsOf } from './orderTables.ts'
 
@@ -13,14 +14,17 @@ const event = z.enum(allEvents)
 const channel = z.enum(channels)
 const role = z.enum(['admin', 'driver', 'client'])
 
-const membershipRows = z.array(z.object({
-  id: z.string(),
-  business_id: z.string(),
-  role,
-  client_id: z.string().nullable(),
-  all_locations: z.boolean(),
-  membership_locations: z.array(z.object({ location_id: z.string() })),
-}))
+const membershipRows = z
+  .array(z.object({
+    id: z.string(),
+    business_id: z.string(),
+    client_id: z.string().nullable(),
+    all_locations: z.boolean(),
+    membership_locations: z.array(z.object({ location_id: z.string() })),
+    roles: z.object({ permissions: z.array(z.string()) }),
+  }))
+  // Who they are to the notifications: one of a client's people, the office, or a driver.
+  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
 const locationRows = z.array(z.object({ id: z.string(), client_sees_changes: z.boolean().nullable() }))
 const businessRows = z.array(z.object({ client_sees_changes: z.boolean() }))
 const defaultRows = z.array(z.object({ event, role, channel, enabled: z.boolean() }))
@@ -32,7 +36,7 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
 
   /** The caller's membership; one business per person for now, so the first one. */
   const membership = async () =>
-    (await read('the membership', membershipRows, asServer.from('memberships').select('id, business_id, role, client_id, all_locations, membership_locations (location_id)').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)))[0]
+    (await read('the membership', membershipRows, asServer.from('memberships').select('id, business_id, client_id, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)))[0]
 
   return {
     async markRead(which) {

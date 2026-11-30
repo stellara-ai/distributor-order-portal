@@ -9,12 +9,12 @@ insert into public.locations (id, business_id, client_id, name) values
   ('00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a1', 'Kitchen'),
   ('00000000-0000-4000-d000-0000000000a2', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a1', 'Cafeteria');
 -- 1 office, 2 driver, 3 chef of the kitchen, 4 office of B, 5 office removed.
-insert into public.memberships (id, business_id, user_id, role, client_id, all_locations, name, email, removed_at) values
-  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', 'admin', null, false, 'Office', '1@x.x', null),
-  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', 'driver', null, false, 'Driver', '2@x.x', null),
-  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', 'client', '00000000-0000-4000-c000-0000000000a1', false, 'Chef', '3@x.x', null),
-  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000004', 'admin', null, false, 'Office B', '4@x.x', null),
-  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000005', 'admin', null, false, 'Gone', '5@x.x', now());
+insert into public.memberships (id, business_id, user_id, role_id, client_id, all_locations, name, email, removed_at) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Office', '1@x.x', null),
+  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'driver'), null, false, 'Driver', '2@x.x', null),
+  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'customer'), '00000000-0000-4000-c000-0000000000a1', false, 'Chef', '3@x.x', null),
+  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000004', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000b' and r.ready = 'admin'), null, false, 'Office B', '4@x.x', null),
+  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000005', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Gone', '5@x.x', now());
 insert into public.membership_locations values ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-b000-00000000000a');
 -- 1 to 5 are due tomorrow or later, 6 today; 7 has no invoice, 8 an imported one. 5 is the cafeteria's.
 insert into public.orders (id, business_id, client_id, location_id, reference, placed_by, placed_by_name, placed_by_email, delivery_date, status, confirmed_at)

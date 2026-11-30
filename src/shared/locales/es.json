@@ -973,7 +973,8 @@
       "save": "Guardar",
       "search": "Buscar cliente",
       "back": "Clientes",
-      "line": "Línea {n}"
+      "line": "Línea {n}",
+      "someHint": "Los locales sin marcar no los verá esta persona."
     },
     "roles": {
       "ready": {

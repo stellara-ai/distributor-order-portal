@@ -61,3 +61,13 @@ export const mayOpen = (held: readonly Permission[], part: AppPart): boolean => 
 export function startingPart(held: readonly Permission[]): AppPart | undefined {
   return (['orders', 'settings', 'drive', 'ordering'] as const).find((part) => mayOpen(held, part))
 }
+
+/**
+ * Who a person is to the notifications and the business's lists: one of a client's people
+ * (`client`), the office (`admin`: their role opens the office's orders), or one of the business's
+ * other people, its drivers (`driver`).
+ */
+export function audienceOf(clientId: string | null, held: readonly string[]): 'admin' | 'driver' | 'client' {
+  if (clientId !== null) return 'client'
+  return held.includes('office.open') ? 'admin' : 'driver'
+}

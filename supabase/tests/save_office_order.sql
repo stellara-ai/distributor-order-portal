@@ -13,12 +13,15 @@ insert into public.clients (id, business_id, name, price_list_id) values
 insert into public.locations (id, business_id, client_id, name) values
   ('00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a1', 'Kitchen');
 -- 1 office A, 2 chef, 3 driver A, 4 office A removed, 5 office B.
-insert into public.memberships (id, business_id, user_id, role, client_id, all_locations, name, email, removed_at) values
-  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', 'admin', null, false, 'Office', '1@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', 'client', '00000000-0000-4000-c000-0000000000a1', true, 'Chef', '2@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', 'driver', null, false, 'Driver', '3@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000004', 'admin', null, false, 'Gone', '4@test.invalid', now()),
-  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000005', 'admin', null, false, 'Office B', '5@test.invalid', null);
+insert into public.memberships (id, business_id, user_id, role_id, client_id, all_locations, name, email, removed_at) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Office', '1@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'customer'), '00000000-0000-4000-c000-0000000000a1', true, 'Chef', '2@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'driver'), null, false, 'Driver', '3@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000004', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Gone', '4@test.invalid', now()),
+  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000005', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000b' and r.ready = 'admin'), null, false, 'Office B', '5@test.invalid', null);
+-- Driver A's role here does not invoice (a business's Driver role does by default).
+update public.roles set permissions = array_remove(permissions, 'orders.invoice')
+where business_id = '00000000-0000-4000-b000-00000000000a' and ready = 'driver';
 insert into public.categories (id, business_id, name_en, name_es) values ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-b000-00000000000a', 'Dairy', 'Lácteos');
 insert into public.products (id, business_id, category_id, name_en, name_es) values
   ('00000000-0000-4000-7000-0000000000a1', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-8000-0000000000a1', 'Milk', 'Leche'),
@@ -125,8 +128,8 @@ select pg_temp.run('1', pg_temp.undo('1004'));
 select pg_temp.expect('it is taken back', (pg_temp.ordered('1004')).status, 'sent');
 select pg_temp.expect('and says so', (select count(*) from public.order_confirmations where order_id = '00000000-0000-4000-f000-000000000004' and undone_at is not null), 1::bigint);
 select pg_temp.run('1', pg_temp.confirm('1004', 1));
-update public.orders set confirmed_at = now() - interval '121 seconds' where reference = '1004' and business_id = '00000000-0000-4000-b000-00000000000a';
-select pg_temp.refused('undoing after two minutes', 'undo_expired', '1', pg_temp.undo('1004'));
+update public.orders set confirmed_at = now() - interval '121 seconds', undo_until = now() - interval '1 second' where reference = '1004' and business_id = '00000000-0000-4000-b000-00000000000a';
+select pg_temp.refused('undoing after the wait', 'undo_expired', '1', pg_temp.undo('1004'));
 
 -- Once its invoice is issued
 insert into public.invoices (business_id, client_id, location_id, order_id, number, date, bill_to, ship_to, total_cents)
@@ -141,7 +144,7 @@ select pg_temp.expect('the times', (select delivery_times from public.businesses
 select pg_temp.expect('the other business keeps its own', (select delivery_times from public.businesses where id = '00000000-0000-4000-b000-00000000000b'), null::jsonb);
 do $$ declare who text; name text; begin
   foreach who in array array['anon', 'authenticated'] loop
-    foreach name in array array['public.save_office_order(uuid, text, text, uuid, text, int, jsonb, jsonb)', 'public.confirm_order(uuid, text, uuid, text, int)', 'public.undo_confirm(uuid, text, uuid, text)', 'public.save_delivery_times(uuid, text, uuid, jsonb)', 'private.office_member(uuid, uuid)'] loop
+    foreach name in array array['public.save_office_order(uuid, text, text, uuid, text, int, jsonb, jsonb)', 'public.confirm_order(uuid, text, uuid, text, int)', 'public.undo_confirm(uuid, text, uuid, text, timestamptz)', 'public.save_delivery_times(uuid, text, uuid, jsonb)', 'private.can(uuid, uuid, text)', 'private.require(uuid, uuid, text)'] loop
       if has_function_privilege(who, name, 'execute') then raise exception 'FAILED: % may call %', who, name; end if;
     end loop;
   end loop;

@@ -18,7 +18,7 @@ export function createDriverStore({ asPerson, asServer, userId, via }: { asPerso
       .from('memberships')
       .select('business_id')
       .eq('user_id', userId)
-      .in('role', ['admin', 'driver'])
+      .is('client_id', null)
       .is('removed_at', null)
       .order('created_at')
       .limit(1)

@@ -63,7 +63,7 @@ const clientDetail = z.object({
 })
 const roleEntries = z.array(z.object({ id: z.string(), ready: z.enum(['admin', 'billing', 'driver', 'customer', 'customer_view']).optional(), name: z.string().optional(), description: z.string().optional(), permissions: z.array(z.string().refine(isPermission)), people: z.number() }))
 const savedRoute = z.object({ id: z.string() }).partial().passthrough()
-const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), role: z.enum(['admin', 'driver']), roleId: z.string(), you: z.boolean() }))
+const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
   editor: z.enum(['admin', 'platform']),

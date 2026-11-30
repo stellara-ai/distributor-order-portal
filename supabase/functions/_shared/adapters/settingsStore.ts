@@ -10,6 +10,7 @@ import { RefusedError } from '../core/orderInput.ts'
 import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
+const staffRows = z.array(z.object({ id: z.string(), roles: z.object({ permissions: z.array(z.string()) }) }))
 const placeRows = z.array(z.object({ business_id: z.string() }))
 const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), background: z.string().optional(), logoPath: z.string().optional(), logoDarkPath: z.string().optional(), wordmarkPath: z.string().optional(), wordmarkDarkPath: z.string().optional(), iconPath: z.string().optional(), appName: z.string().optional(), productPhotos: z.boolean().optional() }).catch({})
 const businessRow = z.object({
@@ -81,7 +82,7 @@ const columns =
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
   /** The person's first business where they work in the office, as the screens open it. */
   async function business(): Promise<string> {
-    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).eq('role', 'admin').is('removed_at', null).order('created_at').limit(1)
+    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).is('client_id', null).is('removed_at', null).order('created_at').limit(1)
     const [place] = rowsOf('the office', placeRows, result)
     if (!place) throw new RefusedError('not_allowed')
     return place.business_id
@@ -95,9 +96,10 @@ export function createSettingsStore({ asPerson, asServer, userId, via }: { asPer
     async read() {
       const id = await business()
       const row = rowsOf('the settings', businessRow, await asPerson.from('businesses').select(columns).eq('id', id).single())
-      const office = await asPerson.from('memberships').select('id', { count: 'exact', head: true }).eq('business_id', id).eq('role', 'admin').is('removed_at', null)
-      if (office.error) throw new Error(`Counting the office failed: ${office.error.code}`)
-      return { values: valuesOf(row), facts: { officeUsers: office.count ?? 0 }, onboarded: row.onboarded_at !== null }
+      // The office: the business's own people whose role opens the office's orders.
+      const staff = await asPerson.from('memberships').select('id, roles!memberships_role_id_business_id_fkey (permissions)').eq('business_id', id).is('client_id', null).is('removed_at', null)
+      const officeUsers = rowsOf('the office', staffRows, staff).filter((person) => person.roles.permissions.includes('office.open')).length
+      return { values: valuesOf(row), facts: { officeUsers }, onboarded: row.onboarded_at !== null }
     },
     async keepBrandImage(kind, image) {
       const path = `${await business()}/${kind}-${crypto.randomUUID()}.${image.type}`

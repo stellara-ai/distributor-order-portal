@@ -31,6 +31,8 @@ const props = defineProps<{
   changing: boolean
   canChange: boolean
   canOrderAgain: boolean
+  /** The person may order at this location at all; where they may only view, Order again is not offered. */
+  mayOrder?: boolean
   withdrawFailed: boolean
   withdrawing: boolean
   /** A link to the signature on its invoice. */
@@ -93,7 +95,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
       />
       <p v-if="withdrawFailed && cancelAsked(order)" class="text-center text-sm font-semibold text-problem" role="alert">{{ t('order.cancel.failed') }}</p>
       <!-- Side by side; the narrowest phone at the largest text stacks them. -->
-      <div class="grid gap-2" :class="canChange ? 'grid-cols-2 @max-[17rem]/app:grid-cols-1' : ''">
+      <div v-if="canChange || mayOrder !== false" class="grid gap-2" :class="canChange && mayOrder !== false ? 'grid-cols-2 @max-[17rem]/app:grid-cols-1' : ''">
         <button
           v-if="canChange"
           type="button"
@@ -105,6 +107,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
           <span>{{ changing ? t('order.change.resumeShort') : t('order.change.startShort') }}</span>
         </button>
         <button
+          v-if="mayOrder !== false"
           type="button"
           class="raised pressable flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-lg border px-2 font-normal disabled:opacity-60 hc:font-semibold"
           :class="canChange ? 'border-edge bg-chosen text-ink active:bg-tap' : 'border-brand bg-brand text-on-brand active:bg-brand-press'"

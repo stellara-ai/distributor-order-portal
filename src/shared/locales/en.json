@@ -973,7 +973,8 @@
       "save": "Save",
       "search": "Find a client",
       "back": "Clients",
-      "line": "Line {n}"
+      "line": "Line {n}",
+      "someHint": "Unticked locations are hidden from this person."
     },
     "roles": {
       "ready": {

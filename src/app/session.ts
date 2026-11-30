@@ -52,6 +52,8 @@ export function guard(router: Router, source: SessionSource, forget: () => void)
     if (session.user && wanted.length > 0) {
       const mine = await rolesOf()
       if (mine && !wanted.every((parts) => parts.some((part) => mayOpen(mine, part)))) return { name: 'home', replace: true }
+      const needs = to.matched.map((record) => record.meta.needs).filter((permission) => permission !== undefined)
+      if (mine && !needs.every((permission) => mine.includes(permission))) return { name: 'home', replace: true }
     }
     return true
   })

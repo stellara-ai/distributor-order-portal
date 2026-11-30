@@ -38,13 +38,12 @@ export interface SettingEdit {
   value: unknown
 }
 
-/** Someone in the business's office, or a driver. */
+/** One of the business's own people: the office, or a driver. */
 export interface Member {
   id: string
   name: string
   email: string
   phone?: string
-  role: 'admin' | 'driver'
   /** Their role, which says what they may do. */
   roleId: string
   /** The person reading. */
@@ -55,7 +54,8 @@ export interface NewMember {
   name: string
   email: string
   phone: string
-  role: 'admin' | 'driver'
+  /** Their role, which says what they may do. */
+  roleId: string
   language: 'en' | 'es'
 }
 
@@ -63,7 +63,8 @@ export interface MemberChange {
   id: string
   name: string
   phone: string
-  role: 'admin' | 'driver'
+  /** Their role; none when taking them out. */
+  roleId?: string
   remove: boolean
 }
 

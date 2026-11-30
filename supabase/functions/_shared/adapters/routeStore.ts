@@ -14,7 +14,7 @@ const routeRows = z.array(z.object({ id: z.string(), name: z.string(), driver_id
 const stopRows = z.array(z.object({ location_id: z.string(), route_id: z.string(), position: z.number() }))
 const dayDriverRows = z.array(z.object({ route_id: z.string(), day: z.string(), driver_id: z.string() }))
 const dayStopRows = z.array(z.object({ location_id: z.string(), day: z.string(), route_id: z.string() }))
-const personRows = z.array(z.object({ id: z.string(), name: z.string(), role: z.enum(['admin', 'driver']) }))
+const personRows = z.array(z.object({ id: z.string(), name: z.string(), roles: z.object({ permissions: z.array(z.string()) }) }))
 const locationRows = z.array(z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }).nullable() }))
 
 /** Changes from yesterday on: a day still running somewhere stays listed. */
@@ -22,7 +22,7 @@ const sinceYesterday = () => new Date(Date.now() - 86_400_000).toISOString().sli
 
 export function createRouteStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): RouteStore {
   async function business(): Promise<string> {
-    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).eq('role', 'admin').is('removed_at', null).order('created_at').limit(1)
+    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).is('client_id', null).is('removed_at', null).order('created_at').limit(1)
     const [place] = rowsOf('the office', placeRows, result)
     if (!place) throw new RefusedError('not_allowed')
     return place.business_id
@@ -38,7 +38,8 @@ export function createRouteStore({ asPerson, asServer, userId, via }: { asPerson
         asPerson.from('route_stops').select('location_id, route_id, position').eq('business_id', id).order('position'),
         asPerson.from('route_day_drivers').select('route_id, day, driver_id').eq('business_id', id).gte('day', since).order('day'),
         asPerson.from('route_day_stops').select('location_id, day, route_id').eq('business_id', id).gte('day', since).order('day'),
-        asPerson.from('memberships').select('id, name, role').eq('business_id', id).in('role', ['admin', 'driver']).is('removed_at', null).order('name'),
+        // Each link to roles named: memberships reach roles directly and through their locations.
+        asPerson.from('memberships').select('id, name, roles!memberships_role_id_business_id_fkey (permissions)').eq('business_id', id).is('client_id', null).is('removed_at', null).order('name'),
         asPerson.from('locations').select('id, name, clients (name)').eq('business_id', id).eq('active', true).order('name'),
       ])
       const stopsOf = rowsOf('the stops', stopRows, stops)
@@ -51,9 +52,10 @@ export function createRouteStore({ asPerson, asServer, userId, via }: { asPerson
         })),
         dayDrivers: rowsOf('the day’s drivers', dayDriverRows, dayDrivers).map((row) => ({ routeId: row.route_id, day: row.day, driverId: row.driver_id })),
         dayStops: rowsOf('the day’s stops', dayStopRows, dayStops).map((row) => ({ locationId: row.location_id, day: row.day, routeId: row.route_id })),
-        // Drivers first, then the office, who may also drive.
+        // Whoever's role opens the driver's screens: drivers first, then the office, who may also drive.
         drivers: rowsOf('who may drive', personRows, people)
-          .sort((one, other) => (one.role === other.role ? 0 : one.role === 'driver' ? -1 : 1))
+          .filter((person) => person.roles.permissions.includes('drive.open'))
+          .sort((one, other) => Number(one.roles.permissions.includes('office.open')) - Number(other.roles.permissions.includes('office.open')))
           .map(({ id: person, name }) => ({ id: person, name })),
         locations: rowsOf('the kitchens', locationRows, locations).map((row) => ({ id: row.id, name: row.name, clientName: row.clients?.name ?? '' })),
       }

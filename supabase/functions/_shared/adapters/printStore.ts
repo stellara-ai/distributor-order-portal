@@ -35,7 +35,7 @@ export function createPrintStore({ asPerson, asServer, userId, via }: { asPerson
       .from('memberships')
       .select('id, businesses (id, name, address, email, phone, branding)')
       .eq('user_id', userId)
-      .eq('role', 'admin')
+      .is('client_id', null)
       .is('removed_at', null)
       .order('created_at')
       .limit(1)

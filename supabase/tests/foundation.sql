@@ -35,14 +35,14 @@ insert into public.locations (id, business_id, client_id, name) values
 insert into public.location_contacts (business_id, location_id, name, role)
   select business_id, id, 'A contact', 'receives' from public.locations where id::text like '00000000-0000-4000-d000-%';
 
-insert into public.memberships (id, business_id, user_id, role, client_id, all_locations, name, email, removed_at) values
-  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', 'admin', null, false, 'Office A', 'office-a@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', 'driver', null, false, 'Driver A', 'driver-a@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', 'client', '00000000-0000-4000-c000-0000000000a1', false, 'One location', 'one-location@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000004', 'client', '00000000-0000-4000-c000-0000000000a1', true, 'All locations', 'all-locations@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000005', 'admin', null, false, 'Office B', 'office-b@test.invalid', null),
-  ('00000000-0000-4000-e000-000000000006', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000006', 'admin', null, false, 'Removed', 'removed@test.invalid', now()),
-  ('00000000-0000-4000-e000-000000000008', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000008', 'client', '00000000-0000-4000-c000-0000000000a1', false, 'No locations', 'no-locations@test.invalid', null);
+insert into public.memberships (id, business_id, user_id, role_id, client_id, all_locations, name, email, removed_at) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Office A', 'office-a@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'driver'), null, false, 'Driver A', 'driver-a@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'customer'), '00000000-0000-4000-c000-0000000000a1', false, 'One location', 'one-location@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000004', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'customer'), '00000000-0000-4000-c000-0000000000a1', true, 'All locations', 'all-locations@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000005', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000b' and r.ready = 'admin'), null, false, 'Office B', 'office-b@test.invalid', null),
+  ('00000000-0000-4000-e000-000000000006', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000006', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Removed', 'removed@test.invalid', now()),
+  ('00000000-0000-4000-e000-000000000008', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000008', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'customer'), '00000000-0000-4000-c000-0000000000a1', false, 'No locations', 'no-locations@test.invalid', null);
 insert into public.membership_locations (membership_id, location_id, client_id, business_id) values
   ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-b000-00000000000a');
 insert into public.audit_log (business_id, via, action, entity)
@@ -113,8 +113,8 @@ select pg_temp.refused('signed out, ask for someone''s businesses', 'anon', 'sel
 -- Not even the server can mix two businesses, or give a chef another client's location.
 select pg_temp.refused('a location of A under a client of B', 'service_role', $q$insert into public.locations (business_id, client_id, name) values ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000b1', 'x')$q$);
 select pg_temp.refused('a chef given another client''s location', 'service_role', $q$insert into public.membership_locations (membership_id, location_id, client_id, business_id) values ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-d000-0000000000a3', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-b000-00000000000a')$q$);
-select pg_temp.refused('two places in one business', 'service_role', $q$insert into public.memberships (business_id, user_id, role, name, email) values ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', 'driver', 'x', 'x@x')$q$);
-select pg_temp.refused('a chef without a client', 'service_role', $q$insert into public.memberships (business_id, user_id, role, name, email) values ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000007', 'client', 'x', 'x@x')$q$);
+select pg_temp.refused('two places in one business', 'service_role', $q$insert into public.memberships (business_id, user_id, role_id, name, email) values ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'driver'), 'x', 'x@x')$q$);
+select pg_temp.refused('all of a client''s locations without a client', 'service_role', $q$insert into public.memberships (business_id, user_id, all_locations, name, email) values ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000007', true, 'x', 'x@x')$q$);
 
 -- A new table starts closed and protected, without anyone remembering to.
 create table public.made_by_test (id int);

@@ -7,7 +7,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import { isNotAllowed } from '@/shared/notAllowed'
-import { useMembersQuery, useRoleChange, useRolesQuery, useTeamChange } from '../../data/queries'
+import { useMembersQuery, useRolesQuery, useTeamChange } from '../../data/queries'
 import type { MemberChange, NewMember } from '../../model/settings'
 import MemberForm from '../components/settings/MemberForm.vue'
 import { useRoleWords } from './useRoleWords'
@@ -21,7 +21,6 @@ const { t } = useI18n()
 const members = useMembersQuery()
 const { region, retry } = useRegion(members)
 const change = useTeamChange()
-const roleChange = useRoleChange()
 const roles = useRolesQuery()
 const words = useRoleWords()
 const office = ['office.open', 'orders.edit', 'prices.set', 'products.manage', 'settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage']
@@ -36,20 +35,19 @@ function failed(failure: unknown) {
   const refusal = failure instanceof RefusedError ? failure.refusal : undefined
   error.value = isNotAllowed(failure)
     ? t('common.notAllowed')
-    : refusal === 'last_office_member'
-      ? t('businessSettings.users.lastOffice')
+    : refusal === 'last_office_member' || refusal === 'last_manager'
+      ? t('businessSettings.roles.lastManager')
       : refusal === 'invalid' && failure instanceof RefusedError && failure.message === 'already_member'
         ? t('businessSettings.users.already')
         : refusal === 'invalid'
           ? t('businessSettings.errors.invalid')
           : t('businessSettings.errors.notSaved')
 }
-function invite(member: NewMember, roleId: string) {
+function invite(member: NewMember) {
   change.mutate(
     { kind: 'invite', member },
     {
-      onSuccess(id) {
-        if (typeof id === 'string' && roleId) roleChange.mutate({ kind: 'member', memberId: id, roleId }, { onError: failed })
+      onSuccess() {
         error.value = undefined
         form.value?.close()
         added.value = { name: member.name, email: member.email.trim().toLowerCase() }
@@ -59,13 +57,11 @@ function invite(member: NewMember, roleId: string) {
     },
   )
 }
-function edit(memberChange: MemberChange, roleId: string) {
+function edit(memberChange: MemberChange) {
   change.mutate(
     { kind: 'member', change: memberChange },
     {
       onSuccess() {
-        const before = members.data.value?.find((member) => member.id === memberChange.id)?.roleId
-        if (!memberChange.remove && roleId && roleId !== before) roleChange.mutate({ kind: 'member', memberId: memberChange.id, roleId }, { onError: failed })
         error.value = undefined
         form.value?.close()
       },
@@ -95,7 +91,7 @@ async function copyLink() {
             <span class="block font-semibold [overflow-wrap:anywhere]">{{ member.name }}<span v-if="member.you" class="font-normal text-muted">{{ t('order.summary.separator') }}{{ t('businessSettings.users.you') }}</span></span>
             <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ member.email }}</span>
           </span>
-          <span class="shrink-0 rounded-md bg-well px-2 py-0.5 text-sm font-semibold">{{ teamRoles.find((role) => role.id === member.roleId)?.name ?? (member.role === 'admin' ? t('businessSettings.users.office') : t('businessSettings.users.driver')) }}</span>
+          <span class="shrink-0 rounded-md bg-well px-2 py-0.5 text-sm font-semibold">{{ teamRoles.find((role) => role.id === member.roleId)?.name }}</span>
           <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
         </button>
       </li>
@@ -105,6 +101,6 @@ async function copyLink() {
       <AppIcon name="plus" :size="20" />{{ t('businessSettings.users.add') }}
     </button>
     <p class="mt-2 text-sm text-muted">{{ t('businessSettings.users.chefsHint') }}</p>
-    <MemberForm ref="form" :saving="change.isPending.value || roleChange.isPending.value" :error="error" :roles="teamRoles" @invite="invite" @change="edit" />
+    <MemberForm ref="form" :saving="change.isPending.value" :error="error" :roles="teamRoles" @invite="invite" @change="edit" />
   </div>
 </template>

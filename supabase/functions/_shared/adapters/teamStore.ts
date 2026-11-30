@@ -12,12 +12,12 @@ import type { TeamStore } from '../use-cases/team.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const memberRows = z.array(z.object({ id: z.string(), user_id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), role: z.enum(['admin', 'driver']), role_id: z.string() }))
+const memberRows = z.array(z.object({ id: z.string(), user_id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), role_id: z.string() }))
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), is_default: z.boolean() }))
 
 export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): TeamStore {
   async function business(): Promise<string> {
-    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).eq('role', 'admin').is('removed_at', null).order('created_at').limit(1)
+    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).is('client_id', null).is('removed_at', null).order('created_at').limit(1)
     const [place] = rowsOf('the office', placeRows, result)
     if (!place) throw new RefusedError('not_allowed')
     return place.business_id
@@ -27,7 +27,7 @@ export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson:
   return {
     async members() {
       const id = await business()
-      const result = await asPerson.from('memberships').select('id, user_id, name, email, phone, role, role_id').eq('business_id', id).in('role', ['admin', 'driver']).is('removed_at', null).order('name')
+      const result = await asPerson.from('memberships').select('id, user_id, name, email, phone, role_id').eq('business_id', id).is('client_id', null).is('removed_at', null).order('name')
       return rowsOf('the office', memberRows, result).map(({ id: memberId, user_id: user, phone, role_id: roleId, ...rest }) => ({ id: memberId, ...rest, roleId, ...(phone ? { phone } : {}), you: user === userId }))
     },
     async signInFor(email) {
@@ -44,14 +44,14 @@ export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson:
       throw new Error(`Making the sign-in failed: ${made.error?.message ?? 'unknown'}`)
     },
     async addMember(member) {
-      // One role per person in a business.
+      // One place per person in a business: someone who is one of a client's people stays theirs.
       const id = await business()
-      const taken = await asServer.from('memberships').select('role').eq('business_id', id).eq('user_id', member.userId).is('removed_at', null).maybeSingle()
-      if (taken.data && taken.data.role !== member.role) throw new RefusedError('invalid', 'already_member')
+      const taken = await asServer.from('memberships').select('client_id').eq('business_id', id).eq('user_id', member.userId).is('removed_at', null).maybeSingle()
+      if (taken.data && taken.data.client_id !== null) throw new RefusedError('invalid', 'already_member')
       const answer = await asServer.rpc('add_member', {
         ...(await who()),
         p_member_user: member.userId,
-        p_role: member.role,
+        p_role: member.roleId,
         p_name: member.name,
         p_email: member.email,
         p_phone: member.phone,
@@ -60,7 +60,7 @@ export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson:
       return z.string().parse(savedBy('Adding the person', answer))
     },
     async changeMember(change) {
-      savedBy('Changing the person', await asServer.rpc('change_member', { ...(await who()), p_member: change.id, p_role: change.role, p_name: change.name, p_phone: change.phone, p_remove: change.remove }))
+      savedBy('Changing the person', await asServer.rpc('change_member', { ...(await who()), p_member: change.id, p_role: change.roleId ?? null, p_name: change.name, p_phone: change.phone, p_remove: change.remove }))
     },
     async printers() {
       const id = await business()

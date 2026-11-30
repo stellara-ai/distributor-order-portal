@@ -9,8 +9,8 @@ insert into public.clients (id, business_id, name, billing_address) values ('000
 insert into public.locations (id, business_id, client_id, name, address, bill_to) values
   ('00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a1', 'Kitchen', '{"2 Ship St"}', null),
   ('00000000-0000-4000-d000-0000000000a2', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a1', 'Cafeteria', '{}', '{"Own name","3 Own St"}');
-insert into public.memberships (id, business_id, user_id, role, name, email) values
-  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', 'admin', 'Office', '1@test.invalid');
+insert into public.memberships (id, business_id, user_id, role_id, name, email) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), 'Office', '1@test.invalid');
 insert into public.categories (id, business_id, name_en, name_es) values ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-b000-00000000000a', 'Dairy', 'Lácteos');
 insert into public.products (id, business_id, category_id, item_code, name_en, name_es) values ('00000000-0000-4000-7000-0000000000a1', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-8000-0000000000a1', 'MLK', 'Milk', 'Leche');
 insert into public.printers (id, business_id, name, email, is_default) values ('00000000-0000-4000-5000-0000000000a1', '00000000-0000-4000-b000-00000000000a', 'Printer', 'p@test.invalid', true);
