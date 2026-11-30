@@ -113,3 +113,12 @@ export function useSetStopOrder(day: Ref<IsoDate | undefined>) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: key.value }),
   })
 }
+
+/** The products' photos for the lists, when the business shows them. Links last an hour, so they are read again after 45 minutes. */
+export function useLinePhotos() {
+  const source = useDrivingSource()
+  const session = useDriveSessionQuery()
+  const shown = computed(() => session.data.value !== undefined && session.data.value.brand.productPhotos !== false)
+  const photos = useQuery({ queryKey: [root, source.key, 'product-photos'], queryFn: () => source.productPhotos(), enabled: shown, staleTime: 45 * 60_000 })
+  return computed(() => (shown.value ? (photos.data.value ?? {}) : undefined))
+}

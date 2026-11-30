@@ -120,9 +120,10 @@ export function useOrder() {
 
   /**
    * Once the business has a photo for any product, every row gets a photo slot,
-   * so names stay aligned; a product without one shows an empty tile.
+   * so names stay aligned; a product without one shows an empty tile. Never when the business turned
+   * product photos off.
    */
-  const showPhotos = computed(() => (catalog.data.value?.products ?? []).some((product) => product.photo))
+  const showPhotos = computed(() => session.data.value?.brand?.productPhotos !== false && (catalog.data.value?.products ?? []).some((product) => product.photo))
 
   /** False until today's prices, and those of an order being changed, have arrived; until then no total is shown. */
   const ready = computed(() => catalog.data.value !== undefined && (!change.value || history.data.value !== undefined))

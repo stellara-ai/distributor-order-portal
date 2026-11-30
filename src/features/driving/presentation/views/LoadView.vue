@@ -10,7 +10,7 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import PillTrack from '@/shared/PillTrack.vue'
-import { useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
+import { useLinePhotos, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
 import LoadedNotice from '../components/LoadedNotice.vue'
 import PickRow from '../components/PickRow.vue'
@@ -31,6 +31,9 @@ const route = useRoute()
 const router = useRouter()
 const { days, day } = useDriveDay()
 const orders = useOrdersQuery(day)
+/** Each product's photo beside it, unless the business turned them off. */
+const photos = useLinePhotos()
+const photoOf = (productId: string | undefined) => (photos.value === undefined ? undefined : productId ? (photos.value[productId] ?? '') : '')
 const loading = useSetLoaded(day)
 
 const lang = computed(() => locale.value as AppLocale)
@@ -150,6 +153,7 @@ function undo() {
                 :loaded="product.loaded"
                 :changed="product.changed"
                 :special="group.key === 'requests'"
+                :photo="photoOf(product.productId)"
                 @toggle="toggle(product.key, product.name[lang], product.lineIds, product.loaded)"
               />
             </li>
@@ -166,6 +170,7 @@ function undo() {
                 :loaded="true"
                 :changed="false"
                 :special="product.key.startsWith('request:')"
+                :photo="photoOf(product.productId)"
                 @toggle="toggle(product.key, product.name[lang], product.lineIds, true)"
               />
             </li>
@@ -188,6 +193,7 @@ function undo() {
                 :loaded="item.loaded"
                 :changed="item.changed"
                 :special="item.productId === undefined"
+                :photo="photoOf(item.productId)"
                 @toggle="toggle(`${stop.key}|${item.key}`, item.name[lang], item.lineIds, item.loaded)"
               />
             </li>

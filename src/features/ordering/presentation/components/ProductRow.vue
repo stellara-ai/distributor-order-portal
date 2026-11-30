@@ -23,7 +23,7 @@ const props = defineProps<{
   /** Undefined when this location has not ordered the product before. */
   usualQuantity?: Thousandths
   editing: boolean
-  /** True once the business has photos: every row then keeps a photo slot so names line up. Tablets and desktops only; a phone keeps its room for the name. */
+  /** True once the business has photos: every row then keeps a photo slot so names line up. Small on a phone, larger from a tablet. */
   showPhoto?: boolean
   /** While a send is being settled, or once the office invoiced it, the order cannot change; the frame above says why. */
   locked: boolean
@@ -87,7 +87,7 @@ function toggleEditing() {
   >
     <div :class="rowGrid" class="min-h-11">
       <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center">
-        <span v-if="showPhoto" class="mt-0.5 hidden size-12 shrink-0 overflow-hidden rounded-lg bg-well ring-1 ring-line sm:block">
+        <span v-if="showPhoto" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg">
           <img
             v-if="product.photo && !photoFailed"
             :src="product.photo"

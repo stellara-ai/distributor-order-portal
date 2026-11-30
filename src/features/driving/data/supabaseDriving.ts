@@ -6,6 +6,7 @@ import * as z from 'zod'
 import { placeOf } from '@/shared/api/business'
 import { allRows } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
+import { createProductPhotoReader } from '@/shared/api/productPhotos'
 import { callUseCase } from '@/shared/api/useCase'
 import { dayIn } from '@/shared/dates'
 import type { DriveLine, DriveOrder } from '../model'
@@ -162,6 +163,10 @@ export function createSupabaseDriving(): DrivingSource {
     async setStopOrder(day, locations) {
       await callUseCase('orders', 'setStopOrder', { day, locations })
     },
+    productPhotos: (() => {
+      const read = createProductPhotoReader()
+      return () => read()
+    })(),
     async invoiceOrder(reference, revision) {
       await callUseCase('orders', 'invoiceOrder', { reference, revision })
     },

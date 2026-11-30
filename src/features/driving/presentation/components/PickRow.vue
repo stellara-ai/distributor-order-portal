@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import ProductThumb from '@/shared/ProductThumb.vue'
 
 /**
  * One thing to put on the truck: the number first and biggest, then what it is. The whole row is
@@ -19,6 +20,8 @@ defineProps<{
   changed: boolean
   /** Something asked for that is not in the catalog. */
   special?: boolean
+  /** The product's photo; empty for one without; absent when the business shows no photos. */
+  photo?: string
 }>()
 const emit = defineEmits<{ toggle: [] }>()
 const { t } = useI18n()
@@ -39,6 +42,7 @@ const { t } = useI18n()
       <AppIcon name="check" :size="24" />
     </span>
     <span class="tabular min-w-14 shrink-0 text-right text-[1.75rem] leading-none font-bold" :class="loaded ? 'text-muted' : 'text-ink'">{{ quantity }}</span>
+    <ProductThumb v-if="photo !== undefined" :src="photo || undefined" :class="loaded ? 'opacity-60' : ''" />
     <span class="min-w-0 flex-1">
       <span class="block text-lg leading-snug font-semibold [overflow-wrap:anywhere]" :class="loaded ? 'text-muted' : ''">{{ name }}</span>
       <span v-if="unit || special" class="block text-muted">{{ special ? t('drive.load.special') : unit }}</span>

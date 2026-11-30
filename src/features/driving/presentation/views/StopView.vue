@@ -8,7 +8,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import BottomActionBar from '@/shared/BottomActionBar.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
-import { useDriveSessionQuery, useInvoiceOrders, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
+import { useDriveSessionQuery, useInvoiceOrders, useLinePhotos, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import CallButton from '../components/CallButton.vue'
 import OrderAtStop from '../components/OrderAtStop.vue'
 import DriveFrame from './DriveFrame.vue'
@@ -27,6 +27,8 @@ const router = useRouter()
 const { day, dayQuery } = useDriveDay()
 const orders = useOrdersQuery(day)
 const session = useDriveSessionQuery()
+/** Each product's photo beside its line, unless the business turned them off. */
+const photos = useLinePhotos()
 const loading = useSetLoaded(day)
 const invoicing = useInvoiceOrders(day)
 useWakeLock()
@@ -130,6 +132,7 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
             v-for="order in open.orders"
             :key="order.reference"
             :order="order"
+            :photos="photos"
             :sign="signTo(order.reference)"
             :paper="paperTo(order.reference)"
             :may-invoice="mayInvoice"

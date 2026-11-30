@@ -75,20 +75,20 @@ const quantityWidth = computed(() => quantityColumn(rows.value.map((row) => form
 
 <template>
   <ul>
-    <!-- Photos from 640 px, as in the lists of products: a phone keeps the room for rows. -->
+    <!-- Photos as in the lists of products: small on a phone, larger from 640 px. -->
     <li
       v-for="row in rows"
       :key="row.id"
       :style="{ '--quantity': quantityWidth }"
       class="grid grid-cols-[var(--quantity)_minmax(0,1fr)] gap-x-3 border-b border-line py-2 last:border-0"
-      :class="photos.size > 0 ? 'sm:grid-cols-[var(--quantity)_3rem_minmax(0,1fr)] sm:py-2.5' : ''"
+      :class="photos.size > 0 ? 'grid-cols-[var(--quantity)_2.25rem_minmax(0,1fr)] sm:grid-cols-[var(--quantity)_3rem_minmax(0,1fr)] sm:py-2.5' : ''"
     >
       <span class="tabular text-right">
         <span class="block font-bold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">{{ format.quantity(row.quantity) }}</span>
         <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
       </span>
       <!-- A product without a photo keeps its place, so the names line up. -->
-      <span v-if="photos.size > 0" class="hidden size-12 overflow-hidden rounded-lg bg-well sm:block">
+      <span v-if="photos.size > 0" class="block size-9 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg">
         <img v-if="photos.has(row.id) && !failed.has(row.id)" :src="photos.get(row.id)" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-full object-cover" :class="row.quantity === 0 ? 'opacity-40' : ''" @error="failed.add(row.id)" />
       </span>
       <span class="min-w-0">
