@@ -7,6 +7,7 @@ import type { IsoDate } from '@core/ordering'
 import type { AppLocale } from '@/shared/i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
+import SettlingBar from '@/shared/SettlingBar.vue'
 import SkeletonShapes from '@/shared/SkeletonShapes.vue'
 import SwipePager from '@/shared/SwipePager.vue'
 import { useShownAfter } from '@/shared/useShownAfter'
@@ -128,19 +129,21 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
     </div>
 
     <template v-if="current" #bar>
-      <OrderTotal :order="current" />
-      <OrderActions
-        :order="current"
-        :late="isLate(current, office.today.value)"
-        :confirming="office.confirming.value === current.reference"
-        :disabled="!office.online.value || turning"
-        :answering="office.answering.value"
-        :answer-failed="office.answerFailed.value"
-        :undoing="office.undoing.value"
-        @confirm="confirmNext"
-        @answer="office.answerCancel(current, $event)"
-        @undo="office.undo({ references: [current.reference], label: office.orderLabel(current) })"
-      />
+      <SettlingBar :moving="turning">
+        <OrderTotal :order="current" />
+        <OrderActions
+          :order="current"
+          :late="isLate(current, office.today.value)"
+          :confirming="office.confirming.value === current.reference"
+          :disabled="!office.online.value || turning"
+          :answering="office.answering.value"
+          :answer-failed="office.answerFailed.value"
+          :undoing="office.undoing.value"
+          @confirm="confirmNext"
+          @answer="office.answerCancel(current, $event)"
+          @undo="office.undo({ references: [current.reference], label: office.orderLabel(current) })"
+        />
+      </SettlingBar>
     </template>
     <template v-else-if="barLoading" #bar>
       <SkeletonShapes shape="bar" />
