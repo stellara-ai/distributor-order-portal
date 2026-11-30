@@ -22,6 +22,7 @@ import type { RouteBook, RouteChange } from '../model/routes'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
 import { prototypeInvoice } from './prototypeInvoice'
+import { createPrototypeProducts } from './prototypeProducts'
 
 /** A line the office added and took back to zero leaves the order. */
 const stillThere = (line: { quantity: number; added?: unknown }) => line.quantity > 0 || line.added === undefined
@@ -45,6 +46,7 @@ export function createOfficePrototypeSource(
 ): OfficeSource {
   const today = todayInMiami()
   const book = createOrderBook(datasetId, today, storage ?? globalThis.localStorage)
+  const products = createPrototypeProducts(book.dataset.catalog)
   const locations = new Map(book.dataset.officeLocations.map((location) => [location.id, location]))
 
   function withLocation(order: PastOrder): OfficeOrder {
@@ -399,6 +401,9 @@ export function createOfficePrototypeSource(
     listPrinterEntries: () => call(() => printers),
     listRoutes: () => call(() => ({ ...routeBook, drivers: members.map(({ id, name }) => ({ id, name })) })),
     changeRoutes: (change) => call(() => changeRoutes(change), 400),
+    listProducts: () => call(() => products.book()),
+    saveProduct: (product) => call(() => products.save(product), 400),
+    importProducts: (table) => call(() => products.importTable(table), 600),
     productPhotos: () => call(() => Object.fromEntries(book.dataset.catalog.products.flatMap((product) => (product.photo ? [[product.id, product.photo]] : [])))),
     listRoles: () => call(() => roles.map((role) => ({ ...role, people: holders().filter((id) => id === role.id).length }))),
     changeRoles: (change) => call(() => changeRoles(change), 400),

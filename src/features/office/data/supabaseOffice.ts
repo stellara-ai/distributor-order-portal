@@ -63,6 +63,12 @@ const clientDetail = z.object({
 })
 const roleEntries = z.array(z.object({ id: z.string(), ready: z.enum(['admin', 'billing', 'driver', 'customer', 'customer_view']).optional(), name: z.string().optional(), description: z.string().optional(), permissions: z.array(z.string().refine(isPermission)), people: z.number() }))
 const savedRoute = z.object({ id: z.string() }).partial().passthrough()
+const localized = z.object({ en: z.string(), es: z.string() })
+const productBook = z.object({
+  categories: z.array(z.object({ id: z.string(), name: localized })),
+  products: z.array(z.object({ id: z.string(), itemCode: z.string().nullable(), name: localized, unit: localized, categoryId: z.string(), traceability: z.boolean(), active: z.boolean() })),
+})
+const imported = z.object({ added: z.number(), changed: z.number(), same: z.number() })
 const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
@@ -228,6 +234,9 @@ export function createSupabaseOffice(): OfficeSource {
       const action = { save: 'saveRoute', remove: 'removeRoute', stops: 'setRouteStops', dayDriver: 'setDayDriver', dayStop: 'moveStopForDay' }[kind]
       return savedRoute.parse(await callUseCase('settings', action, input)).id
     },
+    listProducts: async () => productBook.parse(await callUseCase('settings', 'listProducts', {})),
+    saveProduct: async (product) => z.object({ id: z.string() }).parse(await callUseCase('settings', 'saveProduct', product)).id,
+    importProducts: async (table) => imported.parse(await callUseCase('settings', 'importProducts', { table })),
     productPhotos: (() => {
       const read = createProductPhotoReader()
       return () => read()
