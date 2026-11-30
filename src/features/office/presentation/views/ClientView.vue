@@ -9,6 +9,9 @@ import { useRegion } from '@/shared/region'
 import { isNotAllowed } from '@/shared/notAllowed'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { useAssignPriceList, usePriceListsQuery } from '../../data/priceQueries'
+import { useClientSettingsQuery, useSaveClientSettings } from '../../data/clientSettingsQueries'
+import InheritedChoice from '../components/settings/InheritedChoice.vue'
+import LocationSettings from '../components/clients/LocationSettings.vue'
 import { useClientChange, useClientQuery } from '../../data/queries'
 import type { ClientChange, PersonRoleChoice } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
@@ -37,6 +40,13 @@ const assign = useAssignPriceList()
 const priceLists = usePriceListsQuery()
 const lists = computed(() => (priceLists.data.value ?? []).map(({ id, name }) => ({ id, name })))
 const listName = (id: string | null | undefined) => lists.value.find((list) => list.id === id)?.name
+// The client's own settings, and the open location's, each saved as it is tapped.
+const own = useClientSettingsQuery(computed(() => props.clientId))
+const saveOwn = useSaveClientSettings(computed(() => props.clientId))
+const ownError = ref<string>()
+const openedLocation = ref<string>()
+const ownLocation = computed(() => own.data.value?.locations.find((place) => place.id === openedLocation.value))
+const keepOwn = (change: Parameters<typeof saveOwn.mutate>[0]) => ((ownError.value = undefined), saveOwn.mutate(change, { onError: (failure) => (ownError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.clients.notSaved')) }))
 const error = ref<string>()
 const added = ref<{ name: string; email: string }>()
 const copied = ref(false)
@@ -122,11 +132,16 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
             <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
           </button>
 
+          <section v-if="own.data.value" class="ui-card mt-3 rounded-lg px-4 py-1">
+            <InheritedChoice :label="t('businessSettings.own.clientSigns')" :hint="t('businessSettings.own.clientSignsHint')" :business="own.data.value.defaults.clientSigns" :value="own.data.value.client.clientSigns" :disabled="saveOwn.isPending.value" @choose="keepOwn({ clientSigns: $event })" />
+            <p v-if="ownError && !openedLocation" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
+          </section>
+
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.locations') }}</h2>
           <p v-if="data.locations.length === 0" class="text-muted">{{ t('businessSettings.clients.noLocations') }}</p>
           <ul v-else class="ui-card divide-y divide-line overflow-hidden rounded-lg">
             <li v-for="place in data.locations" :key="place.id">
-              <button type="button" :class="row" @click="(error = undefined), locationForm?.open(place)">
+              <button type="button" :class="row" @click="(error = undefined), (ownError = undefined), (openedLocation = place.id), locationForm?.open(place)">
                 <span class="min-w-0 flex-1">
                   <span class="block font-semibold [overflow-wrap:anywhere]">{{ place.name }}</span>
                   <span v-if="place.address[0]" class="block text-sm text-muted [overflow-wrap:anywhere]">{{ place.address[0] }}</span>
@@ -137,7 +152,7 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
               </button>
             </li>
           </ul>
-          <button type="button" :class="addButton" @click="(error = undefined), locationForm?.open()"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addLocation') }}</button>
+          <button type="button" :class="addButton" @click="(error = undefined), (openedLocation = undefined), locationForm?.open()"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addLocation') }}</button>
 
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.people') }}</h2>
           <div v-if="added" class="ui-motion-enter mb-3 rounded-lg bg-ok-tint px-4 py-3 text-ok" role="status">
@@ -165,7 +180,11 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
     </div>
 
     <ClientForm ref="clientForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
-    <LocationForm ref="locationForm" :lists="lists" :saving="change.isPending.value || assign.isPending.value" :error="error" @save="saveLocation" />
+    <LocationForm ref="locationForm" :lists="lists" :saving="change.isPending.value || assign.isPending.value" :error="error" @save="saveLocation">
+      <template #settings>
+        <LocationSettings v-if="own.data.value && ownLocation" :defaults="own.data.value.defaults" :own="ownLocation" :saving="saveOwn.isPending.value" :error="ownError" @change="(seesChanges, allowances) => openedLocation && keepOwn({ locationId: openedLocation, seesChanges, allowances })" />
+      </template>
+    </LocationForm>
     <SheetDialog ref="listSheet" :title="t('businessSettings.prices.list')">
       <div class="p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <PriceListChoice :lists="lists" :value="data?.client.priceListId ?? null" @choose="chooseList" />

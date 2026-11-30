@@ -1230,6 +1230,18 @@
       "leaveTitle": "Discard your changes?",
       "leaveKeep": "Keep editing",
       "otherAt": "A different role at one location"
+    },
+    "own": {
+      "clientSigns": "Customers sign on their own device",
+      "clientSignsHint": "Sign for a delivery on their own phone or computer.",
+      "asBusiness": "Like the business ({value})",
+      "yes": "Yes",
+      "no": "No",
+      "locationTitle": "This location",
+      "seesChanges": "Customers see the office's changes",
+      "seesChangesHint": "In their order history.",
+      "notifications": "Notifications customers may get",
+      "notificationsHint": "Each person still picks their own."
     }
   },
   "install": {

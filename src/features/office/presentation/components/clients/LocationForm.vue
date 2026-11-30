@@ -87,6 +87,8 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       />
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
       <AsyncButton type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :busy="saving" :label="t('businessSettings.clients.save')" :busy-label="t('common.saving')" />
+      <!-- A location already saved also has its own settings, each saved as it is tapped. -->
+      <slot v-if="editing" name="settings" />
     </form>
   </SheetDialog>
 </template>

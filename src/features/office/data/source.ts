@@ -4,6 +4,8 @@ import { inject, type InjectionKey } from 'vue'
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
+import type { ChefEvent } from '@core/notifications'
+import type { ClientSettings } from '@core/clientSettings'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
 import type { BrandImage } from '@core/settings'
 
@@ -93,6 +95,12 @@ export interface OfficeSource {
   importProducts(table: string[][]): Promise<{ added: number; changed: number; same: number }>
   /** Sets a product's photo in its two sizes, or takes it off with none. Throws a `RefusedError` (`invalid` for a file that is not a photo). */
   setProductPhoto(productId: string, photo: { large: Blob; thumb: Blob } | null): Promise<void>
+  /** A client's and its locations' own settings, beside the business's. */
+  getClientSettings(clientId: string): Promise<ClientSettings>
+  /** Whether the client's people sign on their own device; null: as the business says. */
+  saveClientSettings(clientId: string, clientSigns: boolean | null): Promise<void>
+  /** A location's own answers; null: as the business says. */
+  saveLocationSettings(locationId: string, seesChanges: boolean | null, allowances: Record<ChefEvent, boolean | null>): Promise<void>
   /** The business's price lists, with who orders at each. */
   listPriceLists(): Promise<PriceListSummary[]>
   /** One list with every price on it. */

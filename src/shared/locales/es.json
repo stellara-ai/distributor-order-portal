@@ -1230,6 +1230,18 @@
       "leaveTitle": "¿Descartar los cambios?",
       "leaveKeep": "Seguir editando",
       "otherAt": "Otro rol en un local"
+    },
+    "own": {
+      "clientSigns": "Los clientes firman en su equipo",
+      "clientSignsHint": "Firman la entrega en su teléfono o computadora.",
+      "asBusiness": "Como el negocio ({value})",
+      "yes": "Sí",
+      "no": "No",
+      "locationTitle": "Este local",
+      "seesChanges": "Los clientes ven los cambios de la oficina",
+      "seesChangesHint": "En su historial de pedidos.",
+      "notifications": "Avisos que pueden recibir los clientes",
+      "notificationsHint": "Cada persona elige los suyos."
     }
   },
   "install": {
