@@ -58,7 +58,7 @@ const changes = computed(() => [
     .map((row) => ({
       key: `stop:${row.locationId}:${row.day}`,
       day: sayDay(row.day),
-      said: row.routeId === props.routeId ? t('businessSettings.routes.movedIn', { kitchen: kitchen(row.locationId)?.name ?? '' }) : t('businessSettings.routes.movedOut', { kitchen: kitchen(row.locationId)?.name ?? '', route: routeName(row.routeId) }),
+      said: row.routeId === props.routeId ? t('businessSettings.routes.movedIn', { location: kitchen(row.locationId)?.name ?? '' }) : t('businessSettings.routes.movedOut', { location: kitchen(row.locationId)?.name ?? '', route: routeName(row.routeId) }),
     })),
 ])
 
