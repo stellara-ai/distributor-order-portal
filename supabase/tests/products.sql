@@ -84,9 +84,23 @@ select pg_temp.refused('a file with one bad row', 'invalid', '1', pg_temp.import
 select pg_temp.expect('nothing of it saved', (select count(*) from public.products where item_code = 'P OK'), 0::bigint);
 select pg_temp.expect('each save in the audit log', (select count(*) from public.audit_log where business_id = '00000000-0000-4000-b000-00000000000a' and action in ('save_product', 'import_products')), 4::bigint);
 
+-- A product's photo in two sizes
+create function pg_temp.photo(product text, photo text, thumb text) returns text language sql as $$
+  select format('select public.set_product_photo($who, ''test'', ''00000000-0000-4000-b000-00000000000a'', %L, %L, %L)', product, photo, thumb)
+$$;
+update public.products set photo_path = '00000000-0000-4000-b000-00000000000a/old.webp' where id = '00000000-0000-4000-7000-0000000000a1';
+select pg_temp.refused('billing sets a photo', 'not_allowed', '2', pg_temp.photo('00000000-0000-4000-7000-0000000000a1', '00000000-0000-4000-b000-00000000000a/x-large.webp', '00000000-0000-4000-b000-00000000000a/x-thumb.webp'));
+select pg_temp.refused('a file in another business''s folder', 'invalid', '1', pg_temp.photo('00000000-0000-4000-7000-0000000000a1', '00000000-0000-4000-b000-00000000000b/x-large.webp', '00000000-0000-4000-b000-00000000000a/x-thumb.webp'));
+select pg_temp.refused('one size without the other', 'invalid', '1', pg_temp.photo('00000000-0000-4000-7000-0000000000a1', '00000000-0000-4000-b000-00000000000a/x-large.webp', null));
+select pg_temp.refused('another business''s product', 'not_allowed', '1', pg_temp.photo('00000000-0000-4000-7000-0000000000b1', '00000000-0000-4000-b000-00000000000a/x-large.webp', '00000000-0000-4000-b000-00000000000a/x-thumb.webp'));
+select pg_temp.expect('it gives back the photo it replaced', pg_temp.run('1', pg_temp.photo('00000000-0000-4000-7000-0000000000a1', '00000000-0000-4000-b000-00000000000a/x-large.webp', '00000000-0000-4000-b000-00000000000a/x-thumb.webp'))::jsonb, '{"photo": "00000000-0000-4000-b000-00000000000a/old.webp", "thumb": null}'::jsonb);
+select pg_temp.expect('both sizes kept', (select row(photo_path, thumb_path)::text from public.products where id = '00000000-0000-4000-7000-0000000000a1'), '(00000000-0000-4000-b000-00000000000a/x-large.webp,00000000-0000-4000-b000-00000000000a/x-thumb.webp)');
+select pg_temp.run('1', pg_temp.photo('00000000-0000-4000-7000-0000000000a1', null, null));
+select pg_temp.expect('taken off', (select photo_path from public.products where id = '00000000-0000-4000-7000-0000000000a1'), null::text);
+
 do $$ declare who text; name text; begin
   foreach who in array array['anon', 'authenticated'] loop
-    foreach name in array array['public.save_product(uuid, text, uuid, jsonb)', 'public.import_products(uuid, text, uuid, jsonb)', 'private.put_product(uuid, jsonb)', 'private.category_named(uuid, text)'] loop
+    foreach name in array array['public.save_product(uuid, text, uuid, jsonb)', 'public.import_products(uuid, text, uuid, jsonb)', 'private.put_product(uuid, jsonb)', 'private.category_named(uuid, text)', 'public.set_product_photo(uuid, text, uuid, uuid, text, text)'] loop
       if has_function_privilege(who, name, 'execute') then raise exception 'FAILED: % may call %', who, name; end if;
     end loop;
   end loop;

@@ -6,7 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
-import type { ProductValues } from '../core/products.ts'
+import type { PhotoType, ProductValues } from '../core/products.ts'
 import type { ProductStore } from '../use-cases/products.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
@@ -16,6 +16,8 @@ const productRows = z.array(
   z.object({
     id: z.string(),
     item_code: z.string().nullable(),
+    photo_path: z.string().nullable(),
+    thumb_path: z.string().nullable(),
     name_en: z.string(),
     name_es: z.string(),
     unit_en: z.string(),
@@ -58,7 +60,7 @@ export function createProductStore({ asPerson, asServer, userId, via }: { asPers
       const id = await business()
       const [categories, products] = await Promise.all([
         asPerson.from('categories').select('id, name_en, name_es').eq('business_id', id).order('position').order('name_en'),
-        asPerson.from('products').select('id, item_code, name_en, name_es, unit_en, unit_es, category_id, traceability_list, active').eq('business_id', id).order('name_en'),
+        asPerson.from('products').select('id, item_code, name_en, name_es, unit_en, unit_es, category_id, traceability_list, active, photo_path, thumb_path').eq('business_id', id).order('name_en'),
       ])
       return {
         categories: rowsOf('the categories', categoryRows, categories).map((row) => ({ id: row.id, name: { en: row.name_en, es: row.name_es } })),
@@ -70,12 +72,30 @@ export function createProductStore({ asPerson, asServer, userId, via }: { asPers
           categoryId: row.category_id,
           traceability: row.traceability_list,
           active: row.active,
+          ...(row.photo_path ? { photo: { large: row.photo_path, thumb: row.thumb_path } } : {}),
         })),
       }
     },
     async saveProduct(product) {
       const answer = taken(await asServer.rpc('save_product', { ...(await who()), p_product: fields(product) }))
       return z.string().parse(savedBy('Saving the product', answer))
+    },
+    async keepPhoto(productId, size, bytes, type: PhotoType) {
+      const path = `${await business()}/${productId}/${crypto.randomUUID()}-${size}.${type}`
+      const { error } = await asServer.storage.from('product-photos').upload(path, bytes, { contentType: type === 'webp' ? 'image/webp' : 'image/jpeg', upsert: false })
+      if (error) throw new Error(`Keeping the photo failed: ${error.message}`)
+      return path
+    },
+    async setPhoto(productId, photo) {
+      const answer = await asServer.rpc('set_product_photo', { ...(await who()), p_product: productId, p_photo: photo?.large ?? null, p_thumb: photo?.thumb ?? null })
+      const before = z.object({ photo: z.string().nullable(), thumb: z.string().nullable() }).parse(savedBy('Saving the photo', answer))
+      return [before.photo, before.thumb].filter((path): path is string => path !== null)
+    },
+    async removePhotos(paths) {
+      if (paths.length === 0) return
+      // A file left behind costs little; a failed removal never undoes the change.
+      const { error } = await asServer.storage.from('product-photos').remove(paths)
+      if (error) console.error('Removing old product photos failed', error.message)
     },
     async importProducts(products) {
       savedBy('Importing the products', taken(await asServer.rpc('import_products', { ...(await who()), p_products: products.map(fields) })))

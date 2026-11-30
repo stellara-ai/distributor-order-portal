@@ -404,6 +404,8 @@ export function createOfficePrototypeSource(
     listProducts: () => call(() => products.book()),
     saveProduct: (product) => call(() => products.save(product), 400),
     importProducts: (table) => call(() => products.importTable(table), 600),
+    setProductPhoto: (productId, photo) => call(() => products.setPhoto(productId, photo), 700),
+    productPhotoLinks: async (paths) => new Map(paths.map((path) => [path, path])),
     productPhotos: () => call(() => Object.fromEntries(book.dataset.catalog.products.flatMap((product) => (product.photo ? [[product.id, product.photo]] : [])))),
     listRoles: () => call(() => roles.map((role) => ({ ...role, people: holders().filter((id) => id === role.id).length }))),
     changeRoles: (change) => call(() => changeRoles(change), 400),

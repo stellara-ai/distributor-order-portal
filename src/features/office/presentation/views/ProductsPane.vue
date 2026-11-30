@@ -10,8 +10,11 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import type { AppLocale } from '@/shared/i18n'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { useRegion } from '@/shared/region'
+import ProductThumb from '@/shared/ProductThumb.vue'
 import SearchField from '@/shared/SearchField.vue'
-import { useImportProducts, useProductsQuery, useSaveProduct } from '../../data/productQueries'
+import { squarePhotos } from '@/shared/squarePhoto'
+import { useDesk } from '@/shared/useDesk'
+import { useImportProducts, useProductPhotoLinks, useProductsQuery, useSaveProduct, useSetProductPhoto } from '../../data/productQueries'
 import ImportSheet from '../components/products/ImportSheet.vue'
 import ProductFinder from '../components/products/ProductFinder.vue'
 import ProductForm from '../components/products/ProductForm.vue'
@@ -71,6 +74,7 @@ const chosen = ref<string>()
 const error = ref<string>()
 function open(product?: ProductRecord) {
   error.value = undefined
+  photoError.value = undefined
   chosen.value = product?.id
   finder.value?.close()
   form.value?.open(product)
@@ -85,6 +89,30 @@ function save(product: ProductValues) {
   })
 }
 const taken = (code: string, except?: string) => (book.value ? codeTaken(book.value, code, except) : false)
+
+// Photos: the small ones beside each row on a desk (phones show none), the open product's large one in its sheet.
+const desk = useDesk()
+const setPhoto = useSetProductPhoto()
+const openPhoto = computed(() => book.value?.products.find((product) => product.id === chosen.value)?.photo?.large)
+const listed = computed(() => (desk.value ? (book.value?.products ?? []).flatMap((product) => (product.photo ? [product.photo.thumb ?? product.photo.large] : [])) : []))
+const links = useProductPhotoLinks(computed(() => [...listed.value, ...(openPhoto.value ? [openPhoto.value] : [])]))
+const thumbOf = (product: ProductRecord) => (product.photo ? links.data.value?.get(product.photo.thumb ?? product.photo.large) : undefined)
+const making = ref(false)
+const photoError = ref<string>()
+const formPhoto = computed(() => ({ url: openPhoto.value ? links.data.value?.get(openPhoto.value) : undefined, busy: making.value || setPhoto.isPending.value, error: photoError.value }))
+const photoFailed = (failure: unknown) => (photoError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.products.photoNotSaved'))
+async function pickPhoto(productId: string, file: File) {
+  photoError.value = undefined
+  making.value = true
+  try {
+    setPhoto.mutate({ productId, photo: await squarePhotos(file) }, { onError: photoFailed })
+  } catch {
+    photoError.value = t('businessSettings.products.unreadablePhoto')
+  } finally {
+    making.value = false
+  }
+}
+const removePhoto = (productId: string) => ((photoError.value = undefined), setPhoto.mutate({ productId, photo: null }, { onError: photoFailed }))
 
 function download() {
   if (!book.value) return
@@ -134,6 +162,7 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
         <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line">
           <li v-for="product in group.products" :key="product.id">
             <button type="button" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap" :class="{ 'ui-chosen': chosen === product.id }" @click="open(product)">
+              <ProductThumb v-if="desk" :src="thumbOf(product)" />
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold [overflow-wrap:anywhere]" :class="{ 'text-muted': !product.active }">{{ product.name[lang] }}</span>
                 <span class="block text-sm text-muted [overflow-wrap:anywhere]">
@@ -159,7 +188,7 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
     <p class="mt-1.5 text-sm text-muted">{{ t('businessSettings.products.spreadsheetHint') }}</p>
 
     <ProductFinder ref="finder" :products="book?.products ?? []" :lang="lang" @pick="open" />
-    <ProductForm ref="form" :categories="categories" :taken="taken" :saving="saving.isPending.value" :error="error" @save="save" />
+    <ProductForm ref="form" :categories="categories" :taken="taken" :saving="saving.isPending.value" :error="error" :photo="formPhoto" @save="save" @photo="pickPhoto" @remove-photo="removePhoto" />
     <ImportSheet ref="importer" :book="book" :importing="importing.isPending.value" :error="importError" :done="imported" @import="bringBack" />
   </div>
 </template>

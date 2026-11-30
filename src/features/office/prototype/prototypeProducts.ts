@@ -20,6 +20,7 @@ export function createPrototypeProducts(catalog: Catalog) {
       categoryId: product.categoryId,
       traceability: false,
       active: true,
+      ...(product.photo ? { photo: { large: product.photo, thumb: product.photo } } : {}),
     })),
   }
 
@@ -33,8 +34,9 @@ export function createPrototypeProducts(catalog: Catalog) {
       if (!found) book.categories.push({ id: categoryId, name: { en: named, es: named } })
     }
     const id = values.id ?? crypto.randomUUID()
-    const product = { id, itemCode: values.itemCode, name: { ...values.name }, unit: { ...values.unit }, categoryId, traceability: values.traceability, active: values.active }
     const at = book.products.findIndex((item) => item.id === id)
+    const kept = book.products[at]?.photo
+    const product = { id, itemCode: values.itemCode, name: { ...values.name }, unit: { ...values.unit }, categoryId, traceability: values.traceability, active: values.active, ...(kept ? { photo: kept } : {}) }
     if (at === -1) book.products.push(product)
     else book.products[at] = product
     return id
@@ -46,6 +48,13 @@ export function createPrototypeProducts(catalog: Catalog) {
       if (values.id && !book.products.some((item) => item.id === values.id)) throw new RefusedError('not_allowed')
       if (codeTaken(book, values.itemCode, values.id)) throw new RefusedError('invalid', 'code_taken')
       return put(values)
+    },
+    /** A photo made in this tab is shown from an address of its own, as the server's would be. */
+    setPhoto(productId: string, photo: { large: Blob; thumb: Blob } | null) {
+      const product = book.products.find((item) => item.id === productId)
+      if (!product) throw new RefusedError('not_allowed')
+      if (photo) product.photo = { large: URL.createObjectURL(photo.large), thumb: URL.createObjectURL(photo.thumb) }
+      else delete product.photo
     },
     importTable(table: string[][]) {
       const plan = planImport(book, table)

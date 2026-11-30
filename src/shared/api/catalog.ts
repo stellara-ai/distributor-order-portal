@@ -15,6 +15,7 @@ const productRows = z.array(
     unit_en: z.string(),
     unit_es: z.string(),
     photo_path: z.string().nullable(),
+    thumb_path: z.string().nullable().optional(),
   }),
 )
 const priceRows = z.array(z.object({ product_id: z.string(), price_cents: z.number() }))
@@ -55,7 +56,7 @@ export function createCatalogReader(now: () => number = Date.now) {
       allRows('the products', (from, to) =>
         api()
           .from('products')
-          .select('id, category_id, name_en, name_es, unit_en, unit_es, photo_path')
+          .select('id, category_id, name_en, name_es, unit_en, unit_es, photo_path, thumb_path')
           .eq('business_id', location.business_id)
           .eq('active', true)
           .order('name_en')
@@ -69,12 +70,15 @@ export function createCatalogReader(now: () => number = Date.now) {
           ),
     ])
     const listed = productRows.parse(products)
-    const links = await photoLinks(listed.flatMap(({ photo_path: path }) => (path ? [path] : [])))
+    // Lists show the small photo; a photo from before the two sizes has only the large one.
+    const small = (row: (typeof listed)[number]) => row.thumb_path ?? row.photo_path
+    const links = await photoLinks(listed.flatMap((row) => (small(row) ? [small(row) as string] : [])))
     const priceOf = new Map(priceRows.parse(prices).map((row) => [row.product_id, row.price_cents]))
     return {
       categories: categoryRows.parse(categories).map(({ id, name_en: en, name_es: es }) => ({ id, name: { en, es } })),
       products: listed.map((row) => {
-        const photo = row.photo_path ? links.get(row.photo_path) : undefined
+        const path = small(row)
+        const photo = path ? links.get(path) : undefined
         return {
           id: row.id,
           name: { en: row.name_en, es: row.name_es },

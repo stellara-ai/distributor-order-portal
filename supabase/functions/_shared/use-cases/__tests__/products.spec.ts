@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
 import { type ProductBook, productTable } from '../../core/products.ts'
-import { importProducts, type ProductStore, saveProduct } from '../products.ts'
+import { importProducts, type ProductStore, saveProduct, setProductPhoto } from '../products.ts'
 
 const produce = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const apple = '3f1d2c4e-1111-4c51-9b8b-1f0e8f8f2a11'
@@ -21,6 +21,9 @@ function store(overrides: Partial<ProductStore> = {}): ProductStore {
     book: vi.fn(async () => book),
     saveProduct: vi.fn(async () => pear),
     importProducts: vi.fn(async () => undefined),
+    keepPhoto: vi.fn(async (_id: string, size: string, _bytes: Uint8Array, type: string) => `biz/${apple}/new-${size}.${type}`),
+    setPhoto: vi.fn(async () => ['biz/old-large.webp']),
+    removePhotos: vi.fn(async () => undefined),
     ...overrides,
   }
 }
@@ -86,5 +89,41 @@ describe('bringing a spreadsheet back', () => {
     ]
     expect(await importProducts(products, { table }).catch(refusal)).toBe('invalid')
     expect(products.importProducts).not.toHaveBeenCalled()
+  })
+})
+
+const encode = (bytes: number[]) => btoa(String.fromCharCode(...bytes))
+const webp = encode([0x52, 0x49, 0x46, 0x46, 0, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 1, 2, 3])
+const jpeg = encode([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3])
+const png = encode([0x89, 0x50, 0x4e, 0x47, 1, 2, 3])
+
+describe('a product\u2019s photo', () => {
+  it('keeps both sizes, records them, and removes the files they replace', async () => {
+    const products = store()
+    expect(await setProductPhoto(products, { productId: apple, large: webp, thumb: jpeg })).toEqual({ productId: apple, photo: { large: `biz/${apple}/new-large.webp`, thumb: `biz/${apple}/new-thumb.jpg` } })
+    expect(products.setPhoto).toHaveBeenCalledWith(apple, { large: `biz/${apple}/new-large.webp`, thumb: `biz/${apple}/new-thumb.jpg` })
+    expect(products.removePhotos).toHaveBeenCalledWith(['biz/old-large.webp'])
+  })
+
+  it('takes a photo off', async () => {
+    const products = store()
+    expect(await setProductPhoto(products, { productId: apple, remove: true })).toEqual({ productId: apple, photo: null })
+    expect(products.setPhoto).toHaveBeenCalledWith(apple, null)
+    expect(products.removePhotos).toHaveBeenCalledWith(['biz/old-large.webp'])
+  })
+
+  it('refuses what is not a WebP or JPEG, whatever it is called, and a file too heavy for its size', async () => {
+    const products = store()
+    expect(await setProductPhoto(products, { productId: apple, large: png, thumb: jpeg }).catch(refusal)).toBe('invalid')
+    expect(await setProductPhoto(products, { productId: apple, large: 'not base64!', thumb: jpeg }).catch(refusal)).toBe('invalid')
+    const heavy = encode([0xff, 0xd8, 0xff, ...new Array(90_000).fill(1)])
+    expect(await setProductPhoto(products, { productId: apple, large: webp, thumb: heavy }).catch(refusal)).toBe('invalid')
+    expect(products.keepPhoto).not.toHaveBeenCalled()
+  })
+
+  it('removes the files it just kept when the product cannot take them', async () => {
+    const products = store({ setPhoto: vi.fn(async () => Promise.reject(new RefusedError('not_allowed'))) })
+    expect(await setProductPhoto(products, { productId: apple, large: webp, thumb: webp }).catch(refusal)).toBe('not_allowed')
+    expect(products.removePhotos).toHaveBeenCalledWith([`biz/${apple}/new-large.webp`, `biz/${apple}/new-thumb.webp`])
   })
 })

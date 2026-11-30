@@ -7,7 +7,7 @@
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
-import { codeTaken, importMax, planImport, type ProductBook, productInput, type ProductValues } from '../core/products.ts'
+import { codeTaken, importMax, photoMaxBytes, type PhotoType, photoType, planImport, type ProductBook, productInput, type ProductValues } from '../core/products.ts'
 import { parsed } from './chefOrders.ts'
 
 export interface ProductStore {
@@ -16,6 +16,12 @@ export interface ProductStore {
   saveProduct(product: ProductValues): Promise<string>
   /** Adds and changes these products together, all or none. */
   importProducts(products: ProductValues[]): Promise<void>
+  /** Keeps a photo file under the business's folder; gives its path. */
+  keepPhoto(productId: string, size: 'large' | 'thumb', bytes: Uint8Array, type: PhotoType): Promise<string>
+  /** Records the product's photo, or takes it off with none; gives the files it replaced. */
+  setPhoto(productId: string, photo: { large: string; thumb: string } | null): Promise<string[]>
+  /** Removes kept photo files no product uses any more. */
+  removePhotos(paths: string[]): Promise<void>
 }
 
 const importInput = z.object({ table: z.array(z.array(z.string().max(500)).max(40)).max(importMax + 1) })
@@ -44,4 +50,52 @@ export async function importProducts(store: ProductStore, raw: unknown): Promise
   const saving = plan.rows.flatMap((row) => (row.kind === 'add' || row.kind === 'change') && row.values ? [row.values] : [])
   if (saving.length > 0) await store.importProducts(saving)
   return { added: plan.counts.add, changed: plan.counts.change, same: plan.counts.same }
+}
+
+const base64 = z.string().min(1).max(600_000)
+const photoInput = z.union([
+  z.object({ productId: z.uuid(), large: base64, thumb: base64 }),
+  z.object({ productId: z.uuid(), remove: z.literal(true) }),
+])
+
+/** A photo file sent as base64: a WebP or JPEG no heavier than its size allows. */
+function photoFile(data: string, size: 'large' | 'thumb'): { bytes: Uint8Array; type: PhotoType } {
+  let bytes: Uint8Array
+  try {
+    bytes = Uint8Array.from(atob(data), (character) => character.charCodeAt(0))
+  } catch {
+    throw new RefusedError('invalid', 'not_a_photo')
+  }
+  const type = photoType(bytes)
+  if (!type) throw new RefusedError('invalid', 'not_a_photo')
+  if (bytes.byteLength > photoMaxBytes[size]) throw new RefusedError('invalid', 'too_large')
+  return { bytes, type }
+}
+
+/**
+ * Sets a product's photo in its two sizes, as the screen made them from what was uploaded (or,
+ * later, from a generated photo), or takes it off. The files it replaces are removed after.
+ */
+export async function setProductPhoto(store: ProductStore, raw: unknown): Promise<{ productId: string; photo: { large: string; thumb: string } | null }> {
+  const input = parsed(photoInput, raw)
+  if ('remove' in input) {
+    await store.removePhotos(await store.setPhoto(input.productId, null))
+    return { productId: input.productId, photo: null }
+  }
+  const large = photoFile(input.large, 'large')
+  const thumb = photoFile(input.thumb, 'thumb')
+  const photo = {
+    large: await store.keepPhoto(input.productId, 'large', large.bytes, large.type),
+    thumb: await store.keepPhoto(input.productId, 'thumb', thumb.bytes, thumb.type),
+  }
+  let replaced: string[]
+  try {
+    replaced = await store.setPhoto(input.productId, photo)
+  } catch (failure) {
+    // Not recorded: the files just kept would belong to nothing.
+    await store.removePhotos([photo.large, photo.thumb])
+    throw failure
+  }
+  await store.removePhotos(replaced)
+  return { productId: input.productId, photo }
 }

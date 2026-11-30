@@ -23,6 +23,8 @@ export interface ProductRecord {
   traceability: boolean
   /** Offered to clients; an inactive product stays on past orders and invoices. */
   active: boolean
+  /** Where its photo is kept: the large one, and the small one lists use (none on a photo from before the two sizes). */
+  photo?: { large: string; thumb: string | null }
 }
 
 export interface CategoryRecord {
@@ -333,4 +335,24 @@ export function differences(product: ProductRecord, values: ProductValues): Prod
   if (product.traceability !== values.traceability) changed.push('traceability')
   if (product.active !== values.active) changed.push('active')
   return changed
+}
+
+// ---------------------------------------------------------------------------
+// Photos
+// ---------------------------------------------------------------------------
+
+/** Every product photo is square, saved twice: large for a product shown big, small for lists (a 40 px tile, sharp at 3x). */
+export const photoSizes = { large: 512, thumb: 128 } as const
+
+/** The most each size may weigh: far above what a WebP or JPEG of that size needs. */
+export const photoMaxBytes = { large: 400_000, thumb: 80_000 } as const
+
+export type PhotoType = 'webp' | 'jpg'
+
+/** A WebP or a JPEG, by its first bytes: what the screen says it is does not count. */
+export function photoType(bytes: Uint8Array): PhotoType | undefined {
+  const at = (index: number, ...wanted: number[]) => wanted.every((byte, offset) => bytes[index + offset] === byte)
+  if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return 'webp'
+  if (at(0, 0xff, 0xd8, 0xff)) return 'jpg'
+  return undefined
 }

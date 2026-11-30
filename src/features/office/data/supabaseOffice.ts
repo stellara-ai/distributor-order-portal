@@ -8,7 +8,7 @@ import * as z from 'zod'
 import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
-import { createProductPhotoReader } from '@/shared/api/productPhotos'
+import { createPhotoLinks, createProductPhotoReader } from '@/shared/api/productPhotos'
 import { fileLink } from '@/shared/api/files'
 import { onRowsChanged } from '@/shared/api/live'
 import { readOrderHistory } from '@/shared/api/orderHistory'
@@ -41,7 +41,7 @@ const printJobRows = z.array(
 const printAnswer = z.object({ status: z.enum(['sending', 'sent']) })
 const changedOrder = z.object({ reference: z.string() })
 /** A file as base64, a piece at a time so a large one does not overflow the call stack. */
-async function base64Of(file: File): Promise<string> {
+async function base64Of(file: Blob): Promise<string> {
   const bytes = new Uint8Array(await file.arrayBuffer())
   let text = ''
   for (let start = 0; start < bytes.length; start += 0x8000) text += String.fromCharCode(...bytes.subarray(start, start + 0x8000))
@@ -66,7 +66,9 @@ const savedRoute = z.object({ id: z.string() }).partial().passthrough()
 const localized = z.object({ en: z.string(), es: z.string() })
 const productBook = z.object({
   categories: z.array(z.object({ id: z.string(), name: localized })),
-  products: z.array(z.object({ id: z.string(), itemCode: z.string().nullable(), name: localized, unit: localized, categoryId: z.string(), traceability: z.boolean(), active: z.boolean() })),
+  products: z.array(
+    z.object({ id: z.string(), itemCode: z.string().nullable(), name: localized, unit: localized, categoryId: z.string(), traceability: z.boolean(), active: z.boolean(), photo: z.object({ large: z.string(), thumb: z.string().nullable() }).optional() }),
+  ),
 })
 const imported = z.object({ added: z.number(), changed: z.number(), same: z.number() })
 const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), you: z.boolean() }))
@@ -237,6 +239,10 @@ export function createSupabaseOffice(): OfficeSource {
     listProducts: async () => productBook.parse(await callUseCase('settings', 'listProducts', {})),
     saveProduct: async (product) => z.object({ id: z.string() }).parse(await callUseCase('settings', 'saveProduct', product)).id,
     importProducts: async (table) => imported.parse(await callUseCase('settings', 'importProducts', { table })),
+    async setProductPhoto(productId, photo) {
+      await callUseCase('settings', 'setProductPhoto', photo ? { productId, large: await base64Of(photo.large), thumb: await base64Of(photo.thumb) } : { productId, remove: true })
+    },
+    productPhotoLinks: createPhotoLinks(),
     productPhotos: (() => {
       const read = createProductPhotoReader()
       return () => read()

@@ -6,12 +6,14 @@ import { codeMax, nameMax, type ProductRecord, type ProductValues, unitMax } fro
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
+import ProductPhoto from './ProductPhoto.vue'
 import SettingChoice from '../settings/SettingChoice.vue'
 
 /**
  * Adding a product, or changing one: its item code (required, its own), its names and units in
  * both languages (the Spanish left empty is the English), its category or a new one, whether it is
- * on the FDA's Food Traceability List, and whether clients can order it.
+ * on the FDA's Food Traceability List, and whether clients can order it. A product already saved
+ * also has its photo here, saved on its own as soon as it is chosen; a new one gets it once saved.
  */
 const props = defineProps<{
   categories: { id: string; name: string }[]
@@ -19,8 +21,10 @@ const props = defineProps<{
   taken: (code: string, except?: string) => boolean
   saving: boolean
   error?: string
+  /** The open product's photo, its saving, and why it was not saved. */
+  photo?: { url?: string; busy: boolean; error?: string }
 }>()
-const emit = defineEmits<{ save: [product: ProductValues] }>()
+const emit = defineEmits<{ save: [product: ProductValues]; photo: [productId: string, file: File]; removePhoto: [productId: string] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
 
@@ -75,6 +79,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
 <template>
   <SheetDialog ref="sheet" :title="editing ? t('businessSettings.products.editTitle') : t('businessSettings.products.newTitle')">
     <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
+      <ProductPhoto v-if="editing && photo" :url="photo.url" :busy="photo.busy" :error="photo.error" @pick="editing && emit('photo', editing, $event)" @remove="editing && emit('removePhoto', editing)" />
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.products.code') }}</span>
         <input v-model="code" :class="field" :maxlength="codeMax" required autocomplete="off" autocapitalize="characters" spellcheck="false" :aria-invalid="tried && codeTaken" aria-describedby="product-code-taken" />

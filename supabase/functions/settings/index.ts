@@ -7,7 +7,7 @@ import { createRouteStore } from '../_shared/adapters/routeStore.ts'
 import { createTeamStore } from '../_shared/adapters/teamStore.ts'
 import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
 import { changeCustomer, clientDetail, type ClientStore, inviteCustomer, listClients, saveClient, saveLocation } from '../_shared/use-cases/clients.ts'
-import { importProducts, listProducts, type ProductStore, saveProduct } from '../_shared/use-cases/products.ts'
+import { importProducts, listProducts, type ProductStore, saveProduct, setProductPhoto } from '../_shared/use-cases/products.ts'
 import { listRoles, removeRole, type RoleStore, saveRole, setLocationRole, setMemberRole } from '../_shared/use-cases/roles.ts'
 import { listRoutes, moveStopForDay, removeRoute, type RouteStore, saveRoute, setDayDriver, setRouteStops } from '../_shared/use-cases/routes.ts'
 import { changeSettings, readSettings, setBrandImage } from '../_shared/use-cases/settings.ts'
@@ -50,4 +50,5 @@ serveUseCases('settings', {
   listProducts: products((store) => listProducts(store)),
   saveProduct: products(saveProduct),
   importProducts: products(importProducts),
+  setProductPhoto: products(setProductPhoto),
 })

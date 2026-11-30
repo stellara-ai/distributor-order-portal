@@ -999,7 +999,13 @@
         "yesNo": "Use yes or no",
         "unknownId": "Unknown id",
         "productRepeated": "Product repeated in the file"
-      }
+      },
+      "photo": "Photo",
+      "uploadPhoto": "Upload photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "unreadablePhoto": "Can't read this file. Use a JPEG, PNG or WebP photo.",
+      "photoNotSaved": "Photo not saved. Try again."
     },
     "clients": {
       "add": "Add client",

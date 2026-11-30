@@ -90,6 +90,10 @@ export interface OfficeSource {
   saveProduct(product: ProductValues): Promise<string>
   /** Brings back a spreadsheet of products, all its rows or none. Throws a `RefusedError` (`invalid` while any row has a problem). */
   importProducts(table: string[][]): Promise<{ added: number; changed: number; same: number }>
+  /** Sets a product's photo in its two sizes, or takes it off with none. Throws a `RefusedError` (`invalid` for a file that is not a photo). */
+  setProductPhoto(productId: string, photo: { large: Blob; thumb: Blob } | null): Promise<void>
+  /** Where kept product photos can be shown from, by path. A photo that cannot be read is left out. */
+  productPhotoLinks(paths: string[]): Promise<Map<string, string>>
   /** Each product's photo by its id, for the order's lines. A product without a photo is left out. */
   productPhotos(): Promise<Record<string, string>>
   /** The business's clients, with how many locations and people each has. */
