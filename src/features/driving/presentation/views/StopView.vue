@@ -8,6 +8,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import BottomActionBar from '@/shared/BottomActionBar.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useDriveSessionQuery, useInvoiceOrders, useLinePhotos, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import CallButton from '../components/CallButton.vue'
 import OrderAtStop from '../components/OrderAtStop.vue'
@@ -123,7 +124,7 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
           />
         </div>
         <p v-if="loading.isError.value" class="mt-3 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
-          <AppIcon name="alert" :size="22" />{{ t('drive.load.notSaved') }}
+          <AppIcon name="alert" :size="22" />{{ isNotAllowed(loading.error.value) ? t('common.notAllowed') : t('drive.load.notSaved') }}
         </p>
 
         <h3 class="quiet-label mt-6 px-1">{{ t('drive.stops.orders', open.orders.length) }}</h3>
@@ -157,7 +158,7 @@ const paperTo = (reference: string) => (canSign.value ? { name: 'drive-deliver',
       <BottomActionBar v-if="toInvoice.length > 1" class="-mx-4 mt-6 px-4 pt-2.5">
         <template #notice>
           <p v-if="invoicing.isError.value" class="mb-2.5 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
-            <AppIcon name="alert" :size="22" />{{ t('drive.stop.invoiceFailed') }}
+            <AppIcon name="alert" :size="22" />{{ isNotAllowed(invoicing.error.value) ? t('common.notAllowed') : t('drive.stop.invoiceFailed') }}
           </p>
         </template>
         <AsyncButton

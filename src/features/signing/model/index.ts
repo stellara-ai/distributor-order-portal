@@ -53,7 +53,7 @@ export interface DeliveryRecord {
 }
 
 /** Why it was not recorded. `closed`: it was signed or changed meanwhile. */
-export type SigningProblem = 'offline' | 'closed' | 'failed'
+export type SigningProblem = 'offline' | 'closed' | 'notAllowed' | 'failed'
 
 export class SigningError extends Error {
   constructor(readonly problem: SigningProblem) {

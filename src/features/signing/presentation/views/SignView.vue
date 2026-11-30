@@ -72,6 +72,7 @@ const outcomeText = computed(() => {
 
 const problemText = computed(() => {
   if (signing.problem.value === 'offline') return t('signing.offline')
+  if (signing.problem.value === 'notAllowed') return t('common.notAllowed')
   return signing.problem.value === 'closed' ? t('signing.closed') : t('signing.failed')
 })
 

@@ -37,6 +37,8 @@ const props = defineProps<{
   disabled: boolean
   answering: boolean
   answerFailed: boolean
+  /** The answer was refused: the person may not change orders. */
+  answerRefused?: boolean
   undoing: boolean
   /** Absent while the order has no invoice. */
   invoice?: InvoiceState
@@ -64,7 +66,7 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
 <template>
   <div>
     <template v-if="asked && may.edit">
-      <p v-if="answerFailed" class="mb-2 text-center text-sm font-semibold text-problem" role="alert">{{ t('office.cancel.failed') }}</p>
+      <p v-if="answerFailed" class="mb-2 text-center text-sm font-semibold text-problem" role="alert">{{ answerRefused ? t('common.notAllowed') : t('office.cancel.failed') }}</p>
       <div class="flex gap-2 @max-[22rem]/app:flex-col">
         <button
           type="button"

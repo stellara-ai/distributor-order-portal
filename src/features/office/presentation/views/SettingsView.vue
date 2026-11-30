@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, ref, useTemplateRef } from 'vue'
+import { computed, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 
 import { RefusedError } from '@core/orderInput'
 import { isShown, resolve, type SectionId, sectionStates, type SettingKey, settingSpecs, setupProgress } from '@core/settings'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import { useDesk } from '@/shared/useDesk'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useChangeSettings, useMembersQuery, useOfficeSessionQuery, usePrinterEntriesQuery, useClientsQuery, useRolesQuery, useRoutesQuery, useSettingsQuery } from '../../data/queries'
 import { sectionsFor, type SettingEdit } from '../../model/settings'
 import BusinessSettings from '../components/settings/BusinessSettings.vue'
@@ -33,6 +35,7 @@ const props = defineProps<{ section?: string }>()
 
 const { t } = useI18n()
 const desk = useDesk()
+const router = useRouter()
 const settings = useSettingsQuery()
 const { region, retry } = useRegion(settings)
 const changing = useChangeSettings()
@@ -60,6 +63,13 @@ const get = (key: SettingKey) => resolve(values.value, key)
 const shown = (key: SettingKey) => isShown(values.value, key)
 const states = computed(() => sectionStates(values.value, settings.data.value?.facts ?? { officeUsers: 0 }))
 const progress = computed(() => setupProgress(states.value))
+
+// Someone who keeps none of these goes back to where their work starts.
+watch(
+  () => office.data.value && built.value.length === 0,
+  (none) => none && void router.replace({ name: 'home' }),
+  { immediate: true },
+)
 
 const current = computed<SectionId | undefined>(() => {
   const asked = built.value.find((id) => id === props.section)
@@ -115,7 +125,7 @@ function send(changes: SettingEdit[], confirmed: boolean) {
       onError(error) {
         if (!first) return
         const refusal = error instanceof RefusedError ? error.refusal : undefined
-        errors.value = { [first.key]: refusal === 'number_used' ? t('businessSettings.errors.numberUsed') : refusal === 'invalid' ? t('businessSettings.errors.invalid') : t('businessSettings.errors.notSaved') }
+        errors.value = { [first.key]: isNotAllowed(error) ? t('common.notAllowed') : refusal === 'number_used' ? t('businessSettings.errors.numberUsed') : refusal === 'invalid' ? t('businessSettings.errors.invalid') : t('businessSettings.errors.notSaved') }
       },
     },
   )

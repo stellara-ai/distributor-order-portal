@@ -3,8 +3,8 @@
  * order reads "Main kitchen · Tomorrow"; several, from "Confirm all ready", "4 orders".
  */
 export interface ConfirmedNotice {
-  /** `changed`: refused, because the kitchen changed the order since the office saw it. `moved`: its delivery day was changed. `undoUnknown`: no answer came, so it may have been undone. `undoChanged`: the order changed meanwhile. */
-  kind: 'confirmed' | 'failed' | 'changed' | 'moved' | 'undone' | 'undoFailed' | 'undoUnknown' | 'undoChanged' | 'undoExpired'
+  /** `notAllowed`: refused, because the person's role does not allow it. `changed`: refused, because the kitchen changed the order since the office saw it. `moved`: its delivery day was changed. `undoUnknown`: no answer came, so it may have been undone. `undoChanged`: the order changed meanwhile. */
+  kind: 'confirmed' | 'failed' | 'notAllowed' | 'changed' | 'moved' | 'undone' | 'undoFailed' | 'undoUnknown' | 'undoChanged' | 'undoExpired'
   references: string[]
   /** What the second line says, already in the person's language. */
   label: string

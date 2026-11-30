@@ -142,7 +142,7 @@ const photos = useLinePhotos()
           :confirming="office.confirming.value === current.reference"
           :disabled="!office.online.value || turning"
           :answering="office.answering.value"
-          :answer-failed="office.answerFailed.value"
+          :answer-failed="office.answerFailed.value" :answer-refused="office.answerRefused.value"
           :undoing="office.undoing.value"
           @confirm="confirmNext"
           @answer="office.answerCancel(current, $event)"

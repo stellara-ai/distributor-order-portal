@@ -9,6 +9,7 @@ import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import SheetDialog from '@/shared/SheetDialog.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useRoleChange, useRolesQuery } from '../../data/queries'
 import RoleList from '../components/roles/RoleList.vue'
 import { useRoleWords } from './useRoleWords'
@@ -36,7 +37,7 @@ function add() {
         naming.value?.close()
         if (id) void router.push({ name: 'office-role', params: { roleId: id } })
       },
-      onError: (failure) => (error.value = failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.roles.nameTaken') : t('businessSettings.roles.notSaved')),
+      onError: (failure) => (error.value = isNotAllowed(failure) ? t('common.notAllowed') : failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.roles.nameTaken') : t('businessSettings.roles.notSaved')),
     },
   )
 }

@@ -119,7 +119,7 @@ const photos = useLinePhotos()
           :confirming="office.confirming.value === order.reference"
           :disabled="!office.online.value || turning"
           :answering="office.answering.value"
-          :answer-failed="office.answerFailed.value"
+          :answer-failed="office.answerFailed.value" :answer-refused="office.answerRefused.value"
           :undoing="office.undoing.value"
           :invoice="invoice.state.value"
           :view="view"

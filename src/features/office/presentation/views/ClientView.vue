@@ -6,6 +6,7 @@ import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useClientChange, useClientQuery } from '../../data/queries'
 import type { ClientChange, PersonRoleChoice } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
@@ -39,8 +40,9 @@ const where = (person: { all: boolean; locations: string[] }) =>
 
 function failed(clientChange: ClientChange, failure: unknown) {
   const refusal = failure instanceof RefusedError ? failure.refusal : undefined
-  error.value =
-    refusal === 'last_manager'
+  error.value = isNotAllowed(failure)
+    ? t('common.notAllowed')
+    : refusal === 'last_manager'
       ? t('businessSettings.roles.lastManager')
       : refusal !== 'invalid'
         ? t('businessSettings.clients.notSaved')

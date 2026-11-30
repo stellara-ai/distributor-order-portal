@@ -10,6 +10,7 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import PillTrack from '@/shared/PillTrack.vue'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useLinePhotos, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
 import LoadedNotice from '../components/LoadedNotice.vue'
@@ -117,7 +118,7 @@ function undo() {
     </PillTrack>
 
     <p v-if="loading.isError.value" class="mt-4 flex items-center gap-2 rounded-lg bg-problem-tint px-4 py-3 font-semibold text-problem" role="alert">
-      <AppIcon name="alert" :size="22" />{{ t('drive.load.notSaved') }}
+      <AppIcon name="alert" :size="22" />{{ isNotAllowed(loading.error.value) ? t('common.notAllowed') : t('drive.load.notSaved') }}
     </p>
 
     <p v-if="orders.isPending.value || days.isPending.value" class="mt-8 text-center text-muted" role="status">{{ t('drive.loading') }}</p>

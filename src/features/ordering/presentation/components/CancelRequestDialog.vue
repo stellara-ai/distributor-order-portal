@@ -8,7 +8,7 @@ import ConfirmSheet from '@/shared/ConfirmSheet.vue'
  * Before the office is asked to cancel an order: it decides, and what was not saved is lost. Keeping
  * the order is the default. The screen closes it once the request is sent; a failure is said in it.
  */
-defineProps<{ reference: string; unsaved: boolean; busy: boolean; failed: boolean }>()
+defineProps<{ reference: string; unsaved: boolean; busy: boolean; failed: boolean; /** Refused: the person may not change this order. */ refused?: boolean }>()
 const emit = defineEmits<{ ask: [] }>()
 
 const { t } = useI18n()
@@ -26,7 +26,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
     :safe-label="t('order.cancel.keep')"
     :busy="busy"
     :busy-label="t('order.cancel.asking')"
-    :error="failed ? t('order.cancel.failed') : undefined"
+    :error="failed ? (refused ? t('common.notAllowed') : t('order.cancel.failed')) : undefined"
     :closes-on-confirm="false"
     @confirm="emit('ask')"
   >

@@ -10,6 +10,7 @@ import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 import { useRegion } from '@/shared/region'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useRoleChange, useRolesQuery } from '../../data/queries'
 import type { RoleChange } from '../../model/roles'
 import PermissionGroup from '../components/roles/PermissionGroup.vue'
@@ -68,8 +69,9 @@ watch(() => props.roleId, () => ((removing.value = false), discard()))
 
 function failed(failure: unknown) {
   const refusal = failure instanceof RefusedError ? failure.refusal : undefined
-  error.value =
-    refusal === 'last_manager'
+  error.value = isNotAllowed(failure)
+    ? t('common.notAllowed')
+    : refusal === 'last_manager'
       ? t('businessSettings.roles.lastManager')
       : refusal === 'in_use'
         ? t('businessSettings.roles.inUse')

@@ -6,7 +6,8 @@
     "updating": "Updating…",
     "couldNotRefresh": "Couldn’t refresh. Showing what was saved.",
     "saved": "Saved",
-    "saving": "Saving…"
+    "saving": "Saving…",
+    "notAllowed": "You don't have permission for this. Ask your office to give it to you."
   },
   "app": {
     "name": "Order Portal"
@@ -272,7 +273,8 @@
       "label": "Remove {product}",
       "done": "{name} removed",
       "undo": "Undo"
-    }
+    },
+    "viewOnly": "View only here. Ask your office to let you order."
   },
   "deliveryTime": {
     "label": "Delivery time",

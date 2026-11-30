@@ -79,6 +79,6 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
         @choose="emit('move', $event)"
       />
     </div>
-    <p v-if="dayMove.failed === order.reference" class="mt-2 font-semibold text-problem" role="alert">{{ t('office.day.failed') }}</p>
+    <p v-if="dayMove.failed === order.reference" class="mt-2 font-semibold text-problem" role="alert">{{ dayMove.notAllowed ? t('common.notAllowed') : t('office.day.failed') }}</p>
   </section>
 </template>

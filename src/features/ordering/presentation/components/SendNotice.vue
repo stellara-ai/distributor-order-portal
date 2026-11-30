@@ -13,6 +13,8 @@ const props = defineProps<{
   state: SendState
   /** The office is known not to have the order: said until it is sent again or this is closed. */
   notSent: boolean
+  /** The server refused it: this person may not send it here. */
+  notAllowed?: boolean
   /** For a sent order being changed: whether someone else changed it meanwhile, or the office confirmed it, with changes unsaved or not. */
   change?: 'open' | 'updated' | 'closed' | 'closedUnsaved'
   /** With a change closed: because of a cancellation. */
@@ -27,6 +29,7 @@ const { t } = useI18n()
 const closed = computed(() => props.change === 'closed' || props.change === 'closedUnsaved')
 
 const message = computed(() => {
+  if (props.notAllowed && props.state === 'idle') return t('common.notAllowed')
   if (closed.value && props.canceled) return props.change === 'closed' ? t('order.cancel.closed') : t('order.cancel.closedUnsaved')
   if (closed.value) return props.change === 'closed' ? t('order.change.closed') : t('order.change.closedUnsaved')
   if (props.state === 'idle') {
@@ -47,7 +50,7 @@ const icon = computed(() => {
 
 <template>
   <div
-    v-if="state !== 'idle' || notSent || closed"
+    v-if="state !== 'idle' || notSent || notAllowed || closed"
     class="ui-motion-enter flex max-h-[45dvh] items-start gap-2 overflow-y-auto overscroll-contain bg-waiting-tint px-4 py-2.5 text-sm text-waiting"
     role="status"
   >

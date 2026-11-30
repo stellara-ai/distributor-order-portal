@@ -52,7 +52,7 @@ describe('where signing in leads', () => {
   })
 
   it('is the settings they keep, for a role that keeps only those', async () => {
-    const keeper: Membership = { ...member('billing'), permissions: ['products.manage'] }
+    const keeper: Membership = { ...member('billing'), permissions: ['clients.manage'] }
     expect((await signIn([keeper])).at).toBe('office-settings')
   })
 

@@ -310,7 +310,7 @@ const photos = useLinePhotos()
             :confirming="office.confirming.value === selected.reference"
             :disabled="office.confirmingMany.value || !office.online.value"
             :answering="office.answering.value"
-            :answer-failed="office.answerFailed.value"
+            :answer-failed="office.answerFailed.value" :answer-refused="office.answerRefused.value"
             :undoing="office.undoing.value"
             :invoice="invoice.state.value"
             :view="filter"

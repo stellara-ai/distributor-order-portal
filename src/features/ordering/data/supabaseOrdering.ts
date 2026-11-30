@@ -12,13 +12,44 @@ import { callUseCase } from '@/shared/api/useCase'
 import { isIssuedHere, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
 import { maySign } from '@core/signing'
 import { dayIn } from '@/shared/dates'
-import type { PastOrder } from '../model'
+import type { LocationMay, PastOrder } from '../model'
 import type { OrderingSource } from './source'
 
 const locationRows = z.array(z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }) }))
 const submissionRow = z.object({ orders: orderRow })
 
 const locationOf = z.object({ reference: z.string(), locationId: z.string() })
+const roleRow = z.object({ permissions: z.array(z.string()) })
+const heldRows = z.array(
+  z.object({
+    roles: roleRow,
+    membership_locations: z.array(z.object({ location_id: z.string(), roles: roleRow.nullable() })),
+  }),
+)
+
+/** What the person may do at each of these locations: their role held there, else their own. */
+async function mayAt(clientId: string | null, locationIds: string[]): Promise<Record<string, LocationMay>> {
+  const { data: signedIn } = await api().auth.getSession()
+  const userId = signedIn.session?.user.id
+  if (!userId || !clientId) return {}
+  const { data, error } = await api()
+    .from('memberships')
+    // Each link to roles named: memberships reach roles directly and through their locations.
+    .select('roles!memberships_role_id_business_id_fkey (permissions), membership_locations (location_id, roles!membership_locations_role_id_business_id_fkey (permissions))')
+    .eq('user_id', userId)
+    .eq('client_id', clientId)
+    .is('removed_at', null)
+    .limit(1)
+  if (error) throw new Error(`Reading what the person may do failed: ${error.code}`)
+  const [mine] = heldRows.parse(data)
+  if (!mine) return {}
+  return Object.fromEntries(
+    locationIds.map((id) => {
+      const held = mine.membership_locations.find((place) => place.location_id === id)?.roles?.permissions ?? mine.roles.permissions
+      return [id, { place: held.includes('orders.place'), change: held.includes('orders.change') }]
+    }),
+  )
+}
 
 /** The chef's screens on the business's own data, read as the signed-in person. */
 export function createSupabaseOrdering(): OrderingSource {
@@ -59,10 +90,12 @@ export function createSupabaseOrdering(): OrderingSource {
       const { clientId, business, person } = await placeOf('client')
       const { data, error } = await api().from('locations').select('id, name, clients (name)').eq('client_id', clientId).eq('active', true).order('name')
       if (error) throw new Error(`Reading the locations failed: ${error.code}`)
+      const locations = locationRows.parse(data).map(({ id, name, clients }) => ({ id, name, clientName: clients.name }))
       return {
         brand: business.brand,
         person,
-        locations: locationRows.parse(data).map(({ id, name, clients }) => ({ id, name, clientName: clients.name })),
+        locations,
+        mayAt: await mayAt(clientId, locations.map((place) => place.id)),
         deliveryWeekdays: business.deliveryWeekdays,
         deliveryTimes: business.deliveryTimes,
         today: dayIn(new Date(), business.timeZone),

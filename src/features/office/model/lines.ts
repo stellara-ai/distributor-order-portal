@@ -25,7 +25,7 @@ export interface OfficeNewLine {
 }
 
 /** How a change to a line ended. `stale`: the order changed since the office opened it. */
-export type LineSaved = 'saved' | 'stale' | 'offline' | 'failed'
+export type LineSaved = 'saved' | 'stale' | 'offline' | 'notAllowed' | 'failed'
 
 /** What changing an order's lines needs from the screen it is on. */
 export interface LineEditing {

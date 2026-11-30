@@ -27,6 +27,7 @@ const { t } = useI18n()
 
 function title(kind: ConfirmedNotice['kind']): string {
   if (kind === 'failed') return t('office.notice.failed')
+  if (kind === 'notAllowed') return t('common.notAllowed')
   if (kind === 'moved') return t('office.notice.moved')
   if (kind === 'changed') return t('office.notice.changed')
   if (kind === 'undone') return t('office.notice.undone')

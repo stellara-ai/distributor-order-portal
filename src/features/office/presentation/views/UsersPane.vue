@@ -6,6 +6,7 @@ import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
+import { isNotAllowed } from '@/shared/notAllowed'
 import { useMembersQuery, useRoleChange, useRolesQuery, useTeamChange } from '../../data/queries'
 import type { MemberChange, NewMember } from '../../model/settings'
 import MemberForm from '../components/settings/MemberForm.vue'
@@ -33,8 +34,9 @@ const copied = ref(false)
 
 function failed(failure: unknown) {
   const refusal = failure instanceof RefusedError ? failure.refusal : undefined
-  error.value =
-    refusal === 'last_office_member'
+  error.value = isNotAllowed(failure)
+    ? t('common.notAllowed')
+    : refusal === 'last_office_member'
       ? t('businessSettings.users.lastOffice')
       : refusal === 'invalid' && failure instanceof RefusedError && failure.message === 'already_member'
         ? t('businessSettings.users.already')
