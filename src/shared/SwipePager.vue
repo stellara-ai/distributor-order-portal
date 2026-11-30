@@ -188,7 +188,22 @@ function waitForQuiet() {
   clearTimeout(quiet)
   quiet = setTimeout(settled, QUIET_MS)
 }
+/**
+ * Whether the pages are on their way to another one: away from where they rest, and not past the
+ * first or the last. Pulling past either end (the phone's stretch and bounce) turns nothing, so
+ * nothing on the screen acts as if it did; nor does setting the pages straight to one.
+ */
+function headingSomewhere(): boolean {
+  const element = viewport.value
+  const width = pageWidth()
+  if (!element || width === 0) return false
+  const at = element.scrollLeft
+  const last = (props.items.length - 1) * width
+  return Math.abs(at - placeOf(rested.value) * width) >= 1 && at >= 0 && at <= last
+}
+
 function scrolled() {
+  if (!moving.value && !headingSomewhere()) return
   moving.value = true
   if (measuring === 0 && typeof requestAnimationFrame !== 'undefined') measuring = requestAnimationFrame(measure)
   if (!endsByItself) waitForQuiet()
