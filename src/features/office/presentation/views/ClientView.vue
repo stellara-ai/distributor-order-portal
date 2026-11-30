@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { computed, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { RefusedError } from '@core/orderInput'
+import AppIcon from '@/shared/AppIcon.vue'
+import AsyncRegion from '@/shared/AsyncRegion.vue'
+import { useRegion } from '@/shared/region'
+import { useClientChange, useClientQuery } from '../../data/queries'
+import type { ClientChange } from '../../model/clients'
+import ClientForm from '../components/clients/ClientForm.vue'
+import LocationForm from '../components/clients/LocationForm.vue'
+import PersonForm from '../components/clients/PersonForm.vue'
+import OfficeLayout from './OfficeLayout.vue'
+
+/**
+ * One client: its details (pressed to change them), its locations (each opens to change it, and a
+ * new one), and its people, who sign in to order (each opens to change or remove them, and a new
+ * one, who can sign in at once with the email given).
+ */
+const props = defineProps<{ clientId: string }>()
+const { t } = useI18n()
+const detail = useClientQuery(computed(() => props.clientId))
+const { region, retry } = useRegion(detail)
+const change = useClientChange()
+const clientForm = useTemplateRef('clientForm')
+const locationForm = useTemplateRef('locationForm')
+const personForm = useTemplateRef('personForm')
+const error = ref<string>()
+const added = ref<{ name: string; email: string }>()
+const copied = ref(false)
+
+const data = computed(() => detail.data.value)
+const placeNames = computed(() => (data.value?.locations ?? []).map(({ id, name }) => ({ id, name })))
+const where = (person: { all: boolean; locations: string[] }) =>
+  person.all ? t('businessSettings.clients.allLocations') : placeNames.value.filter((place) => person.locations.includes(place.id)).map((place) => place.name).join(', ')
+
+function run(clientChange: ClientChange, done: () => void) {
+  change.mutate(clientChange, {
+    onSuccess() {
+      error.value = undefined
+      done()
+    },
+    onError(failure) {
+      const refusal = failure instanceof RefusedError ? failure.refusal : undefined
+      error.value = refusal !== 'invalid' ? t('businessSettings.clients.notSaved') : clientChange.kind === 'invite' ? t('businessSettings.clients.already') : t('businessSettings.clients.nameTaken')
+    },
+  })
+}
+function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }) {
+  run({ kind: 'invite', clientId: props.clientId, ...person }, () => {
+    personForm.value?.close()
+    added.value = { name: person.name, email: person.email.trim().toLowerCase() }
+    copied.value = false
+  })
+}
+async function copyLink() {
+  await navigator.clipboard.writeText(`${location.origin}/sign-in`)
+  copied.value = true
+}
+const row = 'pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap'
+const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-key-edge bg-key font-semibold active:bg-tap'
+</script>
+
+<template>
+  <OfficeLayout :title="data?.client.name ?? t('businessSettings.clients.back')" :back="{ name: 'office-settings-section', params: { section: 'clients' } }">
+    <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
+      <AsyncRegion :region="region" shape="form" @retry="retry">
+        <p v-if="!data" class="py-10 text-center text-muted">{{ t('businessSettings.clients.notFound') }}</p>
+        <template v-else>
+          <button type="button" class="ui-card pressable flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left active:bg-tap" @click="(error = undefined), clientForm?.open(data.client)">
+            <span class="min-w-0 flex-1">
+              <span class="block text-xl font-bold [overflow-wrap:anywhere]">{{ data.client.name }}</span>
+              <span v-for="line in data.client.billingAddress" :key="line" class="block text-muted [overflow-wrap:anywhere]">{{ line }}</span>
+              <span v-if="!data.client.active" class="mt-1 inline-block rounded-md bg-well px-2 py-0.5 text-sm font-semibold text-muted">{{ t('businessSettings.clients.inactive') }}</span>
+            </span>
+            <span class="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-semibold"><AppIcon name="edit" :size="18" />{{ t('businessSettings.clients.edit') }}</span>
+          </button>
+
+          <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.locations') }}</h2>
+          <p v-if="data.locations.length === 0" class="text-muted">{{ t('businessSettings.clients.noLocations') }}</p>
+          <ul v-else class="ui-card divide-y divide-line overflow-hidden rounded-lg">
+            <li v-for="place in data.locations" :key="place.id">
+              <button type="button" :class="row" @click="(error = undefined), locationForm?.open(place)">
+                <span class="min-w-0 flex-1">
+                  <span class="block font-semibold [overflow-wrap:anywhere]">{{ place.name }}</span>
+                  <span v-if="place.address[0]" class="block text-sm text-muted [overflow-wrap:anywhere]">{{ place.address[0] }}</span>
+                </span>
+                <span v-if="!place.active" class="shrink-0 rounded-md bg-well px-2 py-0.5 text-sm font-semibold text-muted">{{ t('businessSettings.clients.inactive') }}</span>
+                <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
+              </button>
+            </li>
+          </ul>
+          <button type="button" :class="addButton" @click="(error = undefined), locationForm?.open()"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addLocation') }}</button>
+
+          <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.people') }}</h2>
+          <div v-if="added" class="ui-motion-enter mb-3 rounded-lg bg-ok-tint px-4 py-3 text-ok" role="status">
+            <p class="font-semibold">{{ t('businessSettings.clients.added', added) }}</p>
+            <button type="button" class="pressable mt-1 -ml-1 flex min-h-11 items-center gap-1.5 rounded-lg px-1 font-semibold underline underline-offset-4" @click="copyLink">
+              <AppIcon :name="copied ? 'check' : 'copy'" :size="18" />{{ copied ? t('businessSettings.clients.copied') : t('businessSettings.clients.copyLink') }}
+            </button>
+          </div>
+          <p v-if="data.people.length === 0" class="text-muted">{{ t('businessSettings.clients.noPeople') }}</p>
+          <ul v-else class="ui-card divide-y divide-line overflow-hidden rounded-lg">
+            <li v-for="person in data.people" :key="person.id">
+              <button type="button" :class="row" @click="(error = undefined), personForm?.open(person)">
+                <span class="min-w-0 flex-1">
+                  <span class="block font-semibold [overflow-wrap:anywhere]">{{ person.name }}</span>
+                  <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ person.email }}</span>
+                  <span class="block text-sm [overflow-wrap:anywhere]">{{ where(person) }}</span>
+                </span>
+                <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
+              </button>
+            </li>
+          </ul>
+          <button type="button" :class="addButton" :disabled="data.locations.length === 0" @click="(error = undefined), personForm?.open()"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addPerson') }}</button>
+        </template>
+      </AsyncRegion>
+    </div>
+
+    <ClientForm ref="clientForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
+    <LocationForm ref="locationForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'location', clientId, ...$event }, () => locationForm?.close())" />
+    <PersonForm ref="personForm" :locations="placeNames" :saving="change.isPending.value" :error="error" @invite="invite" @change="run({ kind: 'person', ...$event }, () => personForm?.close())" />
+  </OfficeLayout>
+</template>

@@ -11,6 +11,7 @@ import type { OfficeOrder, OfficeSession } from '../model'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { Printer, PrintProblem } from '../model/printing'
+import type { ClientChange, ClientDetail, ClientSummary } from '../model/clients'
 import type { RouteBook, RouteChange } from '../model/routes'
 
 /**
@@ -76,6 +77,12 @@ export interface OfficeSource {
   listRoutes(): Promise<RouteBook>
   /** Makes one change to the routes; a new route gives its id. Throws a `RefusedError` (`name_taken` for a name in use). */
   changeRoutes(change: RouteChange): Promise<string | undefined>
+  /** The business's clients, with how many locations and people each has. */
+  listClients(): Promise<ClientSummary[]>
+  /** One client's details, locations and people. */
+  getClient(id: string): Promise<ClientDetail>
+  /** Makes one change to a client; a new client, location or person gives its id. Throws a `RefusedError` (`invalid` for a name in use or someone already in the business). */
+  changeClients(change: ClientChange): Promise<string | undefined>
   /** Keeps a logo, wordmark or app icon and sets it. Throws a `RefusedError` saying why a file is refused. */
   setBrandImage(kind: BrandImage, file: File): Promise<void>
   /** Where a kept brand image can be shown from. */
