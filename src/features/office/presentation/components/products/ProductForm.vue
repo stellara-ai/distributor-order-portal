@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { codeMax, nameMax, type ProductRecord, type ProductValues, unitMax } from '@core/products'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
-import PermissionSwitch from '../roles/PermissionSwitch.vue'
+import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import SettingChoice from '../settings/SettingChoice.vue'
 
 /**
@@ -112,8 +112,8 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         </label>
       </div>
       <div class="divide-y divide-line rounded-lg border border-line">
-        <PermissionSwitch :label="t('businessSettings.products.traceability')" :hint="t('businessSettings.products.traceabilityHint')" :on="traceability" @flip="traceability = !traceability" />
-        <PermissionSwitch :label="t('businessSettings.products.active')" :hint="t('businessSettings.products.activeHint')" :on="active" @flip="active = !active" />
+        <ToggleSwitch :label="t('businessSettings.products.traceability')" :hint="t('businessSettings.products.traceabilityHint')" :on="traceability" @flip="traceability = !traceability" />
+        <ToggleSwitch :label="t('businessSettings.products.active')" :hint="t('businessSettings.products.activeHint')" :on="active" @flip="active = !active" />
       </div>
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
       <AsyncButton type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :busy="saving" :label="t('businessSettings.products.save')" :busy-label="t('common.saving')" />

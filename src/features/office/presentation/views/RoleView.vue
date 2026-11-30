@@ -14,7 +14,7 @@ import { isNotAllowed } from '@/shared/notAllowed'
 import { useRoleChange, useRolesQuery } from '../../data/queries'
 import type { RoleChange } from '../../model/roles'
 import PermissionGroup from '../components/roles/PermissionGroup.vue'
-import PermissionSwitch from '../components/roles/PermissionSwitch.vue'
+import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import RoleList from '../components/roles/RoleList.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import { useRoleWords } from './useRoleWords'
@@ -160,7 +160,7 @@ const field = 'mt-1 w-full rounded-lg border border-edge bg-chosen px-3 text-bas
                 :count="t('businessSettings.roles.count', { on: permissions.filter((item) => shown?.permissions.includes(item)).length, all: permissions.length })"
               >
                 <li v-for="permission in permissions" :key="permission">
-                  <PermissionSwitch :label="words.label(permission)" :hint="words.hint(permission)" :on="shown?.permissions.includes(permission) ?? false" :disabled="locked || change.isPending.value" @flip="flip(permission)" />
+                  <ToggleSwitch :label="words.label(permission)" :hint="words.hint(permission)" :on="shown?.permissions.includes(permission) ?? false" :disabled="locked || change.isPending.value" @flip="flip(permission)" />
                 </li>
               </PermissionGroup>
 

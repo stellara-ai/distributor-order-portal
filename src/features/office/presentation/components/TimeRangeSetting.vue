@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { halfHours, type OfferedRange } from '@core/delivery'
 
 import { useFormat } from '@/shared/format'
+import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 
 /** One range the office offers or not: a switch, and its hours while it is on. */
 const props = defineProps<{ label: string; hint?: string; range: OfferedRange; broken: boolean }>()
@@ -29,25 +30,7 @@ function setEnd(end: 'from' | 'to', event: Event) {
 
 <template>
   <div class="border-b border-line py-2" role="group" :aria-label="label">
-    <button
-      type="button"
-      role="switch"
-      :aria-checked="range.offered"
-      class="pressable flex min-h-12 w-full items-center gap-3 text-left"
-      @click="emit('change', { ...range, offered: !range.offered })"
-    >
-      <span class="min-w-0 flex-1">
-        <span class="block text-base font-semibold">{{ label }}</span>
-        <span v-if="hint" class="block text-sm text-muted">{{ hint }}</span>
-      </span>
-      <span
-        class="flex h-7 w-12 shrink-0 items-center rounded-lg border-2 px-0.5"
-        :class="range.offered ? 'justify-end border-brand bg-brand' : 'justify-start border-edge bg-well'"
-        aria-hidden="true"
-      >
-        <span class="size-5 rounded-sm" :class="range.offered ? 'bg-on-brand' : 'bg-edge'" />
-      </span>
-    </button>
+    <ToggleSwitch :label="label" :hint="hint" :on="range.offered" flush @flip="emit('change', { ...range, offered: !range.offered })" />
     <div v-if="range.offered" class="grid grid-cols-2 gap-3 pt-1 pb-2 @max-[19rem]/app:grid-cols-1">
       <label v-for="end in ends" :key="end" class="block min-w-0">
         <span class="text-sm text-muted">{{ endLabel(end) }}</span>
