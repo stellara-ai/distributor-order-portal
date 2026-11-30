@@ -18,6 +18,7 @@ export function useSettingWords() {
     roles: () => t('businessSettings.sections.roles'),
     clients: () => t('businessSettings.sections.clients'),
     routes: () => t('businessSettings.sections.routes'),
+    products: () => t('businessSettings.sections.products'),
     printers: () => t('businessSettings.sections.printers'),
     signing: () => t('businessSettings.sections.signing'),
     clientsSee: () => t('businessSettings.sections.clientsSee'),
@@ -32,6 +33,7 @@ export function useSettingWords() {
     roles: () => t('businessSettings.about.roles'),
     clients: () => t('businessSettings.about.clients'),
     routes: () => t('businessSettings.about.routes'),
+    products: () => t('businessSettings.about.products'),
     printers: () => t('businessSettings.about.printers'),
   }
   const settings: Partial<Record<SettingKey, () => string>> = {
@@ -62,7 +64,7 @@ export function useSettingWords() {
     return Array.isArray(given) ? given.join(', ') : String(given)
   }
 
-  function summary(id: SectionId, get: (key: SettingKey) => unknown, lists: { people?: number; printer?: string; routes?: { count: number; unrouted: number }; clients?: number; roles?: number } = {}): string {
+  function summary(id: SectionId, get: (key: SettingKey) => unknown, lists: { people?: number; printer?: string; routes?: { count: number; unrouted: number }; clients?: number; roles?: number; products?: readonly { itemCode: string | null }[] } = {}): string {
     if (id === 'business') return typeof get('business.name') === 'string' ? (get('business.name') as string) : t('businessSettings.notSet')
     if (id === 'invoices') {
       const first = get('invoices.numbering') === 'per_client' ? t('businessSettings.invoices.perClient') : get('invoices.firstNumber') === undefined ? t('businessSettings.summary.noNumber') : t('businessSettings.summary.next', { number: get('invoices.firstNumber') })
@@ -77,6 +79,11 @@ export function useSettingWords() {
     if (id === 'brand') return get('brand.primary') ? String(get('brand.primary')) : t('businessSettings.summary.defaultLook')
     if (id === 'users') return lists.people === undefined ? '' : t('businessSettings.summary.people', lists.people)
     if (id === 'roles') return lists.roles === undefined ? '' : String(lists.roles)
+    if (id === 'products') {
+      if (!lists.products) return ''
+      const missing = lists.products.filter((product) => product.itemCode === null).length
+      return missing === 0 ? String(lists.products.length) : t('businessSettings.products.summaryMissing', { n: lists.products.length, missing })
+    }
     if (id === 'clients') return lists.clients === undefined ? '' : lists.clients === 0 ? t('businessSettings.clients.empty') : String(lists.clients)
     if (id === 'routes') {
       const routes = lists.routes

@@ -3,6 +3,7 @@ import { inject, type InjectionKey } from 'vue'
 
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
+import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
 import type { BrandImage } from '@core/settings'
 
 import type { Catalog } from '@/shared/catalogTypes'
@@ -83,6 +84,24 @@ export interface OfficeSource {
   listRoles(): Promise<RoleEntry[]>
   /** Makes one change to roles; a new role gives its id. Throws a `RefusedError` (`in_use`, `last_manager`, `invalid`). */
   changeRoles(change: RoleChange): Promise<string | undefined>
+  /** The business's products and categories, for Negocio, Productos. */
+  listProducts(): Promise<ProductBook>
+  /** Adds or changes a product; gives its id. Throws a `RefusedError` (`invalid` for a code another product has). */
+  saveProduct(product: ProductValues): Promise<string>
+  /** Brings back a spreadsheet of products, all its rows or none. Throws a `RefusedError` (`invalid` while any row has a problem). */
+  importProducts(table: string[][]): Promise<{ added: number; changed: number; same: number }>
+  /** Sets a product's photo in its two sizes, or takes it off with none. Throws a `RefusedError` (`invalid` for a file that is not a photo). */
+  setProductPhoto(productId: string, photo: { large: Blob; thumb: Blob } | null): Promise<void>
+  /** Photos asked of the generator in the last day that are on their way or wait for an answer. */
+  listPhotoRequests(): Promise<PhotoRequest[]>
+  /** Calls `changed` when a photo request may have changed. Gives the way to stop. */
+  listenForPhotoRequests(changed: () => void): () => void
+  /** Asks the business's generator for a photo of the product; answers at once, the photo comes later. Throws a `RefusedError` (`failed` when the generator did not take it). */
+  generateProductPhoto(productId: string): Promise<{ requestId: string; started: boolean }>
+  /** Keeps a generated photo that waits, discards it, or undoes one taken at once. */
+  answerProductPhoto(requestId: string, answer: 'keep' | 'discard' | 'undo'): Promise<void>
+  /** Where kept product photos can be shown from, by path. A photo that cannot be read is left out. */
+  productPhotoLinks(paths: string[]): Promise<Map<string, string>>
   /** Each product's photo by its id, for the order's lines. A product without a photo is left out. */
   productPhotos(): Promise<Record<string, string>>
   /** The business's clients, with how many locations and people each has. */

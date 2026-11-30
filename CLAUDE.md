@@ -69,6 +69,7 @@ Code is organized by feature (`orders/`, `invoices/`, `catalog/`), each with its
 - App secrets stay in Supabase. Votel "Public" variables may hold browser-safe values only.
 - Publishing, sending email or SMS, and deleting in Votel need the owner's explicit approval.
 - When a Votel behavior is verified or an UNVERIFIED item is settled, update the matching file in `docs/votel/` with the source and date.
+- Votel pieces this app needs are named and packaged by the rule in `docs/votel/app-services.md`: one snapshot for the product (`Distribution · Order Portal`), one services agent with a workflow per service, a separate agent only for what talks to people, built and changed only in the agency account.
 
 ## Reusable lessons
 
@@ -211,3 +212,4 @@ The skills are committed in this project, so a fresh clone needs no install step
 - Touch inputs: `SheetDialog` with `search` is the full-screen drawer (field in its `pinned` slot); `useKeepFocusedVisible` in `keepFocusedVisible.ts` is the keep-visible helper, installed once in `App.vue`. No bottom-anchored input exists yet.
 - Loading and errors: `useRegion`/`regionOf` (`region.ts`), `AsyncRegion`, `RegionNotice`, `useShownAfter`, `SkeletonShapes`, `LoadingSpinner`, `AsyncButton`, `toProblem` (`problem.ts`); shared words under `common` in the locale files. The plan and its progress: `docs/ui-states-plan.md`.
 - Sheets and bars: `SheetDialog` (bottom sheet on a phone, centered dialog wider; `header` slot), `SideDrawer` (from the right), `ConfirmSheet`; `vaul-vue` is used only inside `SheetDialog` and `SideDrawer`. `BottomActionBar` (notice slot, reserved `command` slot) and `NoticeHost` (`#notice-host`, placed by `useBottomChrome`).
+- On and off: `ToggleSwitch` is the one switch, for anything turned on or off (a row with its name, a line about it, and the switch). Several choices side by side (days, channels) are chips instead. No checkbox or other switch.

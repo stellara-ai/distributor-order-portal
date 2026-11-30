@@ -13,7 +13,7 @@ import { readableGround } from './contrast.ts'
 import { deliverySetting } from './deliverySetting.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
-export const sectionIds = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'printers', 'signing', 'clientsSee', 'drivers'] as const
+export const sectionIds = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'printers', 'signing', 'clientsSee', 'drivers'] as const
 export type SectionId = (typeof sectionIds)[number]
 
 /** Where a value may be set; a narrower one wins over a wider one. */

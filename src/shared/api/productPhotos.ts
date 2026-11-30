@@ -22,16 +22,18 @@ export function createPhotoLinks(now: () => number = Date.now) {
   }
 }
 
-const photoRows = z.array(z.object({ id: z.string(), photo_path: z.string() }))
+const photoRows = z.array(z.object({ id: z.string(), photo_path: z.string(), thumb_path: z.string().nullable().optional() }))
 
-/** Every product of the person's business that has a photo, by product id, for the office's and the driver's lines. */
+/** Every product of the person's business that has a photo, by product id, for the office's and the driver's lines: the small photo. */
 export function createProductPhotoReader(now: () => number = Date.now) {
   const sign = createPhotoLinks(now)
   return async (): Promise<Record<string, string>> => {
     const rows = photoRows.parse(
-      await allRows('the product photos', (from, to) => api().from('products').select('id, photo_path').not('photo_path', 'is', null).order('id').range(from, to)),
+      await allRows('the product photos', (from, to) => api().from('products').select('id, photo_path, thumb_path').not('photo_path', 'is', null).order('id').range(from, to)),
     )
-    const links = await sign(rows.map((row) => row.photo_path))
-    return Object.fromEntries(rows.flatMap((row) => (links.has(row.photo_path) ? [[row.id, links.get(row.photo_path) ?? '']] : [])))
+    // The small photo, for lines and lists; a photo from before the two sizes has only the large one.
+    const small = rows.map((row) => ({ id: row.id, path: row.thumb_path ?? row.photo_path }))
+    const links = await sign(small.map((row) => row.path))
+    return Object.fromEntries(small.flatMap((row) => (links.has(row.path) ? [[row.id, links.get(row.path) ?? '']] : [])))
   }
 }
