@@ -21,12 +21,12 @@ insert into public.locations (id, business_id, client_id, name, price_list_id) v
   ('00000000-0000-4000-d000-0000000000a3', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a2', 'A2 kitchen', null),
   ('00000000-0000-4000-d000-0000000000b1', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-c000-0000000000b1', 'B1 kitchen', null);
 -- 1 office A, 2 driver A, 3 chef of the A1 kitchen, 4 chef of all of A1, 5 office B, 6 stranger.
-insert into public.memberships (id, business_id, user_id, role, client_id, all_locations, name, email) values
-  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', 'admin', null, false, 'Office A', '1@test.invalid'),
-  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', 'driver', null, false, 'Driver A', '2@test.invalid'),
-  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', 'client', '00000000-0000-4000-c000-0000000000a1', false, 'Chef', '3@test.invalid'),
-  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000004', 'client', '00000000-0000-4000-c000-0000000000a1', true, 'Head chef', '4@test.invalid'),
-  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000005', 'admin', null, false, 'Office B', '5@test.invalid');
+insert into public.memberships (id, business_id, user_id, role_id, client_id, all_locations, name, email) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000001', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Office A', '1@test.invalid'),
+  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000002', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'driver'), null, false, 'Driver A', '2@test.invalid'),
+  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000003', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'customer'), '00000000-0000-4000-c000-0000000000a1', false, 'Chef', '3@test.invalid'),
+  ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000004', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'customer'), '00000000-0000-4000-c000-0000000000a1', true, 'Head chef', '4@test.invalid'),
+  ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000005', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000b' and r.ready = 'admin'), null, false, 'Office B', '5@test.invalid');
 insert into public.membership_locations values
   ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-b000-00000000000a');
 

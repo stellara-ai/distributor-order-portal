@@ -4,6 +4,7 @@ import * as z from 'zod'
 
 import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverEvent, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
+import { audienceOf } from '../core/permissions.ts'
 import { driversHearing, type Routing } from '../core/routes.ts'
 import { rowsOf } from './orderTables.ts'
 
@@ -11,6 +12,8 @@ const event = z.enum(allEvents)
 const channel = z.enum(channels)
 const language = z.enum(['en', 'es'])
 const role = z.enum(['admin', 'driver', 'client'])
+// Each link to roles named: memberships reach roles directly and through their locations.
+const memberColumns = 'id, client_id, language, email, phone, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)'
 
 const pendingRows = z.array(z.object({
   id: z.number(),
@@ -24,7 +27,9 @@ const orderRow = z.object({ business_id: z.string(), location_id: z.string(), re
 const locationRow = z.object({ name: z.string(), client_sees_changes: z.boolean().nullable() })
 const businessRow = z.object({ name: z.string(), client_sees_changes: z.boolean(), time_zone: z.string() })
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
-const memberRows = z.array(z.object({ id: z.string(), role, language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })) }))
+const memberRows = z
+  .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
+  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
 const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional() })
 const claimedRows = z.array(z.object({ id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
 
@@ -40,14 +45,14 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
    * Someone in the office who drives a route hears as a driver.
    */
   async function driversFor(businessId: string, locationId: string, days: readonly (string | undefined)[]) {
-    const columns = 'id, role, language, email, phone, all_locations, membership_locations (location_id)'
-    const [drivers, routing] = await Promise.all([
-      read('the drivers', memberRows, asServer.from('memberships').select(columns).eq('business_id', businessId).eq('role', 'driver').is('removed_at', null)),
+    const [staff, routing] = await Promise.all([
+      read('the drivers', memberRows, asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('client_id', null).is('removed_at', null)),
       routingOf(businessId),
     ])
+    const drivers = staff.filter((person) => person.role === 'driver')
     const hearing = new Set(days.flatMap((day) => (day ? driversHearing(locationId, day, routing, drivers.map((driver) => driver.id)) : [])))
     const others = [...hearing].filter((id) => !drivers.some((driver) => driver.id === id))
-    const office = others.length === 0 ? [] : await read('the office who drive', memberRows, asServer.from('memberships').select(columns).in('id', others).is('removed_at', null))
+    const office = others.length === 0 ? [] : await read('the office who drive', memberRows, asServer.from('memberships').select(memberColumns).in('id', others).is('removed_at', null))
     return [...drivers, ...office].filter((person) => hearing.has(person.id)).map((person) => ({ ...person, role: 'driver' as const }))
   }
 
@@ -96,16 +101,16 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
 
       const chef = isChefEvent(source.event)
       const driver = isDriverEvent(source.event)
-      const members = asServer.from('memberships').select('id, role, language, email, phone, all_locations, membership_locations (location_id)').eq('business_id', businessId).is('removed_at', null)
+      const members = asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('removed_at', null)
       const people = chef
         ? order.placed_by
-          ? (await read('the chef', memberRows, members.eq('id', order.placed_by).eq('role', 'client')))
+          ? (await read('the chef', memberRows, members.eq('id', order.placed_by).not('client_id', 'is', null)))
               // Told only while they may still see the location.
               .filter((member) => member.all_locations || member.membership_locations.some((place) => place.location_id === order.location_id))
           : []
         : driver
           ? await driversFor(businessId, order.location_id, [order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined])
-          : await read('the office', memberRows, members.eq('role', 'admin'))
+          : (await read('the office', memberRows, members.is('client_id', null))).filter((person) => person.role === 'admin')
       const ids = people.map((person) => person.id)
 
       const [defaults, preferences, allowances, addresses, templates] = await Promise.all([

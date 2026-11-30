@@ -16,6 +16,7 @@ defineProps<{
   changing: boolean
   canChange: boolean
   canOrderAgain: boolean
+  mayOrder?: boolean
   withdrawFailed: boolean
   withdrawing: boolean
   signature?: string

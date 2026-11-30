@@ -21,7 +21,7 @@ export function createOfficeOrderStore({ asPerson, asServer, userId, via }: { as
       .from('memberships')
       .select('business_id, businesses (time_zone, delivery_weekdays)')
       .eq('user_id', userId)
-      .eq('role', 'admin')
+      .is('client_id', null)
       .is('removed_at', null)
       .order('created_at')
       .limit(1)

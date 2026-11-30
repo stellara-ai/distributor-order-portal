@@ -63,18 +63,19 @@ function brandOf(name: string, { iconPath, wordmarkPath, wordmarkDarkPath, ...co
 }
 
 /**
- * The business the signed-in person opens in this role: their first, until each business has its
- * own address. `staff` is the business's own people: the office or a driver.
+ * The business the signed-in person opens: their first, until each business has its own address.
+ * `client` is one of a client's people; `admin` and `staff` are the business's own people (the office
+ * or a driver), whose role says what they may do there.
  */
 export async function placeOf(role: 'admin' | 'client' | 'staff'): Promise<Place> {
   const { data: session } = await api().auth.getSession()
   const userId = session.session?.user.id
   if (!userId) throw new Error('Nobody is signed in.')
-  const { data, error } = await api()
+  const mine = api()
     .from('memberships')
     .select('name, email, client_id, clients (client_signing), businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times, client_signing)')
     .eq('user_id', userId)
-    .in('role', role === 'staff' ? ['admin', 'driver'] : [role])
+  const { data, error } = await (role === 'client' ? mine.not('client_id', 'is', null) : mine.is('client_id', null))
     .is('removed_at', null)
     .order('created_at')
     .limit(1)

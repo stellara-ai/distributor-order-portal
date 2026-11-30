@@ -35,7 +35,7 @@ const taken = (answer: { error: { code?: string } | null }) => {
 export function createClientStore(caller: Caller): ClientStore {
   const { asPerson, asServer, userId, via } = caller
   async function business(): Promise<string> {
-    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).eq('role', 'admin').is('removed_at', null).order('created_at').limit(1)
+    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).is('client_id', null).is('removed_at', null).order('created_at').limit(1)
     const [place] = rowsOf('the office', placeRows, result)
     if (!place) throw new RefusedError('not_allowed')
     return place.business_id
@@ -60,7 +60,7 @@ export function createClientStore(caller: Caller): ClientStore {
       if (!found) return undefined
       const [locations, people] = await Promise.all([
         asPerson.from('locations').select('id, name, address, active, location_contacts (role, phone, email, active), location_notification_addresses (channel, address)').eq('client_id', clientId).order('name'),
-        asPerson.from('memberships').select('id, name, email, phone, language, all_locations, role_id, membership_locations (location_id, role_id)').eq('client_id', clientId).eq('role', 'client').is('removed_at', null).order('name'),
+        asPerson.from('memberships').select('id, name, email, phone, language, all_locations, role_id, membership_locations (location_id, role_id)').eq('client_id', clientId).is('removed_at', null).order('name'),
       ])
       return {
         client: { id: found.id, name: found.name, billingAddress: found.billing_address, language: found.document_language, active: found.active },
@@ -114,8 +114,8 @@ export function createClientStore(caller: Caller): ClientStore {
     async addPerson(person) {
       // One place per person in a business: not also in the office, a driver, or another client's.
       const id = await business()
-      const there = await asServer.from('memberships').select('role, client_id').eq('business_id', id).eq('user_id', person.userId).is('removed_at', null).maybeSingle()
-      if (there.data && (there.data.role !== 'client' || there.data.client_id !== person.clientId)) throw new RefusedError('invalid', 'already_member')
+      const there = await asServer.from('memberships').select('client_id').eq('business_id', id).eq('user_id', person.userId).is('removed_at', null).maybeSingle()
+      if (there.data && there.data.client_id !== person.clientId) throw new RefusedError('invalid', 'already_member')
       const answer = await asServer.rpc('add_client_member', {
         ...(await who()),
         p_client: person.clientId,

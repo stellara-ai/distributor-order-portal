@@ -8,11 +8,11 @@ import type { Member, MemberChange, NewMember } from '../../../model/settings'
 import SettingChoice from './SettingChoice.vue'
 
 /**
- * Adding someone to the office or as a driver, or changing someone: name, email (only when
- * adding), phone, role, and the language their emails come in. Removing is at the bottom, in red.
+ * Adding one of the business's people, or changing someone: name, email (only when adding), phone,
+ * role, and the language their emails come in. Removing is at the bottom, in red.
  */
-/** The emitted role is the one chosen; its kind (office or driver) follows from what the role may do. */
-const emit = defineEmits<{ invite: [member: NewMember, roleId: string]; change: [change: MemberChange, roleId: string] }>()
+const emit = defineEmits<{ invite: [member: NewMember]; change: [change: MemberChange] }>()
+/** The roles they may hold; a new person starts on the first that does not open the office. */
 const props = defineProps<{ saving: boolean; error?: string; roles: { id: string; name: string; office: boolean }[] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
@@ -24,8 +24,6 @@ const name = ref('')
 const email = ref('')
 const phone = ref('')
 const roleId = ref('')
-/** Office when the role opens the office or manages any part of the business; a driver otherwise. */
-const kind = (): 'admin' | 'driver' => (props.roles.find((item) => item.id === roleId.value)?.office ? 'admin' : 'driver')
 const language = ref<'en' | 'es'>('es')
 
 function open(member?: Member) {
@@ -40,8 +38,8 @@ function open(member?: Member) {
 defineExpose({ open, close: () => sheet.value?.close() })
 
 function submit() {
-  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, role: kind(), remove: false }, roleId.value)
-  else emit('invite', { name: name.value, email: email.value, phone: phone.value, role: kind(), language: language.value }, roleId.value)
+  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, roleId: roleId.value, remove: false })
+  else emit('invite', { name: name.value, email: email.value, phone: phone.value, roleId: roleId.value, language: language.value })
 }
 
 const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
@@ -93,7 +91,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         type="button"
         class="pressable min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint"
         :disabled="saving"
-        @click="removing ? emit('change', { id: editing.id, name, phone, role: kind(), remove: true }, roleId) : (removing = true)"
+        @click="removing ? emit('change', { id: editing.id, name, phone, remove: true }) : (removing = true)"
       >
         {{ removing ? t('businessSettings.removeAgain') : t('businessSettings.users.remove') }}
       </button>

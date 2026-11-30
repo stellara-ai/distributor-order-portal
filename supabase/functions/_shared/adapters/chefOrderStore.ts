@@ -48,7 +48,6 @@ export function createChefOrderStore({ asPerson, asServer, userId, via }: { asPe
         .eq('user_id', userId)
         .eq('business_id', found.business_id)
         .eq('client_id', found.client_id)
-        .eq('role', 'client')
         .is('removed_at', null)
         .maybeSingle()
       const member = rowsOf('the membership', memberRow.nullable(), result)

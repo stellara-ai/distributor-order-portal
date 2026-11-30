@@ -35,6 +35,7 @@ async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = 
         children: [
           { path: '', component: screen, meta: { opens: ['orders'] } },
           { path: 'settings', component: screen, meta: { opens: ['settings'] } },
+          { path: 'settings/roles/x', component: screen, meta: { opens: ['settings'], needs: 'team.manage' } },
         ],
       },
       { path: '/drive', meta: { opens: ['drive'] }, children: [{ path: '', component: screen }] },
@@ -110,5 +111,29 @@ describe('the demo', () => {
     expect((await visit('/office/settings', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/')
     expect((await visit('/office/settings', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/office/settings')
     expect((await visit('/office/settings', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/')
+  })
+
+  it('opens a single role\'s page only to whoever keeps people and roles', async () => {
+    expect((await visit('/office/settings/roles/x', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/office/settings/roles/x')
+    const keeper = { id: 'k', name: 'Ana', role: {}, permissions: ['clients.manage' as const], business: { id: 'b', name: 'B' } }
+    const source = {
+      currentUser: () => Promise.resolve(ana),
+      listMemberships: async () => [keeper],
+      onChange: () => () => undefined,
+    } as Partial<SessionSource> as SessionSource
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [
+        { path: '/', name: 'home', component: screen },
+        { path: '/sign-in', name: 'sign-in', component: screen, meta: { public: true } },
+        { path: '/office/settings/roles/x', component: screen, meta: { opens: ['settings'], needs: 'team.manage' } },
+        { path: '/office/settings/clients/x', component: screen, meta: { opens: ['settings'], needs: 'clients.manage' } },
+      ],
+    })
+    guard(router, source, vi.fn())
+    await router.push('/office/settings/roles/x')
+    expect(router.currentRoute.value.path).toBe('/')
+    await router.push('/office/settings/clients/x')
+    expect(router.currentRoute.value.path).toBe('/office/settings/clients/x')
   })
 })

@@ -1,7 +1,8 @@
 /**
  * The business's printers and its own people (the office and drivers), changed from Settings or by
- * an AI agent ("add Marco as a driver"). Chefs are added on their client's page. The database
- * checks again who is asking and never lets the last person leave the office.
+ * an AI agent ("add Marco as a driver"), each with their role. A client's people are added on their
+ * client's page. The database checks again who is asking, that the role is one the business's own
+ * people may hold, and that someone always keeps People and roles.
  */
 
 import * as z from 'zod'
@@ -14,7 +15,6 @@ export interface Member {
   name: string
   email: string
   phone?: string
-  role: 'admin' | 'driver'
   /** Their role, which says what they may do. */
   roleId: string
   /** The person asking. */
@@ -32,23 +32,24 @@ export interface TeamStore {
   members(): Promise<Member[]>
   /** The sign-in for this email, made if there is none. Gives its user id. */
   signInFor(email: string): Promise<string>
-  addMember(member: { userId: string; role: 'admin' | 'driver'; name: string; email: string; phone: string; language: 'en' | 'es' }): Promise<string>
-  changeMember(change: { id: string; role: 'admin' | 'driver'; name: string; phone: string; remove: boolean }): Promise<void>
+  addMember(member: { userId: string; roleId: string; name: string; email: string; phone: string; language: 'en' | 'es' }): Promise<string>
+  /** A role only when not removing them. */
+  changeMember(change: { id: string; roleId?: string; name: string; phone: string; remove: boolean }): Promise<void>
   printers(): Promise<PrinterEntry[]>
   savePrinter(printer: { id?: string; name: string; email: string; isDefault: boolean }): Promise<string>
   removePrinter(id: string): Promise<void>
 }
 
 const name = z.string().trim().min(1).max(80)
-const role = z.enum(['admin', 'driver'])
+const roleId = z.uuid()
 const phone = z.string().trim().max(40).default('')
 
 export const listMembers = (store: TeamStore) => store.members()
 export const listPrinters = (store: TeamStore) => store.printers()
 
-const inviteInput = z.object({ name, email: z.email().max(254), phone, role, language: z.enum(['en', 'es']).default('es') })
+const inviteInput = z.object({ name, email: z.email().max(254), phone, roleId, language: z.enum(['en', 'es']).default('es') })
 
-/** Adds someone to the office or as a driver, with a sign-in they can use straight away. Doing it again gives the same person. */
+/** Adds one of the business's people with their role, and a sign-in they can use straight away. Doing it again gives the same person. */
 export async function inviteMember(store: TeamStore, input: unknown): Promise<{ id: string }> {
   const member = parsed(inviteInput, input)
   const email = member.email.toLowerCase()
@@ -56,9 +57,11 @@ export async function inviteMember(store: TeamStore, input: unknown): Promise<{ 
   return { id: await store.addMember({ ...member, email, userId }) }
 }
 
-const memberChange = z.object({ id: z.uuid(), name, phone, role, remove: z.boolean().default(false) })
+const memberChange = z
+  .object({ id: z.uuid(), name, phone, roleId: roleId.optional(), remove: z.boolean().default(false) })
+  .refine((change) => change.remove || change.roleId !== undefined)
 
-/** Changes someone's name, phone or role, or takes them out. The last person in the office stays. */
+/** Changes someone's name, phone or role, or takes them out. Someone always keeps People and roles. */
 export async function changeMember(store: TeamStore, input: unknown): Promise<{ id: string }> {
   const change = parsed(memberChange, input)
   const known = (await store.members()).find((member) => member.id === change.id)

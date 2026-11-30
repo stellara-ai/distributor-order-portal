@@ -147,7 +147,7 @@ const sendNotice = computed(() => ({
     <!-- Without a button to sit beside, under the strip, which already says it when the office has confirmed the order. -->
     <SendNotice v-if="!actionLabel && !order.changeClosed.value" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
     <!-- Where the person may only view: their role there; nothing below can be added or sent. -->
-    <p v-if="!order.may.value.place" class="flex items-center gap-2 bg-well px-4 py-2.5 text-sm font-semibold" role="status"><AppIcon name="lock" :size="18" /><span>{{ t('order.viewOnly') }}</span></p>
+    <p v-if="!order.may.value.place" class="bg-well px-4 py-2.5 text-sm font-semibold desk:px-8" role="status"><span class="mx-auto flex max-w-[88rem] items-center gap-2"><AppIcon name="lock" :size="18" />{{ t('order.viewOnly') }}</span></p>
     <p v-else-if="!online && !send.locked.value" class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting" role="status">
       <AppIcon name="offline" :size="20" /><span>{{ t('order.offline') }}</span>
     </p>
@@ -162,7 +162,7 @@ const sendNotice = computed(() => ({
     <div
       class="mx-auto w-full max-w-[88rem] flex-1 pt-4 max-sm:pt-0 desk:px-8"
       :class="
-        actionLabel || $slots.aside
+        (actionLabel && order.may.value.place) || $slots.aside
           ? 'pb-6 desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 wide:grid-cols-[minmax(0,1fr)_26rem] wide:gap-12 desk:pb-12'
           : 'pb-12'
       "
@@ -170,7 +170,7 @@ const sendNotice = computed(() => ({
       <main class="@container/olist min-w-0">
         <slot />
       </main>
-      <aside v-if="actionLabel || $slots.aside" class="hidden desk:block">
+      <aside v-if="(actionLabel && order.may.value.place) || $slots.aside" class="hidden desk:block">
         <!--
           A screen without a next step may put its own panel here, such as the past order it has open.
           The column then fits the window: that panel scrolls inside, and only a very short window scrolls the column.
@@ -181,7 +181,7 @@ const sendNotice = computed(() => ({
         >
           <slot name="aside" />
           <OrderSummaryPanel
-            v-if="actionLabel"
+            v-if="actionLabel && order.may.value.place"
             class="shrink-0"
             :order="inHand"
             :location="order.location.value?.name"

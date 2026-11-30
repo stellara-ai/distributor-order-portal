@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 
-import type { AppPart } from '@core/permissions'
+import type { AppPart, Permission } from '@core/permissions'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -8,6 +8,8 @@ declare module 'vue-router' {
     public?: boolean
     /** Opens only for someone whose permissions open one of these parts of the app; anyone else goes home. */
     opens?: readonly AppPart[]
+    /** Also needs this one permission: a page of one role, client or route. */
+    needs?: Permission
   }
 }
 

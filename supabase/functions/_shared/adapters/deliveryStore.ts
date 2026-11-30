@@ -52,7 +52,7 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
     async clientName(locationId) {
       const place = rowsOf('the location', z.object({ client_id: z.string() }).nullable(), await asPerson.from('locations').select('client_id').eq('id', locationId).maybeSingle())
       if (!place) return undefined
-      const result = await asPerson.from('memberships').select('name').eq('user_id', userId).eq('client_id', place.client_id).eq('role', 'client').is('removed_at', null).maybeSingle()
+      const result = await asPerson.from('memberships').select('name').eq('user_id', userId).eq('client_id', place.client_id).is('removed_at', null).maybeSingle()
       return rowsOf('the membership', z.object({ name: z.string() }).nullable(), result)?.name
     },
     async keepImage(path, { bytes, type }) {
