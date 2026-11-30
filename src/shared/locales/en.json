@@ -911,9 +911,10 @@
       "nameTaken": "Another route has that name.",
       "notSaved": "Not saved. Try again.",
       "notFound": "This route no longer exists.",
-      "edit": "Edit",
+      "edit": "Edit route",
       "whichRoute": "Which route?",
-      "back": "Routes"
+      "back": "Routes",
+      "editHint": "Rename it, change its driver, or delete it."
     }
   },
   "install": {

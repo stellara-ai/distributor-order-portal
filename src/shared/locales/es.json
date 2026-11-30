@@ -911,9 +911,10 @@
       "nameTaken": "Otra ruta ya tiene ese nombre.",
       "notSaved": "No se guardó. Intente de nuevo.",
       "notFound": "Esta ruta ya no existe.",
-      "edit": "Editar",
+      "edit": "Editar ruta",
       "whichRoute": "¿Qué ruta?",
-      "back": "Rutas"
+      "back": "Rutas",
+      "editHint": "Cambie el nombre, el chofer o elimínela."
     }
   },
   "install": {
