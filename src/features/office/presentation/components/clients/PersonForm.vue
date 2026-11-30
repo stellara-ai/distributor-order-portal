@@ -1,23 +1,30 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
-import type { ClientPerson } from '../../../model/clients'
+import type { ClientPerson, PersonRoleChoice } from '../../../model/clients'
 import SettingChoice from '../settings/SettingChoice.vue'
+import PersonRoles from './PersonRoles.vue'
 
 /**
  * Adding one of a client's people, who signs in to order, or changing one: name, email (only when
  * adding), phone, the language of their emails (only when adding), and which of the client's
- * locations they order for: all, or the ones ticked. Removing is at the bottom, in red, and takes a
- * second tap.
+ * locations they order for: all, or the ones ticked; their role, and another at any of those
+ * locations. Removing is at the bottom, in red, and takes a second tap.
  */
-const props = defineProps<{ locations: { id: string; name: string }[]; saving: boolean; error?: string }>()
+const props = defineProps<{
+  locations: { id: string; name: string }[]
+  /** The roles a client's person may hold; the first is a new person's. */
+  roles: { id: string; name: string; about: string }[]
+  saving: boolean
+  error?: string
+}>()
 const emit = defineEmits<{
-  invite: [person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }]
-  change: [change: { id: string; name: string; phone: string; all: boolean; locations: string[]; remove: boolean }]
+  invite: [person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }, roles: PersonRoleChoice]
+  change: [change: { id: string; name: string; phone: string; all: boolean; locations: string[]; remove: boolean }, roles: PersonRoleChoice]
 }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
@@ -31,6 +38,16 @@ const all = ref(true)
 const chosen = ref<string[]>([])
 const removing = ref(false)
 const missing = ref(false)
+const roleId = ref('')
+const locationRoles = ref<Record<string, string>>({})
+/** The locations they order for, as chosen now. */
+const places = computed(() => (all.value ? props.locations : props.locations.filter((place) => chosen.value.includes(place.id))))
+function setLocationRole(locationId: string, role: string | null) {
+  const next = { ...locationRoles.value }
+  if (role) next[locationId] = role
+  else delete next[locationId]
+  locationRoles.value = next
+}
 
 function open(person?: ClientPerson) {
   editing.value = person
@@ -40,6 +57,8 @@ function open(person?: ClientPerson) {
   language.value = person?.language ?? 'es'
   all.value = person?.all ?? props.locations.length <= 1
   chosen.value = [...(person?.locations ?? [])]
+  roleId.value = person?.roleId ?? props.roles[0]?.id ?? ''
+  locationRoles.value = { ...(person?.locationRoles ?? {}) }
   removing.value = false
   missing.value = false
   sheet.value?.open()
@@ -56,9 +75,11 @@ function submit() {
     missing.value = true
     return
   }
-  const places = { all: all.value, locations: all.value ? [] : chosen.value }
-  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, ...places, remove: false })
-  else emit('invite', { name: name.value, email: email.value, phone: phone.value, language: language.value, ...places })
+  const where = { all: all.value, locations: all.value ? [] : chosen.value }
+  // Another role only where they still order.
+  const roles = { roleId: roleId.value, locationRoles: Object.fromEntries(places.value.flatMap((place) => (locationRoles.value[place.id] ? [[place.id, locationRoles.value[place.id]!]] : []))) }
+  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, ...where, remove: false }, roles)
+  else emit('invite', { name: name.value, email: email.value, phone: phone.value, language: language.value, ...where }, roles)
 }
 const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
 </script>
@@ -107,6 +128,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         </ul>
         <p v-if="missing" class="mt-1.5 text-sm font-semibold text-problem" role="alert">{{ t('businessSettings.clients.chooseOne') }}</p>
       </div>
+      <PersonRoles :key="editing?.id ?? 'new'" :roles="roles" :places="places" :role-id="roleId" :location-roles="locationRoles" @role="roleId = $event" @location-role="setLocationRole" />
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
       <AsyncButton type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :busy="saving" :label="editing ? t('businessSettings.clients.save') : t('businessSettings.clients.addPerson')" :busy-label="t('common.saving')" />
       <button
@@ -114,7 +136,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         type="button"
         class="pressable min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint"
         :disabled="saving"
-        @click="removing ? emit('change', { id: editing.id, name, phone, all, locations: chosen, remove: true }) : (removing = true)"
+        @click="removing ? emit('change', { id: editing.id, name, phone, all, locations: chosen, remove: true }, { roleId, locationRoles: {} }) : (removing = true)"
       >
         {{ removing ? t('businessSettings.clients.removeAgain') : t('businessSettings.clients.remove') }}
       </button>

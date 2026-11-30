@@ -83,7 +83,8 @@ export function createClientStore(caller: Caller): ClientStore {
           ...(row.phone ? { phone: row.phone } : {}),
           language: row.language,
           all: row.all_locations,
-          locations: row.membership_locations.map((place) => place.location_id),
+          // Ordering for all of them, a row names a location only for another role there.
+          locations: row.all_locations ? [] : row.membership_locations.map((place) => place.location_id),
           roleId: row.role_id,
           locationRoles: Object.fromEntries(row.membership_locations.flatMap((place) => (place.role_id ? [[place.location_id, place.role_id]] : []))),
         })),

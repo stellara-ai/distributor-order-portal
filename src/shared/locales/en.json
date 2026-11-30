@@ -1061,7 +1061,6 @@
       "nameTaken": "Another role has that name.",
       "notFound": "This role no longer exists.",
       "role": "Role",
-      "otherHere": "Another role here",
       "ownRole": "Their own role",
       "back": "Roles",
       "saved": "Saved",
@@ -1080,7 +1079,8 @@
       "discard": "Discard",
       "unsaved": "Unsaved changes",
       "leaveTitle": "Discard your changes?",
-      "leaveKeep": "Keep editing"
+      "leaveKeep": "Keep editing",
+      "otherAt": "A different role at one location"
     }
   },
   "install": {

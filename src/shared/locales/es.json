@@ -1061,7 +1061,6 @@
       "nameTaken": "Ya hay un rol con ese nombre.",
       "notFound": "Este rol ya no existe.",
       "role": "Rol",
-      "otherHere": "Otro rol aquí",
       "ownRole": "Su propio rol",
       "back": "Roles",
       "saved": "Guardado",
@@ -1080,7 +1079,8 @@
       "discard": "Descartar",
       "unsaved": "Cambios sin guardar",
       "leaveTitle": "¿Descartar los cambios?",
-      "leaveKeep": "Seguir editando"
+      "leaveKeep": "Seguir editando",
+      "otherAt": "Otro rol en un local"
     }
   },
   "install": {

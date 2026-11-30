@@ -34,6 +34,12 @@ export interface ClientPerson {
   locationRoles: Record<string, string>
 }
 
+/** A client's person's role, and another at some of their locations, as chosen on their form. */
+export interface PersonRoleChoice {
+  roleId: string
+  locationRoles: Record<string, string>
+}
+
 /** One client's page: its own details, its locations and its people. */
 export interface ClientDetail {
   client: { id: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }
