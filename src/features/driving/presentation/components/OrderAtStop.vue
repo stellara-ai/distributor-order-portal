@@ -5,6 +5,7 @@ import { type RouteLocationRaw, RouterLink } from 'vue-router'
 
 import { changedSinceLoaded, isLoaded } from '@core/pickList'
 import AppIcon from '@/shared/AppIcon.vue'
+import ProductThumb from '@/shared/ProductThumb.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
@@ -22,6 +23,8 @@ const props = defineProps<{
   /** The person may invoice it here. */
   mayInvoice: boolean
   invoicing: boolean
+  /** Each product's photo by its id; absent when the business shows no photos. */
+  photos?: Record<string, string>
 }>()
 const emit = defineEmits<{ invoice: [] }>()
 
@@ -40,6 +43,7 @@ const lines = computed(() => props.order.lines.filter((line) => line.quantity > 
     <ul class="divide-y divide-line">
       <li v-for="line in lines" :key="line.id" class="flex items-center gap-3 px-3 py-3">
         <span class="tabular min-w-14 shrink-0 text-right text-[1.75rem] leading-none font-bold">{{ format.quantity(line.quantity) }}</span>
+        <ProductThumb v-if="photos" :src="line.productId ? photos[line.productId] : undefined" />
         <span class="min-w-0 flex-1">
           <span class="block text-lg leading-snug font-semibold [overflow-wrap:anywhere]">{{ line.name[lang] }}</span>
           <span class="block text-muted">{{ line.productId === undefined ? t('drive.load.special') : line.unit?.[lang] }}</span>

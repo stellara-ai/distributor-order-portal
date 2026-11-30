@@ -22,7 +22,7 @@ import SearchPlaceholder from '../components/SearchPlaceholder.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
-import { useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
+import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
@@ -211,6 +211,8 @@ function onKey(event: KeyboardEvent) {
 
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+/** Each product's photo beside its line, unless the business turned them off. */
+const photos = useLinePhotos()
 </script>
 
 <template>
@@ -283,6 +285,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       <aside class="flex min-h-0 flex-col overflow-hidden border-l border-line" :aria-label="t('office.openOrder')">
         <div v-if="selected" class="scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 pr-[calc(1.5rem-var(--scroll-lane))] pl-6 [scrollbar-gutter:stable] wider:py-6 wider:pr-[calc(2rem-var(--scroll-lane))] wider:pl-8">
           <OrderDetail
+            :photos="photos"
             :order="selected"
             :delivery-label="office.deliveryLabel(selected.deliveryDate)"
             :today="office.today.value"

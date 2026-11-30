@@ -19,6 +19,7 @@ const branding = z.object({
   iconPath: z.string().optional(),
   wordmarkPath: z.string().optional(),
   wordmarkDarkPath: z.string().optional(),
+  productPhotos: z.boolean().optional(),
 })
 const businessRow = z.object({
   id: z.string(),

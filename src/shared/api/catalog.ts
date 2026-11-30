@@ -2,10 +2,7 @@ import * as z from 'zod'
 
 import type { Catalog } from '../catalogTypes'
 import { api } from './client'
-
-const PHOTO_LINK_SECONDS = 3600
-/** A link is given out again until ten minutes before it ends, so a list read again does not load its photos again. */
-const PHOTO_REUSE_MS = (PHOTO_LINK_SECONDS - 600) * 1000
+import { createPhotoLinks } from './productPhotos'
 
 const locationRow = z.object({ business_id: z.string(), price_list_id: z.string().nullable(), clients: z.object({ price_list_id: z.string().nullable() }) })
 const categoryRows = z.array(z.object({ id: z.string(), name_en: z.string(), name_es: z.string() }))
@@ -44,16 +41,7 @@ export async function allRows(what: string, page: (from: number, to: number) => 
 
 /** Reads a location's catalog at its own prices, or its client's. Keeps the photo links it was given. */
 export function createCatalogReader(now: () => number = Date.now) {
-  const links = new Map<string, { url: string; until: number }>()
-
-  async function photoLinks(paths: string[]): Promise<void> {
-    const wanted = paths.filter((path) => (links.get(path)?.until ?? 0) <= now())
-    if (wanted.length === 0) return
-    const { data, error } = await api().storage.from('product-photos').createSignedUrls(wanted, PHOTO_LINK_SECONDS)
-    // A list without photos still takes an order.
-    if (error) return console.error('Reading the product photos failed', error)
-    for (const { path, signedUrl } of data) if (path && signedUrl) links.set(path, { url: signedUrl, until: now() + PHOTO_REUSE_MS })
-  }
+  const photoLinks = createPhotoLinks(now)
 
   return async (locationId: string): Promise<Catalog> => {
     const { data, error } = await api().from('locations').select('business_id, price_list_id, clients (price_list_id)').eq('id', locationId).single()
@@ -81,12 +69,12 @@ export function createCatalogReader(now: () => number = Date.now) {
           ),
     ])
     const listed = productRows.parse(products)
-    await photoLinks(listed.flatMap(({ photo_path: path }) => (path ? [path] : [])))
+    const links = await photoLinks(listed.flatMap(({ photo_path: path }) => (path ? [path] : [])))
     const priceOf = new Map(priceRows.parse(prices).map((row) => [row.product_id, row.price_cents]))
     return {
       categories: categoryRows.parse(categories).map(({ id, name_en: en, name_es: es }) => ({ id, name: { en, es } })),
       products: listed.map((row) => {
-        const photo = row.photo_path ? links.get(row.photo_path)?.url : undefined
+        const photo = row.photo_path ? links.get(row.photo_path) : undefined
         return {
           id: row.id,
           name: { en: row.name_en, es: row.name_es },

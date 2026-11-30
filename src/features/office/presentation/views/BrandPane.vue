@@ -11,6 +11,7 @@ import type { SettingEdit } from '../../model/settings'
 import BrandPreview from '../components/settings/BrandPreview.vue'
 import { hasSolidBackground } from '@/shared/imageTransparency'
 import ImageSlot from '../components/settings/ImageSlot.vue'
+import SettingChoice from '../components/settings/SettingChoice.vue'
 import SettingRow from '../components/settings/SettingRow.vue'
 import SettingText from '../components/settings/SettingText.vue'
 import UseDefault from '../components/settings/UseDefault.vue'
@@ -118,6 +119,17 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
         <SettingText id="brand-app-name" class="max-w-56" :value="text('brand.appName') ?? ''" :placeholder="appShortName(text('business.name') ?? '')" @save="emit('save', [{ key: 'brand.appName', value: $event }])" />
         <UseDefault v-if="text('brand.appName')" @clear="clear('brand.appName')" />
       </div>
+    </SettingRow>
+    <SettingRow :label="t('businessSettings.brand.productPhotos')" :hint="t('businessSettings.brand.productPhotosHint')" :saved="saved === 'brand.productPhotos'" :error="errors['brand.productPhotos']">
+      <SettingChoice
+        :label="t('businessSettings.brand.productPhotos')"
+        :options="[
+          { value: 'on', label: t('businessSettings.on') },
+          { value: 'off', label: t('businessSettings.off') },
+        ]"
+        :value="get('brand.productPhotos') === false ? 'off' : 'on'"
+        @choose="emit('save', [{ key: 'brand.productPhotos', value: $event === 'on' }])"
+      />
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.logo')" :hint="t('businessSettings.brand.logoHint')" :saved="saved === 'brand.logo' || saved === 'brand.logoDark'" :error="errorFor('logo', 'logoDark')" :warning="solidWarning('logo', 'logoDark')">
       <div class="flex flex-wrap gap-x-6 gap-y-4">

@@ -77,6 +77,8 @@ export interface OfficeSource {
   listRoutes(): Promise<RouteBook>
   /** Makes one change to the routes; a new route gives its id. Throws a `RefusedError` (`name_taken` for a name in use). */
   changeRoutes(change: RouteChange): Promise<string | undefined>
+  /** Each product's photo by its id, for the order's lines. A product without a photo is left out. */
+  productPhotos(): Promise<Record<string, string>>
   /** The business's clients, with how many locations and people each has. */
   listClients(): Promise<ClientSummary[]>
   /** One client's details, locations and people. */

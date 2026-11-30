@@ -7,6 +7,7 @@ import * as z from 'zod'
 import { placeOf } from '@/shared/api/business'
 import { allRows, createCatalogReader } from '@/shared/api/catalog'
 import { api } from '@/shared/api/client'
+import { createProductPhotoReader } from '@/shared/api/productPhotos'
 import { fileLink } from '@/shared/api/files'
 import { onRowsChanged } from '@/shared/api/live'
 import { readOrderHistory } from '@/shared/api/orderHistory'
@@ -221,6 +222,10 @@ export function createSupabaseOffice(): OfficeSource {
       const action = { save: 'saveRoute', remove: 'removeRoute', stops: 'setRouteStops', dayDriver: 'setDayDriver', dayStop: 'moveStopForDay' }[kind]
       return savedRoute.parse(await callUseCase('settings', action, input)).id
     },
+    productPhotos: (() => {
+      const read = createProductPhotoReader()
+      return () => read()
+    })(),
     listClients: async () => clientSummaries.parse(await callUseCase('settings', 'listClients', {})),
     getClient: async (id) => clientDetail.parse(await callUseCase('settings', 'clientDetail', { id })),
     async changeClients(change) {

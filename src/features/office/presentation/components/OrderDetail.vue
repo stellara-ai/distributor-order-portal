@@ -2,7 +2,6 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { lineAmount } from '@core/money'
 import { canChangeOrder, canPriceLine } from '@core/orderChanges'
 import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
@@ -12,7 +11,6 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { withSubstitutes } from '@/shared/lineOrder'
 import { quantityColumn } from '@/shared/quantityColumn'
-import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import type { OfficeOrder } from '../../model'
 import type { LineEditing } from '../../model/lines'
 import { orderFlags } from './inbox'
@@ -20,6 +18,7 @@ import CancelAsked from './CancelAsked.vue'
 import type { DayMove } from './dayMove'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import DeliveryNotice from './DeliveryNotice.vue'
+import DetailLine from './DetailLine.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderFoot from './OrderFoot.vue'
 import OrderFlags from './OrderFlags.vue'
@@ -47,6 +46,8 @@ const props = defineProps<{
   records?: readonly HistoryRecord[]
   /** Its recorded steps are being read: the history waits for them, so no step appears on its own later. */
   historyLoading?: boolean
+  /** Each product's photo by its id, when the business shows them; none, and the lines have no photos. */
+  photos?: Record<string, string>
   /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). */
   place?: { at: number; total: number }
 }>()
@@ -156,47 +157,7 @@ function rowKey(row: EditorLine): string {
         line is crossed out with its reason. The keyboard moves between lines with the arrows.
       -->
       <li v-for="row in rows" :key="rowKey(row)" class="border-b border-line last:border-b-0">
-        <component
-          :is="row.opens ? 'button' : 'div'"
-          :type="row.opens ? 'button' : undefined"
-          :data-line="row.opens ? '' : undefined"
-          :data-needs-look="row.opens && row.unitPrice === null && row.quantity > 0 ? '' : undefined"
-          :style="{ gridTemplateColumns: columns }"
-          class="grid w-full items-baseline gap-x-3 px-3 py-3 max-sm:px-2 max-sm:py-2 wider:py-3.5 text-left"
-          :class="[
-            row.opens ? 'cursor-pointer rounded-lg transition-colors duration-150 hover:bg-well active:bg-tap focus-visible:outline-2 focus-visible:-outline-offset-2' : '',
-            row.unitPrice === null && row.quantity > 0 ? 'bg-waiting-tint/60' : '',
-          ]"
-          :aria-label="row.opens ? t('office.changeLine', { product: row.name }) : undefined"
-          @click="row.opens && editor?.open(row)"
-        >
-          <span class="tabular text-right">
-            <span class="block text-lg font-semibold" :class="row.quantity === 0 ? 'text-muted' : 'text-brand-text'">
-              {{ format.quantity(row.quantity) }}
-            </span>
-            <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
-          </span>
-          <span class="min-w-0">
-            <span class="block font-figure [overflow-wrap:anywhere]" :class="row.quantity === 0 ? 'text-muted line-through' : ''">
-              {{ row.name }}
-            </span>
-            <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span class="text-sm text-muted">
-                <!-- The dot stays with the price when it goes to a second line. -->
-                {{ row.unit ?? t('office.notInCatalog') }}
-                <span v-if="row.unitPrice !== null" class="whitespace-nowrap">{{ t('order.summary.separator').trim() }} {{ format.money(row.unitPrice) }}</span>
-              </span>
-              <span
-                v-if="row.quantity > 0"
-                class="tabular ml-auto font-figure"
-                :class="row.unitPrice === null ? 'text-waiting' : ''"
-              >
-                {{ row.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(row.unitPrice, row.quantity)) }}
-              </span>
-            </span>
-            <LineChangeFlag v-if="row.change || row.added" :change="row.change" :added="row.added" :instead="row.instead" class="mt-1" />
-          </span>
-        </component>
+        <DetailLine :row="row" :columns="columns" :photo="photos ? (row.target.kind === 'product' ? (photos[row.target.productId] ?? '') : '') : undefined" @open="editor?.open(row)" />
       </li>
     </ul>
 
@@ -212,6 +173,6 @@ function rowKey(row: EditorLine): string {
 
     <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" />
 
-    <LineEditor ref="editor" :order="order" :editing="editing" />
+    <LineEditor ref="editor" :order="order" :editing="editing" :show-photos="photos !== undefined" />
   </article>
 </template>

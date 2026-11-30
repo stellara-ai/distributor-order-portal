@@ -875,7 +875,9 @@
       "tooLightForLinks": "Too light to mark tabs and links, which keep the main color. The top bar uses it.",
       "sampleTab": "Your usual",
       "sampleOtherTab": "All",
-      "sampleLink": "View invoice"
+      "sampleLink": "View invoice",
+      "productPhotos": "Product photos",
+      "productPhotosHint": "A small photo beside each product on the office, driver and customer screens."
     },
     "routes": {
       "add": "Add route",

@@ -371,3 +371,15 @@ export function useClientChange() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }
+
+/**
+ * The products' photos for the order's lines, when the business shows them (on unless turned off in
+ * Negocio, Aspecto). Links last an hour, so they are read again after 45 minutes.
+ */
+export function useLinePhotos() {
+  const source = useOfficeSource()
+  const session = useOfficeSessionQuery()
+  const shown = computed(() => session.data.value !== undefined && session.data.value.brand?.productPhotos !== false)
+  const photos = useQuery({ queryKey: [root, source.key, 'product-photos'], queryFn: () => source.productPhotos(), enabled: shown, staleTime: 45 * 60_000 })
+  return computed(() => (shown.value ? (photos.data.value ?? {}) : undefined))
+}

@@ -18,6 +18,7 @@ import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import type { OfficeOrder } from '../../model'
 import { useLineEditing } from './useLineEditing'
+import { useLinePhotos } from '../../data/queries'
 import { useOffice } from './useOffice'
 
 /**
@@ -73,6 +74,8 @@ async function moveDay(order: OfficeOrder, day: IsoDate) {
 }
 /** While the orders load, the bottom bar shows grey shapes where the total and the main button will be. */
 const barLoading = useShownAfter(() => office.region.value.state === 'loading')
+/** Each product's photo beside its line, unless the business turned them off. */
+const photos = useLinePhotos()
 </script>
 
 <template>
@@ -102,6 +105,7 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
         >
           <template #default="{ item, active }">
             <OrderDetail
+              :photos="photos"
               class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
               :order="item"
               :delivery-label="office.deliveryLabel(item.deliveryDate)"

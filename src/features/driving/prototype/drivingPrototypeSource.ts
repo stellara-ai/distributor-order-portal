@@ -102,6 +102,7 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
       await reached()
       stopOrders.set(day, [...new Set(locations)])
     },
+    productPhotos: async () => Object.fromEntries(catalog.products.flatMap((product) => (product.photo ? [[product.id, product.photo]] : []))),
     async invoiceOrder(reference, revision) {
       await reached()
       const order = live().find((item) => item.reference === reference)

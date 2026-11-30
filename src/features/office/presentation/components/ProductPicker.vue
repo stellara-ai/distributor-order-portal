@@ -7,6 +7,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { matchesSearch } from '@/shared/productSearch'
+import ProductThumb from '@/shared/ProductThumb.vue'
 import SearchField from '@/shared/SearchField.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 
@@ -14,6 +15,8 @@ import SheetDialog from '@/shared/SheetDialog.vue'
 const props = defineProps<{
   title: string
   products: Product[] | undefined
+  /** Each product shows its photo, small, before its name. */
+  showPhotos?: boolean
   failed: boolean
   /** Already on the order: not offered again, and only listed, last, when searched for. */
   taken: ReadonlySet<string>
@@ -96,6 +99,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
               :disabled="taken.has(product.id)"
               @click="emit('pick', product)"
             >
+              <ProductThumb v-if="showPhotos" :src="product.photo" />
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold [overflow-wrap:anywhere]">{{ product.name[lang] }}</span>
                 <span class="block text-sm text-muted">{{ product.unit[lang] }}</span>

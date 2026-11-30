@@ -344,6 +344,7 @@ export function createOfficePrototypeSource(
     listPrinterEntries: () => call(() => printers),
     listRoutes: () => call(() => ({ ...routeBook, drivers: members.map(({ id, name }) => ({ id, name })) })),
     changeRoutes: (change) => call(() => changeRoutes(change), 400),
+    productPhotos: () => call(() => Object.fromEntries(book.dataset.catalog.products.flatMap((product) => (product.photo ? [[product.id, product.photo]] : [])))),
     listClients: () =>
       call(() => clientBook.map(({ client, locations, people }) => ({ id: client.id, name: client.name, active: client.active, locations: locations.length, people: people.length })).sort((a, b) => a.name.localeCompare(b.name))),
     getClient: (id) =>
