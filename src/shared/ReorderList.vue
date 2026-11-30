@@ -11,8 +11,12 @@ import AppIcon from '@/shared/AppIcon.vue'
  * on the whole screen while it holds a stop, so letting go anywhere, at any moment, always lets go:
  * a stop moved past its neighbour can lose the finger on a phone, and would otherwise stay held.
  */
-const props = defineProps<{ items: { id: string; name: string; detail: string }[] }>()
-const emit = defineEmits<{ reorder: [ids: string[]] }>()
+const props = defineProps<{
+  items: { id: string; name: string; detail: string }[]
+  /** Each stop's name can be pressed, for what else can be done with it. */
+  choosable?: boolean
+}>()
+const emit = defineEmits<{ reorder: [ids: string[]]; choose: [id: string] }>()
 const { t } = useI18n()
 
 const order = ref(props.items.map((item) => item.id))
@@ -121,10 +125,16 @@ function letGo(event: PointerEvent) {
         <AppIcon name="grip" :size="26" />
       </button>
       <span class="tabular w-7 shrink-0 text-center text-lg font-bold text-brand-text">{{ index + 1 }}</span>
-      <span class="min-w-0 flex-1">
+      <component
+        :is="choosable ? 'button' : 'span'"
+        :type="choosable ? 'button' : undefined"
+        class="min-w-0 flex-1 text-left"
+        :class="choosable ? 'pressable -my-2 rounded-lg py-2 active:bg-tap' : ''"
+        @click="choosable && emit('choose', id)"
+      >
         <span class="block text-lg leading-snug font-semibold [overflow-wrap:anywhere]">{{ byId(id)?.name }}</span>
         <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ byId(id)?.detail }}</span>
-      </span>
+      </component>
       <button
         type="button"
         class="pressable flex size-12 shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap disabled:opacity-40"

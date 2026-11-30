@@ -1,5 +1,6 @@
 import { orderRow as savedOrder } from '@core/orderRows'
 import type { IsoDate } from '@core/ordering'
+import { onMyScreens } from '@core/routes'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
@@ -93,6 +94,15 @@ function orderFrom(row: z.infer<typeof orderRow>): DriveOrder {
   }
 }
 
+const stopsAnswer = z.object({ me: z.string(), routed: z.boolean(), everything: z.boolean(), mine: z.array(z.string()), unrouted: z.array(z.string()) })
+
+/** What the person signed in works on that day: their route's kitchens and those on no route, or everything. */
+async function myStops(business: string, day: IsoDate) {
+  const { data, error } = await api().rpc('my_stops', { p_business: business, p_day: day })
+  if (error) throw new Error(`Reading the day's stops failed: ${error.code}`)
+  return stopsAnswer.parse(data)
+}
+
 /** The driver's screens on the business's own data, read as the signed-in person: the office or a driver. */
 export function createSupabaseDriving(): DrivingSource {
   return {
@@ -130,14 +140,22 @@ export function createSupabaseDriving(): DrivingSource {
           .order('id')
           .range(from, to),
       )
-      return z.array(orderRow).parse(rows).map(orderFrom)
+      // Only the orders of the driver's route that day, and of kitchens on no route.
+      const stops = await myStops(business.id, day)
+      return z
+        .array(orderRow)
+        .parse(rows)
+        .map(orderFrom)
+        .filter((order) => onMyScreens(order.location.id, stops))
+        .map((order) => (stops.routed && stops.unrouted.includes(order.location.id) ? { ...order, location: { ...order.location, unrouted: true } } : order))
     },
     async setLoaded(items, loaded) {
       await callUseCase('orders', 'setLoaded', { items, loaded })
     },
     async getStopOrder(day) {
       const { business } = await placeOf('staff')
-      const { data, error } = await api().from('stop_orders').select('location_ids').eq('business_id', business.id).eq('day', day).maybeSingle()
+      const { me } = await myStops(business.id, day)
+      const { data, error } = await api().from('stop_orders').select('location_ids').eq('business_id', business.id).eq('day', day).eq('membership_id', me).maybeSingle()
       if (error) throw new Error(`Reading the stop order failed: ${error.code}`)
       return z.object({ location_ids: z.array(z.string()) }).nullable().parse(data)?.location_ids ?? []
     },

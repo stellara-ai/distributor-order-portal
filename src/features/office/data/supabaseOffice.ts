@@ -45,6 +45,14 @@ async function base64Of(file: File): Promise<string> {
   return btoa(text)
 }
 
+const routeBook = z.object({
+  routes: z.array(z.object({ id: z.string(), name: z.string(), driverId: z.string().nullable(), stops: z.array(z.string()) })),
+  dayDrivers: z.array(z.object({ routeId: z.string(), day: z.string(), driverId: z.string() })),
+  dayStops: z.array(z.object({ locationId: z.string(), day: z.string(), routeId: z.string() })),
+  drivers: z.array(z.object({ id: z.string(), name: z.string() })),
+  locations: z.array(z.object({ id: z.string(), name: z.string(), clientName: z.string() })),
+})
+const savedRoute = z.object({ id: z.string() }).partial().passthrough()
 const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), role: z.enum(['admin', 'driver']), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
@@ -200,6 +208,12 @@ export function createSupabaseOffice(): OfficeSource {
     },
     async removePrinter(id) {
       await callUseCase('settings', 'removePrinter', { id })
+    },
+    listRoutes: async () => routeBook.parse(await callUseCase('settings', 'listRoutes', {})),
+    async changeRoutes(change) {
+      const { kind, ...input } = change
+      const action = { save: 'saveRoute', remove: 'removeRoute', stops: 'setRouteStops', dayDriver: 'setDayDriver', dayStop: 'moveStopForDay' }[kind]
+      return savedRoute.parse(await callUseCase('settings', action, input)).id
     },
     async setBrandImage(kind, file) {
       await callUseCase('settings', 'setBrandImage', { kind, data: await base64Of(file) })

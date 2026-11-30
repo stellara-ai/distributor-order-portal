@@ -15,6 +15,7 @@ export function useSettingWords() {
     invoices: () => t('businessSettings.sections.invoices'),
     deliveries: () => t('businessSettings.sections.deliveries'),
     users: () => t('businessSettings.sections.users'),
+    routes: () => t('businessSettings.sections.routes'),
     printers: () => t('businessSettings.sections.printers'),
     signing: () => t('businessSettings.sections.signing'),
     clientsSee: () => t('businessSettings.sections.clientsSee'),
@@ -26,6 +27,7 @@ export function useSettingWords() {
     deliveries: () => t('businessSettings.about.deliveries'),
     brand: () => t('businessSettings.about.brand'),
     users: () => t('businessSettings.about.users'),
+    routes: () => t('businessSettings.about.routes'),
     printers: () => t('businessSettings.about.printers'),
   }
   const settings: Partial<Record<SettingKey, () => string>> = {
@@ -56,7 +58,7 @@ export function useSettingWords() {
     return Array.isArray(given) ? given.join(', ') : String(given)
   }
 
-  function summary(id: SectionId, get: (key: SettingKey) => unknown, lists: { people?: number; printer?: string } = {}): string {
+  function summary(id: SectionId, get: (key: SettingKey) => unknown, lists: { people?: number; printer?: string; routes?: { count: number; unrouted: number } } = {}): string {
     if (id === 'business') return typeof get('business.name') === 'string' ? (get('business.name') as string) : t('businessSettings.notSet')
     if (id === 'invoices') {
       const first = get('invoices.numbering') === 'per_client' ? t('businessSettings.invoices.perClient') : get('invoices.firstNumber') === undefined ? t('businessSettings.summary.noNumber') : t('businessSettings.summary.next', { number: get('invoices.firstNumber') })
@@ -70,6 +72,12 @@ export function useSettingWords() {
     }
     if (id === 'brand') return get('brand.primary') ? String(get('brand.primary')) : t('businessSettings.summary.defaultLook')
     if (id === 'users') return lists.people === undefined ? '' : t('businessSettings.summary.people', lists.people)
+    if (id === 'routes') {
+      const routes = lists.routes
+      if (!routes) return ''
+      if (routes.count === 0) return t('businessSettings.routes.summaryNone')
+      return routes.unrouted > 0 ? t('businessSettings.routes.summary', { routes: routes.count, unrouted: routes.unrouted }) : t('businessSettings.routes.summaryDone', { routes: routes.count })
+    }
     if (id === 'printers') {
       const auto = get('printers.automatic') ? t('businessSettings.summary.autoOn') : t('businessSettings.summary.autoOff')
       return lists.printer ? `${lists.printer} · ${auto}` : t('businessSettings.summary.noPrinter')

@@ -4,6 +4,7 @@ import * as z from 'zod'
 
 import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverEvent, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
+import { driversHearing, type Routing } from '../core/routes.ts'
 import { rowsOf } from './orderTables.ts'
 
 const event = z.enum(allEvents)
@@ -34,12 +35,37 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
   const read = async <T>(what: string, schema: z.ZodType<T>, query: PromiseLike<{ data: unknown; error: { code: string; message: string } | null }>) => rowsOf(what, schema, await query)
 
   /**
-   * The drivers who hear of an order. Every active driver for now; once routes exist (decided
-   * 2026-11-29), the driver of the route the order's kitchen is on that day, and every driver
-   * when it is on none.
+   * The drivers who hear of an order: the driver of its kitchen's route on its day (and on the day
+   * it moved from), or every driver when the kitchen is on no route or the business has no routes.
+   * Someone in the office who drives a route hears as a driver.
    */
-  const driversFor = (businessId: string) =>
-    read('the drivers', memberRows, asServer.from('memberships').select('id, role, language, email, phone, all_locations, membership_locations (location_id)').eq('business_id', businessId).eq('role', 'driver').is('removed_at', null))
+  async function driversFor(businessId: string, locationId: string, days: readonly (string | undefined)[]) {
+    const columns = 'id, role, language, email, phone, all_locations, membership_locations (location_id)'
+    const [drivers, routing] = await Promise.all([
+      read('the drivers', memberRows, asServer.from('memberships').select(columns).eq('business_id', businessId).eq('role', 'driver').is('removed_at', null)),
+      routingOf(businessId),
+    ])
+    const hearing = new Set(days.flatMap((day) => (day ? driversHearing(locationId, day, routing, drivers.map((driver) => driver.id)) : [])))
+    const others = [...hearing].filter((id) => !drivers.some((driver) => driver.id === id))
+    const office = others.length === 0 ? [] : await read('the office who drive', memberRows, asServer.from('memberships').select(columns).in('id', others).is('removed_at', null))
+    return [...drivers, ...office].filter((person) => hearing.has(person.id)).map((person) => ({ ...person, role: 'driver' as const }))
+  }
+
+  /** The business's routes, their stops, and the day's changes. */
+  async function routingOf(businessId: string): Promise<Routing> {
+    const [routes, stops, dayDrivers, dayStops] = await Promise.all([
+      read('the routes', z.array(z.object({ id: z.string(), name: z.string(), driver_id: z.string().nullable() })), asServer.from('routes').select('id, name, driver_id').eq('business_id', businessId)),
+      read('the routes’ stops', z.array(z.object({ location_id: z.string(), route_id: z.string(), position: z.number() })), asServer.from('route_stops').select('location_id, route_id, position').eq('business_id', businessId)),
+      read('the day’s drivers', z.array(z.object({ route_id: z.string(), day: z.string(), driver_id: z.string() })), asServer.from('route_day_drivers').select('route_id, day, driver_id').eq('business_id', businessId)),
+      read('the day’s stops', z.array(z.object({ location_id: z.string(), day: z.string(), route_id: z.string() })), asServer.from('route_day_stops').select('location_id, day, route_id').eq('business_id', businessId)),
+    ])
+    return {
+      routes: routes.map((route) => ({ id: route.id, name: route.name, driverId: route.driver_id })),
+      stops: stops.map((stop) => ({ locationId: stop.location_id, routeId: stop.route_id, position: stop.position })),
+      dayDrivers: dayDrivers.map((change) => ({ routeId: change.route_id, day: change.day, driverId: change.driver_id })),
+      dayStops: dayStops.map((change) => ({ locationId: change.location_id, day: change.day, routeId: change.route_id })),
+    }
+  }
 
   /** What goes on the truck for an order now, and what drivers were last told of it. */
   async function truckOf(orderId: string, day: string, wasDay: string | undefined, timeZone: string) {
@@ -78,7 +104,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
               .filter((member) => member.all_locations || member.membership_locations.some((place) => place.location_id === order.location_id))
           : []
         : driver
-          ? await driversFor(businessId)
+          ? await driversFor(businessId, order.location_id, [order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined])
           : await read('the office', memberRows, members.eq('role', 'admin'))
       const ids = people.map((person) => person.id)
 

@@ -25,6 +25,8 @@ defineProps<{
   chosen?: boolean
   /** When it was delivered, already written. */
   deliveredAt?: string
+  /** On no route: every driver sees it until the office places it. */
+  unrouted?: boolean
 }>()
 const { t } = useI18n()
 </script>
@@ -47,6 +49,7 @@ const { t } = useI18n()
       <span v-if="next" class="block text-sm font-bold text-brand-text uppercase">{{ t('drive.stops.next') }}</span>
       <span class="block text-xl leading-snug font-bold [overflow-wrap:anywhere]" :class="delivered ? 'text-muted' : ''">{{ name }}</span>
       <span class="block text-muted [overflow-wrap:anywhere]">{{ clientName }}</span>
+      <span v-if="unrouted" class="mt-0.5 inline-block rounded-md bg-key px-2 py-0.5 text-sm font-semibold text-muted">{{ t('drive.stops.unrouted') }}</span>
       <span v-if="street" class="block [overflow-wrap:anywhere]">{{ street }}</span>
       <span class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span v-if="time" class="font-semibold"><DeliveryTimeText :time="time" /></span>

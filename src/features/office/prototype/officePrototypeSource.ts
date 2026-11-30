@@ -15,6 +15,7 @@ import { createOrderBook } from '@/prototype/orderBook'
 import type { OfficeRequest, PastOrder, PastOrderLine } from '@/shared/orderTypes'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { OfficeSource } from '../data/source'
+import type { RouteBook, RouteChange } from '../model/routes'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
 import { prototypeInvoice } from './prototypeInvoice'
@@ -146,6 +147,42 @@ export function createOfficePrototypeSource(
     { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, role: 'admin', you: true },
     { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', role: 'driver', you: false },
   ]
+  // Two invented routes over the demo's kitchens; the rest are on no route, as a new business's would be.
+  const kitchens = book.dataset.officeLocations
+  let routeBook: RouteBook = {
+    routes: [
+      { id: 'north', name: 'North', driverId: 'marco', stops: kitchens.slice(0, 2).map((location) => location.id) },
+      { id: 'south', name: 'South', driverId: 'luis', stops: kitchens.slice(2, 4).map((location) => location.id) },
+    ],
+    dayDrivers: [],
+    dayStops: [],
+    drivers: [],
+    locations: kitchens.map((location) => ({ id: location.id, name: location.name, clientName: location.clientName })),
+  }
+  // What the use cases do: one route per kitchen, names unique, a day's change replaced or taken back.
+  function changeRoutes(change: RouteChange): string | undefined {
+    if (change.kind === 'save') {
+      const name = change.name.trim()
+      if (routeBook.routes.some((route) => route.id !== change.id && route.name.toLowerCase() === name.toLowerCase())) throw new RefusedError('invalid', 'name_taken')
+      const id = change.id ?? crypto.randomUUID()
+      const before = routeBook.routes.find((route) => route.id === id)
+      routeBook = { ...routeBook, routes: [...routeBook.routes.filter((route) => route.id !== id), { id, name, driverId: change.driverId, stops: before?.stops ?? [] }].sort((a, b) => a.name.localeCompare(b.name)) }
+      return id
+    }
+    if (change.kind === 'remove') {
+      routeBook = { ...routeBook, routes: routeBook.routes.filter((route) => route.id !== change.id), dayDrivers: routeBook.dayDrivers.filter((row) => row.routeId !== change.id), dayStops: routeBook.dayStops.filter((row) => row.routeId !== change.id) }
+    } else if (change.kind === 'stops') {
+      const wanted = [...new Set(change.locations)]
+      routeBook = { ...routeBook, routes: routeBook.routes.map((route) => (route.id === change.id ? { ...route, stops: wanted } : { ...route, stops: route.stops.filter((stop) => !wanted.includes(stop)) })) }
+    } else if (change.kind === 'dayDriver') {
+      const others = routeBook.dayDrivers.filter((row) => !(row.routeId === change.routeId && row.day === change.day))
+      routeBook = { ...routeBook, dayDrivers: change.driverId ? [...others, { routeId: change.routeId, day: change.day, driverId: change.driverId }] : others }
+    } else {
+      const others = routeBook.dayStops.filter((row) => !(row.locationId === change.locationId && row.day === change.day))
+      routeBook = { ...routeBook, dayStops: change.routeId ? [...others, { locationId: change.locationId, day: change.day, routeId: change.routeId }] : others }
+    }
+    return undefined
+  }
   let printers: PrinterEntry[] = [
     { id: 'front', name: 'Front office', email: 'front@print.example.com', isDefault: true },
     { id: 'warehouse', name: 'Warehouse', email: 'warehouse@print.example.com', isDefault: false },
@@ -251,6 +288,8 @@ export function createOfficePrototypeSource(
     inviteMember: (member) => call(() => invite(member), 500),
     changeMember: (change) => call(() => changeMember(change), 400),
     listPrinterEntries: () => call(() => printers),
+    listRoutes: () => call(() => ({ ...routeBook, drivers: members.map(({ id, name }) => ({ id, name })) })),
+    changeRoutes: (change) => call(() => changeRoutes(change), 400),
     savePrinter: (edit) => call(() => savePrinter(edit), 400),
     removePrinter: (id) => call(() => removePrinter(id), 400),
     async setBrandImage(kind, file) {

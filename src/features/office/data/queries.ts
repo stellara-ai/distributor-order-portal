@@ -10,6 +10,7 @@ import { UndoExpiredError } from '@core/orderStatus'
 
 import type { OfficeOrder } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
+import type { RouteChange } from '../model/routes'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
@@ -326,4 +327,22 @@ export function useBrandImage() {
 export function useBrandImageUrl(): (path: string) => string {
   const source = useOfficeSource()
   return (path) => source.brandImageUrl(path)
+}
+
+/** The routes, their stops and the day's changes, for Negocio, Rutas. */
+export function useRoutesQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'routes'], queryFn: () => source.listRoutes() })
+}
+
+/** One change to the routes: never retried on its own; the routes are read again after. */
+export function useRouteChange() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: RouteChange) => source.changeRoutes(change),
+    retry: 0,
+    onError: (error) => console.error('Saving the route failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'routes'] }),
+  })
 }
