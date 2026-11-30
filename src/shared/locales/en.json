@@ -314,7 +314,7 @@
       "keep": "Keep order",
       "cancel": "Cancel order",
       "title": "Cancel order {reference}?",
-      "body": "This cannot be undone. The kitchen will see it as Canceled.",
+      "body": "This cannot be undone. The customer will see it as Canceled.",
       "failed": "Not saved. Try again.",
       "linesWait": "Answer before changing its lines."
     },
@@ -373,7 +373,7 @@
       "add": "Add",
       "chooseSubstitute": "Choose substitute",
       "insteadOf": "Instead of {product}",
-      "ordered": "The chef ordered {quantity}",
+      "ordered": "The customer ordered {quantity}",
       "quantity": "Quantity",
       "unitPrice": "Price per unit",
       "amount": "Amount",
@@ -442,8 +442,8 @@
     "confirmWithoutPrice": "Invoice, no price",
     "deliveryTimes": {
       "title": "Delivery times",
-      "intro": "The times chefs may ask for when they order. They always choose a day; a time is optional.",
-      "none": "Nothing is on: chefs choose only the day.",
+      "intro": "The times customers may ask for when they order. They always choose a day; a time is optional.",
+      "none": "Nothing is on: customers choose only the day.",
       "from": "From",
       "to": "To",
       "exactHint": "Any half hour between these times.",
@@ -525,7 +525,7 @@
     "note": "Invented products and prices. Not in production builds.",
     "screensLabel": "Screens",
     "screens": {
-      "chef": "Chef",
+      "chef": "Customer",
       "office": "Office"
     }
   },
@@ -608,7 +608,7 @@
     "roles": {
       "admin": "Office",
       "driver": "Driver",
-      "client": "Chef"
+      "client": "Customer"
     },
     "loading": "Loading…",
     "noAccess": "No business has given you access yet.",
@@ -731,7 +731,7 @@
       "users": "Who works in your office and who drives.",
       "printers": "Where invoices print, by email.",
       "brand": "Your colors, logo and app icon.",
-      "routes": "Each route is the kitchens one driver delivers to. A driver sees and hears of their route's orders."
+      "routes": "Each route is the locations one driver delivers to. A driver sees and hears of their route's orders."
     },
     "summary": {
       "next": "Next {number}",
@@ -836,7 +836,7 @@
       "copied": "Copied",
       "lastOffice": "The office needs at least one person.",
       "already": "This person is already in the business with another role.",
-      "chefsHint": "Chefs are added on their client’s page."
+      "chefsHint": "Each client's people are added on that client's page."
     },
     "brand": {
       "preview": "Preview",
@@ -882,15 +882,15 @@
       "noDriver": "No driver",
       "stopsCount": "{n} stop | {n} stops",
       "unroutedTitle": "On no route",
-      "unroutedHint": "Every driver sees these kitchens' orders until they're on a route.",
+      "unroutedHint": "Every driver sees these locations' orders until they're on a route.",
       "addToRoute": "Add to a route",
       "empty": "No routes yet. Every driver sees every order.",
       "summary": "{routes} routes · {unrouted} on no route",
       "summaryDone": "{routes} routes",
       "summaryNone": "No routes",
       "stops": "Stops",
-      "addStop": "Add kitchen",
-      "pickKitchen": "Add a kitchen",
+      "addStop": "Add location",
+      "pickKitchen": "Add a location",
       "onRoute": "On {route}",
       "noStops": "No stops yet.",
       "forADay": "For one day",
@@ -900,20 +900,21 @@
       "day": "Day",
       "toRoute": "To route",
       "drives": "{driver} drives",
-      "movedOut": "{kitchen} goes on {route}",
-      "movedIn": "{kitchen} comes on this route",
+      "movedOut": "{location} goes on {route}",
+      "movedIn": "{location} comes on this route",
       "takeBack": "Undo",
       "save": "Save",
       "newTitle": "New route",
       "editTitle": "Edit route",
       "remove": "Remove route",
-      "removeAgain": "Tap again: its kitchens go on no route",
+      "removeAgain": "Tap again: its locations go on no route",
       "nameTaken": "Another route has that name.",
       "notSaved": "Not saved. Try again.",
       "notFound": "This route no longer exists.",
-      "edit": "Edit",
+      "edit": "Edit route",
       "whichRoute": "Which route?",
-      "back": "Routes"
+      "back": "Routes",
+      "editHint": "Rename it, change its driver, or delete it."
     }
   },
   "install": {
@@ -947,7 +948,7 @@
       },
       "events": {
         "order_new": "New order",
-        "order_changed_by_chef": "Chef's change",
+        "order_changed_by_chef": "Customer's change",
         "cancel_requested": "Cancel asked",
         "order_not_invoiced": "Not invoiced in time",
         "delivery_signed": "Delivery signed",

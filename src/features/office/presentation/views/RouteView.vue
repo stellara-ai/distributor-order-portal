@@ -58,7 +58,7 @@ const changes = computed(() => [
     .map((row) => ({
       key: `stop:${row.locationId}:${row.day}`,
       day: sayDay(row.day),
-      said: row.routeId === props.routeId ? t('businessSettings.routes.movedIn', { kitchen: kitchen(row.locationId)?.name ?? '' }) : t('businessSettings.routes.movedOut', { kitchen: kitchen(row.locationId)?.name ?? '', route: routeName(row.routeId) }),
+      said: row.routeId === props.routeId ? t('businessSettings.routes.movedIn', { location: kitchen(row.locationId)?.name ?? '' }) : t('businessSettings.routes.movedOut', { location: kitchen(row.locationId)?.name ?? '', route: routeName(row.routeId) }),
     })),
 ])
 
@@ -89,15 +89,17 @@ const otherRoutes = computed(() => (book.value?.routes ?? []).filter((item) => i
       <AsyncRegion :region="region" shape="form" @retry="retry">
         <p v-if="!route" class="py-10 text-center text-muted">{{ t('businessSettings.routes.notFound') }}</p>
         <template v-else>
-          <div class="ui-card flex items-center gap-3 rounded-lg px-4 py-3">
+          <!-- The route's name and driver, pressed as a whole to rename it, change its driver or delete it. -->
+          <button type="button" class="ui-card pressable flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left active:bg-tap" @click="(error = undefined), form?.open(route)">
             <span class="min-w-0 flex-1">
-              <span class="block text-sm text-muted">{{ t('businessSettings.routes.driver') }}</span>
-              <span class="block text-lg font-semibold [overflow-wrap:anywhere]">{{ personName(route.driverId) }}</span>
+              <span class="block text-xl font-bold [overflow-wrap:anywhere]">{{ route.name }}</span>
+              <span class="block text-muted [overflow-wrap:anywhere]">{{ t('businessSettings.routes.driver') }}{{ t('order.summary.separator') }}{{ personName(route.driverId) }}</span>
             </span>
-            <button type="button" class="raised pressable min-h-11 shrink-0 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap" @click="(error = undefined), form?.open(route)">
-              {{ t('businessSettings.routes.edit') }}
-            </button>
-          </div>
+            <span class="flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-semibold">
+              <AppIcon name="edit" :size="18" />{{ t('businessSettings.routes.edit') }}
+            </span>
+          </button>
+          <p class="mt-1.5 px-1 text-sm text-muted">{{ t('businessSettings.routes.editHint') }}</p>
 
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.routes.stops') }}</h2>
           <ReorderList v-if="stops.length > 0" :items="stops" choosable @reorder="setStops" @choose="(chosen = $event), stopSheet?.open()" />

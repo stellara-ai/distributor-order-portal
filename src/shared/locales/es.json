@@ -314,7 +314,7 @@
       "keep": "Mantener pedido",
       "cancel": "Cancelar pedido",
       "title": "¿Cancelar el pedido {reference}?",
-      "body": "No se puede deshacer. La cocina lo verá como Cancelado.",
+      "body": "No se puede deshacer. El cliente lo verá como Cancelado.",
       "failed": "No se guardó. Inténtelo de nuevo.",
       "linesWait": "Responda antes de cambiar las líneas."
     },
@@ -373,7 +373,7 @@
       "add": "Agregar",
       "chooseSubstitute": "Elegir sustituto",
       "insteadOf": "En lugar de {product}",
-      "ordered": "El chef pidió {quantity}",
+      "ordered": "El cliente pidió {quantity}",
       "quantity": "Cantidad",
       "unitPrice": "Precio por unidad",
       "amount": "Importe",
@@ -442,8 +442,8 @@
     "confirmWithoutPrice": "Facturar sin precio",
     "deliveryTimes": {
       "title": "Horas de entrega",
-      "intro": "Las horas que los chefs pueden pedir al ordenar. Siempre eligen un día; la hora es opcional.",
-      "none": "Nada está activado: los chefs eligen solo el día.",
+      "intro": "Las horas que los clientes pueden pedir al ordenar. Siempre eligen un día; la hora es opcional.",
+      "none": "Nada está activado: los clientes eligen solo el día.",
       "from": "Desde",
       "to": "Hasta",
       "exactHint": "Cualquier media hora entre estas horas.",
@@ -525,7 +525,7 @@
     "note": "Productos y precios inventados. No está en las versiones de producción.",
     "screensLabel": "Pantallas",
     "screens": {
-      "chef": "Cocina",
+      "chef": "Cliente",
       "office": "Oficina"
     }
   },
@@ -608,7 +608,7 @@
     "roles": {
       "admin": "Oficina",
       "driver": "Chofer",
-      "client": "Chef"
+      "client": "Cliente"
     },
     "loading": "Cargando…",
     "noAccess": "Ninguna empresa le ha dado acceso todavía.",
@@ -731,7 +731,7 @@
       "users": "Quién trabaja en su oficina y quién reparte.",
       "printers": "Dónde se imprimen las facturas, por correo.",
       "brand": "Sus colores, logo e ícono de la app.",
-      "routes": "Cada ruta es las cocinas a las que entrega un chofer. Cada chofer ve y recibe avisos de los pedidos de su ruta."
+      "routes": "Cada ruta es los locales a los que entrega un chofer. Cada chofer ve y recibe avisos de los pedidos de su ruta."
     },
     "summary": {
       "next": "Siguiente {number}",
@@ -836,7 +836,7 @@
       "copied": "Copiado",
       "lastOffice": "La oficina necesita al menos una persona.",
       "already": "Esta persona ya está en el negocio con otra función.",
-      "chefsHint": "Los chefs se agregan en la página de su cliente."
+      "chefsHint": "Las personas de cada cliente se agregan en la página de ese cliente."
     },
     "brand": {
       "preview": "Vista previa",
@@ -882,15 +882,15 @@
       "noDriver": "Sin chofer",
       "stopsCount": "{n} parada | {n} paradas",
       "unroutedTitle": "Sin ruta",
-      "unroutedHint": "Todos los choferes ven los pedidos de estas cocinas hasta que estén en una ruta.",
+      "unroutedHint": "Todos los choferes ven los pedidos de estos locales hasta que estén en una ruta.",
       "addToRoute": "Agregar a una ruta",
       "empty": "Aún no hay rutas. Todos los choferes ven todos los pedidos.",
       "summary": "{routes} rutas · {unrouted} sin ruta",
       "summaryDone": "{routes} rutas",
       "summaryNone": "Sin rutas",
       "stops": "Paradas",
-      "addStop": "Agregar cocina",
-      "pickKitchen": "Agregar una cocina",
+      "addStop": "Agregar local",
+      "pickKitchen": "Agregar un local",
       "onRoute": "En {route}",
       "noStops": "Aún no hay paradas.",
       "forADay": "Por un día",
@@ -900,20 +900,21 @@
       "day": "Día",
       "toRoute": "A la ruta",
       "drives": "Maneja {driver}",
-      "movedOut": "{kitchen} va en {route}",
-      "movedIn": "{kitchen} viene a esta ruta",
+      "movedOut": "{location} va en {route}",
+      "movedIn": "{location} viene a esta ruta",
       "takeBack": "Quitar",
       "save": "Guardar",
       "newTitle": "Ruta nueva",
       "editTitle": "Editar ruta",
       "remove": "Eliminar ruta",
-      "removeAgain": "Toque de nuevo: sus cocinas quedan sin ruta",
+      "removeAgain": "Toque de nuevo: sus locales quedan sin ruta",
       "nameTaken": "Otra ruta ya tiene ese nombre.",
       "notSaved": "No se guardó. Intente de nuevo.",
       "notFound": "Esta ruta ya no existe.",
-      "edit": "Editar",
+      "edit": "Editar ruta",
       "whichRoute": "¿Qué ruta?",
-      "back": "Rutas"
+      "back": "Rutas",
+      "editHint": "Cambie el nombre, el chofer o elimínela."
     }
   },
   "install": {
@@ -947,7 +948,7 @@
       },
       "events": {
         "order_new": "Pedido nuevo",
-        "order_changed_by_chef": "Cambio del chef",
+        "order_changed_by_chef": "Cambio del cliente",
         "cancel_requested": "Pide cancelar",
         "order_not_invoiced": "Sin facturar a tiempo",
         "delivery_signed": "Entrega firmada",
