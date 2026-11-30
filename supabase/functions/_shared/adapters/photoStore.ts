@@ -15,6 +15,8 @@ import type { PhotoGeneration, PhotoWorker } from '../use-cases/productPhotos.ts
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const BUCKET = 'product-photos'
+/** Where a generated picture waits, full size, while it is resized: over the photos' own 1 MB limit. */
+const ORIGINALS = 'photo-originals'
 /** The largest picture taken from the generator. */
 const MAX_PICTURE = 15_000_000
 
@@ -72,9 +74,9 @@ const waitingRow = z.object({ business_id: z.string(), product_id: z.string(), r
 const untoldRows = z.array(z.object({ id: z.string(), business_id: z.string(), product_id: z.string(), requested_by: z.string() }))
 
 export function createPhotoWorker(asServer: SupabaseClient, project: { url: string; key: string }): PhotoWorker {
-  /** The picture at one size, square, as WebP: Supabase Storage resizes a kept picture on request. */
+  /** The waiting picture at one size, square, as WebP: Supabase Storage resizes a kept picture on request. */
   async function resized(path: string, size: number) {
-    const address = `${project.url}/storage/v1/render/image/authenticated/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}?width=${size}&height=${size}&resize=cover&quality=80`
+    const address = `${project.url}/storage/v1/render/image/authenticated/${ORIGINALS}/${path.split('/').map(encodeURIComponent).join('/')}?width=${size}&height=${size}&resize=cover&quality=80`
     const response = await fetch(address, { headers: { Authorization: `Bearer ${project.key}`, apikey: project.key, Accept: 'image/webp,image/jpeg' }, signal: AbortSignal.timeout(30_000) })
     if (!response.ok) throw new Error(`Resizing the photo answered ${response.status}`)
     const bytes = new Uint8Array(await response.arrayBuffer())
@@ -100,12 +102,13 @@ export function createPhotoWorker(asServer: SupabaseClient, project: { url: stri
     async resize(request, original) {
       const path = `${request.businessId}/${request.productId}/${request.id}-original`
       const isPng = original[0] === 0x89 && original[1] === 0x50
-      const { error } = await asServer.storage.from(BUCKET).upload(path, original, { contentType: isPng ? 'image/png' : photoType(original) === 'webp' ? 'image/webp' : 'image/jpeg', upsert: true })
+      const { error } = await asServer.storage.from(ORIGINALS).upload(path, original, { contentType: isPng ? 'image/png' : photoType(original) === 'webp' ? 'image/webp' : 'image/jpeg', upsert: true })
       if (error) throw new Error(`Keeping the generated picture failed: ${error.message}`)
       try {
         return { large: await resized(path, photoSizes.large), thumb: await resized(path, photoSizes.thumb) }
       } finally {
-        await removeFiles(asServer, [path])
+        const { error: left } = await asServer.storage.from(ORIGINALS).remove([path])
+        if (left) console.error('Removing the generated picture failed', left.message)
       }
     },
     async keepPhoto(request, size, bytes, type) {
