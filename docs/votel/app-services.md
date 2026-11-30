@@ -6,7 +6,7 @@ How an app on this stack (Vue static build, Supabase backend) uses Votel without
 |---|---|---|---|
 | Hosting the built web app | The build (`dist`) is uploaded to the Website's storage zone with its storage password (kept in the macOS Keychain, read by `scripts/upload-dist.sh`); the CDN cache is purged with the MCP `purge_cache` tool | The account that owns the Website | Verified 2026-11-30 |
 | Sending email (sign-in codes, notices) | A Supabase Edge Function calls Votel's email API with the sub-account's secret key (`sk_...`, `X-API-Key`), kept in Supabase secrets | The sending account | Verified 2026-11-25 (see `workflows-crm.md`) |
-| Generating images (product photos) | The app's server POSTs to a workflow's webhook trigger; the workflow runs `generate_image` and POSTs the result to the app's callback | The account the workflow runs in | Proof 2026-11-30, see below |
+| Generating images (product photos) | The app's server POSTs to a workflow's webhook trigger; the workflow runs `generate_image` and POSTs the result to the app's callback | The account the workflow runs in | Proof passed 2026-11-30, see below |
 | CRM sync and campaigns | Planned: the email API key plus contact and event endpoints | The sub-account | Parked |
 
 ## Pattern: a Votel workflow as a service ("webhook in, step, webhook out")
@@ -24,6 +24,10 @@ Any workflow step can be offered to an app this way, not only images: `generate_
 ## Facts found (2026-11-30)
 
 - Votel's public HTTP API has no image generation; it exists only as a workflow step and as an assistant (MCP) tool. Source: `get_api_reference`.
-- `generate_image` providers: `openai` (default model `gpt-image-2`), `gemini`, `ideogram`. The step's docs say each image is billed at about $0.25, with no price per model. UNVERIFIED: whether the real charge differs by model; check Balance Activity after a run.
+- `generate_image` providers: `openai` (default model `gpt-image-2`), `gemini`, `ideogram`. The step's docs say each image is billed at about $0.25, with no price per model. UNVERIFIED: whether the charge differs by model.
+- **Proof run, 2026-11-30, agency account:** one POST to the webhook URL answered at once with `"Webhook received and queued for processing"` and a job id. The run (`openai`, 1:1) took about 2 minutes, made a 1024×1024 PNG of 1.8 MB saved under the media folder "AI generations", ran the outbound webhook and completed. Balance Activity billed **$0.24** as "AI Media Credits". Source: `query_activity_logs` (agent_runs, balance_activity), `list_generated_images`.
+- The run's progress and steps show in the `agent_runs` activity log (running, then completed with each step); the images show in `list_generated_images`.
+- UNVERIFIED: in a real run, whether the POST body is read as `trigger.payload` directly or must be nested under `payload`. The proof sent the keys both ways; settle it when the app's callback logs what arrives.
+- The generated file is far larger than a thumbnail needs: the app downloads it once and makes its own sizes.
 - Going live with an agent needs the owner's word each time; the workflow fires only while the agent is live.
 - The agent needs no channel of its own to run a webhook workflow; a chat channel with no widget and no greeting reaches no one.
