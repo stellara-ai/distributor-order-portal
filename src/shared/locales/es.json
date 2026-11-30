@@ -1000,7 +1000,12 @@
           "label": "Facturar"
         },
         "prices_set": {
-          "label": "Poner precios"
+          "label": "Poner precios",
+          "hint": "Listas de precios y precios de cada local"
+        },
+        "products_manage": {
+          "label": "Productos",
+          "hint": "Agregar y cambiar productos y fotos"
         },
         "settings_manage": {
           "label": "Ajustes",

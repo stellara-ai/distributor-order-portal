@@ -8,7 +8,7 @@
  */
 
 export const permissionGroups = {
-  office: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set'],
+  office: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set', 'products.manage'],
   business: ['settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage'],
   delivery: ['drive.open', 'loading.mark', 'deliveries.record'],
   ordering: ['order.open', 'orders.place', 'orders.change', 'deliveries.sign'],

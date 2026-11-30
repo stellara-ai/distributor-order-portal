@@ -1000,7 +1000,12 @@
           "label": "Invoice"
         },
         "prices_set": {
-          "label": "Set prices"
+          "label": "Set prices",
+          "hint": "Price lists and each location's prices"
+        },
+        "products_manage": {
+          "label": "Products",
+          "hint": "Add and change products and photos"
         },
         "settings_manage": {
           "label": "Settings",

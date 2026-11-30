@@ -31,6 +31,7 @@ export function useRoleWords() {
     'orders.edit': () => t('businessSettings.roles.permissions.orders_edit.label'),
     'orders.invoice': () => t('businessSettings.roles.permissions.orders_invoice.label'),
     'prices.set': () => t('businessSettings.roles.permissions.prices_set.label'),
+    'products.manage': () => t('businessSettings.roles.permissions.products_manage.label'),
     'settings.manage': () => t('businessSettings.roles.permissions.settings_manage.label'),
     'team.manage': () => t('businessSettings.roles.permissions.team_manage.label'),
     'clients.manage': () => t('businessSettings.roles.permissions.clients_manage.label'),
@@ -45,6 +46,8 @@ export function useRoleWords() {
     'deliveries.sign': () => t('businessSettings.roles.permissions.deliveries_sign.label'),
   }
   const hints: Partial<Record<Permission, () => string>> = {
+    'prices.set': () => t('businessSettings.roles.permissions.prices_set.hint'),
+    'products.manage': () => t('businessSettings.roles.permissions.products_manage.hint'),
     'office.open': () => t('businessSettings.roles.permissions.office_open.hint'),
     'orders.edit': () => t('businessSettings.roles.permissions.orders_edit.hint'),
     'settings.manage': () => t('businessSettings.roles.permissions.settings_manage.hint'),
