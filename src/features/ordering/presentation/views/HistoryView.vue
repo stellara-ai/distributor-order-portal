@@ -21,7 +21,7 @@ import PastOrderContent from '../components/PastOrderContent.vue'
 import PastOrderDrawer from '../components/PastOrderDrawer.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
-import { useAskedOrder } from './useAskedOrder'
+import { useAskedOrder, useStillShown } from './useAskedOrder'
 import { useCancelRequest } from './useCancelRequest'
 import { useHistoryKeys } from './useHistoryKeys'
 import { useListBefore } from './useListBefore'
@@ -53,7 +53,7 @@ const orders = computed(() => history.data.value ?? [])
 const today = computed(() => order.session.data.value?.today)
 const { asked, open, marked, toggle } = useAskedOrder({ orders, today, showOlder })
 const split = computed(() => (today.value ? splitHistory(orders.value, today.value, { showOlder: showOlder.value }) : undefined))
-const drawerOrder = computed(() => orders.value.find((item) => item.reference === open.value))
+const { drawerOrder, shownOrder } = useStillShown(orders, open)
 const drawer = useTemplateRef<InstanceType<typeof PastOrderDrawer>>('drawer')
 
 watch(
@@ -217,13 +217,13 @@ function apply(past: PastOrder) {
 
     <ReplaceOrderDialog ref="confirm" :product-count="order.summary.value.productCount" @replace="pending && apply(pending)" />
     <PastOrderDrawer
-      v-if="drawerOrder"
+      v-if="shownOrder"
       ref="drawer"
-      v-bind="offers(drawerOrder)"
+      v-bind="offers(shownOrder)"
       @close="closeDrawer"
-      @change="change(drawerOrder)"
-      @withdraw="cancel.withdraw(drawerOrder)"
-      @order-again="orderAgain(drawerOrder)"
+      @change="change(shownOrder)"
+      @withdraw="cancel.withdraw(shownOrder)"
+      @order-again="orderAgain(shownOrder)"
       @read-invoice="invoiceLink.refetch()"
     />
   </OrderLayout>
