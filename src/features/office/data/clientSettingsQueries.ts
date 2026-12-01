@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
-import type { ChefEvent } from '@core/notifications'
+import type { LocationAnswers } from '@core/clientSettings'
 
 import { useOfficeSource } from './source'
 
@@ -18,8 +18,8 @@ export function useSaveClientSettings(clientId: Ref<string>) {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (change: { clientSigns: boolean | null } | { locationId: string; seesChanges: boolean | null; allowances: Record<ChefEvent, boolean | null> }) =>
-      'clientSigns' in change ? source.saveClientSettings(clientId.value, change.clientSigns) : source.saveLocationSettings(change.locationId, change.seesChanges, change.allowances),
+    mutationFn: (change: { clientSigns: boolean | null } | ({ locationId: string } & LocationAnswers)) =>
+      'clientSigns' in change ? source.saveClientSettings(clientId.value, change.clientSigns) : source.saveLocationSettings(change.locationId, { seesChanges: change.seesChanges, everyone: change.everyone, allowances: change.allowances }),
     retry: 0,
     onError: (error) => console.error('Saving the client’s settings failed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKey(source.key, clientId.value) }),

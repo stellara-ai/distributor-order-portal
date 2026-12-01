@@ -3,6 +3,8 @@ export interface AppNotification {
   id: string
   title: string
   body: string
+  /** The order's location, for a customer with more than one. */
+  place?: string
   /** Where in the app it leads: a path, such as /office/orders/1035. */
   to?: string
   createdAt: string

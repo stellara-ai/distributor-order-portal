@@ -61,11 +61,18 @@ select pg_temp.expect('two answers kept', (select string_agg(event || '=' || all
 select pg_temp.run('1', pg_temp.place('null', '{"order_delivered": null}'));
 select pg_temp.expect('one put back', (select count(*) from public.notification_allowances where location_id = '00000000-0000-4000-d000-0000000000a1'), 1::bigint);
 select pg_temp.expect('and the changes as the business says', (select client_sees_changes from public.locations where id = '00000000-0000-4000-d000-0000000000a1'), null::boolean);
+-- Who is told: everyone at the location, then as the business says
+select pg_temp.run('1', left(pg_temp.place('null', '{}'), -1) || ', true)');
+select pg_temp.expect('everyone at the location is told', (select client_notify_everyone from public.locations where id = '00000000-0000-4000-d000-0000000000a1'), true);
+select pg_temp.run('1', pg_temp.place('null', '{}'));
+select pg_temp.expect('who is told as the business says', (select client_notify_everyone from public.locations where id = '00000000-0000-4000-d000-0000000000a1'), null::boolean);
+select pg_temp.run('1', 'select public.save_business_settings($who, ''test'', ''00000000-0000-4000-b000-00000000000a'', ''{"notices.everyoneAtLocation": true}'', ''{}'')');
+select pg_temp.expect('the business tells everyone', (select client_notify_everyone from public.businesses where id = '00000000-0000-4000-b000-00000000000a'), true);
 select pg_temp.refused('an office notice is not the location''s to allow', 'invalid', '1', pg_temp.place('null', '{"order_new": false}'));
 
 do $$ declare who text; name text; begin
   foreach who in array array['anon', 'authenticated'] loop
-    foreach name in array array['public.save_client_settings(uuid, text, uuid, uuid, boolean)', 'public.save_location_settings(uuid, text, uuid, uuid, boolean, jsonb)'] loop
+    foreach name in array array['public.save_client_settings(uuid, text, uuid, uuid, boolean)', 'public.save_location_settings(uuid, text, uuid, uuid, boolean, jsonb, boolean)'] loop
       if has_function_privilege(who, name, 'execute') then raise exception 'FAILED: % may call %', who, name; end if;
     end loop;
   end loop;

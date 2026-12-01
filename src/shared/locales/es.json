@@ -274,7 +274,8 @@
       "undo": "Deshacer"
     },
     "viewOnly": "Aquí solo puede ver. Pida a su oficina que le deje pedir.",
-    "sentDay": "Para el {day}"
+    "sentDay": "Para el {day}",
+    "unavailable": "El pedido {reference} no está disponible."
   },
   "deliveryTime": {
     "label": "Hora",
@@ -1242,6 +1243,8 @@
       "locationTitle": "Este local",
       "seesChanges": "Los clientes ven los cambios de la oficina",
       "seesChangesHint": "En su historial de pedidos. Por defecto: Negocio → Lo que ven los clientes.",
+      "everyone": "Avisar a todos en este local",
+      "everyoneHint": "De cada pedido, no solo a quien lo hizo.",
       "notifications": "Avisos que pueden recibir los clientes",
       "notificationsHint": "Cada persona elige los suyos."
     }

@@ -106,6 +106,8 @@ const specs = {
   // Set on the business, changed for one client or one location where it differs (their pages, next).
   'signing.clientSigns': { section: 'signing', schema: z.boolean(), default: true, levels: ['business', 'client'], editors: office },
   'history.clientSeesChanges': { section: 'clientsSee', schema: z.boolean(), default: true, levels: ['business', 'location'], editors: office },
+  // Every person at a location is told of its orders, not only the one who placed each.
+  'notices.everyoneAtLocation': { section: 'clientsSee', schema: z.boolean(), default: false, levels: ['business', 'location'], editors: office },
   'drivers.mayInvoice': { section: 'drivers', schema: z.boolean(), default: true, levels: business, editors: office },
 } satisfies Record<string, Spec>
 

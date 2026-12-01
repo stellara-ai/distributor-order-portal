@@ -85,6 +85,8 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     orderHistory: async () => null,
     invoiceLink: async (path) => path,
     getHistory: (locationId) => call(() => book.ordersFor(locationId)),
+    locationOfOrder: (reference) =>
+      call(() => dataset.locations.find((location) => book.ordersFor(location.id).some((item) => item.reference === reference))?.id ?? null),
     askToCancel: ({ locationId, reference, cancel }: CancelAsk) =>
       call(() => {
         const current = book.ordersFor(locationId).find((item) => item.reference === reference)

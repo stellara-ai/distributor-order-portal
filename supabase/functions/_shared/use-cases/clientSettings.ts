@@ -2,13 +2,14 @@
  * A client's own settings and its locations', where they differ from the business's (decided
  * 2026-11-30): whether its people sign on their own device; per location, whether its people see
  * the office's changes, and which of the customer notifications they may get. Each is the
- * business's until changed, and can go back to it. Whoever keeps clients changes them; the
+ * business's until changed, and can go back to it. Per location too: whether everyone who may
+ * open it is told of its orders, or only the person who placed each (decided 2026-12-01). Whoever keeps clients changes them; the
  * database checks again. An AI agent asks the same way ("let Hialeah's people stop getting
  * delivery notices", "does this client sign on its phones").
  */
 import * as z from 'zod'
 
-import type { ClientSettings } from '../core/clientSettings.ts'
+import type { ClientSettings, LocationAnswers } from '../core/clientSettings.ts'
 import { type ChefEvent, chefEvents } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
@@ -19,7 +20,7 @@ export interface ClientSettingsStore {
   settings(clientId: string): Promise<ClientSettings | undefined>
   saveClient(clientId: string, clientSigns: boolean | null): Promise<void>
   /** A location's own answers; null puts the business's back. */
-  saveLocation(locationId: string, seesChanges: boolean | null, allowances: Record<ChefEvent, boolean | null>): Promise<void>
+  saveLocation(locationId: string, own: LocationAnswers): Promise<void>
 }
 
 const id = z.uuid()
@@ -28,6 +29,7 @@ const clientInput = z.object({ clientId: id, clientSigns: choice })
 const locationInput = z.object({
   locationId: id,
   seesChanges: choice,
+  everyone: choice.default(null),
   allowances: z.strictObject(Object.fromEntries(chefEvents.map((event) => [event, choice])) as Record<ChefEvent, typeof choice>),
 })
 
@@ -45,11 +47,11 @@ export async function saveClientSettings(store: ClientSettingsStore, raw: unknow
   return { clientId: input.clientId }
 }
 
-/** Whether a location's people see the office's changes, and which customer notifications they may get; null: as the business says. */
+/** Whether a location's people see the office's changes, whether all of them are told of its orders, and which customer notifications they may get; null: as the business says. */
 export async function saveLocationSettings(store: ClientSettingsStore, raw: unknown): Promise<{ locationId: string }> {
   const input = parsed(locationInput, raw)
-  await store.saveLocation(input.locationId, input.seesChanges, input.allowances)
+  await store.saveLocation(input.locationId, { seesChanges: input.seesChanges, everyone: input.everyone, allowances: input.allowances })
   return { locationId: input.locationId }
 }
 
-export type { ClientSettings }
+export type { ClientSettings, LocationAnswers }

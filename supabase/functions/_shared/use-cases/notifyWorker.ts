@@ -44,6 +44,8 @@ export interface Payload {
   link?: string
   /** What drivers were told is on the truck (`truckKey`), so a change that leaves it so tells them nothing. */
   truck?: string
+  /** The order's location, named for a customer with more than one. */
+  place?: string
 }
 
 export interface Outgoing {
@@ -128,7 +130,14 @@ export function notificationsOf(source: EventSource, key: string, context: Event
     channel: recipient.channel,
     language: recipient.language,
     orderId: source.orderId,
-    payload: { ...wordsFor(source.event, recipient.channel, recipient.language, facts, context.templates), reference: context.facts.reference, ...(link ? { link } : {}), ...truck },
+    payload: {
+      ...wordsFor(source.event, recipient.channel, recipient.language, facts, context.templates),
+      reference: context.facts.reference,
+      ...(link ? { link } : {}),
+      ...truck,
+      // Which of their locations, for a customer with several.
+      ...(recipient.manyPlaces ? { place: context.facts.location } : {}),
+    },
     dedupeKey: dedupeKey(key, recipient),
   }))
 }

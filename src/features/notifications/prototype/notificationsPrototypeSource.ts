@@ -23,13 +23,13 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
   const spanish = (globalThis.document?.documentElement.lang ?? '').startsWith('es')
   const customer: AppNotification[] = spanish
     ? [
-        { id: 'c1', title: 'Pedido 1050 confirmado', body: 'La oficina confirmó su pedido 1050 para mañana.', to: '/order/history?order=1050', createdAt: minutesAgo(5), read: false },
-        { id: 'c2', title: 'Pedido 1047: entrega cambiada', body: 'La entrega del pedido 1047 pasó al jueves.', to: '/order/history?order=1047', createdAt: minutesAgo(90), read: false },
+        { id: 'c1', place: 'Main kitchen', title: 'Pedido 1050 confirmado', body: 'La oficina confirmó su pedido 1050 para mañana.', to: '/order/history?order=1050', createdAt: minutesAgo(5), read: false },
+        { id: 'c2', place: 'Staff cafeteria', title: 'Pedido 1048: entrega cambiada', body: 'La entrega del pedido 1048 pasó al jueves.', to: '/order/history?order=1048', createdAt: minutesAgo(90), read: false },
         { id: 'c3', title: 'Pedido 1041 entregado', body: 'Su pedido 1041 fue entregado y firmado.', to: '/order/history?order=1041', createdAt: minutesAgo(26 * 60), read: true },
       ]
     : [
-        { id: 'c1', title: 'Order 1050 confirmed', body: 'The office confirmed your order 1050 for tomorrow.', to: '/order/history?order=1050', createdAt: minutesAgo(5), read: false },
-        { id: 'c2', title: 'Order 1047: delivery moved', body: 'Order 1047 now arrives on Thursday.', to: '/order/history?order=1047', createdAt: minutesAgo(90), read: false },
+        { id: 'c1', place: 'Main kitchen', title: 'Order 1050 confirmed', body: 'The office confirmed your order 1050 for tomorrow.', to: '/order/history?order=1050', createdAt: minutesAgo(5), read: false },
+        { id: 'c2', place: 'Staff cafeteria', title: 'Order 1048: delivery moved', body: 'Order 1048 now arrives on Thursday.', to: '/order/history?order=1048', createdAt: minutesAgo(90), read: false },
         { id: 'c3', title: 'Order 1041 delivered', body: 'Your order 1041 was delivered and signed for.', to: '/order/history?order=1041', createdAt: minutesAgo(26 * 60), read: true },
       ]
   let notifications: AppNotification[] =

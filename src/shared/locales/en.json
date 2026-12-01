@@ -274,7 +274,8 @@
       "undo": "Undo"
     },
     "viewOnly": "View only here. Ask your office to let you order.",
-    "sentDay": "For {day}"
+    "sentDay": "For {day}",
+    "unavailable": "Order {reference} isn't available."
   },
   "deliveryTime": {
     "label": "Delivery time",
@@ -1242,6 +1243,8 @@
       "locationTitle": "This location",
       "seesChanges": "Customers see the office's changes",
       "seesChangesHint": "In their order history. Default: Business → What clients see.",
+      "everyone": "Tell everyone at this location",
+      "everyoneHint": "Of each order, not only the person who placed it.",
       "notifications": "Notifications customers may get",
       "notificationsHint": "Each person still picks their own."
     }
