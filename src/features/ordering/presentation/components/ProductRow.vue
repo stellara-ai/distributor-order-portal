@@ -143,10 +143,10 @@ function toggleEditing() {
           <!-- On a phone there is no column heading, so the pill says what it is. -->
           <span :class="usualPill" class="h-11 w-full text-[0.9375rem] whitespace-nowrap sm:rounded-lg sm:px-0">
             <!-- A small repeat mark beside the number, no word: the tab says Usual, and its first visit explains the number once. Its name is read aloud. -->
-            <span class="inline-flex items-center gap-1 sm:hidden">
+            <!-- A link while a tap would use it: the mark and the number dark, with one line under both (not the business's color, which means "in this order"); plain once used. -->
+            <span class="inline-flex items-center gap-1 border-b-2 border-transparent pb-0.5 group-enabled:border-current group-enabled:font-semibold group-enabled:text-ink sm:hidden">
               <AppIcon name="repeat" :size="14" class="shrink-0" />
-              <!-- A link while a tap would use it (dark, not the business's color, which means "in this order"); plain once used. -->
-              <span class="underline-offset-4 group-enabled:font-semibold group-enabled:text-ink group-enabled:underline">{{ format.quantity(usual) }}</span>
+              <span>{{ format.quantity(usual) }}</span>
             </span>
             <span class="max-sm:hidden">{{ format.quantity(usual) }}</span>
           </span>
