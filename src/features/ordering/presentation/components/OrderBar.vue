@@ -27,6 +27,7 @@ const emit = defineEmits<{ action: []; clear: []; remove: [id: string]; undo: []
 const { t } = useI18n()
 const format = useFormat()
 const drawer = useTemplateRef<InstanceType<typeof CurrentOrderDrawer>>('drawer')
+const total = computed(() => format.money(props.order.summary.total))
 
 const extras = computed(() => {
   const parts: string[] = []
@@ -55,14 +56,16 @@ const extras = computed(() => {
       >
         <button
           type="button"
-          class="pressable pressable-inside -ml-2 max-sm:-mt-2.5 max-sm:-mb-3.5 max-sm:active:bg-transparent inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-well hover:text-ink active:bg-tap"
+          class="pressable pressable-inside -ml-2 max-sm:-mt-2.5 max-sm:-mb-3.5 max-sm:active:bg-transparent inline-flex min-h-11 max-w-[calc(100%+0.5rem)] items-center gap-1 rounded-lg px-2 text-sm font-semibold text-muted hover:bg-well hover:text-ink active:bg-tap"
           aria-haspopup="dialog"
           @click="drawer?.open()"
         >
-          <template v-if="order.changing">{{ t('order.change.bar', { reference: order.changing }) }}{{ t('order.summary.separator') }}</template>{{ t('order.summary.products', order.summary.productCount) }}
-          <AppIcon name="chevron-right" :size="16" />
+          <!-- One line, so it never runs into the total below it. -->
+          <span class="truncate"><template v-if="order.changing">{{ t('order.change.bar', { reference: order.changing }) }}{{ t('order.summary.separator') }}</template>{{ t('order.summary.products', order.summary.productCount) }}</span>
+          <AppIcon name="chevron-right" :size="16" class="shrink-0" />
         </button>
-        <p class="tabular text-2xl leading-tight font-strong">{{ format.money(order.summary.total) }}</p>
+        <!-- Never broken or cut: a very large total takes a smaller size instead. -->
+        <p class="tabular leading-tight font-strong whitespace-nowrap" :class="total.length > 10 ? 'text-xl' : 'text-2xl'">{{ total }}</p>
         <p v-if="hint" class="w-full text-sm font-semibold text-problem">{{ hint }}</p>
         <p v-else-if="extras" class="w-full truncate text-xs text-muted">{{ extras }}</p>
       </div>
@@ -73,9 +76,9 @@ const extras = computed(() => {
         :busy-label="actionLabel"
         @click="emit('action')"
       >
-        <span class="flex max-w-full flex-col items-center">
+        <span class="flex w-full min-w-0 flex-col items-center">
           <span>{{ actionLabel }}</span>
-          <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
+          <span v-if="detail" class="block w-full truncate text-sm leading-tight font-semibold">{{ detail }}</span>
         </span>
       </AsyncButton>
     </div>

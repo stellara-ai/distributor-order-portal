@@ -6,6 +6,7 @@ import AsyncButton from '@/shared/AsyncButton.vue'
 import RemoveButton from './RemoveButton.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
+import { displayCase } from '@/shared/productName'
 import type { OrderInHand } from '../../model'
 
 /**
@@ -43,9 +44,13 @@ const format = useFormat()
     </div>
     <p v-else-if="order.empty" class="px-5 py-8 text-sm text-muted">{{ t('order.summary.empty') }}</p>
     <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
-      <li v-for="line in order.lines" :key="line.product.id" class="flex items-center gap-3 text-sm">
+      <li v-for="line in order.lines" :key="line.product.id" class="flex items-start gap-3 py-1 text-sm">
         <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
-        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ line.product.name[locale as AppLocale] }}</span>
+        <span class="min-w-0 flex-1 break-words">
+            {{ displayCase(line.product.name[locale as AppLocale]) }}
+            <!-- The unit tells look-alikes apart (a gallon and a half gallon of the same milk). -->
+            <span class="block text-sm text-muted">{{ displayCase(line.product.unit[locale as AppLocale]) }}</span>
+          </span>
         <span class="tabular shrink-0 text-right" :class="line.product.unitPrice === null ? 'text-muted' : ''">
           {{
             line.product.unitPrice === null
@@ -53,7 +58,7 @@ const format = useFormat()
               : format.money(lineAmount(line.product.unitPrice, line.quantity))
           }}
         </span>
-        <RemoveButton v-if="order.removable.includes(line.product.id)" class="-mr-3" :name="line.product.name[locale as AppLocale]" @remove="emit('remove', line.product.id)" />
+        <RemoveButton v-if="order.removable.includes(line.product.id)" class="-mr-3" :name="displayCase(line.product.name[locale as AppLocale])" @remove="emit('remove', line.product.id)" />
       </li>
       <li v-for="request in order.requests" :key="request.id" class="flex items-center gap-3 text-sm">
         <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(request.quantity) }}</span>

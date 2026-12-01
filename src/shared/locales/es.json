@@ -33,7 +33,7 @@
     "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
   },
   "order": {
-    "usualTitle": "Lo de siempre",
+    "usualTitle": "Usual",
     "addedHeading": "Agregado del catálogo",
     "browseAll": "Ver el catálogo",
     "catalogTitle": "Catálogo",
@@ -50,7 +50,7 @@
     "sentMissing": "Este pedido todavía no aparece en la lista. Revise sus pedidos en un momento.",
     "reference": "Pedido",
     "seeOrders": "Ver sus pedidos",
-    "backToUsual": "Volver a lo de siempre",
+    "backToUsual": "Volver a Usual",
     "deliveryDay": "Día de entrega",
     "otherDate": {
       "choose": "Otra fecha",
@@ -111,7 +111,6 @@
       "quantity": "Cant."
     },
     "noPrice": "Sin precio",
-    "usualInline": "Usual: {quantity}",
     "useUsual": "{product}: usar la cantidad usual, {quantity}",
     "decrease": "Uno menos: {product}",
     "increase": "Uno más: {product}",
@@ -882,7 +881,7 @@
       "solidBackground": "Esta imagen tiene fondo sólido y se ve como un recuadro sobre pantallas de color. Un PNG con fondo transparente se ve mejor.",
       "likeStatus": "Los rojos y ámbar pueden parecer un problema o una espera en enlaces y pestañas. Guardado, pero otro color se lee mejor.",
       "tooLightForLinks": "Muy claro para marcar pestañas y enlaces, que siguen con el color principal. La barra de arriba lo usa.",
-      "sampleTab": "Lo de siempre",
+      "sampleTab": "Usual",
       "sampleOtherTab": "Todo",
       "sampleLink": "Ver factura",
       "productPhotos": "Fotos de productos",

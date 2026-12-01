@@ -111,7 +111,6 @@
       "quantity": "Qty"
     },
     "noPrice": "No price",
-    "usualInline": "Usual: {quantity}",
     "useUsual": "{product}: use the usual quantity, {quantity}",
     "decrease": "One less: {product}",
     "increase": "One more: {product}",

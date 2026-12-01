@@ -6,6 +6,7 @@ import type { Thousandths } from '@core/money'
 
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
+import { displayCase } from '@/shared/productName'
 import type { Product } from '../../model'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
@@ -15,7 +16,9 @@ import { rowGrid } from './rowGrid'
 /**
  * One product, laid out the same on every screen: usual, search, review.
  * The usual quantity is grey, and a tap copies it into this order; this order's
- * quantity takes the business's color.
+ * quantity takes the business's color. On a phone the name has the whole first
+ * line, its unit and price under it, and the controls the line below (decided
+ * 2026-12-01: names never squeezed beside the controls).
  */
 const props = defineProps<{
   product: Product
@@ -23,7 +26,7 @@ const props = defineProps<{
   /** Undefined when this location has not ordered the product before. */
   usualQuantity?: Thousandths
   editing: boolean
-  /** True once the business has photos: every row then keeps a photo slot so names line up. Small on a phone, larger from a tablet. */
+  /** True once the business shows photos. A product without one shows no tile (decided 2026-12-01). Small on a phone, larger from a tablet. */
   showPhoto?: boolean
   /** While a send is being settled, or once the office invoiced it, the order cannot change; the frame above says why. */
   locked: boolean
@@ -38,14 +41,15 @@ const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [];
 const { t, locale } = useI18n()
 const format = useFormat()
 
-const name = computed(() => props.product.name[locale.value as AppLocale])
-const unit = computed(() => props.product.unit[locale.value as AppLocale])
+// A catalog written in capitals reads in normal capitals here; the catalog keeps its own.
+const name = computed(() => displayCase(props.product.name[locale.value as AppLocale]))
+const unit = computed(() => displayCase(props.product.unit[locale.value as AppLocale]))
 const price = computed(() =>
   props.product.unitPrice === null ? t('order.noPrice') : format.money(props.product.unitPrice),
 )
 const priced = computed(() => props.product.unitPrice !== null)
 
-// A photo that fails to load leaves the empty tile, never a broken-image icon.
+// A photo that fails to load is left out, never a broken-image icon.
 const photoFailed = ref(false)
 watch(
   () => props.product.photo,
@@ -87,9 +91,8 @@ function toggleEditing() {
   >
     <div :class="rowGrid" class="min-h-11">
       <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center">
-        <span v-if="showPhoto" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg">
+        <span v-if="showPhoto && product.photo && !photoFailed" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg">
           <img
-            v-if="product.photo && !photoFailed"
             :src="product.photo"
             alt=""
             width="48"
@@ -101,27 +104,18 @@ function toggleEditing() {
           />
         </span>
         <div class="min-w-0 flex-1">
-          <p class="text-base leading-snug font-semibold max-sm:text-[1rem] max-sm:leading-snug [overflow-wrap:anywhere]">{{ name }}</p>
+          <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug">{{ name }}</p>
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
-          <p class="olist-unit-inline mt-0.5 flex flex-wrap items-baseline gap-x-2 max-sm:gap-x-1.5 max-sm:tracking-[-0.02em] text-[0.8125rem] leading-snug text-muted sm:text-sm [overflow-wrap:anywhere]">
+          <p class="olist-unit-inline mt-0.5 flex flex-wrap items-baseline gap-x-2 max-sm:gap-x-1.5 max-sm:tracking-[-0.02em] text-[0.8125rem] leading-snug text-muted break-words sm:text-sm">
             <span class="min-w-0">{{ unit }}</span>
             <span class="olist-price-inline tabular text-[0.9375rem] whitespace-nowrap sm:hidden" :class="priced ? 'font-figure text-ink' : ''">{{ price }}</span>
           </p>
           <p v-if="heldNote" class="text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
-          <!-- Large text on a phone: the usual quantity moves here so the name keeps its room. -->
-          <button
-            v-if="usual !== undefined"
-            type="button"
-            class="olist-usual-inline group pressable pressable-inside -mt-1 -mb-2 -ml-2 min-h-11 min-w-11 text-left"
-            :aria-label="useUsualLabel"
-            :disabled="!canUseUsual"
-            @click="useUsual"
-          >
-            <span :class="usualPill" class="h-7 text-sm">{{ t('order.usualInline', { quantity: format.quantity(usual) }) }}</span>
-          </button>
         </div>
-        <RemoveButton v-if="removable" class="-my-1.5 -mr-1 self-center" :name="name" @remove="emit('remove')" />
+        <RemoveButton v-if="removable" class="-my-1.5 -mr-1 self-center max-sm:hidden" :name="name" @remove="emit('remove')" />
       </div>
+      <!-- On a phone, taking it out starts the controls line, away from the minus. -->
+      <RemoveButton v-if="removable" class="olist-remove -ml-1.5 sm:hidden" :name="name" @remove="emit('remove')" />
       <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
       <p
         class="olist-price-column tabular hidden text-right text-[0.9375rem] leading-snug sm:block"
@@ -138,7 +132,15 @@ function toggleEditing() {
           :disabled="!canUseUsual"
           @click="useUsual"
         >
-          <span :class="usualPill" class="h-8 w-full text-[0.9375rem] sm:h-11 sm:rounded-lg sm:px-0">{{ format.quantity(usual) }}</span>
+          <!-- On a phone there is no column heading, so the pill says what it is. -->
+          <span :class="usualPill" class="h-11 w-full text-[0.9375rem] whitespace-nowrap sm:rounded-lg sm:px-0">
+            <!-- A small "Usual" over the number: narrow enough to sit beside the controls at any text size. -->
+            <span class="flex flex-col items-center leading-none sm:hidden">
+              <span class="text-[0.6875rem] font-semibold">{{ t('order.columns.usual') }}</span>
+              <span class="mt-0.5">{{ format.quantity(usual) }}</span>
+            </span>
+            <span class="max-sm:hidden">{{ format.quantity(usual) }}</span>
+          </span>
         </button>
       </div>
       <QuantityControl
