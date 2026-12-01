@@ -143,7 +143,7 @@ onMounted(() => {
     <ColumnHeader v-if="loading || failed || groups.length > 0" />
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
-    <!-- Typed in place on every screen, phones included (trial, 2026-12-01): the list filters under the field. -->
+    <!-- Typed in place on every screen, phones included (owner, 2026-12-01; decisions.md): the list filters under the field. -->
     <template v-else>
       <section
         v-for="group in groups"

@@ -28,7 +28,8 @@ export const orderingScreens: RouteRecordRaw[] = [
     },
   },
   { path: 'catalog', name: 'order-catalog', component: () => import('./presentation/views/CatalogView.vue'), meta: { tabs: 'order', depth: 0 } },
-  { path: 'review', name: 'order-review', component: () => import('./presentation/views/ReviewView.vue') },
+  // One step in from the lists: it arrives from the side, and Add product takes it back the same way.
+  { path: 'review', name: 'order-review', component: () => import('./presentation/views/ReviewView.vue'), meta: { depth: 1 } },
   { path: 'sent/:reference', name: 'order-sent', component: () => import('./presentation/views/SentView.vue'), props: true },
   // Opened from the lists, so it arrives from the side and goes back the same way, as the office's orders do.
   { path: 'history', name: 'order-history', component: () => import('./presentation/views/HistoryView.vue'), meta: { depth: 1 } },
