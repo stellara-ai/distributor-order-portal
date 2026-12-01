@@ -35,6 +35,27 @@ alter table public.locations add column address_place jsonb check (private.addre
 -- Saving them
 -- ---------------------------------------------------------------------------
 
+-- Rewrites one line of a function as it is in the database; stops if the line is not there exactly
+-- once. Made here and dropped at the end, as in the earlier migrations that used it.
+create function private.rewrite_function(p_name text, p_old text, p_new text)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+declare
+  definition text;
+begin
+  select pg_get_functiondef(p.oid) into definition
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname = p_name;
+  if definition is null then raise exception 'Function % not found', p_name; end if;
+  if (length(definition) - length(replace(definition, p_old, ''))) / length(p_old) <> 1 then
+    raise exception 'Function % does not hold the expected text exactly once', p_name;
+  end if;
+  execute replace(definition, p_old, p_new);
+end;
+$$;
+
 -- A client's billing address: the lines, and the checked parts or null.
 select private.rewrite_function('save_client',
   'p_language text, p_active boolean)',
@@ -72,6 +93,8 @@ select private.rewrite_function('save_business_settings',
   '    address_place = case when p_values ? ''business.addressPlace'' then nullif(p_values -> ''business.addressPlace'', ''null''::jsonb) else b.address_place end,
     phone = coalesce(p_values ->> ''business.phone'', b.phone),');
 
+drop function private.rewrite_function(text, text, text);
+
 revoke execute on function
   public.save_client(uuid, text, uuid, uuid, text, text[], text, boolean, jsonb),
   public.save_location(uuid, text, uuid, uuid, uuid, text, text[], boolean, text, text, text[], jsonb)
@@ -106,12 +129,14 @@ set search_path = ''
 as $$
 declare
   today date := (now() at time zone 'utc')::date;
+  cap integer := 300;
 begin
   if not (private.can(p_user, p_business, 'clients.manage') or private.can(p_user, p_business, 'settings.manage')) then
     raise exception 'not_allowed' using errcode = 'P0001';
   end if;
   if p_kind not in ('suggest', 'pick', 'check') then raise exception 'invalid' using errcode = 'P0001'; end if;
-  if (select coalesce(sum(l.count), 0) from public.address_lookups l where l.day = today and l.kind = p_kind) >= case p_kind when 'check' then 160 else 300 end then
+  if p_kind = 'check' then cap := 160; end if;
+  if (select coalesce(sum(l.count), 0) from public.address_lookups l where l.day = today and l.kind = p_kind) >= cap then
     return false;
   end if;
   insert into public.address_lookups (business_id, day, kind, count) values (p_business, today, p_kind, 1)
