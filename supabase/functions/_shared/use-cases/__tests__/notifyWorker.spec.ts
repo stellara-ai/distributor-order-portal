@@ -70,6 +70,23 @@ describe('the notification worker', () => {
     expect(expanded).toEqual([7])
   })
 
+  it('names the location for a customer with several, and only for them', async () => {
+    store.contextOf = async () =>
+      context({
+        people: [
+          { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null, manyPlaces: true },
+          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null },
+        ],
+      })
+    store.pendingEvents = async () => [{ id: 9, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
+    await run()
+    const inApp = added.filter((row) => row.channel === 'in_app')
+    expect(inApp.map((row) => [row.membershipId, row.payload.place])).toEqual([
+      ['chef', 'Main Kitchen'],
+      ['cook', undefined],
+    ])
+  })
+
   it('links office events to the office’s order page', async () => {
     store.pendingEvents = async () => [{ id: 8, event: 'order_new', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'chef', details: {} }]
     await run()

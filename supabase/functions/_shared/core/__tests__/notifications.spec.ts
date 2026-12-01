@@ -71,6 +71,14 @@ describe('who hears a chef event', () => {
     ])
   })
 
+  it('tells everyone it is given, each marked when they have several locations', () => {
+    const cook: Person = { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, manyPlaces: true }
+    expect(recipientsOf(confirmed({ people: [chef, cook] })).filter((recipient) => recipient.channel === 'in_app')).toEqual([
+      { membershipId: 'chef', channel: 'in_app', language: 'es' },
+      { membershipId: 'cook', channel: 'in_app', language: 'en', manyPlaces: true },
+    ])
+  })
+
   it('lets the chef unsubscribe a channel', () => {
     const told = recipientsOf(confirmed({ preferences: [{ membershipId: 'chef', event: 'order_confirmed', channel: 'email', enabled: false }] }))
     expect(told.map((recipient) => recipient.channel)).toEqual(['in_app'])

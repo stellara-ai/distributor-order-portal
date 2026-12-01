@@ -2,17 +2,39 @@ import { computed, nextTick, type Ref, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import { useDesk } from '@/shared/useDesk'
+import { useOrderPlaceQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
 
 /**
  * The order "Your orders" was opened for, named in its address, such as by "See order"
- * on Review. A phone or tablet opens it in place and marks it until another is opened;
- * a desk shows it in its panel. Any screen brings it into view, once it has loaded.
+ * on Review or a notification. A phone or tablet opens it in place and marks it until another is
+ * opened; a desk shows it in its panel. Any screen brings it into view, once it has loaded. An
+ * order at another of the person's locations switches to that location first; one at none of
+ * theirs is `missing`, so the screen says so instead of doing nothing.
  */
-export function useAskedOrder({ orders, today, showOlder }: { orders: Ref<PastOrder[]>; today: Ref<string | undefined>; showOlder: Ref<boolean> }) {
+export function useAskedOrder({ orders, today, showOlder, loaded, locationId, setLocation }: {
+  orders: Ref<PastOrder[]>
+  today: Ref<string | undefined>
+  showOlder: Ref<boolean>
+  /** This location's orders have arrived. */
+  loaded: Ref<boolean>
+  locationId: Ref<string | undefined>
+  setLocation: (id: string) => void
+}) {
   const route = useRoute()
   const desk = useDesk()
-  const asked = computed(() => orders.value.find((item) => item.reference === route.query.order))
+  const reference = computed(() => (typeof route.query.order === 'string' ? route.query.order : undefined))
+  const asked = computed(() => orders.value.find((item) => item.reference === reference.value))
+
+  // Not among this location's orders: which of the person's locations has it.
+  const elsewhere = useOrderPlaceQuery(computed(() => (reference.value && loaded.value && !asked.value ? reference.value : undefined)))
+  watch(
+    () => elsewhere.data.value,
+    (place) => {
+      if (place && place !== locationId.value) setLocation(place)
+    },
+  )
+  const missing = computed(() => (reference.value && loaded.value && !asked.value && (elsewhere.data.value === null || elsewhere.data.value === locationId.value) ? reference.value : undefined))
   /** The order open in place, on a phone or tablet. */
   const open = ref<string>()
   const marked = ref<string>()
@@ -45,7 +67,7 @@ export function useAskedOrder({ orders, today, showOlder }: { orders: Ref<PastOr
     marked.value = reference
   }
 
-  return { asked, open, marked, toggle }
+  return { asked, open, marked, toggle, missing }
 }
 
 /**

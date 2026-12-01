@@ -5,9 +5,17 @@
 import type { ChefEvent } from './notifications.ts'
 
 export interface ClientSettings {
-  defaults: { clientSigns: boolean; seesChanges: boolean; allowances: Record<ChefEvent, boolean> }
+  /** `everyone`: every person at a location is told of its orders, not only the one who placed it. */
+  defaults: { clientSigns: boolean; seesChanges: boolean; everyone: boolean; allowances: Record<ChefEvent, boolean> }
   client: { clientSigns: boolean | null }
-  locations: { id: string; seesChanges: boolean | null; allowances: Partial<Record<ChefEvent, boolean>> }[]
+  locations: { id: string; seesChanges: boolean | null; everyone: boolean | null; allowances: Partial<Record<ChefEvent, boolean>> }[]
+}
+
+/** A location's own answers, as saved; null is the business's. */
+export interface LocationAnswers {
+  seesChanges: boolean | null
+  everyone: boolean | null
+  allowances: Record<ChefEvent, boolean | null>
 }
 
 /** The value in force: the client's or location's own, else the business's. */

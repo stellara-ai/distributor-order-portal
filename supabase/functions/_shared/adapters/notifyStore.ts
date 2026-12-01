@@ -24,8 +24,8 @@ const pendingRows = z.array(z.object({
   details: z.record(z.string(), z.unknown()),
 }))
 const orderRow = z.object({ business_id: z.string(), location_id: z.string(), reference: z.string(), delivery_date: z.string(), placed_by: z.string().nullable(), note: z.string() })
-const locationRow = z.object({ name: z.string(), client_sees_changes: z.boolean().nullable() })
-const businessRow = z.object({ name: z.string(), client_sees_changes: z.boolean(), time_zone: z.string() })
+const locationRow = z.object({ name: z.string(), client_id: z.string(), client_sees_changes: z.boolean().nullable(), client_notify_everyone: z.boolean().nullable() })
+const businessRow = z.object({ name: z.string(), client_sees_changes: z.boolean(), client_notify_everyone: z.boolean(), time_zone: z.string() })
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
 const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
@@ -54,6 +54,26 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     const others = [...hearing].filter((id) => !drivers.some((driver) => driver.id === id))
     const office = others.length === 0 ? [] : await read('the office who drive', memberRows, asServer.from('memberships').select(memberColumns).in('id', others).is('removed_at', null))
     return [...drivers, ...office].filter((person) => hearing.has(person.id)).map((person) => ({ ...person, role: 'driver' as const }))
+  }
+
+  /**
+   * The customers told of an order: the person who placed it, or, where the location says so,
+   * everyone at the client who may open the location. Each only while they may still open it. A
+   * person with more than one location is marked, so their notice names this one.
+   */
+  async function customersTold(order: z.infer<typeof orderRow>, location: z.infer<typeof locationRow>, everyone: boolean) {
+    const members = asServer.from('memberships').select(memberColumns).eq('business_id', order.business_id).is('removed_at', null)
+    const [found, places] = await Promise.all([
+      everyone
+        ? read('the location’s people', memberRows, members.eq('client_id', location.client_id))
+        : order.placed_by
+          ? read('the chef', memberRows, members.eq('id', order.placed_by).not('client_id', 'is', null))
+          : [],
+      read('the client’s locations', z.array(z.object({ id: z.string() })), asServer.from('locations').select('id').eq('client_id', location.client_id).eq('active', true)),
+    ])
+    return found
+      .filter((member) => member.role === 'client' && (member.all_locations || member.membership_locations.some((place) => place.location_id === order.location_id)))
+      .map((member) => ({ ...member, manyPlaces: (member.all_locations ? places.length : member.membership_locations.length) > 1 }))
   }
 
   /** The business's routes, their stops, and the day's changes. */
@@ -93,8 +113,8 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const order = await read('the order', orderRow, asServer.from('orders').select('business_id, location_id, reference, delivery_date, placed_by, note').eq('id', source.orderId).single())
       const businessId = order.business_id
       const [location, business, hosts, invoices] = await Promise.all([
-        read('the location', locationRow, asServer.from('locations').select('name, client_sees_changes').eq('id', order.location_id).single()),
-        read('the business', businessRow, asServer.from('businesses').select('name, client_sees_changes, time_zone').eq('id', businessId).single()),
+        read('the location', locationRow, asServer.from('locations').select('name, client_id, client_sees_changes, client_notify_everyone').eq('id', order.location_id).single()),
+        read('the business', businessRow, asServer.from('businesses').select('name, client_sees_changes, client_notify_everyone, time_zone').eq('id', businessId).single()),
         read('the addresses', z.array(z.object({ host: z.string() })), asServer.from('business_domains').select('host').eq('business_id', businessId).order('host').limit(1)),
         read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('order_id', source.orderId).eq('status', 'issued').order('revision', { ascending: false }).limit(1)),
       ])
@@ -103,11 +123,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const driver = isDriverEvent(source.event)
       const members = asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('removed_at', null)
       const people = chef
-        ? order.placed_by
-          ? (await read('the chef', memberRows, members.eq('id', order.placed_by).not('client_id', 'is', null)))
-              // Told only while they may still see the location.
-              .filter((member) => member.all_locations || member.membership_locations.some((place) => place.location_id === order.location_id))
-          : []
+        ? await customersTold(order, location, location.client_notify_everyone ?? business.client_notify_everyone)
         : driver
           ? await driversFor(businessId, order.location_id, [order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined])
           : (await read('the office', memberRows, members.is('client_id', null))).filter((person) => person.role === 'admin')
@@ -134,7 +150,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const context: EventContext = {
         businessId,
         audience: {
-          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone })),
+          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, ...('manyPlaces' in person && person.manyPlaces ? { manyPlaces: true } : {}) })),
           addresses,
           locationId: order.location_id,
           clientSeesChanges: location.client_sees_changes ?? business.client_sees_changes,

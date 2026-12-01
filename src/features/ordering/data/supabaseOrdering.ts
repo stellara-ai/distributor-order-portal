@@ -116,6 +116,12 @@ export function createSupabaseOrdering(): OrderingSource {
       )
     },
     getHistory: history,
+    // Row-level security shows only orders at this person's locations, so another's comes back as none.
+    async locationOfOrder(reference) {
+      const { data, error } = await api().from('orders').select('location_id').eq('reference', reference).limit(1)
+      if (error) throw new Error(`Finding the order's location failed: ${error.code}`)
+      return z.array(z.object({ location_id: z.string() })).parse(data)[0]?.location_id ?? null
+    },
     signatureLink: (path) => fileLink('delivery-proofs', path),
     orderHistory: readOrderHistory,
     invoiceLink: (path) => fileLink('invoices', path),

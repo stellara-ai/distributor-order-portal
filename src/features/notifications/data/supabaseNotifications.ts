@@ -9,7 +9,7 @@ import type { NotificationsSource } from './source'
 const rows = z.array(
   z.object({
     id: z.string(),
-    payload: z.object({ title: z.string().catch(''), body: z.string().catch(''), link: z.string().optional().catch(undefined) }),
+    payload: z.object({ title: z.string().catch(''), body: z.string().catch(''), place: z.string().optional().catch(undefined), link: z.string().optional().catch(undefined) }),
     created_at: z.string(),
     read_at: z.string().nullable(),
   }),
@@ -26,7 +26,7 @@ export function createSupabaseNotifications(): NotificationsSource {
       if (error) throw new Error(`Reading the notifications failed: ${error.code}`)
       return rows.parse(data).map(({ id, payload, created_at: createdAt, read_at: readAt }) => {
         const to = pathOf(payload.link)
-        return { id, title: payload.title, body: payload.body, ...(to ? { to } : {}), createdAt, read: readAt !== null }
+        return { id, title: payload.title, body: payload.body, ...(payload.place ? { place: payload.place } : {}), ...(to ? { to } : {}), createdAt, read: readAt !== null }
       })
     },
     async countUnread() {
