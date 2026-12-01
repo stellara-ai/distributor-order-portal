@@ -47,3 +47,21 @@ export function useAskedOrder({ orders, today, showOlder }: { orders: Ref<PastOr
 
   return { asked, open, marked, toggle }
 }
+
+/**
+ * On a phone, the order open (`drawerOrder`) and the one its panel shows (`shownOrder`): the same,
+ * except while the panel slides away, when it still shows the last one, so it is not taken off the
+ * screen mid-slide. The panel's order changes only when another is opened.
+ */
+export function useStillShown(orders: Ref<PastOrder[]>, open: Ref<string | undefined>) {
+  const drawerOrder = computed(() => orders.value.find((item) => item.reference === open.value))
+  const reference = ref<string>()
+  watch(
+    drawerOrder,
+    (past) => {
+      if (past) reference.value = past.reference
+    },
+    { immediate: true },
+  )
+  return { drawerOrder, shownOrder: computed(() => orders.value.find((item) => item.reference === reference.value)) }
+}

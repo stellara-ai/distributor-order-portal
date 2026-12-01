@@ -958,3 +958,31 @@ dialog[open].ui-menu-dropdown {
     background: var(--color-ground);
   }
 }
+
+/*
+ * iOS 26 and later draw a blur over the top of an app installed on the Home Screen, about 40pt past
+ * the status bar, which blurs the top bar's icons; no meta tag turns it off. WebKit leaves it out,
+ * filling the status bar with a color instead, when what it finds just under the middle of the
+ * top edge is fixed or sticky, nearly as wide as the page, and has a background. This strip is
+ * that: fixed over the top edge, it takes no taps, and its background is clipped to text it does
+ * not have, so it paints nothing. Only in the installed app on an iPhone or iPad. Not in Apple's
+ * documents: seen in WebKit's behavior (2026-12-01), so check it on a phone after each iOS update.
+ */
+.ui-edge-strip {
+  display: none;
+}
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone), (display-mode: fullscreen) {
+    .ui-edge-strip {
+      display: block;
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 40;
+      height: max(env(safe-area-inset-top, 0px), 11px);
+      background: var(--color-bar);
+      -webkit-background-clip: text;
+      background-clip: text;
+      pointer-events: none;
+    }
+  }
+}
