@@ -1233,13 +1233,13 @@
     },
     "own": {
       "clientSigns": "Customers sign on their own device",
-      "clientSignsHint": "Sign for a delivery on their own phone or computer.",
-      "asBusiness": "Business ({value})",
+      "clientSignsHint": "On their own phone or computer. Default: Business → Signing.",
+      "asBusiness": "Default ({value})",
       "yes": "Yes",
       "no": "No",
       "locationTitle": "This location",
       "seesChanges": "Customers see the office's changes",
-      "seesChangesHint": "In their order history.",
+      "seesChangesHint": "In their order history. Default: Business → What clients see.",
       "notifications": "Notifications customers may get",
       "notificationsHint": "Each person still picks their own."
     }
