@@ -19,7 +19,7 @@ export const orderingScreens: RouteRecordRaw[] = [
     path: '',
     name: 'order-usual',
     component: () => import('./presentation/views/UsualView.vue'),
-    meta: { tabs: 'order' },
+    meta: { tabs: 'order', depth: 0 },
     beforeEnter: (_to, from) => {
       // Signing in, and the page it leads through, open the app too.
       const openingTheApp = from === START_LOCATION || from.name === 'home' || from.name === 'sign-in'
@@ -27,8 +27,9 @@ export const orderingScreens: RouteRecordRaw[] = [
       return name ? { name, replace: true } : true
     },
   },
-  { path: 'catalog', name: 'order-catalog', component: () => import('./presentation/views/CatalogView.vue'), meta: { tabs: 'order' } },
+  { path: 'catalog', name: 'order-catalog', component: () => import('./presentation/views/CatalogView.vue'), meta: { tabs: 'order', depth: 0 } },
   { path: 'review', name: 'order-review', component: () => import('./presentation/views/ReviewView.vue') },
   { path: 'sent/:reference', name: 'order-sent', component: () => import('./presentation/views/SentView.vue'), props: true },
-  { path: 'history', name: 'order-history', component: () => import('./presentation/views/HistoryView.vue') },
+  // Opened from the lists, so it arrives from the side and goes back the same way, as the office's orders do.
+  { path: 'history', name: 'order-history', component: () => import('./presentation/views/HistoryView.vue'), meta: { depth: 1 } },
 ]

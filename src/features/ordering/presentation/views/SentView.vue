@@ -47,9 +47,9 @@ function change() {
         <AppIcon name="check" :size="36" />
       </span>
       <h2 class="mt-4 text-2xl font-bold">{{ sent.chefChange ? t('order.change.savedHeading') : t('order.sentHeading') }}</h2>
-      <p class="mt-2 text-lg [overflow-wrap:anywhere]">
-        {{ t('order.sentFor', { location: order.location.value?.name ?? '', day: format.day(sent.deliveryDate) }) }}
-      </p>
+      <!-- The location and the day on lines of their own, so a long location name never runs into the day. -->
+      <p class="mt-2 text-lg font-semibold break-words">{{ order.location.value?.name }}</p>
+      <p class="text-lg">{{ t('order.sentDay', { day: format.day(sent.deliveryDate) }) }}</p>
       <p class="mx-auto mt-2 max-w-sm text-balance text-muted">{{ t('order.sentNext') }}</p>
       <dl class="mx-auto mt-6 grid max-w-xs grid-cols-[auto_auto] gap-x-4 gap-y-2 text-left">
         <template v-if="sent.deliveryTime">

@@ -9,6 +9,7 @@ import { parseAppEnv } from './app/env'
 import { linkInstallDetails } from './app/installDetails'
 import { i18n } from './shared/i18n'
 import { createAccount } from './app/account'
+import { keepAccountLanguage } from './app/accountLanguage'
 import { demo, router } from './app/router'
 import { markScrolling } from './app/scrollbars'
 import { guard } from './app/session'
@@ -18,7 +19,7 @@ import { notificationChoicesKey } from './shared/notificationChoices'
 import { createSupabaseDriving, drivingSourceKey } from './features/driving'
 import { createSupabaseOffice, officeSourceKey } from './features/office'
 import { createSupabaseOrdering, orderingSourceKey } from './features/ordering'
-import { createSupabaseNotifications, NotificationBell, NotificationChoices, notificationsSourceKey } from './features/notifications'
+import { createSupabaseNotifications, NotificationBell, NotificationChoices, notificationsSourceKey, saveMyLanguage } from './features/notifications'
 import { createSupabaseSession, sessionSourceKey } from './features/session'
 import { createSupabaseSigning, signingSourceKey } from './features/signing'
 
@@ -50,6 +51,7 @@ if (!demo) {
   app.provide(notificationsSourceKey, createSupabaseNotifications())
   app.provide(notificationBellKey, NotificationBell)
   app.provide(notificationChoicesKey, NotificationChoices)
+  keepAccountLanguage(saveMyLanguage)
   // Before the router starts, so no screen opens unguarded.
   guard(router, session, () => queryClient.clear())
 }

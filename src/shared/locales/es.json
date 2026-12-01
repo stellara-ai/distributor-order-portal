@@ -45,7 +45,6 @@
     "historyTitle": "Sus pedidos",
     "sentTitle": "Pedido enviado",
     "sentHeading": "La oficina recibió su pedido",
-    "sentFor": "{location}, {day}",
     "sentPricing": "La oficina pone precio a los productos sin precio y a las solicitudes antes de la factura.",
     "sentMissing": "Este pedido todavía no aparece en la lista. Revise sus pedidos en un momento.",
     "reference": "Pedido",
@@ -63,7 +62,8 @@
     "confirmLocation": {
       "title": "Enviar este pedido para",
       "send": "Enviar",
-      "back": "Volver"
+      "back": "Volver",
+      "day": "Entrega"
     },
     "number": "Pedido {reference}",
     "timeline": {
@@ -98,7 +98,7 @@
       "choose": "¿Para qué local es el pedido?",
       "switch": "Pidiendo para {location}. Cambiar de local"
     },
-    "searchAll": "Buscar todos los productos",
+    "searchAll": "Buscar productos",
     "searchClear": "Borrar búsqueda",
     "searchLabel": "Buscar productos por su nombre en español o en inglés",
     "categoriesLabel": "Ir a una categoría",
@@ -236,8 +236,6 @@
       "title": "Cambiar pedido {reference}",
       "strip": "Cambiando el pedido {reference}",
       "bar": "Pedido {reference}",
-      "unchanged": "Todavía no hay cambios.",
-      "unsaved": "Sin guardar. La oficina tiene el pedido como estaba.",
       "updated": "El pedido cambió mientras lo tenía abierto. Esos cambios ya están aquí: revise antes de guardar.",
       "closed": "La oficina ya lo facturó. Ya no se puede cambiar aquí.",
       "closedUnsaved": "La oficina ya lo facturó. Sus cambios no se guardaron: llame a la oficina.",
@@ -258,7 +256,10 @@
       "waiting": "Sin conexión. Cuando vuelva, comprobaremos si la oficina recibió sus cambios.",
       "checkFailed": "No pudimos comprobar si la oficina recibió sus cambios.",
       "notSavedUpdated": "No se guardó: el pedido cambió mientras lo tenía abierto. Esos cambios ya están aquí. Revíselo y guarde de nuevo.",
-      "notSaved": "Aún no se guardó. La oficina no recibió estos cambios. Puede guardarlos de nuevo."
+      "notSaved": "Aún no se guardó. La oficina no recibió estos cambios. Puede guardarlos de nuevo.",
+      "stripShort": "Cambiando {reference}",
+      "unchangedShort": "Sin cambios",
+      "unsavedShort": "Sin guardar"
     },
     "didYouMean": "¿Quiso decir…?",
     "usualHint": "Toque el número usual para pedirlo.",
@@ -272,7 +273,8 @@
       "done": "{name} quitado",
       "undo": "Deshacer"
     },
-    "viewOnly": "Aquí solo puede ver. Pida a su oficina que le deje pedir."
+    "viewOnly": "Aquí solo puede ver. Pida a su oficina que le deje pedir.",
+    "sentDay": "Para el {day}"
   },
   "deliveryTime": {
     "label": "Hora",

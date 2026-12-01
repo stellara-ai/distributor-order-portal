@@ -21,7 +21,8 @@ const { t } = useI18n()
     <span class="truncate text-sm font-semibold">{{ name }}</span>
     <AppIcon name="chevron-down" :size="18" class="shrink-0" />
   </button>
-  <p v-else class="flex min-h-11 min-w-0 items-center truncate px-2 text-sm font-semibold">
-    {{ name }}
+  <!-- The name in its own span: "truncate" on the flex box itself cuts it off with no "…". -->
+  <p v-else class="flex min-h-11 min-w-0 items-center px-2 text-sm font-semibold">
+    <span class="truncate">{{ name }}</span>
   </p>
 </template>

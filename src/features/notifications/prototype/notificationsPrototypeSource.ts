@@ -19,8 +19,23 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
     const person = { membershipId: 'demo', role: demoRole() }
     return choicesFor(person, [{ id: 'demo-location', seesChanges: true }], [], [], preferences)
   }
+  // A customer's own notices, in the screen's language as a real customer's would be.
+  const spanish = (globalThis.document?.documentElement.lang ?? '').startsWith('es')
+  const customer: AppNotification[] = spanish
+    ? [
+        { id: 'c1', title: 'Pedido 1050 confirmado', body: 'La oficina confirmó su pedido 1050 para mañana.', to: '/order/history?order=1050', createdAt: minutesAgo(5), read: false },
+        { id: 'c2', title: 'Pedido 1047: entrega cambiada', body: 'La entrega del pedido 1047 pasó al jueves.', to: '/order/history?order=1047', createdAt: minutesAgo(90), read: false },
+        { id: 'c3', title: 'Pedido 1041 entregado', body: 'Su pedido 1041 fue entregado y firmado.', to: '/order/history?order=1041', createdAt: minutesAgo(26 * 60), read: true },
+      ]
+    : [
+        { id: 'c1', title: 'Order 1050 confirmed', body: 'The office confirmed your order 1050 for tomorrow.', to: '/order/history?order=1050', createdAt: minutesAgo(5), read: false },
+        { id: 'c2', title: 'Order 1047: delivery moved', body: 'Order 1047 now arrives on Thursday.', to: '/order/history?order=1047', createdAt: minutesAgo(90), read: false },
+        { id: 'c3', title: 'Order 1041 delivered', body: 'Your order 1041 was delivered and signed for.', to: '/order/history?order=1041', createdAt: minutesAgo(26 * 60), read: true },
+      ]
   let notifications: AppNotification[] =
-    demoRole() === 'driver'
+    demoRole() === 'client'
+      ? customer
+      : demoRole() === 'driver'
       ? [
           { id: 'd1', title: 'New order 1052 for tomorrow', body: 'Sample Kitchen, tomorrow:\n6 Case · Roma tomatoes\n2 Sack · Yellow onions\nNote: Back door', to: '/drive', createdAt: minutesAgo(6), read: false },
           { id: 'd2', title: 'Order 1048 changed', body: 'Corner Café, today. Now:\n4 Case · Lemons\n1 Case · Cilantro', to: '/drive', createdAt: minutesAgo(52), read: true },

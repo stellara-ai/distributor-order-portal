@@ -45,7 +45,6 @@
     "historyTitle": "Your orders",
     "sentTitle": "Order sent",
     "sentHeading": "The office has your order",
-    "sentFor": "{location}, for {day}",
     "sentPricing": "Products without a price and requests are priced by the office before the invoice.",
     "sentMissing": "This order is not in the list yet. Check your orders in a moment.",
     "reference": "Order",
@@ -63,7 +62,8 @@
     "confirmLocation": {
       "title": "Send this order for",
       "send": "Send",
-      "back": "Go back"
+      "back": "Go back",
+      "day": "Delivery"
     },
     "number": "Order {reference}",
     "timeline": {
@@ -98,7 +98,7 @@
       "choose": "Order for which location?",
       "switch": "Ordering for {location}. Change location"
     },
-    "searchAll": "Search all products",
+    "searchAll": "Search products",
     "searchClear": "Clear search",
     "searchLabel": "Search products by English or Spanish name",
     "categoriesLabel": "Jump to a category",
@@ -236,8 +236,6 @@
       "title": "Change order {reference}",
       "strip": "Changing order {reference}",
       "bar": "Order {reference}",
-      "unchanged": "Nothing changed yet.",
-      "unsaved": "Not saved yet. The office has the order as it was.",
       "updated": "The order changed while you had it open. Those changes are in: check before you save.",
       "closed": "The office invoiced it. It can no longer be changed here.",
       "closedUnsaved": "The office invoiced it. Your changes were not saved: call the office.",
@@ -258,7 +256,10 @@
       "waiting": "No connection. When it is back, we will check whether the office got your changes.",
       "checkFailed": "We could not check whether the office got your changes.",
       "notSavedUpdated": "Not saved: the order changed while you had it open. Those changes are in. Check it and save again.",
-      "notSaved": "Not saved yet. The office did not get these changes. You can save them again."
+      "notSaved": "Not saved yet. The office did not get these changes. You can save them again.",
+      "stripShort": "Changing {reference}",
+      "unchangedShort": "No changes",
+      "unsavedShort": "Not saved"
     },
     "didYouMean": "Did you mean…?",
     "usualHint": "Tap the usual number to order it.",
@@ -272,7 +273,8 @@
       "done": "{name} removed",
       "undo": "Undo"
     },
-    "viewOnly": "View only here. Ask your office to let you order."
+    "viewOnly": "View only here. Ask your office to let you order.",
+    "sentDay": "For {day}"
   },
   "deliveryTime": {
     "label": "Delivery time",

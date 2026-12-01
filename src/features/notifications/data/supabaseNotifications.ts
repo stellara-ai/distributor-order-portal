@@ -46,3 +46,8 @@ export function createSupabaseNotifications(): NotificationsSource {
     listen: (changed) => onRowsChanged('notifications', changed, 'INSERT'),
   }
 }
+
+/** Keeps the signed-in person's language on their account, so their notifications and emails are written in it. */
+export async function saveMyLanguage(language: 'en' | 'es'): Promise<void> {
+  await callUseCase('notifications', 'setMyLanguage', { language })
+}
