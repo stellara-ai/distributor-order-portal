@@ -18,8 +18,8 @@ import { rowGrid } from './rowGrid'
  * One product, laid out the same on every screen: usual, search, review.
  * The usual quantity is grey, and a tap copies it into this order; this order's
  * quantity takes the business's color. On a phone the name has the whole first
- * line, its unit and price under it, and the controls the line below (decided
- * 2026-12-01: names never squeezed beside the controls).
+ * line; the second holds the unit and price at the left and the controls at the
+ * right (decided 2026-12-01: names never squeezed beside the controls).
  */
 const props = defineProps<{
   product: Product
@@ -68,12 +68,13 @@ const useUsualLabel = computed(() =>
 )
 
 /**
- * On a phone, a grey pill while a tap would do something, plain grey text while it rests.
+ * On a phone, quiet grey text with a repeat mark, no box, so it never competes with the
+ * quantity's buttons; still a 44-point target.
  * Never the business's color, which means "in this order". The pill is smaller than its
  * button, which is the target. On a tablet and a desk, the number is underlined text.
  */
 const usualPill =
-  'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-enabled:group-hover:bg-tap group-enabled:group-hover:text-ink transition-colors duration-150 group-disabled:text-faint group-disabled:no-underline max-sm:rounded-lg max-sm:group-enabled:bg-pill max-sm:group-enabled:text-ink max-sm:group-enabled:group-active:bg-brand-tint'
+  'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-enabled:group-hover:bg-tap group-enabled:group-hover:text-ink transition-colors duration-150 group-disabled:text-faint group-disabled:no-underline max-sm:rounded-lg max-sm:group-enabled:group-active:bg-brand-tint'
 
 function useUsual() {
   if (usual.value !== undefined && canUseUsual.value) emit('change', usual.value)
@@ -107,7 +108,7 @@ function toggleEditing() {
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug">{{ name }}</p>
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
-          <p class="olist-unit-inline mt-0.5 flex flex-wrap items-baseline gap-x-2 max-sm:gap-x-1.5 max-sm:tracking-[-0.02em] text-[0.8125rem] leading-snug text-muted break-words sm:text-sm">
+          <p class="olist-unit-inline mt-0.5 flex flex-wrap max-sm:hidden! items-baseline gap-x-2 max-sm:gap-x-1.5 max-sm:tracking-[-0.02em] text-[0.8125rem] leading-snug text-muted break-words sm:text-sm">
             <span class="min-w-0">{{ unit }}</span>
             <span class="olist-price-inline tabular text-[0.9375rem] whitespace-nowrap sm:hidden" :class="priced ? 'font-figure text-ink' : ''">{{ price }}</span>
           </p>
@@ -115,8 +116,14 @@ function toggleEditing() {
         </div>
         <RemoveButton v-if="removable" class="-my-1.5 -mr-1 self-center max-sm:hidden" :name="name" @remove="emit('remove')" />
       </div>
-      <!-- On a phone, taking it out starts the controls line, away from the minus. -->
-      <RemoveButton v-if="removable" class="olist-remove -ml-1.5 sm:hidden" :name="name" @remove="emit('remove')" />
+      <!-- On a phone the second line starts with taking it out (on Review), then the unit and price; the controls end it. -->
+      <div class="olist-meta flex min-w-0 items-center gap-1.5 sm:hidden">
+        <RemoveButton v-if="removable" class="-ml-1.5 shrink-0" :name="name" @remove="emit('remove')" />
+        <p class="flex min-w-0 flex-wrap items-baseline gap-x-1.5 text-[0.8125rem] leading-snug text-muted break-words">
+          <span class="min-w-0">{{ unit }}</span>
+          <span class="tabular text-[0.9375rem] whitespace-nowrap" :class="priced ? 'font-figure text-ink' : ''">{{ price }}</span>
+        </p>
+      </div>
       <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
       <p
         class="olist-price-column tabular hidden text-right text-[0.9375rem] leading-snug sm:block"

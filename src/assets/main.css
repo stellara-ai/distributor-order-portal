@@ -491,9 +491,9 @@ html:has(.office-desk) {
  * The order list's columns (see features/ordering/presentation/components/rowGrid.ts). Widths
  * are in rem, so they grow with the text size.
  *
- * On a phone (under 640 px), at every text size, a product row is two lines: the name with its
- * unit and price on the first, across the whole width; the controls on the second (taking it out,
- * on Review; the usual; the quantity), against the right edge. No column heading. Decided
+ * On a phone (under 640 px), at every text size, a product row is two lines: the name across the
+ * whole width; then the unit and price at the left (after taking it out, on Review) and the
+ * controls (the usual, the quantity) against the right edge. No column heading. Decided
  * 2026-12-01 after names were squeezed into a few letters beside the controls.
  */
 .olist-grid {
@@ -509,21 +509,38 @@ html:has(.office-desk) {
 
 @media (max-width: 639px) {
   .ui-product-row .olist-grid {
-    grid-template-columns: auto minmax(0, 1fr) auto auto;
-    row-gap: 0.125rem;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    row-gap: 0;
   }
   .ui-product-row .olist-name {
     grid-area: 1 / 1 / 2 / -1;
   }
-  .ui-product-row .olist-remove {
+  .ui-product-row .olist-meta {
     grid-area: 2 / 1;
   }
   .ui-product-row .olist-usual {
-    grid-area: 2 / 3;
+    grid-area: 2 / 2;
   }
   .ui-product-row .olist-quantity {
-    grid-area: 2 / 4;
+    grid-area: 2 / 3;
     width: 9rem;
+  }
+  /* A row too narrow for the unit beside the controls (the smallest phones, larger text): the
+     unit and price take their own line, the controls the next. Measured in rem, so larger text
+     switches sooner. */
+  .ui-product-row {
+    container: prow / inline-size;
+  }
+  @container prow (width < 21rem) {
+    .olist-meta {
+      grid-area: 2 / 1 / 3 / -1 !important;
+    }
+    .olist-usual {
+      grid-area: 3 / 2 !important;
+    }
+    .olist-quantity {
+      grid-area: 3 / 3 !important;
+    }
   }
   /* Larger text: the plus and minus stay 48 px, the number between them grows. */
   :root:is([data-text-size="large"], [data-text-size="largest"]) .ui-product-row .olist-quantity {
