@@ -68,17 +68,15 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
       </div>
       <!-- First, so the others never move when it comes and goes. -->
       <CartLink v-if="cart" :to="{ name: 'order-review' }" :count="cart.count" :label="cart.label" />
-      <!-- On "Your orders" a short bar under the icon shows you are there, like a chosen tab; it is announced as the current page. -->
+      <!-- Your orders. On it, a short bar under the icon shows you are there, like a chosen tab; it is announced as the current page. -->
       <RouterLink
         v-slot="{ isExactActive }"
         :to="{ name: 'order-history' }"
-        class="pressable relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-lg active:bg-bar-press @min-[23rem]/app:px-2"
-        :class="cart ? '@max-[30rem]/app:px-0' : ''"
+        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
         :aria-label="t('order.historyTitle')"
       >
+        <!-- An icon only, as the bell and the profile beside it; its name is read aloud. -->
         <AppIcon name="history" :size="22" />
-        <!-- The word where there is room for it beside the location, and no cart. -->
-        <span class="hidden text-sm font-semibold @min-[23rem]/app:inline" :class="cart ? '@max-[30rem]/app:hidden' : ''">{{ t('order.historyShort') }}</span>
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-lg bg-on-bar" aria-hidden="true" />
       </RouterLink>
       <!-- On the narrowest screens the cart takes its place, so the location can be read; every list still has it. -->
