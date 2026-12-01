@@ -22,6 +22,7 @@ import type { RoleChange } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
+import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
 import { prototypeInvoice } from './prototypeInvoice'
 import { createPrototypePrices } from './prototypePrices'
 import { createPrototypeProducts } from './prototypeProducts'
@@ -219,7 +220,7 @@ export function createOfficePrototypeSource(
     if (change.kind === 'client') {
       named(change.name, clientBook.map((entry) => entry.client), change.id)
       const id = change.id ?? crypto.randomUUID()
-      const client = { id, name: change.name.trim(), billingAddress: change.billingAddress.filter(Boolean), language: change.language, active: change.active }
+      const client = { id, name: change.name.trim(), billingAddress: change.billingAddress.filter(Boolean), billingPlace: change.billingPlace ? { ...change.billingPlace } : null, language: change.language, active: change.active }
       const before = clientBook.find((entry) => entry.client.id === id)
       clientBook = before ? clientBook.map((entry) => (entry.client.id === id ? { ...entry, client } : entry)) : [...clientBook, { client, locations: [], people: [] }]
       return id
@@ -229,7 +230,7 @@ export function createOfficePrototypeSource(
       if (!entry) throw new RefusedError('not_allowed')
       named(change.name, entry.locations, change.id)
       const id = change.id ?? crypto.randomUUID()
-      const location = { id, name: change.name.trim(), address: change.address.filter(Boolean), active: change.active, ...(change.phone ? { phone: change.phone } : {}), ...(change.email ? { email: change.email } : {}), notify: change.notify }
+      const location = { id, name: change.name.trim(), address: change.address.filter(Boolean), addressPlace: change.addressPlace ? { ...change.addressPlace } : null, active: change.active, ...(change.phone ? { phone: change.phone } : {}), ...(change.email ? { email: change.email } : {}), notify: change.notify }
       entry.locations = [...entry.locations.filter((item) => item.id !== id), location].sort((a, b) => a.name.localeCompare(b.name))
       return id
     }
@@ -433,6 +434,19 @@ export function createOfficePrototypeSource(
         if (!found) throw new RefusedError('not_allowed')
         return { ...found, client: { ...found.client, priceListId: prices.listOfClient(id) }, locations: found.locations.map((location) => ({ ...location, priceListId: prices.listOfLocation(location.id) })) }
       }),
+    async suggestAddresses(text) {
+      await pause()
+      const words = text.toLocaleLowerCase()
+      return { status: 'ok', result: prototypeAddresses.filter((place) => `${place.main} ${place.secondary}`.toLocaleLowerCase().includes(words)).map(({ id, main, secondary }) => ({ id, main, secondary })) }
+    },
+    async checkAddress(lines) {
+      await pause()
+      return { status: 'ok', result: prototypeCheck(lines) }
+    },
+    async pickAddress(placeId) {
+      await pause()
+      return { status: 'ok', result: prototypeAddresses.find((place) => place.id === placeId)?.address ?? null }
+    },
     getClientSettings: (clientId) =>
       call(() => {
         const found = clientBook.find((entry) => entry.client.id === clientId)

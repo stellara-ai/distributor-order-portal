@@ -1,3 +1,5 @@
+import type { CheckedAddress } from '@core/address'
+
 /** A client in the list: how many locations and people it has. */
 export interface ClientSummary {
   id: string
@@ -11,6 +13,8 @@ export interface ClientLocation {
   id: string
   name: string
   address: string[]
+  /** The address checked against Google; null when typed by hand. */
+  addressPlace?: CheckedAddress | null
   active: boolean
   /** The phone and email the office calls. */
   phone?: string
@@ -45,14 +49,14 @@ export interface PersonRoleChoice {
 /** One client's page: its own details, its locations and its people. */
 export interface ClientDetail {
   /** `priceListId`: the list the client orders at. */
-  client: { id: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean; priceListId?: string | null }
+  client: { id: string; name: string; billingAddress: string[]; billingPlace?: CheckedAddress | null; language: 'en' | 'es' | null; active: boolean; priceListId?: string | null }
   locations: ClientLocation[]
   people: ClientPerson[]
 }
 
 /** One change to a client, as the office makes it. */
 export type ClientChange =
-  | { kind: 'client'; id?: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }
-  | { kind: 'location'; clientId: string; id?: string; name: string; address: string[]; active: boolean; phone: string; email: string; notify: string[] }
+  | { kind: 'client'; id?: string; name: string; billingAddress: string[]; billingPlace: CheckedAddress | null; language: 'en' | 'es' | null; active: boolean }
+  | { kind: 'location'; clientId: string; id?: string; name: string; address: string[]; addressPlace: CheckedAddress | null; active: boolean; phone: string; email: string; notify: string[] }
   | { kind: 'invite'; clientId: string; name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }
   | { kind: 'person'; id: string; name: string; phone: string; all: boolean; locations: string[]; remove: boolean }

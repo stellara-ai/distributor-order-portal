@@ -9,7 +9,8 @@ import AppIcon from './AppIcon.vue'
  * With `opens`, it only opens the full-screen search: on a touch screen the typing happens there.
  */
 const query = defineModel<string>({ required: true })
-defineProps<{ opens?: boolean }>()
+/** `label`, `placeholder`: the product search's own words unless given. */
+defineProps<{ opens?: boolean; label?: string; placeholder?: string }>()
 const emit = defineEmits<{ open: [] }>()
 
 const { t } = useI18n()
@@ -26,7 +27,7 @@ defineExpose({ focus: () => input.value?.focus() })
 <template>
   <div class="relative">
     <label class="block">
-      <span class="sr-only">{{ t('order.searchLabel') }}</span>
+      <span class="sr-only">{{ label ?? t('order.searchLabel') }}</span>
       <AppIcon name="search" :size="20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
       <input
         ref="input"
@@ -36,7 +37,7 @@ defineExpose({ focus: () => input.value?.focus() })
         enterkeyhint="search"
         autocomplete="off"
         autocorrect="off"
-        :placeholder="t('order.searchAll')"
+        :placeholder="placeholder ?? t('order.searchAll')"
         :readonly="opens"
         :aria-haspopup="opens ? 'dialog' : undefined"
         @click="opens && emit('open')"
