@@ -1234,7 +1234,7 @@
     "own": {
       "clientSigns": "Customers sign on their own device",
       "clientSignsHint": "Sign for a delivery on their own phone or computer.",
-      "asBusiness": "Like the business ({value})",
+      "asBusiness": "Business ({value})",
       "yes": "Yes",
       "no": "No",
       "locationTitle": "This location",

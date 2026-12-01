@@ -1234,7 +1234,7 @@
     "own": {
       "clientSigns": "Los clientes firman en su equipo",
       "clientSignsHint": "Firman la entrega en su teléfono o computadora.",
-      "asBusiness": "Como el negocio ({value})",
+      "asBusiness": "Negocio ({value})",
       "yes": "Sí",
       "no": "No",
       "locationTitle": "Este local",
