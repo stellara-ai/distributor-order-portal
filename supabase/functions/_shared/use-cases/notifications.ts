@@ -1,7 +1,7 @@
 /**
  * A person's own notifications: marking them read, and choosing which events reach them on which
- * channel. Called from the list and Preferences, or by an AI agent ("mark them all read", "stop
- * emailing me about new orders"). Reading the list needs no use case: row-level security shows
+ * channel, and the language they are written in. Called from the list and Preferences, or by an AI
+ * agent ("mark them all read", "stop emailing me about new orders", "write to me in Spanish"). Reading the list needs no use case: row-level security shows
  * each person only their own.
  */
 
@@ -28,6 +28,8 @@ export interface NotificationStore {
   choiceContext(): Promise<ChoiceContext | undefined>
   /** Keeps the caller's own choice. */
   setChoice(choice: { event: Choice['event']; channel: Choice['channel']; enabled: boolean }): Promise<void>
+  /** Keeps the caller's language, which their notifications and emails are written in. Gives how many memberships changed. */
+  setLanguage(language: 'en' | 'es'): Promise<number>
 }
 
 const input = z.union([z.object({ ids: z.array(z.uuid()).min(1).max(200) }), z.object({ all: z.literal(true) })])
@@ -55,4 +57,16 @@ export async function setChoice(store: NotificationStore, raw: unknown): Promise
   if (!shown || shown.locked) throw new RefusedError('not_allowed')
   if (shown.on !== asked.enabled) await store.setChoice(asked)
   return myChoices(store)
+}
+
+const languageInput = z.object({ language: z.enum(['en', 'es']) })
+
+/**
+ * The language the caller's notifications and emails are written in, from now on: the one they
+ * chose for their screen. Those already written stay as they are. Safe to call again.
+ */
+export async function setMyLanguage(store: NotificationStore, raw: unknown): Promise<{ language: 'en' | 'es' }> {
+  const { language } = parsed(languageInput, raw)
+  if ((await store.setLanguage(language)) === 0) throw new RefusedError('not_allowed')
+  return { language }
 }

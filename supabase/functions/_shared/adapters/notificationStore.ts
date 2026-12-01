@@ -80,6 +80,12 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
       const { error } = await asServer.rpc('set_notification_choice', { p_user: userId, p_business: mine.business_id, p_event: chosen, p_channel: on, p_enabled: enabled })
       if (error) throw new Error(`Saving the choice failed: ${error.code}`)
     },
+
+    async setLanguage(language) {
+      const { data, error } = await asServer.from('memberships').update({ language }).eq('user_id', userId).is('removed_at', null).select('id')
+      if (error) throw new Error(`Saving the language failed: ${error.code}`)
+      return data.length
+    },
   }
 
   /** A chef's locations (all their client's, or those listed), each with whether it shows changes. */

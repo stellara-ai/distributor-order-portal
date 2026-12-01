@@ -1,15 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
-import { type ChoiceContext, markRead, type NotificationStore, setChoice } from '../notifications.ts'
+import { type ChoiceContext, markRead, type NotificationStore, setChoice, setMyLanguage } from '../notifications.ts'
 
 const id = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
-const noChoices = { choiceContext: async () => undefined, setChoice: async () => undefined }
+const noChoices = { choiceContext: async () => undefined, setChoice: async () => undefined, setLanguage: async () => 1 }
 
 const office: ChoiceContext = { membershipId: 'o', role: 'admin', places: [], allowances: [], defaults: [], preferences: [] }
 function choiceStore(context: ChoiceContext | undefined) {
   const store = {
     markRead: async () => 0,
+    setLanguage: async () => 1,
     choiceContext: vi.fn(async () => context),
     setChoice: vi.fn(async (choice: Parameters<NotificationStore['setChoice']>[0]) => {
       if (context) context.preferences = [...context.preferences.filter((row) => !(row.event === choice.event && row.channel === choice.channel)), { membershipId: context.membershipId, ...choice }]
@@ -64,5 +65,25 @@ describe('choosing one’s own notifications', () => {
     const store = choiceStore(structuredClone(office))
     await expect(setChoice(store, input)).rejects.toBeInstanceOf(RefusedError)
     expect(store.choiceContext).not.toHaveBeenCalled()
+  })
+})
+
+describe('choosing one’s own language', () => {
+  it('keeps it for the caller, safe to repeat', async () => {
+    const store = { ...noChoices, markRead: async () => 0, setLanguage: vi.fn(async () => 1) }
+    expect(await setMyLanguage(store, { language: 'es' })).toEqual({ language: 'es' })
+    expect(await setMyLanguage(store, { language: 'es' })).toEqual({ language: 'es' })
+    expect(store.setLanguage).toHaveBeenCalledWith('es')
+  })
+
+  it.each([undefined, {}, { language: 'fr' }, { language: 'ES' }])('refuses %j', async (input) => {
+    const store = { ...noChoices, markRead: async () => 0, setLanguage: vi.fn(async () => 1) }
+    await expect(setMyLanguage(store, input)).rejects.toBeInstanceOf(RefusedError)
+    expect(store.setLanguage).not.toHaveBeenCalled()
+  })
+
+  it('refuses someone who is no longer a member', async () => {
+    const store = { ...noChoices, markRead: async () => 0, setLanguage: async () => 0 }
+    await expect(setMyLanguage(store, { language: 'en' })).rejects.toBeInstanceOf(RefusedError)
   })
 })
