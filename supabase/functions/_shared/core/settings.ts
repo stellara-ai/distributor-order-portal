@@ -9,6 +9,7 @@
 
 import * as z from 'zod'
 
+import { checkedAddress } from './address.ts'
 import { readableGround } from './contrast.ts'
 import { deliverySetting } from './deliverySetting.ts'
 
@@ -52,6 +53,8 @@ const business: readonly Level[] = ['business']
 const specs = {
   'business.name': { section: 'business', schema: text(120), levels: business, editors: office, required: true },
   'business.address': { section: 'business', schema: z.array(text(120)).min(1).max(4), levels: business, editors: office, required: true },
+  /** The address checked against Google, saved with the lines; cleared when the address is typed by hand. */
+  'business.addressPlace': { section: 'business', schema: checkedAddress, levels: business, editors: office, clearable: true },
   'business.phone': { section: 'business', schema: text(40), levels: business, editors: office, required: true },
   'business.email': { section: 'business', schema: z.email().max(254), levels: business, editors: office, required: true },
   'business.timeZone': { section: 'business', schema: text(64), default: 'America/New_York', levels: business, editors: office },

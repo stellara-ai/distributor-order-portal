@@ -8,6 +8,7 @@
 
 import * as z from 'zod'
 
+import { type CheckedAddress, checkedAddress } from '../core/address.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -21,8 +22,9 @@ export interface ClientSummary {
 
 export interface ClientDetail {
   /** `priceListId`: the list the client orders at; a location's own, when it differs. */
-  client: { id: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean; priceListId: string | null }
-  locations: { id: string; name: string; address: string[]; active: boolean; phone?: string; email?: string; notify: string[]; priceListId: string | null }[]
+  /** `billingPlace`, `addressPlace`: the address checked against Google, or null when typed by hand. */
+  client: { id: string; name: string; billingAddress: string[]; billingPlace: CheckedAddress | null; language: 'en' | 'es' | null; active: boolean; priceListId: string | null }
+  locations: { id: string; name: string; address: string[]; addressPlace: CheckedAddress | null; active: boolean; phone?: string; email?: string; notify: string[]; priceListId: string | null }[]
   people: { id: string; name: string; email: string; phone?: string; language: 'en' | 'es'; all: boolean; locations: string[]; roleId: string; locationRoles: Record<string, string> }[]
 }
 
@@ -31,9 +33,9 @@ export interface ClientStore {
   /** None when the client is not the business's. */
   client(id: string): Promise<ClientDetail | undefined>
   /** Gives the client's id. Refuses a name another client has. */
-  saveClient(client: { id?: string; name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }): Promise<string>
+  saveClient(client: { id?: string; name: string; billingAddress: string[]; billingPlace: CheckedAddress | null; language: 'en' | 'es' | null; active: boolean }): Promise<string>
   /** Gives the location's id. Refuses a name another location of the client has. */
-  saveLocation(location: { clientId: string; id?: string; name: string; address: string[]; active: boolean; phone: string; email: string; notify: string[] }): Promise<string>
+  saveLocation(location: { clientId: string; id?: string; name: string; address: string[]; addressPlace: CheckedAddress | null; active: boolean; phone: string; email: string; notify: string[] }): Promise<string>
   /** The sign-in for this email, made if there is none. Gives its user id. */
   signInFor(email: string): Promise<string>
   /** Refuses someone already in the business in another role or for another client. */
@@ -48,12 +50,14 @@ const name = z.string().trim().min(1).max(120)
 const phone = z.string().trim().max(40).default('')
 const email = z.email().max(254)
 
-const clientInput = z.object({ id: id.optional(), name, billingAddress: lines.default([]), language: z.enum(['en', 'es']).nullable().default(null), active: z.boolean().default(true) })
+const place = checkedAddress.nullable().default(null)
+const clientInput = z.object({ id: id.optional(), name, billingAddress: lines.default([]), billingPlace: place, language: z.enum(['en', 'es']).nullable().default(null), active: z.boolean().default(true) })
 const locationInput = z.object({
   clientId: id,
   id: id.optional(),
   name,
   address: lines.default([]),
+  addressPlace: place,
   active: z.boolean().default(true),
   phone,
   email: z.union([email, z.literal('')]).default(''),
@@ -80,7 +84,7 @@ export async function clientDetail(store: ClientStore, raw: unknown): Promise<Cl
 /** A new client, or one renamed, readdressed, given a document language, or set inactive. */
 export async function saveClient(store: ClientStore, raw: unknown): Promise<{ id: string }> {
   const client = parsed(clientInput, raw)
-  return { id: await store.saveClient({ ...(client.id ? { id: client.id } : {}), name: client.name, billingAddress: client.billingAddress, language: client.language, active: client.active }) }
+  return { id: await store.saveClient({ ...(client.id ? { id: client.id } : {}), name: client.name, billingAddress: client.billingAddress, billingPlace: client.billingPlace, language: client.language, active: client.active }) }
 }
 
 /** A new location of a client, or one changed, with the phone and email the office calls and the emails that also hear of its orders. */

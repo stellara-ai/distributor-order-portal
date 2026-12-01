@@ -41,6 +41,7 @@ export function useSettingWords() {
   const settings: Partial<Record<SettingKey, () => string>> = {
     'business.name': () => t('businessSettings.business.name'),
     'business.address': () => t('businessSettings.business.address'),
+    'business.addressPlace': () => t('businessSettings.business.address'),
     'business.phone': () => t('businessSettings.business.phone'),
     'business.email': () => t('businessSettings.business.email'),
     'invoices.numbering': () => t('businessSettings.invoices.numbering'),

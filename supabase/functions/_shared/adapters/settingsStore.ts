@@ -6,6 +6,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { checkedAddress } from '../core/address.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
@@ -16,6 +17,7 @@ const branding = z.object({ primary: z.string().optional(), bar: z.string().opti
 const businessRow = z.object({
   name: z.string(),
   address: z.array(z.string()),
+  address_place: checkedAddress.nullable().catch(null),
   phone: z.string(),
   email: z.string(),
   time_zone: z.string(),
@@ -46,6 +48,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
   return {
     'business.name': given(row.name),
     'business.address': row.address.filter((line) => line.trim() !== ''),
+    ...(row.address_place ? { 'business.addressPlace': row.address_place } : {}),
     'business.phone': given(row.phone),
     'business.email': given(row.email),
     'business.timeZone': row.time_zone,
@@ -76,7 +79,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
 }
 
 const columns =
-  'name, address, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, client_sees_changes, onboarded_at, ' +
+  'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, client_sees_changes, onboarded_at, ' +
   'business_settings (numbering, next_invoice_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {

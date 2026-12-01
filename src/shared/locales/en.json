@@ -1293,5 +1293,22 @@
       },
       "driverHint": "For orders delivering today or tomorrow."
     }
+  },
+  "address": {
+    "typeHint": "Type a place's name.",
+    "byHand": "Type it instead",
+    "notStreet": "Pick an address with a street number.",
+    "limit": "Search paused until tomorrow. Type it by hand.",
+    "unavailable": "Search isn't answering. Type it by hand.",
+    "placeholder": "Street or place",
+    "findByName": "Find by name",
+    "checked": "Checked",
+    "compareTitle": "Check the address",
+    "suggested": "Suggested",
+    "asTyped": "As typed",
+    "notFound": "Google Maps couldn't find this address.",
+    "edit": "Edit",
+    "keep": "Keep as typed",
+    "googleMaps": "Google Maps"
   }
 }

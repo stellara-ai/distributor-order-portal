@@ -1293,5 +1293,22 @@
       },
       "driverHint": "De pedidos para hoy o mañana."
     }
+  },
+  "address": {
+    "typeHint": "Escriba el nombre de un lugar.",
+    "byHand": "Escribirla",
+    "notStreet": "Elija una dirección con número.",
+    "limit": "Búsqueda pausada hasta mañana. Escríbala a mano.",
+    "unavailable": "La búsqueda no responde. Escríbala a mano.",
+    "placeholder": "Calle o lugar",
+    "findByName": "Buscar por nombre",
+    "checked": "Verificada",
+    "compareTitle": "Revise la dirección",
+    "suggested": "Sugerida",
+    "asTyped": "Como la escribió",
+    "notFound": "Google Maps no encontró esta dirección.",
+    "edit": "Editar",
+    "keep": "Dejarla así",
+    "googleMaps": "Google Maps"
   }
 }

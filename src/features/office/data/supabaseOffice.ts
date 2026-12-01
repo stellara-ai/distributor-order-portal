@@ -1,3 +1,4 @@
+import { checkedAddress } from '@core/address'
 import { StaleOrderError } from '@core/chefChanges'
 import { deliverySetting } from '@core/deliverySetting'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
@@ -56,9 +57,14 @@ const routeBook = z.object({
   locations: z.array(z.object({ id: z.string(), name: z.string(), clientName: z.string() })),
 })
 const clientSummaries = z.array(z.object({ id: z.string(), name: z.string(), active: z.boolean(), locations: z.number(), people: z.number() }))
+const lookupOf = <T extends z.ZodType>(result: T) =>
+  z.discriminatedUnion('status', [z.object({ status: z.literal('ok'), result }), z.object({ status: z.literal('limit') }), z.object({ status: z.literal('unavailable') })])
+const suggestionsAnswer = lookupOf(z.array(z.object({ id: z.string(), main: z.string(), secondary: z.string() })))
+const pickAnswer = lookupOf(checkedAddress.nullable())
+const checkAnswer = lookupOf(z.object({ suggested: checkedAddress.nullable(), next: z.enum(['accept', 'confirm', 'fix']) }))
 const clientDetail = z.object({
-  client: z.object({ id: z.string(), name: z.string(), billingAddress: z.array(z.string()), language: z.enum(['en', 'es']).nullable(), active: z.boolean(), priceListId: z.string().nullable().optional() }),
-  locations: z.array(z.object({ id: z.string(), name: z.string(), address: z.array(z.string()), active: z.boolean(), phone: z.string().optional(), email: z.string().optional(), notify: z.array(z.string()), priceListId: z.string().nullable().optional() })),
+  client: z.object({ id: z.string(), name: z.string(), billingAddress: z.array(z.string()), billingPlace: checkedAddress.nullable().optional(), language: z.enum(['en', 'es']).nullable(), active: z.boolean(), priceListId: z.string().nullable().optional() }),
+  locations: z.array(z.object({ id: z.string(), name: z.string(), address: z.array(z.string()), addressPlace: checkedAddress.nullable().optional(), active: z.boolean(), phone: z.string().optional(), email: z.string().optional(), notify: z.array(z.string()), priceListId: z.string().nullable().optional() })),
   people: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), language: z.enum(['en', 'es']), all: z.boolean(), locations: z.array(z.string()), roleId: z.string(), locationRoles: z.record(z.string(), z.string()) })),
 })
 const roleEntries = z.array(z.object({ id: z.string(), ready: z.enum(['admin', 'billing', 'driver', 'customer', 'customer_view']).optional(), name: z.string().optional(), description: z.string().optional(), permissions: z.array(z.string().refine(isPermission)), people: z.number() }))
@@ -257,6 +263,9 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('settings', 'setProductPhoto', photo ? { productId, large: await base64Of(photo.large), thumb: await base64Of(photo.thumb) } : { productId, remove: true })
     },
     productPhotoLinks: createPhotoLinks(),
+    suggestAddresses: async (text, session, language) => suggestionsAnswer.parse(await callUseCase('settings', 'suggestAddresses', { text, session, language })),
+    pickAddress: async (placeId, session, language) => pickAnswer.parse(await callUseCase('settings', 'pickAddress', { placeId, session, language })),
+    checkAddress: async (lines) => checkAnswer.parse(await callUseCase('settings', 'checkAddress', { lines })),
     getClientSettings: async (clientId) => clientSettings.parse(await callUseCase('settings', 'clientSettings', { clientId })),
     async saveClientSettings(clientId, clientSigns) {
       await callUseCase('settings', 'saveClientSettings', { clientId, clientSigns })
