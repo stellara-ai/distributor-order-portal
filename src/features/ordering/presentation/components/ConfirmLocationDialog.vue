@@ -13,7 +13,8 @@ import type { Location } from '../../model'
  * one location: the location in large type, so an order never goes to the wrong
  * kitchen. People with one location never see it, so it never becomes a reflex tap.
  */
-defineProps<{ location: Location; deliveryDay: string; deliveryTime?: string; productCount: number; total: Cents }>()
+/** `unpriced`: products without a price yet; the total leaves them out, so the sheet says so. */
+defineProps<{ location: Location; deliveryDay: string; deliveryTime?: string; productCount: number; total: Cents; unpriced?: number }>()
 const emit = defineEmits<{ confirm: [] }>()
 
 const { t } = useI18n()
@@ -47,7 +48,7 @@ defineExpose({ open })
     </template>
     <div class="px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))]">
       <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-        <dt class="text-muted">{{ t('order.deliveryDay') }}</dt>
+        <dt class="text-muted">{{ t('order.confirmLocation.day') }}</dt>
         <dd class="text-right font-semibold">{{ deliveryDay }}</dd>
         <template v-if="deliveryTime">
           <dt class="text-muted">{{ t('deliveryTime.label') }}</dt>
@@ -58,6 +59,7 @@ defineExpose({ open })
         <dt class="text-muted">{{ t('order.summary.total') }}</dt>
         <dd class="tabular text-right text-lg font-bold">{{ format.money(total) }}</dd>
       </dl>
+      <p v-if="unpriced" class="mt-2 text-sm text-muted">{{ t('order.summary.unpricedNote', unpriced) }}</p>
       <div class="mt-5 flex flex-col gap-2">
         <button
           type="button"

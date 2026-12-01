@@ -45,7 +45,6 @@
     "historyTitle": "Sus pedidos",
     "sentTitle": "Pedido enviado",
     "sentHeading": "La oficina recibió su pedido",
-    "sentFor": "{location}, {day}",
     "sentPricing": "La oficina pone precio a los productos sin precio y a las solicitudes antes de la factura.",
     "sentMissing": "Este pedido todavía no aparece en la lista. Revise sus pedidos en un momento.",
     "reference": "Pedido",
@@ -63,7 +62,8 @@
     "confirmLocation": {
       "title": "Enviar este pedido para",
       "send": "Enviar",
-      "back": "Volver"
+      "back": "Volver",
+      "day": "Entrega"
     },
     "number": "Pedido {reference}",
     "timeline": {
@@ -98,7 +98,7 @@
       "choose": "¿Para qué local es el pedido?",
       "switch": "Pidiendo para {location}. Cambiar de local"
     },
-    "searchAll": "Buscar todos los productos",
+    "searchAll": "Buscar productos",
     "searchClear": "Borrar búsqueda",
     "searchLabel": "Buscar productos por su nombre en español o en inglés",
     "categoriesLabel": "Ir a una categoría",
@@ -273,7 +273,8 @@
       "done": "{name} quitado",
       "undo": "Deshacer"
     },
-    "viewOnly": "Aquí solo puede ver. Pida a su oficina que le deje pedir."
+    "viewOnly": "Aquí solo puede ver. Pida a su oficina que le deje pedir.",
+    "sentDay": "Para el {day}"
   },
   "deliveryTime": {
     "label": "Hora",

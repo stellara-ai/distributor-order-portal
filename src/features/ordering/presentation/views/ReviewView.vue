@@ -197,13 +197,14 @@ function addToLatest() {
 </script>
 
 <template>
+  <!-- A new order with nothing in it has nothing to send: the page offers the way back instead. A change emptied keeps its action, which asks to cancel. -->
   <OrderLayout
     ref="layout"
     class="group/note"
     one-order
     :title="order.change.value ? t('order.change.title', { reference: order.change.value.reference }) : t('order.reviewTitle')"
     :back="{ name: backTo }"
-    :action-label="actionLabel"
+    :action-label="order.isEmpty.value && !order.change.value ? undefined : actionLabel"
     :action-disabled="cannotSend"
     :action-busy="busy"
     :action-hint="hint"
@@ -368,6 +369,7 @@ function addToLatest() {
         :delivery-time="order.deliveryTime.value ? fullText(order.deliveryTime.value) : undefined"
         :product-count="order.summary.value.productCount + order.orderedRequests.value.length"
         :total="order.summary.value.total"
+        :unpriced="order.summary.value.unpricedCount"
         @confirm="sendNow"
       />
     </template>

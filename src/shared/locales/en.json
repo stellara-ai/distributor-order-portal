@@ -45,7 +45,6 @@
     "historyTitle": "Your orders",
     "sentTitle": "Order sent",
     "sentHeading": "The office has your order",
-    "sentFor": "{location}, for {day}",
     "sentPricing": "Products without a price and requests are priced by the office before the invoice.",
     "sentMissing": "This order is not in the list yet. Check your orders in a moment.",
     "reference": "Order",
@@ -63,7 +62,8 @@
     "confirmLocation": {
       "title": "Send this order for",
       "send": "Send",
-      "back": "Go back"
+      "back": "Go back",
+      "day": "Delivery"
     },
     "number": "Order {reference}",
     "timeline": {
@@ -98,7 +98,7 @@
       "choose": "Order for which location?",
       "switch": "Ordering for {location}. Change location"
     },
-    "searchAll": "Search all products",
+    "searchAll": "Search products",
     "searchClear": "Clear search",
     "searchLabel": "Search products by English or Spanish name",
     "categoriesLabel": "Jump to a category",
@@ -273,7 +273,8 @@
       "done": "{name} removed",
       "undo": "Undo"
     },
-    "viewOnly": "View only here. Ask your office to let you order."
+    "viewOnly": "View only here. Ask your office to let you order.",
+    "sentDay": "For {day}"
   },
   "deliveryTime": {
     "label": "Delivery time",
