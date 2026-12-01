@@ -546,7 +546,9 @@
     "tooMany": "Too many tries. Wait a minute.",
     "notSent": "Not sent. Try again.",
     "offline": "No connection. Try again.",
-    "brand": "Stellara"
+    "brand": "Stellara",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "invoice": {
     "open": "Invoice {number}",

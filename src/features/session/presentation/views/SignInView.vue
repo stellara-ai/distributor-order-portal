@@ -81,5 +81,10 @@ const languages: { value: AppLocale; label: string }[] = [
         {{ language.label }}
       </button>
     </div>
+    <!-- Public pages outside the app, in the language chosen here. -->
+    <p class="mt-2 flex justify-center gap-1 text-sm">
+      <a :href="`/legal/terms.html#${preferences.locale}`" class="flex min-h-11 items-center rounded-lg px-3 text-muted underline-offset-2 hover:underline active:bg-well">{{ t('signIn.terms') }}</a>
+      <a :href="`/legal/privacy.html#${preferences.locale}`" class="flex min-h-11 items-center rounded-lg px-3 text-muted underline-offset-2 hover:underline active:bg-well">{{ t('signIn.privacy') }}</a>
+    </p>
   </main>
 </template>
