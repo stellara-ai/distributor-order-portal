@@ -545,7 +545,9 @@
     "tooMany": "Too many tries. Wait a minute.",
     "notSent": "Not sent. Try again.",
     "offline": "No connection. Try again.",
-    "brand": "Stellara"
+    "brand": "Stellara",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "invoice": {
     "open": "Invoice {number}",
@@ -1232,13 +1234,13 @@
     },
     "own": {
       "clientSigns": "Customers sign on their own device",
-      "clientSignsHint": "Sign for a delivery on their own phone or computer.",
-      "asBusiness": "Like the business ({value})",
+      "clientSignsHint": "On their own phone or computer. Default: Business → Signing.",
+      "asBusiness": "Default ({value})",
       "yes": "Yes",
       "no": "No",
       "locationTitle": "This location",
       "seesChanges": "Customers see the office's changes",
-      "seesChangesHint": "In their order history.",
+      "seesChangesHint": "In their order history. Default: Business → What clients see.",
       "notifications": "Notifications customers may get",
       "notificationsHint": "Each person still picks their own."
     }
@@ -1290,5 +1292,22 @@
       },
       "driverHint": "For orders delivering today or tomorrow."
     }
+  },
+  "address": {
+    "typeHint": "Type a place's name.",
+    "byHand": "Type it instead",
+    "notStreet": "Pick an address with a street number.",
+    "limit": "Search paused until tomorrow. Type it by hand.",
+    "unavailable": "Search isn't answering. Type it by hand.",
+    "placeholder": "Street or place",
+    "findByName": "Find by name",
+    "checked": "Checked",
+    "compareTitle": "Check the address",
+    "suggested": "Suggested",
+    "asTyped": "As typed",
+    "notFound": "Google Maps couldn't find this address.",
+    "edit": "Edit",
+    "keep": "Keep as typed",
+    "googleMaps": "Google Maps"
   }
 }

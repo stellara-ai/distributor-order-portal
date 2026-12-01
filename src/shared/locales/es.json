@@ -545,7 +545,9 @@
     "tooMany": "Demasiados intentos. Espere un minuto.",
     "notSent": "No se envió. Intente de nuevo.",
     "offline": "Sin conexión. Intente de nuevo.",
-    "brand": "Stellara"
+    "brand": "Stellara",
+    "terms": "Términos",
+    "privacy": "Privacidad"
   },
   "invoice": {
     "open": "Factura {number}",
@@ -1232,13 +1234,13 @@
     },
     "own": {
       "clientSigns": "Los clientes firman en su equipo",
-      "clientSignsHint": "Firman la entrega en su teléfono o computadora.",
-      "asBusiness": "Como el negocio ({value})",
+      "clientSignsHint": "En su teléfono o computadora. Por defecto: Negocio → Firma.",
+      "asBusiness": "Por defecto ({value})",
       "yes": "Sí",
       "no": "No",
       "locationTitle": "Este local",
       "seesChanges": "Los clientes ven los cambios de la oficina",
-      "seesChangesHint": "En su historial de pedidos.",
+      "seesChangesHint": "En su historial de pedidos. Por defecto: Negocio → Lo que ven los clientes.",
       "notifications": "Avisos que pueden recibir los clientes",
       "notificationsHint": "Cada persona elige los suyos."
     }
@@ -1290,5 +1292,22 @@
       },
       "driverHint": "De pedidos para hoy o mañana."
     }
+  },
+  "address": {
+    "typeHint": "Escriba el nombre de un lugar.",
+    "byHand": "Escribirla",
+    "notStreet": "Elija una dirección con número.",
+    "limit": "Búsqueda pausada hasta mañana. Escríbala a mano.",
+    "unavailable": "La búsqueda no responde. Escríbala a mano.",
+    "placeholder": "Calle o lugar",
+    "findByName": "Buscar por nombre",
+    "checked": "Verificada",
+    "compareTitle": "Revise la dirección",
+    "suggested": "Sugerida",
+    "asTyped": "Como la escribió",
+    "notFound": "Google Maps no encontró esta dirección.",
+    "edit": "Editar",
+    "keep": "Dejarla así",
+    "googleMaps": "Google Maps"
   }
 }

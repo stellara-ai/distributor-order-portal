@@ -24,7 +24,7 @@ describe('the office’s clients', () => {
   it('keeps a client with its billing lines trimmed, empty ones left out, and the business’s language by default', async () => {
     const clients = store()
     await saveClient(clients, { name: ' Bayfront hotel ', billingAddress: ['100 Bay Rd', '  ', 'Miami FL'] })
-    expect(clients.saveClient).toHaveBeenCalledWith({ name: 'Bayfront hotel', billingAddress: ['100 Bay Rd', 'Miami FL'], language: null, active: true })
+    expect(clients.saveClient).toHaveBeenCalledWith({ name: 'Bayfront hotel', billingAddress: ['100 Bay Rd', 'Miami FL'], billingPlace: null, language: null, active: true })
   })
 
   it('keeps a location with its emails lowercased, each once', async () => {

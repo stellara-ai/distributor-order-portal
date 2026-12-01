@@ -3,6 +3,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
+import type { CheckedAddress } from '@core/address'
 import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -10,6 +11,7 @@ import { useRegion } from '@/shared/region'
 import SearchField from '@/shared/SearchField.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { isNotAllowed } from '@/shared/notAllowed'
+import { useAddressFinder } from '../../data/addressFinder'
 import { useClientChange, useClientsQuery } from '../../data/queries'
 import ClientForm from '../components/clients/ClientForm.vue'
 
@@ -20,6 +22,7 @@ import ClientForm from '../components/clients/ClientForm.vue'
 const { t } = useI18n()
 const router = useRouter()
 const clients = useClientsQuery()
+const addressFinder = useAddressFinder()
 const { region, retry } = useRegion(clients)
 const change = useClientChange()
 const form = useTemplateRef('form')
@@ -32,7 +35,7 @@ const found = computed(() => {
   return (clients.data.value ?? []).filter((client) => !words || client.name.toLocaleLowerCase().includes(words))
 })
 
-function save(client: { name: string; billingAddress: string[]; language: 'en' | 'es' | null; active: boolean }) {
+function save(client: { name: string; billingAddress: string[]; billingPlace: CheckedAddress | null; language: 'en' | 'es' | null; active: boolean }) {
   change.mutate(
     { kind: 'client', ...client },
     {
@@ -73,7 +76,7 @@ const counts = (client: { locations: number; people: number }) =>
       <AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.add') }}
     </button>
 
-    <ClientForm ref="form" :saving="change.isPending.value" :error="error" @save="save" />
+    <ClientForm ref="form" :finder="addressFinder" :saving="change.isPending.value" :error="error" @save="save" />
     <SheetDialog ref="finder" :title="t('businessSettings.clients.search')" search>
       <template #pinned>
         <div class="px-4 pt-1 pb-3"><SearchField v-model="query" /></div>

@@ -6,6 +6,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { checkedAddress } from '../core/address.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { ClientStore } from '../use-cases/clients.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
@@ -13,12 +14,15 @@ import { createTeamStore } from './teamStore.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
 const language = z.enum(['en', 'es'])
+// A checked address the shape no longer fits reads as typed by hand, never as a failure.
+const placeColumn = checkedAddress.nullable().catch(null)
 const summaryRows = z.array(z.object({ id: z.string(), name: z.string(), active: z.boolean(), locations: z.array(z.object({ id: z.string() })), memberships: z.array(z.object({ id: z.string(), removed_at: z.string().nullable() })) }))
-const clientRow = z.object({ id: z.string(), name: z.string(), billing_address: z.array(z.string()), document_language: language.nullable(), active: z.boolean(), price_list_id: z.string().nullable() })
+const clientRow = z.object({ id: z.string(), name: z.string(), billing_address: z.array(z.string()), billing_address_place: placeColumn, document_language: language.nullable(), active: z.boolean(), price_list_id: z.string().nullable() })
 const locationRows = z.array(z.object({
   id: z.string(),
   name: z.string(),
   address: z.array(z.string()),
+  address_place: placeColumn,
   active: z.boolean(),
   price_list_id: z.string().nullable(),
   location_contacts: z.array(z.object({ role: z.string(), phone: z.string().nullable(), email: z.string().nullable(), active: z.boolean() })),
@@ -57,20 +61,21 @@ export function createClientStore(caller: Caller): ClientStore {
     },
     async client(clientId) {
       const id = await business()
-      const found = rowsOf('the client', clientRow.nullable(), await asPerson.from('clients').select('id, name, billing_address, document_language, active, price_list_id').eq('business_id', id).eq('id', clientId).maybeSingle())
+      const found = rowsOf('the client', clientRow.nullable(), await asPerson.from('clients').select('id, name, billing_address, billing_address_place, document_language, active, price_list_id').eq('business_id', id).eq('id', clientId).maybeSingle())
       if (!found) return undefined
       const [locations, people] = await Promise.all([
-        asPerson.from('locations').select('id, name, address, active, price_list_id, location_contacts (role, phone, email, active), location_notification_addresses (channel, address)').eq('client_id', clientId).order('name'),
+        asPerson.from('locations').select('id, name, address, address_place, active, price_list_id, location_contacts (role, phone, email, active), location_notification_addresses (channel, address)').eq('client_id', clientId).order('name'),
         asPerson.from('memberships').select('id, name, email, phone, language, all_locations, role_id, membership_locations (location_id, role_id)').eq('client_id', clientId).is('removed_at', null).order('name'),
       ])
       return {
-        client: { id: found.id, name: found.name, billingAddress: found.billing_address, language: found.document_language, active: found.active, priceListId: found.price_list_id },
+        client: { id: found.id, name: found.name, billingAddress: found.billing_address, billingPlace: found.billing_address_place, language: found.document_language, active: found.active, priceListId: found.price_list_id },
         locations: rowsOf('the locations', locationRows, locations).map((row) => {
           const contact = row.location_contacts.find((item) => item.role === 'orders' && item.active)
           return {
             id: row.id,
             name: row.name,
             address: row.address,
+            addressPlace: row.address_place,
             active: row.active,
             ...(contact?.phone ? { phone: contact.phone } : {}),
             ...(contact?.email ? { email: contact.email } : {}),
@@ -93,7 +98,7 @@ export function createClientStore(caller: Caller): ClientStore {
       }
     },
     async saveClient(client) {
-      const answer = await asServer.rpc('save_client', { ...(await who()), p_client: client.id ?? null, p_name: client.name, p_billing: client.billingAddress, p_language: client.language, p_active: client.active })
+      const answer = await asServer.rpc('save_client', { ...(await who()), p_client: client.id ?? null, p_name: client.name, p_billing: client.billingAddress, p_billing_place: client.billingPlace, p_language: client.language, p_active: client.active })
       taken(answer)
       return z.string().parse(savedBy('Saving the client', answer))
     },
@@ -104,6 +109,7 @@ export function createClientStore(caller: Caller): ClientStore {
         p_location: location.id ?? null,
         p_name: location.name,
         p_address: location.address,
+        p_address_place: location.addressPlace,
         p_active: location.active,
         p_phone: location.phone,
         p_email: location.email,

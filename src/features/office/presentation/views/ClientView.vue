@@ -9,6 +9,7 @@ import { useRegion } from '@/shared/region'
 import { isNotAllowed } from '@/shared/notAllowed'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { useAssignPriceList, usePriceListsQuery } from '../../data/priceQueries'
+import { useAddressFinder } from '../../data/addressFinder'
 import { useClientSettingsQuery, useSaveClientSettings } from '../../data/clientSettingsQueries'
 import InheritedChoice from '../components/settings/InheritedChoice.vue'
 import LocationSettings from '../components/clients/LocationSettings.vue'
@@ -41,6 +42,7 @@ const priceLists = usePriceListsQuery()
 const lists = computed(() => (priceLists.data.value ?? []).map(({ id, name }) => ({ id, name })))
 const listName = (id: string | null | undefined) => lists.value.find((list) => list.id === id)?.name
 // The client's own settings, and the open location's, each saved as it is tapped.
+const finder = useAddressFinder()
 const own = useClientSettingsQuery(computed(() => props.clientId))
 const saveOwn = useSaveClientSettings(computed(() => props.clientId))
 const ownError = ref<string>()
@@ -96,7 +98,7 @@ async function saveLocation(place: Omit<Extract<ClientChange, { kind: 'location'
     failed({ kind: 'location', clientId: props.clientId, ...place }, failure)
   }
 }
-const chooseList = (listId: string | null) => listId && assign.mutate({ target: { clientId: props.clientId }, listId }, { onSuccess: () => listSheet.value?.close(), onError: (failure) => failed({ kind: 'client', name: '', billingAddress: [], language: null, active: true }, failure) })
+const chooseList = (listId: string | null) => listId && assign.mutate({ target: { clientId: props.clientId }, listId }, { onSuccess: () => listSheet.value?.close(), onError: (failure) => failed({ kind: 'client', name: '', billingAddress: [], billingPlace: null, language: null, active: true }, failure) })
 function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }, roles: PersonRoleChoice) {
   void save({ kind: 'invite', clientId: props.clientId, ...person }, () => {
     personForm.value?.close()
@@ -179,8 +181,8 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
       </AsyncRegion>
     </div>
 
-    <ClientForm ref="clientForm" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
-    <LocationForm ref="locationForm" :lists="lists" :saving="change.isPending.value || assign.isPending.value" :error="error" @save="saveLocation">
+    <ClientForm ref="clientForm" :finder="finder" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
+    <LocationForm ref="locationForm" :lists="lists" :finder="finder" :saving="change.isPending.value || assign.isPending.value" :error="error" @save="saveLocation">
       <template #settings>
         <LocationSettings v-if="own.data.value && ownLocation" :defaults="own.data.value.defaults" :own="ownLocation" :saving="saveOwn.isPending.value" :error="ownError" @change="(seesChanges, allowances) => openedLocation && keepOwn({ locationId: openedLocation, seesChanges, allowances })" />
       </template>

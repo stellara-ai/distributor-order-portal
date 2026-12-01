@@ -1,6 +1,7 @@
 import type { HistoryRecord } from '@/shared/orderHistory'
 import { inject, type InjectionKey } from 'vue'
 
+import type { AddressCheck, AddressSuggestion, CheckedAddress, LookupAnswer } from '@core/address'
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
@@ -101,6 +102,12 @@ export interface OfficeSource {
   saveClientSettings(clientId: string, clientSigns: boolean | null): Promise<void>
   /** A location's own answers; null: as the business says. */
   saveLocationSettings(locationId: string, seesChanges: boolean | null, allowances: Record<ChefEvent, boolean | null>): Promise<void>
+  /** Google's suggestions for an address being typed, in one search's session. Past the day's cap or when Google does not answer, nothing to suggest: the address is typed by hand. */
+  suggestAddresses(text: string, session: string, language: 'en' | 'es'): Promise<LookupAnswer<AddressSuggestion[]>>
+  /** The picked suggestion checked, ending the search's session; null when it is not a street address. */
+  pickAddress(placeId: string, session: string, language: 'en' | 'es'): Promise<LookupAnswer<CheckedAddress | null>>
+  /** Google's standard form of a typed address, and whether to take it without asking. */
+  checkAddress(lines: string[]): Promise<LookupAnswer<AddressCheck>>
   /** The business's price lists, with who orders at each. */
   listPriceLists(): Promise<PriceListSummary[]>
   /** One list with every price on it. */

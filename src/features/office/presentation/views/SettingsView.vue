@@ -9,6 +9,7 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import { useDesk } from '@/shared/useDesk'
 import { isNotAllowed } from '@/shared/notAllowed'
+import { useAddressFinder } from '../../data/addressFinder'
 import { useChangeSettings, useMembersQuery, useOfficeSessionQuery, usePrinterEntriesQuery, useClientsQuery, useRolesQuery, useRoutesQuery, useSettingsQuery } from '../../data/queries'
 import { usePriceListsQuery } from '../../data/priceQueries'
 import { useProductsQuery } from '../../data/productQueries'
@@ -38,6 +39,7 @@ import { useSettingWords } from './useSettingWords'
 const props = defineProps<{ section?: string }>()
 
 const { t } = useI18n()
+const addressFinder = useAddressFinder()
 const desk = useDesk()
 const router = useRouter()
 const settings = useSettingsQuery()
@@ -166,7 +168,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <p class="mt-0.5 text-muted">{{ words.about(current) }}</p>
             </header>
             <div class="ui-card overflow-hidden rounded-lg">
-              <BusinessSettings v-if="current === 'business'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <BusinessSettings v-if="current === 'business'" :finder="addressFinder" :get="get" :saved="saved" :errors="errors" @save="save" />
               <BrandPane v-else-if="current === 'brand'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
               <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
