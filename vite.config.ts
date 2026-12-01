@@ -31,7 +31,8 @@ const installable = VitePWA({
     globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
     // Every screen is the one page; Bunny's own error page is not one of them.
     navigateFallback: '/index.html',
-    navigateFallbackDenylist: [/^\/bunnycdn_errors\//],
+    // Public pages outside the app (the Terms and Privacy pages) open as themselves.
+    navigateFallbackDenylist: [/^\/bunnycdn_errors\//, /^\/legal\//],
     cleanupOutdatedCaches: true,
   },
 })
