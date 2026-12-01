@@ -28,12 +28,14 @@ const emit = defineEmits<{ leave: [] }>()
 const { t } = useI18n()
 const dialog = useTemplateRef('dialog')
 
-const message = computed(() => {
-  // What was lost is said beside the Save button; here, only that this is over.
+// What was lost is said beside the Save button; here, only that this is over.
+const notice = computed(() => {
   if (props.closed) return props.canceled ? t('order.cancel.closed') : t('order.change.closed')
   if (props.updated) return t('order.change.updated')
-  return props.made ? t('order.change.unsaved') : t('order.change.unchanged')
+  return undefined
 })
+// The ordinary states fit beside the order's number, so the strip is one line on a phone.
+const state = computed(() => (props.made ? t('order.change.unsavedShort') : t('order.change.unchangedShort')))
 
 function leave() {
   if (props.made && !props.closed) dialog.value?.open()
@@ -48,11 +50,15 @@ function leave() {
     :class="closed || updated ? 'border-waiting bg-waiting-tint text-waiting' : 'border-line bg-brand-tint text-ink'"
     :aria-label="t('order.change.strip', { reference })"
   >
-    <div class="mx-auto flex max-w-[88rem] items-center gap-2 py-1.5 pr-2 pl-4 desk:px-8">
+    <div class="mx-auto flex max-w-[88rem] items-center gap-2 py-0.5 pr-2 pl-4 desk:px-8">
       <AppIcon :name="closed || updated ? 'alert' : 'edit'" :size="20" />
       <div class="min-w-0 flex-1 py-1" role="status">
-        <p class="leading-snug font-bold">{{ t('order.change.strip', { reference }) }}</p>
-        <p class="text-sm leading-snug">{{ message }}</p>
+        <!-- Wraps rather than cuts: one line on most phones, two on the narrowest. -->
+        <p class="leading-snug">
+          <span class="font-bold">{{ t('order.change.stripShort', { reference }) }}</span>
+          <template v-if="!notice">{{ t('order.summary.separator') }}<span class="whitespace-nowrap">{{ state }}</span></template>
+        </p>
+        <p v-if="notice" class="text-sm leading-snug">{{ notice }}</p>
       </div>
       <button
         type="button"

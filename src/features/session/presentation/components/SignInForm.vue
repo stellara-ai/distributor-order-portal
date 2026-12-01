@@ -47,7 +47,7 @@ watch(
   },
 )
 
-const input = 'mt-1.5 block h-13 w-full rounded-lg border border-key-edge bg-ground px-3.5 text-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand'
+const input = 'mt-1.5 block h-13 w-full rounded-lg border border-edge bg-chosen px-3.5 text-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand'
 const primary = 'raised pressable mt-4 flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-4 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint'
 const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-well disabled:text-faint'
 </script>

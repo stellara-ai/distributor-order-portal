@@ -236,8 +236,6 @@
       "title": "Change order {reference}",
       "strip": "Changing order {reference}",
       "bar": "Order {reference}",
-      "unchanged": "Nothing changed yet.",
-      "unsaved": "Not saved yet. The office has the order as it was.",
       "updated": "The order changed while you had it open. Those changes are in: check before you save.",
       "closed": "The office invoiced it. It can no longer be changed here.",
       "closedUnsaved": "The office invoiced it. Your changes were not saved: call the office.",
@@ -258,7 +256,10 @@
       "waiting": "No connection. When it is back, we will check whether the office got your changes.",
       "checkFailed": "We could not check whether the office got your changes.",
       "notSavedUpdated": "Not saved: the order changed while you had it open. Those changes are in. Check it and save again.",
-      "notSaved": "Not saved yet. The office did not get these changes. You can save them again."
+      "notSaved": "Not saved yet. The office did not get these changes. You can save them again.",
+      "stripShort": "Changing {reference}",
+      "unchangedShort": "No changes",
+      "unsavedShort": "Not saved"
     },
     "didYouMean": "Did you mean…?",
     "usualHint": "Tap the usual number to order it.",
