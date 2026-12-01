@@ -8,6 +8,7 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { displayCase } from '@/shared/productName'
 import type { Product } from '../../model'
+import AppIcon from '@/shared/AppIcon.vue'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 import RemoveButton from './RemoveButton.vue'
@@ -134,10 +135,10 @@ function toggleEditing() {
         >
           <!-- On a phone there is no column heading, so the pill says what it is. -->
           <span :class="usualPill" class="h-11 w-full text-[0.9375rem] whitespace-nowrap sm:rounded-lg sm:px-0">
-            <!-- A small "Usual" over the number: narrow enough to sit beside the controls at any text size. -->
-            <span class="flex flex-col items-center leading-none sm:hidden">
-              <span class="text-[0.6875rem] font-semibold">{{ t('order.columns.usual') }}</span>
-              <span class="mt-0.5">{{ format.quantity(usual) }}</span>
+            <!-- A small repeat mark beside the number, no word: the tab says Usual, and its first visit explains the number once. Its name is read aloud. -->
+            <span class="inline-flex items-center gap-1 sm:hidden">
+              <AppIcon name="repeat" :size="14" class="shrink-0" />
+              <span>{{ format.quantity(usual) }}</span>
             </span>
             <span class="max-sm:hidden">{{ format.quantity(usual) }}</span>
           </span>
