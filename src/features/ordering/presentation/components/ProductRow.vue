@@ -145,7 +145,8 @@ function toggleEditing() {
             <!-- A small repeat mark beside the number, no word: the tab says Usual, and its first visit explains the number once. Its name is read aloud. -->
             <span class="inline-flex items-center gap-1 sm:hidden">
               <AppIcon name="repeat" :size="14" class="shrink-0" />
-              <span>{{ format.quantity(usual) }}</span>
+              <!-- A link while a tap would use it (dark, not the business's color, which means "in this order"); plain once used. -->
+              <span class="underline-offset-4 group-enabled:font-semibold group-enabled:text-ink group-enabled:underline">{{ format.quantity(usual) }}</span>
             </span>
             <span class="max-sm:hidden">{{ format.quantity(usual) }}</span>
           </span>
