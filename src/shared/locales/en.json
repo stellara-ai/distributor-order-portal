@@ -158,7 +158,7 @@
     "request": {
       "short": "Request",
       "added": "“{text}” is in your order as a request to the office.",
-      "explain": "Not in the list? Send it as a request: the office checks it and sets the price.",
+      "explain": "The office checks it and sets the price.",
       "ask": "Ask the office for “{text}”",
       "heading": "Requests to the office",
       "notPriced": "The office sets the price"

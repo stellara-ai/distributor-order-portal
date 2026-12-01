@@ -158,7 +158,7 @@
     "request": {
       "short": "Solicitud",
       "added": "«{text}» está en su pedido como solicitud a la oficina.",
-      "explain": "¿No está en la lista? Envíelo como solicitud: la oficina lo revisa y pone el precio.",
+      "explain": "La oficina lo revisa y pone el precio.",
       "ask": "Pedir a la oficina «{text}»",
       "heading": "Solicitudes a la oficina",
       "notPriced": "La oficina pone el precio"

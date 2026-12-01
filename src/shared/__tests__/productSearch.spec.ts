@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { closeMatches } from '../productSearch'
+import { closeMatches, matchesWordStart } from '../productSearch'
 
 const product = (en: string, es: string) => ({ name: { en, es } })
 const romaine = product('Romaine hearts', 'Corazones de lechuga romana')
@@ -36,9 +36,18 @@ describe('a search with a wrong letter', () => {
     expect(closeMatches(list, '   ')).toEqual([])
   })
 
-  it('puts the nearest first, and offers five at most', () => {
+  it('puts the nearest first, and offers three at most', () => {
     const many = [product('Papaya', 'Papaya'), product('Potatoes', 'Papas'), ...Array.from({ length: 6 }, (_, index) => product(`Pepper ${index}`, `Pimienta ${index}`))]
     expect(closeMatches(many, 'papaia')[0]).toEqual(many[0])
-    expect(closeMatches(many, 'pimenta')).toHaveLength(5)
+    expect(closeMatches(many, 'pimenta')).toHaveLength(3)
+  })
+})
+
+describe('a search that matched only inside a word', () => {
+  const romaine = product('Romaine hearts', 'Corazones de lechuga romana')
+  it('tells a word start from a match inside a word', () => {
+    expect(matchesWordStart(romaine, 'rom')).toBe(true)
+    expect(matchesWordStart(romaine, 'lechuga rom')).toBe(true)
+    expect(matchesWordStart(romaine, 'mana')).toBe(false)
   })
 })
