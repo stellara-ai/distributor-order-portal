@@ -1233,13 +1233,13 @@
     },
     "own": {
       "clientSigns": "Los clientes firman en su equipo",
-      "clientSignsHint": "Firman la entrega en su teléfono o computadora.",
-      "asBusiness": "Como el negocio ({value})",
+      "clientSignsHint": "En su teléfono o computadora. Por defecto: Negocio → Firma.",
+      "asBusiness": "Por defecto ({value})",
       "yes": "Sí",
       "no": "No",
       "locationTitle": "Este local",
       "seesChanges": "Los clientes ven los cambios de la oficina",
-      "seesChangesHint": "En su historial de pedidos.",
+      "seesChangesHint": "En su historial de pedidos. Por defecto: Negocio → Lo que ven los clientes.",
       "notifications": "Avisos que pueden recibir los clientes",
       "notificationsHint": "Cada persona elige los suyos."
     }
