@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { Thousandths } from '@core/money'
 
 import type { AppLocale } from '@/shared/i18n'
+import { displayCase } from '@/shared/productName'
 import type { LocalizedText, OfficeRequest } from '../../model'
 import type { useOrder } from './useOrder'
 
@@ -58,7 +59,7 @@ export function useRemoveLine(order: ReturnType<typeof useOrder>) {
   const removedName = computed(() => {
     const removed = last.value
     if (!removed) return undefined
-    return removed.kind === 'product' ? removed.name[locale.value as AppLocale] : removed.request.text
+    return removed.kind === 'product' ? displayCase(removed.name[locale.value as AppLocale]) : removed.request.text
   })
 
   return { remove, undo, removedName }

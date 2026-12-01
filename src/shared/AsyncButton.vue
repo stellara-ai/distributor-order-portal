@@ -33,8 +33,9 @@ const spoken = computed(() => (iconOnly ? (state.value === 'busy' ? (busyLabel ?
 
 <template>
   <button :type="type" :disabled="disabled || working" :aria-busy="working || undefined" :aria-label="spoken">
-    <span class="grid">
-      <span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-2" :class="state === 'idle' ? '' : 'invisible'">
+    <!-- Never wider than the button, so a long line inside it can end in "…" instead of spilling out. -->
+    <span class="grid max-w-full min-w-0 grid-cols-[minmax(0,auto)]">
+      <span class="col-start-1 row-start-1 inline-flex min-w-0 items-center justify-center gap-2" :class="state === 'idle' ? '' : 'invisible'">
         <slot>{{ label }}</slot>
       </span>
       <span class="col-start-1 row-start-1 inline-flex items-center justify-center gap-2" :class="state === 'busy' ? '' : 'invisible'">

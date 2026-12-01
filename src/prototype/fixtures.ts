@@ -257,7 +257,8 @@ function demo(today: IsoDate): Dataset {
   }
 }
 
-// The worst realistic data (break-ui): long Spanish names, long units, no price,
+// The worst realistic data (break-ui): long Spanish names, long units, no price, names in a
+// distributor's own capitals,
 // a huge price and quantity, look-alike products, many locations, a long location name.
 const worstCategories = [
   ...categories,
@@ -271,6 +272,11 @@ const worstProducts: Product[] = [
   product('w-milk-half', 'Whole milk', 'Leche entera', 'Half gallon', 'Medio galón', 'dairy', 245),
   product('w-cups', 'Disposable cups 12 oz', 'Vasos desechables de 12 oz', 'Case · 1000 ct', 'Caja · 1000 u', 'cleaning', 6499),
   product('w-ice', 'Ice', 'Hielo', 'Bag', 'Bolsa', 'dry', 1),
+  // As a distributor's own catalog writes them: capitals, abbreviations, long unbroken words.
+  product('w-apple', 'APPLE GRANNY SMITH X FNCY 113 CT', 'APPLE GRANNY SMITH X FNCY 113 CT', '40 LB CASE', '40 LB CASE', 'produce', 4800),
+  product('w-apple-red', 'APPLE RED FANCY 125CT', 'APPLE RED FANCY 125CT', '40 LB CASE', '40 LB CASE', 'produce', 4200),
+  product('w-arugula', 'ARUGULA BABY', 'ARUGULA BABY', '2/1.5LB CASE', '2/1.5LB CASE', 'produce', 1598),
+  product('w-tortilla', 'TORTILLAS FLOUR 12IN PRESSED HEAT-PRESSED RESTAURANT-STYLE', 'TORTILLAS FLOUR 12IN PRESSED HEAT-PRESSED RESTAURANT-STYLE', '12/12CT CASE', '12/12CT CASE', 'bakery', 3275),
   ...products.slice(0, 6).map((item) => ({ ...item, id: `w-${item.id}` })),
 ].map((item) => {
   // A link that no longer works, a very wide picture, a very tall one, and none at all.

@@ -9,6 +9,7 @@ import { useFormat } from '@/shared/format'
 import LineChangeFlag from '@/shared/LineChangeFlag.vue'
 import ProductThumb from '@/shared/ProductThumb.vue'
 import type { AppLocale } from '@/shared/i18n'
+import { displayCase } from '@/shared/productName'
 import { withSubstitutes } from '@/shared/lineOrder'
 import { quantityColumn } from '@/shared/quantityColumn'
 import type { PastOrder } from '../../model'
@@ -44,8 +45,8 @@ interface Row {
 const all = computed<Row[]>(() => [
   ...props.order.lines.map((line) => ({
     id: line.productId,
-    name: line.name[lang.value],
-    detail: line.unit[lang.value],
+    name: displayCase(line.name[lang.value]),
+    detail: displayCase(line.unit[lang.value]),
     ...(line.unitPrice === null ? {} : { price: format.money(line.unitPrice) }),
     quantity: line.quantity,
     amount: line.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(line.unitPrice, line.quantity)),

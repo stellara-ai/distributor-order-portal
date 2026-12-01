@@ -6,6 +6,7 @@ import { isMarkComplete, type LineMark, type Problem, problems } from '@core/sig
 import AppIcon from '@/shared/AppIcon.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
+import { displayCase } from '@/shared/productName'
 import type { SignableLine } from '../../model'
 
 /** Ticking what arrived. What did not says how: short, damaged or refused. */
@@ -41,12 +42,12 @@ function change(id: string, more: Partial<LineMark>) {
             <AppIcon v-if="arrived.has(line.id)" name="check" :size="20" />
           </span>
           <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-            <span class="tabular font-semibold">{{ format.quantity(line.quantity) }}</span> {{ line.name[locale as AppLocale] }}
-            <span class="block text-sm text-muted">{{ line.unit[locale as AppLocale] }}</span>
+            <span class="tabular font-semibold">{{ format.quantity(line.quantity) }}</span> {{ displayCase(line.name[locale as AppLocale]) }}
+            <span class="block text-sm text-muted">{{ displayCase(line.unit[locale as AppLocale]) }}</span>
           </span>
         </button>
         <div v-if="!arrived.has(line.id)" class="space-y-2 border-t border-line px-3 py-3">
-          <div class="flex flex-wrap gap-2" role="group" :aria-label="t('signing.whatHappened', { product: line.name[locale as AppLocale] })">
+          <div class="flex flex-wrap gap-2" role="group" :aria-label="t('signing.whatHappened', { product: displayCase(line.name[locale as AppLocale]) })">
             <button
               v-for="problem in problems"
               :key="problem"
