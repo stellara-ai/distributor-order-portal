@@ -1,5 +1,6 @@
 /** The business's settings, printers, own people, routes, clients, products and price lists: read them, and change them through the shared rules. */
 import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
+import { createClientSettingsStore } from '../_shared/adapters/clientSettingsStore.ts'
 import { createClientStore } from '../_shared/adapters/clientStore.ts'
 import { createPhotoGeneration } from '../_shared/adapters/photoStore.ts'
 import { createPriceStore } from '../_shared/adapters/priceStore.ts'
@@ -8,6 +9,7 @@ import { createRoleStore } from '../_shared/adapters/roleStore.ts'
 import { createRouteStore } from '../_shared/adapters/routeStore.ts'
 import { createTeamStore } from '../_shared/adapters/teamStore.ts'
 import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
+import { clientSettings, type ClientSettingsStore, saveClientSettings, saveLocationSettings } from '../_shared/use-cases/clientSettings.ts'
 import { changeCustomer, clientDetail, type ClientStore, inviteCustomer, listClients, saveClient, saveLocation } from '../_shared/use-cases/clients.ts'
 import { assignPriceList, importPrices, listPriceLists, priceListDetail, type PriceStore, removePriceList, savePriceList, setPrices } from '../_shared/use-cases/priceLists.ts'
 import { importProducts, listProducts, type ProductStore, saveProduct, setProductPhoto } from '../_shared/use-cases/products.ts'
@@ -22,6 +24,7 @@ const clients = (run: (store: ClientStore, input: unknown) => Promise<unknown>):
 const products = (run: (store: ProductStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createProductStore(caller), input)
 const photos = (run: (store: PhotoGeneration, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createPhotoGeneration(caller), input)
 const prices = (run: (store: PriceStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createPriceStore(caller), input)
+const ownSettings = (run: (store: ClientSettingsStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createClientSettingsStore(caller), input)
 const roles = (run: (store: RoleStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRoleStore(caller), input)
 const routes = (run: (store: RouteStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRouteStore(caller), input)
 const team = (run: (store: TeamStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createTeamStore(caller), input)
@@ -48,6 +51,9 @@ serveUseCases('settings', {
   saveLocation: clients(saveLocation),
   inviteCustomer: clients(inviteCustomer),
   changeCustomer: clients(changeCustomer),
+  clientSettings: ownSettings(clientSettings),
+  saveClientSettings: ownSettings(saveClientSettings),
+  saveLocationSettings: ownSettings(saveLocationSettings),
   listRoles: roles((store) => listRoles(store)),
   saveRole: roles(saveRole),
   removeRole: roles(removeRole),

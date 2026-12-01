@@ -1,0 +1,60 @@
+/**
+ * A client's and its locations' own settings in Supabase: read with the office person's own
+ * rights, saved with the server's key for that person, whose permission the database checks again.
+ */
+import type { SupabaseClient } from '@supabase/supabase-js'
+import * as z from 'zod'
+
+import { type ChefEvent, chefEvents } from '../core/notifications.ts'
+import { RefusedError } from '../core/orderInput.ts'
+import type { ClientSettingsStore } from '../use-cases/clientSettings.ts'
+import { rowsOf, savedBy } from './orderTables.ts'
+
+const placeRows = z.array(z.object({ business_id: z.string() }))
+const businessRow = z.object({ client_signing: z.boolean(), client_sees_changes: z.boolean() })
+const clientRow = z.object({ client_signing: z.boolean().nullable() }).nullable()
+const locationRows = z.array(z.object({ id: z.string(), client_sees_changes: z.boolean().nullable() }))
+const allowanceRows = z.array(z.object({ location_id: z.string().nullable(), event: z.string(), allowed: z.boolean() }))
+const isChefEvent = (event: string): event is ChefEvent => (chefEvents as readonly string[]).includes(event)
+
+export function createClientSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): ClientSettingsStore {
+  async function business(): Promise<string> {
+    const result = await asPerson.from('memberships').select('business_id').eq('user_id', userId).is('client_id', null).is('removed_at', null).order('created_at').limit(1)
+    const [place] = rowsOf('the office', placeRows, result)
+    if (!place) throw new RefusedError('not_allowed')
+    return place.business_id
+  }
+  const who = async () => ({ p_user: userId, p_via: via, p_business: await business() })
+
+  return {
+    async settings(clientId) {
+      const id = await business()
+      const found = rowsOf('the client', clientRow, await asPerson.from('clients').select('client_signing').eq('business_id', id).eq('id', clientId).maybeSingle())
+      if (!found) return undefined
+      const [place, locations] = await Promise.all([
+        asPerson.from('businesses').select('client_signing, client_sees_changes').eq('id', id).single(),
+        asPerson.from('locations').select('id, client_sees_changes').eq('client_id', clientId).order('name'),
+      ])
+      const own = rowsOf('the locations', locationRows, locations)
+      // The server reads the allowances: they belong to the business's settings, not to any one person.
+      const allowances = rowsOf('the allowances', allowanceRows, await asServer.from('notification_allowances').select('location_id, event, allowed').eq('business_id', id))
+      const usual = rowsOf('the business', businessRow, place)
+      const defaults = Object.fromEntries(chefEvents.map((event) => [event, allowances.find((row) => row.location_id === null && row.event === event)?.allowed ?? true])) as Record<ChefEvent, boolean>
+      return {
+        defaults: { clientSigns: usual.client_signing, seesChanges: usual.client_sees_changes, allowances: defaults },
+        client: { clientSigns: found.client_signing },
+        locations: own.map((location) => ({
+          id: location.id,
+          seesChanges: location.client_sees_changes,
+          allowances: Object.fromEntries(allowances.filter((row) => row.location_id === location.id && isChefEvent(row.event)).map((row) => [row.event, row.allowed])),
+        })),
+      }
+    },
+    async saveClient(clientId, clientSigns) {
+      savedBy('Saving the client’s settings', await asServer.rpc('save_client_settings', { ...(await who()), p_client: clientId, p_client_signs: clientSigns }))
+    },
+    async saveLocation(locationId, seesChanges, allowances) {
+      savedBy('Saving the location’s settings', await asServer.rpc('save_location_settings', { ...(await who()), p_location: locationId, p_sees_changes: seesChanges, p_allowances: allowances }))
+    },
+  }
+}

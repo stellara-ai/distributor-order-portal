@@ -75,6 +75,12 @@ const imported = z.object({ added: z.number(), changed: z.number(), same: z.numb
 const priceListSummaries = z.array(
   z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), priced: z.number(), clients: z.array(z.object({ id: z.string(), name: z.string() })), locations: z.array(z.object({ id: z.string(), name: z.string(), clientName: z.string() })) }),
 )
+const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean() })
+const clientSettings = z.object({
+  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), allowances: flags }),
+  client: z.object({ clientSigns: z.boolean().nullable() }),
+  locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), allowances: flags.partial() })),
+})
 const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), prices: z.record(z.string(), z.number()) })
 const photoRequestRows = z.array(
   z.object({ id: z.string(), product_id: z.string(), status: z.enum(['waiting', 'applied', 'ready']), photo: z.object({ large: z.string(), thumb: z.string() }).nullable(), created_at: z.string() }),
@@ -251,6 +257,13 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('settings', 'setProductPhoto', photo ? { productId, large: await base64Of(photo.large), thumb: await base64Of(photo.thumb) } : { productId, remove: true })
     },
     productPhotoLinks: createPhotoLinks(),
+    getClientSettings: async (clientId) => clientSettings.parse(await callUseCase('settings', 'clientSettings', { clientId })),
+    async saveClientSettings(clientId, clientSigns) {
+      await callUseCase('settings', 'saveClientSettings', { clientId, clientSigns })
+    },
+    async saveLocationSettings(locationId, seesChanges, allowances) {
+      await callUseCase('settings', 'saveLocationSettings', { locationId, seesChanges, allowances })
+    },
     listPriceLists: async () => priceListSummaries.parse(await callUseCase('settings', 'listPriceLists', {})),
     getPriceList: async (id) => priceListDetail.parse(await callUseCase('settings', 'priceListDetail', { id })),
     savePriceList: async (list) => z.object({ id: z.string() }).parse(await callUseCase('settings', 'savePriceList', list)).id,
