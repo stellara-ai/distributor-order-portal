@@ -116,4 +116,34 @@ The full setup, with lessons and the clean procedure, is in `whatsapp.md`.
 - Votel's form record and the message log show a sent inquiry within a minute; the email arrived
   in Gmail at once.
 
-Last checked: 2026-12-01
+## Messages in and out for an app (spike, 2026-12-02)
+
+Read from the public API reference (`get_api_reference`) and the workflow catalog; nothing sent yet.
+
+- **Messages in: account webhooks, not workflows.** Each account can register endpoints under
+  Settings → API / MCP → Webhooks, each with its own event list and signing secret (shown once). The
+  event `message.received` covers every inbound message, with nothing sent back to the sender (unlike
+  inbound-email and inbound-SMS workflows, which are conversation workflows and must reply).
+  Deliveries are CloudEvents JSON: `id` (the dedupe key, same across retries), `type`, `time`,
+  `accountid`, `data` (the record plus `references`: `lead_id`, `activity_id`, ...). Signed:
+  `Webhook-Signature: v1,<base64 HMAC-SHA256(key, "<Webhook-Id>.<Webhook-Timestamp>.<raw body>")>`,
+  key = the secret after `whsec_`, base64-decoded; refuse a timestamp more than 300 s off. Retried 8
+  times over about 45 hours; at least once, unordered; answer 2xx fast and do the work afterwards.
+  UNVERIFIED: the exact fields of `message.received` (channel, sender, text): check with the first
+  real delivery. The outbound-webhooks API itself is not in the public reference, so endpoints are
+  registered in the app's settings screen, once per sub-account.
+- **Texts out:** `POST /api/sms/send` with `X-API-Key: sk_…`: `from_phone_number_id` (the number's
+  id), `to_number` (E.164), `text`, optional `media_urls`, optional `webhook_url` for delivery status;
+  answers `sms_log_id`, `message_id`, `status`, `cost`, `error`.
+- **Any channel out:** `POST /api/messaging/send` with `sender_type` (`sms`, `whatsapp`, `email`, …),
+  `sender_identifier` (channel id), `message_data` (typed per channel), `message_type`
+  (`transactional`, `notification`, `marketing`, …), optional `send_at`. The fields of
+  `WhatsAppMessageData` are not documented: UNVERIFIED whether it can send an approved template.
+  `GET /api/integrations/{id}/whatsapp/templates` lists the approved templates.
+- **Inbound-SMS workflow trigger** (`sms_inbound`) exists, with sender, text, ids and keyword
+  matching, but runs as a conversation workflow; WhatsApp has no inbound trigger of its own (it
+  reaches an AI agent's channel). For an app, prefer the account webhook.
+- Open with Votel support: the `message.received` fields; sending a WhatsApp template through
+  `/api/messaging/send`; where STOP/START keywords are recorded.
+
+Last checked: 2026-12-02
