@@ -202,6 +202,11 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   account's page in Business Support Home or contact WhatsApp support from WhatsApp Manager.
   Remaining setup tasks: payment method for template messages, the first message, template how-to.
   Meta asked again to turn on message-event data sharing: answered "Not now".
+- Later the same day the restriction cleared on its own: WhatsApp Manager no longer showed "Account
+  Restricted", the account's page in Business Support Home listed only the usual policy sections, and
+  the limit read "Business-initiated conversations: 0 of 250". Timeline for the first business: ban
+  minutes after connecting, review lifted it within about 12 hours, verification approved and the
+  restriction cleared within the next day.
 
 ## Steps for the business's owner (Spanish, to send as they are)
 
@@ -232,4 +237,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-02 (ban lifted; business verification required before messaging)
+Last checked: 2026-12-02 (verified; restriction cleared; reply test pending)
