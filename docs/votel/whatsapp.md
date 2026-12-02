@@ -34,6 +34,53 @@ when they turn out wrong), then the clean procedure for the next one. The proced
   conversation the customer opened work from the inbox. Asked of Votel support: how to send an
   approved template from the API or a workflow.
 
+**2026-12-01: how the app can send WhatsApp at all**
+
+Whoever sends (Votel, Twilio, Meta directly), automatic WhatsApp messages need a Meta business
+portfolio with a WhatsApp Business account, a number on it, and templates Meta approves. Drivers
+count like customers: to WhatsApp they are people the business writes to first. The business may
+write freely only within 24 hours of the person's last message; anything else is an approved
+template, one per event and language, and Meta charges per template message. (From knowledge of
+Meta's platform, not from Votel's docs.)
+
+| Way | For | Against |
+|---|---|---|
+| Votel (chosen first) | One inbox with texts and email; the AI agent can answer | No documented way to send a template from the API or a workflow; waits on Votel support |
+| Meta's WhatsApp Cloud API, from the app's server | Full control of templates and delivery status; no dependence on a beta | We build and keep it; UNVERIFIED whether the same number can also sit in Votel's inbox |
+| Twilio or a similar provider | None over the two above | Same Meta requirements, another vendor and bill |
+| A wa.me button | No Meta setup, free, works today | Not automatic; sent by a person from their own WhatsApp |
+| Tools driving WhatsApp Web | None | Against WhatsApp's rules; numbers get banned. Never |
+
+Decision (recommended to the owner): create the portfolio in every case. Customers' notices go on
+WhatsApp through Votel if support confirms template sending, else through Meta's API from the
+server. Drivers stay on push and in-app (built, free), with a wa.me button for the office's one-off
+messages; WhatsApp for drivers only if push is ignored.
+
+## Steps for the business's owner (Spanish, to send as they are)
+
+**Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
+
+1. Entre a **business.facebook.com** con **su propio Facebook**. Si no tiene Facebook, primero cree
+   uno normal en facebook.com con su nombre real. No cree un Facebook "del negocio": Meta lo puede
+   bloquear y con él se perdería el WhatsApp.
+2. Arriba a la izquierda, abra el menú debajo de **Inicio** (Home).
+3. Haga clic en **Crear un portafolio comercial** (Create a business portfolio).
+4. Nombre: **LAMO Distributor Corp** (sin punto ni otros signos).
+5. Escriba su nombre y apellido, y como correo del negocio: **support@lamodistributor.com**.
+6. Haga clic en **Crear**.
+7. Meta envía un correo para confirmar; le llega una copia a lamodistributor@gmail.com. Abra el
+   enlace del correo.
+
+**Darle acceso a Kerwin (2 minutos)**
+
+1. En el portafolio nuevo: **Configuración → Personas → Agregar personas** (Settings → People → Add
+   people).
+2. Escriba el correo de Kerwin y elija **control total** (administrador).
+3. Kerwin acepta la invitación desde su Facebook y hace el resto: conectar WhatsApp en Votel y la
+   verificación del negocio.
+
+No hace falta página de Facebook, cuenta de anuncios ni Instagram.
+
 ## Clean procedure
 
 *(Written once the first business is through; until then see the lessons above.)*
