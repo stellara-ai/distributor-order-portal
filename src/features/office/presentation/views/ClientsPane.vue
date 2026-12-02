@@ -79,7 +79,7 @@ const counts = (client: { locations: number; people: number }) =>
     <ClientForm ref="form" :finder="addressFinder" :saving="change.isPending.value" :error="error" @save="save" />
     <SheetDialog ref="finder" :title="t('businessSettings.clients.search')" search>
       <template #pinned>
-        <div class="px-4 pt-1 pb-3"><SearchField v-model="query" /></div>
+        <div class="px-4 pt-1 pb-3"><SearchField v-model="query" :label="t('businessSettings.clients.searchClients')" :placeholder="t('businessSettings.clients.searchClients')" /></div>
       </template>
       <p v-if="found.length === 0" class="min-h-40 px-4 py-8 text-center text-muted [overflow-wrap:anywhere]" role="status">{{ t('order.noMatches', { query: query.trim() }) }}</p>
       <ul v-else class="min-h-40 border-t border-line pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">

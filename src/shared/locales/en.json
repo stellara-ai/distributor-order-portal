@@ -933,7 +933,9 @@
       "edit": "Edit route",
       "whichRoute": "Which route?",
       "back": "Routes",
-      "editHint": "Rename it, change its driver, or delete it."
+      "editHint": "Rename it, change its driver, or delete it.",
+      "searchLocations": "Search locations",
+      "allOnRoute": "Every location is on this route."
     },
     "products": {
       "add": "Add product",
@@ -1122,7 +1124,8 @@
       "search": "Find a client",
       "back": "Clients",
       "line": "Line {n}",
-      "someHint": "Unticked locations are hidden from this person."
+      "someHint": "Unticked locations are hidden from this person.",
+      "searchClients": "Search clients"
     },
     "roles": {
       "ready": {
