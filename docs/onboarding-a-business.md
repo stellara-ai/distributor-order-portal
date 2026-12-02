@@ -186,7 +186,7 @@ LAMO: box added and inquiry email live (2026-12-01); the first version tested wi
 
 ## 7. WhatsApp (owner)
 
-1. Settings → Labs: turn on **Social Inbox** and **WhatsApp Business** (Votel calls it beta).
+1. No Labs switch is needed any more (checked 2026-12-01; Votel's help still says Settings → Labs).
 2. Settings → Integrations → Social Media → Add Social Media Account → WhatsApp.
 3. Choose whether the number stays in the WhatsApp Business app too (scan a QR code from the phone),
    or is used only in Votel (it must not be active in any WhatsApp app).

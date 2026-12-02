@@ -56,6 +56,14 @@ WhatsApp through Votel if support confirms template sending, else through Meta's
 server. Drivers stay on push and in-app (built, free), with a wa.me button for the office's one-off
 messages; WhatsApp for drivers only if push is ignored.
 
+**2026-12-01: no Labs switch needed**
+
+Votel's help says to turn on Social Inbox and WhatsApp Business in Settings → Labs first. In the
+business's sub-account neither switch exists any more (Labs lists only Reactivation Agents and
+Objects), and WhatsApp is already offered: Settings → Integrations → Social Media → Add Social
+Media Account lists WhatsApp ("Configure WhatsApp Business channels") beside Instagram, Facebook,
+Telegram and others. The help article is out of date on this point. Nothing was changed.
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
