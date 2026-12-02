@@ -9,6 +9,7 @@ Local notes on how Votel behaves, verified while planning this app. Read this fi
 | `billing-subaccounts.md` | Agency account and sub-accounts, where things belong, credits |
 | `voice-chat-agents.md` | Voice and chat agents (nothing verified for this app yet) |
 | `app-services.md` | How an app uses Votel as a service: hosting, email, image generation through a workflow (webhook in, step, webhook out), and the agency template to sub-account snapshot pattern |
+| `messaging.md` | Texting (10DLC brand and campaign), WhatsApp, and receiving email at a business's own domain |
 
 ## Rules
 

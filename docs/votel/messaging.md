@@ -1,0 +1,112 @@
+# Texting, WhatsApp and receiving email
+
+How a business's own sub-account texts, uses WhatsApp and receives email. Verified 2026-12-01 in the
+help docs and on screen unless marked UNVERIFIED.
+
+## Sources
+
+- https://docs.stellaralegal.com/docs/phone/10dlc-registration/
+- https://docs.stellaralegal.com/docs/conversations/messaging-channels/
+- https://docs.stellaralegal.com/docs/faq/how-do-i-get-inbound-email-into-the-platform-and-should-i-turn-on-receiving-for/
+- https://docs.stellaralegal.com/docs/faq/can-emails-i-receive-in-the-platform-be-forwarded-to-another-email-address/
+- MCP `get_sms_registration_status` (read-only) shows each account's brands, campaigns and their state.
+
+## Texting (10DLC)
+
+- Each business registers its own brand and campaign ("plan") from its own sub-account: Settings →
+  Phone → SMS/10DLC → Create your brand. A number cannot text US phones until both are approved.
+- The flow has five steps, saved as a draft as it goes: Company Info, Brand Address, Use Case, User
+  Consent, Checkout. Checkout charges the fees to the sub-account's wallet.
+- Company Info needs the legal name as registered, a DBA, a live website showing the name, the legal
+  form and the EIN. The website must not use "lead(s)", "APR", "interest rate" or "SEO" as visible
+  text, nor offer lead generation; carriers send such campaigns to a review of weeks.
+- Use Case: volume "Low Volume Mixed" costs $1.50 a month for up to 2,000 texts a day; one to five
+  use cases; Votel pre-writes samples for the chosen use cases, which must be replaced with real
+  ones. Each sample ends with STOP wording; every link in a sample must equal the declared sample
+  link and open a page with a clickable privacy link in its footer.
+- User Consent: privacy URL (must say personal information is not sold or shared, and that mobile
+  information is not shared with third parties for marketing), optional terms URL, how people opt in
+  (a page with an SMS checkbox never ticked in advance), keywords and the opt-in, opt-out and help
+  replies, each starting with the brand name.
+- Votel states most approvals take 1 to 3 business days.
+- Do not send a business's texts through another brand's campaign: texts must match the registered
+  brand and use cases, and a flagged campaign stops for everyone on it.
+- Phone numbers are bought in Settings → Phone → Buy Numbers; a new number shows "Configuring…" for
+  texting until registration completes.
+
+## WhatsApp
+
+- Beta: Settings → Labs, turn on Social Inbox and WhatsApp Business; then Settings → Integrations →
+  Social Media → Add Social Media Account → WhatsApp, and Meta's sign-up.
+- A number can stay in the WhatsApp Business app (QR code, messages mirrored both ways) or be used
+  only in Votel (it must not be active in any WhatsApp app when connected).
+- UNVERIFIED: how Votel handles Meta's message templates for business-started messages.
+
+## Receiving email
+
+- Email is outbound only by default.
+- Option 1, a copy: in the sender identity, copy its forwarding address and have the existing mail
+  service forward to it.
+- Option 2, Votel as the inbox: in the connected email domain, turn on "receive email on this
+  domain" (off by default) and add the MX records it gives. They take over all inbound mail for the
+  domain, so only for a domain with no other mail service. Mailboxes can then be created.
+- Forwarding out: a workflow with the Inbound email trigger and a Send Email step.
+- Verified 2026-12-01: the switch is under Settings → Integrations → Email Domains → the domain,
+  "Receive email at @<domain>". It gives two MX records, `mxa.mailgun.org` and `mxb.mailgun.org`,
+  priority 10; after adding them at the registrar, Check shows "2 of 2 found". The existing sending
+  records (SPF, DKIM, DMARC) are unchanged and senders keep working.
+- An inbox is created with the MCP `create_email_channel` (or Sender Identities); it receives once
+  the MX records are in place, and nothing answers it unless an agent is bound to it.
+- A user's own alerts (Settings → General → Notifications) include "New Message Received", by
+  in-app, email or text. UNVERIFIED: whether the email alert carries the message itself.
+
+
+
+## Answering an inbox with a workflow (verified 2026-12-01)
+
+- An "Inbound email" trigger makes a conversation workflow: it must open with a Conversation
+  (talking) step and end with an End step, and both send their text to the sender as replies. A
+  workflow that only forwards, without replying, is refused. Use the talking step as an
+  acknowledgment and keep the End step's text short.
+- The trigger's own values, from the editor's variable picker (Steps → Trigger (Inbound Email)):
+  `{{node.trigger_email_inbound.from_email}}`, `.to_email`, `.subject`, `.body` (the first 500
+  characters only), `.email_id`, `.channel_id`, `.lead_id`. `{{trigger.email.body}}` does not exist.
+  An extract step reading the conversation picks up the agent's own reply, not the email.
+- The dry-run test does not fill the trigger's node values from a test payload; a real email does.
+- An agent that answers people is kept apart from a services agent that must never message anyone.
+- A channel exists only in its own account: build the workflow in the agency account with the
+  trigger channel and sender empty, push the snapshot, then set both in the sub-account's copy.
+- A sub-account copy whose steps were edited after a push (here: its channels set) is kept as it is
+  on the next push; a later change to the agency original must also be made in that copy (or Force
+  Push, which would wipe its channels).
+- An email sent with only a subject arrives with an empty body in Votel's message log, and the
+  trigger's `body` is empty too.
+- Votel's own alert "New Message Received" by email did not arrive for an email to a new inbox in a
+  test (2026-12-01); a workflow copy is the dependable route.
+
+## Website forms: opt-in box and an email per inquiry (verified 2026-12-01)
+
+- The form builder has a carrier-approved opt-in element, `sms_opt_in`. It cannot be made required
+  or ticked in advance, builds its own sentence from business name, message kinds and help number,
+  links the Privacy (and Terms) addresses, and saves a tick to the contact's `sms_opted_in`. Adding
+  it with `update_form_element` op `add` changes a published form at once.
+- `edit_customer_form` sets up the same box, but only with a 10DLC brand or campaign id: before the
+  registration is submitted there is none.
+- A form trigger exposes the answers as contact fields; a dropdown saves its option **value** (a
+  code such as `hospital_or_health_system`), not its label.
+- `set_and_format_variables`: a `text` value is kept literally (a formula comes out as written); a
+  `logic` value comes out as True or False; a `math` value evaluates `'A' if '{{x}}' == 'code' else
+  'B'` and string concatenation and returns the text. Quote each `{{variable}}`, since it is pasted
+  in without quotes. Outputs are read as `{{name}}`.
+- The email step has no reply-to setting: Reply goes to the sending channel. Put a `mailto:` link
+  to the contact in the body instead.
+- A workflow is checked against the fields of the account it is built in: a template naming a
+  sub-account's custom fields is refused in the agency until fields with the same keys exist there
+  (created as plain text fields in the agency, 2026-12-01; they are not in the snapshot).
+- The dry-run test fills `{{contact.*}}` from `trigger_payload.contact`, so a form workflow can be
+  checked without a real submission; its report cuts long email bodies, so put the values to check
+  in the subject for one run.
+- Votel's form record and the message log show a sent inquiry within a minute; the email arrived
+  in Gmail at once.
+
+Last checked: 2026-12-01
