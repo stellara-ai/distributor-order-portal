@@ -155,6 +155,24 @@ Telegram and others. The help article is out of date on this point. Nothing was 
 - Stellara's pending invitation was widened to the new Page (full access) and resent.
 - Next: business verification (legal documents) for the portfolio, then wait for the review.
 
+**2026-12-01 (about 23:10 ET): business details and verification**
+
+- Stellara's own Facebook accepted the invitation: two people with full access (backup admin in
+  place). Everything below was done from Stellara's own session.
+- Settings → **Business info** → Business details had only the portfolio name, the country and the
+  website. Filled from the state register: legal name exactly as registered (`LAMO DISTRIBUTOR
+  CORP.`), street address, city, state, ZIP, the business phone shown on the website, and the EIN
+  ("used to find potential matching business records").
+- Verification is not where older guides put it. Settings → Authorizations and verifications holds
+  only ad authorizations; Business info → "Business verification status: Unverified → View details"
+  opens Security Center, which said **"Your organization does not need to be verified."** Meta offers
+  verification only when a feature calls for it (an active WhatsApp account, higher limits); with the
+  WhatsApp account disabled it is not offered.
+- Florida's register (Sunbiz) shows each company's filings under Document Images, free, including
+  the Articles of Incorporation ("Domestic Profit" filing). Automated downloads get a web page
+  instead of the PDF; clicked in a normal browser the PDF opens. Keep it for verification later.
+- Data sharing on Business info: both WhatsApp event-sharing switches were already off.
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
