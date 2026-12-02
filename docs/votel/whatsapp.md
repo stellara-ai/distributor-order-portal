@@ -188,6 +188,11 @@ Telegram and others. The help article is out of date on this point. Nothing was 
 - The connection step offered only **identity verification: a personal ID of someone connected to
   the business**. That has to be the officer in the public record (the owner), signed in to their own
   Facebook, uploading their own ID. Stellara's admin cannot complete it for them; stopped there.
+- 2026-12-02: the owner signed in to their own Facebook in the browser; Meta kept the earlier steps
+  ("Pending submission", Continue). The same choices were made again; the identity step opens the
+  file picker directly (the browser tool then cannot read the page until a file is chosen), so the
+  ID upload and submit were done by hand at the keyboard. Status: **In review**. An iPhone photo of
+  an ID comes as HEIC: convert to JPG before uploading. The temporary copy was deleted afterwards.
 
 ## Steps for the business's owner (Spanish, to send as they are)
 
