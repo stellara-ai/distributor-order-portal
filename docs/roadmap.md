@@ -132,6 +132,8 @@ Exit checks to be written when phase 5 closes.
 
 ## Parked
 
+- Stellara console and support access (owner, 2026-12-02). A screen only Stellara's staff (`platform_owners`) see: every business, its messaging health, its monthly costs, and **Open as support**, modeled on Votel's "log in as": troubleshoot a business as its administrator, see a banner across every screen ("Soporte de Stellara · Salir") and leave with one tap. **The business decides:** a setting in Negocio, **"Allow Stellara support"**, off by default, with Off, View only or Full; only the business's own administrator can change it, never Stellara, so support starts with a conversation in which the business turns it on. **How it works:** no one signs in as another person; the staff member keeps their own sign-in and gets a temporary support membership in that business (an administrator role, or a view-only one), which ends by itself after 60 minutes or on Salir, so the existing row-level security applies unchanged. **Recorded:** each session start and end, and every action in it, in the business's audit log as Stellara support with the staff member's name; the business sees a "Support sessions" list and its administrators get a notice when a session starts. Later, "view as" one of its people (for example a customer's ordering screen) inside a session, read-only. Agent tools: `open_support_session`, `close_support_session`, for staff only. Proposed phase: before the second business, with the console and the cost report.
+
 - Drivers' order notices by WhatsApp (owner, 2026-12-02): moved into phase 2 with "as soon as possible" priority; see "Who the business messages first" there.
 
 New requests are recorded here with the phase they are assigned to. Nothing here is being built.
