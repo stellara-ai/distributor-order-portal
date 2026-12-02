@@ -75,6 +75,10 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   the body before the link. So a business email answered only in Votel cannot confirm Meta's link
   from Votel: use an address with a normal mailbox for the portfolio, or confirm from the copy in the
   owner's own mailbox if it carries the link.
+- The owner confirmed from the copy in their own Gmail (it carried the link), then Stellara was
+  invited from the portfolio's Settings → People → Invite people: email, **Full access: Everything**,
+  no assets yet (none exist), Invite. The invitation lasts 30 days and is accepted from the invited
+  email while signed in to the invitee's own Facebook.
 - The support-inbox agent sent its automatic acknowledgment to notification@facebookmail.com. Harmless,
   but the agent should skip no-reply senders.
 
