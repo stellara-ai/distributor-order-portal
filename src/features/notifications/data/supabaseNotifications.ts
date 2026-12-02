@@ -15,7 +15,7 @@ const rows = z.array(
   }),
 )
 
-const smsConsent = z.object({ phone: z.string().optional(), orders: z.boolean(), marketing: z.boolean(), business: z.string() }).transform(({ phone, ...rest }) => ({ phone, ...rest }))
+const smsConsent = z.object({ phone: z.string().optional(), orders: z.boolean(), marketing: z.boolean(), business: z.string(), answered: z.boolean() }).transform(({ phone, ...rest }) => ({ phone, ...rest }))
 
 const choices = z.object({ choices: z.array(z.object({ event: z.string(), channel: z.string(), on: z.boolean(), locked: z.boolean() })) })
 

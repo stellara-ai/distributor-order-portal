@@ -1311,7 +1311,10 @@
       "doneTitle": "Done",
       "done": "{business} may now text you as you chose. Reply STOP at any time to stop.",
       "noBusiness": "This page is not set up for any business.",
-      "readMore": "How we use your number:"
+      "readMore": "How we use your number:",
+      "askTitle": "Get texts about your orders?",
+      "notNow": "Not now",
+      "yes": "Yes, text me"
     }
   },
   "address": {

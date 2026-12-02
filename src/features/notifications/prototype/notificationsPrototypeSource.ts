@@ -45,7 +45,7 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
           { id: 'p2', title: 'Cancel asked: order 1039', body: 'Corner Café asked to cancel order 1039.', to: '/office/orders/1039', createdAt: minutesAgo(38), read: false },
           { id: 'p3', title: 'Order 1035 signed', body: 'Sample Kitchen signed for order 1035.', createdAt: minutesAgo(26 * 60), read: true },
         ]
-  let sms: SmsConsent = { phone: '+13055550100', orders: false, marketing: false, business: 'Sample Distributor' }
+  let sms: SmsConsent = { phone: '+13055550100', orders: false, marketing: false, business: 'Sample Distributor', answered: false }
   return {
     key: 'prototype',
     list: async () => notifications,
@@ -62,7 +62,7 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
     },
     mySmsConsent: async () => ({ ...sms }),
     async setMySmsConsent({ phone, kind, granted }) {
-      sms = { ...(sms.phone === phone ? sms : { ...sms, orders: false, marketing: false }), phone, [kind]: granted }
+      sms = { ...(sms.phone === phone ? sms : { ...sms, orders: false, marketing: false }), phone, [kind]: granted, answered: true }
       return { ...sms }
     },
     listen: () => () => undefined,

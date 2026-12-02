@@ -44,6 +44,8 @@ export interface SmsConsent {
   marketing: boolean
   /** The business's name, as it appears in the words beside each switch. */
   business: string
+  /** Whether they have ever answered: until then, the customer's first screen asks once. */
+  answered: boolean
 }
 
 export type SmsConsentChange = { phone: string; kind: 'orders' | 'marketing'; granted: boolean; language: 'en' | 'es' }

@@ -19,6 +19,7 @@ const schema = z.object({
   appearance: z.enum(appearances).optional(),
   textSize: z.enum(textSizes).optional(),
   usualHintSeen: z.boolean().optional(),
+  smsAskClosed: z.boolean().optional(),
 })
 
 const darkQuery = '(prefers-color-scheme: dark)'
@@ -37,6 +38,8 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const textSize = ref<TextSize>(stored.textSize ?? 'standard')
   /** The line that explains the usual quantity has been read, once. */
   const usualHintSeen = ref(stored.usualHintSeen ?? false)
+  /** "Not now" to the one-time question about text messages, on this device. */
+  const smsAskClosed = ref(stored.smsAskClosed ?? false)
 
   // "Automatic" follows the phone, including when the phone switches at sunset.
   const media = globalThis.matchMedia?.(darkQuery)
@@ -45,7 +48,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const theme = computed(() => resolveTheme(appearance.value, phoneIsDark.value))
 
   watch(
-    [locale, locationId, startView, appearance, textSize, usualHintSeen],
+    [locale, locationId, startView, appearance, textSize, usualHintSeen, smsAskClosed],
     () => {
       i18n.global.locale.value = locale.value
       writeStored(storageKey, {
@@ -55,6 +58,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
         appearance: appearance.value,
         textSize: textSize.value,
         usualHintSeen: usualHintSeen.value,
+        smsAskClosed: smsAskClosed.value,
       })
     },
     { immediate: true },
@@ -70,5 +74,5 @@ export const usePreferencesStore = defineStore('preferences', () => {
     { immediate: true },
   )
 
-  return { locale, locationId, startView, appearance, textSize, usualHintSeen, theme }
+  return { locale, locationId, startView, appearance, textSize, usualHintSeen, smsAskClosed, theme }
 })

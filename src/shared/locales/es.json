@@ -1311,7 +1311,10 @@
       "doneTitle": "Listo",
       "done": "{business} ya puede enviarle mensajes como eligió. Responda STOP cuando quiera para detenerlos.",
       "noBusiness": "Esta página no está configurada para ningún negocio.",
-      "readMore": "Cómo usamos su número:"
+      "readMore": "Cómo usamos su número:",
+      "askTitle": "¿Recibir textos de sus pedidos?",
+      "notNow": "Ahora no",
+      "yes": "Sí, enviarme"
     }
   },
   "address": {

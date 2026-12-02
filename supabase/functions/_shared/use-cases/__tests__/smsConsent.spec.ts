@@ -64,13 +64,13 @@ function myStore(phone: string | undefined, kept: { phone: string; kind: SmsCons
 
 describe('a signed-in person’s own text messages', () => {
   it('starts from the phone on their account, with nothing agreed', async () => {
-    expect(await mySmsConsent(myStore('786-555-0142'))).toEqual({ phone: '+17865550142', orders: false, marketing: false, business: 'Mercado Fresco' })
-    expect(await mySmsConsent(myStore(undefined))).toEqual({ phone: undefined, orders: false, marketing: false, business: 'Mercado Fresco' })
+    expect(await mySmsConsent(myStore('786-555-0142'))).toEqual({ phone: '+17865550142', orders: false, marketing: false, business: 'Mercado Fresco', answered: false })
+    expect(await mySmsConsent(myStore(undefined))).toEqual({ phone: undefined, orders: false, marketing: false, business: 'Mercado Fresco', answered: false })
   })
 
   it('agrees for one kind and withdraws it, each kept with its words', async () => {
     const store = myStore('7865550142')
-    expect(await setMySmsConsent(store, { phone: '7865550142', kind: 'orders', granted: true, language: 'en' })).toMatchObject({ orders: true, marketing: false })
+    expect(await setMySmsConsent(store, { phone: '7865550142', kind: 'orders', granted: true, language: 'en' })).toMatchObject({ orders: true, marketing: false, answered: true })
     expect(store.record).toHaveBeenLastCalledWith({ membershipId: 'm1', businessId: 'b1', businessName: 'Mercado Fresco', phone: '7865550142' }, expect.objectContaining({ kind: 'orders', granted: true, wording: expect.stringContaining('Mercado Fresco') }))
     expect(await setMySmsConsent(store, { phone: '7865550142', kind: 'orders', granted: false, language: 'en' })).toMatchObject({ orders: false })
     expect(store.record).toHaveBeenCalledTimes(2)

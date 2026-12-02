@@ -65,6 +65,8 @@ export interface MySmsConsent {
   orders: boolean
   marketing: boolean
   business: string
+  /** Whether they have ever answered: until then, the app asks once. */
+  answered: boolean
 }
 
 /** How the caller's own answers stand, for their notification settings. */
@@ -74,7 +76,7 @@ export async function mySmsConsent(store: MyConsentStore): Promise<MySmsConsent>
   const rows = await store.latest(me.membershipId)
   const phoneNow = rows[0]?.phone ?? (me.phone ? usPhone(me.phone) : undefined)
   const holds = (kind: SmsConsentKind) => rows.find((row) => row.phone === phoneNow && row.kind === kind)?.granted ?? false
-  return { phone: phoneNow, orders: holds('orders'), marketing: holds('marketing'), business: me.businessName }
+  return { phone: phoneNow, orders: holds('orders'), marketing: holds('marketing'), business: me.businessName, answered: rows.length > 0 }
 }
 
 const setInput = z.object({ phone, kind: z.enum(smsConsentKinds), granted: z.boolean(), language })
