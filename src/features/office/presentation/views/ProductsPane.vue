@@ -136,7 +136,7 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
 <template>
   <div class="px-4 py-3.5">
     <AsyncRegion :region="region" :count="6" @retry="retry">
-      <SearchField model-value="" opens class="mb-3" @open="finder?.open()" />
+      <SearchField model-value="" opens class="mb-3" @open="finder?.open()" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
       <div class="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 pb-1" role="group" :aria-label="t('businessSettings.products.show')">
         <button v-for="which in filters" :key="which" type="button" class="pressable min-h-11 shrink-0 rounded-full px-3.5 font-semibold" :class="filter === which ? 'bg-brand text-on-brand' : 'border border-key-edge bg-key active:bg-tap'" :aria-pressed="filter === which" @click="show(which)">
           {{ filterWords[which]() }} <span class="ml-0.5 tabular-nums opacity-80">{{ count(which) }}</span>

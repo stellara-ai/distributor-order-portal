@@ -115,7 +115,7 @@ onMounted(() => {
     <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
         <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:flex-1" />
-        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" />
+        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
       </div>
       <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
       <p v-if="requested" class="mt-3 flex items-center gap-2 rounded-lg bg-ok-tint py-1 pr-1 pl-3 text-sm font-semibold text-ok" role="status">

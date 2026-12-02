@@ -66,7 +66,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
   <SheetDialog ref="sheet" :title="title" search>
     <template #pinned>
       <div class="px-4 pt-1 pb-3">
-        <SearchField ref="input" v-model="query" />
+        <SearchField ref="input" v-model="query" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
         <button
           v-if="typed"
           type="button"

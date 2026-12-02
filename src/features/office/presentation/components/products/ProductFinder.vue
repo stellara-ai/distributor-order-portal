@@ -36,7 +36,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
 <template>
   <SheetDialog ref="sheet" :title="t('businessSettings.products.search')" search>
     <template #pinned>
-      <div class="px-4 pt-1 pb-3"><SearchField ref="input" v-model="query" /></div>
+      <div class="px-4 pt-1 pb-3"><SearchField ref="input" v-model="query" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" /></div>
     </template>
     <ul v-if="found.length > 0" class="divide-y divide-line px-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
       <li v-for="product in found" :key="product.id">
