@@ -1270,7 +1270,13 @@
     "share": "Tap Share in the browser’s bar.",
     "add": "Choose Add to Home Screen, then Add.",
     "updated": "A new version is ready.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "openInApp": "Open in the app: tap the {name} icon on your home screen.",
+    "openInAppPlain": "Open in the app: tap its icon on your home screen.",
+    "addIt": "Not installed? Add it",
+    "offer": "Install {name} for quicker ordering.",
+    "offerPlain": "Install the app for quicker ordering.",
+    "installButton": "Install"
   },
   "notifications": {
     "title": "Notifications",

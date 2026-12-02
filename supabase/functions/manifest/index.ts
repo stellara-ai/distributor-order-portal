@@ -61,6 +61,8 @@ Deno.serve(async (request) => {
       start_url: `${origin}/`,
       scope: `${origin}/`,
       display: 'standalone',
+      // A link clicked while the app is open lands in that window (the app routes it), not a new one.
+      launch_handler: { client_mode: ['navigate-existing', 'auto'] },
       background_color: GROUND,
       theme_color: bar,
       icons,

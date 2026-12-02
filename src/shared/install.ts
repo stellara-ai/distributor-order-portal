@@ -13,6 +13,8 @@ interface InstallPrompt extends Event {
 
 const offered = ref<InstallPrompt>()
 const standalone = ref(false)
+/** The name under the app's icon on the home screen: the business's, once its install details are read. */
+export const homeScreenName = ref<string>()
 
 if (typeof window !== 'undefined') {
   const display = window.matchMedia?.('(display-mode: standalone)')
@@ -38,6 +40,12 @@ function onApple(): boolean {
 export function useInstall() {
   const apple = typeof navigator !== 'undefined' && onApple()
   return {
+    /** Running as the installed app. */
+    installed: computed(() => standalone.value),
+    /** An iPhone or iPad: installing is through Share, and links always open in the browser. */
+    apple,
+    /** The browser offers its own install box (Chrome, Edge, Android). */
+    offered: computed(() => offered.value !== undefined),
     /** Something can be offered: the browser's box, or the iPhone steps. */
     available: computed(() => !standalone.value && (offered.value !== undefined || apple)),
     /** Opens the browser's install box; false when it has none and the steps should be shown. */

@@ -7,11 +7,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { appLink } from '../core/appLink.ts'
 import type { Language } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { photoNotice } from '../core/photoNotices.ts'
 import { photoSizes, photoType } from '../core/products.ts'
 import type { PhotoGeneration, PhotoWorker } from '../use-cases/productPhotos.ts'
+import { loadAppHost } from './messagingStore.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const BUCKET = 'product-photos'
@@ -135,11 +137,10 @@ export function createPhotoWorker(asServer: SupabaseClient, project: { url: stri
       const [person, product, host] = await Promise.all([
         asServer.from('memberships').select('language').eq('id', request.requestedBy).maybeSingle(),
         asServer.from('products').select('name_en, name_es').eq('id', request.productId).maybeSingle(),
-        asServer.from('business_domains').select('host').eq('business_id', request.businessId).order('host').limit(1),
+        loadAppHost(asServer, request.businessId),
       ])
       const language: Language = person.data?.language === 'es' ? 'es' : 'en'
       const name = (language === 'es' ? product.data?.name_es : product.data?.name_en) ?? ''
-      const at = host.data?.[0]?.host
       const words = photoNotice(kind, language, name, applied)
       const { error } = await asServer.from('notifications').upsert(
         {
@@ -148,7 +149,7 @@ export function createPhotoWorker(asServer: SupabaseClient, project: { url: stri
           event: kind,
           channel: 'in_app',
           language,
-          payload: { ...words, ...(at ? { link: `https://${at}/office/settings/products?product=${request.productId}` } : {}) },
+          payload: { ...words, ...(host ? { link: appLink(host, `/office/settings/products?product=${encodeURIComponent(request.productId)}`) } : {}) },
           dedupe_key: `photo:${request.id}:${kind}`,
           status: 'sent',
           sent_at: new Date().toISOString(),

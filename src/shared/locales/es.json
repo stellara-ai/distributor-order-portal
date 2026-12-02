@@ -1270,7 +1270,13 @@
     "share": "Toque Compartir en la barra del navegador.",
     "add": "Elija Agregar a inicio y luego Agregar.",
     "updated": "Hay una versión nueva.",
-    "reload": "Recargar"
+    "reload": "Recargar",
+    "openInApp": "Abra la app: toque el ícono de {name} en su pantalla de inicio.",
+    "openInAppPlain": "Abra la app: toque su ícono en la pantalla de inicio.",
+    "addIt": "¿No la tiene? Agréguela",
+    "offer": "Instale {name} para pedir más rápido.",
+    "offerPlain": "Instale la app para pedir más rápido.",
+    "installButton": "Instalar"
   },
   "notifications": {
     "title": "Avisos",

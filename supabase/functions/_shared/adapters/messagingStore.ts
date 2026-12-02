@@ -46,3 +46,12 @@ export async function loadChannelSwitches(asServer: SupabaseClient, businessId: 
   if (error) throw new Error(`Reading the business's channels failed: ${error.code}`)
   return channelSwitchesOf({ business: channelValuesFrom(options.parse(data)?.notification_options.channels) })
 }
+
+const hosts = z.array(z.object({ host: z.string() }))
+
+/** The address the business's links point at: its main one, else its first. Undefined for a business with none yet. */
+export async function loadAppHost(asServer: SupabaseClient, businessId: string): Promise<string | undefined> {
+  const { data, error } = await asServer.from('business_domains').select('host').eq('business_id', businessId).order('main', { ascending: false }).order('host').limit(1)
+  if (error) throw new Error(`Reading the business's address failed: ${error.code}`)
+  return hosts.parse(data)[0]?.host
+}

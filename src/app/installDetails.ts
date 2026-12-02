@@ -1,4 +1,5 @@
 import { readInstallDetails } from '@/shared/api/installDetails'
+import { homeScreenName } from '@/shared/install'
 
 /**
  * Points the browser at this business's install details and gives iPhones the same name and icon,
@@ -28,6 +29,7 @@ export async function linkInstallDetails(supabaseUrl: string, host: string = loc
       tab.setAttribute('href', details.icon)
     }
   }
+  homeScreenName.value = details.shortName
   if (details.shortName) headTag('meta[name="apple-mobile-web-app-title"]', () => Object.assign(document.createElement('meta'), { name: 'apple-mobile-web-app-title' })).setAttribute('content', details.shortName)
   headTag('meta[name="apple-mobile-web-app-capable"]', () => Object.assign(document.createElement('meta'), { name: 'apple-mobile-web-app-capable' })).setAttribute('content', 'yes')
 }

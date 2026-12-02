@@ -2,6 +2,7 @@
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import InstallBanner from './shared/InstallBanner.vue'
 import { useKeepFocusedVisible } from './shared/keepFocusedVisible'
 import NoticeHost from './shared/NoticeHost.vue'
 import RouteStage from './shared/RouteStage.vue'
@@ -33,5 +34,6 @@ watchEffect(() => {
     <RouteStage />
     <NoticeHost />
     <UpdateNotice />
+    <InstallBanner />
   </div>
 </template>

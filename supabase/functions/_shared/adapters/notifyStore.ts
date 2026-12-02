@@ -4,9 +4,10 @@ import * as z from 'zod'
 
 import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverEvent, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
+import { orderLinks } from '../core/appLink.ts'
 import { audienceOf } from '../core/permissions.ts'
 import { driversHearing, type Routing } from '../core/routes.ts'
-import { loadChannelSwitches } from './messagingStore.ts'
+import { loadAppHost, loadChannelSwitches } from './messagingStore.ts'
 import { rowsOf } from './orderTables.ts'
 
 const event = z.enum(allEvents)
@@ -113,10 +114,10 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     async contextOf(source) {
       const order = await read('the order', orderRow, asServer.from('orders').select('business_id, location_id, reference, delivery_date, placed_by, note').eq('id', source.orderId).single())
       const businessId = order.business_id
-      const [location, business, hosts, invoices] = await Promise.all([
+      const [location, business, host, invoices] = await Promise.all([
         read('the location', locationRow, asServer.from('locations').select('name, client_id, client_sees_changes, client_notify_everyone').eq('id', order.location_id).single()),
         read('the business', businessRow, asServer.from('businesses').select('name, client_sees_changes, client_notify_everyone, time_zone').eq('id', businessId).single()),
-        read('the addresses', z.array(z.object({ host: z.string() })), asServer.from('business_domains').select('host').eq('business_id', businessId).order('host').limit(1)),
+        loadAppHost(asServer, businessId),
         read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('order_id', source.orderId).eq('status', 'issued').order('revision', { ascending: false }).limit(1)),
       ])
 
@@ -147,8 +148,6 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
 
       const driving = driver ? await truckOf(source.orderId, order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined, business.time_zone) : undefined
 
-      const host = hosts[0]?.host
-      const reference = encodeURIComponent(order.reference)
       const context: EventContext = {
         businessId,
         channels: channelSwitches,
@@ -170,7 +169,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}) } : {}),
         },
         templates,
-        links: host ? { chef: `https://${host}/order/history?order=${reference}`, office: `https://${host}/office/orders/${reference}`, driver: `https://${host}/drive` } : {},
+        links: host ? orderLinks(host, order.reference) : {},
         ...(driving ? { driving: { days: driving.days, timeZone: driving.timeZone, truck: driving.truck, ...(driving.lastTold ? { lastTold: driving.lastTold } : {}) } } : {}),
       }
       return context
