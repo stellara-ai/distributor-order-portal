@@ -83,6 +83,11 @@ The full setup, with lessons and the clean procedure, is in `whatsapp.md`.
   Push, which would wipe its channels).
 - An email sent with only a subject arrives with an empty body in Votel's message log, and the
   trigger's `body` is empty too.
+- An inbound-email workflow cannot stay silent for automated senders (no-reply addresses, Meta's
+  notification@facebookmail.com): the trigger has no sender filter, and while a decision step may go
+  before the acknowledgment, every path of a conversation workflow must open with a Conversation
+  step, which replies (tried in the agency template 2026-12-02, then undone). The acknowledgment to
+  a no-reply address is harmless. Asked of Votel support: a sender filter on the inbound-email trigger.
 - Votel's own alert "New Message Received" by email did not arrive for an email to a new inbox in a
   test (2026-12-01); a workflow copy is the dependable route.
 
