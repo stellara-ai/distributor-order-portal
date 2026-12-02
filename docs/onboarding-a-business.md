@@ -5,6 +5,9 @@ from setting up LAMO Distributor (2026-11 to 2026-12). Each step says who does i
 LAMO's state. Steps marked **owner** need the owner's own sign-in, keys, money or approval; the
 assistant prepares everything around them.
 
+The clean step-by-step for a session, with who does each step, is `onboarding-runbook.md`; this
+guide keeps the reasons and LAMO's history.
+
 Later, the setup guide in the app (roadmap D) walks the business itself through steps 6 and 7.
 
 ---
