@@ -1339,6 +1339,16 @@
       "askTitle": "Get texts about your orders?",
       "notNow": "Not now",
       "yes": "Yes, text me"
+    },
+    "alerts": {
+      "title": "App alerts on this device",
+      "on": "On here, even with the app closed.",
+      "off": "Get alerts here, even with the app closed.",
+      "installFirst": "Install the app first: iPhones show alerts only from it.",
+      "howInstall": "How to install",
+      "blocked": "Blocked in this browser’s settings for this site.",
+      "unsupported": "This browser can’t show app alerts.",
+      "failed": "Not saved. Try again."
     }
   },
   "address": {

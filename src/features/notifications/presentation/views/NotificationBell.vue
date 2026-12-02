@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
+import { showOnAppIcon } from '@/shared/appBadge'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useRegion } from '@/shared/region'
 import SideDrawer from '@/shared/SideDrawer.vue'
@@ -23,6 +24,8 @@ const desk = useDesk()
 
 useLiveNotifications()
 const unread = useUnreadCountQuery()
+// The app's icon shows the same count as the bell.
+watch(() => unread.data.value, showOnAppIcon, { immediate: true })
 const isOpen = ref(false)
 const list = useNotificationsQuery(isOpen)
 const { region, retry } = useRegion(list)

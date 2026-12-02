@@ -1,7 +1,7 @@
 import { type Channel, choicesFor, type NotificationEvent, type Preference, type Role } from '@core/notifications'
 
 import type { NotificationsSource } from '../data/source'
-import type { AppNotification, SmsConsent } from '../model'
+import type { AppNotification, DeviceAlerts, SmsConsent } from '../model'
 
 const minutesAgo = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString()
 
@@ -15,6 +15,7 @@ function demoRole(): Role {
 /** Invented notifications for the demo, kept in memory: no real business, person or order. */
 export function createNotificationsPrototypeSource(): NotificationsSource {
   let preferences: Preference[] = []
+  let alerts: DeviceAlerts = 'off'
   const choices = () => {
     const person = { membershipId: 'demo', role: demoRole() }
     return choicesFor(person, [{ id: 'demo-location', seesChanges: true }], [], [], preferences)
@@ -65,6 +66,10 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
       sms = { ...(sms.phone === phone ? sms : { ...sms, orders: false, marketing: false }), phone, [kind]: granted, answered: true }
       return { ...sms }
     },
+    // The demo never asks the browser: alerts switch on and off in memory.
+    deviceAlerts: async () => alerts,
+    turnOnAlerts: async () => (alerts = 'on'),
+    turnOffAlerts: async () => (alerts = 'off'),
     listen: () => () => undefined,
   }
 }

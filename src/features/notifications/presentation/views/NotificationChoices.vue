@@ -4,19 +4,24 @@ import { useI18n } from 'vue-i18n'
 
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
-import { useChoicesQuery, useSetChoice } from '../../data/queries'
+import { useChoicesQuery, useDeviceAlertsQuery, useSetChoice, useSetDeviceAlerts } from '../../data/queries'
+import DeviceAlertsSwitch from '../components/DeviceAlertsSwitch.vue'
 import type { NotificationChoice } from '../../model'
 import SmsChoices from './SmsChoices.vue'
 
 /**
  * Which events reach the person, and how: one row per event, one switch per channel the app can
- * send on (in the app and by email today; phone and text join as they are added). The office's
- * in-app switches stay on: the list always has every office event. Nothing to choose, nothing shown.
+ * send on and the office offers them. The in-app list keeps every event: those switches stay on.
+ * Above them, app alerts on this device. Nothing to choose, nothing shown.
  */
 const { t } = useI18n()
 const choices = useChoicesQuery()
 const setChoice = useSetChoice()
 const { region, retry } = useRegion(choices)
+const alerts = useDeviceAlertsQuery()
+const setAlerts = useSetDeviceAlerts()
+/** Alerts are a channel the person has: the switch shows only where they could get them. */
+const offersAlerts = computed(() => (choices.data.value ?? []).some((choice) => choice.channel === 'push'))
 
 /** The switch that could not be saved, to say so beside it. */
 const failed = ref<string>()
@@ -69,6 +74,7 @@ function flip(choice: NotificationChoice) {
   <fieldset v-if="region.state !== 'loaded' || events.length > 0">
     <legend class="quiet-label">{{ t('notifications.choices.title') }}</legend>
     <AsyncRegion :region="region" shape="rows" :count="3" @retry="retry">
+      <DeviceAlertsSwitch v-if="offersAlerts && alerts.data.value" class="mt-2" :state="alerts.data.value" :busy="setAlerts.isPending.value" :failed="setAlerts.isError.value" @set="setAlerts.mutate($event)" />
       <ul class="mt-2 divide-y divide-line">
         <li v-for="{ event, switches } in events" :key="event" class="py-2">
           <div class="flex items-center gap-3">

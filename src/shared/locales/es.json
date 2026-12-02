@@ -1339,6 +1339,16 @@
       "askTitle": "¿Recibir textos de sus pedidos?",
       "notNow": "Ahora no",
       "yes": "Sí, enviarme"
+    },
+    "alerts": {
+      "title": "Alertas de la app en este dispositivo",
+      "on": "Activas aquí, aun con la app cerrada.",
+      "off": "Reciba alertas aquí, aun con la app cerrada.",
+      "installFirst": "Instale la app primero: el iPhone solo muestra alertas desde ella.",
+      "howInstall": "Cómo instalarla",
+      "blocked": "Bloqueadas para este sitio en la configuración del navegador.",
+      "unsupported": "Este navegador no puede mostrar alertas.",
+      "failed": "No se guardó. Intente de nuevo."
     }
   },
   "address": {

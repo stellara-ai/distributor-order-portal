@@ -4,6 +4,7 @@ import { callUseCase } from '@/shared/api/useCase'
 import * as z from 'zod'
 
 import { LIST_SIZE, pathOf } from '../model'
+import { deviceAlerts, turnOffAlerts, turnOnAlerts } from './deviceAlerts'
 import type { NotificationsSource } from './source'
 
 const rows = z.array(
@@ -51,6 +52,9 @@ export function createSupabaseNotifications(): NotificationsSource {
     async setMySmsConsent(change) {
       return smsConsent.parse(await callUseCase('notifications', 'setMySmsConsent', change))
     },
+    deviceAlerts,
+    turnOnAlerts,
+    turnOffAlerts,
     listen: (changed) => onRowsChanged('notifications', changed, 'INSERT'),
   }
 }

@@ -32,6 +32,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@tsconfig/node24": "^24.0.6",
     "@types/node": "^24.19.2",
+    "@types/web-push": "3.6.4",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vitest/eslint-plugin": "^1.6.28",
     "@vue/eslint-config-typescript": "^14.9.0",
@@ -51,6 +52,7 @@
     "vitest": "^4.1.12",
     "vue-eslint-parser": "^10.4.2",
     "vue-tsc": "^3.3.14",
+    "web-push": "3.6.7",
     "workbox-window": "^7.4.1"
   }
 }

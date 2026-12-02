@@ -79,6 +79,22 @@ export function useSetChoice() {
   })
 }
 
+/** App alerts on this device: read when Preferences opens. */
+export function useDeviceAlertsQuery() {
+  const source = useNotificationsSource()
+  return useQuery({ queryKey: [root, source.key, 'device-alerts'], queryFn: () => source.deviceAlerts(), staleTime: 0 })
+}
+
+/** Turns app alerts on or off for this device; kept once the browser and the server have it. */
+export function useSetDeviceAlerts() {
+  const source = useNotificationsSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (on: boolean) => (on ? source.turnOnAlerts() : source.turnOffAlerts()),
+    onSuccess: (state) => queryClient.setQueryData([root, source.key, 'device-alerts'], state),
+  })
+}
+
 /** The person's agreement to text messages, read when Preferences opens. */
 export function useSmsConsentQuery() {
   const source = useNotificationsSource()

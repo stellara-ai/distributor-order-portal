@@ -49,3 +49,6 @@ export interface SmsConsent {
 }
 
 export type SmsConsentChange = { phone: string; kind: 'orders' | 'marketing'; granted: boolean; language: 'en' | 'es' }
+
+/** App alerts on this device: not available here, only from the installed app (iPhone), blocked in the browser, off, or on. */
+export type DeviceAlerts = 'unsupported' | 'install_first' | 'blocked' | 'off' | 'on'

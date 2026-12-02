@@ -137,8 +137,8 @@ export function channelOn(person: Pick<Person, 'membershipId' | 'role'>, event: 
   return own?.enabled ?? onByDefault(event, person.role, channel, defaults)
 }
 
-/** The channels the app can send on now. Push and texts join as their senders do. */
-export const offeredChannels: readonly Channel[] = ['in_app', 'email']
+/** The channels the app can send on now. Texts and WhatsApp join as their senders do. */
+export const offeredChannels: readonly Channel[] = ['in_app', 'email', 'push']
 
 /** The channels the office may offer a person; in-app is everyone's, always. */
 export const personChannels = ['email', 'push', 'sms', 'whatsapp'] as const satisfies readonly Channel[]
