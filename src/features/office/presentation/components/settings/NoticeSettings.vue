@@ -39,7 +39,7 @@ const savedHere = (channel: SwitchableChannel) => props.saved === `channels.${ch
 </script>
 
 <template>
-  <div class="divide-y divide-edge">
+  <div class="divide-y divide-line">
     <p class="px-4 py-3 text-sm text-muted">{{ t('businessSettings.notices.inApp') }}</p>
     <div v-for="channel in switchableChannels" :key="channel" class="px-1 py-1">
       <ToggleSwitch :label="names[channel]()" :hint="hint(channel)" :on="isOn(channel)" @flip="flip(channel)" />
