@@ -4,15 +4,17 @@ import { useI18n } from 'vue-i18n'
 
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
-import { useChoicesQuery, useDeviceAlertsQuery, useSetChoice, useSetDeviceAlerts } from '../../data/queries'
+import { useAlertDevicesQuery, useChoicesQuery, useDeviceAlertsQuery, useSetChoice, useSetDeviceAlerts } from '../../data/queries'
 import DeviceAlertsSwitch from '../components/DeviceAlertsSwitch.vue'
 import type { NotificationChoice } from '../../model'
 import SmsChoices from './SmsChoices.vue'
 
 /**
  * Which events reach the person, and how: one row per event, one switch per channel the app can
- * send on and the office offers them. The in-app list keeps every event: those switches stay on.
- * Above them, app alerts on this device. Nothing to choose, nothing shown.
+ * send on and the office offers them. The bell always lists every event, so it has no switches,
+ * only a line saying so. Above them, app alerts on this device; with alerts on no device at all,
+ * the Alerts switches are dimmed and do nothing, since no alert would reach the person.
+ * Nothing to choose, nothing shown.
  */
 const { t } = useI18n()
 const choices = useChoicesQuery()
@@ -20,6 +22,14 @@ const setChoice = useSetChoice()
 const { region, retry } = useRegion(choices)
 const alerts = useDeviceAlertsQuery()
 const setAlerts = useSetDeviceAlerts()
+const alertDevices = useAlertDevicesQuery()
+/** No device anywhere has alerts on: the Alerts switches would reach nothing. */
+const noAlertDevice = computed(() => alertDevices.data.value === 0)
+const alertsHint = computed(() => {
+  if (alertDevices.data.value === undefined) return undefined
+  if (alertDevices.data.value === 0) return t('notifications.alerts.noDevice')
+  return alerts.data.value !== 'on' ? t('notifications.alerts.otherDevices') : undefined
+})
 /** Alerts are a channel the person has: the switch shows only where they could get them. */
 const offersAlerts = computed(() => (choices.data.value ?? []).some((choice) => choice.channel === 'push'))
 
@@ -29,10 +39,9 @@ const keyOf = (choice: Pick<NotificationChoice, 'event' | 'channel'>) => `${choi
 
 const events = computed(() => {
   const rows = new Map<string, NotificationChoice[]>()
-  for (const choice of (choices.data.value ?? []).filter((row) => eventLabels[row.event] && channelLabels[row.channel])) rows.set(choice.event, [...(rows.get(choice.event) ?? []), choice])
+  for (const choice of (choices.data.value ?? []).filter((row) => row.channel !== 'in_app' && eventLabels[row.event] && channelLabels[row.channel])) rows.set(choice.event, [...(rows.get(choice.event) ?? []), choice])
   return [...rows.entries()].map(([event, switches]) => ({ event, switches }))
 })
-const anyLocked = computed(() => (choices.data.value ?? []).some((choice) => choice.locked))
 /** A driver hears only of orders for today and tomorrow, and the screen says so. */
 const forDriver = computed(() => (choices.data.value ?? []).some((choice) => choice.event.startsWith('driver_')))
 
@@ -53,7 +62,6 @@ const eventLabels: Record<string, () => string> = {
   driver_delivery_moved: () => t('notifications.choices.events.driver_delivery_moved'),
 }
 const channelLabels: Record<string, () => string> = {
-  in_app: () => t('notifications.choices.channels.in_app'),
   email: () => t('notifications.choices.channels.email'),
   push: () => t('notifications.choices.channels.push'),
   sms: () => t('notifications.choices.channels.sms'),
@@ -63,8 +71,10 @@ const channelLabels: Record<string, () => string> = {
 const eventLabel = (event: string) => eventLabels[event]?.() ?? ''
 const channelLabel = (channel: string) => channelLabels[channel]?.() ?? ''
 
+const asleep = (choice: NotificationChoice) => choice.channel === 'push' && noAlertDevice.value
+
 function flip(choice: NotificationChoice) {
-  if (choice.locked) return
+  if (choice.locked || asleep(choice)) return
   failed.value = undefined
   setChoice.mutate({ event: choice.event, channel: choice.channel, enabled: !choice.on }, { onError: () => (failed.value = keyOf(choice)) })
 }
@@ -74,7 +84,9 @@ function flip(choice: NotificationChoice) {
   <fieldset v-if="region.state !== 'loaded' || events.length > 0">
     <legend class="quiet-label">{{ t('notifications.choices.title') }}</legend>
     <AsyncRegion :region="region" shape="rows" :count="3" @retry="retry">
+      <p class="mt-2 text-sm text-muted">{{ t('notifications.choices.bell') }}</p>
       <DeviceAlertsSwitch v-if="offersAlerts && alerts.data.value" class="mt-2" :state="alerts.data.value" :busy="setAlerts.isPending.value" :failed="setAlerts.isError.value" @set="setAlerts.mutate($event)" />
+      <p v-if="offersAlerts && alertsHint" class="text-sm text-muted">{{ alertsHint }}</p>
       <ul class="mt-2 divide-y divide-line">
         <li v-for="{ event, switches } in events" :key="event" class="py-2">
           <div class="flex items-center gap-3">
@@ -84,9 +96,9 @@ function flip(choice: NotificationChoice) {
               :key="choice.channel"
               type="button"
               class="flex min-h-11 min-w-18 shrink-0 items-center justify-center rounded-lg px-2.5 text-sm font-semibold"
-              :class="choice.locked ? 'border border-brand-edge bg-chosen text-brand-text' : choice.on ? 'pressable bg-brand text-on-brand' : 'pressable border border-key-edge bg-key text-muted active:bg-tap'"
+              :class="[choice.locked ? 'border border-brand-edge bg-chosen text-brand-text' : choice.on ? 'pressable bg-brand text-on-brand' : 'pressable border border-key-edge bg-key text-muted active:bg-tap', asleep(choice) ? 'opacity-40' : '']"
               :aria-pressed="choice.on"
-              :aria-disabled="choice.locked || undefined"
+              :aria-disabled="choice.locked || asleep(choice) || undefined"
               :aria-label="`${eventLabel(event)}: ${channelLabel(choice.channel)}`"
               @click="flip(choice)"
             >
@@ -96,7 +108,6 @@ function flip(choice: NotificationChoice) {
           <p v-if="failed && switches.some((choice) => keyOf(choice) === failed)" class="mt-1 text-sm font-semibold text-problem" role="alert">{{ t('notifications.choices.failed') }}</p>
         </li>
       </ul>
-      <p v-if="anyLocked" class="mt-2 text-sm text-muted">{{ t('notifications.choices.lockedHint') }}</p>
       <p v-if="forDriver" class="mt-2 text-sm text-muted">{{ t('notifications.choices.driverHint') }}</p>
     </AsyncRegion>
   </fieldset>

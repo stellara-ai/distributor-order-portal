@@ -91,8 +91,17 @@ export function useSetDeviceAlerts() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (on: boolean) => (on ? source.turnOnAlerts() : source.turnOffAlerts()),
-    onSuccess: (state) => queryClient.setQueryData([root, source.key, 'device-alerts'], state),
+    onSuccess: async (state) => {
+      queryClient.setQueryData([root, source.key, 'device-alerts'], state)
+      await queryClient.invalidateQueries({ queryKey: [root, source.key, 'alert-devices'] })
+    },
   })
+}
+
+/** How many of the person's devices have alerts on: none, and the Alerts choices reach nothing. */
+export function useAlertDevicesQuery() {
+  const source = useNotificationsSource()
+  return useQuery({ queryKey: [root, source.key, 'alert-devices'], queryFn: () => source.alertDevices(), staleTime: 0 })
 }
 
 /** The person's agreement to text messages, read when Preferences opens. */

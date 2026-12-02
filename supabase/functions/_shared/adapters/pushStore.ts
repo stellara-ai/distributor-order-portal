@@ -33,6 +33,12 @@ export function createPushDeviceStore({ asServer, userId }: { asServer: Supabase
       const { error } = await asServer.from('push_subscriptions').delete().eq('endpoint', endpoint).eq('membership_id', id)
       if (error) throw new Error(`Forgetting the device failed: ${error.code}`)
     },
+    async count() {
+      const { id } = await membership()
+      const { count, error } = await asServer.from('push_subscriptions').select('id', { count: 'exact', head: true }).eq('membership_id', id)
+      if (error) throw new Error(`Counting the devices failed: ${error.code}`)
+      return count ?? 0
+    },
   }
 }
 

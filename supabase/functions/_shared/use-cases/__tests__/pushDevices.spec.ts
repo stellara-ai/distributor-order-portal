@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
 import { UndeliverableError } from '../notifyWorker.ts'
-import { addPushDevice, type PushDevice, type PushOutcome, pushKey, pushToPerson, removePushDevice } from '../pushDevices.ts'
+import { addPushDevice, myAlertDevices, type PushDevice, type PushOutcome, pushKey, pushToPerson, removePushDevice } from '../pushDevices.ts'
 
 const phone: PushDevice = { endpoint: 'https://push.example.com/phone', p256dh: 'p', auth: 'a' }
 const laptop: PushDevice = { endpoint: 'https://push.example.com/laptop', p256dh: 'p2', auth: 'a2' }
@@ -44,7 +44,7 @@ describe('an app alert', () => {
 })
 
 describe('turning alerts on and off for a device', () => {
-  const store = () => ({ add: vi.fn(async () => undefined), remove: vi.fn(async () => undefined) })
+  const store = () => ({ add: vi.fn(async () => undefined), remove: vi.fn(async () => undefined), count: vi.fn(async () => 2) })
 
   it('keeps the browser’s subscription, and forgets it again', async () => {
     const at = store()
@@ -58,6 +58,10 @@ describe('turning alerts on and off for a device', () => {
     const at = store()
     await expect(addPushDevice(at, input)).rejects.toBeInstanceOf(RefusedError)
     expect(at.add).not.toHaveBeenCalled()
+  })
+
+  it('says how many devices have alerts on', async () => {
+    expect(await myAlertDevices(store())).toEqual({ devices: 2 })
   })
 
   it('gives the browser the app’s public key, and refuses while alerts are not set up', () => {

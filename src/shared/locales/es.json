@@ -1294,9 +1294,7 @@
     "choices": {
       "title": "Avisos",
       "failed": "No se guardó. Intente de nuevo.",
-      "lockedHint": "La app siempre guarda sus avisos.",
       "channels": {
-        "in_app": "App",
         "email": "Correo",
         "push": "Alertas",
         "sms": "Texto",
@@ -1318,7 +1316,8 @@
         "driver_order_canceled": "Pedido cancelado",
         "driver_delivery_moved": "Día cambiado"
       },
-      "driverHint": "De pedidos para hoy o mañana."
+      "driverHint": "De pedidos para hoy o mañana.",
+      "bell": "La campana siempre muestra todos los avisos."
     },
     "sms": {
       "title": "Mensajes de texto",
@@ -1348,7 +1347,9 @@
       "howInstall": "Cómo instalarla",
       "blocked": "Bloqueadas para este sitio en la configuración del navegador.",
       "unsupported": "Este navegador no puede mostrar alertas.",
-      "failed": "No se guardó. Intente de nuevo."
+      "failed": "No se guardó. Intente de nuevo.",
+      "noDevice": "Las alertas de abajo le llegan cuando las active aquí.",
+      "otherDevices": "Las alertas están activas solo en sus otros dispositivos."
     }
   },
   "address": {

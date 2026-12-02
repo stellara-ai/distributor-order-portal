@@ -4,7 +4,7 @@ import { createPushDeviceStore } from '../_shared/adapters/pushStore.ts'
 import { createMyConsentStore } from '../_shared/adapters/smsConsentStore.ts'
 import { serveUseCases } from '../_shared/server.ts'
 import { markRead, myChoices, setChoice, setMyLanguage } from '../_shared/use-cases/notifications.ts'
-import { addPushDevice, pushKey, removePushDevice } from '../_shared/use-cases/pushDevices.ts'
+import { addPushDevice, myAlertDevices, pushKey, removePushDevice } from '../_shared/use-cases/pushDevices.ts'
 import { mySmsConsent, setMySmsConsent } from '../_shared/use-cases/smsConsent.ts'
 
 serveUseCases('notifications', {
@@ -17,4 +17,5 @@ serveUseCases('notifications', {
   pushKey: async () => pushKey(Deno.env.get('PUSH_PUBLIC_KEY')),
   addPushDevice: (caller, input) => addPushDevice(createPushDeviceStore(caller), input),
   removePushDevice: (caller, input) => removePushDevice(createPushDeviceStore(caller), input),
+  myAlertDevices: (caller) => myAlertDevices(createPushDeviceStore(caller)),
 })

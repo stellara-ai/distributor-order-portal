@@ -70,6 +70,7 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
     deviceAlerts: async () => alerts,
     turnOnAlerts: async () => (alerts = 'on'),
     turnOffAlerts: async () => (alerts = 'off'),
+    alertDevices: async () => (alerts === 'on' ? 1 : 0),
     listen: () => () => undefined,
   }
 }

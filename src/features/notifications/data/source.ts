@@ -25,6 +25,8 @@ export interface NotificationsSource {
   turnOnAlerts(): Promise<DeviceAlerts>
   /** Forgets this device; gives how it stands after. */
   turnOffAlerts(): Promise<DeviceAlerts>
+  /** How many of the person's devices have alerts on, this one included. */
+  alertDevices(): Promise<number>
   /** Calls `changed` when a new one may have come. Gives the way to stop. */
   listen(changed: () => void): () => void
 }

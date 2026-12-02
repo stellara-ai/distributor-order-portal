@@ -1294,9 +1294,7 @@
     "choices": {
       "title": "Notifications",
       "failed": "Not saved. Try again.",
-      "lockedHint": "The app always keeps your notifications.",
       "channels": {
-        "in_app": "App",
         "email": "Email",
         "push": "Alerts",
         "sms": "Text",
@@ -1318,7 +1316,8 @@
         "driver_order_canceled": "Order canceled",
         "driver_delivery_moved": "Day moved"
       },
-      "driverHint": "For orders delivering today or tomorrow."
+      "driverHint": "For orders delivering today or tomorrow.",
+      "bell": "The bell always lists every notice."
     },
     "sms": {
       "title": "Text messages",
@@ -1348,7 +1347,9 @@
       "howInstall": "How to install",
       "blocked": "Blocked in this browser’s settings for this site.",
       "unsupported": "This browser can’t show app alerts.",
-      "failed": "Not saved. Try again."
+      "failed": "Not saved. Try again.",
+      "noDevice": "The Alerts below reach you once alerts are on here.",
+      "otherDevices": "Alerts are on for your other devices only."
     }
   },
   "address": {

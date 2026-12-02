@@ -22,6 +22,8 @@ export interface PushDeviceStore {
   add(device: PushDevice): Promise<void>
   /** Forgets the caller's own device. */
   remove(endpoint: string): Promise<void>
+  /** How many devices the caller has alerts on, this one included. */
+  count(): Promise<number>
 }
 
 const device = z.object({
@@ -47,6 +49,11 @@ export async function removePushDevice(store: PushDeviceStore, raw: unknown): Pr
   const { endpoint } = parsed(z.object({ endpoint: z.string().min(1).max(1000) }), raw)
   await store.remove(endpoint)
   return { on: false }
+}
+
+/** How many of the caller's devices have alerts on: none means no alert reaches them anywhere. */
+export async function myAlertDevices(store: PushDeviceStore): Promise<{ devices: number }> {
+  return { devices: await store.count() }
 }
 
 /** What a push service said: delivered, or the device is gone (uninstalled, reset, alerts turned off). */

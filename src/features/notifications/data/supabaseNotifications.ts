@@ -55,6 +55,7 @@ export function createSupabaseNotifications(): NotificationsSource {
     deviceAlerts,
     turnOnAlerts,
     turnOffAlerts,
+    alertDevices: async () => z.object({ devices: z.number() }).parse(await callUseCase('notifications', 'myAlertDevices', {})).devices,
     listen: (changed) => onRowsChanged('notifications', changed, 'INSERT'),
   }
 }
