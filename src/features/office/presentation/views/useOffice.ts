@@ -9,7 +9,7 @@ import { useConnection } from '@/shared/connection'
 import { ConnectionError } from '@/shared/connectionError'
 import { useRegion } from '@/shared/region'
 import { isNotAllowed } from '@/shared/notAllowed'
-import { isStale, isUndoExpired, useAnswerCancel, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
+import { isStale, isUndoExpired, useAnswerCancel, useCancelOrder, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { Undoable } from '../../model/notice'
 import { useNoticeStore } from '../../state/notice'
@@ -132,6 +132,20 @@ export function useOffice() {
     }
   }
 
+  const businessCancel = useCancelOrder()
+
+  /** The business cancels a sent order itself, with the reason the customer is told. Resolves to whether it worked; a failure is said in the sheet. */
+  async function cancelOrder({ reference, revision }: OfficeOrder, reason: string): Promise<boolean> {
+    if (businessCancel.isPending.value) return false
+    try {
+      await businessCancel.mutateAsync({ reference, revision, reason })
+      movedOn()
+      return true
+    } catch {
+      return false
+    }
+  }
+
   const undoConfirm = useUndoConfirm()
 
   /**
@@ -190,5 +204,5 @@ export function useOffice() {
     }
   }
 
-  return { session, may, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, answerFailed: answer.isError, answerRefused: computed(() => isNotAllowed(answer.error.value)), undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
+  return { session, may, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, cancelOrder, cancelling: businessCancel.isPending, cancelFailed: businessCancel.isError, answerFailed: answer.isError, answerRefused: computed(() => isNotAllowed(answer.error.value)), undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
 }

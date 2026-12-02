@@ -90,7 +90,9 @@
       "time": "Hora {from} → {to}",
       "note": "Nota cambiada",
       "canceled": "Cancelación aprobada",
-      "invoiceUndone": "Factura deshecha"
+      "invoiceUndone": "Factura deshecha",
+      "canceledByBusiness": "Cancelado",
+      "reason": "Motivo: {reason}"
     },
     "back": "Atrás",
     "close": "Cerrar",
@@ -502,6 +504,20 @@
       "title": "¿Facturar sin precio?",
       "body": "Las líneas sin precio no suman al total. Una vez emitida, la factura queda cerrada.",
       "back": "Volver"
+    },
+    "businessCancel": {
+      "title": "¿Cancelar el pedido {reference}?",
+      "body": "Se le avisa al cliente y al chofer, con el motivo.",
+      "reason": "Motivo",
+      "reasons": {
+        "stock": "Sin existencias",
+        "called": "El cliente llamó",
+        "duplicate": "Pedido duplicado"
+      },
+      "needReason": "Diga por qué: se le avisa al cliente.",
+      "confirm": "Cancelar pedido",
+      "keep": "Mantener pedido",
+      "failed": "No se canceló. Intente de nuevo."
     }
   },
   "prototype": {
@@ -1314,7 +1330,9 @@
         "driver_order_new": "Pedido nuevo",
         "driver_order_changed": "Pedido cambiado",
         "driver_order_canceled": "Pedido cancelado",
-        "driver_delivery_moved": "Día cambiado"
+        "driver_delivery_moved": "Día cambiado",
+        "order_canceled_by_office": "Pedido cancelado",
+        "invoice_issued": "Factura emitida"
       },
       "driverHint": "De pedidos para hoy o mañana.",
       "bell": "La campana siempre muestra todos los avisos."

@@ -6,7 +6,7 @@
  * tried again later. Each notification's key is unique, so nothing is made or sent twice.
  */
 
-import { type Audience, type Channel, type ChannelOpen, channels, dedupeKey, inDriverWindow, isChefEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, recipientsOf } from '../core/notifications.ts'
+import { type Audience, type Channel, type ChannelOpen, channels, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 
 export interface EventSource {
@@ -124,7 +124,7 @@ export function notificationsOf(source: EventSource, key: string, context: Event
   const recipients = recipientsOf({ ...context.audience, event: source.event, actorMembershipId: source.actorMembershipId, available })
   const variant = variantOf(source.event, source.details)
   const facts: MessageFacts = { ...context.facts, ...(variant ? { variant } : {}) }
-  const link = isChefEvent(source.event) ? context.links.chef : isDriverEvent(source.event) ? context.links.driver : context.links.office
+  const link = isCustomerEvent(source.event) ? context.links.chef : isDriverEvent(source.event) ? context.links.driver : context.links.office
   const truck = (source.event === 'driver_order_new' || source.event === 'driver_order_changed') && context.driving ? { truck: context.driving.truck } : {}
   return recipients.map((recipient) => ({
     businessId: context.businessId,

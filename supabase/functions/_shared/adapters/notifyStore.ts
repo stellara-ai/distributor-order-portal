@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
+import { allEvents, chefEvents, channels, type ChefEvent, isCustomerEvent, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { orderLinks } from '../core/appLink.ts'
 import { audienceOf } from '../core/permissions.ts'
@@ -137,7 +137,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('order_id', source.orderId).eq('status', 'issued').order('revision', { ascending: false }).limit(1)),
       ])
 
-      const chef = isChefEvent(source.event)
+      const chef = isCustomerEvent(source.event)
       const driver = isDriverEvent(source.event)
       const members = asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('removed_at', null)
       const people = chef
@@ -182,6 +182,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           location: location.name,
           date: order.delivery_date,
           ...(invoices[0] ? { invoice: invoices[0].number } : {}),
+          ...(typeof source.details.reason === 'string' && source.details.reason ? { reason: source.details.reason } : {}),
           ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}), ...(source.event === 'driver_order_changed' && driving.changes ? { changes: driving.changes } : {}) } : {}),
         },
         templates,

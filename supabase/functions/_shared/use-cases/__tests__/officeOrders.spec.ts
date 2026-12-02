@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { noDeliveryTimes } from '../../core/delivery.ts'
 import type { PastOrder } from '../../core/order.ts'
 import { RefusedError } from '../../core/orderInput.ts'
-import { addLine, answerCancel, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, type OfficeSave, saveDeliveryTimes, undoConfirm } from '../officeOrders.ts'
+import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, type OfficeSave, saveDeliveryTimes, undoConfirm } from '../officeOrders.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const milk = id(11)
@@ -124,6 +124,13 @@ describe('the rest', () => {
     expect(saves.map(({ action, order }) => [action, order.status])).toEqual([['cancel_order', 'canceled'], ['keep_order', 'sent']])
     stored = sent
     expect(await refusal(answerCancel(store, { ...seen, cancel: true }, now))).toBe('closed')
+  })
+
+  it('cancels a sent order itself, saying why, and refuses one with no reason', async () => {
+    stored = sent
+    await cancelOrderByBusiness(store, { ...seen, reason: ' Out of stock ' })
+    expect(saves.map(({ action, order }) => [action, order.status, order.cancelReason])).toEqual([['office_cancel', 'canceled', 'Out of stock']])
+    expect(await refusal(cancelOrderByBusiness(store, { ...seen, reason: '  ' }))).toBe('invalid')
   })
 
   it('moves the day, keeping the one asked for, and to the same day does nothing', async () => {

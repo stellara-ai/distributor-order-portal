@@ -74,6 +74,8 @@ export interface PastOrder {
   chefChange?: ChefChange<PastOrderLine, OfficeRequest>
   /** Set when a chef asked the office to cancel it. */
   cancelRequest?: CancelRequest
+  /** Why the business canceled it itself; absent when the customer asked, or it is not canceled. */
+  cancelReason?: string
   /** When the office confirmed it, as an ISO timestamp: it can be taken back for a while after. */
   confirmedAt?: string
   /** Until when that can be taken back: the business's wait before invoicing, kept when it was confirmed. At once when there is no wait. */

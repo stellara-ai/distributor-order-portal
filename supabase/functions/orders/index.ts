@@ -5,7 +5,7 @@ import { createOfficeOrderStore } from '../_shared/adapters/officeOrderStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
 import { type DriverStore, invoiceOrder, setLoaded, setStopOrder } from '../_shared/use-cases/driving.ts'
 import { askToCancel, changeOrder, type ChefOrderStore, submitOrder } from '../_shared/use-cases/chefOrders.ts'
-import { addLine, answerCancel, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
+import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
 
 type UseCase<Store> = (store: Store, input: unknown, now: string) => Promise<unknown>
 
@@ -20,6 +20,7 @@ serveUseCases('orders', {
   editLine: office(editLine),
   addLine: office(addLine),
   answerCancel: office(answerCancel),
+  cancelOrderByBusiness: office(cancelOrderByBusiness),
   moveDelivery: office(moveDelivery),
   confirmOrder: office(confirmOrder),
   undoConfirm: office(undoConfirm),

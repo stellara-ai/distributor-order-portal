@@ -231,6 +231,7 @@ export function createSupabaseOffice(): OfficeSource {
     editLine: (reference, revision, edit) => saved('editLine', { reference, revision, edit }),
     addLine: (reference, revision, line) => saved('addLine', { reference, revision, line }),
     answerCancel: (reference, revision, cancel) => saved('answerCancel', { reference, revision, cancel }),
+    cancelOrder: (reference, revision, reason) => saved('cancelOrderByBusiness', { reference, revision, reason }),
     moveDelivery: (reference, revision, day) => saved('moveDelivery', { reference, revision, day }),
     saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),
     getSettings: async () => settingsAnswer.parse(await callUseCase('settings', 'readSettings', {})),

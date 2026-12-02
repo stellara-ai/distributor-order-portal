@@ -5,7 +5,8 @@
  * (" Invoice 33." in the reader's language, or nothing before the invoice exists); for drivers
  * also {lines} (one line each: "3 Case · Roma tomatoes", never a price), {noteLine} (the chef's
  * note, or nothing), {previousDate} (the day an order moved from) and {changesLine} (what changed
- * since drivers were last told, a line each, ending in a line break; nothing when not known).
+ * since drivers were last told, a line each, ending in a line break; nothing when not known), and
+ * {reasonLine} (" Reason: out of stock." when the business gave one).
  *
  * Pure, no I/O. The text is written once, when the notification is made, so every channel and
  * the in-app list show the same words.
@@ -30,6 +31,8 @@ export interface MessageFacts {
   note?: string
   /** The day a moved order was for, ISO. */
   previousDate?: string
+  /** Why the business canceled the order, as it wrote it. */
+  reason?: string
   /** For drivers: what changed on the truck since they were last told. */
   changes?: readonly TruckChange[]
 }
@@ -56,12 +59,14 @@ const wording: Record<Language, Wording> = {
     delivery_moved: { subject: 'Order {reference} moved to {date}', body: '{business} moved the delivery of order {reference} to {date}.' },
     order_delivered: { subject: 'Order {reference} delivered', body: 'Order {reference} was delivered to {location}.{invoiceLine}' },
     cancel_answered: { subject: 'Order {reference} canceled', body: '{business} canceled order {reference}, as you asked.' },
+    order_canceled_by_office: { subject: 'Order {reference} canceled', body: '{business} canceled order {reference} for {date}.{reasonLine}' },
     'cancel_answered.kept': { subject: 'Order {reference} not canceled', body: '{business} could not cancel order {reference}. It arrives {date}.' },
     order_new: { subject: 'New order {reference}', body: '{location} sent order {reference} for {date}.' },
     order_changed_by_chef: { subject: 'Order {reference} changed', body: '{location} changed order {reference} for {date}.' },
     cancel_requested: { subject: 'Cancel asked: order {reference}', body: '{location} asked to cancel order {reference} for {date}.' },
     order_not_invoiced: { subject: 'Order {reference} not invoiced', body: 'Order {reference} from {location} for {date} is past the cutoff and not invoiced.' },
     delivery_signed: { subject: 'Order {reference} signed', body: '{location} signed for order {reference}.' },
+    invoice_issued: { subject: 'Invoice {invoice} · order {reference}', body: 'Order {reference} from {location} for {date}: invoice {invoice}.' },
     'delivery_signed.exceptions': { subject: 'Order {reference} signed, with problems', body: '{location} signed for order {reference} and noted problems.' },
     driver_order_new: { subject: 'New order {reference} · {location} · {date}', body: '{location}, {date}:\n{lines}{noteLine}' },
     driver_order_changed: { subject: 'Order {reference} changed · {location}', body: '{location}, {date}.\n{changesLine}Now:\n{lines}{noteLine}' },
@@ -74,12 +79,14 @@ const wording: Record<Language, Wording> = {
     delivery_moved: { subject: 'Pedido {reference} pasa al {date}', body: '{business} pasó la entrega del pedido {reference} al {date}.' },
     order_delivered: { subject: 'Pedido {reference} entregado', body: 'El pedido {reference} se entregó en {location}.{invoiceLine}' },
     cancel_answered: { subject: 'Pedido {reference} cancelado', body: '{business} canceló el pedido {reference}, como pidió.' },
+    order_canceled_by_office: { subject: 'Pedido {reference} cancelado', body: '{business} canceló el pedido {reference} para el {date}.{reasonLine}' },
     'cancel_answered.kept': { subject: 'Pedido {reference} no cancelado', body: '{business} no pudo cancelar el pedido {reference}. Llega el {date}.' },
     order_new: { subject: 'Pedido nuevo {reference}', body: '{location} envió el pedido {reference} para el {date}.' },
     order_changed_by_chef: { subject: 'Pedido {reference} cambiado', body: '{location} cambió el pedido {reference} para el {date}.' },
     cancel_requested: { subject: 'Piden cancelar el pedido {reference}', body: '{location} pidió cancelar el pedido {reference} del {date}.' },
     order_not_invoiced: { subject: 'Pedido {reference} sin factura', body: 'El pedido {reference} de {location} para el {date} pasó la hora límite sin factura.' },
     delivery_signed: { subject: 'Pedido {reference} firmado', body: '{location} firmó el pedido {reference}.' },
+    invoice_issued: { subject: 'Factura {invoice} · pedido {reference}', body: 'Pedido {reference} de {location} para el {date}: factura {invoice}.' },
     'delivery_signed.exceptions': { subject: 'Pedido {reference} firmado con problemas', body: '{location} firmó el pedido {reference} y anotó problemas.' },
     driver_order_new: { subject: 'Pedido nuevo {reference} · {location} · {date}', body: '{location}, {date}:\n{lines}{noteLine}' },
     driver_order_changed: { subject: 'Pedido {reference} cambiado · {location}', body: '{location}, {date}.\n{changesLine}Ahora:\n{lines}{noteLine}' },
@@ -90,6 +97,7 @@ const wording: Record<Language, Wording> = {
 
 const invoiceWord: Record<Language, string> = { en: 'Invoice', es: 'Factura' }
 const changedWord: Record<Language, string> = { en: 'Changed', es: 'Cambios' }
+const reasonWord: Record<Language, string> = { en: 'Reason', es: 'Motivo' }
 
 /** What changed on the truck, a line each: "Roma tomatoes: 3 → 5", "+ 2 Case · Romaine hearts", "− Large eggs". */
 export const sayChanges = (changes: readonly TruckChange[], language: Language): string =>
@@ -139,6 +147,7 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     invoiceLine: facts.invoice ? ` ${invoiceWord[language]} ${facts.invoice}.` : '',
     lines: sayLines(facts.lines ?? [], language),
     noteLine: facts.note ? `\n${noteWord[language]}: ${facts.note}` : '',
+    reasonLine: facts.reason ? ` ${reasonWord[language]}: ${facts.reason}` : '',
     changesLine: facts.changes && facts.changes.length > 0 ? `${changedWord[language]}:\n${sayChanges(facts.changes, language)}\n` : '',
     previousDate: facts.previousDate ? sayDate(facts.previousDate, language) : '',
   }

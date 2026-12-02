@@ -1,4 +1,4 @@
-import { cancelOrder, keepOrder } from '@core/cancelRequest'
+import { cancelByBusiness, cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
 import { RefusedError } from '@core/orderInput'
@@ -125,6 +125,13 @@ export function createOfficePrototypeSource(
     if (!order) throw new Error(`No order ${reference} in the prototype.`)
     assertSeen(order, revision)
     return saved(cancel ? cancelOrder(order) : keepOrder(order, new Date().toISOString()))
+  }
+
+  function cancelItself(reference: string, revision: number, reason: string): OfficeOrder {
+    const order = book.allOrders().find((item) => item.reference === reference)
+    if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    assertSeen(order, revision)
+    return saved(cancelByBusiness(order, reason))
   }
 
   function move(reference: string, revision: number, day: IsoDate): OfficeOrder {
@@ -385,6 +392,7 @@ export function createOfficePrototypeSource(
     editLine: (reference, revision, edit) => call(() => changeLine(reference, revision, edit), 400),
     addLine: (reference, revision, line) => call(() => add(reference, revision, line), 400),
     answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
+    cancelOrder: (reference, revision, reason) => call(() => cancelItself(reference, revision, reason), 400),
     moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
     getInvoice: async (reference) => {
       await pause()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
@@ -9,6 +9,7 @@ import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
 import BatchSummary from '../components/BatchSummary.vue'
+import CancelOrderSheet from '../components/CancelOrderSheet.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterIn, filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import KeyboardHelp from '../components/KeyboardHelp.vue'
@@ -122,6 +123,11 @@ async function confirm(reference: string) {
 }
 
 /** The order may leave this view with its new day: the keyboard goes on from the row then open. */
+const cancelSheet = useTemplateRef('cancelSheet')
+async function cancelIt(reason: string) {
+  if (selected.value && (await office.cancelOrder(selected.value, reason))) cancelSheet.value?.close()
+}
+
 async function moveDay(order: OfficeOrder, day: IsoDate) {
   if ((await office.moveDay(order, day)) && selectedReference.value) focusRow(selectedReference.value)
 }
@@ -296,6 +302,7 @@ const photos = useLinePhotos()
             :history-loading="steps.isPending.value"
             :editing="editing"
             @move="moveDay(selected, $event)"
+            @cancel="cancelSheet?.open()"
           />
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
@@ -331,5 +338,6 @@ const photos = useLinePhotos()
         </div>
       </aside>
     </div>
+    <CancelOrderSheet v-if="selected" ref="cancelSheet" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
   </OfficeLayout>
 </template>

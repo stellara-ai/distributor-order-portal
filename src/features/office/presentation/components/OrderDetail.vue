@@ -2,6 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { cancelAsked } from '@core/cancelRequest'
 import { canChangeOrder, canPriceLine } from '@core/orderChanges'
 import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
@@ -51,7 +52,7 @@ const props = defineProps<{
   /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). */
   place?: { at: number; total: number }
 }>()
-const emit = defineEmits<{ move: [day: IsoDate] }>()
+const emit = defineEmits<{ move: [day: IsoDate]; cancel: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -63,6 +64,8 @@ const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
 /** Once its invoice is issued the order is locked: nothing on it opens, as the server refuses any change. */
 const editable = computed(() => props.editing.allowed && canChangeOrder(props.order) && !props.order.invoiced)
+/** The business may cancel a sent order itself; one the customer asked to cancel is answered above instead. */
+const cancelable = computed(() => props.editing.allowed && props.order.status === 'sent' && !props.order.invoiced && !cancelAsked(props.order))
 
 // Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
 const rows = computed<(EditorLine & { id: string; instead?: string; opens: boolean })[]>(() => {
@@ -174,6 +177,10 @@ function rowKey(row: EditorLine): string {
     >
       <AppIcon name="plus" :size="20" />
       <span>{{ t('office.picker.add') }}</span>
+    </button>
+
+    <button v-if="cancelable" type="button" class="pressable mt-3 min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint" @click="emit('cancel')">
+      {{ t('office.businessCancel.confirm') }}
     </button>
 
     <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" />

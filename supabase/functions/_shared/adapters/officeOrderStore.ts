@@ -57,6 +57,7 @@ export function createOfficeOrderStore({ asPerson, asServer, userId, via }: { as
           moved_from: order.moved?.from ?? null,
           moved_at: order.moved?.at ?? null,
           cancel_request: order.cancelRequest ?? null,
+          cancel_reason: order.cancelReason ?? null,
           items: itemsOf(order),
         },
         p_price: price ? { product_id: price.productId, price_cents: price.unitPrice } : null,

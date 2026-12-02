@@ -8,15 +8,21 @@
  * Pure, no I/O: the sender reads the data and calls `recipientsOf`.
  */
 
+/** A customer's events the business may turn off per location (`notification_allowances`). */
 export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered'] as const
-export const officeEvents = ['order_new', 'order_changed_by_chef', 'cancel_requested', 'order_not_invoiced', 'delivery_signed'] as const
+/** A customer's events that always reach them: the business canceling their order. */
+export const chefAlwaysEvents = ['order_canceled_by_office'] as const
+/** Every event a customer hears of. */
+export const customerEvents = [...chefEvents, ...chefAlwaysEvents] as const
+export const officeEvents = ['order_new', 'order_changed_by_chef', 'cancel_requested', 'order_not_invoiced', 'delivery_signed', 'invoice_issued'] as const
 /** What a driver needs on the road: a new order, its lines changed, canceled, or its day moved. */
 export const driverEvents = ['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved'] as const
-export const allEvents = [...chefEvents, ...officeEvents, ...driverEvents] as const
+export const allEvents = [...customerEvents, ...officeEvents, ...driverEvents] as const
 export type ChefEvent = (typeof chefEvents)[number]
 export type OfficeEvent = (typeof officeEvents)[number]
 export type DriverEvent = (typeof driverEvents)[number]
-export type NotificationEvent = ChefEvent | OfficeEvent | DriverEvent
+export type CustomerEvent = (typeof customerEvents)[number]
+export type NotificationEvent = CustomerEvent | OfficeEvent | DriverEvent
 
 export const channels = ['in_app', 'email', 'push', 'sms', 'whatsapp'] as const
 export type Channel = (typeof channels)[number]
@@ -24,11 +30,13 @@ export type Language = 'en' | 'es'
 export type Role = 'admin' | 'driver' | 'client'
 
 export const isChefEvent = (event: NotificationEvent): event is ChefEvent => (chefEvents as readonly string[]).includes(event)
+/** Any event a customer hears of, those the business may not turn off included. */
+export const isCustomerEvent = (event: NotificationEvent): event is CustomerEvent => (customerEvents as readonly string[]).includes(event)
 export const isOfficeEvent = (event: NotificationEvent): event is OfficeEvent => (officeEvents as readonly string[]).includes(event)
 export const isDriverEvent = (event: NotificationEvent): event is DriverEvent => (driverEvents as readonly string[]).includes(event)
 
 /** The role an event is for: chef events go to clients' people, office events to the office, driver events to drivers. */
-export const roleOf = (event: NotificationEvent): Role => (isChefEvent(event) ? 'client' : isDriverEvent(event) ? 'driver' : 'admin')
+export const roleOf = (event: NotificationEvent): Role => (isCustomerEvent(event) ? 'client' : isDriverEvent(event) ? 'driver' : 'admin')
 
 /** The app's own default channels per event, for the role it is for (plan, 2026-11-27). */
 export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
@@ -37,11 +45,13 @@ export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
   delivery_moved: ['in_app', 'email', 'push'],
   order_delivered: ['in_app', 'email'],
   cancel_answered: ['in_app', 'email', 'push'],
+  order_canceled_by_office: ['in_app', 'email', 'push'],
   order_new: ['in_app'],
   order_changed_by_chef: ['in_app'],
   cancel_requested: ['in_app', 'push'],
   order_not_invoiced: ['in_app'],
   delivery_signed: ['in_app'],
+  invoice_issued: ['in_app'],
   driver_order_new: ['in_app', 'push'],
   driver_order_changed: ['in_app', 'push'],
   driver_order_canceled: ['in_app', 'push'],
@@ -188,7 +198,7 @@ export function choicesFor(
     person.role === 'admin'
       ? officeEvents
       : person.role === 'client'
-        ? chefEvents.filter((event) => places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges)))
+        ? customerEvents.filter((event) => !isChefEvent(event) || places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges)))
         : driverEvents
   return events.flatMap((event) =>
     offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' })),
@@ -223,7 +233,7 @@ export function recipientsOf(audience: Audience): Recipient[] {
       add({ membershipId: person.membershipId, ...(address ? { address } : {}), channel, language: person.language, ...(person.manyPlaces ? { manyPlaces: true } : {}) })
     }
   }
-  if (isChefEvent(event)) {
+  if (isCustomerEvent(event)) {
     for (const { channel, address, language } of audience.addresses) {
       if (audience.available.includes(channel) && onByDefault(event, 'client', channel, audience.businessDefaults)) add({ address, channel, language })
     }

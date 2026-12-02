@@ -18,6 +18,8 @@ export const orderSnapshot = z.object({
   delivery_date: z.string(),
   delivery_time: z.unknown().nullable(),
   note: z.string(),
+  /** Why the business canceled it itself. */
+  cancel_reason: z.string().nullable().optional(),
   items: z.array(snapshotItem),
 })
 export type OrderSnapshot = z.infer<typeof orderSnapshot>

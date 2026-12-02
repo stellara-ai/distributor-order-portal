@@ -140,6 +140,21 @@ export function useAnswerCancel() {
   })
 }
 
+/** Never retried on its own; canceling an order already canceled changes nothing. */
+export function useCancelOrder() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, revision, reason }: { reference: string; revision: number; reason: string }) => source.cancelOrder(reference, revision, reason),
+    retry: 0,
+    onError: (error) => {
+      console.error('Canceling the order failed', error)
+      void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
 /** Never retried on its own; moving an order to the day it is already on changes nothing. */
 export function useMoveDelivery() {
   const source = useOfficeSource()

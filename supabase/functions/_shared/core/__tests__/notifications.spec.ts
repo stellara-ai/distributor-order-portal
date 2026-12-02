@@ -165,7 +165,7 @@ describe('a person’s own choices', () => {
 
   it('give the office every office event, in-app locked on and email theirs to choose', () => {
     const choices = choicesFor({ membershipId: 'o', role: 'admin' }, [], [], [], [])
-    expect(new Set(choices.map((choice) => choice.event)).size).toBe(5)
+    expect(new Set(choices.map((choice) => choice.event)).size).toBe(6)
     expect(on(choices, 'order_new', 'in_app')).toMatchObject({ on: true, locked: true })
     expect(on(choices, 'order_new', 'email')).toMatchObject({ on: false, locked: false })
     expect(on(choices, 'cancel_requested', 'email')).toMatchObject({ on: false })
@@ -173,7 +173,7 @@ describe('a person’s own choices', () => {
 
   it('give a chef the chef events, on by the app’s defaults', () => {
     const choices = choicesFor({ membershipId: 'c', role: 'client' }, [{ id: 'loc', seesChanges: true }], [], [], [])
-    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered']))
+    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'order_canceled_by_office']))
     expect(on(choices, 'order_confirmed', 'email')).toMatchObject({ on: true, locked: false })
     expect(on(choices, 'order_confirmed', 'in_app')).toMatchObject({ on: true, locked: true })
   })
@@ -246,5 +246,13 @@ describe('what drivers hear of', () => {
     expect(ready.map((event) => event.id)).toEqual([2, 3, 4])
     expect(replaced.map((event) => event.id)).toEqual([1])
     expect(waiting).toEqual([])
+  })
+})
+
+describe('the business canceling an order', () => {
+  it('always reaches the customer, even where the business turned its other notices off', () => {
+    const allowances = [{ locationId: null, event: 'cancel_answered' as const, allowed: false }]
+    const told = recipientsOf(audience({ event: 'order_canceled_by_office', people: [chef], allowances, available: ['in_app', 'email'] }))
+    expect(told.map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
   })
 })

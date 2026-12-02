@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { askToCancel, canAskToCancel, cancelAsked, cancelOrder, keepOrder, withdrawCancel } from '../cancelRequest.ts'
+import { askToCancel, canAskToCancel, cancelAsked, cancelByBusiness, cancelOrder, keepOrder, withdrawCancel } from '../cancelRequest.ts'
 import { canChefChange } from '../chefChanges.ts'
 import { canChangeOrder } from '../orderChanges.ts'
 import { confirmOrder, OrderStatusError, undoConfirm } from '../orderStatus.ts'
@@ -58,5 +58,16 @@ describe("the office's answer", () => {
     expect(() => cancelOrder(sent)).toThrow(OrderStatusError)
     expect(() => keepOrder(sent, 'now')).toThrow(OrderStatusError)
     expect(() => cancelOrder({ ...asked, status: 'confirmed' as const })).toThrow(OrderStatusError)
+  })
+})
+
+describe('the business canceling an order itself', () => {
+  const sent = { status: 'sent' as const, revision: 3 }
+  it('cancels a sent order, keeping why', () => {
+    expect(cancelByBusiness(sent, 'Out of stock')).toEqual({ status: 'canceled', revision: 4, cancelReason: 'Out of stock' })
+  })
+  it('changes nothing done again, and refuses an order no longer sent', () => {
+    expect(cancelByBusiness({ status: 'canceled' as const, revision: 4 }, 'x')).toEqual({ status: 'canceled', revision: 4 })
+    expect(() => cancelByBusiness({ status: 'confirmed' as const, revision: 4 }, 'x')).toThrow(OrderStatusError)
   })
 })

@@ -90,7 +90,9 @@
       "time": "Time {from} → {to}",
       "note": "Note changed",
       "canceled": "Cancellation approved",
-      "invoiceUndone": "Invoice undone"
+      "invoiceUndone": "Invoice undone",
+      "canceledByBusiness": "Canceled",
+      "reason": "Reason: {reason}"
     },
     "back": "Back",
     "close": "Close",
@@ -502,6 +504,20 @@
       "title": "Invoice without a price?",
       "body": "Lines with no price add nothing to the total. Once issued, the invoice is locked.",
       "back": "Go back"
+    },
+    "businessCancel": {
+      "title": "Cancel order {reference}?",
+      "body": "The customer and the driver are told, with the reason.",
+      "reason": "Reason",
+      "reasons": {
+        "stock": "Out of stock",
+        "called": "Customer called",
+        "duplicate": "Duplicate order"
+      },
+      "needReason": "Say why: the customer is told.",
+      "confirm": "Cancel order",
+      "keep": "Keep order",
+      "failed": "Not canceled. Try again."
     }
   },
   "prototype": {
@@ -1314,7 +1330,9 @@
         "driver_order_new": "New order",
         "driver_order_changed": "Order changed",
         "driver_order_canceled": "Order canceled",
-        "driver_delivery_moved": "Day moved"
+        "driver_delivery_moved": "Day moved",
+        "order_canceled_by_office": "Order canceled",
+        "invoice_issued": "Invoice issued"
       },
       "driverHint": "For orders delivering today or tomorrow.",
       "bell": "The bell always lists every notice."

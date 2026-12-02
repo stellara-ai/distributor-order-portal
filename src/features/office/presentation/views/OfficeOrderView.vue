@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -13,6 +13,7 @@ import { useDesk } from '@/shared/useDesk'
 import { filterIn, filterOrders, isLate, nextToConfirm, sortOrders } from '../components/inbox'
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
+import CancelOrderSheet from '../components/CancelOrderSheet.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
@@ -77,6 +78,11 @@ async function confirm(reference: string) {
 const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 /** Each product's photo beside its line, unless the business turned them off. */
 const photos = useLinePhotos()
+
+const cancelSheet = useTemplateRef('cancelSheet')
+async function cancelIt(reason: string) {
+  if (order.value && (await office.cancelOrder(order.value, reason))) cancelSheet.value?.close()
+}
 </script>
 
 <template>
@@ -101,6 +107,7 @@ const photos = useLinePhotos()
             :editing="editing"
             number-in-title
             @move="active && office.moveDay(item, $event)"
+            @cancel="active && cancelSheet?.open()"
           />
         </template>
       </SwipePager>
@@ -133,5 +140,6 @@ const photos = useLinePhotos()
     <template v-else-if="barLoading" #bar>
       <SkeletonShapes shape="bar" />
     </template>
+    <CancelOrderSheet v-if="order" ref="cancelSheet" :reference="order.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
   </OfficeLayout>
 </template>

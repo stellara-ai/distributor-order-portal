@@ -12,6 +12,7 @@ import type { HistoryRecord, OrderSnapshot } from './orderHistory'
 export type TimelineAction =
   | 'ordered'
   | 'canceled'
+  | 'canceledByBusiness'
   | 'invoiceUndone'
   | 'changed'
   | 'cancelAsked'
@@ -37,6 +38,7 @@ export type ChangeDetail =
   | { kind: 'day'; from: IsoDate; to: IsoDate }
   | { kind: 'time'; from?: DeliveryTime; to?: DeliveryTime }
   | { kind: 'note' }
+  | { kind: 'reason'; text: string }
   | { kind: 'price'; item: ChangedItem; from: number | null; to: number | null }
 
 export interface TimelineEntry {
@@ -165,6 +167,7 @@ const stepActions: Record<string, TimelineAction> = {
   ask_to_cancel: 'cancelAsked',
   keep_order: 'cancelDeclined',
   cancel_order: 'canceled',
+  office_cancel: 'canceledByBusiness',
   confirm_order: 'invoiced',
   undo_confirm: 'invoiceUndone',
 }
@@ -178,7 +181,9 @@ function recordEntries(order: PastOrder, records: readonly HistoryRecord[]): Tim
     if (action) {
       // Against the order just before the step, even one not shown here; else the last one shown.
       const base = record.before ?? previous
-      const details = action !== 'ordered' && base && record.after ? snapshotDetails(base, record.after) : []
+      const details: ChangeDetail[] = action !== 'ordered' && base && record.after ? snapshotDetails(base, record.after) : []
+      // The business's own cancel says why.
+      if (action === 'canceledByBusiness' && record.after?.cancel_reason) details.push({ kind: 'reason', text: record.after.cancel_reason })
       const last = entries.at(-1)
       // The office's line changes made in one sitting by one person are one entry.
       if (action === 'productsChanged' && last?.action === 'productsChanged' && last.by === record.byName && Date.parse(record.at) - Date.parse(last.at) <= SITTING_MS) {

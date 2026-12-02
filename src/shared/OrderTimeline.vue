@@ -43,6 +43,7 @@ const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> =
   ordered: { icon: 'send', tone: 'bg-new-tint text-new' },
   // Asked is a light red; approved, final, is solid.
   canceled: { icon: 'close', tone: 'bg-problem text-ground' },
+  canceledByBusiness: { icon: 'close', tone: 'bg-problem text-ground' },
   invoiceUndone: { icon: 'repeat', tone: 'bg-well text-ink' },
   changed: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
   productsChanged: { icon: 'edit', tone: 'bg-by-office-tint text-by-office' },
@@ -62,6 +63,7 @@ function what({ action }: TimelineEntry): string {
   const said: Record<TimelineEntry['action'], string> = {
     ordered: t('order.timeline.ordered'),
     canceled: t('order.timeline.canceled'),
+    canceledByBusiness: t('order.timeline.canceledByBusiness'),
     invoiceUndone: t('order.timeline.invoiceUndone'),
     changed: t('order.timeline.changed'),
     cancelAsked: t('order.timeline.cancelAsked'),
@@ -101,6 +103,7 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
     const any = t('deliveryTime.any')
     return t('order.timeline.time', { from: detail.from ? shortText(detail.from) : any, to: detail.to ? shortText(detail.to) : any })
   }
+  if (detail.kind === 'reason') return t('order.timeline.reason', { reason: detail.text })
   if (detail.kind === 'price') {
     const price = (cents: number | null) => (cents === null ? '—' : format.money(cents))
     return `${nameOf(detail.item)} ${price(detail.from)} → ${price(detail.to)}`

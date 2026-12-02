@@ -68,6 +68,8 @@ export const addLineInput = z.object({
   }),
 })
 export const answerCancelInput = z.object({ ...seen, cancel: z.boolean() })
+/** The business cancels an order itself, with the reason the customer is told. */
+export const cancelByBusinessInput = z.object({ ...seen, reason: z.string().trim().min(1).max(200) })
 export const moveDeliveryInput = z.object({ ...seen, day })
 export const confirmInput = z.object(seen)
 /** The confirmation it takes back, as the screen knows it, so it never takes back a later one. */

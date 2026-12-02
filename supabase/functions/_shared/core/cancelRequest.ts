@@ -1,6 +1,6 @@
 /**
  * A chef asks the office to cancel a whole order, until it is invoiced; the office
- * cancels it or keeps it. Until it answers, the order stays as it is and cannot be
+ * cancels it or keeps it. The office may also cancel a sent order itself, saying why. Until it answers, the order stays as it is and cannot be
  * invoiced. Every step may be repeated safely. Pure, no I/O.
  */
 
@@ -19,6 +19,8 @@ interface Order {
   status: OrderStatus
   revision: number
   cancelRequest?: CancelRequest
+  /** Why the business canceled it itself; absent when the customer asked. */
+  cancelReason?: string
 }
 
 /** Asked, and the office has not answered yet. */
@@ -58,4 +60,15 @@ export function keepOrder<O extends Order>(order: O, at: string): O {
   if (order.cancelRequest?.keptAt !== undefined) return order
   if (!cancelAsked(order) || !order.cancelRequest) throw new OrderStatusError(order.status, 'kept')
   return { ...order, cancelRequest: { ...order.cancelRequest, keptAt: at }, revision: order.revision + 1 }
+}
+
+/**
+ * The business cancels an order itself (out of stock, the customer called), saying why. Only one
+ * sent and not yet invoiced: an invoiced order is voided under the invoice rules instead. A
+ * cancel the customer asked for is answered with `cancelOrder`. Done again, it changes nothing.
+ */
+export function cancelByBusiness<O extends Order>(order: O, reason: string): O {
+  if (order.status === 'canceled') return order
+  if (order.status !== 'sent') throw new OrderStatusError(order.status, 'canceled')
+  return { ...order, status: 'canceled', cancelReason: reason, revision: order.revision + 1 }
 }

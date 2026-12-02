@@ -43,6 +43,8 @@ export interface OfficeSource {
   addLine(reference: string, revision: number, line: OfficeNewLine): Promise<OfficeOrder>
   /** Answers the kitchen's cancel request: cancels the order or keeps it. Refused when the order changed since the office saw it. */
   answerCancel(reference: string, revision: number, cancel: boolean): Promise<OfficeOrder>
+  /** The business cancels a sent order itself, saying why: the customer and the drivers are told. Refused when the order changed since the office saw it, or is invoiced. */
+  cancelOrder(reference: string, revision: number, reason: string): Promise<OfficeOrder>
   /** Moves an order not yet invoiced to another delivery day. Refused when the order changed since the office saw it, or while the kitchen asks to cancel it. */
   moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
   /** The invoice of a confirmed order, once it can no longer be taken back and everything sent has a price. Null while the server has not issued it yet. */

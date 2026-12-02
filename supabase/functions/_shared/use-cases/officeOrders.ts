@@ -1,11 +1,11 @@
 /**
  * What the office does to an order: changes its lines, moves its day, answers the kitchen's
- * cancel request, invoices it and takes that back. Each checks what the screen sent, reads
+ * cancel request or cancels it itself, invoices it and takes that back. Each checks what the screen sent, reads
  * the order as it is, applies the shared rules, and saves in one step. A price is the
  * business's, read here; the office may set only one that is missing.
  */
 
-import { cancelOrder, keepOrder } from '../core/cancelRequest.ts'
+import { cancelByBusiness, cancelOrder, keepOrder } from '../core/cancelRequest.ts'
 import { assertSeen, StaleOrderError } from '../core/chefChanges.ts'
 import { type DeliveryTimeSetting, rangesToFix } from '../core/delivery.ts'
 import { DeliveryMoveError, moveDelivery as move } from '../core/deliveryMove.ts'
@@ -14,12 +14,12 @@ import type { Cents } from '../core/money.ts'
 import { addOfficeLine, type LineTarget } from '../core/officeLines.ts'
 import type { OfficeRequest, PastOrder, PastOrderLine } from '../core/order.ts'
 import { editLine as edited, LineEditError } from '../core/orderChanges.ts'
-import { addLineInput, answerCancelInput, confirmInput, deliveryTimesInput, editLineInput, moveDeliveryInput, RefusedError, undoInput } from '../core/orderInput.ts'
+import { addLineInput, answerCancelInput, cancelByBusinessInput, confirmInput, deliveryTimesInput, editLineInput, moveDeliveryInput, RefusedError, undoInput } from '../core/orderInput.ts'
 import type { IsoDate, Weekday } from '../core/ordering.ts'
 import { OrderStatusError } from '../core/orderStatus.ts'
 import { parsed, type PricedProduct } from './chefOrders.ts'
 
-export type OfficeAction = 'edit_line' | 'add_line' | 'cancel_order' | 'keep_order' | 'move_delivery'
+export type OfficeAction = 'edit_line' | 'add_line' | 'cancel_order' | 'keep_order' | 'move_delivery' | 'office_cancel'
 
 export interface OfficeSave {
   action: OfficeAction
@@ -128,6 +128,15 @@ export async function addLine(store: OfficeOrderStore, input: unknown, now: stri
 export async function answerCancel(store: OfficeOrderStore, input: unknown, now: string) {
   const { reference, revision, cancel } = parsed(answerCancelInput, input)
   return changed(store, reference, revision, cancel ? 'cancel_order' : 'keep_order', (order) => (cancel ? cancelOrder(order) : keepOrder(order, now)))
+}
+
+/**
+ * The business cancels a sent order itself, saying why; the customer and the drivers are told, the
+ * reason included. Within the time to undo an invoice, undo it first; an invoiced order is voided.
+ */
+export async function cancelOrderByBusiness(store: OfficeOrderStore, input: unknown) {
+  const { reference, revision, reason } = parsed(cancelByBusinessInput, input)
+  return changed(store, reference, revision, 'office_cancel', (order) => cancelByBusiness(order, reason))
 }
 
 export async function moveDelivery(store: OfficeOrderStore, input: unknown, now: string) {
