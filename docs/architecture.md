@@ -15,6 +15,18 @@ A distributor's clients order from a priced list; the distributor's office confi
 
 ## Words used in the code
 
+**Conversation words (owner, 2026-12-02).** When we talk, and in plans and docs written for the
+owner, the words differ from the code's. Map them:
+
+| Say | Means | In the code | On screen |
+|---|---|---|---|
+| **Distributor** | Stellara's client who buys the product (LAMO) | `business`, `business_id` | its own name |
+| **Business** | A restaurant, hospital or caterer that orders from a distributor | `client`, `client_id` | customer / cliente |
+| **Business location** | One address of a business | `location`, `location_id` | location / local |
+
+So "per-distributor settings" are rows keyed by `business_id`; "a business's people" are memberships
+with a `client_id`. Screen words stay as they are (neutral: customer, location).
+
 | Word | Meaning | Not to be confused with |
 |---|---|---|
 | **Business** | A distributor using the platform: the tenant. Every table carries `business_id` | "Tenant" and "company" are not used in code |
