@@ -41,3 +41,8 @@ verify_jwt = true
 # Read by phones installing the app, before anyone signs in. Holds only public details.
 [functions.manifest]
 verify_jwt = false
+
+# The public text-message opt-in page, before anyone signs in. Takes a phone number and the boxes
+# ticked, for the business whose address the page is on; a phone may answer 10 times a day.
+[functions.consent]
+verify_jwt = false

@@ -1,6 +1,6 @@
 import { inject, type InjectionKey } from 'vue'
 
-import type { AppNotification, NotificationChoice } from '../model'
+import type { AppNotification, NotificationChoice, SmsConsent, SmsConsentChange } from '../model'
 
 /** The person's in-app notifications: from Supabase in the app, invented ones in the demo. */
 export interface NotificationsSource {
@@ -15,6 +15,10 @@ export interface NotificationsSource {
   myChoices(): Promise<NotificationChoice[]>
   /** Turns one on or off; gives back how they all stand. */
   setChoice(choice: { event: string; channel: string; enabled: boolean }): Promise<NotificationChoice[]>
+  /** How the person's agreement to text messages stands. */
+  mySmsConsent(): Promise<SmsConsent>
+  /** Agrees or withdraws for one kind of text, for this number; gives how it stands after. */
+  setMySmsConsent(change: SmsConsentChange): Promise<SmsConsent>
   /** Calls `changed` when a new one may have come. Gives the way to stop. */
   listen(changed: () => void): () => void
 }

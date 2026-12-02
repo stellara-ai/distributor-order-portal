@@ -13,7 +13,7 @@ type User = Awaited<ReturnType<SessionSource['currentUser']>>
 const ana = { id: 'ana', email: 'ana@example.com' }
 const screen = { render: () => null }
 
-async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = ['admin']) {
+async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = ['admin'], answeredFirst = false) {
   let changed: (user: User) => void = () => undefined
   const source = {
     currentUser: () => current,
@@ -27,6 +27,7 @@ async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = 
     history: createMemoryHistory(),
     routes: [
       { path: '/sign-in', name: 'sign-in', component: screen, meta: { public: true } },
+      { path: '/sms', component: screen, meta: { public: true } },
       { path: '/', name: 'home', component: screen },
       { path: '/orders', component: screen },
       {
@@ -43,7 +44,10 @@ async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = 
   })
   const forget = vi.fn()
   guard(router, source, forget)
-  await router.push(path)
+  const opening = router.push(path)
+  // The session's first answer can come while the first screen is still opening.
+  if (answeredFirst) changed(await current)
+  await opening
   return { router, forget, change: (user: User) => changed(user) }
 }
 
@@ -75,6 +79,12 @@ describe('who may open a screen', () => {
     expect(forget).toHaveBeenCalledTimes(1)
     change(undefined)
     expect(forget).toHaveBeenCalledTimes(2)
+  })
+
+  it('opens a public page for nobody, even when the first answer comes before the page', async () => {
+    const { router } = await visit('/sms', Promise.resolve(undefined), ['admin'], true)
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(router.currentRoute.value.path).toBe('/sms')
   })
 
   it('ends at once when they sign out in another tab', async () => {

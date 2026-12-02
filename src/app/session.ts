@@ -38,10 +38,12 @@ export function guard(router: Router, source: SessionSource, forget: () => void)
     session.set(undefined)
   })
   source.onChange((user) => {
+    const wasSignedIn = session.user !== undefined
     session.set(user)
-    // Signed out in another tab, or by the server.
+    // Signed out in another tab, or by the server. Only someone who was signed in: the first answer
+    // can come before the first screen opens, and must not send a public page to sign-in.
     const { meta, fullPath } = router.currentRoute.value
-    if (session.ready && !user && !meta.public) void router.replace({ name: 'sign-in', query: { redirect: fullPath } })
+    if (wasSignedIn && session.ready && !user && !meta.public) void router.replace({ name: 'sign-in', query: { redirect: fullPath } })
   })
   router.beforeEach(async (to) => {
     await known

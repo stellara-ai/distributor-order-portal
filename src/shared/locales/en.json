@@ -1295,6 +1295,23 @@
         "driver_delivery_moved": "Day moved"
       },
       "driverHint": "For orders delivering today or tomorrow."
+    },
+    "sms": {
+      "title": "Text messages",
+      "phone": "Mobile number",
+      "orders": "About my orders",
+      "marketing": "News and offers",
+      "badPhone": "Enter a US mobile number, such as (786) 555-0142.",
+      "pageTitle": "Get text messages",
+      "intro": "Choose the texts you want from {business}. You can stop them at any time by replying STOP.",
+      "tickOne": "Tick at least one box.",
+      "tooMany": "Too many tries for this number today. Try again tomorrow.",
+      "failed": "Not saved. Try again.",
+      "send": "Agree",
+      "doneTitle": "Done",
+      "done": "{business} may now text you as you chose. Reply STOP at any time to stop.",
+      "noBusiness": "This page is not set up for any business.",
+      "readMore": "How we use your number:"
     }
   },
   "address": {

@@ -15,6 +15,8 @@ const rows = z.array(
   }),
 )
 
+const smsConsent = z.object({ phone: z.string().optional(), orders: z.boolean(), marketing: z.boolean(), business: z.string() }).transform(({ phone, ...rest }) => ({ phone, ...rest }))
+
 const choices = z.object({ choices: z.array(z.object({ event: z.string(), channel: z.string(), on: z.boolean(), locked: z.boolean() })) })
 
 /** Reads through row-level security, which shows each person only their own; marks read through the use case. */
@@ -42,6 +44,12 @@ export function createSupabaseNotifications(): NotificationsSource {
     },
     async setChoice(choice) {
       return choices.parse(await callUseCase('notifications', 'setChoice', choice)).choices
+    },
+    async mySmsConsent() {
+      return smsConsent.parse(await callUseCase('notifications', 'mySmsConsent', {}))
+    },
+    async setMySmsConsent(change) {
+      return smsConsent.parse(await callUseCase('notifications', 'setMySmsConsent', change))
     },
     listen: (changed) => onRowsChanged('notifications', changed, 'INSERT'),
   }
