@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { EmailSender } from '../../adapters/emailSender.ts'
 
 import { defaultInvoiceOptions } from '../../core/invoiceOptions.ts'
 import { RefusedError } from '../../core/orderInput.ts'
@@ -9,6 +10,7 @@ const input = { reference: '1001', printerId: id(1), submitKey: id(2) }
 const party = { name: 'A', address: [] }
 const invoice = {
   id: 'invoice',
+  businessId: 'lamo',
   locationId: 'kitchen',
   revision: 1,
   document: { options: defaultInvoiceOptions, business: { ...party, email: '', phone: '' }, number: '42', date: '2026-11-26', billTo: party, shipTo: party, lines: [] },
@@ -18,7 +20,8 @@ let store: PrintStore
 let finished: unknown[][]
 const sendDocument = vi.fn(async () => undefined)
 const draw = vi.fn(async () => new Uint8Array([1]))
-const print = (what: unknown = input) => printInvoice({ store, email: { sendSignInCode: async () => undefined, sendDocument, sendNotification: async () => undefined }, draw }, what)
+const emailFor = vi.fn<(businessId: string) => Promise<EmailSender>>(async () => ({ sendSignInCode: async () => undefined, sendDocument, sendNotification: async () => undefined }))
+const print = (what: unknown = input) => printInvoice({ store, emailFor, draw }, what)
 const refusal = (work: Promise<unknown>) => work.then(() => 'allowed', (error: unknown) => (error instanceof RefusedError ? error.refusal : error))
 
 beforeEach(() => {
@@ -37,6 +40,7 @@ describe('sending an invoice to a printer', () => {
   it('sends the PDF the server draws, and records it', async () => {
     expect(await print()).toEqual({ status: 'sent' })
     expect(draw).toHaveBeenCalledWith(invoice.document)
+    expect(emailFor).toHaveBeenCalledWith('lamo')
     expect(sendDocument).toHaveBeenCalledWith('printer@example.com', { subject: '42', fileName: '2026-11-26_42_A.pdf', url: 'https://files/42.pdf' })
     expect(finished).toEqual([[input.submitKey]])
   })

@@ -81,7 +81,7 @@ export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
       if (!path) throw new Error('The invoice has no PDF yet')
       const { data, error } = await files().createSignedUrl(path, LINK_SECONDS)
       if (error) throw new Error('Linking to the PDF failed')
-      return { number, fileName: nameOf(row), url: data.signedUrl }
+      return { businessId: row.business_id, number, fileName: nameOf(row), url: data.signedUrl }
     },
     async finishPrint(submitKey, problem) {
       const outcome = problem === undefined ? { status: 'sent', sent_at: new Date().toISOString() } : { status: 'failed', error: problem.slice(0, 500) }

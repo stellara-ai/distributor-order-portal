@@ -24,3 +24,15 @@ export async function loadBusinessEmail(asServer: SupabaseClient, businessId: st
   if (!own && !apiKey) return undefined
   return { apiKey, fromEmail: own?.email_from_address, fromName: own?.email_from_name, replyTo: own?.reply_to }
 }
+
+const memberships = z.array(z.object({ business_id: z.string() }))
+
+/**
+ * The business a person belongs to, for an email sent before they sign in (the sign-in code):
+ * their earliest membership still in force; undefined for someone in no business yet.
+ */
+export async function businessOfPerson(asServer: SupabaseClient, userId: string): Promise<string | undefined> {
+  const { data, error } = await asServer.from('memberships').select('business_id').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)
+  if (error) throw new Error(`Reading the person's business failed: ${error.code}`)
+  return memberships.parse(data)[0]?.business_id
+}

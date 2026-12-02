@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { EmailSender } from '../../adapters/emailSender.ts'
 
 import { defaultInvoiceOptions } from '../../core/invoiceOptions.ts'
 import { runInvoiceWorker, type WorkerStore } from '../invoiceWorker.ts'
@@ -11,11 +12,13 @@ let finished: unknown[][]
 const sendDocument = vi.fn(async () => undefined)
 const draw = vi.fn(async () => new Uint8Array([1]))
 const keepPdf = vi.fn(async () => undefined)
-const run = () => runInvoiceWorker({ store, email: { sendSignInCode: async () => undefined, sendDocument, sendNotification: async () => undefined }, draw })
+const emailFor = vi.fn<(businessId: string) => Promise<EmailSender>>(async () => ({ sendSignInCode: async () => undefined, sendDocument, sendNotification: async () => undefined }))
+const run = () => runInvoiceWorker({ store, emailFor, draw })
 
 beforeEach(() => {
   vi.resetAllMocks()
   draw.mockResolvedValue(new Uint8Array([1]))
+  emailFor.mockImplementation(async () => ({ sendSignInCode: async () => undefined, sendDocument, sendNotification: async () => undefined }))
   finished = []
   store = {
     due: async () => [],
@@ -24,7 +27,7 @@ beforeEach(() => {
     read: async (id) => ({ id, document }),
     keepPdf,
     claimPrints: async () => [],
-    link: async () => ({ number: '1', fileName: '2026-11-26_1_A.pdf', url: 'https://files/1.pdf' }),
+    link: async () => ({ businessId: 'lamo', number: '1', fileName: '2026-11-26_1_A.pdf', url: 'https://files/1.pdf' }),
     finishPrint: async (...call) => void finished.push(call),
   }
 })
@@ -42,6 +45,7 @@ describe('the invoice worker', () => {
     store.claimPrints = async () => (order.push('print'), [{ submitKey: 'k', invoiceId: 'i1', email: 'printer@example.com' }])
     expect(await run()).toEqual({ issued: 1, kept: 1, printed: 1, problems: [] })
     expect(order).toEqual(['issue', 'pdf', 'print'])
+    expect(emailFor).toHaveBeenCalledWith('lamo')
     expect(sendDocument).toHaveBeenCalledWith('printer@example.com', { subject: '1', fileName: '2026-11-26_1_A.pdf', url: 'https://files/1.pdf' })
     expect(finished).toEqual([['k']])
   })

@@ -13,6 +13,8 @@ import { parsed } from './chefOrders.ts'
 
 export interface PrintableInvoice {
   id: string
+  /** Whose invoice it is: it goes out with that business's own email settings. */
+  businessId: string
   locationId: string
   revision: number
   document: InvoiceDocument
@@ -32,11 +34,12 @@ export interface PrintStore {
 
 interface Tools {
   store: PrintStore
-  email: EmailSender
+  /** The email sender of one business: its own settings, else the project's. */
+  emailFor: (businessId: string) => Promise<EmailSender>
   draw: (document: InvoiceDocument) => Promise<Uint8Array>
 }
 
-export async function printInvoice({ store, email, draw }: Tools, input: unknown): Promise<{ status: 'sending' | 'sent' }> {
+export async function printInvoice({ store, emailFor, draw }: Tools, input: unknown): Promise<{ status: 'sending' | 'sent' }> {
   const { reference, printerId, submitKey } = parsed(printInput, input)
   const invoice = await store.invoice(reference)
   const to = invoice && (await store.printer(printerId))
@@ -46,7 +49,7 @@ export async function printInvoice({ store, email, draw }: Tools, input: unknown
   const fileName = invoiceFileName(invoice.document)
   try {
     const url = await store.link(invoice, fileName, await draw(invoice.document))
-    await email.sendDocument(to, { subject: invoice.document.number, fileName, url })
+    await (await emailFor(invoice.businessId)).sendDocument(to, { subject: invoice.document.number, fileName, url })
   } catch (error) {
     await store.finish(submitKey, error instanceof Error ? error.message : 'unknown')
     throw error

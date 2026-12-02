@@ -1,7 +1,8 @@
 /** The invoice worker. Only the database's clock may call it, with the secret the database made. */
 import { createClient } from '@supabase/supabase-js'
 
-import { createEmailSender } from '../_shared/adapters/emailSender.ts'
+import { createBusinessEmailSenders } from '../_shared/adapters/emailSender.ts'
+import { loadBusinessEmail } from '../_shared/adapters/messagingStore.ts'
 import { createWorkerStore } from '../_shared/adapters/workerStore.ts'
 import { drawInvoice } from '../_shared/core/invoicePdf.ts'
 import { projectKey } from '../_shared/server.ts'
@@ -18,9 +19,11 @@ Deno.serve(async (request) => {
     if (error) throw new Error(`Checking the caller failed: ${error.code}`)
     if (known !== true) return new Response(null, { status: 401 })
 
+    // Each business's invoices go to its printers with its own sender and key, else the project's.
+    const emails = createBusinessEmailSenders((businessId) => loadBusinessEmail(asServer, businessId), (name) => Deno.env.get(name))
     const { issued, kept, printed, problems } = await runInvoiceWorker({
       store: createWorkerStore(asServer),
-      email: createEmailSender((name) => Deno.env.get(name)),
+      emailFor: emails.forBusiness,
       draw: drawInvoice,
     })
     for (const problem of problems) console.error(`invoices: ${problem}`)

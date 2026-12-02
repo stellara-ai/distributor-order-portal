@@ -25,7 +25,7 @@ export interface WorkerStore {
   /** The automatic prints to send now; no other run gets the same ones. */
   claimPrints(): Promise<{ submitKey: string; invoiceId: string; email: string }[]>
   /** A link to the kept PDF that soon ends. */
-  link(invoiceId: string): Promise<{ number: string; fileName: string; url: string }>
+  link(invoiceId: string): Promise<{ businessId: string; number: string; fileName: string; url: string }>
   finishPrint(submitKey: string, problem?: string): Promise<void>
 }
 
@@ -37,7 +37,7 @@ export interface WorkerResult {
   problems: string[]
 }
 
-export async function runInvoiceWorker({ store, email, draw }: { store: WorkerStore; email: EmailSender; draw: (document: InvoiceDocument) => Promise<Uint8Array> }): Promise<WorkerResult> {
+export async function runInvoiceWorker({ store, emailFor, draw }: { store: WorkerStore; emailFor: (businessId: string) => Promise<EmailSender>; draw: (document: InvoiceDocument) => Promise<Uint8Array> }): Promise<WorkerResult> {
   const result: WorkerResult = { issued: 0, kept: 0, printed: 0, problems: [] }
   const step = async (name: string, work: () => Promise<void>) => {
     try {
@@ -66,8 +66,8 @@ export async function runInvoiceWorker({ store, email, draw }: { store: WorkerSt
     for (const { submitKey, invoiceId, email: to } of await store.claimPrints()) {
       await step('print', async () => {
         try {
-          const { number, fileName, url } = await store.link(invoiceId)
-          await email.sendDocument(to, { subject: number, fileName, url })
+          const { businessId, number, fileName, url } = await store.link(invoiceId)
+          await (await emailFor(businessId)).sendDocument(to, { subject: number, fileName, url })
         } catch (error) {
           await store.finishPrint(submitKey, error instanceof Error ? error.message : 'unknown')
           throw error

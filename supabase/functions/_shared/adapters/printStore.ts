@@ -63,7 +63,7 @@ export function createPrintStore({ asPerson, asServer, userId, via }: { asPerson
         ...(branding.primary ? { primaryColor: branding.primary } : {}),
         ...(branding.onPrimary ? { onPrimaryColor: branding.onPrimary } : {}),
       }
-      return { id: row.id, locationId: row.location_id, revision: row.revision, document: invoiceDocument(row, issuer, options) }
+      return { id: row.id, businessId: business.id, locationId: row.location_id, revision: row.revision, document: invoiceDocument(row, issuer, options) }
     },
     async printer(printerId) {
       const { business } = await office()

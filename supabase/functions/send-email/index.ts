@@ -3,13 +3,36 @@
  * checks the hook's signature and hands the code to the email provider. Adapted from the
  * proof of concept. Logs never contain the code, the recipient or a secret.
  */
+import { createClient } from '@supabase/supabase-js'
 import { Webhook } from 'npm:standardwebhooks@1.0.0'
 
-import { createEmailSender, EmailSendError } from '../_shared/adapters/emailSender.ts'
+import { createBusinessEmailSenders, createEmailSender, EmailSendError, type EmailSender } from '../_shared/adapters/emailSender.ts'
+import { businessOfPerson, loadBusinessEmail } from '../_shared/adapters/messagingStore.ts'
+import { projectKey } from '../_shared/server.ts'
 
 interface HookPayload {
-  user: { email: string }
+  user: { id: string; email: string }
   email_data: { token: string; email_action_type: string }
+}
+
+const readEnv = (name: string) => Deno.env.get(name)
+
+/**
+ * The sender of the business the person belongs to, so the code comes from that business's own
+ * address; the project's when they belong to none, or when their business cannot be read (a
+ * sign-in code must not wait on it).
+ */
+async function senderFor(userId: string): Promise<EmailSender> {
+  try {
+    const url = Deno.env.get('SUPABASE_URL')
+    if (!url) throw new Error('SUPABASE_URL is not set')
+    const asServer = createClient(url, projectKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } })
+    const business = await businessOfPerson(asServer, userId)
+    if (business) return await createBusinessEmailSenders((id) => loadBusinessEmail(asServer, id), readEnv).forBusiness(business)
+  } catch (error) {
+    console.error(`send-email: using the project's sender: ${error instanceof Error ? error.message : 'unknown'}`)
+  }
+  return createEmailSender(readEnv)
 }
 
 function failure(status: number, message: string): Response {
@@ -40,7 +63,7 @@ Deno.serve(async (request) => {
     return Response.json({})
   }
   try {
-    await createEmailSender((name) => Deno.env.get(name)).sendSignInCode(payload.user.email, token)
+    await (await senderFor(payload.user.id)).sendSignInCode(payload.user.email, token)
   } catch (error) {
     console.error(`send-email: "${action}" failed: ${error instanceof EmailSendError ? error.message : 'unexpected error'}`)
     return failure(500, 'The sign-in email could not be sent')

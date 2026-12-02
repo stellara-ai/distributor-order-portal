@@ -1,5 +1,5 @@
 /** The business's settings, printers, own people, routes, clients, products, price lists and address lookups: read them, and change them through the shared rules. */
-import { createGoogleAddressLookup, createLookupAllowance } from '../_shared/adapters/addressLookup.ts'
+import { businessPlacesKey, createGoogleAddressLookup, createLookupAllowance } from '../_shared/adapters/addressLookup.ts'
 import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
 import { createClientSettingsStore } from '../_shared/adapters/clientSettingsStore.ts'
 import { createClientStore } from '../_shared/adapters/clientStore.ts'
@@ -29,8 +29,8 @@ const prices = (run: (store: PriceStore, input: unknown) => Promise<unknown>): A
 const ownSettings = (run: (store: ClientSettingsStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createClientSettingsStore(caller), input)
 const roles = (run: (store: RoleStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRoleStore(caller), input)
 const routes = (run: (store: RouteStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRouteStore(caller), input)
-const google = createGoogleAddressLookup(Deno.env.get('GOOGLE_PLACES_KEY'))
-const addresses = (run: (lookup: AddressLookup, allowance: LookupAllowance, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(google, createLookupAllowance(caller), input)
+const addresses = (run: (lookup: AddressLookup, allowance: LookupAllowance, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) =>
+  run(createGoogleAddressLookup(businessPlacesKey(caller, Deno.env.get('GOOGLE_PLACES_KEY'))), createLookupAllowance(caller), input)
 const team = (run: (store: TeamStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createTeamStore(caller), input)
 
 serveUseCases('settings', {
