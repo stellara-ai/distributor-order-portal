@@ -36,6 +36,8 @@ help docs and on screen unless marked UNVERIFIED.
 
 ## WhatsApp
 
+The full setup, with lessons and the clean procedure, is in `whatsapp.md`.
+
 - Beta: Settings → Labs, turn on Social Inbox and WhatsApp Business; then Settings → Integrations →
   Social Media → Add Social Media Account → WhatsApp, and Meta's sign-up.
 - A number can stay in the WhatsApp Business app (QR code, messages mirrored both ways) or be used

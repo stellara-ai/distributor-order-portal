@@ -5,6 +5,9 @@ from setting up LAMO Distributor (2026-11 to 2026-12). Each step says who does i
 LAMO's state. Steps marked **owner** need the owner's own sign-in, keys, money or approval; the
 assistant prepares everything around them.
 
+The clean step-by-step for a session, with who does each step, is `onboarding-runbook.md`; this
+guide keeps the reasons and LAMO's history.
+
 Later, the setup guide in the app (roadmap D) walks the business itself through steps 6 and 7.
 
 ---
@@ -186,7 +189,7 @@ LAMO: box added and inquiry email live (2026-12-01); the first version tested wi
 
 ## 7. WhatsApp (owner)
 
-1. Settings → Labs: turn on **Social Inbox** and **WhatsApp Business** (Votel calls it beta).
+1. No Labs switch is needed any more (checked 2026-12-01; Votel's help still says Settings → Labs).
 2. Settings → Integrations → Social Media → Add Social Media Account → WhatsApp.
 3. Choose whether the number stays in the WhatsApp Business app too (scan a QR code from the phone),
    or is used only in Votel (it must not be active in any WhatsApp app).
@@ -197,7 +200,9 @@ LAMO: box added and inquiry email live (2026-12-01); the first version tested wi
 A business on the base package may use Stellara's own WhatsApp number until it has its own; its
 customers then see "Stellara" as the sender.
 
-LAMO: not started.
+LAMO: started 2026-12-01 with the texting number, Votel only; lessons in `docs/votel/whatsapp.md`.
+The portfolio is created by the business's owner with their own real Facebook profile, never a
+profile made up for the business.
 
 ---
 
