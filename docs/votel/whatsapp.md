@@ -105,6 +105,11 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   email." Meta offered "Add a payment method" (needed to start conversations and for more than 1,000
   service messages a month): **skipped** for now, the owner's decision later.
 - Back in Votel the card reads "Whatsapp - @+1 786-744-7928, Lamo Distributor Corp only, Available".
+- **Inbound test passed** (2026-12-01 22:37 ET): a WhatsApp "Hello" from Stellara's phone landed in
+  the business's Votel message log as channel `whatsapp`, provider `social`, within seconds. A minute
+  earlier Meta's own WhatsApp account (+1 646-589-4168) sent the number "Continue setting up your
+  account", which lands in the same inbox: Meta's remaining steps (business verification, payment)
+  are listed there and in Meta's WhatsApp Manager.
 
 ## Steps for the business's owner (Spanish, to send as they are)
 
@@ -135,4 +140,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-01 (connected; inbound test pending)
+Last checked: 2026-12-01 (connected; inbound tested; reply and templates pending)
