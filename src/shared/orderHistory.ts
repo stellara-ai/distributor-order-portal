@@ -29,12 +29,14 @@ export interface HistoryRecord {
   byName?: string
   byOffice: boolean
   after?: OrderSnapshot
+  /** The order just before this step, which may be one the reader is not shown: what the step changed is told against it. */
+  before?: OrderSnapshot
 }
 
 export const historyRows = z.array(
-  z.object({ at: z.string(), action: z.string(), by_name: z.string().nullable(), by_office: z.boolean(), after: orderSnapshot.nullable().catch(null) }),
+  z.object({ at: z.string(), action: z.string(), by_name: z.string().nullable(), by_office: z.boolean(), after: orderSnapshot.nullable().catch(null), before: orderSnapshot.nullable().optional().catch(null) }),
 )
 
 export function historyFrom(rows: z.infer<typeof historyRows>): HistoryRecord[] {
-  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after }) => ({ at, action, byOffice, ...(byName ? { byName } : {}), ...(after ? { after } : {}) }))
+  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after, before }) => ({ at, action, byOffice, ...(byName ? { byName } : {}), ...(after ? { after } : {}), ...(before ? { before } : {}) }))
 }

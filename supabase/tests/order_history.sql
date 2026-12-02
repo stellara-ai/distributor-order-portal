@@ -37,8 +37,19 @@ declare result text;
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-a000-00000000000' || person, 'role', 'authenticated')::text, true);
   set local role authenticated;
-  select coalesce(string_agg(h.action || ':' || coalesce(h.by_name, 'office') || ':' || (h.after -> 'items' -> 0 ->> 'quantity'), ',' order by h.at), '')
-  into result from public.order_history(('00000000-0000-4000-d000-0000000000' || place)::uuid, '1001') h;
+  -- In the order the function gives (steps in one transaction share a time).
+  select coalesce(string_agg(h.action || ':' || coalesce(h.by_name, 'office') || ':' || (h.after -> 'items' -> 0 ->> 'quantity'), ',' order by h.n), '')
+  into result from public.order_history(('00000000-0000-4000-d000-0000000000' || place)::uuid, '1001') with ordinality h(at, action, by_name, by_office, after, before, n);
+  reset role;
+  return result;
+end $$;
+create function pg_temp.befores(person int) returns text language plpgsql as $$
+declare result text;
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-a000-00000000000' || person, 'role', 'authenticated')::text, true);
+  set local role authenticated;
+  select string_agg(coalesce(h.before -> 'items' -> 0 ->> 'quantity', '-'), ',' order by h.n)
+  into result from public.order_history('00000000-0000-4000-d000-0000000000a1', '1001') with ordinality h(at, action, by_name, by_office, after, before, n);
   reset role;
   return result;
 end $$;
@@ -55,11 +66,23 @@ select pg_temp.expect('a stranger', pg_temp.history(5, 'a1'), '');
 select pg_temp.expect('asked through another location', pg_temp.history(4, 'a2'), '');
 
 update public.locations set client_sees_changes = false where id = '00000000-0000-4000-d000-0000000000a1';
-select pg_temp.expect('a location that does not show changes', pg_temp.history(2, 'a1'), '');
+select pg_temp.expect('a location that does not show changes: the chef''s own steps only', pg_temp.history(2, 'a1'), 'submit_order:Chef:2000');
 select pg_temp.expect('the office still reads it', pg_temp.history(1, 'a1'), 'submit_order:Chef:2000,edit_line:Olga:3000');
 update public.locations set client_sees_changes = null where id = '00000000-0000-4000-d000-0000000000a1';
 update public.businesses set client_sees_changes = false where id = '00000000-0000-4000-b000-00000000000a';
-select pg_temp.expect('the business turned it off', pg_temp.history(2, 'a1'), '');
+select pg_temp.expect('the business turned it off', pg_temp.history(2, 'a1'), 'submit_order:Chef:2000');
+update public.businesses set client_sees_changes = true where id = '00000000-0000-4000-b000-00000000000a';
+
+-- The office corrects a price, confirms, undoes the confirmation and confirms again.
+update public.order_items set unit_price_cents = 1250 where order_id = '00000000-0000-4000-f000-000000000001';
+insert into public.audit_log (business_id, membership_id, via, action, entity, entity_id, details) values
+  ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-e000-000000000001', 'test', 'edit_line', 'order', '00000000-0000-4000-f000-000000000001', '{"reference":"1001"}'),
+  ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-e000-000000000001', 'test', 'confirm_order', 'order', '00000000-0000-4000-f000-000000000001', '{"reference":"1001"}'),
+  ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-e000-000000000001', 'test', 'undo_confirm', 'order', '00000000-0000-4000-f000-000000000001', '{"reference":"1001"}'),
+  ('00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-e000-000000000001', 'test', 'confirm_order', 'order', '00000000-0000-4000-f000-000000000001', '{"reference":"1001"}');
+select pg_temp.expect('the office sees every step', pg_temp.history(1, 'a1'), 'submit_order:Chef:2000,edit_line:Olga:3000,edit_line:Olga:3000,confirm_order:Olga:3000,undo_confirm:Olga:3000,confirm_order:Olga:3000');
+select pg_temp.expect('the chef: no price-only edit, no undone confirmation', pg_temp.history(2, 'a1'), 'submit_order:Chef:2000,edit_line:office:3000,confirm_order:office:3000,confirm_order:office:3000');
+select pg_temp.expect('each step carries the order before it', pg_temp.befores(1), '-,2000,3000,3000,3000,3000');
 
 do $$ begin
   if has_function_privilege('anon', 'public.order_history(uuid, text)', 'execute') then raise exception 'FAILED: signed out may call it'; end if;

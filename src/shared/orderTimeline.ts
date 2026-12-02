@@ -176,7 +176,9 @@ function recordEntries(order: PastOrder, records: readonly HistoryRecord[]): Tim
   for (const record of records) {
     const action = stepActions[record.action]
     if (action) {
-      const details = action !== 'ordered' && previous && record.after ? snapshotDetails(previous, record.after) : []
+      // Against the order just before the step, even one not shown here; else the last one shown.
+      const base = record.before ?? previous
+      const details = action !== 'ordered' && base && record.after ? snapshotDetails(base, record.after) : []
       const last = entries.at(-1)
       // The office's line changes made in one sitting by one person are one entry.
       if (action === 'productsChanged' && last?.action === 'productsChanged' && last.by === record.byName && Date.parse(record.at) - Date.parse(last.at) <= SITTING_MS) {
