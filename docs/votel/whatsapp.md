@@ -139,6 +139,22 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   the inbox to a number that has not written in; never try another number or account after a ban
   (Meta treats that as evasion).
 
+**2026-12-01 (about 23:00 ET): review requested**
+
+- To reach the review, a Facebook Page was created inside the portfolio (Settings → Accounts →
+  Pages → Add → Create a new Facebook Page: "LAMO Distributor", categories Food Wholesaler and
+  Wholesale Grocer, a one-line bio). The way in that worked: WhatsApp Manager → Overview → "View
+  details in Business Support Home", which opens the account's own issue page.
+- That page gave a sharper reason than the overview: "disabled LAMO Distributor Corp and its
+  WhatsApp Business accounts due to activity that does not comply with WhatsApp's Business Terms of
+  Service: breach of Terms of Acceptable Use. Duration: Permanent", with no messages in or out and no
+  numbers can be added. **Request review** opened a box for optional details; the owner-approved
+  text (who the business is, what it sells, that the only messages were the team's own tests and two
+  replies misdirected by a contact mix-up) was sent. Meta: "Reviews typically take 24 to 48 hours",
+  outcome by email and in Business Manager.
+- Stellara's pending invitation was widened to the new Page (full access) and resent.
+- Next: business verification (legal documents) for the portfolio, then wait for the review.
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
@@ -168,4 +184,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-01 (number banned by Meta; review to request)
+Last checked: 2026-12-01 (number disabled by Meta; review requested 23:00 ET)
