@@ -86,6 +86,7 @@ async function openApp() {
     }),
     getUsual: async () => [],
     getHistory: async () => [],
+    locationOfOrder: async () => null,
     submitOrder,
     changeOrder: async () => Promise.reject(new Error('not used here')),
     askToCancel: async () => Promise.reject(new Error('not used here')),

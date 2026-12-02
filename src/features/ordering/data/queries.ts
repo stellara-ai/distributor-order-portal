@@ -44,6 +44,17 @@ export function useHistoryQuery(locationId: Ref<string | undefined>) {
   })
 }
 
+/** Which location an order asked for by its number is at, asked for only when the location on screen does not have it. */
+export function useOrderPlaceQuery(reference: Ref<string | undefined>) {
+  const source = useOrderingSource()
+  return useQuery({
+    queryKey: [root, source.key, 'order-place', reference],
+    queryFn: () => source.locationOfOrder(reference.value as string),
+    enabled: computed(() => reference.value !== undefined),
+    staleTime: Infinity,
+  })
+}
+
 /** The same history, asked for only while an order is being changed, and again every half minute: the office may confirm it meanwhile. */
 export function useChangingHistoryQuery(locationId: Ref<string | undefined>, changing: Ref<boolean>) {
   const source = useOrderingSource()

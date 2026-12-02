@@ -157,6 +157,19 @@ describe('the history from its records', () => {
     ])
   })
 
+  it('tells a step against the order just before it, so a step not shown does not appear in the next', () => {
+    const edited = step([item('a', 'milk', 'Milk', 3000), item('b', 'bread', 'Bread', 1000)])
+    // The office's edit is not shown to this customer: the confirmation that follows changed nothing of its own.
+    const records: HistoryRecord[] = [
+      { at: '2026-11-25T14:00:00Z', action: 'submit_order', byName: 'Ana', byOffice: false, after: sent },
+      { at: '2026-11-25T17:00:00Z', action: 'confirm_order', byOffice: true, after: edited, before: edited },
+    ]
+    expect(orderTimeline(order, records).map(({ action, details }) => [action, details?.length ?? 0])).toEqual([
+      ['ordered', 0],
+      ['invoiced', 0],
+    ])
+  })
+
   it('shows only the milestones where the records cannot be read', () => {
     const past: PastOrder = { ...order, chefChange: { at: '2026-11-25T15:00:00Z', by: 'Luis', before: { deliveryDate: '2026-11-26', note: '', lines: [], requests: [] } }, confirmedAt: '2026-11-25T17:00:00Z' }
     expect(said({ ...past }).includes('changed Luis')).toBe(true)

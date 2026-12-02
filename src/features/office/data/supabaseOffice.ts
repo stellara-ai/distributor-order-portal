@@ -83,9 +83,9 @@ const priceListSummaries = z.array(
 )
 const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean() })
 const clientSettings = z.object({
-  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), allowances: flags }),
+  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), allowances: flags }),
   client: z.object({ clientSigns: z.boolean().nullable() }),
-  locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), allowances: flags.partial() })),
+  locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), everyone: z.boolean().nullable(), allowances: flags.partial() })),
 })
 const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), prices: z.record(z.string(), z.number()) })
 const photoRequestRows = z.array(
@@ -270,8 +270,8 @@ export function createSupabaseOffice(): OfficeSource {
     async saveClientSettings(clientId, clientSigns) {
       await callUseCase('settings', 'saveClientSettings', { clientId, clientSigns })
     },
-    async saveLocationSettings(locationId, seesChanges, allowances) {
-      await callUseCase('settings', 'saveLocationSettings', { locationId, seesChanges, allowances })
+    async saveLocationSettings(locationId, own) {
+      await callUseCase('settings', 'saveLocationSettings', { locationId, ...own })
     },
     listPriceLists: async () => priceListSummaries.parse(await callUseCase('settings', 'listPriceLists', {})),
     getPriceList: async (id) => priceListDetail.parse(await callUseCase('settings', 'priceListDetail', { id })),

@@ -36,6 +36,9 @@ const { dateTime } = useFormat()
           <span class="block [overflow-wrap:anywhere]" :class="notification.read ? 'font-normal' : 'font-semibold'">
             <span v-if="!notification.read" class="sr-only">{{ t('notifications.unread') }} </span>{{ notification.title }}
           </span>
+          <span v-if="notification.place" class="mt-0.5 flex items-center gap-1 text-sm font-semibold [overflow-wrap:anywhere]">
+            <AppIcon name="pin" :size="16" class="shrink-0" />{{ notification.place }}
+          </span>
           <span class="mt-0.5 block text-sm whitespace-pre-line text-muted [overflow-wrap:anywhere]">{{ notification.body }}</span>
           <span class="tabular mt-1 block text-xs text-muted">{{ dateTime(notification.createdAt) }}</span>
         </span>

@@ -41,9 +41,7 @@ const history = useHistoryQuery(order.locationId)
 const { region } = useRegion(order.session, history)
 const failed = computed(() => region.value.state === 'error')
 const desk = useDesk()
-
-// Back returns to the list the chef came from.
-const backTo = useListBefore()
+const backTo = useListBefore() // Back returns to the list the chef came from.
 
 const showOlder = ref(false)
 const pending = ref<PastOrder>()
@@ -51,7 +49,7 @@ const confirm = useTemplateRef('confirm')
 
 const orders = computed(() => history.data.value ?? [])
 const today = computed(() => order.session.data.value?.today)
-const { asked, open, marked, toggle } = useAskedOrder({ orders, today, showOlder })
+const { asked, open, marked, toggle, missing } = useAskedOrder({ orders, today, showOlder, loaded: computed(() => history.isSuccess.value), locationId: order.locationId, setLocation: order.setLocation })
 const split = computed(() => (today.value ? splitHistory(orders.value, today.value, { showOlder: showOlder.value }) : undefined))
 const { drawerOrder, shownOrder } = useStillShown(orders, open)
 const drawer = useTemplateRef<InstanceType<typeof PastOrderDrawer>>('drawer')
@@ -160,6 +158,7 @@ function apply(past: PastOrder) {
     :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
   >
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
+    <p v-if="missing" role="status" class="mx-4 mt-3 rounded-lg bg-well px-4 py-3 desk:mx-0">{{ t('order.unavailable', { reference: missing }) }}</p>
     <ListStatus v-if="region.state === 'loading' || failed || !split" :failed="failed" @retry="retry" />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
     <div v-else>
@@ -217,8 +216,7 @@ function apply(past: PastOrder) {
 
     <ReplaceOrderDialog ref="confirm" :product-count="order.summary.value.productCount" @replace="pending && apply(pending)" />
     <PastOrderDrawer
-      v-if="shownOrder"
-      ref="drawer"
+      v-if="shownOrder" ref="drawer"
       v-bind="offers(shownOrder)"
       @close="closeDrawer"
       @change="change(shownOrder)"

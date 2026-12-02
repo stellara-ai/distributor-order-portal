@@ -184,7 +184,7 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
     <ClientForm ref="clientForm" :finder="finder" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
     <LocationForm ref="locationForm" :lists="lists" :finder="finder" :saving="change.isPending.value || assign.isPending.value" :error="error" @save="saveLocation">
       <template #settings>
-        <LocationSettings v-if="own.data.value && ownLocation" :defaults="own.data.value.defaults" :own="ownLocation" :saving="saveOwn.isPending.value" :error="ownError" @change="(seesChanges, allowances) => openedLocation && keepOwn({ locationId: openedLocation, seesChanges, allowances })" />
+        <LocationSettings v-if="own.data.value && ownLocation" :defaults="own.data.value.defaults" :own="ownLocation" :saving="saveOwn.isPending.value" :error="ownError" @change="(answers) => openedLocation && keepOwn({ locationId: openedLocation, ...answers })" />
       </template>
     </LocationForm>
     <SheetDialog ref="listSheet" :title="t('businessSettings.prices.list')">

@@ -16,6 +16,8 @@ export interface OrderingSource {
   getCatalog(locationId: string): Promise<Catalog>
   getUsual(locationId: string): Promise<UsualLine[]>
   getHistory(locationId: string): Promise<PastOrder[]>
+  /** Which of this person's locations an order is for, by its number; null when it is none of theirs. */
+  locationOfOrder(reference: string): Promise<string | null>
   /** A link to a signature, good for a while. */
   signatureLink(path: string): Promise<string>
   /** The order's recorded steps as this person may read them; null where none are kept (the prototype). */

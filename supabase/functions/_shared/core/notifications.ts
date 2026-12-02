@@ -75,6 +75,8 @@ export interface Person {
   language: Language
   email: string
   phone: string | null
+  /** A customer with more than one location: their notices name the order's. */
+  manyPlaces?: boolean
 }
 
 /** A place a location's chef notifications also go, with its own language. */
@@ -88,7 +90,7 @@ export interface Audience {
   event: NotificationEvent
   /** Who did the step: never told of their own step. */
   actorMembershipId: string | null
-  /** For an office event, the office; for a chef event, the person who placed the order (when still a member). */
+  /** For an office event, the office; for a chef event, the person who placed the order, or everyone at the location where it says so (each while they may open it). */
   people: readonly Person[]
   /** A chef event's location addresses. */
   addresses: readonly LocationAddress[]
@@ -108,6 +110,8 @@ export interface Recipient {
   address?: string
   channel: Channel
   language: Language
+  /** Their notice names the order's location: they have more than one. */
+  manyPlaces?: boolean
 }
 
 /** A chef event is heard only where the business allows it: the location's answer, else the business's, else yes. */
@@ -196,7 +200,7 @@ export function recipientsOf(audience: Audience): Recipient[] {
       if (!channelOn(person, event, channel, audience.businessDefaults, audience.preferences)) continue
       const address = where(person, channel)
       if (address === null || address === '') continue
-      add({ membershipId: person.membershipId, ...(address ? { address } : {}), channel, language: person.language })
+      add({ membershipId: person.membershipId, ...(address ? { address } : {}), channel, language: person.language, ...(person.manyPlaces ? { manyPlaces: true } : {}) })
     }
   }
   if (isChefEvent(event)) {

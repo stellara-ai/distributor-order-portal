@@ -12,6 +12,12 @@ export function matchesSearch(product: { name: LocalizedText }, query: string): 
   return words.every((word) => haystack.includes(word))
 }
 
+/** Whether every word typed starts a word of the name: "rom" starts Romaine; "mana" only sits inside "romana". */
+export function matchesWordStart(product: { name: LocalizedText }, query: string): boolean {
+  const typed = foldText(query).split(/\s+/).filter(Boolean)
+  const words = foldText(`${product.name.en} ${product.name.es}`).split(/[^\p{L}\p{N}]+/u).filter(Boolean)
+  return typed.every((word) => words.some((candidate) => candidate.startsWith(word)))
+}
 
 /** How many letters may be wrong: none in a short word, where any other word is near. */
 function allowedErrors(word: string): number {
@@ -46,7 +52,8 @@ function errorsToward(typed: string, word: string): number {
   return Math.min(...last)
 }
 
-const CLOSE_MATCHES = 5
+/** Few enough to stay above a phone's keyboard with the way to ask the office under them. */
+const CLOSE_MATCHES = 3
 
 /**
  * For a search that found nothing: the products it may have meant, nearest first, where

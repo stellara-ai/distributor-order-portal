@@ -11,9 +11,9 @@ import type { ClientSettingsStore } from '../use-cases/clientSettings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const businessRow = z.object({ client_signing: z.boolean(), client_sees_changes: z.boolean() })
+const businessRow = z.object({ client_signing: z.boolean(), client_sees_changes: z.boolean(), client_notify_everyone: z.boolean() })
 const clientRow = z.object({ client_signing: z.boolean().nullable() }).nullable()
-const locationRows = z.array(z.object({ id: z.string(), client_sees_changes: z.boolean().nullable() }))
+const locationRows = z.array(z.object({ id: z.string(), client_sees_changes: z.boolean().nullable(), client_notify_everyone: z.boolean().nullable() }))
 const allowanceRows = z.array(z.object({ location_id: z.string().nullable(), event: z.string(), allowed: z.boolean() }))
 const isChefEvent = (event: string): event is ChefEvent => (chefEvents as readonly string[]).includes(event)
 
@@ -32,8 +32,8 @@ export function createClientSettingsStore({ asPerson, asServer, userId, via }: {
       const found = rowsOf('the client', clientRow, await asPerson.from('clients').select('client_signing').eq('business_id', id).eq('id', clientId).maybeSingle())
       if (!found) return undefined
       const [place, locations] = await Promise.all([
-        asPerson.from('businesses').select('client_signing, client_sees_changes').eq('id', id).single(),
-        asPerson.from('locations').select('id, client_sees_changes').eq('client_id', clientId).order('name'),
+        asPerson.from('businesses').select('client_signing, client_sees_changes, client_notify_everyone').eq('id', id).single(),
+        asPerson.from('locations').select('id, client_sees_changes, client_notify_everyone').eq('client_id', clientId).order('name'),
       ])
       const own = rowsOf('the locations', locationRows, locations)
       // The server reads the allowances: they belong to the business's settings, not to any one person.
@@ -41,11 +41,12 @@ export function createClientSettingsStore({ asPerson, asServer, userId, via }: {
       const usual = rowsOf('the business', businessRow, place)
       const defaults = Object.fromEntries(chefEvents.map((event) => [event, allowances.find((row) => row.location_id === null && row.event === event)?.allowed ?? true])) as Record<ChefEvent, boolean>
       return {
-        defaults: { clientSigns: usual.client_signing, seesChanges: usual.client_sees_changes, allowances: defaults },
+        defaults: { clientSigns: usual.client_signing, seesChanges: usual.client_sees_changes, everyone: usual.client_notify_everyone, allowances: defaults },
         client: { clientSigns: found.client_signing },
         locations: own.map((location) => ({
           id: location.id,
           seesChanges: location.client_sees_changes,
+          everyone: location.client_notify_everyone,
           allowances: Object.fromEntries(allowances.filter((row) => row.location_id === location.id && isChefEvent(row.event)).map((row) => [row.event, row.allowed])),
         })),
       }
@@ -53,8 +54,8 @@ export function createClientSettingsStore({ asPerson, asServer, userId, via }: {
     async saveClient(clientId, clientSigns) {
       savedBy('Saving the client’s settings', await asServer.rpc('save_client_settings', { ...(await who()), p_client: clientId, p_client_signs: clientSigns }))
     },
-    async saveLocation(locationId, seesChanges, allowances) {
-      savedBy('Saving the location’s settings', await asServer.rpc('save_location_settings', { ...(await who()), p_location: locationId, p_sees_changes: seesChanges, p_allowances: allowances }))
+    async saveLocation(locationId, { seesChanges, everyone, allowances }) {
+      savedBy('Saving the location’s settings', await asServer.rpc('save_location_settings', { ...(await who()), p_location: locationId, p_sees_changes: seesChanges, p_everyone: everyone, p_allowances: allowances }))
     },
   }
 }
