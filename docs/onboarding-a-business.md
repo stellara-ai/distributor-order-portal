@@ -197,7 +197,9 @@ LAMO: box added and inquiry email live (2026-12-01); the first version tested wi
 A business on the base package may use Stellara's own WhatsApp number until it has its own; its
 customers then see "Stellara" as the sender.
 
-LAMO: not started.
+LAMO: started 2026-12-01 with the texting number, Votel only; lessons in `docs/votel/whatsapp.md`.
+The portfolio is created by the business's owner with their own real Facebook profile, never a
+profile made up for the business.
 
 ---
 
