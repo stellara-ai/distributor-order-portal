@@ -31,9 +31,10 @@ function keyBytes(key: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
+/** This device's subscription, if it has one. Never waits for a service worker that is not there (the dev server has none). */
 async function subscription(): Promise<PushSubscription | null> {
-  const registration = await navigator.serviceWorker.ready
-  return registration.pushManager.getSubscription()
+  const registration = await navigator.serviceWorker.getRegistration()
+  return (await registration?.pushManager.getSubscription()) ?? null
 }
 
 export async function deviceAlerts(): Promise<DeviceAlerts> {
@@ -62,4 +63,22 @@ export async function turnOffAlerts(): Promise<DeviceAlerts> {
     await found.unsubscribe()
   }
   return deviceAlerts()
+}
+
+/**
+ * On signing out: this device stops getting the person's alerts, as production apps do, so a
+ * shared phone never shows the last person's. The server forgets it (given a moment, never holding
+ * up the sign-out); the subscription is cancelled either way, so its push service refuses any
+ * alert still sent to it and the worker forgets it then. Never fails.
+ */
+export async function forgetThisDevice(): Promise<void> {
+  try {
+    const found = supported() ? await subscription() : null
+    if (!found) return
+    const told = callUseCase('notifications', 'removePushDevice', { endpoint: found.endpoint })
+    await Promise.race([told, new Promise((settle) => setTimeout(settle, 3000))]).catch((error: unknown) => console.warn('Forgetting this device for alerts failed', error))
+    await found.unsubscribe()
+  } catch (error) {
+    console.warn('Turning alerts off on signing out failed', error)
+  }
 }

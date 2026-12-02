@@ -9,7 +9,7 @@ import { createAccount } from '../account'
 
 const screen = { render: () => null }
 
-async function signedIn(signOut: () => Promise<void>) {
+async function signedIn(signOut: () => Promise<void>, forgetDevice?: () => Promise<void>) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -19,7 +19,7 @@ async function signedIn(signOut: () => Promise<void>) {
   })
   await router.push('/order')
   useSessionStore().set({ id: 'ana', email: 'ana@example.com' })
-  return { router, account: createAccount(router, { signOut } as Partial<SessionSource> as SessionSource) }
+  return { router, account: createAccount(router, { signOut } as Partial<SessionSource> as SessionSource, forgetDevice) }
 }
 
 describe('signing out', () => {
@@ -41,5 +41,18 @@ describe('signing out', () => {
     useDraftStore().setQuantity('kitchen', 'milk', 1000)
     await expect(account.signOut()).rejects.toThrow('storage')
     expect([account.email.value, account.unsent.value]).toEqual(['ana@example.com', 1])
+  })
+
+  it('turns this device’s app alerts off first, while still signed in, and signs out even when that fails', async () => {
+    const order: string[] = []
+    const { account } = await signedIn(
+      async () => void order.push('sign out'),
+      async () => {
+        order.push('forget device')
+        throw new Error('offline')
+      },
+    )
+    await account.signOut()
+    expect(order).toEqual(['forget device', 'sign out'])
   })
 })

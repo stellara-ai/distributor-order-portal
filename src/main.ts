@@ -20,7 +20,7 @@ import { notificationChoicesKey, smsWelcomeKey } from './shared/notificationChoi
 import { createSupabaseDriving, drivingSourceKey } from './features/driving'
 import { createSupabaseOffice, officeSourceKey } from './features/office'
 import { createSupabaseOrdering, orderingSourceKey } from './features/ordering'
-import { createSupabaseNotifications, NotificationBell, NotificationChoices, notificationsSourceKey, SmsWelcome, saveMyLanguage } from './features/notifications'
+import { createSupabaseNotifications, forgetThisDevice, NotificationBell, NotificationChoices, notificationsSourceKey, SmsWelcome, saveMyLanguage } from './features/notifications'
 import { createSupabaseSession, sessionSourceKey } from './features/session'
 import { createSupabaseSigning, signingSourceKey } from './features/signing'
 
@@ -48,7 +48,7 @@ if (!demo) {
   app.provide(officeSourceKey, createSupabaseOffice())
   app.provide(signingSourceKey, createSupabaseSigning())
   app.provide(drivingSourceKey, createSupabaseDriving())
-  app.provide(accountKey, createAccount(router, session))
+  app.provide(accountKey, createAccount(router, session, forgetThisDevice))
   app.provide(notificationsSourceKey, createSupabaseNotifications())
   app.provide(notificationBellKey, NotificationBell)
   app.provide(notificationChoicesKey, NotificationChoices)
