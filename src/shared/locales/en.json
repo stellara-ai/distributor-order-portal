@@ -1254,7 +1254,7 @@
     },
     "notices": {
       "email": "Email",
-      "push": "Phone alerts",
+      "push": "App alerts",
       "sms": "Texts",
       "whatsapp": "WhatsApp",
       "soon": "Not sending yet",
@@ -1291,11 +1291,11 @@
     "choices": {
       "title": "Notifications",
       "failed": "Not saved. Try again.",
-      "lockedHint": "The app always shows the office's notifications.",
+      "lockedHint": "The app always keeps your notifications.",
       "channels": {
         "in_app": "App",
         "email": "Email",
-        "push": "Phone",
+        "push": "Alerts",
         "sms": "Text",
         "whatsapp": "WhatsApp"
       },

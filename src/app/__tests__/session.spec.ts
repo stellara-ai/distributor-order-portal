@@ -7,7 +7,7 @@ import { readyRoles, type ReadyRole } from '@core/permissions'
 
 import type { SessionSource } from '@/features/session'
 import { isDemo } from '../demo'
-import { guard } from '../session'
+import { guard, sameOrderElsewhere } from '../session'
 
 type User = Awaited<ReturnType<SessionSource['currentUser']>>
 const ana = { id: 'ana', email: 'ana@example.com' }
@@ -146,5 +146,21 @@ describe('the demo', () => {
     expect(router.currentRoute.value.path).toBe('/')
     await router.push('/office/settings/clients/x')
     expect(router.currentRoute.value.path).toBe('/office/settings/clients/x')
+  })
+})
+
+describe('an order’s link for the other side', () => {
+  it('takes the office from a customer’s link to its own page for the order', () => {
+    expect(sameOrderElsewhere({ name: 'order-history', params: {}, query: { order: '1050' } }, ['office.open'])).toEqual({ name: 'office-order', params: { reference: '1050' } })
+  })
+
+  it('takes a customer from the office’s link to their own history of the order', () => {
+    expect(sameOrderElsewhere({ name: 'office-order', params: { reference: '1050' }, query: {} }, ['order.open'])).toEqual({ name: 'order-history', query: { order: '1050' } })
+  })
+
+  it('sends anyone else home', () => {
+    expect(sameOrderElsewhere({ name: 'order-history', params: {}, query: { order: '1050' } }, ['drive.open'])).toBeUndefined()
+    expect(sameOrderElsewhere({ name: 'order-history', params: {}, query: {} }, ['office.open'])).toBeUndefined()
+    expect(sameOrderElsewhere({ name: 'office-settings', params: {}, query: {} }, ['order.open'])).toBeUndefined()
   })
 })

@@ -1254,7 +1254,7 @@
     },
     "notices": {
       "email": "Correo",
-      "push": "Alertas",
+      "push": "Alertas de la app",
       "sms": "Textos",
       "whatsapp": "WhatsApp",
       "soon": "Aún no envía",
@@ -1291,11 +1291,11 @@
     "choices": {
       "title": "Avisos",
       "failed": "No se guardó. Intente de nuevo.",
-      "lockedHint": "La app siempre muestra los avisos de la oficina.",
+      "lockedHint": "La app siempre guarda sus avisos.",
       "channels": {
         "in_app": "App",
         "email": "Correo",
-        "push": "Teléfono",
+        "push": "Alertas",
         "sms": "Texto",
         "whatsapp": "WhatsApp"
       },

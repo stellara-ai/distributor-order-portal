@@ -12,17 +12,16 @@ import InstallHelp from './InstallHelp.vue'
  * Helps a link land in the installed app. An iPhone or iPad always opens links in the browser, and
  * its browser cannot tell whether the app is installed (the two keep separate storage), so there it
  * says how to open the app from the home screen, or add it. Where the browser offers its own install
- * box (Chrome, Edge, Android), it offers to install. Never inside the installed app. Closed, it stays
- * away on this device for 30 days. In the person's language, with the business's own app name.
+ * box (Chrome, Edge, Android), it offers to install. Never inside the installed app. Closed, it never
+ * shows again on this device. In the person's language, with the business's own app name.
  */
 const KEY = 'install-banner-closed'
-const QUIET_MS = 30 * 86_400_000
 
 const { t } = useI18n()
 const install = useInstall()
 const help = useTemplateRef('help')
 const closedAt = ref(readStored(KEY, z.number()))
-const quiet = computed(() => closedAt.value !== undefined && Date.now() - closedAt.value < QUIET_MS)
+const quiet = computed(() => closedAt.value !== undefined)
 
 const kind = computed<'open' | 'offer' | undefined>(() => {
   if (install.installed.value || quiet.value) return undefined

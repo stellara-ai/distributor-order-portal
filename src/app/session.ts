@@ -1,5 +1,5 @@
 import { watch } from 'vue'
-import type { Router } from 'vue-router'
+import type { RouteLocationNamedRaw, Router } from 'vue-router'
 
 import { mayOpen, type Permission } from '@core/permissions'
 
@@ -10,6 +10,19 @@ import { type SessionSource, useSessionStore } from '@/features/session'
  * not public, and each person to the screens their permissions open: a driver never opens the office's.
  * The server checks every read and change again; this only keeps people where they belong.
  */
+/**
+ * An order's link for the other side, opened by someone who cannot open that side: the same order
+ * where they can. The office opening a customer's link (or someone testing with their own inbox)
+ * lands on the office's page for it; a customer opening the office's, on their own history of it.
+ */
+export function sameOrderElsewhere(to: { name?: unknown; params: Record<string, unknown>; query: Record<string, unknown> }, mine: readonly Permission[]): RouteLocationNamedRaw | undefined {
+  const reference = to.name === 'order-history' ? to.query.order : to.name === 'office-order' ? to.params.reference : undefined
+  if (typeof reference !== 'string' || reference === '') return undefined
+  if (to.name === 'order-history' && mayOpen(mine, 'orders')) return { name: 'office-order', params: { reference } }
+  if (to.name === 'office-order' && mayOpen(mine, 'ordering')) return { name: 'order-history', query: { order: reference } }
+  return undefined
+}
+
 export function guard(router: Router, source: SessionSource, forget: () => void): void {
   const session = useSessionStore()
   /** The signed-in person's permissions, in every business, read once per person. */
@@ -53,7 +66,7 @@ export function guard(router: Router, source: SessionSource, forget: () => void)
     const wanted = to.matched.map((record) => record.meta.opens).filter((parts) => parts !== undefined)
     if (session.user && wanted.length > 0) {
       const mine = await rolesOf()
-      if (mine && !wanted.every((parts) => parts.some((part) => mayOpen(mine, part)))) return { name: 'home', replace: true }
+      if (mine && !wanted.every((parts) => parts.some((part) => mayOpen(mine, part)))) return { ...(sameOrderElsewhere(to, mine) ?? { name: 'home' }), replace: true }
       const needs = to.matched.map((record) => record.meta.needs).filter((permission) => permission !== undefined)
       if (mine && !needs.every((permission) => mine.includes(permission))) return { name: 'home', replace: true }
     }
