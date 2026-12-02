@@ -16,6 +16,7 @@ Multi-tenant ordering, invoicing and delivery-confirmation app for wholesale dis
 10. `docs/proven-options.md` lists each stack choice and how far it has been proven. It is the reference for starting future apps.
 11. `docs/poc-reference.md` maps each feature to the proof-of-concept file that already solved it, and lists the differences still to settle. Read it before building any feature it names.
 12. `docs/poc-spec-input.md` and `docs/poc-stack-notes.md` are the proof of concept's product decisions and lab notes. They are inputs, not the spec of record.
+13. `docs/onboarding-a-business.md` is the checklist for setting up a new business: Votel sub-account, domain and email, the import, texting registration, WhatsApp, support email and go-live, with LAMO's state at each step.
 
 If the docs disagree, the roadmap wins on scope and order, the spec wins on behavior. Raise the conflict instead of guessing.
 

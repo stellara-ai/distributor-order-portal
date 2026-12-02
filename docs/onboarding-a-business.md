@@ -1,0 +1,199 @@
+# Onboarding a new business
+
+Everything a new distributor needs before its customers can order, in the order it is done, learned
+from setting up LAMO Distributor (2026-11 to 2026-12). Each step says who does it, what it needs, and
+LAMO's state. Steps marked **owner** need the owner's own sign-in, keys, money or approval; the
+assistant prepares everything around them.
+
+Later, the setup guide in the app (roadmap D) walks the business itself through steps 6 and 7.
+
+---
+
+## 0. Already in place, once for every business (Stellara)
+
+| Piece | Where | Notes |
+|---|---|---|
+| Supabase project | `muxifcsxzmblilooptbx` (staging) | One project serves every business; each row carries `business_id`. Go-live uses a fresh production project (step 10). |
+| Google Cloud project "Order Portal" | `order-portal-516402`, Stellara's Google account | One API key, "Order Portal server (Places)", restricted to Places API (New) and Address Validation, kept as the Supabase secret `GOOGLE_PLACES_KEY`. Daily caps in the database keep all businesses inside Google's free amounts (300 suggestions, 300 picks, 160 checks a day). Nothing per business. |
+| Votel agency account | Stellara (Kerwin Londono) | Holds the snapshot **Distribution · Order Portal** (the product photo agent and every later service workflow), built and changed only here. |
+| Terms of Use and Privacy Policy | `/legal/terms.html`, `/legal/privacy.html` on each portal | Operator Stellara AI LLC; approved by the owner's lawyer 2026-12-01. Same pages for every business. |
+
+---
+
+## 1. Gather from the business
+
+| What | Why | Where LAMO's came from |
+|---|---|---|
+| Legal name, exactly as registered | 10DLC brand; must match the IRS record | Florida Sunbiz: **LAMO DISTRIBUTOR CORP.** (with the period) |
+| EIN and legal form | 10DLC brand | Sunbiz lists the FEI/EIN on a Florida corporation's public record (search.sunbiz.org, by entity name). LAMO: Florida Profit Corporation, so "Private company" |
+| Registered address | 10DLC brand; invoices | Sunbiz "Principal Address" |
+| Owner or contact person, email and phone | Votel sub-account, GoDaddy, 10DLC contact | Olga Martinez |
+| Website, live and showing the business's name | 10DLC (carriers open it) | lamodistributor.com. Must not use the words "lead(s)", "APR", "interest rate", "SEO" as visible text |
+| Domain registrar access | DNS for the portal and email | GoDaddy, by **delegate access** to Olga's account |
+| Logo, wordmark, app icon, colors | Branding (Negocio → Marca) | Supplied, then set in the app |
+| Product list with item codes, units, Spanish names, prices | Import | Spreadsheets in `inputs/` (never committed) |
+| Clients, their locations and who orders at each | Import and Clientes | Order sheets and invoices |
+| Past invoices and the last invoice number | Import; numbering continues after it | Three months of invoices |
+| Delivery days, times and cutoff | Entregas | Asked |
+| Printers' email addresses | Impresoras (printing by email) | Brother printer |
+
+---
+
+## 2. Votel sub-account (owner, in the agency account)
+
+1. Create the sub-account for the business, owned by its contact person.
+2. **Apply the snapshot** "Distribution · Order Portal", so the business has its own copy of every
+   service workflow (product photos today) and pays for its own use.
+3. **Add funds** to the sub-account's wallet. Image generation, texting and the 10DLC fees are paid
+   from it. Votel shows "needs funds" across the top until then.
+4. Make an **API key** in the sub-account with the Admin role. The owner types it into Supabase's
+   secrets for the email sender (never pasted into a chat).
+
+LAMO: done; account `7d0a8255…` (shown as Olga Martinez). Wallet: **needs funds** (2026-12-01).
+
+---
+
+## 3. Domain, email sending and hosting
+
+**Email sending** (sign-in codes and notices come from the business's own domain)
+
+1. In the sub-account, connect the business's root domain as an email domain and add the records it
+   gives at the registrar (SPF `include:mailgun.org`, DKIM and the rest).
+2. Create the sender **`portal@<domain>`**, named as the business, with a reply-to the office reads.
+   Nothing arrives at `portal@`.
+
+**The portal's address**
+
+1. In the sub-account: Websites, New Website, named "<Business> Portal", storage region NY.
+2. Add the custom domain **`portal.<domain>`**; add the CNAME Votel shows at the registrar.
+3. Record the host in the database (`business_domains`): notices link to it and the app's install
+   name comes from it.
+4. Keep the site's storage password in the owner's Mac Keychain (service `<business>-portal-storage`);
+   `scripts/upload-dist.sh` reads it from there.
+5. Every upload also puts a copy of `index.html` at `bunnycdn_errors/404.html`, so inner pages load.
+
+LAMO: all done 2026-11-25 (`portal@lamodistributor.com`, portal.lamodistributor.com, site
+`8c1cb879…`).
+
+**Receiving email** (a support address the business answers): see step 8.
+
+---
+
+## 4. The business in the app
+
+1. Create the business and its settings (one Stellara tool until the first resale).
+2. **Import** its records: `node --experimental-transform-types scripts/import-business.ts inputs
+   --check`, then `--apply` (safe to run again). Anything unclear comes in flagged for the office.
+3. Negocio, in order: Datos, Marca, Facturas (numbering continues after the last invoice), Entregas,
+   Usuarios (the office), Roles, Clientes (each client, locations, people; price list), Rutas,
+   Productos (item codes; 38 of LAMO's still lack one), Precios, Impresoras.
+4. Invite the office and the customers' people; they sign in by emailed code.
+
+LAMO: done on staging; test people and a Test Printer exist only there (step 10).
+
+---
+
+## 5. Product photos (optional)
+
+Generated through the snapshot's photo workflow in the business's own sub-account, about $0.25 each,
+paid from its wallet. Products without a photo can be generated from Productos.
+
+---
+
+## 6. Texting: phone number and 10DLC registration (owner submits and pays)
+
+US carriers block texts from numbers whose business is not registered. Register **the business's
+own brand** from its own sub-account; never send its customers' texts through Stellara's campaign
+(carriers can suspend a campaign whose texts don't match its brand, which would stop texting for
+every business on it).
+
+**Before submitting, these must exist** (carriers open the pages while vetting):
+
+- [ ] The Privacy page carries the carriers' texting clause: no mobile information is shared with
+      third parties or affiliates for marketing or promotional purposes, and texting opt-in data and
+      consent are not shared with any third party. *(To add; needs the owner's and lawyer's OK.)*
+- [ ] A public opt-in page, `portal.<domain>/sms`: mobile number, a checkbox **not ticked in
+      advance** for order texts, a **separate** unticked one for marketing, and Privacy and Terms
+      links in its footer. *(To build.)*
+- [ ] The same two boxes in the app, under Avisos. *(To build.)*
+- [ ] Funds in the sub-account's wallet.
+
+**Steps** (Votel: Settings → Phone)
+
+1. **Buy a number** (Buy Numbers), local to the business. LAMO: **+1 786-744-7928**, routed to Olga.
+2. **SMS/10DLC → Create your brand.** Five steps, saved as a draft as you go:
+   1. *Company Info:* legal name exactly as registered; DBA (the name customers know); website;
+      legal form; EIN.
+   2. *Brand Address:* industry (LAMO: **Retail and Consumer Products**; not Transportation or
+      Logistics, which reads as a shipping company); contact; support email and phone (use the new
+      texting number, which someone answers); registered address.
+   3. *Use Case:* plan name; **Low Volume Mixed** ($1.50 a month, up to 2,000 texts a day); up to five
+      use cases (LAMO: 2FA, Account Notification, Delivery Notification, Marketing, Customer Care);
+      one sample message per use case, each with "Reply STOP to opt out"; links only to the
+      portal's address, exactly as written in the samples.
+   4. *User Consent:* Privacy and Terms URLs; how people opt in (the `/sms` page and Avisos, unticked
+      boxes, marketing separate, texting START); keywords (opt in `START,YES,UNSTOP`; opt out
+      `STOP,STOPALL,UNSUBSCRIBE,CANCEL,END,QUIT`; help `HELP,INFO`); the opt-in, opt-out and help
+      replies, each starting with the brand name.
+   5. *Checkout:* the fees, from the wallet. **Owner submits.**
+3. Approval: most take 1 to 3 business days. Then link the number to the plan and send a test text.
+
+LAMO: number bought; brand and plan drafted through step 4 (2026-12-01); **not submitted**, waiting
+on the four items above.
+
+---
+
+## 7. WhatsApp (owner)
+
+1. Settings → Labs: turn on **Social Inbox** and **WhatsApp Business** (Votel calls it beta).
+2. Settings → Integrations → Social Media → Add Social Media Account → WhatsApp.
+3. Choose whether the number stays in the WhatsApp Business app too (scan a QR code from the phone),
+   or is used only in Votel (it must not be active in any WhatsApp app).
+4. Complete Meta's sign-up: a Meta Business account and business verification.
+5. Business-started messages (notices, reminders) need templates Meta approves; how Votel handles
+   them is not yet verified.
+
+A business on the base package may use Stellara's own WhatsApp number until it has its own; its
+customers then see "Stellara" as the sender.
+
+LAMO: not started.
+
+---
+
+## 8. A support email address (owner approves DNS)
+
+A business domain with no mail service receives nothing (LAMO's had no MX record). Votel can be the
+inbox:
+
+1. In the sub-account, open the connected email domain and turn on **receive email on this domain**;
+   add the MX records it shows at the registrar. They take over all incoming mail for the domain, so
+   only do this when the business has no other email service on it.
+2. Create the mailbox **`support@<domain>`**; mail to it lands in Votel's Conversations with texts
+   and WhatsApp.
+3. To keep a copy in the owner's own inbox: a workflow with the **Inbound email** trigger and a
+   **Send Email** step to that address.
+4. Use `support@` as the 10DLC support email and in the texting help reply. Keep `orders@` separate:
+   it is read as orders when ordering by email is built.
+
+GoDaddy offers no free forwarding; it sells email plans. ImprovMX is a free alternative if Votel is
+not wanted.
+
+LAMO: not started; the 10DLC draft still names lamodistributor@gmail.com.
+
+---
+
+## 9. Sign in with Google (later)
+
+In the same Google Cloud project: configure the OAuth consent screen (app name, support email, the
+portal's domain), create an OAuth client for Supabase Auth's Google provider, and publish the app for
+outside users. Not started.
+
+---
+
+## 10. Go-live
+
+1. A fresh production Supabase project; migrations replayed; the import run again with the invoices
+   since the first import.
+2. Invoice numbering continues after the business's last real invoice.
+3. Leave out the test people and the Test Printer.
+4. Confirm the business's real delivery hours and how long records are kept.
