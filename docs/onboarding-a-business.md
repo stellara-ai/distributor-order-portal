@@ -125,7 +125,11 @@ every business on it).
       screen with the number the office keeps for them filled in. *(Live 2026-12-01.)*
 - [ ] If the business's own website has a form asking for a phone number, its opt-in box
       (section 6b). Carriers reject a campaign whose website collects numbers with no consent words.
-- [ ] Funds in the sub-account's wallet, unless its plan includes texting: on the "Internal – Free (All Features)" plan the 10DLC review, the number and texts are included at $0, and the wallet cannot take a card while the agency is signed in as the sub-account (2026-12-01).
+- [ ] Money for the fees. Even on the "Internal – Free (All Features)" plan, Checkout charged LAMO
+      **$9** on submitting (2026-12-02): $4.50 brand registration and $4.50 for the plan's first
+      3 months; then $1.50 a month, plus **$15 per carrier review**, charged when the plan goes to
+      the carriers and again for each resubmission. The earlier note that the plan made texting $0
+      was wrong. The sub-account's wallet cannot take a card while the agency is signed in as it.
 
 **Steps** (Votel: Settings → Phone)
 
@@ -144,11 +148,14 @@ every business on it).
       boxes, marketing separate, texting START); keywords (opt in `START,YES,UNSTOP`; opt out
       `STOP,STOPALL,UNSUBSCRIBE,CANCEL,END,QUIT`; help `HELP,INFO`); the opt-in, opt-out and help
       replies, each starting with the brand name.
-   5. *Checkout:* the fees, from the wallet. **Owner submits.**
-3. Approval: most take 1 to 3 business days. Then link the number to the plan and send a test text.
+   5. *Checkout:* tick the charge agreement, then Create Plan. **Owner submits.** After step 4,
+      reread the opt-in description against the live pages: reviewers compare them word for word.
+3. Approval: first Votel's own compliance review, then the carriers; Votel says most take 1 to 3
+   business days. Ask Votel support if the compliance review passes 2 business days. Then link the number to the plan and send a test text.
 
 LAMO: number bought; brand and plan drafted through step 4 (2026-12-01); the items above done,
-including the website form; **step 5 not submitted yet**.
+including the website form. **Submitted 2026-12-02** ($9 charged); brand and campaign "LAMO order
+and delivery notices" in Votel's compliance review, not yet sent to the carriers.
 
 ## 6b. The business's own website: opt-in box and inquiry email (only if it has a form)
 
