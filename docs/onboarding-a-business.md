@@ -60,7 +60,10 @@ LAMO: done; account `7d0a8255…` (shown as Olga Martinez). Wallet: **needs fund
 1. In the sub-account, connect the business's root domain as an email domain and add the records it
    gives at the registrar (SPF `include:mailgun.org`, DKIM and the rest).
 2. Create the sender **`portal@<domain>`**, named as the business, with a reply-to the office reads.
-   Nothing arrives at `portal@`.
+   Nothing arrives at `portal@`. The app's emails carry the reply-to from the Supabase secret
+   `VOTEL_REPLY_TO`; LAMO's is `support@lamodistributor.com` since 2026-12-01, so replies land in the
+   Votel inbox (step 8). That secret serves every business in the project: before a second business,
+   the reply-to has to become each business's own setting.
 
 **The portal's address**
 
