@@ -185,6 +185,7 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 **Moving between screens**
 - One shared route stage moves every screen, as a phone's apps do. Each route sets `meta.depth` (a list 0, what it opens 1); screens under one tab bar share `meta.tabs` and change in place. A screen never animates its own arrival.
 - Back to a list shows the row last opened chosen and in view, kept in the URL. A checklist marks a tapped row in place, then settles it about a second after the last tap, with Undo.
+- Every list moves by keyboard: up and down through its rows, Home and End to the ends, Enter opens. A desk's menu beside its details opens the row moved to. Never while typing in a field.
 
 **Loading, errors and buttons**
 - Every data area uses the shared region pieces: a skeleton after 250 ms (at least 400 ms once shown), empty with a next step, error with Try again only when there is nothing to show; a failed refresh keeps the data under a "could not refresh" notice.
@@ -211,6 +212,7 @@ The skills are committed in this project, so a fresh clone needs no install step
 
 **Where these live in this project** (all in `src/shared`, one flat folder: exception FA-EX-004; every exception is in `docs/frontend-migration.md`, "Exceptions (approved by the owner)"):
 - Screens: `RouteStage.vue` with the rules in `routeMotion.ts`; the chosen row is `ui-chosen` (`ui-chosen-card` on a rounded card); the checklist is the `ui-list` transition in `src/assets/main.css` with the hold helper `useSettling` (in the driver's Load screen; moved to `src/shared` when a second screen needs it).
+- Lists by keyboard: `v-list-keys` (`listKeys.ts`) on the `<ul>` (or a wrapper of several), `{ follow: true }` for a desk's menu. The office's inbox and the customer's orders keep their own keys (right and left into and out of the open order).
 - Touch inputs: `SheetDialog` with `search` is the full-screen drawer (field in its `pinned` slot); `useKeepFocusedVisible` in `keepFocusedVisible.ts` is the keep-visible helper, installed once in `App.vue`. No bottom-anchored input exists yet.
 - Loading and errors: `useRegion`/`regionOf` (`region.ts`), `AsyncRegion`, `RegionNotice`, `useShownAfter`, `SkeletonShapes`, `LoadingSpinner`, `AsyncButton`, `toProblem` (`problem.ts`); shared words under `common` in the locale files. The plan and its progress: `docs/ui-states-plan.md`.
 - Sheets and bars: `SheetDialog` (bottom sheet on a phone, centered dialog wider; `header` slot), `SideDrawer` (from the right), `ConfirmSheet`; `vaul-vue` is used only inside `SheetDialog` and `SideDrawer`. `BottomActionBar` (notice slot, reserved `command` slot) and `NoticeHost` (`#notice-host`, placed by `useBottomChrome`).

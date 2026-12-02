@@ -4,6 +4,7 @@ import { RouterLink } from 'vue-router'
 
 import type { SectionId } from '@core/settings'
 import AppIcon from '@/shared/AppIcon.vue'
+import { vListKeys } from '@/shared/listKeys'
 
 /** The business's settings, one row per section: its name, how it stands in a few words, and "Needed" where setup waits on it. */
 defineProps<{ items: { id: SectionId; label: string; summary: string; needed: boolean }[]; current?: SectionId }>()
@@ -12,7 +13,7 @@ const { t } = useI18n()
 
 <template>
   <nav :aria-label="t('businessSettings.title')">
-    <ul class="ui-card divide-y divide-line overflow-hidden rounded-lg">
+    <ul v-list-keys="{ follow: current !== undefined }" class="ui-card divide-y divide-line overflow-hidden rounded-lg">
       <li v-for="item in items" :key="item.id">
         <RouterLink
           :to="{ name: 'office-settings-section', params: { section: item.id } }"

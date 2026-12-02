@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import { vListKeys } from '@/shared/listKeys'
 
 /** The business's roles, each opening its page; the one open is shown chosen. */
 defineProps<{ roles: { id: string; name: string; people: number; builtIn: boolean }[]; chosen?: string }>()
@@ -9,7 +10,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <ul class="divide-y divide-line rounded-lg border border-line">
+  <ul v-list-keys class="divide-y divide-line rounded-lg border border-line">
     <li v-for="role in roles" :key="role.id">
       <RouterLink
         :to="{ name: 'office-role', params: { roleId: role.id } }"

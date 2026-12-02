@@ -11,6 +11,7 @@ import SheetDialog from '@/shared/SheetDialog.vue'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { useRouteChange, useRoutesQuery } from '../../data/queries'
 import RouteForm from '../components/routes/RouteForm.vue'
+import { vListKeys } from '@/shared/listKeys'
 
 /**
  * Negocio, Rutas: the kitchens on no route first, as the office's to-do (every driver sees their
@@ -65,7 +66,7 @@ function place(routeId: string) {
       <section v-if="unrouted.length > 0" class="mb-4 rounded-lg bg-waiting-tint px-4 py-3">
         <h3 class="font-semibold text-waiting">{{ t('businessSettings.routes.unroutedTitle') }}{{ t('order.summary.separator') }}{{ unrouted.length }}</h3>
         <p class="text-sm text-waiting">{{ t('businessSettings.routes.unroutedHint') }}</p>
-        <ul class="mt-2 divide-y divide-waiting-edge">
+        <ul v-list-keys class="mt-2 divide-y divide-waiting-edge">
           <li v-for="location in unrouted" :key="location.id">
             <button type="button" class="pressable flex min-h-12 w-full items-center gap-3 py-1.5 text-left active:bg-tap" @click="(kitchen = location.id), placing?.open()">
               <span class="min-w-0 flex-1">
@@ -79,7 +80,7 @@ function place(routeId: string) {
       </section>
 
       <p v-if="book && book.routes.length === 0" class="mb-3 text-muted">{{ t('businessSettings.routes.empty') }}</p>
-      <ul v-else class="divide-y divide-line rounded-lg border border-line">
+      <ul v-list-keys v-else class="divide-y divide-line rounded-lg border border-line">
         <li v-for="route in book?.routes" :key="route.id">
           <RouterLink :to="{ name: 'office-route', params: { routeId: route.id } }" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap">
             <span class="min-w-0 flex-1">

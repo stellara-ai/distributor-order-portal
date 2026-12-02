@@ -12,6 +12,7 @@ import type { PrinterEdit, SettingEdit } from '../../model/settings'
 import PrinterForm from '../components/settings/PrinterForm.vue'
 import SettingChoice from '../components/settings/SettingChoice.vue'
 import SettingRow from '../components/settings/SettingRow.vue'
+import { vListKeys } from '@/shared/listKeys'
 
 /** The printers invoices are emailed to, which one is the default, and whether each invoice prints by itself when issued. */
 defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey }>()
@@ -54,7 +55,7 @@ function remove(id: string) {
       <p class="font-semibold">{{ t('businessSettings.printers.title') }}</p>
       <AsyncRegion class="mt-2" :region="region" :count="2" @retry="retry">
       <p v-if="(printers.data.value ?? []).length === 0" class="mt-1 text-muted">{{ t('businessSettings.printers.none') }}</p>
-      <ul v-else class="mt-2 divide-y divide-line rounded-lg border border-line">
+      <ul v-list-keys v-else class="mt-2 divide-y divide-line rounded-lg border border-line">
         <li v-for="printer in printers.data.value" :key="printer.id">
           <button type="button" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap" @click="(error = undefined), form?.open(printer)">
             <AppIcon name="printer" :size="20" class="text-muted" />

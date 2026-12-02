@@ -10,6 +10,7 @@ import { isNotAllowed } from '@/shared/notAllowed'
 import { useRegion } from '@/shared/region'
 import { usePriceListsQuery, useSavePriceList } from '../../data/priceQueries'
 import PriceListForm from '../components/prices/PriceListForm.vue'
+import { vListKeys } from '@/shared/listKeys'
 
 /**
  * Negocio, Precios: each price list, the one new clients start with marked, how many products it
@@ -42,7 +43,7 @@ function save(list: { id?: string; name: string; copyFrom?: string; isDefault: b
   <div class="px-4 py-3.5">
     <AsyncRegion :region="region" :count="2" @retry="retry">
       <p v-if="all.length === 0" class="mb-3 text-muted">{{ t('businessSettings.prices.none') }}</p>
-      <ul v-else class="divide-y divide-line overflow-hidden rounded-lg border border-line">
+      <ul v-list-keys v-else class="divide-y divide-line overflow-hidden rounded-lg border border-line">
         <li v-for="list in all" :key="list.id">
           <RouterLink :to="{ name: 'office-price-list', params: { listId: list.id } }" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap">
             <span class="min-w-0 flex-1">

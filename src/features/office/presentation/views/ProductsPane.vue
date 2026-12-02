@@ -18,6 +18,7 @@ import ImportSheet from '../components/products/ImportSheet.vue'
 import ProductFinder from '../components/products/ProductFinder.vue'
 import ProductForm from '../components/products/ProductForm.vue'
 import { useProductPhotos } from './useProductPhotos'
+import { vListKeys } from '@/shared/listKeys'
 
 /**
  * Negocio, Productos: every product by category, those without an item code called out until each
@@ -151,6 +152,7 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
 
       <p v-if="book && book.products.length === 0" class="mb-3 text-muted">{{ t('businessSettings.products.empty') }}</p>
       <p v-else-if="groups.length === 0" class="mb-3 text-muted">{{ t('businessSettings.products.noneShown') }}</p>
+      <div v-list-keys>
       <section v-for="group in groups" :key="group.id" class="mb-4">
         <h3 class="quiet-label mb-1.5 [overflow-wrap:anywhere]">{{ group.name }}</h3>
         <ul class="divide-y divide-line overflow-hidden rounded-lg border border-line">
@@ -174,6 +176,7 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
           </li>
         </ul>
       </section>
+      </div>
     </AsyncRegion>
 
     <button type="button" :class="[action, 'mt-1 w-full']" @click="open()"><AppIcon name="plus" :size="20" />{{ t('businessSettings.products.add') }}</button>

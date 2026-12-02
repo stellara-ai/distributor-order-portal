@@ -14,6 +14,7 @@ import { isNotAllowed } from '@/shared/notAllowed'
 import { useAddressFinder } from '../../data/addressFinder'
 import { useClientChange, useClientsQuery } from '../../data/queries'
 import ClientForm from '../components/clients/ClientForm.vue'
+import { vListKeys } from '@/shared/listKeys'
 
 /**
  * Negocio, Clientes: each client with how many locations and people it has, opening its page; a
@@ -59,7 +60,7 @@ const counts = (client: { locations: number; people: number }) =>
     </button>
     <AsyncRegion :region="region" :count="3" @retry="retry">
       <p v-if="clients.data.value?.length === 0" class="mb-3 text-muted">{{ t('businessSettings.clients.empty') }}</p>
-      <ul v-else class="divide-y divide-line rounded-lg border border-line">
+      <ul v-list-keys v-else class="divide-y divide-line rounded-lg border border-line">
         <li v-for="client in clients.data.value" :key="client.id">
           <RouterLink :to="{ name: 'office-client', params: { clientId: client.id } }" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap">
             <span class="min-w-0 flex-1">
@@ -82,7 +83,7 @@ const counts = (client: { locations: number; people: number }) =>
         <div class="px-4 pt-1 pb-3"><SearchField v-model="query" :label="t('businessSettings.clients.searchClients')" :placeholder="t('businessSettings.clients.searchClients')" /></div>
       </template>
       <p v-if="found.length === 0" class="min-h-40 px-4 py-8 text-center text-muted [overflow-wrap:anywhere]" role="status">{{ t('order.noMatches', { query: query.trim() }) }}</p>
-      <ul v-else class="min-h-40 border-t border-line pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+      <ul v-list-keys v-else class="min-h-40 border-t border-line pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <li v-for="client in found" :key="client.id" class="border-b border-line">
           <RouterLink :to="{ name: 'office-client', params: { clientId: client.id } }" class="pressable flex min-h-14 w-full items-center gap-3 px-4 py-2 hover:bg-well active:bg-well">
             <span class="min-w-0 flex-1 font-semibold [overflow-wrap:anywhere]">{{ client.name }}</span>
