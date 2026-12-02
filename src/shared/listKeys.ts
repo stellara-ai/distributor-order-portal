@@ -53,11 +53,14 @@ function onKey(list: Keyed, event: KeyboardEvent) {
 
 export const vListKeys: Directive<Keyed, ListKeys | undefined> = {
   mounted(list, { value }) {
+    // Marks the list for its look: a row reached by the keyboard looks chosen, never ringed (main.css).
+    list.dataset.listKeys = value?.follow ? 'follow' : ''
     const handler = (event: KeyboardEvent) => onKey(list, event)
     list.listKeys = { options: value ?? {}, handler }
     list.addEventListener('keydown', handler)
   },
   updated(list, { value }) {
+    list.dataset.listKeys = value?.follow ? 'follow' : ''
     if (list.listKeys) list.listKeys.options = value ?? {}
   },
   unmounted(list) {

@@ -919,6 +919,22 @@ dialog[open].ui-menu-dropdown {
   .ui-row:focus-visible {
     outline: none;
   }
+  /*
+   * The default for every row in the app (owner, 2026-12-02: "never lines"): a list row or table
+   * row reached by the keyboard looks chosen, a fill and the 4px bar, never an outline. A menu that
+   * opens its row as it moves (`v-list-keys` with follow, Negocio's sections) shows the chosen
+   * card's fill alone, as the row it opened does.
+   */
+  li > :is(a, button):focus-visible,
+  tr:focus-visible,
+  [role="row"]:focus-visible {
+    outline: none;
+    background-color: var(--brand-tint);
+    box-shadow: inset 4px 0 0 var(--brand-text);
+  }
+  [data-list-keys="follow"] li > :is(a, button):focus-visible {
+    box-shadow: none;
+  }
 
   /*
    * A chosen card (rounded) has the fill alone: a bar would bend round its corners. High

@@ -186,6 +186,7 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 - One shared route stage moves every screen, as a phone's apps do. Each route sets `meta.depth` (a list 0, what it opens 1); screens under one tab bar share `meta.tabs` and change in place. A screen never animates its own arrival.
 - Back to a list shows the row last opened chosen and in view, kept in the URL. A checklist marks a tapped row in place, then settles it about a second after the last tap, with Undo.
 - Every list moves by keyboard: up and down through its rows, Home and End to the ends, Enter opens. A desk's menu beside its details opens the row moved to. Never while typing in a field.
+- A row reached by the keyboard never shows an outline or border line: it looks chosen (fill and bar; fill alone in a menu that follows). This is the app-wide default in `main.css`; only the owner asks for lines.
 
 **Loading, errors and buttons**
 - Every data area uses the shared region pieces: a skeleton after 250 ms (at least 400 ms once shown), empty with a next step, error with Try again only when there is nothing to show; a failed refresh keeps the data under a "could not refresh" notice.
