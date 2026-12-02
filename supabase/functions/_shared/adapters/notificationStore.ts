@@ -8,6 +8,7 @@ import * as z from 'zod'
 import { allEvents, channels, chefEvents } from '../core/notifications.ts'
 import { audienceOf } from '../core/permissions.ts'
 import type { ChoiceContext, NotificationStore } from '../use-cases/notifications.ts'
+import { loadChannelSwitches } from './messagingStore.ts'
 import { rowsOf } from './orderTables.ts'
 
 const event = z.enum(allEvents)
@@ -58,11 +59,12 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
       const mine = await membership()
       if (!mine) return undefined
       const business = mine.business_id
-      const [defaults, preferences, allowances, places] = await Promise.all([
+      const [defaults, preferences, allowances, places, channelSwitches] = await Promise.all([
         read('the defaults', defaultRows, asServer.from('notification_defaults').select('event, role, channel, enabled').eq('business_id', business)),
         read('the choices', preferenceRows, asServer.from('notification_preferences').select('event, channel, enabled').eq('membership_id', mine.id)),
         mine.role === 'client' ? read('the allowances', allowanceRows, asServer.from('notification_allowances').select('location_id, event, allowed').eq('business_id', business)) : [],
         mine.role === 'client' && mine.client_id ? placesOf(mine.client_id, mine.all_locations ? undefined : mine.membership_locations.map((row) => row.location_id), business) : [],
+        loadChannelSwitches(asServer, business),
       ])
       return {
         membershipId: mine.id,
@@ -71,6 +73,7 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
         allowances: allowances.map((row) => ({ locationId: row.location_id, event: row.event, allowed: row.allowed })),
         defaults: defaults.map((row) => ({ event: row.event, role: row.role, channel: row.channel, enabled: row.enabled })),
         preferences: preferences.map((row) => ({ membershipId: mine.id, event: row.event, channel: row.channel, enabled: row.enabled })),
+        channels: channelSwitches,
       }
     },
 

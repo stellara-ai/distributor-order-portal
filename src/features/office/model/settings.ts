@@ -17,6 +17,7 @@ export const sectionNeeds: Partial<Record<SectionId, Permission>> = {
   products: 'products.manage',
   prices: 'prices.set',
   printers: 'printing.manage',
+  notices: 'settings.manage',
 }
 
 /** The sections someone holding these permissions may open, in the order given. */

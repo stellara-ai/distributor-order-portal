@@ -6,6 +6,7 @@ import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverE
 import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { audienceOf } from '../core/permissions.ts'
 import { driversHearing, type Routing } from '../core/routes.ts'
+import { loadChannelSwitches } from './messagingStore.ts'
 import { rowsOf } from './orderTables.ts'
 
 const event = z.enum(allEvents)
@@ -129,7 +130,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           : (await read('the office', memberRows, members.is('client_id', null))).filter((person) => person.role === 'admin')
       const ids = people.map((person) => person.id)
 
-      const [defaults, preferences, allowances, addresses, templates] = await Promise.all([
+      const [defaults, preferences, allowances, addresses, templates, channelSwitches] = await Promise.all([
         read('the defaults', z.array(z.object({ event, role, channel, enabled: z.boolean() })), asServer.from('notification_defaults').select('event, role, channel, enabled').eq('business_id', businessId).eq('event', source.event)),
         ids.length === 0
           ? []
@@ -141,6 +142,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           ? read('the location’s addresses', z.array(z.object({ channel: z.enum(['email', 'sms', 'whatsapp']), address: z.string(), language })), asServer.from('location_notification_addresses').select('channel, address, language').eq('location_id', order.location_id))
           : [],
         read('the wording', z.array(z.object({ event, channel, language, subject: z.string().nullable(), body: z.string() })), asServer.from('notification_templates').select('event, channel, language, subject, body').eq('business_id', businessId).eq('event', source.event)),
+        loadChannelSwitches(asServer, businessId),
       ])
 
       const driving = driver ? await truckOf(source.orderId, order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined, business.time_zone) : undefined
@@ -149,6 +151,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const reference = encodeURIComponent(order.reference)
       const context: EventContext = {
         businessId,
+        channels: channelSwitches,
         audience: {
           people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, ...('manyPlaces' in person && person.manyPlaces ? { manyPlaces: true } : {}) })),
           addresses,

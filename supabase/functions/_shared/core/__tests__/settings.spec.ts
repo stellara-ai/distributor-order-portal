@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { isShown, planChange, resolve, sectionStates, type SettingValues, setupProgress } from '../settings.ts'
+import { offeredChannelsFor } from '../notifications.ts'
+import { channelSwitchesOf, channelValuesFrom, isShown, planChange, resolve, sectionStates, type SettingValues, setupProgress } from '../settings.ts'
 
 const ready: SettingValues['business'] = {
   'business.name': 'Mercado',
@@ -91,5 +92,38 @@ describe('a proposed change', () => {
   it('trims what is typed, and lets a location differ from its business', () => {
     expect(planChange(values, { key: 'business.name', value: '  Mercado Foods  ' }, 'admin')).toMatchObject({ ok: true, to: 'Mercado Foods' })
     expect(planChange(values, { key: 'history.clientSeesChanges', value: false, level: 'location' }, 'admin')).toMatchObject({ ok: true, level: 'location', from: undefined, to: false })
+  })
+})
+
+describe('channel switches', () => {
+  it('by default: email and phone alerts to everyone, texts and WhatsApp to the office and drivers', () => {
+    expect(channelSwitchesOf({ business: {} })).toEqual({
+      email: { on: true, audiences: ['admin', 'client', 'driver'] },
+      push: { on: true, audiences: ['admin', 'client', 'driver'] },
+      sms: { on: true, audiences: ['admin', 'driver'] },
+      whatsapp: { on: true, audiences: ['admin', 'driver'] },
+    })
+  })
+
+  it('reads what is kept, leaving out what does not pass', () => {
+    expect(channelValuesFrom({ sms: false, 'email.audiences': ['client'], push: 'yes', 'whatsapp.audiences': ['chef'], other: true })).toEqual({ 'channels.sms': false, 'channels.email.audiences': ['client'] })
+    expect(channelValuesFrom(null)).toEqual({})
+  })
+
+  it('shows who a channel reaches only while it is on, and refuses an unknown or repeated audience', () => {
+    expect(planChange({ business: { 'channels.sms': false } }, { key: 'channels.sms.audiences', value: ['admin'] }, 'admin')).toEqual({ ok: false, refusal: 'not_shown' })
+    expect(planChange({ business: {} }, { key: 'channels.sms.audiences', value: ['admin', 'admin'] }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
+    expect(planChange({ business: {} }, { key: 'channels.sms.audiences', value: ['chef'] }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
+    expect(planChange({ business: {} }, { key: 'channels.sms', value: false }, 'admin')).toMatchObject({ ok: true, confirm: false, hides: ['channels.sms.audiences'] })
+  })
+})
+
+describe('offering channels', () => {
+  const open = channelSwitchesOf({ business: { 'channels.email.audiences': ['admin'] } })
+  it('offers in-app always, and a channel only where the business has it on for the role and the app can send', () => {
+    expect(offeredChannelsFor(open, 'admin')).toEqual(['in_app', 'email'])
+    expect(offeredChannelsFor(open, 'client')).toEqual(['in_app'])
+    expect(offeredChannelsFor(open, 'driver', ['in_app', 'email', 'sms'])).toEqual(['in_app', 'sms'])
+    expect(offeredChannelsFor({}, 'admin', ['in_app', 'email'])).toEqual(['in_app'])
   })
 })

@@ -724,6 +724,7 @@
       "deliveries": "Deliveries",
       "users": "Users",
       "printers": "Printers",
+      "notices": "Notices",
       "signing": "Signing",
       "clientsSee": "What clients see",
       "drivers": "Drivers",
@@ -744,7 +745,8 @@
       "products": "Item codes, names, units and categories.",
       "prices": "What each client pays, by price list.",
       "clients": "Each client, its locations, and the people who order for them.",
-      "roles": "Each role is what people may do. Give each person one."
+      "roles": "Each role is what people may do. Give each person one.",
+      "notices": "How the app tells people of orders. Texts and WhatsApp cost you per message."
     },
     "summary": {
       "next": "Next {number}",
@@ -1247,6 +1249,21 @@
       "everyoneHint": "Of each order, not only the person who placed it.",
       "notifications": "Notifications customers may get",
       "notificationsHint": "Each person still picks their own."
+    },
+    "notices": {
+      "email": "Email",
+      "push": "Phone alerts",
+      "sms": "Texts",
+      "whatsapp": "WhatsApp",
+      "soon": "Not sending yet",
+      "paid": "Paid per message",
+      "paidSoon": "Paid per message · not sending yet",
+      "who": "Who gets it",
+      "admin": "Office",
+      "client": "Customers",
+      "driver": "Drivers",
+      "inApp": "In the app, always on.",
+      "off": "Off"
     }
   },
   "install": {

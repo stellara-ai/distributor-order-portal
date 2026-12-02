@@ -135,8 +135,23 @@ export function channelOn(person: Pick<Person, 'membershipId' | 'role'>, event: 
   return own?.enabled ?? onByDefault(event, person.role, channel, defaults)
 }
 
-/** The channels a person may choose now: those the app can send on. Push and texts join as their senders do. */
+/** The channels the app can send on now. Push and texts join as their senders do. */
 export const offeredChannels: readonly Channel[] = ['in_app', 'email']
+
+/** A business's answer for a channel: whether it sends on it, and to whom. In-app has none: always on. */
+export type ChannelOpen = Partial<Record<Channel, { on: boolean; audiences: readonly Role[] }>>
+
+/**
+ * The channels a role hears on at a business: those the app can send on, which the business has on
+ * for that role. In-app always. People's own choices are kept for a channel switched off.
+ */
+export function offeredChannelsFor(open: ChannelOpen, role: Role, sendable: readonly Channel[] = offeredChannels): Channel[] {
+  return sendable.filter((channel) => {
+    if (channel === 'in_app') return true
+    const answer = open[channel]
+    return answer !== undefined && answer.on && answer.audiences.includes(role)
+  })
+}
 
 /** One switch a person sees: an event on a channel, on or off for them, and whether it is theirs to change. */
 export interface Choice {

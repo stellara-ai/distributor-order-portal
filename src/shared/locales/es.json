@@ -724,6 +724,7 @@
       "deliveries": "Entregas",
       "users": "Usuarios",
       "printers": "Impresoras",
+      "notices": "Avisos",
       "signing": "Firma",
       "clientsSee": "Lo que ven los clientes",
       "drivers": "Choferes",
@@ -744,7 +745,8 @@
       "products": "Códigos, nombres, unidades y categorías.",
       "prices": "Lo que paga cada cliente, por lista.",
       "clients": "Cada cliente, sus locales y las personas que piden por ellos.",
-      "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona."
+      "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
+      "notices": "Cómo la app avisa de los pedidos. Textos y WhatsApp se pagan por mensaje."
     },
     "summary": {
       "next": "Siguiente {number}",
@@ -1247,6 +1249,21 @@
       "everyoneHint": "De cada pedido, no solo a quien lo hizo.",
       "notifications": "Avisos que pueden recibir los clientes",
       "notificationsHint": "Cada persona elige los suyos."
+    },
+    "notices": {
+      "email": "Correo",
+      "push": "Alertas",
+      "sms": "Textos",
+      "whatsapp": "WhatsApp",
+      "soon": "Aún no envía",
+      "paid": "Se paga por mensaje",
+      "paidSoon": "Se paga por mensaje · aún no envía",
+      "who": "Quién lo recibe",
+      "admin": "Oficina",
+      "client": "Clientes",
+      "driver": "Choferes",
+      "inApp": "En la app, siempre activos.",
+      "off": "Apagados"
     }
   },
   "install": {

@@ -12,9 +12,10 @@ import * as z from 'zod'
 import { checkedAddress } from './address.ts'
 import { readableGround } from './contrast.ts'
 import { deliverySetting } from './deliverySetting.ts'
+import { type Channel, type Role } from './notifications.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
-export const sectionIds = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'signing', 'clientsSee', 'drivers'] as const
+export const sectionIds = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'signing', 'clientsSee', 'drivers'] as const
 export type SectionId = (typeof sectionIds)[number]
 
 /** Where a value may be set; a narrower one wins over a wider one. */
@@ -48,6 +49,13 @@ interface Spec {
 }
 
 const office: readonly Editor[] = ['admin', 'platform']
+
+/** Who a channel may reach: the office, customers, drivers. Each once, in this order. */
+export const audienceRoles = ['admin', 'client', 'driver'] as const satisfies readonly Role[]
+const audiences = z.array(z.enum(audienceRoles)).max(3).refine((list) => new Set(list).size === list.length)
+const everyone: readonly Role[] = audienceRoles
+/** Texts and WhatsApp cost the business per message: the office and drivers until it says otherwise. */
+const staff: readonly Role[] = ['admin', 'driver']
 const business: readonly Level[] = ['business']
 
 const specs = {
@@ -109,6 +117,16 @@ const specs = {
   // Every person at a location is told of its orders, not only the one who placed each.
   'notices.everyoneAtLocation': { section: 'clientsSee', schema: z.boolean(), default: false, levels: ['business', 'location'], editors: office },
   'drivers.mayInvoice': { section: 'drivers', schema: z.boolean(), default: true, levels: business, editors: office },
+
+  // Which channels the business sends on, and to whom: it pays for texts and WhatsApp. In-app is always on.
+  'channels.email': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.email.audiences': { section: 'notices', schema: audiences, default: everyone, levels: business, editors: office, shownWhen: (get) => get('channels.email') === true },
+  'channels.push': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.push.audiences': { section: 'notices', schema: audiences, default: everyone, levels: business, editors: office, shownWhen: (get) => get('channels.push') === true },
+  'channels.sms': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.sms.audiences': { section: 'notices', schema: audiences, default: staff, levels: business, editors: office, shownWhen: (get) => get('channels.sms') === true },
+  'channels.whatsapp': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.whatsapp.audiences': { section: 'notices', schema: audiences, default: staff, levels: business, editors: office, shownWhen: (get) => get('channels.whatsapp') === true },
 } satisfies Record<string, Spec>
 
 export type SettingKey = keyof typeof specs
@@ -236,4 +254,35 @@ export function planChange(values: SettingValues, change: SettingChange, editor:
     opens: shownAfter.filter((key) => !shownBefore.includes(key)),
     hides: shownBefore.filter((key) => !shownAfter.includes(key)),
   }
+}
+
+/** The channels a business may switch; in-app is always on. */
+export const switchableChannels = ['email', 'push', 'sms', 'whatsapp'] as const satisfies readonly Channel[]
+export type SwitchableChannel = (typeof switchableChannels)[number]
+
+/** For each channel, whether the business sends on it and to whom. */
+export type ChannelSwitches = Record<SwitchableChannel, { on: boolean; audiences: readonly Role[] }>
+
+/** The business's channel switches as they stand, its own answers over the app's defaults. */
+export function channelSwitchesOf(values: SettingValues): ChannelSwitches {
+  const one = (channel: SwitchableChannel) => ({
+    on: resolve(values, `channels.${channel}`) === true,
+    audiences: resolve(values, `channels.${channel}.audiences`) as readonly Role[],
+  })
+  return { email: one('email'), push: one('push'), sms: one('sms'), whatsapp: one('whatsapp') }
+}
+
+/**
+ * The business's channel answers as they are kept ("email": true, "email.audiences": [...]),
+ * read as settings. One that does not pass its setting's check is left out, so the default applies.
+ */
+export function channelValuesFrom(kept: unknown): SettingValues['business'] {
+  if (typeof kept !== 'object' || kept === null) return {}
+  const values: SettingValues['business'] = {}
+  for (const [name, value] of Object.entries(kept)) {
+    const key = `channels.${name}`
+    if (!(key in settingSpecs) || !settingSpecs[key as SettingKey].schema.safeParse(value).success) continue
+    values[key as SettingKey] = value
+  }
+  return values
 }

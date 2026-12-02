@@ -5,6 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { channelSwitchesOf, type ChannelSwitches, channelValuesFrom } from '../core/settings.ts'
 import type { BusinessEmailSettings } from './emailSender.ts'
 
 const row = z
@@ -35,4 +36,13 @@ export async function businessOfPerson(asServer: SupabaseClient, userId: string)
   const { data, error } = await asServer.from('memberships').select('business_id').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)
   if (error) throw new Error(`Reading the person's business failed: ${error.code}`)
   return memberships.parse(data)[0]?.business_id
+}
+
+const options = z.object({ notification_options: z.object({ channels: z.unknown().optional() }).catch({}) }).nullable()
+
+/** The business's channel switches: which channels it sends on, and to whom; the app's defaults where it has not said. */
+export async function loadChannelSwitches(asServer: SupabaseClient, businessId: string): Promise<ChannelSwitches> {
+  const { data, error } = await asServer.from('business_settings').select('notification_options').eq('business_id', businessId).maybeSingle()
+  if (error) throw new Error(`Reading the business's channels failed: ${error.code}`)
+  return channelSwitchesOf({ business: channelValuesFrom(options.parse(data)?.notification_options.channels) })
 }

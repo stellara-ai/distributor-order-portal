@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { channelSwitchesOf } from '../../core/settings.ts'
 import { type Claimed, type EventContext, type Finish, type NotifyStore, type Outgoing, runNotifyWorker, UndeliverableError } from '../notifyWorker.ts'
 
 const now = new Date('2026-11-28T15:00:00Z')
@@ -7,6 +8,7 @@ const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_00
 
 const context = (overrides: Partial<EventContext['audience']> = {}): EventContext => ({
   businessId: 'b',
+  channels: channelSwitchesOf({ business: {} }),
   audience: {
     people: [
       { membershipId: 'office', role: 'admin', language: 'en', email: 'office@example.com', phone: null },
@@ -163,6 +165,24 @@ describe('the notification worker', () => {
     store.claim = claim
     await runNotifyWorker({ store, senders: {}, now: () => now })
     expect(claim).not.toHaveBeenCalled()
+  })
+})
+
+describe('the business’s channel switches', () => {
+  const confirmed = async () => [{ id: 8, event: 'order_confirmed' as const, orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
+
+  it('sends nothing on a channel the business has off, and keeps in-app', async () => {
+    store.pendingEvents = confirmed
+    store.contextOf = async () => ({ ...context(), channels: channelSwitchesOf({ business: { 'channels.email': false } }) })
+    await run()
+    expect(added.map((row) => row.channel)).toEqual(['in_app'])
+  })
+
+  it('sends nothing on a channel not meant for the event’s role', async () => {
+    store.pendingEvents = confirmed
+    store.contextOf = async () => ({ ...context(), channels: channelSwitchesOf({ business: { 'channels.email.audiences': ['admin', 'driver'] } }) })
+    await run()
+    expect(added.map((row) => row.channel)).toEqual(['in_app'])
   })
 })
 
