@@ -82,6 +82,30 @@ Telegram and others. The help article is out of date on this point. Nothing was 
 - The support-inbox agent sent its automatic acknowledgment to notification@facebookmail.com. Harmless,
   but the agent should skip no-reply senders.
 
+**2026-12-01: connecting the number (about 10 minutes, all in the browser)**
+
+- Votel → Settings → Integrations → Social Media → Add Social Media Account → WhatsApp asks how the
+  number works first; "Use this number only in <account>" was chosen.
+- **Votel's WhatsApp runs through a third party, Zernio** (zernio.com, shown by Meta as "Social Media
+  Connector"). Meta's Login for Business window asks to share with it: the business portfolio, the
+  WhatsApp account and a messaging account "<business> - Zernio", with rights to manage the WhatsApp
+  accounts, manage and read conversations, and log events to Meta. Accepting also accepts Meta's
+  WhatsApp Business Platform, Cloud API and Marketing Messages API terms. The owner approved it, on
+  condition that optional data sharing is off. Zernio is to be named in the business's Privacy Policy
+  review as a service provider handling WhatsApp messages.
+- Meta's steps: the phone number (Votel's number, verify by **text message**: the code arrived as an
+  inbound text in Votel's message log within seconds, from short code 29283, readable with
+  `get_activity_detail`, so no one needs to be by a phone); the business assets (Meta preselected the
+  portfolio and "Create a WhatsApp Business account"); business information (name, category **Food
+  and Grocery**, country, website, time zone); the **display name** customers see (`LAMO
+  Distributor`, the website's and the 10DLC trading name); then a review screen.
+- The review screen has two optional boxes, ticked by default: "Instruct Meta to automatically
+  identify order and lead events" and "Turn on insights for your business". Both were unticked.
+- Then "Your account is connected to Zernio. Zernio will verify your business, and you'll receive an
+  email." Meta offered "Add a payment method" (needed to start conversations and for more than 1,000
+  service messages a month): **skipped** for now, the owner's decision later.
+- Back in Votel the card reads "Whatsapp - @+1 786-744-7928, Lamo Distributor Corp only, Available".
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
@@ -111,4 +135,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-01
+Last checked: 2026-12-01 (connected; inbound test pending)
