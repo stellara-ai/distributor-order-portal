@@ -185,8 +185,10 @@ inbox:
 GoDaddy offers no free forwarding; it sells email plans. ImprovMX is a free alternative if Votel is
 not wanted.
 
-LAMO: receiving on, both MX records added and found, `support@lamodistributor.com` created
-(2026-12-01). Delivery to Olga's Gmail and the 10DLC fields still to switch.
+LAMO: receiving on, both MX records added and found, `support@lamodistributor.com` created and a
+test email received (2026-12-01). Olga's Votel alerts email her at her Gmail for every new message,
+sent always, not only while away (Settings → General → Notifications; the MCP
+`update_notification_preferences`). The 10DLC support email and help reply use support@.
 
 ---
 
