@@ -851,7 +851,9 @@
       "copied": "Copied",
       "lastOffice": "The office needs at least one person.",
       "already": "This person is already in the business with another role.",
-      "chefsHint": "Each client's people are added on that client's page."
+      "chefsHint": "Each client's people are added on that client's page.",
+      "channels": "Notices by",
+      "channelsHint": "They may turn any off. In the app, always."
     },
     "brand": {
       "preview": "Preview",
@@ -1258,11 +1260,7 @@
       "soon": "Not sending yet",
       "paid": "Paid per message",
       "paidSoon": "Paid per message · not sending yet",
-      "who": "Who gets it",
-      "admin": "Office",
-      "client": "Customers",
-      "driver": "Drivers",
-      "inApp": "In the app, always on.",
+      "inApp": "In the app, always on. Each person gets the channels set on them, and may silence any.",
       "off": "Off"
     }
   },

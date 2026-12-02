@@ -2,6 +2,7 @@ import { checkedAddress } from '@core/address'
 import { StaleOrderError } from '@core/chefChanges'
 import { deliverySetting } from '@core/deliverySetting'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
+import { personChannels } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import { isPermission, type Permission } from '@core/permissions'
 import * as z from 'zod'
@@ -65,7 +66,7 @@ const checkAnswer = lookupOf(z.object({ suggested: checkedAddress.nullable(), ne
 const clientDetail = z.object({
   client: z.object({ id: z.string(), name: z.string(), billingAddress: z.array(z.string()), billingPlace: checkedAddress.nullable().optional(), language: z.enum(['en', 'es']).nullable(), active: z.boolean(), priceListId: z.string().nullable().optional() }),
   locations: z.array(z.object({ id: z.string(), name: z.string(), address: z.array(z.string()), addressPlace: checkedAddress.nullable().optional(), active: z.boolean(), phone: z.string().optional(), email: z.string().optional(), notify: z.array(z.string()), priceListId: z.string().nullable().optional() })),
-  people: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), language: z.enum(['en', 'es']), all: z.boolean(), locations: z.array(z.string()), roleId: z.string(), locationRoles: z.record(z.string(), z.string()) })),
+  people: z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), language: z.enum(['en', 'es']), channels: z.array(z.enum(personChannels)), all: z.boolean(), locations: z.array(z.string()), roleId: z.string(), locationRoles: z.record(z.string(), z.string()) })),
 })
 const roleEntries = z.array(z.object({ id: z.string(), ready: z.enum(['admin', 'billing', 'driver', 'customer', 'customer_view']).optional(), name: z.string().optional(), description: z.string().optional(), permissions: z.array(z.string().refine(isPermission)), people: z.number() }))
 const savedRoute = z.object({ id: z.string() }).partial().passthrough()
@@ -91,7 +92,7 @@ const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: 
 const photoRequestRows = z.array(
   z.object({ id: z.string(), product_id: z.string(), status: z.enum(['waiting', 'applied', 'ready']), photo: z.object({ large: z.string(), thumb: z.string() }).nullable(), created_at: z.string() }),
 )
-const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), you: z.boolean() }))
+const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), channels: z.array(z.enum(personChannels)), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
 const settingsAnswer = z.object({
   editor: z.enum(['admin', 'platform']),
@@ -237,11 +238,14 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('settings', 'changeSettings', { changes, confirmed })
     },
     listMembers: async () => memberRows.parse(await callUseCase('settings', 'listMembers', {})),
-    async inviteMember(member) {
-      return savedRoute.parse(await callUseCase('settings', 'inviteMember', member)).id
+    async inviteMember({ channels, ...member }) {
+      const { id } = savedRoute.parse(await callUseCase('settings', 'inviteMember', member))
+      await callUseCase('settings', 'setPersonChannels', { id, channels })
+      return id
     },
-    async changeMember(change) {
+    async changeMember({ channels, ...change }) {
       await callUseCase('settings', 'changeMember', change)
+      if (!change.remove && channels) await callUseCase('settings', 'setPersonChannels', { id: change.id, channels })
     },
     listPrinterEntries: async () => printerEntries.parse(await callUseCase('settings', 'listPrinters', {})),
     async savePrinter(printer) {
@@ -312,7 +316,11 @@ export function createSupabaseOffice(): OfficeSource {
     async changeClients(change) {
       const { kind, ...input } = change
       const action = { client: 'saveClient', location: 'saveLocation', invite: 'inviteCustomer', person: 'changeCustomer' }[kind]
-      return savedRoute.parse(await callUseCase('settings', action, input)).id
+      // A person's channels are kept after the person, by their own use case.
+      const { channels, ...rest } = 'channels' in input ? input : { ...input, channels: undefined }
+      const { id } = savedRoute.parse(await callUseCase('settings', action, rest))
+      if (channels && !('remove' in rest && rest.remove)) await callUseCase('settings', 'setPersonChannels', { id, channels })
+      return id
     },
     async setBrandImage(kind, file) {
       await callUseCase('settings', 'setBrandImage', { kind, data: await base64Of(file) })

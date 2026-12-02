@@ -11,8 +11,8 @@ const context = (overrides: Partial<EventContext['audience']> = {}): EventContex
   channels: channelSwitchesOf({ business: {} }),
   audience: {
     people: [
-      { membershipId: 'office', role: 'admin', language: 'en', email: 'office@example.com', phone: null },
-      { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null },
+      { membershipId: 'office', role: 'admin', language: 'en', email: 'office@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] },
+      { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] },
     ],
     addresses: [],
     locationId: 'loc',
@@ -76,8 +76,8 @@ describe('the notification worker', () => {
     store.contextOf = async () =>
       context({
         people: [
-          { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null, manyPlaces: true },
-          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null },
+          { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'], manyPlaces: true },
+          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] },
         ],
       })
     store.pendingEvents = async () => [{ id: 9, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
@@ -178,9 +178,10 @@ describe('the business’s channel switches', () => {
     expect(added.map((row) => row.channel)).toEqual(['in_app'])
   })
 
-  it('sends nothing on a channel not meant for the event’s role', async () => {
+  it('sends nothing on a channel the office has not offered the person', async () => {
     store.pendingEvents = confirmed
-    store.contextOf = async () => ({ ...context(), channels: channelSwitchesOf({ business: { 'channels.email.audiences': ['admin', 'driver'] } }) })
+    const base = context()
+    store.contextOf = async () => ({ ...base, audience: { ...base.audience, people: base.audience.people.map((person) => ({ ...person, channels: ['push'] })) } })
     await run()
     expect(added.map((row) => row.channel)).toEqual(['in_app'])
   })
@@ -189,7 +190,7 @@ describe('the business’s channel switches', () => {
 describe('telling drivers', () => {
   const lines = [{ productId: 'a', quantity: 3, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } }]
   const driverContext = (driving: Partial<NonNullable<EventContext['driving']>> = {}): EventContext => ({
-    ...context({ people: [{ membershipId: 'driver', role: 'driver', language: 'es', email: 'driver@example.com', phone: null }] }),
+    ...context({ people: [{ membershipId: 'driver', role: 'driver', language: 'es', email: 'driver@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] }] }),
     facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', lines },
     links: { driver: 'https://order.example.com/drive' },
     driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3', ...driving },

@@ -2,14 +2,17 @@
 import { ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { newPersonChannels, type PersonChannel } from '@core/notifications'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import type { Member, MemberChange, NewMember } from '../../../model/settings'
+import ChannelPicker from '../ChannelPicker.vue'
 import SettingChoice from './SettingChoice.vue'
 
 /**
  * Adding one of the business's people, or changing someone: name, email (only when adding), phone,
- * role, and the language their emails come in. Removing is at the bottom, in red.
+ * role, the channels they are told on, and the language their emails come in. Removing is at the
+ * bottom, in red.
  */
 const emit = defineEmits<{ invite: [member: NewMember]; change: [change: MemberChange] }>()
 /** The roles they may hold; a new person starts on the first that does not open the office. */
@@ -25,6 +28,7 @@ const email = ref('')
 const phone = ref('')
 const roleId = ref('')
 const language = ref<'en' | 'es'>('es')
+const channels = ref<PersonChannel[]>([...newPersonChannels])
 
 function open(member?: Member) {
   editing.value = member
@@ -32,14 +36,15 @@ function open(member?: Member) {
   name.value = member?.name ?? ''
   email.value = member?.email ?? ''
   phone.value = member?.phone ?? ''
+  channels.value = [...(member?.channels ?? newPersonChannels)]
   roleId.value = member?.roleId ?? props.roles.find((item) => !item.office)?.id ?? props.roles[0]?.id ?? ''
   sheet.value?.open()
 }
 defineExpose({ open, close: () => sheet.value?.close() })
 
 function submit() {
-  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, roleId: roleId.value, remove: false })
-  else emit('invite', { name: name.value, email: email.value, phone: phone.value, roleId: roleId.value, language: language.value })
+  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, roleId: roleId.value, channels: channels.value, remove: false })
+  else emit('invite', { name: name.value, email: email.value, phone: phone.value, roleId: roleId.value, language: language.value, channels: channels.value })
 }
 
 const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
@@ -66,6 +71,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         <p class="mb-1 font-semibold">{{ t('businessSettings.roles.role') }}</p>
         <SettingChoice :label="t('businessSettings.roles.role')" :options="roles.map((item) => ({ value: item.id, label: item.name }))" :value="roleId" @choose="roleId = $event" />
       </div>
+      <ChannelPicker :value="channels" @change="channels = $event" />
       <div v-if="!editing">
         <p class="mb-1 font-semibold">{{ t('businessSettings.users.language') }}</p>
         <SettingChoice

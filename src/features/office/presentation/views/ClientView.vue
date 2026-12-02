@@ -2,6 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import type { PersonChannel } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -99,7 +100,7 @@ async function saveLocation(place: Omit<Extract<ClientChange, { kind: 'location'
   }
 }
 const chooseList = (listId: string | null) => listId && assign.mutate({ target: { clientId: props.clientId }, listId }, { onSuccess: () => listSheet.value?.close(), onError: (failure) => failed({ kind: 'client', name: '', billingAddress: [], billingPlace: null, language: null, active: true }, failure) })
-function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }, roles: PersonRoleChoice) {
+function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[]; channels: PersonChannel[] }, roles: PersonRoleChoice) {
   void save({ kind: 'invite', clientId: props.clientId, ...person }, () => {
     personForm.value?.close()
     added.value = { name: person.name, email: person.email.trim().toLowerCase() }

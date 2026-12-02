@@ -851,7 +851,9 @@
       "copied": "Copiado",
       "lastOffice": "La oficina necesita al menos una persona.",
       "already": "Esta persona ya está en el negocio con otra función.",
-      "chefsHint": "Las personas de cada cliente se agregan en la página de ese cliente."
+      "chefsHint": "Las personas de cada cliente se agregan en la página de ese cliente.",
+      "channels": "Avisos por",
+      "channelsHint": "Puede apagar cualquiera. En la app, siempre."
     },
     "brand": {
       "preview": "Vista previa",
@@ -1258,11 +1260,7 @@
       "soon": "Aún no envía",
       "paid": "Se paga por mensaje",
       "paidSoon": "Se paga por mensaje · aún no envía",
-      "who": "Quién lo recibe",
-      "admin": "Oficina",
-      "client": "Clientes",
-      "driver": "Choferes",
-      "inApp": "En la app, siempre activos.",
+      "inApp": "En la app, siempre activos. Cada persona recibe los canales que le asignan y puede silenciar cualquiera.",
       "off": "Apagados"
     }
   },

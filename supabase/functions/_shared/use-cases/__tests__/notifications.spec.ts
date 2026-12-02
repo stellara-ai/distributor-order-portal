@@ -7,7 +7,7 @@ import { type ChoiceContext, markRead, type NotificationStore, setChoice, setMyL
 const id = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const noChoices = { choiceContext: async () => undefined, setChoice: async () => undefined, setLanguage: async () => 1 }
 
-const office: ChoiceContext = { membershipId: 'o', role: 'admin', places: [], allowances: [], defaults: [], preferences: [], channels: channelSwitchesOf({ business: {} }) }
+const office: ChoiceContext = { membershipId: 'o', role: 'admin', places: [], allowances: [], defaults: [], preferences: [], channels: channelSwitchesOf({ business: {} }), offered: ['email', 'push'] }
 function choiceStore(context: ChoiceContext | undefined) {
   const store = {
     markRead: async () => 0,
@@ -90,13 +90,19 @@ describe('choosing one’s own language', () => {
 })
 
 describe('the business’s channel switches in one’s choices', () => {
-  it('offers no switch for a channel the business has off, nor one not meant for the person’s role', async () => {
+  it('offers no switch for a channel the business has off, nor one the office has not offered the person', async () => {
     const off = choiceStore({ ...structuredClone(office), channels: channelSwitchesOf({ business: { 'channels.email': false } }) })
     await expect(setChoice(off, { event: 'cancel_requested', channel: 'email', enabled: true })).rejects.toBeInstanceOf(RefusedError)
-    const notOffice = choiceStore({ ...structuredClone(office), channels: channelSwitchesOf({ business: { 'channels.email.audiences': ['client'] } }) })
-    await expect(setChoice(notOffice, { event: 'cancel_requested', channel: 'email', enabled: true })).rejects.toBeInstanceOf(RefusedError)
+    const notOffered = choiceStore({ ...structuredClone(office), offered: ['push'] })
+    await expect(setChoice(notOffered, { event: 'cancel_requested', channel: 'email', enabled: true })).rejects.toBeInstanceOf(RefusedError)
     const open = choiceStore(structuredClone(office))
     const { choices } = await setChoice(open, { event: 'cancel_requested', channel: 'email', enabled: true })
     expect(choices.some((choice) => choice.event === 'cancel_requested' && choice.channel === 'email' && choice.on)).toBe(true)
+  })
+})
+
+describe('the in-app list', () => {
+  it('cannot be silenced', async () => {
+    await expect(setChoice(choiceStore(structuredClone(office)), { event: 'order_new', channel: 'in_app', enabled: false })).rejects.toBeInstanceOf(RefusedError)
   })
 })

@@ -4,6 +4,7 @@ import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
 import { createClientSettingsStore } from '../_shared/adapters/clientSettingsStore.ts'
 import { createClientStore } from '../_shared/adapters/clientStore.ts'
 import { createPhotoGeneration } from '../_shared/adapters/photoStore.ts'
+import { createPersonChannelStore } from '../_shared/adapters/personChannelStore.ts'
 import { createPriceStore } from '../_shared/adapters/priceStore.ts'
 import { createProductStore } from '../_shared/adapters/productStore.ts'
 import { createRoleStore } from '../_shared/adapters/roleStore.ts'
@@ -13,6 +14,7 @@ import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
 import { type AddressLookup, checkAddress, type LookupAllowance, pickAddress, suggestAddresses } from '../_shared/use-cases/addresses.ts'
 import { clientSettings, type ClientSettingsStore, saveClientSettings, saveLocationSettings } from '../_shared/use-cases/clientSettings.ts'
 import { changeCustomer, clientDetail, type ClientStore, inviteCustomer, listClients, saveClient, saveLocation } from '../_shared/use-cases/clients.ts'
+import { type PersonChannelStore, setPersonChannels } from '../_shared/use-cases/personChannels.ts'
 import { assignPriceList, importPrices, listPriceLists, priceListDetail, type PriceStore, removePriceList, savePriceList, setPrices } from '../_shared/use-cases/priceLists.ts'
 import { importProducts, listProducts, type ProductStore, saveProduct, setProductPhoto } from '../_shared/use-cases/products.ts'
 import { answerProductPhoto, generateProductPhoto, type PhotoGeneration } from '../_shared/use-cases/productPhotos.ts'
@@ -31,6 +33,7 @@ const roles = (run: (store: RoleStore, input: unknown) => Promise<unknown>): Act
 const routes = (run: (store: RouteStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRouteStore(caller), input)
 const addresses = (run: (lookup: AddressLookup, allowance: LookupAllowance, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) =>
   run(createGoogleAddressLookup(businessPlacesKey(caller, Deno.env.get('GOOGLE_PLACES_KEY'))), createLookupAllowance(caller), input)
+const channels = (run: (store: PersonChannelStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createPersonChannelStore(caller), input)
 const team = (run: (store: TeamStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createTeamStore(caller), input)
 
 serveUseCases('settings', {
@@ -40,6 +43,7 @@ serveUseCases('settings', {
   listMembers: team((store) => listMembers(store)),
   inviteMember: team(inviteMember),
   changeMember: team(changeMember),
+  setPersonChannels: channels(setPersonChannels),
   listPrinters: team((store) => listPrinters(store)),
   savePrinter: team(savePrinter),
   removePrinter: team(removePrinter),

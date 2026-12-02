@@ -1,4 +1,5 @@
 import type { CheckedAddress } from '@core/address'
+import type { PersonChannel } from '@core/notifications'
 
 /** A client in the list: how many locations and people it has. */
 export interface ClientSummary {
@@ -31,6 +32,8 @@ export interface ClientPerson {
   email: string
   phone?: string
   language: 'en' | 'es'
+  /** The channels the office offers them; in-app is everyone's. */
+  channels: PersonChannel[]
   /** All of the client's locations, or those listed. */
   all: boolean
   locations: string[]
@@ -58,5 +61,5 @@ export interface ClientDetail {
 export type ClientChange =
   | { kind: 'client'; id?: string; name: string; billingAddress: string[]; billingPlace: CheckedAddress | null; language: 'en' | 'es' | null; active: boolean }
   | { kind: 'location'; clientId: string; id?: string; name: string; address: string[]; addressPlace: CheckedAddress | null; active: boolean; phone: string; email: string; notify: string[] }
-  | { kind: 'invite'; clientId: string; name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }
-  | { kind: 'person'; id: string; name: string; phone: string; all: boolean; locations: string[]; remove: boolean }
+  | { kind: 'invite'; clientId: string; name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[]; channels: PersonChannel[] }
+  | { kind: 'person'; id: string; name: string; phone: string; all: boolean; locations: string[]; channels?: PersonChannel[]; remove: boolean }

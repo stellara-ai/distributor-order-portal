@@ -75,6 +75,8 @@ export interface Person {
   language: Language
   email: string
   phone: string | null
+  /** The channels the office offers them; in-app is everyone's. */
+  channels: readonly Channel[]
   /** A customer with more than one location: their notices name the order's. */
   manyPlaces?: boolean
 }
@@ -128,9 +130,9 @@ export function onByDefault(event: NotificationEvent, role: Role, channel: Chann
   return own?.enabled ?? appDefaults[event].includes(channel)
 }
 
-/** A person's channel: their own choice, else the default. The office's in-app list always has every office event. */
+/** A person's channel: their own choice, else the default. The in-app list always has every event they hear: it cannot be silenced. */
 export function channelOn(person: Pick<Person, 'membershipId' | 'role'>, event: NotificationEvent, channel: Channel, defaults: readonly BusinessDefault[], preferences: readonly Preference[]): boolean {
-  if (channel === 'in_app' && isOfficeEvent(event)) return true
+  if (channel === 'in_app') return true
   const own = preferences.find((value) => value.membershipId === person.membershipId && value.event === event && value.channel === channel)
   return own?.enabled ?? onByDefault(event, person.role, channel, defaults)
 }
@@ -138,19 +140,21 @@ export function channelOn(person: Pick<Person, 'membershipId' | 'role'>, event: 
 /** The channels the app can send on now. Push and texts join as their senders do. */
 export const offeredChannels: readonly Channel[] = ['in_app', 'email']
 
-/** A business's answer for a channel: whether it sends on it, and to whom. In-app has none: always on. */
-export type ChannelOpen = Partial<Record<Channel, { on: boolean; audiences: readonly Role[] }>>
+/** The channels the office may offer a person; in-app is everyone's, always. */
+export const personChannels = ['email', 'push', 'sms', 'whatsapp'] as const satisfies readonly Channel[]
+export type PersonChannel = (typeof personChannels)[number]
+/** A new person's channels until the office offers more: texts and WhatsApp cost the business per message. */
+export const newPersonChannels: readonly PersonChannel[] = ['email', 'push']
+
+/** Whether the business sends on each channel. In-app has no switch: always on. */
+export type ChannelOpen = Partial<Record<Channel, boolean>>
 
 /**
- * The channels a role hears on at a business: those the app can send on, which the business has on
- * for that role. In-app always. People's own choices are kept for a channel switched off.
+ * The channels a person hears on: those the app can send on, which the business has on and the
+ * office offers them. In-app always. Their own choices are kept for a channel taken away.
  */
-export function offeredChannelsFor(open: ChannelOpen, role: Role, sendable: readonly Channel[] = offeredChannels): Channel[] {
-  return sendable.filter((channel) => {
-    if (channel === 'in_app') return true
-    const answer = open[channel]
-    return answer !== undefined && answer.on && answer.audiences.includes(role)
-  })
+export function offeredChannelsFor(open: ChannelOpen, offered: readonly Channel[], sendable: readonly Channel[] = offeredChannels): Channel[] {
+  return sendable.filter((channel) => channel === 'in_app' || (open[channel] === true && offered.includes(channel)))
 }
 
 /** One switch a person sees: an event on a channel, on or off for them, and whether it is theirs to change. */
@@ -158,7 +162,7 @@ export interface Choice {
   event: NotificationEvent
   channel: Channel
   on: boolean
-  /** The office's in-app list always has every office event. */
+  /** The in-app list always has every event: it cannot be silenced. Every other channel can. */
   locked: boolean
 }
 
@@ -187,7 +191,7 @@ export function choicesFor(
         ? chefEvents.filter((event) => places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges)))
         : driverEvents
   return events.flatMap((event) =>
-    offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' && isOfficeEvent(event) })),
+    offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' })),
   )
 }
 
@@ -212,6 +216,7 @@ export function recipientsOf(audience: Audience): Recipient[] {
   for (const person of audience.people) {
     if (person.role !== role || person.membershipId === audience.actorMembershipId) continue
     for (const channel of audience.available) {
+      if (channel !== 'in_app' && !person.channels.includes(channel)) continue
       if (!channelOn(person, event, channel, audience.businessDefaults, audience.preferences)) continue
       const address = where(person, channel)
       if (address === null || address === '') continue

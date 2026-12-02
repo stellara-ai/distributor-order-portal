@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { type Audience, chefMayHear, choicesFor, dedupeKey, inDriverWindow, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
 
-const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null })
-const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100' }
+const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] })
+const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100', channels: ['email', 'push', 'sms', 'whatsapp'] }
 
 const audience = (overrides: Partial<Audience>): Audience => ({
   event: 'order_new',
@@ -72,7 +72,7 @@ describe('who hears a chef event', () => {
   })
 
   it('tells everyone it is given, each marked when they have several locations', () => {
-    const cook: Person = { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, manyPlaces: true }
+    const cook: Person = { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'], manyPlaces: true }
     expect(recipientsOf(confirmed({ people: [chef, cook] })).filter((recipient) => recipient.channel === 'in_app')).toEqual([
       { membershipId: 'chef', channel: 'in_app', language: 'es' },
       { membershipId: 'cook', channel: 'in_app', language: 'en', manyPlaces: true },
@@ -175,7 +175,7 @@ describe('a person’s own choices', () => {
     const choices = choicesFor({ membershipId: 'c', role: 'client' }, [{ id: 'loc', seesChanges: true }], [], [], [])
     expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered']))
     expect(on(choices, 'order_confirmed', 'email')).toMatchObject({ on: true, locked: false })
-    expect(on(choices, 'order_confirmed', 'in_app')).toMatchObject({ on: true, locked: false })
+    expect(on(choices, 'order_confirmed', 'in_app')).toMatchObject({ on: true, locked: true })
   })
 
   it('leave out what a chef’s business does not allow at any of their locations, and changes where they are hidden', () => {
@@ -194,11 +194,21 @@ describe('a person’s own choices', () => {
     expect(on(choicesFor({ membershipId: 'o', role: 'admin' }, [], [], defaults, mine), 'order_new', 'email')?.on).toBe(false)
   })
 
-  it('give a driver the driver events, in the app on by default and theirs to turn off', () => {
+  it('give a driver the driver events, in the app always', () => {
     const choices = choicesFor({ membershipId: 'd', role: 'driver' }, [], [], [], [])
     expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved']))
-    expect(on(choices, 'driver_order_new', 'in_app')).toMatchObject({ on: true, locked: false })
+    expect(on(choices, 'driver_order_new', 'in_app')).toMatchObject({ on: true, locked: true })
     expect(on(choices, 'driver_order_new', 'email')).toMatchObject({ on: false, locked: false })
+  })
+})
+
+describe('the channels the office offers a person', () => {
+  it('tells them only on those, and in the app always', () => {
+    const offeredPush: Person = { ...office('o'), channels: ['push'] }
+    const told = recipientsOf(audience({ people: [offeredPush], available: ['in_app', 'email', 'push'], businessDefaults: [{ event: 'order_new', role: 'admin', channel: 'email', enabled: true }] }))
+    expect(told.map((recipient) => recipient.channel)).toEqual(['in_app'])
+    const offeredEmail: Person = { ...office('o'), channels: ['email'] }
+    expect(recipientsOf(audience({ people: [offeredEmail], available: ['in_app', 'email'], businessDefaults: [{ event: 'order_new', role: 'admin', channel: 'email', enabled: true }] })).map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
   })
 })
 

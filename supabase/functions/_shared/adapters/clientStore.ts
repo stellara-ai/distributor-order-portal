@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { checkedAddress } from '../core/address.ts'
+import { personChannels } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { ClientStore } from '../use-cases/clients.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
@@ -28,7 +29,7 @@ const locationRows = z.array(z.object({
   location_contacts: z.array(z.object({ role: z.string(), phone: z.string().nullable(), email: z.string().nullable(), active: z.boolean() })),
   location_notification_addresses: z.array(z.object({ channel: z.string(), address: z.string() })),
 }))
-const peopleRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), language, all_locations: z.boolean(), role_id: z.string(), membership_locations: z.array(z.object({ location_id: z.string(), role_id: z.string().nullable() })) }))
+const peopleRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), language, channels: z.array(z.enum(personChannels)), all_locations: z.boolean(), role_id: z.string(), membership_locations: z.array(z.object({ location_id: z.string(), role_id: z.string().nullable() })) }))
 
 type Caller = { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }
 
@@ -65,7 +66,7 @@ export function createClientStore(caller: Caller): ClientStore {
       if (!found) return undefined
       const [locations, people] = await Promise.all([
         asPerson.from('locations').select('id, name, address, address_place, active, price_list_id, location_contacts (role, phone, email, active), location_notification_addresses (channel, address)').eq('client_id', clientId).order('name'),
-        asPerson.from('memberships').select('id, name, email, phone, language, all_locations, role_id, membership_locations (location_id, role_id)').eq('client_id', clientId).is('removed_at', null).order('name'),
+        asPerson.from('memberships').select('id, name, email, phone, language, channels, all_locations, role_id, membership_locations (location_id, role_id)').eq('client_id', clientId).is('removed_at', null).order('name'),
       ])
       return {
         client: { id: found.id, name: found.name, billingAddress: found.billing_address, billingPlace: found.billing_address_place, language: found.document_language, active: found.active, priceListId: found.price_list_id },
@@ -89,6 +90,7 @@ export function createClientStore(caller: Caller): ClientStore {
           email: row.email,
           ...(row.phone ? { phone: row.phone } : {}),
           language: row.language,
+          channels: row.channels,
           all: row.all_locations,
           // Ordering for all of them, a row names a location only for another role there.
           locations: row.all_locations ? [] : row.membership_locations.map((place) => place.location_id),

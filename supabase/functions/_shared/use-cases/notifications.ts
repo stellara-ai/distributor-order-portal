@@ -7,7 +7,7 @@
 
 import * as z from 'zod'
 
-import { allEvents, type Allowance, type BusinessDefault, type ChannelOpen, channels, type ChefPlace, type Choice, choicesFor, offeredChannelsFor, type Preference, type Role } from '../core/notifications.ts'
+import { allEvents, type Allowance, type BusinessDefault, type Channel, type ChannelOpen, channels, type ChefPlace, type Choice, choicesFor, offeredChannelsFor, type Preference, type Role } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -19,8 +19,10 @@ export interface ChoiceContext {
   allowances: Allowance[]
   defaults: BusinessDefault[]
   preferences: Preference[]
-  /** The business's channel switches: a channel it has off, or not for this role, is not offered. */
+  /** The business's channel switches: a channel it has off is not offered. */
   channels: ChannelOpen
+  /** The channels the office offers this person; in-app is everyone's. */
+  offered: readonly Channel[]
 }
 
 export interface NotificationStore {
@@ -46,7 +48,7 @@ export async function markRead(store: NotificationStore, raw: unknown): Promise<
 export async function myChoices(store: NotificationStore): Promise<{ choices: Choice[] }> {
   const context = await store.choiceContext()
   if (!context) throw new RefusedError('not_allowed')
-  return { choices: choicesFor(context, context.places, context.allowances, context.defaults, context.preferences, offeredChannelsFor(context.channels, context.role)) }
+  return { choices: choicesFor(context, context.places, context.allowances, context.defaults, context.preferences, offeredChannelsFor(context.channels, context.offered)) }
 }
 
 const choiceInput = z.object({ event: z.enum(allEvents), channel: z.enum(channels), enabled: z.boolean() })

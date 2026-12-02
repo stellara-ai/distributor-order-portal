@@ -7,12 +7,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { personChannels } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { TeamStore } from '../use-cases/team.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const memberRows = z.array(z.object({ id: z.string(), user_id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), role_id: z.string() }))
+const memberRows = z.array(z.object({ id: z.string(), user_id: z.string(), name: z.string(), email: z.string(), phone: z.string().nullable(), role_id: z.string(), channels: z.array(z.enum(personChannels)) }))
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), is_default: z.boolean() }))
 
 export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): TeamStore {
@@ -27,7 +28,7 @@ export function createTeamStore({ asPerson, asServer, userId, via }: { asPerson:
   return {
     async members() {
       const id = await business()
-      const result = await asPerson.from('memberships').select('id, user_id, name, email, phone, role_id').eq('business_id', id).is('client_id', null).is('removed_at', null).order('name')
+      const result = await asPerson.from('memberships').select('id, user_id, name, email, phone, role_id, channels').eq('business_id', id).is('client_id', null).is('removed_at', null).order('name')
       return rowsOf('the office', memberRows, result).map(({ id: memberId, user_id: user, phone, role_id: roleId, ...rest }) => ({ id: memberId, ...rest, roleId, ...(phone ? { phone } : {}), you: user === userId }))
     },
     async signInFor(email) {

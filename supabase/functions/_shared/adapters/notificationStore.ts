@@ -20,6 +20,7 @@ const membershipRows = z
     id: z.string(),
     business_id: z.string(),
     client_id: z.string().nullable(),
+    channels: z.array(channel),
     all_locations: z.boolean(),
     membership_locations: z.array(z.object({ location_id: z.string() })),
     roles: z.object({ permissions: z.array(z.string()) }),
@@ -37,7 +38,7 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
 
   /** The caller's membership; one business per person for now, so the first one. */
   const membership = async () =>
-    (await read('the membership', membershipRows, asServer.from('memberships').select('id, business_id, client_id, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)))[0]
+    (await read('the membership', membershipRows, asServer.from('memberships').select('id, business_id, client_id, channels, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)))[0]
 
   return {
     async markRead(which) {
@@ -74,6 +75,7 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
         defaults: defaults.map((row) => ({ event: row.event, role: row.role, channel: row.channel, enabled: row.enabled })),
         preferences: preferences.map((row) => ({ membershipId: mine.id, event: row.event, channel: row.channel, enabled: row.enabled })),
         channels: channelSwitches,
+        offered: mine.channels,
       }
     },
 

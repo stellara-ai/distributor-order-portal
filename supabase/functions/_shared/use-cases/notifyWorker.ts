@@ -6,7 +6,7 @@
  * tried again later. Each notification's key is unique, so nothing is made or sent twice.
  */
 
-import { type Audience, type Channel, type ChannelOpen, dedupeKey, inDriverWindow, isChefEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, recipientsOf, roleOf } from '../core/notifications.ts'
+import { type Audience, type Channel, type ChannelOpen, channels, dedupeKey, inDriverWindow, isChefEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 
 export interface EventSource {
@@ -21,7 +21,7 @@ export interface EventSource {
 export interface EventContext {
   businessId: string
   audience: Omit<Audience, 'event' | 'actorMembershipId' | 'available'>
-  /** The business's channel switches: nothing goes out on a channel it has off for the event's role. */
+  /** The business's channel switches: nothing goes out on a channel it has off. Each person's own are on them. */
   channels: ChannelOpen
   facts: Omit<MessageFacts, 'variant'>
   templates: Template[]
@@ -170,7 +170,7 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
   const make = async (source: EventSource, key: string) => {
     const context = await store.contextOf(source)
     if (isDriverEvent(source.event) && !driversHear(source, context, now())) return
-    const made = notificationsOf(source, key, context, offeredChannelsFor(context.channels, roleOf(source.event), available))
+    const made = notificationsOf(source, key, context, offeredChannelsFor(context.channels, channels, available))
     if (made.length > 0) await store.add(made)
     result.made += made.length
   }
