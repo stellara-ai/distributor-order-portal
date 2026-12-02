@@ -2,14 +2,23 @@
 import { useRegisterSW } from 'virtual:pwa-register/vue'
 import { useI18n } from 'vue-i18n'
 
+import { checkForUpdate } from './api/appVersion'
+import { useAppUpdate } from './appUpdate'
 import AppIcon from './AppIcon.vue'
 
 /**
- * "A new version is ready · Reload" once an update has arrived in the background, so nobody keeps
- * using yesterday's screens. Reloading is the person's choice, never in the middle of their work.
+ * Keeps the app on the newest version. A new one found before the person has touched the app (when
+ * it starts, or comes back after a while) takes over at once; found while they are at work, it waits
+ * for "A new version is ready · Reload", so a reload never lands in the middle of their work.
  */
 const { t } = useI18n()
-const { needRefresh, updateServiceWorker } = useRegisterSW()
+let check = async () => {}
+const { needRefresh, updateServiceWorker } = useRegisterSW({
+  onRegisteredSW(swUrl, registration) {
+    check = () => checkForUpdate(swUrl, registration)
+  },
+})
+useAppUpdate({ needRefresh, apply: () => void updateServiceWorker(true), check: () => check() })
 </script>
 
 <template>
