@@ -122,7 +122,11 @@ email comes from, its name, the reply-to address and the texting number.
    <kind>`, which hides it as it is typed and sends it straight to Vault. Never pasted to Claude.
 3. **Claude**: confirms which keys the business has (`business_secrets_present`), never their values.
 
-Done when: `business_secrets_present` shows the business's own Votel and Google keys.
+4. **Claude**: records every billing account and payment method the business set up (Google Cloud,
+   Meta, Votel) in `billing-register.md`, and updates it whenever one changes.
+
+Done when: `business_secrets_present` shows the business's own Votel and Google keys, and
+`billing-register.md` has a row for each service it pays for.
 
 ---
 
