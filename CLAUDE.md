@@ -99,6 +99,7 @@ This repository is also where lessons are collected for future apps. What is lea
 - No swallowed errors. One shared error shape. Users get a clear message in their language.
 - Tests for domain rules, each use case with its permission checks, tenant isolation, and one end-to-end test per critical flow.
 - Run lint, type check and tests before saying a task is complete.
+- A feature is done only when its help is written: one source per task in `docs/help/`, holding the shared facts (what it does, who may, the rules, what follows), the steps on screen for people in English and Spanish, and its tool for AI agents, generated from the use case, its input schema and its permission. People read it in the app; agents get it through the MCP server. A test fails when a tool has no help or help names a tool that does not exist. Separate from the setup guide.
 
 ## Skills
 
