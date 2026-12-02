@@ -119,7 +119,7 @@ every business on it).
       advance** for order texts, a **separate** unticked one for marketing, and Privacy and Terms
       links in its footer. *(To build.)*
 - [ ] The same two boxes in the app, under Avisos. *(To build.)*
-- [ ] Funds in the sub-account's wallet.
+- [ ] Funds in the sub-account's wallet, unless its plan includes texting: on the "Internal – Free (All Features)" plan the 10DLC review, the number and texts are included at $0, and the wallet cannot take a card while the agency is signed in as the sub-account (2026-12-01).
 
 **Steps** (Votel: Settings → Phone)
 
