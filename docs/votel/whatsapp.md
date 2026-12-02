@@ -110,6 +110,15 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   earlier Meta's own WhatsApp account (+1 646-589-4168) sent the number "Continue setting up your
   account", which lands in the same inbox: Meta's remaining steps (business verification, payment)
   are listed there and in Meta's WhatsApp Manager.
+- **A reply went to the wrong number.** Two website test inquiries used the same email with
+  different names and phones; Votel kept one contact (deduplicated by email) holding the latest
+  name and phone (+1 305-…). The WhatsApp "Hello" from +1 786-… was filed under that contact, and the
+  reply typed in Votel's inbox was sent to the **contact's saved phone**, not to the number that
+  wrote in (status "sent", not "delivered": Meta likely refused it, as that number had not written).
+  Risk with real customers: a reply can reach another person when a contact's saved phone differs
+  from their WhatsApp number. Fix used: the test contact was deleted (soft delete, no restore in the
+  app) so the next message creates a contact keyed to its own number. Asked of Votel support: does a
+  WhatsApp reply go to the number that wrote in, or to the contact's phone field?
 
 ## Steps for the business's owner (Spanish, to send as they are)
 
