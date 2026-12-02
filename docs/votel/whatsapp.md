@@ -173,6 +173,14 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   instead of the PDF; clicked in a normal browser the PDF opens. Keep it for verification later.
 - Data sharing on Business info: both WhatsApp event-sharing switches were already off.
 
+**2026-12-02: the review lifted the ban, verification required**
+
+- After the review, WhatsApp Manager showed the number **Connected** (quality High), and the account's
+  issue page changed from "Disabled" to **"Account Restricted: Before you can begin messaging, you
+  will need to verify your business"**: no replying, no starting conversations, no numbers added,
+  until verified. A **Start verification** button appeared there, the way into business
+  verification that Security Center had not offered while the account was disabled.
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
@@ -202,4 +210,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-01 (number disabled by Meta; review requested 23:00 ET)
+Last checked: 2026-12-02 (ban lifted; business verification required before messaging)
