@@ -51,6 +51,13 @@ help docs and on screen unless marked UNVERIFIED.
   domain" (off by default) and add the MX records it gives. They take over all inbound mail for the
   domain, so only for a domain with no other mail service. Mailboxes can then be created.
 - Forwarding out: a workflow with the Inbound email trigger and a Send Email step.
-- UNVERIFIED: whether turning on receiving changes anything for a domain's existing senders.
+- Verified 2026-12-01: the switch is under Settings → Integrations → Email Domains → the domain,
+  "Receive email at @<domain>". It gives two MX records, `mxa.mailgun.org` and `mxb.mailgun.org`,
+  priority 10; after adding them at the registrar, Check shows "2 of 2 found". The existing sending
+  records (SPF, DKIM, DMARC) are unchanged and senders keep working.
+- An inbox is created with the MCP `create_email_channel` (or Sender Identities); it receives once
+  the MX records are in place, and nothing answers it unless an agent is bound to it.
+- A user's own alerts (Settings → General → Notifications) include "New Message Received", by
+  in-app, email or text. UNVERIFIED: whether the email alert carries the message itself.
 
 Last checked: 2026-12-01

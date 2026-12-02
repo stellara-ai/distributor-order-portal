@@ -162,23 +162,31 @@ LAMO: not started.
 
 ## 8. A support email address (owner approves DNS)
 
-A business domain with no mail service receives nothing (LAMO's had no MX record). Votel can be the
+A business domain with no mail service receives nothing (LAMO's had no MX record). Votel becomes the
 inbox:
 
-1. In the sub-account, open the connected email domain and turn on **receive email on this domain**;
-   add the MX records it shows at the registrar. They take over all incoming mail for the domain, so
-   only do this when the business has no other email service on it.
-2. Create the mailbox **`support@<domain>`**; mail to it lands in Votel's Conversations with texts
-   and WhatsApp.
-3. To keep a copy in the owner's own inbox: a workflow with the **Inbound email** trigger and a
-   **Send Email** step to that address.
-4. Use `support@` as the 10DLC support email and in the texting help reply. Keep `orders@` separate:
+1. In the sub-account: Settings → Integrations → **Email Domains** → open the domain → turn on
+   **"Receive email at @<domain>"** (off by default). Votel then lists two MX records,
+   `@ MX mxa.mailgun.org` and `@ MX mxb.mailgun.org`, both priority 10. They take over all incoming
+   mail for the domain, so only for a domain with no other email service.
+2. At the registrar (GoDaddy: domain → DNS → Add New Record → MX, Name `@`, Priority `10`, then
+   "Add More Records" for the second, then **Save All Records**). Nothing else changes: the SPF,
+   DKIM and DMARC records that let the app send stay as they are. Back in Votel, **Check** shows
+   "2 of 2 found".
+3. Create the inbox **`support@<domain>`** (Sender Identities, or the MCP `create_email_channel`),
+   sender name the business's. Mail to it lands in Votel's Conversations with texts and WhatsApp.
+   Nothing answers it automatically unless an agent is bound to it.
+4. To reach the owner's own inbox: turn on email alerts for "New Message Received" in their Votel
+   notifications (Settings → General → Notifications), or a forwarding workflow (Inbound email
+   trigger → a step that emails a copy).
+5. Use `support@` as the 10DLC support email and in the texting help reply. Keep `orders@` separate:
    it is read as orders when ordering by email is built.
 
 GoDaddy offers no free forwarding; it sells email plans. ImprovMX is a free alternative if Votel is
 not wanted.
 
-LAMO: not started; the 10DLC draft still names lamodistributor@gmail.com.
+LAMO: receiving on, both MX records added and found, `support@lamodistributor.com` created
+(2026-12-01). Delivery to Olga's Gmail and the 10DLC fields still to switch.
 
 ---
 
