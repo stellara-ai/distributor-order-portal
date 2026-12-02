@@ -193,6 +193,15 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   file picker directly (the browser tool then cannot read the page until a file is chosen), so the
   ID upload and submit were done by hand at the keyboard. Status: **In review**. An iPhone photo of
   an ID comes as HEIC: convert to JPG before uploading. The temporary copy was deleted afterwards.
+- 2026-12-02 (same day): Security Center reads **"Your business is verified"**, but under "WhatsApp
+  Business Platform" it says "Additional information needed / Needs more information" and links to
+  WhatsApp Manager. There the account is still "Account Restricted ... verify your business", and the
+  setup guide (3 of 8 tasks) ticks "Your business is verified" while "Resolve your account issues"
+  still says to verify. The two parts of Meta disagree for a while after verification; the restriction
+  is expected to clear on its own. If it has not after a day, request a review again from the
+  account's page in Business Support Home or contact WhatsApp support from WhatsApp Manager.
+  Remaining setup tasks: payment method for template messages, the first message, template how-to.
+  Meta asked again to turn on message-event data sharing: answered "Not now".
 
 ## Steps for the business's owner (Spanish, to send as they are)
 
