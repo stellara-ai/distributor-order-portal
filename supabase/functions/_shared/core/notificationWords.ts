@@ -4,13 +4,14 @@
  * placeholders: {business}, {reference}, {location}, {date}, {invoice}, and {invoiceLine}
  * (" Invoice 33." in the reader's language, or nothing before the invoice exists); for drivers
  * also {lines} (one line each: "3 Case · Roma tomatoes", never a price), {noteLine} (the chef's
- * note, or nothing) and {previousDate} (the day an order moved from).
+ * note, or nothing), {previousDate} (the day an order moved from) and {changesLine} (what changed
+ * since drivers were last told, a line each, ending in a line break; nothing when not known).
  *
  * Pure, no I/O. The text is written once, when the notification is made, so every channel and
  * the in-app list show the same words.
  */
 
-import type { Channel, Language, NotificationEvent, TruckLine } from './notifications.ts'
+import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
 
 /** A case the event's words depend on: how a cancel request was answered, a delivery signed with problems. */
 export type Variant = 'canceled' | 'kept' | 'exceptions'
@@ -29,6 +30,8 @@ export interface MessageFacts {
   note?: string
   /** The day a moved order was for, ISO. */
   previousDate?: string
+  /** For drivers: what changed on the truck since they were last told. */
+  changes?: readonly TruckChange[]
 }
 
 export interface Template {
@@ -60,8 +63,8 @@ const wording: Record<Language, Wording> = {
     order_not_invoiced: { subject: 'Order {reference} not invoiced', body: 'Order {reference} from {location} for {date} is past the cutoff and not invoiced.' },
     delivery_signed: { subject: 'Order {reference} signed', body: '{location} signed for order {reference}.' },
     'delivery_signed.exceptions': { subject: 'Order {reference} signed, with problems', body: '{location} signed for order {reference} and noted problems.' },
-    driver_order_new: { subject: 'New order {reference} for {date}', body: '{location}, {date}:\n{lines}{noteLine}' },
-    driver_order_changed: { subject: 'Order {reference} changed', body: '{location}, {date}. Now:\n{lines}{noteLine}' },
+    driver_order_new: { subject: 'New order {reference} · {location} · {date}', body: '{location}, {date}:\n{lines}{noteLine}' },
+    driver_order_changed: { subject: 'Order {reference} changed · {location}', body: '{location}, {date}.\n{changesLine}Now:\n{lines}{noteLine}' },
     driver_order_canceled: { subject: 'Order {reference} canceled', body: 'Order {reference} for {location} on {date} was canceled. Leave it off the truck.' },
     driver_delivery_moved: { subject: 'Order {reference} moved to {date}', body: 'Order {reference} for {location} moved from {previousDate} to {date}.' },
   },
@@ -78,14 +81,27 @@ const wording: Record<Language, Wording> = {
     order_not_invoiced: { subject: 'Pedido {reference} sin factura', body: 'El pedido {reference} de {location} para el {date} pasó la hora límite sin factura.' },
     delivery_signed: { subject: 'Pedido {reference} firmado', body: '{location} firmó el pedido {reference}.' },
     'delivery_signed.exceptions': { subject: 'Pedido {reference} firmado con problemas', body: '{location} firmó el pedido {reference} y anotó problemas.' },
-    driver_order_new: { subject: 'Pedido nuevo {reference} para el {date}', body: '{location}, {date}:\n{lines}{noteLine}' },
-    driver_order_changed: { subject: 'Pedido {reference} cambiado', body: '{location}, {date}. Ahora:\n{lines}{noteLine}' },
+    driver_order_new: { subject: 'Pedido nuevo {reference} · {location} · {date}', body: '{location}, {date}:\n{lines}{noteLine}' },
+    driver_order_changed: { subject: 'Pedido {reference} cambiado · {location}', body: '{location}, {date}.\n{changesLine}Ahora:\n{lines}{noteLine}' },
     driver_order_canceled: { subject: 'Pedido {reference} cancelado', body: 'El pedido {reference} de {location} para el {date} se canceló. No lo cargue.' },
     driver_delivery_moved: { subject: 'Pedido {reference} pasa al {date}', body: 'El pedido {reference} de {location} pasó del {previousDate} al {date}.' },
   },
 }
 
 const invoiceWord: Record<Language, string> = { en: 'Invoice', es: 'Factura' }
+const changedWord: Record<Language, string> = { en: 'Changed', es: 'Cambios' }
+
+/** What changed on the truck, a line each: "Roma tomatoes: 3 → 5", "+ 2 Case · Romaine hearts", "− Large eggs". */
+export const sayChanges = (changes: readonly TruckChange[], language: Language): string =>
+  changes
+    .map((change) =>
+      change.to === 0
+        ? `− ${change.name[language]}`
+        : change.from === 0
+          ? `+ ${`${change.to} ${change.unit[language]}`.trim()} · ${change.name[language]}`
+          : `${change.name[language]}: ${change.from} → ${change.to}`,
+    )
+    .join('\n')
 const noteWord: Record<Language, string> = { en: 'Note', es: 'Nota' }
 
 /** The truck's lines in the reader's language, one a line: "3 Case · Roma tomatoes". */
@@ -123,6 +139,7 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     invoiceLine: facts.invoice ? ` ${invoiceWord[language]} ${facts.invoice}.` : '',
     lines: sayLines(facts.lines ?? [], language),
     noteLine: facts.note ? `\n${noteWord[language]}: ${facts.note}` : '',
+    changesLine: facts.changes && facts.changes.length > 0 ? `${changedWord[language]}:\n${sayChanges(facts.changes, language)}\n` : '',
     previousDate: facts.previousDate ? sayDate(facts.previousDate, language) : '',
   }
   return { title: fill(own?.subject ?? app.subject, values).trim(), body: fill(own?.body ?? app.body, values).trim() }

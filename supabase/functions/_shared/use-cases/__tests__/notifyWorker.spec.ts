@@ -202,7 +202,7 @@ describe('telling drivers', () => {
     store.contextOf = async () => driverContext()
     await run()
     expect(added.map((row) => [row.membershipId, row.channel])).toEqual([['driver', 'in_app']])
-    expect(added[0]?.payload).toMatchObject({ title: 'Pedido nuevo 1035 para el sáb, 28 de nov', body: 'Main Kitchen, sáb, 28 de nov:\n3 Caja · Tomates roma', link: 'https://order.example.com/drive', truck: 'a:3' })
+    expect(added[0]?.payload).toMatchObject({ title: 'Pedido nuevo 1035 · Main Kitchen · sáb, 28 de nov', body: 'Main Kitchen, sáb, 28 de nov:\n3 Caja · Tomates roma', link: 'https://order.example.com/drive', truck: 'a:3' })
     expect(expanded).toEqual([20])
   })
 

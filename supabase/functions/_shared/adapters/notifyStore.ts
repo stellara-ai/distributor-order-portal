@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverEvent, truckKey, type TruckLine } from '../core/notifications.ts'
+import { allEvents, chefEvents, channels, type ChefEvent, isChefEvent, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { orderLinks } from '../core/appLink.ts'
 import { audienceOf } from '../core/permissions.ts'
@@ -37,6 +37,7 @@ const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), 
 
 /** How many events one run takes: the rest wait for the next minute. */
 const EVENTS_PER_RUN = 100
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
   const read = async <T>(what: string, schema: z.ZodType<T>, query: PromiseLike<{ data: unknown; error: { code: string; message: string } | null }>) => rowsOf(what, schema, await query)
@@ -101,7 +102,22 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       read('what drivers were told', z.array(z.object({ payload: z.object({ truck: z.string().optional() }) })), asServer.from('notifications').select('payload').eq('order_id', orderId).in('event', ['driver_order_new', 'driver_order_changed']).order('created_at', { ascending: false }).limit(1)),
     ])
     const lines: TruckLine[] = items.map((item) => ({ productId: item.product_id, quantity: item.quantity, name: { en: item.name_en, es: item.name_es }, unit: { en: item.unit_en, es: item.unit_es } }))
-    return { lines, days: [day, wasDay] as (string | undefined)[], timeZone, truck: truckKey(lines), lastTold: told[0]?.payload.truck }
+    const lastTold = told[0]?.payload.truck
+    return { lines, days: [day, wasDay] as (string | undefined)[], timeZone, truck: truckKey(lines), lastTold, changes: lastTold === undefined ? undefined : await changesSince(lastTold, lines) }
+  }
+
+  /** What changed on the truck since drivers were last told; a product taken off is named from the catalog. */
+  async function changesSince(lastTold: string, lines: TruckLine[]): Promise<TruckChange[]> {
+    const current = new Set(lines.map((line) => line.productId ?? line.name.en))
+    const gone = lastTold.split('|').map((part) => part.slice(0, part.lastIndexOf(':'))).filter((key) => key && !current.has(key) && UUID.test(key))
+    const products =
+      gone.length === 0
+        ? []
+        : await read('the products taken off', z.array(z.object({ id: z.string(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() })), asServer.from('products').select('id, name_en, name_es, unit_en, unit_es').in('id', gone))
+    return truckChanges(lastTold, lines, (key) => {
+      const product = products.find((row) => row.id === key)
+      return product ? { name: { en: product.name_en, es: product.name_es }, unit: { en: product.unit_en, es: product.unit_es } } : undefined
+    })
   }
 
   return {
@@ -166,10 +182,10 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           location: location.name,
           date: order.delivery_date,
           ...(invoices[0] ? { invoice: invoices[0].number } : {}),
-          ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}) } : {}),
+          ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}), ...(source.event === 'driver_order_changed' && driving.changes ? { changes: driving.changes } : {}) } : {}),
         },
         templates,
-        links: host ? orderLinks(host, order.reference) : {},
+        links: host ? orderLinks(host, { reference: order.reference, locationId: order.location_id, day: order.delivery_date }, source.event !== 'driver_order_canceled') : {},
         ...(driving ? { driving: { days: driving.days, timeZone: driving.timeZone, truck: driving.truck, ...(driving.lastTold ? { lastTold: driving.lastTold } : {}) } } : {}),
       }
       return context

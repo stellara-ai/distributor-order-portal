@@ -327,3 +327,39 @@ export const truckKey = (lines: readonly TruckLine[]): string =>
     .map((line) => `${line.productId ?? line.name.en}:${line.quantity}`)
     .sort()
     .join('|')
+
+/** One line that changed on the truck since drivers were last told: from 0 is added, to 0 is taken off. */
+export interface TruckChange {
+  name: { en: string; es: string }
+  unit: { en: string; es: string }
+  from: number
+  to: number
+}
+
+/**
+ * What changed on the truck since drivers were last told (`lastTold`, a `truckKey`): each line
+ * whose quantity changed, was added or was taken off, in the order's own order, then those taken
+ * off. A line taken off is named by `named`, from the product; one the key names by itself
+ * (a line with no product) keeps that name.
+ */
+export function truckChanges(lastTold: string, lines: readonly TruckLine[], named: (key: string) => Pick<TruckChange, 'name' | 'unit'> | undefined): TruckChange[] {
+  const before = new Map<string, number>()
+  for (const part of lastTold.split('|').filter(Boolean)) {
+    const at = part.lastIndexOf(':')
+    before.set(part.slice(0, at), Number(part.slice(at + 1)))
+  }
+  const now = lines.filter((line) => line.quantity > 0)
+  const keyOf = (line: TruckLine) => line.productId ?? line.name.en
+  const changes: TruckChange[] = []
+  for (const line of now) {
+    const was = before.get(keyOf(line)) ?? 0
+    if (was !== line.quantity) changes.push({ name: line.name, unit: line.unit, from: was, to: line.quantity })
+  }
+  const kept = new Set(now.map(keyOf))
+  for (const [key, was] of before) {
+    if (kept.has(key)) continue
+    const known = named(key) ?? { name: { en: key, es: key }, unit: { en: '', es: '' } }
+    changes.push({ ...known, from: was, to: 0 })
+  }
+  return changes
+}

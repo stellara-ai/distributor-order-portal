@@ -7,12 +7,14 @@ describe('links the app sends', () => {
     expect(appLink('portal.lamodistributor.com', '/drive')).toBe('https://portal.lamodistributor.com/drive')
   })
 
-  it('name an order’s page for each reader, its reference kept safe', () => {
-    expect(orderLinks('orders.example.com', 'A 10/2')).toEqual({
+  it('name an order’s page for each reader, its reference kept safe, the driver’s at its stop on its day', () => {
+    const order = { reference: 'A 10/2', locationId: 'loc-1', day: '2026-12-03' }
+    expect(orderLinks('orders.example.com', order)).toEqual({
       chef: 'https://orders.example.com/order/history?order=A%2010%2F2',
       office: 'https://orders.example.com/office/orders/A%2010%2F2',
-      driver: 'https://orders.example.com/drive',
+      driver: 'https://orders.example.com/drive/stops/loc-1?day=2026-12-03',
     })
+    expect(orderLinks('orders.example.com', order, false).driver).toBe('https://orders.example.com/drive?day=2026-12-03')
   })
 
   it.each([
