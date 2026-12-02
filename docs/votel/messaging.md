@@ -76,6 +76,11 @@ help docs and on screen unless marked UNVERIFIED.
 - An agent that answers people is kept apart from a services agent that must never message anyone.
 - A channel exists only in its own account: build the workflow in the agency account with the
   trigger channel and sender empty, push the snapshot, then set both in the sub-account's copy.
+- A sub-account copy whose steps were edited after a push (here: its channels set) is kept as it is
+  on the next push; a later change to the agency original must also be made in that copy (or Force
+  Push, which would wipe its channels).
+- An email sent with only a subject arrives with an empty body in Votel's message log, and the
+  trigger's `body` is empty too.
 - Votel's own alert "New Message Received" by email did not arrive for an email to a new inbox in a
   test (2026-12-01); a workflow copy is the dependable route.
 
