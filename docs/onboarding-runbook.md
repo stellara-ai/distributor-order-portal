@@ -48,7 +48,8 @@ Done when: every row has an answer or a named gap.
 2. **Claude**: apply the snapshot **Distribution · Order Portal** to it (`apply_snapshot`), then read
    back that every agent arrived (`list_snapshots`, `list_ai_agents` in the sub-account).
 3. **Stellara**: add the sub-account's MCP connection to the session, so Claude can work inside it.
-4. **Stellara**: make an Admin API key in the sub-account and type it into Supabase secrets.
+4. **Stellara**: make an Admin API key in the sub-account and save it as the business's own key
+   (step 5b).
 5. **Business** (only on a paid plan): funds in the wallet. On the internal plan none were needed.
 
 Done when: the sub-account shows the package's agents, and Claude's `whoami` there names it.
@@ -97,6 +98,31 @@ with sender, subject and text.
 4. **Business**: invite the office and the customers' people.
 
 Done when: an office person and a customer can sign in and place a test order on staging.
+
+---
+
+## 5b. Keys and accounts
+
+Each business has its own keys, kept in Supabase Vault under its name. Nobody sees a key once it is
+saved: the app reads it on the server, and the audit log records that it changed, never its value.
+A business with no key of its own uses Stellara's (the project's Supabase secret), so nothing stops
+while a key is missing; the business's own key is what puts the cost on its own bill.
+
+| Key | What it does | Who pays | Where to get it | Without it |
+|---|---|---|---|---|
+| `votel_api_key` | Sends the business's email (sign-in codes, notices, invoices to printers) and, later, its texts and WhatsApp | The business, through its Votel sub-account | Votel sub-account → Settings → API keys → Admin key (step 2) | Stellara's Votel key is used |
+| `google_places_key` | Finds and checks addresses when the office adds a client or a location | The business: Google bills its card, usually a few dollars a month | Google Cloud → a project of the business's own, billed to its card → turn on Places API (New) and Address Validation API → Credentials → API key, limited to those two APIs | Stellara's Google key is used, on Stellara's bill |
+| `votel_webhook_secret` | Proves that an incoming text or WhatsApp message really comes from Votel (orders by text) | Nobody: it is a password, not a service | Votel → the inbound-message workflow's webhook (plan step 4) | Incoming messages are refused |
+
+The sending details are not keys and are set with the business (`business_messaging`): the address
+email comes from, its name, the reply-to address and the texting number.
+
+1. **Business**: makes the accounts and adds its card (Google Cloud, Votel wallet if on a paid plan).
+2. **Stellara**: creates each key and types it into `scripts/set-business-secret.sh <business id>
+   <kind>`, which hides it as it is typed and sends it straight to Vault. Never pasted to Claude.
+3. **Claude**: confirms which keys the business has (`business_secrets_present`), never their values.
+
+Done when: `business_secrets_present` shows the business's own Votel and Google keys.
 
 ---
 
