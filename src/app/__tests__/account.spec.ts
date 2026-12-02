@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { useDraftStore } from '@/features/ordering'
@@ -54,5 +55,17 @@ describe('signing out', () => {
     )
     await account.signOut()
     expect(order).toEqual(['forget device', 'sign out'])
+  })
+
+  it('brings this device’s alerts back for whoever signs in next', async () => {
+    const router = createRouter({ history: createMemoryHistory(), routes: [{ path: '/sign-in', name: 'sign-in', component: screen }] })
+    const resume = vi.fn(async () => undefined)
+    createAccount(router, { signOut: async () => undefined } as Partial<SessionSource> as SessionSource, async () => undefined, resume)
+    useSessionStore().set({ id: 'marco', email: 'marco@example.com' })
+    await nextTick()
+    expect(resume).toHaveBeenCalledTimes(1)
+    useSessionStore().set({ id: 'marco', email: 'marco@example.com' })
+    await nextTick()
+    expect(resume).toHaveBeenCalledTimes(1)
   })
 })

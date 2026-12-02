@@ -1,4 +1,4 @@
-export { forgetThisDevice } from './data/deviceAlerts'
+export { forgetThisDevice, resumeAlerts } from './data/deviceAlerts'
 export { createSupabaseNotifications, saveMyLanguage } from './data/supabaseNotifications'
 export { type NotificationsSource, notificationsSourceKey } from './data/source'
 export { default as NotificationBell } from './presentation/views/NotificationBell.vue'

@@ -1,4 +1,6 @@
+import { api } from '@/shared/api/client'
 import { callUseCase } from '@/shared/api/useCase'
+import { readStored, writeStored } from '@/shared/deviceStorage'
 import * as z from 'zod'
 
 import type { DeviceAlerts } from '../model'
@@ -44,14 +46,19 @@ export async function deviceAlerts(): Promise<DeviceAlerts> {
   return (await subscription()) ? 'on' : 'off'
 }
 
+/** Subscribes this device with the push service (or takes its subscription) and keeps it for the person signed in. */
+async function keepThisDevice(registration: ServiceWorkerRegistration): Promise<void> {
+  const found = await registration.pushManager.getSubscription()
+  const made = found ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(keyAnswer.parse(await callUseCase('notifications', 'pushKey', {})).key) }))
+  await callUseCase('notifications', 'addPushDevice', made.toJSON())
+}
+
 /** Asks the browser, then keeps this device on the server. Safe to call again. */
 export async function turnOnAlerts(): Promise<DeviceAlerts> {
   if (!supported()) return deviceAlerts()
   if ((await Notification.requestPermission()) !== 'granted') return deviceAlerts()
-  const registration = await navigator.serviceWorker.ready
-  const found = await registration.pushManager.getSubscription()
-  const made = found ?? (await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(keyAnswer.parse(await callUseCase('notifications', 'pushKey', {})).key) }))
-  await callUseCase('notifications', 'addPushDevice', made.toJSON())
+  await keepThisDevice(await navigator.serviceWorker.ready)
+  await rememberChoice(true)
   return 'on'
 }
 
@@ -62,6 +69,7 @@ export async function turnOffAlerts(): Promise<DeviceAlerts> {
     await callUseCase('notifications', 'removePushDevice', { endpoint: found.endpoint })
     await found.unsubscribe()
   }
+  await rememberChoice(false)
   return deviceAlerts()
 }
 
@@ -80,5 +88,38 @@ export async function forgetThisDevice(): Promise<void> {
     await found.unsubscribe()
   } catch (error) {
     console.warn('Turning alerts off on signing out failed', error)
+  }
+}
+
+/** The people who turned alerts off on this device themselves: signing in never turns them back on for them. */
+const OFF_BY = 'alerts-off-by'
+const offBy = () => readStored(OFF_BY, z.array(z.string()).max(50)) ?? []
+
+async function signedInId(): Promise<string | undefined> {
+  const { data } = await api().auth.getSession()
+  return data.session?.user.id
+}
+
+async function rememberChoice(on: boolean): Promise<void> {
+  const id = await signedInId()
+  if (!id) return
+  const others = offBy().filter((person) => person !== id)
+  writeStored(OFF_BY, on ? others : [...others, id])
+}
+
+/**
+ * On signing in: where this device already allows alerts, they come back on for the person who
+ * signed in, as production apps do, unless that person turned them off here themselves. Never
+ * asks, never fails, and does nothing without a service worker (the dev server).
+ */
+export async function resumeAlerts(): Promise<void> {
+  try {
+    if (!supported() || Notification.permission !== 'granted') return
+    const id = await signedInId()
+    if (!id || offBy().includes(id)) return
+    const registration = await navigator.serviceWorker.getRegistration()
+    if (registration) await keepThisDevice(registration)
+  } catch (error) {
+    console.warn('Turning alerts back on after signing in failed', error)
   }
 }
