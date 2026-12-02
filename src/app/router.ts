@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
 import { drivingScreens } from '@/features/driving'
+import { smsScreens } from '@/features/notifications'
 import { officeScreens } from '@/features/office'
 import { orderingScreens } from '@/features/ordering'
 import { sessionScreens } from '@/features/session'
@@ -40,6 +41,7 @@ export const router = createRouter({
           { path: '/office', meta: { opens: ['orders', 'settings'] as const }, children: [...officeScreens, ...officeSigning] },
           { path: '/drive', meta: { opens: ['drive'] as const }, children: [...drivingScreens, ...driverSigning] },
         ] satisfies RouteRecordRaw[]),
+    ...smsScreens,
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',

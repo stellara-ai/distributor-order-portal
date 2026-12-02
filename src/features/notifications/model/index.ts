@@ -35,3 +35,17 @@ export interface NotificationChoice {
   on: boolean
   locked: boolean
 }
+
+/** How a person's agreement to text messages stands, for the number it is for. */
+export interface SmsConsent {
+  /** The number the answers are for, as texts are sent (+1 and ten digits); none yet. */
+  phone: string | undefined
+  orders: boolean
+  marketing: boolean
+  /** The business's name, as it appears in the words beside each switch. */
+  business: string
+  /** Whether they have ever answered: until then, the customer's first screen asks once. */
+  answered: boolean
+}
+
+export type SmsConsentChange = { phone: string; kind: 'orders' | 'marketing'; granted: boolean; language: 'en' | 'es' }

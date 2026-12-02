@@ -6,6 +6,7 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import { useChoicesQuery, useSetChoice } from '../../data/queries'
 import type { NotificationChoice } from '../../model'
+import SmsChoices from './SmsChoices.vue'
 
 /**
  * Which events reach the person, and how: one row per event, one switch per channel the app can
@@ -93,4 +94,5 @@ function flip(choice: NotificationChoice) {
       <p v-if="forDriver" class="mt-2 text-sm text-muted">{{ t('notifications.choices.driverHint') }}</p>
     </AsyncRegion>
   </fieldset>
+  <SmsChoices />
 </template>

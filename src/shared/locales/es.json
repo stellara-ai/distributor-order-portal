@@ -1295,6 +1295,26 @@
         "driver_delivery_moved": "Día cambiado"
       },
       "driverHint": "De pedidos para hoy o mañana."
+    },
+    "sms": {
+      "title": "Mensajes de texto",
+      "phone": "Número de celular",
+      "orders": "Sobre mis pedidos",
+      "marketing": "Novedades y ofertas",
+      "badPhone": "Escriba un celular de EE. UU., como (786) 555-0142.",
+      "pageTitle": "Recibir mensajes de texto",
+      "intro": "Elija los mensajes que quiere de {business}. Puede detenerlos cuando quiera respondiendo STOP.",
+      "tickOne": "Marque al menos una casilla.",
+      "tooMany": "Demasiados intentos hoy para este número. Intente mañana.",
+      "failed": "No se guardó. Intente de nuevo.",
+      "send": "Acepto",
+      "doneTitle": "Listo",
+      "done": "{business} ya puede enviarle mensajes como eligió. Responda STOP cuando quiera para detenerlos.",
+      "noBusiness": "Esta página no está configurada para ningún negocio.",
+      "readMore": "Cómo usamos su número:",
+      "askTitle": "¿Recibir textos de sus pedidos?",
+      "notNow": "Ahora no",
+      "yes": "Sí, enviarme"
     }
   },
   "address": {

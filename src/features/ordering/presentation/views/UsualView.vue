@@ -20,8 +20,11 @@ import { useHeldNote } from './changeOrder'
 import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
+import { useSmsWelcome } from '@/shared/notificationChoices'
 
 const { t, locale } = useI18n()
+/** The one-time question about text messages, given by the app; none in a screen without it. */
+const smsWelcome = useSmsWelcome()
 const router = useRouter()
 const order = useOrder()
 const sendState = useSendState(order)
@@ -107,6 +110,7 @@ watch(showHint, (shown) => {
       </div>
       <p v-if="showHint" class="pt-2 text-sm text-muted sm:pt-3">{{ t('order.usualHint') }}</p>
     </div>
+    <component :is="smsWelcome" v-if="smsWelcome" />
     <ColumnHeader />
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />

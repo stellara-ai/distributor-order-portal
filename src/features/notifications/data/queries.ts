@@ -1,7 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { onScopeDispose, type Ref } from 'vue'
 
-import type { AppNotification, NotificationChoice } from '../model'
+import { readBusinessFront } from '@/shared/api/businessFront'
+import { type OptIn, sendOptIn } from '@/shared/api/smsOptIn'
+
+import type { AppNotification, NotificationChoice, SmsConsentChange } from '../model'
 import { useNotificationsSource } from './source'
 
 const root = 'notifications'
@@ -74,4 +77,30 @@ export function useSetChoice() {
     },
     onSuccess: (choices) => queryClient.setQueryData(key, choices),
   })
+}
+
+/** The person's agreement to text messages, read when Preferences opens. */
+export function useSmsConsentQuery() {
+  const source = useNotificationsSource()
+  return useQuery({ queryKey: [root, source.key, 'sms-consent'], queryFn: () => source.mySmsConsent() })
+}
+
+/** Kept only once the server has it: what was agreed to is never shown before it is so. */
+export function useSetSmsConsent() {
+  const source = useNotificationsSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (change: SmsConsentChange) => source.setMySmsConsent(change),
+    onSuccess: (consent) => queryClient.setQueryData([root, source.key, 'sms-consent'], consent),
+  })
+}
+
+/** The business whose address the public opt-in page is opened at; read once per visit. */
+export function useOptInBusinessQuery() {
+  return useQuery({ queryKey: [root, 'business-front', location.host], queryFn: () => readBusinessFront(location.host), staleTime: Infinity, retry: 1 })
+}
+
+/** Sends the public opt-in page's ticked boxes. */
+export function useSendOptIn() {
+  return useMutation({ mutationFn: (said: OptIn) => sendOptIn(location.host, said) })
 }

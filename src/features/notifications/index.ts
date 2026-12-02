@@ -2,3 +2,5 @@ export { createSupabaseNotifications, saveMyLanguage } from './data/supabaseNoti
 export { type NotificationsSource, notificationsSourceKey } from './data/source'
 export { default as NotificationBell } from './presentation/views/NotificationBell.vue'
 export { default as NotificationChoices } from './presentation/views/NotificationChoices.vue'
+export { default as SmsWelcome } from './presentation/views/SmsWelcome.vue'
+export { smsScreens } from './routes'
