@@ -143,12 +143,22 @@ in words and a working "Reply to" button.
 Never a personal number; never a Facebook profile made up for the business.
 
 1. **Business**: create the Meta business portfolio with their own Facebook profile and add Stellara
-   as admin (Spanish steps in `votel/whatsapp.md`).
-2. **Claude**: open Settings → Integrations → Social Media → Add Social Media Account → WhatsApp in
-   the sub-account, choose **use only in Votel** for the texting number (no Labs switch is needed).
-3. **Stellara**: sign in to Meta with their own Facebook when its window opens, pick the business's
-   portfolio, and enter the code sent to the number.
-4. **Stellara**: send a WhatsApp to the number from a phone.
+   as admin with full access (Spanish steps in `votel/whatsapp.md`). Once the second client is
+   onboarded, Stellara has its own portfolio ("Stellara AI") instead, and each business adds it as a
+   **partner** on its WhatsApp account and Page (the asset's Assign partner), so Stellara's team
+   manages every client from one place without being invited personally into each one.
+2. **Claude**, from Stellara's own session: complete Business info (legal name as registered,
+   address, phone, EIN, website) and create a Facebook Page in the portfolio.
+3. **Business**: business verification from their own Facebook session (Security Center → Start
+   verification), uploading their own ID; an iPhone photo is HEIC, convert it to JPG. Then wait a
+   day. LAMO's WhatsApp, connected minutes after the portfolio was created, was disabled at once.
+4. **Claude**: open Settings → Integrations → Social Media → Add Social Media Account → WhatsApp in
+   the sub-account, choose **use only in Votel** for the texting number (no Labs switch is needed);
+   untick both optional data-sharing boxes on Meta's review screen.
+5. **Stellara**: sign in to Meta with their own Facebook when its window opens, pick the business's
+   portfolio; Claude reads the code sent to the number in Votel's message log.
+6. **Stellara**: send a WhatsApp to the number from a phone. Never reply from the inbox to a number
+   that has not written in.
 
 Done when: that message lands in the sub-account's Conversations. Automatic notices wait on
 templates Meta approves and on a way to send them (open question to Votel support).
