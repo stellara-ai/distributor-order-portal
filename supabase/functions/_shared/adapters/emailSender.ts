@@ -125,6 +125,57 @@ export function createVotelEmailSender(config: VotelConfig): EmailSender {
   }
 }
 
+/** A business's own email settings and key (from `business_messaging` and Vault); any may be missing. */
+export interface BusinessEmailSettings {
+  apiKey?: string | null
+  fromEmail?: string | null
+  fromName?: string | null
+  replyTo?: string | null
+}
+
+/**
+ * The settings a business's emails go out with: its own where it has them, else the project's
+ * (the values every business shared before each had its own). The provider's address is the
+ * project's.
+ */
+export function votelConfigFor(own: BusinessEmailSettings | undefined, readEnv: (name: string) => string | undefined): VotelConfig {
+  const pick = (mine: string | null | undefined, name: string): string => {
+    const value = mine || readEnv(name)
+    if (!value) throw new EmailSendError(`The ${name} secret is not set.`)
+    return value
+  }
+  return {
+    apiHost: pick(undefined, 'VOTEL_API_HOST'),
+    apiKey: pick(own?.apiKey, 'VOTEL_API_KEY'),
+    fromEmail: pick(own?.fromEmail, 'VOTEL_FROM_EMAIL'),
+    fromName: pick(own?.fromName, 'VOTEL_FROM_NAME'),
+    replyTo: pick(own?.replyTo, 'VOTEL_REPLY_TO'),
+  }
+}
+
+const OWN_SETTINGS_KEPT_MS = 5 * 60_000
+
+/**
+ * One sender per business, each with that business's own settings, read once and kept for five
+ * minutes so a batch of messages does not read the key again for each one.
+ */
+export function createBusinessEmailSenders(
+  loadOwn: (businessId: string) => Promise<BusinessEmailSettings | undefined>,
+  readEnv: (name: string) => string | undefined,
+  now: () => number = Date.now,
+): { forBusiness(businessId: string): Promise<EmailSender> } {
+  const kept = new Map<string, { sender: EmailSender; until: number }>()
+  return {
+    async forBusiness(businessId) {
+      const known = kept.get(businessId)
+      if (known && known.until > now()) return known.sender
+      const sender = createVotelEmailSender(votelConfigFor(await loadOwn(businessId), readEnv))
+      kept.set(businessId, { sender, until: now() + OWN_SETTINGS_KEPT_MS })
+      return sender
+    },
+  }
+}
+
 /** Builds the sender from the function's secrets; `readEnv` is `Deno.env.get` there. */
 export function createEmailSender(readEnv: (name: string) => string | undefined): EmailSender {
   const required = (name: string): string => {

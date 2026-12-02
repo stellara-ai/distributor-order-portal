@@ -31,7 +31,7 @@ const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
   .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
 const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional() })
-const claimedRows = z.array(z.object({ id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
+const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
 
 /** How many events one run takes: the rest wait for the next minute. */
 const EVENTS_PER_RUN = 100
@@ -220,7 +220,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
 
     async claim() {
       const rows = await read('what is due', claimedRows, asServer.rpc('claim_notifications', { p_limit: 50 }))
-      return rows.map((row): Claimed => ({ id: row.id, channel: row.channel, address: row.address, membershipId: row.membership_id, language: row.language, payload: row.payload, attempts: row.attempts }))
+      return rows.map((row): Claimed => ({ id: row.id, businessId: row.business_id, channel: row.channel, address: row.address, membershipId: row.membership_id, language: row.language, payload: row.payload, attempts: row.attempts }))
     },
 
     async finish(id, outcome) {

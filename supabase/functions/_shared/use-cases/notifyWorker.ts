@@ -69,6 +69,8 @@ export interface LateCandidate {
 
 export interface Claimed {
   id: string
+  /** Whose message it is: it goes out with that business's own sender. */
+  businessId: string
   channel: Channel
   address: string | null
   membershipId: string | null

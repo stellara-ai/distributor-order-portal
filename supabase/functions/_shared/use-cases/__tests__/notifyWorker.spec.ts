@@ -131,7 +131,7 @@ describe('the notification worker', () => {
   })
 
   it('sends what is due and records it', async () => {
-    const message: Claimed = { id: 'n1', channel: 'email', address: 'chef@example.com', membershipId: 'chef', language: 'es', payload: { title: 't', body: 'b', reference: '1' }, attempts: 1 }
+    const message: Claimed = { id: 'n1', businessId: 'b', channel: 'email', address: 'chef@example.com', membershipId: 'chef', language: 'es', payload: { title: 't', body: 'b', reference: '1' }, attempts: 1 }
     store.claim = async () => [message]
     expect((await run()).sent).toBe(1)
     expect(email).toHaveBeenCalledWith(message)
@@ -139,7 +139,7 @@ describe('the notification worker', () => {
   })
 
   it('tries a failed send again later, waiting longer each time, and lets it stop no other', async () => {
-    const message = (id: string, attempts: number): Claimed => ({ id, channel: 'email', address: 'x@example.com', membershipId: null, language: 'en', payload: { title: 't', body: 'b', reference: '1' }, attempts })
+    const message = (id: string, attempts: number): Claimed => ({ id, businessId: 'b', channel: 'email', address: 'x@example.com', membershipId: null, language: 'en', payload: { title: 't', body: 'b', reference: '1' }, attempts })
     store.claim = async () => [message('bad', 2), message('good', 1)]
     email.mockImplementation(async (sent) => {
       if (sent.id === 'bad') throw new Error('The email provider did not accept the email (status 502).')
@@ -152,7 +152,7 @@ describe('the notification worker', () => {
   })
 
   it('skips a send that can never work', async () => {
-    store.claim = async () => [{ id: 'n', channel: 'email', address: null, membershipId: 'm', language: 'en', payload: { title: 't', body: 'b', reference: '1' }, attempts: 1 }]
+    store.claim = async () => [{ id: 'n', businessId: 'b', channel: 'email', address: null, membershipId: 'm', language: 'en', payload: { title: 't', body: 'b', reference: '1' }, attempts: 1 }]
     email.mockRejectedValue(new UndeliverableError('No address'))
     await run()
     expect(finished).toEqual([['n', { status: 'skipped', error: 'No address' }]])

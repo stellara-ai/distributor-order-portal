@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createEmailSender, EmailSendError } from '../emailSender.ts'
+import { createBusinessEmailSenders, createEmailSender, EmailSendError, votelConfigFor } from '../emailSender.ts'
 
 const secrets: Record<string, string> = {
   VOTEL_API_HOST: 'https://mail.example.com',
@@ -86,5 +86,34 @@ describe('the sign-in email', () => {
 
     await sender().sendNotification('chef@example.com', { title: 't', body: 'b', link: 'javascript:alert(1)', ...words })
     expect(JSON.parse(String(send.mock.calls[1]?.[1]?.body)).content).not.toContain('href')
+  })
+})
+
+describe('each business sends with its own settings', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('uses the business own key, sender and reply-to, and the project for anything it lacks', () => {
+    const config = votelConfigFor({ apiKey: 'its-key', fromEmail: 'portal@a.test', fromName: null, replyTo: 'support@a.test' }, (name) => secrets[name])
+    expect(config).toEqual({ apiHost: 'https://mail.example.com', apiKey: 'its-key', fromEmail: 'portal@a.test', fromName: 'Orders', replyTo: 'support@a.test' })
+    expect(votelConfigFor(undefined, (name) => secrets[name])).toMatchObject({ apiKey: 'the-key', fromEmail: 'orders@example.com', replyTo: 'office@example.com' })
+  })
+
+  it('refuses when neither the business nor the project has a value', () => {
+    expect(() => votelConfigFor({ apiKey: null }, () => undefined)).toThrow(EmailSendError)
+  })
+
+  it('reads a business once for five minutes, then again', async () => {
+    const send = answer(200)
+    let clock = 0
+    const load = vi.fn(async (id: string) => ({ apiKey: `key-of-${id}` }))
+    const senders = createBusinessEmailSenders(load, (name) => secrets[name], () => clock)
+    await (await senders.forBusiness('a')).sendSignInCode('ana@example.com', '1')
+    await (await senders.forBusiness('a')).sendSignInCode('ana@example.com', '2')
+    await (await senders.forBusiness('b')).sendSignInCode('bea@example.com', '3')
+    expect(load).toHaveBeenCalledTimes(2)
+    expect(send.mock.calls.map(([, request]) => (request?.headers as Record<string, string>)['X-API-Key'])).toEqual(['key-of-a', 'key-of-a', 'key-of-b'])
+    clock = 5 * 60_000 + 1
+    await senders.forBusiness('a')
+    expect(load).toHaveBeenCalledTimes(3)
   })
 })

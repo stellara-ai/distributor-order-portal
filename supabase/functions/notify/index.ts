@@ -1,7 +1,8 @@
 /** The notification worker. Only the database's clock may call it, with the secret the database made. */
 import { createClient } from '@supabase/supabase-js'
 
-import { createEmailSender } from '../_shared/adapters/emailSender.ts'
+import { createBusinessEmailSenders } from '../_shared/adapters/emailSender.ts'
+import { loadBusinessEmail } from '../_shared/adapters/messagingStore.ts'
 import { createNotifyStore } from '../_shared/adapters/notifyStore.ts'
 import { emailWords } from '../_shared/core/notificationWords.ts'
 import { projectKey } from '../_shared/server.ts'
@@ -19,13 +20,14 @@ Deno.serve(async (request) => {
     if (error) throw new Error(`Checking the caller failed: ${error.code}`)
     if (known !== true) return new Response(null, { status: 401 })
 
-    const email = createEmailSender((name) => Deno.env.get(name))
+    // Each business's emails go out with its own sender and key, else the project's.
+    const emails = createBusinessEmailSenders((businessId) => loadBusinessEmail(asServer, businessId), (name) => Deno.env.get(name))
     const { made, sent, failed, problems } = await runNotifyWorker({
       store: createNotifyStore(asServer),
       senders: {
-        email: async ({ address, language, payload }) => {
+        email: async ({ businessId, address, language, payload }) => {
           if (!address) throw new UndeliverableError('No email address')
-          await email.sendNotification(address, { ...payload, ...emailWords[language] })
+          await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...emailWords[language] })
         },
       },
     })
