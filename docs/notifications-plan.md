@@ -84,3 +84,31 @@ Checks: tests for who gets what, language choice and the no-double-send key; eac
 - 2026-11-28: the first real orders found the sender refused (42501): the tables' check functions were not executable by the server's role. Fixed by `20261128042852_notification_check_rights`; the waiting events were kept and are sent on the next run. Lesson: stand-in stores do not catch database rights; check a new table's writes on staging before calling it done.
 - 2026-11-28: the bell stayed empty: signed-in people had no right to read the notifications tables (this project grants each table on its own) nor to run the read rule's helper. Fixed by `20261128043124_notification_read_rights`, checked as an office person (their own 17, no one else's) and as a chef (none of the office's). Lesson, kept from now on: before a migration counts as done, run its tables' reads and writes on staging as a real signed-in person and as the server.
 - 2026-11-28: how long notifications are kept (read 90 days, unread 180, sent emails and texts 90; per business in `notification_options.keep`), with a nightly cleanup at 08:41 UTC: `20261128100000_forget_old_notifications`, run by the owner in the SQL editor (the tool declined it), so staging's migration history does not list it.
+
+## Update (owner, 2026-12-02): channels the business pays for, and who sees which history
+
+**1. A business switches whole channels on or off.** In-app is always on. Email, phone push, text and
+WhatsApp are each a business switch (Negocio → Avisos), because text and WhatsApp cost money per
+message and the business decides whether to pay. A channel switched off is not offered to anyone in
+Avisos, nothing is sent on it, and each person's own choices for it are kept, so switching it back on
+restores them. Then, as today: the business's defaults per event × audience × channel, each person's
+own choices, and the per-location allowances. For new businesses: text and WhatsApp on only for drivers
+and staff (decision of 2026-12-02). Exists in data only (`notification_options`: the text number,
+WhatsApp on or off); still to do: one switch per channel, its screen, and hiding switched-off channels
+from people's choices.
+
+**2. Which history steps each audience sees, per step type.** Every audited step of an order (sent,
+changed by the customer, changed by the office and how, confirmed, invoiced, cancel asked or
+answered, moved, loaded, delivered, signed, and the rest) gets a setting per audience: **office**
+(sees all by default), **customer** (today's rules as the default: their own steps and the outcomes,
+the office's changes only where the location shows them, never an undone confirmation or a
+price-only edit) and **driver** (new: by default only what matters for the delivery, such as moved,
+canceled, the lines changed, loaded and delivered). Business default, overridden per location for
+customers. The same switches decide which steps can become notifications for that audience, so a
+step no audience sees is never sent to it. Today only the customer's rules exist, partly fixed in the
+database (`private.customer_sees_step`), and drivers have no history view.
+
+**Screens:** both live in Negocio's third block, "Avisos" (channels, defaults) and "What customers
+see", widened to "Who sees what" with the three audiences. Agent tools for both ("turn WhatsApp off
+for the business", "let drivers see the office's changes").
+

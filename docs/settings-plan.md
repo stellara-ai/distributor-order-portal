@@ -13,7 +13,7 @@ Status: approved by the owner 2026-11-26, with the decisions in section 6 settle
 ## 2. Scope
 
 **Now (go live):** Business, Brand, Invoices, Deliveries, Users, Printers, and the setup checklist.
-**Next:** Signing options, Clients see (history), Driver switches, credits, accountant, per-client and per-location overrides on the client and location pages.
+**Next:** Signing options, Clients see (history), Driver switches, credits, accountant, per-client and per-location overrides on the client and location pages. Added 2026-12-02 (owner): business switches for whole channels (email, push, text, WhatsApp; in-app always on) and "Who sees what": history step types per audience (office, customer, driver), with location overrides for customers. See `notifications-plan.md`, "Update 2026-12-02".
 **Stellara only, now as a tool, later a screen:** create a business and invite its first office user.
 
 ## 3. Layout and behaviour
