@@ -518,6 +518,58 @@
       "confirm": "Cancelar pedido",
       "keep": "Mantener pedido",
       "failed": "No se canceló. Intente de nuevo."
+    },
+    "find": {
+      "filters": "Filtros",
+      "filtersOn": "Filtros · {n}",
+      "searchPlaceholder": "Pedido, factura, cliente",
+      "matches": "Ningún pedido | 1 pedido | {n} pedidos",
+      "delivery": "Entrega",
+      "status": "Estado",
+      "client": "Cliente",
+      "location": "Local",
+      "route": "Ruta",
+      "sort": "Orden",
+      "anyClient": "Cualquier cliente",
+      "anyLocation": "Cualquier local",
+      "anyRoute": "Cualquier ruta",
+      "from": "Desde",
+      "to": "Hasta",
+      "newestFirst": "Más recientes",
+      "oldestFirst": "Más antiguos",
+      "clear": "Quitar todo",
+      "remove": "Quitar {filter}",
+      "ranges": {
+        "today": "Hoy",
+        "tomorrow": "Mañana",
+        "thisWeek": "Esta semana",
+        "lastWeek": "Semana pasada",
+        "thisMonth": "Este mes",
+        "lastMonth": "Mes pasado",
+        "custom": "Elegir días"
+      },
+      "statuses": {
+        "sent": "Por facturar",
+        "confirmed": "Facturado",
+        "delivered": "Entregado",
+        "canceled": "Cancelado"
+      },
+      "sorts": {
+        "delivery": "Día de entrega",
+        "sent": "Fecha de envío",
+        "reference": "Pedido #",
+        "client": "Cliente"
+      },
+      "export": "Exportar",
+      "exportCsv": "Facturas (hoja de cálculo)",
+      "exportZip": "PDF de facturas (ZIP)",
+      "exportHint": "Las facturas de los pedidos mostrados, hasta 500.",
+      "exporting": "Preparando…",
+      "exportNone": "Estos pedidos no tienen facturas.",
+      "exportFailed": "No se pudo exportar. Intente de nuevo.",
+      "loadMore": "Cargando más…",
+      "emptySearch": "Ningún pedido coincide.",
+      "apply": "Ver pedidos"
     }
   },
   "prototype": {

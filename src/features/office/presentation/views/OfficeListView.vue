@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, watch } from 'vue'
+import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -14,14 +14,18 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
+import OrderFilterSheet from '../components/OrderFilterSheet.vue'
+import OrderSearchBar from '../components/OrderSearchBar.vue'
 import { filterIn, filterOrders, type InboxFilter, isLate, orderFlags, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderFlags from '../components/OrderFlags.vue'
 import { useOffice } from './useOffice'
+import { useOrderFinder } from './useOrderFinder'
 
 /**
  * All orders on a phone: the desk table folded into rows, with the same filters
  * and the same order of work. Tapping a row opens the order. A desk shows the table.
+ * All searches every order on the server, a page at a time: words, filters, sort, export.
  */
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -61,7 +65,24 @@ watch(
   { immediate: true },
 )
 
-const view = computed(() =>
+const finder = useOrderFinder(() => office.today.value)
+const filterSheet = useTemplateRef('filterSheet')
+const searching = computed(() => filter.value === 'all')
+
+// The next page loads as the end of the list comes into view.
+const end = ref<HTMLElement>()
+let watcher: IntersectionObserver | undefined
+watch(end, (element) => {
+  watcher?.disconnect()
+  if (!element) return
+  watcher = new IntersectionObserver(([entry]) => {
+    if (entry?.isIntersecting && finder.found.hasNextPage.value && !finder.found.isFetching.value) void finder.found.fetchNextPage()
+  })
+  watcher.observe(element)
+})
+onScopeDispose(() => watcher?.disconnect())
+
+const workView = computed(() =>
   sortOrders(
     filterOrders(office.all.value, filter.value, office.today.value),
     { key: 'work', direction: 'asc' },
@@ -69,15 +90,26 @@ const view = computed(() =>
     office.today.value,
   ),
 )
+const view = computed(() => (searching.value ? finder.orders.value : workView.value))
 </script>
 
 <template>
   <OfficeLayout :title="t('office.allOrders')" :back="{ name: 'office-inbox' }">
     <div class="px-4 pt-4 pb-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
+      <OrderSearchBar
+        v-if="searching"
+        class="mt-3"
+        :search="finder.search.value"
+        :matches="finder.matches.value"
+        :chips="finder.chips.value"
+        :exportable="false"
+        @change="finder.setSearch"
+        @filters="filterSheet?.open(finder.search.value)"
+      />
     </div>
     <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
-    <p v-if="view.length === 0" class="py-10 text-center text-muted">{{ t('office.emptyFilter') }}</p>
+    <p v-if="view.length === 0 && !(searching && finder.found.isPending.value)" class="py-10 text-center text-muted">{{ searching ? t('office.find.emptySearch') : t('office.emptyFilter') }}</p>
     <ul v-else class="space-y-3 pb-6 max-sm:space-y-1.5">
       <li v-for="order in view" :key="order.reference" class="ui-card overflow-hidden rounded-lg">
         <a
@@ -112,6 +144,7 @@ const view = computed(() =>
         </a>
       </li>
     </ul>
+    <div v-if="searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('office.find.loadMore') : '' }}</div>
 
     <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
     <div v-if="office.may.value.invoice && filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
@@ -127,5 +160,6 @@ const view = computed(() =>
       />
     </div>
     </AsyncRegion>
+    <OrderFilterSheet ref="filterSheet" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch" />
   </OfficeLayout>
 </template>
