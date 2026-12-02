@@ -29,6 +29,7 @@ Later, the setup guide in the app (roadmap D) walks the business itself through 
 | Registered address | 10DLC brand; invoices | Sunbiz "Principal Address" |
 | Owner or contact person, email and phone | Votel sub-account, GoDaddy, 10DLC contact | Olga Martinez |
 | Website, live and showing the business's name | 10DLC (carriers open it) | lamodistributor.com. Must not use the words "lead(s)", "APR", "interest rate", "SEO" as visible text |
+| **Does the business have its own website, and does its inquiry form need text messages?** | If yes, its form gets the carriers' opt-in box and its inquiries an email to the office (section 6b). The same number and campaign cover it: answering an inquiry is Customer Care | lamodistributor.com, hosted in Votel, with one form, "Request a wholesale account" |
 | Domain registrar access | DNS for the portal and email | GoDaddy, by **delegate access** to Olga's account |
 | Logo, wordmark, app icon, colors | Branding (Negocio → Marca) | Supplied, then set in the app |
 | Product list with item codes, units, Spanish names, prices | Import | Spreadsheets in `inputs/` (never committed) |
@@ -112,13 +113,18 @@ every business on it).
 
 **Before submitting, these must exist** (carriers open the pages while vetting):
 
-- [ ] The Privacy page carries the carriers' texting clause: no mobile information is shared with
+- [x] The Privacy page carries the carriers' texting clause: no mobile information is shared with
       third parties or affiliates for marketing or promotional purposes, and texting opt-in data and
-      consent are not shared with any third party. *(To add; needs the owner's and lawyer's OK.)*
-- [ ] A public opt-in page, `portal.<domain>/sms`: mobile number, a checkbox **not ticked in
+      consent are not shared with any third party. *(In `public/legal/privacy.html`, both languages,
+      2026-12-01; the same page serves every business.)*
+- [x] A public opt-in page, `portal.<domain>/sms`: mobile number, a checkbox **not ticked in
       advance** for order texts, a **separate** unticked one for marketing, and Privacy and Terms
-      links in its footer. *(To build.)*
-- [ ] The same two boxes in the app, under Avisos. *(To build.)*
+      links. *(Live 2026-12-01; it takes the business's name and brand from the address it is
+      opened at, so nothing is set up per business.)*
+- [x] The same choice in the app: switches under Avisos, and a one-time card on a customer's first
+      screen with the number the office keeps for them filled in. *(Live 2026-12-01.)*
+- [ ] If the business's own website has a form asking for a phone number, its opt-in box
+      (section 6b). Carriers reject a campaign whose website collects numbers with no consent words.
 - [ ] Funds in the sub-account's wallet, unless its plan includes texting: on the "Internal – Free (All Features)" plan the 10DLC review, the number and texts are included at $0, and the wallet cannot take a card while the agency is signed in as the sub-account (2026-12-01).
 
 **Steps** (Votel: Settings → Phone)
@@ -141,8 +147,32 @@ every business on it).
    5. *Checkout:* the fees, from the wallet. **Owner submits.**
 3. Approval: most take 1 to 3 business days. Then link the number to the plan and send a test text.
 
-LAMO: number bought; brand and plan drafted through step 4 (2026-12-01); **not submitted**, waiting
-on the four items above.
+LAMO: number bought; brand and plan drafted through step 4 (2026-12-01); the items above done,
+including the website form; **step 5 not submitted yet**.
+
+## 6b. The business's own website: opt-in box and inquiry email (only if it has a form)
+
+Ask at the start (section 1). Skip this section when the business has no website form.
+
+1. **Opt-in box on the form** (the form's sub-account). Add the form builder's **A2P 10DLC opt-in**
+   element (`sms_opt_in`) right after the phone field: business name, every kind of text the
+   campaign sends, the help number (the texting number, written `(786) 744-7928`), and the portal's
+   Privacy and Terms addresses. It is optional and unticked by design, and the change is live on a
+   published form at once. A ticked box sets the contact's `sms_opted_in`.
+   Votel's `edit_customer_form` does the same but needs a submitted 10DLC registration's id; before
+   submitting, add the element yourself.
+2. **Inquiry email** (agency account, then pushed). The services agent's "Website inquiry" workflow:
+   form trigger (any form), a step that turns the form's option codes into words, and an email to
+   the office with a "Reply to" button, since Votel's email step cannot set a reply-to address.
+   - Its template names LAMO's form fields (`custom_where_do_you_serve_food` and the others) and
+     LAMO's Gmail. A business whose form has other questions needs those changed in its copy.
+   - After the push, in the sub-account's copy: set the sender (`support@<domain>`), check the
+     recipient, then switch the workflow on. The agency's own copy stays off: on any form it would
+     fire for the agency's forms.
+   - Test with one real inquiry from the website; the run shows in Activity → Agent runs, the email
+     in Messages.
+
+LAMO: box added and inquiry email live (2026-12-01); the first version tested with a real inquiry, the words for the codes checked in a dry run.
 
 ---
 

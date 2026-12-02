@@ -84,4 +84,29 @@ help docs and on screen unless marked UNVERIFIED.
 - Votel's own alert "New Message Received" by email did not arrive for an email to a new inbox in a
   test (2026-12-01); a workflow copy is the dependable route.
 
+## Website forms: opt-in box and an email per inquiry (verified 2026-12-01)
+
+- The form builder has a carrier-approved opt-in element, `sms_opt_in`. It cannot be made required
+  or ticked in advance, builds its own sentence from business name, message kinds and help number,
+  links the Privacy (and Terms) addresses, and saves a tick to the contact's `sms_opted_in`. Adding
+  it with `update_form_element` op `add` changes a published form at once.
+- `edit_customer_form` sets up the same box, but only with a 10DLC brand or campaign id: before the
+  registration is submitted there is none.
+- A form trigger exposes the answers as contact fields; a dropdown saves its option **value** (a
+  code such as `hospital_or_health_system`), not its label.
+- `set_and_format_variables`: a `text` value is kept literally (a formula comes out as written); a
+  `logic` value comes out as True or False; a `math` value evaluates `'A' if '{{x}}' == 'code' else
+  'B'` and string concatenation and returns the text. Quote each `{{variable}}`, since it is pasted
+  in without quotes. Outputs are read as `{{name}}`.
+- The email step has no reply-to setting: Reply goes to the sending channel. Put a `mailto:` link
+  to the contact in the body instead.
+- A workflow is checked against the fields of the account it is built in: a template naming a
+  sub-account's custom fields is refused in the agency until fields with the same keys exist there
+  (created as plain text fields in the agency, 2026-12-01; they are not in the snapshot).
+- The dry-run test fills `{{contact.*}}` from `trigger_payload.contact`, so a form workflow can be
+  checked without a real submission; its report cuts long email bodies, so put the values to check
+  in the subject for one run.
+- Votel's form record and the message log show a sent inquiry within a minute; the email arrived
+  in Gmail at once.
+
 Last checked: 2026-12-01
