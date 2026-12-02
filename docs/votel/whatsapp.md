@@ -180,6 +180,14 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   will need to verify your business"**: no replying, no starting conversations, no numbers added,
   until verified. A **Start verification** button appeared there, the way into business
   verification that Security Center had not offered while the account was disabled.
+- Verification steps (from Security Center, "Eligible for verification"): country; business type
+  (**Private Company**: Meta's "Corporation" means publicly listed); EIN, legal name and trading
+  name; address; a phone that can receive a code (the business's Votel number, so the code is
+  readable there); a reCAPTCHA the person at the keyboard solves; then "Select your business" from
+  public records. Two records matched: pick the one whose masked IDs include the EIN's last digits.
+- The connection step offered only **identity verification: a personal ID of someone connected to
+  the business**. That has to be the officer in the public record (the owner), signed in to their own
+  Facebook, uploading their own ID. Stellara's admin cannot complete it for them; stopped there.
 
 ## Steps for the business's owner (Spanish, to send as they are)
 
