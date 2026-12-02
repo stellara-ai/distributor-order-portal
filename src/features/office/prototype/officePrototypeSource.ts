@@ -1,3 +1,4 @@
+import { daysOf, PAGE_SIZE } from '@core/orderSearch'
 import { cancelByBusiness, cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
@@ -380,6 +381,27 @@ export function createOfficePrototypeSource(
     key: `office-prototype-${datasetId}`,
     getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin] })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
+    searchOrders: (search, today, page) =>
+      call(() => {
+        const days = daysOf(search, today)
+        const words = search.words?.toLocaleLowerCase()
+        const clientPlaces = search.clientId ? new Set(clientBook.find((entry) => entry.client.id === search.clientId)?.locations.map((place) => place.id) ?? []) : undefined
+        const found = book
+          .allOrders()
+          .map(withLocation)
+          .filter(
+            (order) =>
+              (!days.from || order.deliveryDate >= days.from) &&
+              (!days.to || order.deliveryDate <= days.to) &&
+              (search.statuses.length === 0 || search.statuses.includes(order.status)) &&
+              (!search.locationId || order.location.id === search.locationId) &&
+              (!clientPlaces || clientPlaces.has(order.location.id)) &&
+              (!words || order.reference.startsWith(words) || `${order.location.name} ${order.location.clientName}`.toLocaleLowerCase().includes(words)),
+          )
+        const key = (order: OfficeOrder) => (search.sort === 'sent' ? order.sentAt : search.sort === 'reference' ? order.reference.padStart(12, '0') : search.sort === 'client' ? order.location.clientName.toLocaleLowerCase() : order.deliveryDate)
+        found.sort((a, b) => (search.descending ? -1 : 1) * key(a).localeCompare(key(b)) || b.sentAt.localeCompare(a.sentAt))
+        return { orders: found.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), matches: found.length }
+      }),
     // The demo's orders change only here, and it says so itself.
     listenForOrders: () => () => undefined,
     confirmOrder: (reference, revision) => call(() => confirm(reference, revision), 500),

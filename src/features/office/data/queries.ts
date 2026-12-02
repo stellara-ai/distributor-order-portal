@@ -1,10 +1,11 @@
 import type { PastOrder } from '@/shared/orderTypes'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, onScopeDispose, type Ref } from 'vue'
 
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
+import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import type { BrandImage } from '@core/settings'
 import { UndoExpiredError } from '@core/orderStatus'
 
@@ -34,6 +35,22 @@ export function useOfficeOrdersQuery() {
     queryFn: () => source.listOrders(),
     refetchInterval: 300_000,
   })
+}
+
+/**
+ * One search of the business's orders, page by page: the next page loads as the list is scrolled.
+ * Read again when the search or the day changes; the pages already shown stay until the new ones come.
+ */
+export function useOrderSearch(search: () => OrderSearch, today: () => IsoDate | undefined) {
+  const source = useOfficeSource()
+  return useInfiniteQuery(() => ({
+    queryKey: [root, source.key, 'search', search(), today()],
+    queryFn: ({ pageParam }) => source.searchOrders(search(), today() as IsoDate, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => (pages.length * PAGE_SIZE < last.matches ? pages.length : undefined),
+    enabled: today() !== undefined,
+    placeholderData: keepPreviousData,
+  }))
 }
 
 /** The live doorbell for the office's orders: one per screen, in the office's frame. */
