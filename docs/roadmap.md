@@ -79,6 +79,18 @@
 - A WhatsApp order from a customer's own number becomes a correct draft order, and the customer gets the confirmation in the same WhatsApp chat
 
 **Design note: orders by WhatsApp (owner, 2026-12-02).** One WhatsApp number per business, the one its texts use, both receives orders and sends notices; the customer keeps one chat with the business (decision of 2026-12-02). An order message goes through the same intake pipeline as email and texts: an AI reads it and **proposes** a draft order (customer and location matched from the sender's number, items matched to the catalog, quantities), and the app's own use cases commit it, with prices from the database; unclear lines go to review, never onto an invoice; the invoice follows from the order as for every other order. Two routes to compare when this is built: (a) Votel's AI agent reads the message and calls the app's tool; (b) a Votel workflow forwards the raw message to a Supabase function and the app's own AI reads it. Recommended: (b), so matching, prices and rules stay in one place and Votel is only the pipe; (a) only if Votel's agent clearly adds something. Only one of the two may answer the customer, never both. Replies within 24 hours of the customer's message are free-form; anything later is a Meta-approved template. Open with Votel support: forwarding each inbound WhatsApp message to the app, and sending an approved template from the app.
+
+**Priority (owner, 2026-12-02): as soon as possible.** Orders by text message and WhatsApp, and messages the business sends to its drivers, are pulled ahead of the rest of phase 2.
+
+**Who the business messages first (owner, 2026-12-02).** Text and WhatsApp messages **from** customers are taken as orders (the intake above), for texts exactly as for WhatsApp. Messages the business **starts**, by text or WhatsApp, go only to its drivers and its own staff. Customers keep getting their notices in the app and by email. This is configuration, not code: each event, audience (customer, office, driver) and channel (in app, email, push, text, WhatsApp) is a switch in the existing notification settings (`notification_defaults`, allowances and each person's choices), so a business can later turn texts or WhatsApp on for customers, or for more kinds of notices, without a rewrite. New businesses start with text and WhatsApp on only for drivers and staff.
+
+**Before the app sends any WhatsApp message itself** (Meta's rules, `docs/votel/whatsapp.md`):
+1. Consent that names WhatsApp: the opt-in wording today says "text messages" only; add WhatsApp to what is recorded and shown (the `/sms` page, Avisos, the first-login card), drivers included.
+2. A Meta-approved template for each notice and language, categorized honestly (utility for orders and deliveries).
+3. A payment method in Meta for the business (WhatsApp Manager, Payment configurations): every message the business starts is paid, to staff as to customers (about $0.0034 each in the US, unverified against Meta's rate card).
+4. A way for the app to send an approved template through Votel (asked of Votel support), or Meta's own API from the server if Votel cannot.
+
+Texts the business starts need the same in their own form: the driver's consent (recorded as for customers) and the business's texting registration approved.
 - An invoice pushed to a QuickBooks sandbox company matches the app's invoice, and a retry does not duplicate it
 
 ## Phase 3: Delivery
@@ -120,7 +132,7 @@ Exit checks to be written when phase 5 closes.
 
 ## Parked
 
-- Drivers' order notices by WhatsApp (owner, 2026-12-02): when an order comes in, the driver also gets it on WhatsApp, as one more channel of the existing notifications (outbox, per-person choices), not a separate pipeline. Needs the driver's consent, a Meta-approved template per event and language, and the business's WhatsApp able to start conversations (verified, payment method in Meta). Push and in-app stay the default. Proposed phase: with WhatsApp in phase 2, once templates can be sent.
+- Drivers' order notices by WhatsApp (owner, 2026-12-02): moved into phase 2 with "as soon as possible" priority; see "Who the business messages first" there.
 
 New requests are recorded here with the phase they are assigned to. Nothing here is being built.
 
