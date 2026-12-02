@@ -120,6 +120,25 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   app) so the next message creates a contact keyed to its own number. Asked of Votel support: does a
   WhatsApp reply go to the number that wrote in, or to the contact's phone field?
 
+**2026-12-01 (about 22:45 ET): the number was banned**
+
+- Minutes after the first inbound message, the next WhatsApp to the number stayed at one check. Meta's
+  WhatsApp Manager showed the number **Banned** (quality rating still High) and the account "Account
+  Disabled: does not comply with WhatsApp Business's Commerce Policy. You can request a review if you
+  believe this is incorrect. View details in Business Support Home". Votel still showed the channel
+  "Available".
+- Not known which signal caused it. What Meta saw in the hour before: a business portfolio created
+  minutes earlier, unverified, no Facebook Page; the WhatsApp account created by a third-party app
+  (Zernio) in the same session; all steps done quickly in an automated browser; two free-form replies
+  sent to a number that had never written to the business (outside any 24-hour window), both refused.
+  Category Food and Grocery is allowed by Meta's Commerce Policy, so the category alone is unlikely.
+- The review is requested in Business Support Home, which a portfolio owner with no Facebook Page or
+  Instagram profile cannot open ("does not have access to any Facebook Pages or Instagram profiles").
+- Lessons for the next business, before connecting WhatsApp: give the portfolio a Facebook Page and
+  start **business verification** first; let a day pass after creating the portfolio; never reply from
+  the inbox to a number that has not written in; never try another number or account after a ban
+  (Meta treats that as evasion).
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
@@ -149,4 +168,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-01 (connected; inbound tested; reply and templates pending)
+Last checked: 2026-12-01 (number banned by Meta; review to request)
