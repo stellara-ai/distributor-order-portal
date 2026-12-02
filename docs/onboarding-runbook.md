@@ -32,6 +32,12 @@ approvals (texting, WhatsApp, go-live).
 | Products (codes, units, Spanish names, prices), clients, locations, who orders, last invoices and the last invoice number | Import |
 | Delivery days, times and cutoff; printers' email addresses | Settings |
 
+**Business documents** (the Articles of Incorporation, the IRS letter with the EIN): **Stellara**
+keeps them in the client's folder on Stellara's shared drive (`Clients / <Business> / Legal`, shared
+with the business's owner), never in the repository. In Florida the Articles are free on Sunbiz under
+Document Images (click the first filing; automated downloads are refused). They are uploaded only when
+Meta's business verification or the carriers ask for them.
+
 Done when: every row has an answer or a named gap.
 
 ---
