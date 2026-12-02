@@ -179,9 +179,13 @@ inbox:
 3. Create the inbox **`support@<domain>`** (Sender Identities, or the MCP `create_email_channel`),
    sender name the business's. Mail to it lands in Votel's Conversations with texts and WhatsApp.
    Nothing answers it automatically unless an agent is bound to it.
-4. To reach the owner's own inbox: turn on email alerts for "New Message Received" in their Votel
-   notifications (Settings → General → Notifications), or a forwarding workflow (Inbound email
-   trigger → a step that emails a copy).
+4. To reach the owner's own inbox: the snapshot's agent **"Distribution · Support inbox · Order
+   Portal"** answers each email to support@ with a fixed acknowledgment in English and Spanish and
+   emails the owner a copy (sender, subject, the first 500 characters; the whole email stays in
+   Conversations). After the snapshot reaches the sub-account, in its copy of the agent's workflow
+   set the trigger's channel and the copy's sender to `support@<domain>`, the copy's recipient to the
+   owner's address, and the acknowledgment's wording to the business's; then switch the agent on
+   (owner approves). Votel's own "New Message Received" email alert did not arrive in a test.
 5. Use `support@` as the 10DLC support email and in the texting help reply. Keep `orders@` separate:
    it is read as orders when ordering by email is built.
 

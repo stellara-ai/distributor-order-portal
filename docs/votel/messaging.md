@@ -60,4 +60,23 @@ help docs and on screen unless marked UNVERIFIED.
 - A user's own alerts (Settings → General → Notifications) include "New Message Received", by
   in-app, email or text. UNVERIFIED: whether the email alert carries the message itself.
 
+
+
+## Answering an inbox with a workflow (verified 2026-12-01)
+
+- An "Inbound email" trigger makes a conversation workflow: it must open with a Conversation
+  (talking) step and end with an End step, and both send their text to the sender as replies. A
+  workflow that only forwards, without replying, is refused. Use the talking step as an
+  acknowledgment and keep the End step's text short.
+- The trigger's own values, from the editor's variable picker (Steps → Trigger (Inbound Email)):
+  `{{node.trigger_email_inbound.from_email}}`, `.to_email`, `.subject`, `.body` (the first 500
+  characters only), `.email_id`, `.channel_id`, `.lead_id`. `{{trigger.email.body}}` does not exist.
+  An extract step reading the conversation picks up the agent's own reply, not the email.
+- The dry-run test does not fill the trigger's node values from a test payload; a real email does.
+- An agent that answers people is kept apart from a services agent that must never message anyone.
+- A channel exists only in its own account: build the workflow in the agency account with the
+  trigger channel and sender empty, push the snapshot, then set both in the sub-account's copy.
+- Votel's own alert "New Message Received" by email did not arrive for an email to a new inbox in a
+  test (2026-12-01); a workflow copy is the dependable route.
+
 Last checked: 2026-12-01
