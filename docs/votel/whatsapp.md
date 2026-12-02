@@ -207,6 +207,11 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   the limit read "Business-initiated conversations: 0 of 250". Timeline for the first business: ban
   minutes after connecting, review lifted it within about 12 hours, verification approved and the
   restriction cleared within the next day.
+- **Both directions verified (2026-12-02 11:41–11:42 ET):** a WhatsApp from Stellara's phone landed
+  in Votel under a new contact named from the sender's WhatsApp profile (no other phone saved on
+  it), together with the message held from the day before; the reply typed in Votel's inbox went to
+  the sender's own number (+1 786-375-…) and arrived on the phone from "LAMO Distributor". The log
+  shows Votel's status "sent" for it (Votel does not show "delivered" for WhatsApp).
 
 ## Steps for the business's owner (Spanish, to send as they are)
 
@@ -237,4 +242,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-02 (verified; restriction cleared; reply test pending)
+Last checked: 2026-12-02 (verified; receiving and replying both work)
