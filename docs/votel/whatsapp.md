@@ -213,6 +213,24 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   the sender's own number (+1 786-375-…) and arrived on the phone from "LAMO Distributor". The log
   shows Votel's status "sent" for it (Votel does not show "delivered" for WhatsApp).
 
+
+**Pricing (Meta's pricing page, rules effective 2026-10-01, read 2026-12-02)**
+
+- Meta charges per **delivered** message, by category and the recipient's country; messages people
+  send to the business are free.
+- A message the business starts is always a template and always charged, whoever receives it: the
+  business's own drivers and staff count the same as customers. A payment method in Meta is needed.
+- Utility templates (order and delivery notices) are charged even inside the 24-hour window.
+- Free-form replies inside the window ("service" messages): the first **1,000 a month per number**
+  are free, then charged.
+- Free entry point window: a person arriving from a Click-to-WhatsApp ad or the Facebook Page's
+  WhatsApp button, answered within 24 hours, opens 72 hours in which all messages are free.
+- US rates are on Meta's rate card (CSV on that page). A third-party summary gives about $0.0034 per
+  utility or service message and $0.025 per marketing message: UNVERIFIED against the card. At that
+  rate 900 driver notices a month cost about $3. Meta may change rates on the first day of a quarter.
+- Push and in-app notices from the app cost nothing, so WhatsApp to drivers is an addition, not a
+  replacement.
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
