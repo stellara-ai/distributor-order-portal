@@ -185,7 +185,7 @@ inbox:
    Conversations). After the snapshot reaches the sub-account, in its copy of the agent's workflow
    set the trigger's channel and the copy's sender to `support@<domain>`, the copy's recipient to the
    owner's address, and the acknowledgment's wording to the business's; then switch the agent on
-   (owner approves). Votel's own "New Message Received" email alert did not arrive in a test.
+   (owner approves). Verified for LAMO 2026-12-01: one acknowledgment email to the sender (closing line inside it), and the owner's copy with sender, subject and text. Votel's own "New Message Received" email alert did not arrive in a test.
 5. Use `support@` as the 10DLC support email and in the texting help reply. Keep `orders@` separate:
    it is read as orders when ordering by email is built.
 
