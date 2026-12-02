@@ -125,11 +125,12 @@ every business on it).
       screen with the number the office keeps for them filled in. *(Live 2026-12-01.)*
 - [ ] If the business's own website has a form asking for a phone number, its opt-in box
       (section 6b). Carriers reject a campaign whose website collects numbers with no consent words.
-- [ ] Money for the fees. Even on the "Internal – Free (All Features)" plan, Checkout charged LAMO
-      **$9** on submitting (2026-12-02): $4.50 brand registration and $4.50 for the plan's first
-      3 months; then $1.50 a month, plus **$15 per carrier review**, charged when the plan goes to
-      the carriers and again for each resubmission. The earlier note that the plan made texting $0
-      was wrong. The sub-account's wallet cannot take a card while the agency is signed in as it.
+- [ ] Money for the fees, unless the plan covers them. Checkout *shows* $9 ($4.50 brand
+      registration, $4.50 for the plan's first 3 months), then $1.50 a month and $15 per carrier
+      review. On the "Internal – Free (All Features)" plan LAMO was billed **$0.00** for both brand
+      and campaign registration on submitting (Balance Activity, 2026-12-01 21:52 ET), with an
+      empty wallet. Whether the $15 carrier review is also $0 is not yet known. The sub-account's
+      wallet cannot take a card while the agency is signed in as it.
 
 **Steps** (Votel: Settings → Phone)
 
@@ -154,7 +155,7 @@ every business on it).
    business days. Ask Votel support if the compliance review passes 2 business days. Then link the number to the plan and send a test text.
 
 LAMO: number bought; brand and plan drafted through step 4 (2026-12-01); the items above done,
-including the website form. **Submitted 2026-12-02** ($9 charged); brand and campaign "LAMO order
+including the website form. **Submitted 2026-12-02** (billed $0.00 on the internal plan, though Checkout showed $9); brand and campaign "LAMO order
 and delivery notices" in Votel's compliance review, not yet sent to the carriers.
 
 ## 6b. The business's own website: opt-in box and inquiry email (only if it has a form)
