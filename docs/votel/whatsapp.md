@@ -64,6 +64,20 @@ Objects), and WhatsApp is already offered: Settings → Integrations → Social 
 Media Account lists WhatsApp ("Configure WhatsApp Business channels") beside Instagram, Facebook,
 Telegram and others. The help article is out of date on this point. Nothing was changed.
 
+**2026-12-01: the portfolio**
+
+- Created from the owner's own Facebook session in the browser: business.facebook.com opened Meta's
+  "Create your business portfolio" form directly (name prefilled from the profile). Name
+  `LAMO Distributor Corp`, business email `support@lamodistributor.com`. Created at once: business
+  id 4061763267453036.
+- Meta then asks to confirm the business email. The email reached support@ in Votel within a
+  minute, but Votel's inbox shows its "Confirm now" link as `[REDACTED]`, and the activity log cuts
+  the body before the link. So a business email answered only in Votel cannot confirm Meta's link
+  from Votel: use an address with a normal mailbox for the portfolio, or confirm from the copy in the
+  owner's own mailbox if it carries the link.
+- The support-inbox agent sent its automatic acknowledgment to notification@facebookmail.com. Harmless,
+  but the agent should skip no-reply senders.
+
 ## Steps for the business's owner (Spanish, to send as they are)
 
 **Crear el portafolio comercial de Meta (unos 10 minutos, en una computadora)**
