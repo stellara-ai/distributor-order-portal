@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 
-import type { PersonChannel } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -13,13 +13,10 @@ import { useAssignPriceList, usePriceListsQuery } from '../../data/priceQueries'
 import { useAddressFinder } from '../../data/addressFinder'
 import { useClientSettingsQuery, useSaveClientSettings } from '../../data/clientSettingsQueries'
 import InheritedChoice from '../components/settings/InheritedChoice.vue'
-import LocationSettings from '../components/clients/LocationSettings.vue'
 import { useClientChange, useClientQuery } from '../../data/queries'
-import type { ClientChange, PersonRoleChoice } from '../../model/clients'
+import type { ClientChange } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
-import LocationForm from '../components/clients/LocationForm.vue'
 import PriceListChoice from '../components/clients/PriceListChoice.vue'
-import PersonForm from '../components/clients/PersonForm.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import { usePersonRoles } from './usePersonRoles'
 
@@ -30,13 +27,13 @@ import { usePersonRoles } from './usePersonRoles'
  */
 const props = defineProps<{ clientId: string }>()
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const detail = useClientQuery(computed(() => props.clientId))
 const { region, retry } = useRegion(detail)
 const change = useClientChange()
 const personRoles = usePersonRoles()
 const clientForm = useTemplateRef('clientForm')
-const locationForm = useTemplateRef('locationForm')
-const personForm = useTemplateRef('personForm')
 const listSheet = useTemplateRef('listSheet')
 const assign = useAssignPriceList()
 const priceLists = usePriceListsQuery()
@@ -47,12 +44,17 @@ const finder = useAddressFinder()
 const own = useClientSettingsQuery(computed(() => props.clientId))
 const saveOwn = useSaveClientSettings(computed(() => props.clientId))
 const ownError = ref<string>()
-const openedLocation = ref<string>()
-const ownLocation = computed(() => own.data.value?.locations.find((place) => place.id === openedLocation.value))
 const keepOwn = (change: Parameters<typeof saveOwn.mutate>[0]) => ((ownError.value = undefined), saveOwn.mutate(change, { onError: (failure) => (ownError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.clients.notSaved')) }))
 const error = ref<string>()
-const added = ref<{ name: string; email: string }>()
 const copied = ref(false)
+/** A location or person opens on its own page; back here, the one last opened is chosen, and a person just added is announced. */
+const chosen = computed(() => (typeof route.query.chosen === 'string' ? route.query.chosen : undefined))
+const added = computed(() => {
+  const person = typeof route.query.added === 'string' ? detail.data.value?.people.find((item) => item.id === route.query.added) : undefined
+  return person ? { name: person.name, email: person.email } : undefined
+})
+const openLocation = (id: string) => void router.push({ name: 'office-client-location', params: { clientId: props.clientId, locationId: id } })
+const openPerson = (id: string) => void router.push({ name: 'office-client-person', params: { clientId: props.clientId, personId: id } })
 
 const data = computed(() => detail.data.value)
 const placeNames = computed(() => (data.value?.locations ?? []).map(({ id, name }) => ({ id, name })))
@@ -71,14 +73,10 @@ function failed(clientChange: ClientChange, failure: unknown) {
           ? t('businessSettings.clients.already')
           : t('businessSettings.clients.nameTaken')
 }
-/** Saves one change, then the person's roles when it is a person; the form stays open on a failure. */
-async function save(clientChange: ClientChange, done: () => void, roles?: PersonRoleChoice) {
+/** Saves the client's own details; the form stays open on a failure. */
+async function save(clientChange: ClientChange, done: () => void) {
   try {
-    const id = await change.mutateAsync(clientChange)
-    if (roles && clientChange.kind === 'invite' && id) await personRoles.apply(id, roles, clientChange)
-    if (roles && clientChange.kind === 'person' && !clientChange.remove) {
-      await personRoles.apply(clientChange.id, roles, clientChange, data.value?.people.find((person) => person.id === clientChange.id))
-    }
+    await change.mutateAsync(clientChange)
     error.value = undefined
     done()
   } catch (failure) {
@@ -86,27 +84,7 @@ async function save(clientChange: ClientChange, done: () => void, roles?: Person
   }
 }
 const run = (clientChange: ClientChange, done: () => void) => void save(clientChange, done)
-/** A location, then its own price list when that changed (a new one gets its id from the save). */
-async function saveLocation(place: Omit<Extract<ClientChange, { kind: 'location' }>, 'kind' | 'clientId'>, listId: string | null) {
-  try {
-    const saved = await change.mutateAsync({ kind: 'location', clientId: props.clientId, ...place })
-    const id = place.id ?? saved
-    const before = data.value?.locations.find((item) => item.id === place.id)?.priceListId ?? null
-    if (id && listId !== before) await assign.mutateAsync({ target: { locationId: id }, listId })
-    error.value = undefined
-    locationForm.value?.close()
-  } catch (failure) {
-    failed({ kind: 'location', clientId: props.clientId, ...place }, failure)
-  }
-}
 const chooseList = (listId: string | null) => listId && assign.mutate({ target: { clientId: props.clientId }, listId }, { onSuccess: () => listSheet.value?.close(), onError: (failure) => failed({ kind: 'client', name: '', billingAddress: [], billingPlace: null, language: null, active: true }, failure) })
-function invite(person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[]; channels: PersonChannel[] }, roles: PersonRoleChoice) {
-  void save({ kind: 'invite', clientId: props.clientId, ...person }, () => {
-    personForm.value?.close()
-    added.value = { name: person.name, email: person.email.trim().toLowerCase() }
-    copied.value = false
-  }, roles)
-}
 async function copyLink() {
   await navigator.clipboard.writeText(`${location.origin}/sign-in`)
   copied.value = true
@@ -137,14 +115,14 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
 
           <section v-if="own.data.value" class="ui-card mt-3 rounded-lg px-4 py-1">
             <InheritedChoice :label="t('businessSettings.own.clientSigns')" :hint="t('businessSettings.own.clientSignsHint')" :business="own.data.value.defaults.clientSigns" :value="own.data.value.client.clientSigns" :disabled="saveOwn.isPending.value" @choose="keepOwn({ clientSigns: $event })" />
-            <p v-if="ownError && !openedLocation" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
+            <p v-if="ownError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
           </section>
 
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.locations') }}</h2>
           <p v-if="data.locations.length === 0" class="text-muted">{{ t('businessSettings.clients.noLocations') }}</p>
           <ul v-else class="ui-card divide-y divide-line overflow-hidden rounded-lg">
             <li v-for="place in data.locations" :key="place.id">
-              <button type="button" :class="row" @click="(error = undefined), (ownError = undefined), (openedLocation = place.id), locationForm?.open(place)">
+              <button type="button" :class="[row, place.id === chosen ? 'ui-chosen' : '']" @click="openLocation(place.id)">
                 <span class="min-w-0 flex-1">
                   <span class="block font-semibold [overflow-wrap:anywhere]">{{ place.name }}</span>
                   <span v-if="place.address[0]" class="block text-sm text-muted [overflow-wrap:anywhere]">{{ place.address[0] }}</span>
@@ -155,7 +133,7 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
               </button>
             </li>
           </ul>
-          <button type="button" :class="addButton" @click="(error = undefined), (openedLocation = undefined), locationForm?.open()"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addLocation') }}</button>
+          <button type="button" :class="addButton" @click="openLocation('new')"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addLocation') }}</button>
 
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.people') }}</h2>
           <div v-if="added" class="ui-motion-enter mb-3 rounded-lg bg-ok-tint px-4 py-3 text-ok" role="status">
@@ -167,7 +145,7 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
           <p v-if="data.people.length === 0" class="text-muted">{{ t('businessSettings.clients.noPeople') }}</p>
           <ul v-else class="ui-card divide-y divide-line overflow-hidden rounded-lg">
             <li v-for="person in data.people" :key="person.id">
-              <button type="button" :class="row" @click="(error = undefined), personForm?.open(person)">
+              <button type="button" :class="[row, person.id === chosen ? 'ui-chosen' : '']" @click="openPerson(person.id)">
                 <span class="min-w-0 flex-1">
                   <span class="block font-semibold [overflow-wrap:anywhere]">{{ person.name }}</span>
                   <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ person.email }}</span>
@@ -177,31 +155,17 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
               </button>
             </li>
           </ul>
-          <button type="button" :class="addButton" :disabled="data.locations.length === 0" @click="(error = undefined), personForm?.open()"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addPerson') }}</button>
+          <button type="button" :class="addButton" :disabled="data.locations.length === 0" @click="openPerson('new')"><AppIcon name="plus" :size="20" />{{ t('businessSettings.clients.addPerson') }}</button>
         </template>
       </AsyncRegion>
     </div>
 
     <ClientForm ref="clientForm" :finder="finder" :saving="change.isPending.value" :error="error" @save="run({ kind: 'client', ...$event }, () => clientForm?.close())" />
-    <LocationForm ref="locationForm" :lists="lists" :finder="finder" :saving="change.isPending.value || assign.isPending.value" :error="error" @save="saveLocation">
-      <template #settings>
-        <LocationSettings v-if="own.data.value && ownLocation" :defaults="own.data.value.defaults" :own="ownLocation" :saving="saveOwn.isPending.value" :error="ownError" @change="(answers) => openedLocation && keepOwn({ locationId: openedLocation, ...answers })" />
-      </template>
-    </LocationForm>
     <SheetDialog ref="listSheet" :title="t('businessSettings.prices.list')">
       <div class="p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <PriceListChoice :lists="lists" :value="data?.client.priceListId ?? null" @choose="chooseList" />
         <p v-if="error" class="mt-2 text-sm font-semibold text-problem" role="alert">{{ error }}</p>
       </div>
     </SheetDialog>
-    <PersonForm
-      ref="personForm"
-      :locations="placeNames"
-      :roles="personRoles.choices.value"
-      :saving="change.isPending.value || personRoles.saving.value"
-      :error="error"
-      @invite="invite"
-      @change="(person, roles) => save({ kind: 'person', ...person }, () => personForm?.close(), roles)"
-    />
   </OfficeLayout>
 </template>

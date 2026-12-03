@@ -1143,7 +1143,9 @@
       "back": "Clients",
       "line": "Line {n}",
       "someHint": "Unticked locations are hidden from this person.",
-      "searchClients": "Search clients"
+      "searchClients": "Search clients",
+      "locationGone": "This location is no longer here.",
+      "personGone": "This person is no longer here."
     },
     "roles": {
       "ready": {

@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { newPersonChannels, type PersonChannel } from '@core/notifications'
-import AsyncButton from '@/shared/AsyncButton.vue'
-import SheetDialog from '@/shared/SheetDialog.vue'
 import type { Member, MemberChange, NewMember } from '../../../model/settings'
 import ChannelPicker from '../ChannelPicker.vue'
 import SettingChoice from './SettingChoice.vue'
@@ -12,13 +10,12 @@ import SettingChoice from './SettingChoice.vue'
 /**
  * Adding one of the business's people, or changing someone: name, email (only when adding), phone,
  * role, the channels they are told on, and the language their emails come in. Removing is at the
- * bottom, in red.
+ * bottom, in red. A form of its own page: the page's bar holds Save, which submits it by its id.
  */
 const emit = defineEmits<{ invite: [member: NewMember]; change: [change: MemberChange] }>()
 /** The roles they may hold; a new person starts on the first that does not open the office. */
-const props = defineProps<{ saving: boolean; error?: string; roles: { id: string; name: string; office: boolean }[] }>()
+const props = defineProps<{ member?: Member; id: string; saving: boolean; error?: string; roles: { id: string; name: string; office: boolean }[] }>()
 const { t } = useI18n()
-const sheet = useTemplateRef('sheet')
 
 /** Removing takes a second tap, so a slip never removes anything. */
 const removing = ref(false)
@@ -30,7 +27,7 @@ const roleId = ref('')
 const language = ref<'en' | 'es'>('es')
 const channels = ref<PersonChannel[]>([...newPersonChannels])
 
-function open(member?: Member) {
+function fill(member?: Member) {
   editing.value = member
   removing.value = false
   name.value = member?.name ?? ''
@@ -38,9 +35,9 @@ function open(member?: Member) {
   phone.value = member?.phone ?? ''
   channels.value = [...(member?.channels ?? newPersonChannels)]
   roleId.value = member?.roleId ?? props.roles.find((item) => !item.office)?.id ?? props.roles[0]?.id ?? ''
-  sheet.value?.open()
 }
-defineExpose({ open, close: () => sheet.value?.close() })
+// Filled once the person and the roles are read, and again only for another person.
+watch(() => [props.member?.id, props.roles.length] as const, () => fill(props.member), { immediate: true })
 
 function submit() {
   if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, roleId: roleId.value, channels: channels.value, remove: false })
@@ -51,8 +48,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="editing ? t('businessSettings.users.edit') : t('businessSettings.users.add')">
-    <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
+  <form :id="id" class="space-y-4" @submit.prevent="submit">
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.users.name') }}</span>
         <input v-model="name" :class="field" maxlength="80" required autocomplete="off" autocapitalize="words" />
@@ -85,13 +81,6 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         />
       </div>
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
-      <AsyncButton
-        type="submit"
-        class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60"
-        :busy="saving"
-        :label="editing ? t('businessSettings.users.save') : t('businessSettings.users.addButton')"
-        :busy-label="t('common.saving')"
-      />
       <button
         v-if="editing && !editing.you"
         type="button"
@@ -101,6 +90,5 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       >
         {{ removing ? t('businessSettings.removeAgain') : t('businessSettings.users.remove') }}
       </button>
-    </form>
-  </SheetDialog>
+  </form>
 </template>

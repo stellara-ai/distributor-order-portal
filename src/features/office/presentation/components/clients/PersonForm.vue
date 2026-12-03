@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { newPersonChannels, type PersonChannel } from '@core/notifications'
 import AppIcon from '@/shared/AppIcon.vue'
-import AsyncButton from '@/shared/AsyncButton.vue'
-import SheetDialog from '@/shared/SheetDialog.vue'
 import type { ClientPerson, PersonRoleChoice } from '../../../model/clients'
 import ChannelPicker from '../ChannelPicker.vue'
 import SettingChoice from '../settings/SettingChoice.vue'
@@ -16,9 +14,13 @@ import PersonRoles from './PersonRoles.vue'
  * adding), phone, the language of their emails (only when adding), and which of the client's
  * locations they order for: all, or the ones ticked; their role, and another at any of those
  * locations; the channels they are told on. Removing is at the bottom, in red, and takes a second
- * tap.
+ * tap. A form of its own page: the page's bar holds Save, which submits it by its id.
  */
 const props = defineProps<{
+  /** The person changed; none for a new one. */
+  person?: ClientPerson
+  /** The form's id, for the page's Save. */
+  id: string
   locations: { id: string; name: string }[]
   /** The roles a client's person may hold; the first is a new person's. */
   roles: { id: string; name: string; about: string }[]
@@ -30,7 +32,6 @@ const emit = defineEmits<{
   change: [change: { id: string; name: string; phone: string; all: boolean; locations: string[]; channels?: PersonChannel[]; remove: boolean }, roles: PersonRoleChoice]
 }>()
 const { t } = useI18n()
-const sheet = useTemplateRef('sheet')
 
 const editing = ref<ClientPerson>()
 const name = ref('')
@@ -53,7 +54,7 @@ function setLocationRole(locationId: string, role: string | null) {
   locationRoles.value = next
 }
 
-function open(person?: ClientPerson) {
+function fill(person?: ClientPerson) {
   editing.value = person
   name.value = person?.name ?? ''
   email.value = person?.email ?? ''
@@ -66,9 +67,8 @@ function open(person?: ClientPerson) {
   channels.value = [...(person?.channels ?? newPersonChannels)]
   removing.value = false
   missing.value = false
-  sheet.value?.open()
 }
-defineExpose({ open, close: () => sheet.value?.close() })
+watch(() => props.person?.id, () => fill(props.person), { immediate: true })
 
 function toggle(id: string) {
   chosen.value = chosen.value.includes(id) ? chosen.value.filter((item) => item !== id) : [...chosen.value, id]
@@ -90,8 +90,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="editing ? t('businessSettings.clients.personEdit') : t('businessSettings.clients.personNew')">
-    <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
+  <form :id="id" class="space-y-4" @submit.prevent="submit">
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.clients.name') }}</span>
         <input v-model="name" :class="field" maxlength="80" required autocomplete="off" autocapitalize="words" />
@@ -137,7 +136,6 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       <PersonRoles :key="editing?.id ?? 'new'" :roles="roles" :places="places" :role-id="roleId" :location-roles="locationRoles" @role="roleId = $event" @location-role="setLocationRole" />
       <ChannelPicker :value="channels" @change="channels = $event" />
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
-      <AsyncButton type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :busy="saving" :label="editing ? t('businessSettings.clients.save') : t('businessSettings.clients.addPerson')" :busy-label="t('common.saving')" />
       <button
         v-if="editing"
         type="button"
@@ -147,6 +145,5 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       >
         {{ removing ? t('businessSettings.clients.removeAgain') : t('businessSettings.clients.remove') }}
       </button>
-    </form>
-  </SheetDialog>
+  </form>
 </template>

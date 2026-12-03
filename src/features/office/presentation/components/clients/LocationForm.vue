@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
+import { ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { CheckedAddress } from '@core/address'
-import AsyncButton from '@/shared/AsyncButton.vue'
-import SheetDialog from '@/shared/SheetDialog.vue'
 import type { AddressFinder } from '../../../model/addressFinder'
 import type { ClientLocation } from '../../../model/clients'
 import AddressField from '../address/AddressField.vue'
@@ -14,11 +12,15 @@ import PriceListChoice from './PriceListChoice.vue'
 /**
  * Making a location of a client, or changing one: its name and address, the phone and email the
  * office calls it on, the emails that also hear of its orders (one per line), and whether it is active.
+ * A form of its own page: the page's bar holds Save, which submits it by its id.
  */
-defineProps<{ saving: boolean; error?: string; lists?: { id: string; name: string }[]; finder: AddressFinder }>()
-const emit = defineEmits<{ save: [location: { id?: string; name: string; address: string[]; addressPlace: CheckedAddress | null; active: boolean; phone: string; email: string; notify: string[] }, priceListId: string | null] }>()
+const props = defineProps<{ location?: ClientLocation; id: string; error?: string; lists?: { id: string; name: string }[]; finder: AddressFinder }>()
+const emit = defineEmits<{
+  save: [location: { id?: string; name: string; address: string[]; addressPlace: CheckedAddress | null; active: boolean; phone: string; email: string; notify: string[] }, priceListId: string | null]
+  /** The address is being checked before saving: the page's Save waits with it. */
+  checking: [busy: boolean]
+}>()
 const { t } = useI18n()
-const sheet = useTemplateRef('sheet')
 const addressField = useTemplateRef('addressField')
 /** While the address is checked, before saving. */
 const checking = ref(false)
@@ -36,7 +38,7 @@ const active = ref(true)
 /** Its own price list; null: its client's. */
 const priceListId = ref<string | null>(null)
 
-function open(location?: ClientLocation) {
+function fill(location?: ClientLocation) {
   editing.value = location?.id
   name.value = location?.name ?? ''
   address.value = location?.address ?? []
@@ -47,9 +49,9 @@ function open(location?: ClientLocation) {
   notify.value = (location?.notify ?? []).join('\n')
   active.value = location?.active ?? true
   priceListId.value = location?.priceListId ?? null
-  sheet.value?.open()
 }
-defineExpose({ open, close: () => sheet.value?.close() })
+watch(() => props.location?.id, () => fill(props.location), { immediate: true })
+watch(checking, (busy) => emit('checking', busy))
 
 async function submit() {
   checking.value = true
@@ -66,8 +68,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="editing ? t('businessSettings.clients.locationEdit') : t('businessSettings.clients.locationNew')">
-    <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
+  <form :id="id" class="space-y-4" @submit.prevent="submit">
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.clients.name') }}</span>
         <input v-model="name" :class="field" maxlength="120" required autocomplete="off" autocapitalize="words" />
@@ -101,9 +102,5 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         @choose="active = $event === 'yes'"
       />
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
-      <AsyncButton type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :busy="saving || checking" :label="t('businessSettings.clients.save')" :busy-label="t('common.saving')" />
-      <!-- A location already saved also has its own settings, each saved as it is tapped. -->
-      <slot v-if="editing" name="settings" />
-    </form>
-  </SheetDialog>
+  </form>
 </template>
