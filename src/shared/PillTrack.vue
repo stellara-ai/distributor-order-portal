@@ -1,15 +1,19 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 
 /**
- * A switch of two equal halves with one pill that slides to the chosen one. The halves
- * are the caller's own, links or buttons, in the classes of `pillTrack.ts`.
+ * A switch of equal parts (two unless told more) with one pill that slides to the chosen one. The
+ * parts are the caller's own, links or buttons, in the classes of `pillTrack.ts`.
  */
-const { slides = true } = defineProps<{
-  /** Names the two as a group; left out where what is round it already does. */
+const { slides = true, count = 2, at, second = false } = defineProps<{
+  /** Names the parts as a group; left out where what is round it already does. */
   label?: string
-  /** The second half is the chosen one. */
-  second: boolean
+  /** Two parts: the second is the chosen one. */
+  second?: boolean
+  /** How many parts; two unless said. */
+  count?: number
+  /** The chosen part, from 0, where there are more than two. */
+  at?: number
   /** Off, the pill moves at once: for a key rather than a tap. */
   slides?: boolean
 }>()
@@ -17,16 +21,23 @@ const { slides = true } = defineProps<{
 const pill = useTemplateRef<HTMLElement>('pill')
 /** Makes the browser start the next slide from where the pill is now. */
 defineExpose({ settle: () => void pill.value?.getBoundingClientRect() })
+
+const chosen = computed(() => at ?? (second ? 1 : 0))
+// One part's width: the track less its padding (0.25rem each side) and the gaps between the parts (0.25rem each).
+const pillStyle = computed(() => ({
+  width: `calc((100% - 0.5rem - ${(count - 1) * 0.25}rem) / ${count})`,
+  translate: `calc(${chosen.value} * (100% + 0.25rem)) 0`,
+}))
 </script>
 
 <template>
-  <div class="ui-segmented relative grid grid-cols-2 gap-1 rounded-lg p-1" :role="label ? 'group' : undefined" :aria-label="label">
-    <!-- Half the track less its padding and the gap, moved by its own width and the gap. -->
+  <div class="ui-segmented relative grid gap-1 rounded-lg p-1" :style="{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }" :role="label ? 'group' : undefined" :aria-label="label">
     <span
       ref="pill"
       aria-hidden="true"
-      class="absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-lg bg-secondary shadow-chosen"
-      :class="[second ? 'translate-x-[calc(100%+0.25rem)]' : 'translate-x-0', slides ? '[transition:translate_320ms_ease-out]' : '']"
+      class="absolute inset-y-1 left-1 rounded-lg bg-secondary shadow-chosen"
+      :class="slides ? '[transition:translate_320ms_ease-out]' : ''"
+      :style="pillStyle"
     />
     <slot />
   </div>

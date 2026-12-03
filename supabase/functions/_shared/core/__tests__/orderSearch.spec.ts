@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { daysOf, filtersOn, literal, matchesSearch, queryOf, searchFrom } from '../orderSearch.ts'
+import { coherent, daysOf, filtersOn, literal, matchesSearch, type OrderSearch, queryOf, rangesFor, searchFrom, statusesFor } from '../orderSearch.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 
@@ -86,5 +86,32 @@ describe('searching by which day', () => {
     expect(matchesSearch(order, searchFrom({ range: 'today', on: 'ordered' }), '2026-12-03')).toBe(true)
     expect(matchesSearch(order, searchFrom({ range: 'today' }), '2026-12-03')).toBe(false)
     expect(matchesSearch(order, searchFrom({ range: 'today', on: 'invoiced' }), '2026-12-03')).toBe(false)
+  })
+})
+
+describe('a search whose choices fit together', () => {
+  const today = '2026-12-03'
+  const base: OrderSearch = { statuses: [], sort: 'delivery', descending: true }
+
+  it('asks for tomorrow only by delivery day', () => {
+    expect(rangesFor(undefined)).toContain('tomorrow')
+    expect(rangesFor('ordered')).not.toContain('tomorrow')
+    expect(rangesFor('invoiced')).not.toContain('tomorrow')
+  })
+
+  it('by invoice day, finds only invoiced or delivered orders', () => {
+    expect(statusesFor({ dateOf: 'invoiced', range: 'thisWeek' }, today)).toEqual(['confirmed', 'delivered'])
+  })
+
+  it('by delivery day wholly to come, finds no order delivered yet', () => {
+    expect(statusesFor({ range: 'tomorrow' }, today)).not.toContain('delivered')
+    expect(statusesFor({ range: 'custom', from: '2026-12-10' }, today)).not.toContain('delivered')
+    expect(statusesFor({ range: 'thisWeek' }, today)).toContain('delivered')
+  })
+
+  it('takes off what no longer fits, and keeps the rest', () => {
+    expect(coherent({ ...base, dateOf: 'invoiced', range: 'thisMonth', statuses: ['sent', 'confirmed', 'canceled'] }, today)).toMatchObject({ range: 'thisMonth', statuses: ['confirmed'] })
+    expect(coherent({ ...base, dateOf: 'ordered', range: 'tomorrow', statuses: ['delivered'] }, today)).toEqual({ ...base, dateOf: 'ordered', statuses: ['delivered'] })
+    expect(coherent({ ...base, range: 'tomorrow', statuses: ['sent', 'delivered'] }, today).statuses).toEqual(['sent'])
   })
 })

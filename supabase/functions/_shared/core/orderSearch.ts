@@ -173,3 +173,37 @@ export function matchesSearch(order: Searchable, search: OrderSearch, today: Iso
   const wanted = fold(words)
   return order.lines.some((line) => fold(line.name.en).includes(wanted) || fold(line.name.es).includes(wanted)) || (order.requests ?? []).some((request) => fold(request.text).includes(wanted))
 }
+
+/**
+ * Which days a search may ask for, by which date: an order cannot be placed or invoiced in days yet
+ * to come, so "Tomorrow" fits only the delivery day.
+ */
+export function rangesFor(dateOf: OrderSearch['dateOf']): readonly DayRange[] {
+  return dateOf ? dayRanges.filter((range) => range !== 'tomorrow') : dayRanges
+}
+
+/**
+ * Which statuses fit the date and days asked (owner, 2026-12-03: no choice may contradict another).
+ * By invoice day, only orders invoiced: invoiced or delivered (one not invoiced has no invoice day,
+ * and a canceled one's invoice was voided). Days wholly to come, by delivery day, cannot hold an
+ * order delivered yet.
+ */
+export function statusesFor(search: Pick<OrderSearch, 'dateOf' | 'range' | 'from' | 'to'>, today: IsoDate): readonly SearchStatus[] {
+  if (search.dateOf === 'invoiced') return ['confirmed', 'delivered']
+  const { from } = daysOf(search, today)
+  if (!search.dateOf && from !== undefined && from > today) return searchStatuses.filter((status) => status !== 'delivered')
+  return searchStatuses
+}
+
+/** The search with every choice that no longer fits the others taken off: days the date cannot have, statuses the days cannot hold. */
+export function coherent(search: OrderSearch, today: IsoDate): OrderSearch {
+  const next: OrderSearch = { ...search, statuses: [...search.statuses] }
+  if (next.range && !rangesFor(next.dateOf).includes(next.range)) {
+    delete next.range
+    delete next.from
+    delete next.to
+  }
+  const fits = statusesFor(next, today)
+  next.statuses = next.statuses.filter((status) => fits.includes(status))
+  return next
+}

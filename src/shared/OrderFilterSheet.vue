@@ -2,11 +2,12 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { type DateKind, dateKinds, type DayRange, dayRanges, type OrderSearch, type SearchSort, searchSorts, type SearchStatus, searchStatuses } from '@core/orderSearch'
+import { coherent, type DateKind, dateKinds, type DayRange, dayRanges, type OrderSearch, rangesFor, type SearchSort, searchSorts, type SearchStatus, searchStatuses, statusesFor } from '@core/orderSearch'
 import AppIcon from './AppIcon.vue'
 import DateSheet from './DateSheet.vue'
 import { useFormat } from './format'
-import { pillIdle, pillSegment } from './pillTrack'
+import PillTrack from './PillTrack.vue'
+import { pillActive, pillIdle, pillSegment } from './pillTrack'
 import SheetDialog from './SheetDialog.vue'
 
 /**
@@ -41,14 +42,14 @@ function openDay(end: 'from' | 'to') {
 function chooseDay(day: string) {
   const next: OrderSearch = { ...draft.value, [choosing.value]: day }
   if (next.from && next.to && next.from > next.to) next[choosing.value === 'from' ? 'to' : 'from'] = day
-  draft.value = next
+  draft.value = fit(next)
 }
 /** A search reaches back two years, and a year ahead. */
 const shiftYears = (day: string, years: number) => `${Number(day.slice(0, 4)) + years}${day.slice(4)}`
 const draft = ref<OrderSearch>({ statuses: [], sort: 'delivery', descending: true })
 
 function open(search: OrderSearch) {
-  draft.value = { ...search, statuses: [...search.statuses] }
+  draft.value = fit({ ...search, statuses: [...search.statuses] })
   sheet.value?.open()
 }
 defineExpose({ open, close: () => sheet.value?.close() })
@@ -67,11 +68,20 @@ const kindWords: Record<DateKind, () => string> = {
   ordered: () => t('find.dateKinds.ordered'),
   invoiced: () => t('find.dateKinds.invoiced'),
 }
-function pickKind(kind: DateKind) {
-  const next: OrderSearch = { ...draft.value }
-  if (kind === 'delivery') delete next.dateOf
-  else next.dateOf = kind
-  draft.value = next
+/** No choice contradicts another: what stops fitting is taken off, and what cannot fit is shown off. */
+const fit = (search: OrderSearch) => (props.today ? coherent(search, props.today) : search)
+const ranges = computed(() => rangesFor(draft.value.dateOf))
+const statusesFitting = computed(() => (props.today ? statusesFor(draft.value, props.today) : searchStatuses))
+
+const kind = computed<DateKind>(() => draft.value.dateOf ?? 'delivery')
+/** The pill slides when tapped; moved by a key, it jumps. */
+const slides = ref(false)
+function pickKind(next: DateKind, event: MouseEvent) {
+  slides.value = event.detail > 0
+  const search: OrderSearch = { ...draft.value }
+  if (next === 'delivery') delete search.dateOf
+  else search.dateOf = next
+  draft.value = fit(search)
 }
 const statusWords: Record<SearchStatus, () => string> = {
   sent: () => (props.simple ? t('find.statuses.sentCustomer') : t('find.statuses.sent')),
@@ -96,7 +106,7 @@ function pickRange(range: DayRange) {
   delete next.to
   if (draft.value.range === range) delete next.range
   else next.range = range
-  draft.value = next
+  draft.value = fit(next)
 }
 function flipStatus(status: SearchStatus) {
   const now = draft.value.statuses
@@ -145,22 +155,23 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       </label>
       <fieldset>
         <legend class="quiet-label mb-2">{{ t('find.dateOf') }}</legend>
-        <!-- Which date is one setting, a segmented bar; the days below are chips, so the two never read as one row of choices. -->
-        <div class="ui-segmented mb-4 grid grid-cols-3 gap-1 rounded-lg p-1" role="radiogroup" :aria-label="t('find.dateOf')">
-          <button
-            v-for="kind in dateKinds"
-            :key="kind"
-            type="button"
-            role="radio"
-            :aria-checked="(draft.dateOf ?? 'delivery') === kind"
-            :class="[pillSegment, (draft.dateOf ?? 'delivery') === kind ? 'bg-chosen text-ink shadow-chosen' : pillIdle]"
-            @click="pickKind(kind)"
-          >
-            {{ kindWords[kind]() }}
+        <!-- Which date is one setting, the app's sliding switch; the days below are chips, so the two never read as one row of choices. -->
+        <PillTrack class="mb-4" :label="t('find.dateOf')" :count="dateKinds.length" :at="dateKinds.indexOf(kind)" :slides="slides">
+          <button v-for="each in dateKinds" :key="each" type="button" :class="[pillSegment, kind === each ? pillActive : pillIdle]" :aria-pressed="kind === each" @click="pickKind(each, $event)">
+            {{ kindWords[each]() }}
           </button>
-        </div>
+        </PillTrack>
         <div class="flex flex-wrap gap-2">
-          <button v-for="range in dayRanges" :key="range" type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(draft.range === range)" :aria-pressed="draft.range === range" @click="pickRange(range)">
+          <button
+            v-for="range in dayRanges"
+            :key="range"
+            type="button"
+            class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold disabled:opacity-40"
+            :class="chip(draft.range === range)"
+            :aria-pressed="draft.range === range"
+            :disabled="!ranges.includes(range)"
+            @click="pickRange(range)"
+          >
             {{ rangeWords[range]() }}
           </button>
         </div>
@@ -179,7 +190,16 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       <fieldset>
         <legend class="quiet-label mb-2">{{ t('find.status') }}</legend>
         <div class="flex flex-wrap gap-2">
-          <button v-for="status in searchStatuses" :key="status" type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(draft.statuses.includes(status))" :aria-pressed="draft.statuses.includes(status)" @click="flipStatus(status)">
+          <button
+            v-for="status in searchStatuses"
+            :key="status"
+            type="button"
+            class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold disabled:opacity-40"
+            :class="chip(draft.statuses.includes(status))"
+            :aria-pressed="draft.statuses.includes(status)"
+            :disabled="!statusesFitting.includes(status)"
+            @click="flipStatus(status)"
+          >
             {{ statusWords[status]() }}
           </button>
         </div>
