@@ -19,7 +19,7 @@ Later, the setup guide in the app (roadmap D) walks the business itself through 
 | Supabase project | `muxifcsxzmblilooptbx` (staging) | One project serves every business; each row carries `business_id`. Go-live uses a fresh production project (step 10). |
 | Google Cloud project "Order Portal" | `order-portal-516402`, Stellara's Google account | One API key, "Order Portal server (Places)", restricted to Places API (New) and Address Validation, kept as the Supabase secret `GOOGLE_PLACES_KEY`. Daily caps in the database keep all businesses inside Google's free amounts (300 suggestions, 300 picks, 160 checks a day). Nothing per business. |
 | Votel agency account | Stellara (Kerwin Londono) | Holds the snapshot **Distribution · Order Portal** (the product photo agent and every later service workflow), built and changed only here. |
-| Terms of Use and Privacy Policy | `/legal/terms.html`, `/legal/privacy.html` on each portal | Operator Stellara AI LLC; approved by the owner's lawyer 2026-12-01. Same pages for every business. |
+| Terms of Use and Privacy Policy | `/legal/terms.html`, `/legal/privacy.html` on each portal | The business is the operator ("we"); its name and support address come from `LEGAL_BUSINESS_NAME` and `LEGAL_CONTACT_EMAIL` in its build settings, and the build stops without them. The software provider is unnamed. Same wording for every business. LAMO: LAMO Distributor Corp, support@lamodistributor.com (2026-12-03, rewritten for the texting campaign; earlier version approved by the owner's lawyer 2026-12-01). |
 
 ---
 
