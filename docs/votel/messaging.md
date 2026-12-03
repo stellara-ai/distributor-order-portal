@@ -145,5 +145,13 @@ Read from the public API reference (`get_api_reference`) and the workflow catalo
   reaches an AI agent's channel). For an app, prefer the account webhook.
 - Open with Votel support: the `message.received` fields; sending a WhatsApp template through
   `/api/messaging/send`; where STOP/START keywords are recorded.
+- Rechecked 2026-12-03 in the help docs and the API reference: still no fields for
+  `WhatsAppMessageData` (the Send Message page lists only the email and SMS shapes) and none for
+  `message.received`. STOP: built into every number, no automation needed; after STOP or END the
+  platform refuses further messages to that person
+  (https://docs.stellarasystems.com/docs/faq/do-i-need-to-build-an-automation-to-handle-stop-replies-to-my-text-messages/,
+  https://docs.stellarasystems.com/docs/faq/do-i-have-to-include-opt-out-wording-like-reply-stop-in-my-text-messages/).
+  UNVERIFIED: how an app learns of an opt-out (a field on the contact, an event, or a refused send).
+  Questions sent to Votel support: see below.
 
-Last checked: 2026-12-02
+Last checked: 2026-12-03
