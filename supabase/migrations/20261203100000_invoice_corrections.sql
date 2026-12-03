@@ -114,6 +114,10 @@ as $$
   where i.order_id = p_order and i.quantity > 0
 $$;
 
+-- Only the server's own functions write an invoice: the worker issuing it, and a reissue.
+revoke execute on function private.write_invoice(uuid, uuid, uuid), private.write_invoice_lines(uuid, uuid, text) from public, anon, authenticated;
+grant execute on function private.write_invoice(uuid, uuid, uuid), private.write_invoice_lines(uuid, uuid, text) to service_role;
+
 -- Issuing once the time to undo has passed: unchanged, now through write_invoice.
 create or replace function public.issue_invoice(p_confirmation uuid)
 returns uuid
