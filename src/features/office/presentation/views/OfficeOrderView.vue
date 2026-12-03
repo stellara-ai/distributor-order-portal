@@ -102,7 +102,7 @@ async function cancelIt(reason: string) {
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.orderRef', { reference })" :title-keeps="reference" :back="list">
+  <OfficeLayout :title="t('office.orderRef', { reference })" :back="list" title-hidden>
     <template v-if="invoice.state.value?.kind === 'ready'" #actions>
       <InvoicePrinting :key="reference" :reference="reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
     </template>
@@ -122,7 +122,6 @@ async function cancelIt(reason: string) {
             :records="active ? (steps.data.value ?? undefined) : undefined"
             :history-loading="!active || steps.isPending.value"
             :editing="editing"
-            number-in-title
             @move="active && office.moveDay(item, $event)"
             @cancel="active && cancelSheet?.open()"
           />

@@ -38,8 +38,6 @@ const props = defineProps<{
   titleInPage?: boolean
   /** The screen's own views (its tabs) say where the person is: the bar keeps its room for actions; the title stays for screen readers and the browser tab. */
   titleHidden?: boolean
-  /** The end of the title that is never cut short (an order's number): the words before it give way first. */
-  titleKeeps?: string
 }>()
 
 const { t } = useI18n()
@@ -47,8 +45,6 @@ const online = useConnection()
 const desk = useDesk()
 const session = useOfficeSessionQuery()
 usePageTitle(() => props.title)
-/** The title's words before the part it keeps, when it ends with that part. */
-const titleLead = computed(() => (props.titleKeeps && props.title.endsWith(props.titleKeeps) ? props.title.slice(0, -props.titleKeeps.length) : undefined))
 const mark = useBusinessBrand(() => session.data.value?.brand)
 const held = computed(() => session.data.value?.permissions ?? [])
 /** The links to other parts show only to whoever may open them. */
@@ -76,10 +72,7 @@ const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length 
           <span class="flex-1" />
         </template>
         <template v-else>
-          <h1 v-if="titleLead !== undefined" class="flex min-w-0 flex-1 text-lg font-bold whitespace-pre" :class="back ? 'px-1' : 'px-2 desk:px-0'">
-            <span class="sr-only">{{ title }}</span><span class="min-w-0 truncate" aria-hidden="true">{{ titleLead }}</span><span class="shrink-0" aria-hidden="true">{{ titleKeeps }}</span>
-          </h1>
-          <h1 v-else class="min-w-0 flex-1 truncate text-lg font-bold" :class="[back ? 'px-1' : 'px-2 desk:px-0', titleHidden ? 'sr-only' : '']">{{ title }}</h1>
+          <h1 class="min-w-0 flex-1 truncate text-lg font-bold" :class="[back ? 'px-1' : 'px-2 desk:px-0', titleHidden ? 'sr-only' : '']">{{ title }}</h1>
           <span v-if="titleHidden" class="flex-1" />
         </template>
         <slot name="actions" />

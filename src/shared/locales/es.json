@@ -334,6 +334,7 @@
       "changed": "Cambios"
     },
     "orderRef": "Pedido {reference}",
+    "orderWord": "Pedido",
     "view": "Ver",
     "partial": "Parcial",
     "lines": {

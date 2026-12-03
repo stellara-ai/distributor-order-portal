@@ -41,8 +41,6 @@ const props = defineProps<{
   /** A link to the signature on its invoice. */
   signature?: string
   editing: LineEditing
-  /** The screen's title already says the order's number. */
-  numberInTitle?: boolean
   /** Its recorded steps, where read. */
   records?: readonly HistoryRecord[]
   /** Its recorded steps are being read: the history waits for them, so no step appears on its own later. */
@@ -120,6 +118,8 @@ function rowKey(row: EditorLine): string {
       class="ui-detail-header desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:px-6 desk:pt-5 desk:pb-3 wider:-top-6 wider:-mx-8 wider:-mt-6 wider:px-8 wider:pt-6 wider:pb-4"
     >
       <div>
+        <!-- The number first, above where it goes: the one thing to say on the phone. Never in the top bar, beside its icons. -->
+        <p class="tabular mb-0.5 leading-tight"><span class="text-sm text-faint">{{ t('office.orderWord') }}</span> <span class="font-strong text-ink">{{ order.reference }}</span></p>
         <div class="flex items-start gap-3">
           <h2 :id="`order-${order.reference}`" class="min-w-0 flex-1 text-2xl leading-tight font-strong [overflow-wrap:anywhere] wider:text-[1.75rem]">
             {{ order.location.name }}
@@ -130,7 +130,7 @@ function rowKey(row: EditorLine): string {
           </p>
         </div>
         <p class="mb-0.5 text-muted wider:mt-0.5 wider:mb-1.5 [overflow-wrap:anywhere]">
-          {{ order.location.clientName }}<template v-if="!numberInTitle">{{ t('order.summary.separator') }}<span class="font-strong whitespace-nowrap text-ink">{{ t('office.orderRef', { reference: order.reference }) }}</span></template>
+          {{ order.location.clientName }}
         </p>
         <SenderContact ref="contact" :order="order" />
         <OrderFlags class="mt-2" :flags="flags" />
