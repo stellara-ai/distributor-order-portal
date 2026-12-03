@@ -21,9 +21,17 @@ export function useOrderFinder(today: () => string | undefined) {
   /** What the address holds besides the search: the view, and the order last opened. */
   const kept = () => Object.fromEntries(Object.entries(route.query).filter(([key]) => key === 'view' || key === 'order'))
   const search = computed(() => searchFrom(route.query))
+  /** A search from any view lands on All, where finding happens. */
   function setSearch(next: OrderSearch) {
-    void router.replace({ query: { ...kept(), ...queryOf(next) } })
+    void router.replace({ query: { ...kept(), view: 'all', ...queryOf(next) } })
   }
+  function setWords(words: string) {
+    const next: OrderSearch = { ...search.value }
+    if (words) next.words = words
+    else delete next.words
+    setSearch(next)
+  }
+  const clearAll = () => setSearch({ statuses: [], sort: 'delivery', descending: true })
 
   const found = useOrderSearch(() => search.value, today)
   const orders = computed<OfficeOrder[]>(() => found.data.value?.pages.flatMap((page) => page.orders) ?? [])
@@ -75,5 +83,24 @@ export function useOrderFinder(today: () => string | undefined) {
     return list
   })
 
-  return { search, setSearch, found, orders, matches, chips, clients, locations, routes }
+  /** Something is asked: words or a filter. */
+  const asking = computed(() => Boolean(search.value.words) || chips.value.length > 0)
+  /** "Delivery day, newest first". */
+  const sortLine = computed(() => {
+    const { sort, descending } = search.value
+    const names = { delivery: t('office.find.sorts.delivery'), sent: t('office.find.sorts.sent'), reference: t('office.find.sorts.reference'), client: t('office.find.sorts.client') }
+    return t('office.find.sortLine', { sort: names[sort], direction: descending ? t('office.find.newest') : t('office.find.oldest') })
+  })
+
+  /** The next page as the end of the list comes into view: watch the returned element. */
+  function loadsMoreAt(element: HTMLElement | undefined): (() => void) | undefined {
+    if (!element) return undefined
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting && found.hasNextPage.value && !found.isFetching.value) void found.fetchNextPage()
+    })
+    watcher.observe(element)
+    return () => watcher.disconnect()
+  }
+
+  return { search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
 }

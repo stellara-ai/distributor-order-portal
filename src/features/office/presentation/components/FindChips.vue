@@ -1,0 +1,36 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+import type { OrderSearch } from '@core/orderSearch'
+import AppIcon from '@/shared/AppIcon.vue'
+
+/**
+ * What the office's order search asks, under its views: the words and each filter as a chip a tap
+ * takes off, only when something is asked; then how many orders match and how they are sorted.
+ * The same on a phone and a desk.
+ */
+defineProps<{
+  words?: string
+  chips: readonly { label: string; without: OrderSearch }[]
+  matches?: number
+  /** "Delivery day, newest first". */
+  sortLine: string
+}>()
+const emit = defineEmits<{ change: [search: OrderSearch]; clearWords: [] }>()
+const { t } = useI18n()
+const chip = 'pressable flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-chosen px-3 text-sm font-normal whitespace-nowrap text-brand-text hc:font-semibold active:bg-tap'
+</script>
+
+<template>
+  <div>
+    <div v-if="words || chips.length > 0" class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+      <button v-if="words" type="button" :class="chip" :aria-label="t('office.find.remove', { filter: words })" @click="emit('clearWords')">
+        {{ t('office.find.wordsChip', { words }) }}<AppIcon name="close" :size="16" />
+      </button>
+      <button v-for="item in chips" :key="item.label" type="button" :class="chip" :aria-label="t('office.find.remove', { filter: item.label })" @click="emit('change', item.without)">
+        {{ item.label }}<AppIcon name="close" :size="16" />
+      </button>
+    </div>
+    <p v-if="matches !== undefined" class="tabular mt-1 px-1 text-sm text-muted" aria-live="polite">{{ t('office.find.matches', matches) }}{{ t('order.summary.separator') }}{{ sortLine }}</p>
+  </div>
+</template>

@@ -19,7 +19,9 @@ import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
-import SearchPlaceholder from '../components/SearchPlaceholder.vue'
+import DeskFindBar from '../components/DeskFindBar.vue'
+import FindChips from '../components/FindChips.vue'
+import OrderFilterSheet from '../components/OrderFilterSheet.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
@@ -27,6 +29,7 @@ import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../da
 import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
+import { useOrderFinder } from './useOrderFinder'
 
 /**
  * The desk: the order table beside the open order. Opens sorted by the order of
@@ -56,9 +59,28 @@ watch(
 )
 const sort = ref<Sort>({ key: 'work', direction: 'asc' })
 
-const view = computed(() =>
+// All finds any order on the server, a page at a time; the other views are the day's work.
+const finder = useOrderFinder(() => office.today.value)
+const filterSheet = useTemplateRef('filterSheet')
+const searching = computed(() => filter.value === 'all')
+const workView = computed(() =>
   sortOrders(filterOrders(office.all.value, filter.value, office.today.value), sort.value, locale.value as AppLocale, office.today.value),
 )
+const view = computed(() => (searching.value ? finder.orders.value : workView.value))
+/** The table's sort under All: the search's, said as the table's columns say it. */
+const searchSortKeys = { delivery: 'delivery', reference: 'reference', client: 'location' } as const
+const tableSort = computed<Sort>(() => {
+  if (!searching.value) return sort.value
+  const key = finder.search.value.sort === 'sent' ? 'work' : searchSortKeys[finder.search.value.sort]
+  return { key, direction: finder.search.value.descending ? 'desc' : 'asc' }
+})
+const moreBelow = ref<HTMLElement>()
+let stopLoading: (() => void) | undefined
+watch(moreBelow, (element) => {
+  stopLoading?.()
+  stopLoading = finder.loadsMoreAt(element)
+})
+onBeforeUnmount(() => stopLoading?.())
 
 // The open order is always one the table lists: switching views opens that view's
 // first order, so nothing (Enter above all) can act on an order out of sight.
@@ -67,7 +89,7 @@ const selectedReference = computed(() => {
   if (wanted && view.value.some((order) => order.reference === wanted)) return wanted
   return view.value[0]?.reference
 })
-const selected = computed(() => office.all.value.find((order) => order.reference === selectedReference.value))
+const selected = computed(() => view.value.find((order) => order.reference === selectedReference.value) ?? office.all.value.find((order) => order.reference === selectedReference.value))
 const editing = useLineEditing(selected)
 const invoice = useInvoice(selected)
 const steps = useOrderHistoryQuery(selected)
@@ -86,6 +108,14 @@ async function review(reference: string) {
 }
 
 function toggleSort(key: SortKey) {
+  // Under All the server sorts: by delivery day, number or client; the other columns keep the search's order.
+  if (searching.value) {
+    const wanted = key === 'delivery' ? 'delivery' : key === 'reference' ? 'reference' : key === 'location' ? 'client' : undefined
+    if (!wanted) return
+    const now = finder.search.value
+    finder.setSearch({ ...now, sort: wanted, descending: now.sort === wanted ? !now.descending : wanted !== 'client' })
+    return
+  }
   sort.value =
     sort.value.key === key
       ? { key, direction: sort.value.direction === 'asc' ? 'desc' : 'asc' }
@@ -231,11 +261,12 @@ const photos = useLinePhotos()
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
           <InboxFilters class="shrink-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
           <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
-            <SearchPlaceholder class="hidden max-w-60 min-w-0 flex-1 @min-[86rem]/app:block" />
+            <DeskFindBar class="max-w-[34rem] min-w-0 flex-1" :words="finder.search.value.words" :filters="finder.chips.value.length" :exportable="false" @words="finder.setWords" @filters="filterSheet?.open(finder.search.value)" />
             <KeyboardHelp />
           </div>
         </div>
 
+        <FindChips v-if="searching" class="pb-3" :words="finder.search.value.words" :chips="finder.chips.value" :matches="finder.matches.value" :sort-line="finder.sortLine.value" @change="finder.setSearch" @clear-words="finder.setWords('')" />
         <div ref="tableArea" class="scroll-fade -mr-(--scroll-lane) min-h-0 flex-1 overflow-x-auto overflow-y-scroll overscroll-contain pb-6">
           <AsyncRegion :region="office.region.value" shape="rows" @retry="office.retry">
           <!-- An empty Ready view points to what is left, rather than looking finished. -->
@@ -249,14 +280,18 @@ const photos = useLinePhotos()
               {{ t('office.showThem', needingLook) }}
             </button>
           </div>
-          <p v-else-if="view.length === 0" class="py-10 text-center text-muted">
+          <div v-else-if="searching && view.length === 0 && !finder.found.isPending.value" class="py-10 text-center">
+            <p class="text-muted [overflow-wrap:anywhere]" role="status">{{ finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : finder.asking.value ? t('office.find.noMatchFiltered') : t('office.find.emptySearch') }}</p>
+            <button v-if="finder.asking.value" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="finder.clearAll">{{ t('office.find.clearFilters') }}</button>
+          </div>
+          <p v-else-if="view.length === 0 && !searching" class="py-10 text-center text-muted">
             {{ filter === 'ready' ? t('office.allCaughtUp') : t('office.emptyFilter') }}
           </p>
           <OrderTable
             v-else
             :orders="view"
             :selected="selectedReference"
-            :sort="sort"
+            :sort="tableSort"
             :confirming="office.confirming.value"
             :delivery-label="(date) => office.deliveryLabel(date)"
             :today="office.today.value"
@@ -269,6 +304,7 @@ const photos = useLinePhotos()
             @confirm="confirm"
             @review="review"
           />
+          <div v-if="searching" ref="moreBelow" class="py-3 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('office.find.loadMore') : '' }}</div>
           <!--
             Under Ready, "Confirm all" comes after the last order, lined up with the row
             Confirms: reaching it means passing every order it will confirm.
@@ -338,6 +374,7 @@ const photos = useLinePhotos()
         </div>
       </aside>
     </div>
+    <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch" />
     <CancelOrderSheet v-if="selected" ref="cancelSheet" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
   </OfficeLayout>
 </template>

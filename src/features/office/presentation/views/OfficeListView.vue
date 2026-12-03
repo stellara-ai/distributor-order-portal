@@ -3,13 +3,13 @@ import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from '
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import type { OrderSearch } from '@core/orderSearch'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { AppLocale } from '@/shared/i18n'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
+import FindChips from '../components/FindChips.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import OrderFilterSheet from '../components/OrderFilterSheet.vue'
 import OrderFindDrawer from '../components/OrderFindDrawer.vue'
@@ -68,38 +68,20 @@ const filterSheet = useTemplateRef('filterSheet')
 const findDrawer = useTemplateRef('findDrawer')
 const searching = computed(() => filter.value === 'all')
 
-/** A search from any view lands on All, where finding happens. */
-function search(next: OrderSearch) {
-  finder.setSearch(next)
-  if (!searching.value) void router.replace({ query: { ...route.query, view: 'all' } })
-}
-function setWords(words: string) {
-  const next: OrderSearch = { ...finder.search.value }
-  if (words) next.words = words
-  else delete next.words
-  search(next)
-}
-const asking = computed(() => Boolean(finder.search.value.words) || finder.chips.value.length > 0)
-const clearAll = () => search({ statuses: [], sort: 'delivery', descending: true })
-
-const sortWords = computed(() => {
-  const { sort, descending } = finder.search.value
-  const names = { delivery: t('office.find.sorts.delivery'), sent: t('office.find.sorts.sent'), reference: t('office.find.sorts.reference'), client: t('office.find.sorts.client') }
-  return t('office.find.sortLine', { sort: names[sort], direction: descending ? t('office.find.newest') : t('office.find.oldest') })
-})
+const search = finder.setSearch
+const setWords = finder.setWords
+const asking = finder.asking
+const clearAll = finder.clearAll
+const sortWords = finder.sortLine
 
 // The next page loads as the end of the list comes into view.
 const end = ref<HTMLElement>()
-let watcher: IntersectionObserver | undefined
+let stopLoading: (() => void) | undefined
 watch(end, (element) => {
-  watcher?.disconnect()
-  if (!element) return
-  watcher = new IntersectionObserver(([entry]) => {
-    if (entry?.isIntersecting && finder.found.hasNextPage.value && !finder.found.isFetching.value) void finder.found.fetchNextPage()
-  })
-  watcher.observe(element)
+  stopLoading?.()
+  stopLoading = finder.loadsMoreAt(element)
 })
-onScopeDispose(() => watcher?.disconnect())
+onScopeDispose(() => stopLoading?.())
 
 const workView = computed(() =>
   sortOrders(filterOrders(office.all.value, filter.value, office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
@@ -126,16 +108,16 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
-      <!-- What is asked, only when something is: the words and each filter, a tap takes it off. -->
-      <div v-if="searching && asking" class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] max-sm:-mx-2 max-sm:px-2">
-        <button v-if="finder.search.value.words" type="button" class="pressable flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-chosen px-3 text-sm font-normal text-brand-text active:bg-tap" :aria-label="t('office.find.remove', { filter: finder.search.value.words })" @click="setWords('')">
-          {{ t('office.find.wordsChip', { words: finder.search.value.words }) }}<AppIcon name="close" :size="16" />
-        </button>
-        <button v-for="chip in finder.chips.value" :key="chip.label" type="button" class="pressable flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-chosen px-3 text-sm font-normal whitespace-nowrap text-brand-text active:bg-tap" :aria-label="t('office.find.remove', { filter: chip.label })" @click="search(chip.without)">
-          {{ chip.label }}<AppIcon name="close" :size="16" />
-        </button>
-      </div>
-      <p v-if="searching && finder.matches.value !== undefined" class="tabular mt-2 px-1 text-sm text-muted" aria-live="polite">{{ t('office.find.matches', finder.matches.value) }}{{ t('order.summary.separator') }}{{ sortWords }}</p>
+      <FindChips
+        v-if="searching"
+        class="mt-3"
+        :words="finder.search.value.words"
+        :chips="finder.chips.value"
+        :matches="finder.matches.value"
+        :sort-line="sortWords"
+        @change="search"
+        @clear-words="setWords('')"
+      />
     </div>
     <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
       <div v-if="view.length === 0 && !(searching && finder.found.isPending.value)" class="py-10 text-center">
