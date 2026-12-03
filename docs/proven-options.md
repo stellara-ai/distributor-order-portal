@@ -62,7 +62,9 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Area | Option | Status | Evidence or reason |
 |---|---|---|---|
 | Sign-in email | Supabase Send Email hook to an Edge Function | Proven | Hook signature verified, unsigned requests rejected, codes delivered to people outside the Supabase team, 2026-11-15. Repeated in a product project: a real sign-in, unsigned and forged requests refused, 2026-11-25 |
-| Sender | Votel `POST /api/emails/send` with a template | Rejected | Template variables did not render on this route, 2026-11-15 |
+| Sender | Votel `POST /api/emails/send` with a template | Rejected for app email | Variables fill only in an unchanged built-in template, nested as it expects; a custom or edited template comes out blank, 2026-11-15 and 2026-12-03 |
+| Sender | A Votel workflow: webhook trigger plus one email step whose `to`, `subject`, `body` and attachment link come from the payload, the app writing the whole email | Proven, production use Chosen pending | A sign-in code, a Votel-written notice with a linked button, an app-written notice with a table and button, and the same with a PDF attached, all arrived formatted within a minute and were logged, 2026-12-03. Links pass through the agency's click-tracking host first |
+| Per-person values in Votel | A global variable or contact field for a one-time value | Rejected | A global variable is one value for the account (concurrent sends overwrite it); a contact field stores the value on the contact and needs a second call |
 | Sender | Votel `POST /api/emails/test` with the whole email as raw content, behind an `EmailSender` interface | Proven, production support Open | Codes arrived, including for contacts who unsubscribed from marketing, 2026-11-15 and 2026-11-16. A client's sub-account, with its own key, its own domain and a $0 wallet on a free plan, delivered codes through the agency's app address, one in about 7 seconds, 2026-11-25. Named a test endpoint; Votel support asked whether it is supported for production; sends leave no trace in Votel's log |
 | Email attachments through Votel | `attachments` on `POST /api/emails/test`, each a link to a PDF that soon ends, with its file name | Proven | A PDF in a private bucket, by a signed link, arrived attached under its own file name, 2026-11-25. Sent with the keys `url`, `filename`, `name` and `content_type`; which ones Votel reads was not separated |
 | Work on a schedule | `pg_cron` and `pg_net` in the database call an Edge Function every minute, with a secret the database makes in Vault and the function checks through a database function | Proven | It issued an invoice, kept its PDF and emailed it with no app open, 2026-11-25. Nobody types or sees the secret |
@@ -109,4 +111,4 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 3. Read the Rejected rows before proposing an alternative.
 4. Resolve the Open rows that matter to the new app first.
 
-Last updated: 2026-11-19 (evidence from the proof of concept: Proof of concept (`stellara-ai/hosting-test-weather`, tag `poc-complete`))
+Last updated: 2026-12-03 (evidence from the proof of concept: Proof of concept (`stellara-ai/hosting-test-weather`, tag `poc-complete`))

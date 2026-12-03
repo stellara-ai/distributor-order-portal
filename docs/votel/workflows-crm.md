@@ -65,13 +65,27 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 - `POST /api/emails/test` takes `attachments`: an array of objects, each with a link Votel fetches. The format is not in the API reference. Objects with `url`, `filename`, `name` and `content_type` arrived attached under their file name; which keys it reads was not separated.
 - The link was a signed one, good for 15 minutes, to a private file.
 
+**Email routes compared (verified 2026-12-03)**
+
+- `POST /api/emails/send` fills `variables` only in an unchanged built-in (system) template, and only when nested as the template expects (`{"auth": {"verification_code": "…"}}`). A custom template, or a built-in one whose subject or body was edited, comes out with every variable blank. `POST /api/email-templates/{template_key}/reset` restores an edited built-in template. These sends appear in the message log.
+- `POST /api/emails/test` sends whatever subject and HTML the app passes, with attachments. Works, but leaves no trace in the message log, and its name suggests it is not meant for production (asked of Votel support; no answer yet).
+- **A workflow with a webhook trigger and one email step** sends what the app passes, and is logged:
+  - Trigger `webhook`; the app POSTs JSON to the trigger's URL. The URL is created only when the workflow is saved in the builder; after that `get_workflow_status` with the trigger's `step_id` shows it as `webhook_url`. Answers at once with "queued"; a run took under a minute from call to inbox.
+  - Email step: `to` `{{trigger.payload.email}}`, `subject` `{{trigger.payload.subject}}`, `body` `{{trigger.payload.html}}`, `create_lead` false. The HTML the app sends arrives as formatted email (tables, colors, buttons), not escaped.
+  - `attachments` `[{"id", "name": "{{trigger.payload.attachment_name}}", "type": "application/pdf", "url": "{{trigger.payload.attachment_url}}"}]`: Votel fetched the PDF from the link and attached it under that name.
+  - Variables inside a link's `href`, in a body written in Votel, are filled too.
+  - The run has no contact; the address comes from the payload, so nothing about the person is stored in Votel beyond the message log.
+  - Every link is rewritten through the account's click-tracking address (`{app host}/e/c/…`), which then forwards to the real page. Recipients see the agency's host if they inspect a link. UNVERIFIED: whether a tracking domain on the business's own domain (`add_tracking_domain`) or a setting on the step removes this.
+  - UNVERIFIED: whether a send without `attachment_url` fails while `attachments` is set on the step; whether two calls close together can run out of order (each call is a separate queued job).
+- A global variable is one value for the whole account, so it cannot carry a per-person value such as a sign-in code: two sends at once would overwrite each other.
+
 ## UNVERIFIED
 
 - How the send endpoint chooses the sender when the template does not set one.
 - Whether the recipient must already exist as a contact.
 - Whether a contact who unsubscribed from marketing still receives API-sent email. If not, Votel cannot be used for sign-in codes.
-- Time from API call to delivery.
+- Time from API call to delivery (about 7 seconds once for `/api/emails/test`; under a minute for the webhook workflow, 2026-12-03).
 
 Checks for these are in the stage-two test prompt (see `docs/hosting-test.md`).
 
-Last checked: 2026-11-25
+Last checked: 2026-12-03

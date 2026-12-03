@@ -6,6 +6,7 @@ How an app on this stack (Vue static build, Supabase backend) uses Votel without
 |---|---|---|---|
 | Hosting the built web app | The build (`dist`) is uploaded to the Website's storage zone with its storage password (kept in the macOS Keychain, read by `scripts/upload-dist.sh`); the CDN cache is purged with the MCP `purge_cache` tool | The account that owns the Website | Verified 2026-11-30 |
 | Sending email (sign-in codes, notices) | A Supabase Edge Function calls Votel's email API with the sub-account's secret key (`sk_...`, `X-API-Key`), kept in Supabase secrets | The sending account | Verified 2026-11-25 (see `workflows-crm.md`) |
+| Sending email through a workflow | The app's server POSTs the whole email (address, subject, HTML, attachment link) to a webhook-triggered workflow with one email step | The account the workflow runs in | Proof passed 2026-12-03, see `workflows-crm.md` |
 | Generating images (product photos) | The app's server POSTs to a workflow's webhook trigger; the workflow runs `generate_image` and POSTs the result to the app's callback | The account the workflow runs in | Proof passed 2026-11-30, see below |
 | CRM sync and campaigns | Planned: the email API key plus contact and event endpoints | The sub-account | Parked |
 
