@@ -68,6 +68,15 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Work on a schedule | `pg_cron` and `pg_net` in the database call an Edge Function every minute, with a secret the database makes in Vault and the function checks through a database function | Proven | It issued an invoice, kept its PDF and emailed it with no app open, 2026-11-25. Nobody types or sees the secret |
 | Drawing a PDF in an Edge Function | `@pdfme/pdf-lib` from esm.sh, mapped in the function's `deno.json` | Proven | Short invoices drawn, stored and emailed; a whole call took 2.7 s, 2026-11-25. A long document was not timed |
 
+## WhatsApp
+
+| Area | Option | Status | Evidence or reason |
+|---|---|---|---|
+| Messages the business starts | An approved Utility template sent through Votel `POST /api/messaging/send` (`sender_type: whatsapp`, `template_name`, `template_language`, `template_params`) from an Edge Function | Proven | Arrived on a phone that had never written to the business, showing the template's words and not the `content` field's, 2026-12-03. The first send, minutes after the template's approval and the payment method's, never arrived though Votel said "sent" |
+| Replies inside 24 hours | Typed in Votel's inbox | Proven | Arrived from the business's name, 2026-12-02 |
+| Templates from a workflow | Any Votel workflow step | Rejected | No step sends a template, 2026-12-03 |
+| Our own Meta app (Cloud API) | Server sends through Meta directly | Documented | Not needed while Votel sends templates |
+
 ## Documents, AI and devices
 
 | Area | Option | Status | Evidence or reason |

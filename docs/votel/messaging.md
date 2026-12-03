@@ -137,14 +137,15 @@ Read from the public API reference (`get_api_reference`) and the workflow catalo
   answers `sms_log_id`, `message_id`, `status`, `cost`, `error`.
 - **Any channel out:** `POST /api/messaging/send` with `sender_type` (`sms`, `whatsapp`, `email`, …),
   `sender_identifier` (channel id), `message_data` (typed per channel), `message_type`
-  (`transactional`, `notification`, `marketing`, …), optional `send_at`. The fields of
-  `WhatsAppMessageData` are not documented: UNVERIFIED whether it can send an approved template.
+  (`transactional`, `notification`, `marketing`, …), optional `send_at`. `WhatsAppMessageData` is
+  not documented, but sends an approved template (verified 2026-12-03): `recipient` in digits with no
+  `+`, `content`, `template_name`, `template_language`, `template_params`. Details in `whatsapp.md`.
   `GET /api/integrations/{id}/whatsapp/templates` lists the approved templates.
 - **Inbound-SMS workflow trigger** (`sms_inbound`) exists, with sender, text, ids and keyword
   matching, but runs as a conversation workflow; WhatsApp has no inbound trigger of its own (it
   reaches an AI agent's channel). For an app, prefer the account webhook.
-- Open with Votel support: the `message.received` fields; sending a WhatsApp template through
-  `/api/messaging/send`; where STOP/START keywords are recorded.
+- Open with Votel support: the `message.received` fields; where STOP/START keywords are recorded.
+  (Sending a WhatsApp template through `/api/messaging/send` was settled by a test, 2026-12-03.)
 - Rechecked 2026-12-03 in the help docs and the API reference: still no fields for
   `WhatsAppMessageData` (the Send Message page lists only the email and SMS shapes) and none for
   `message.received`. STOP: built into every number, no automation needed; after STOP or END the
@@ -172,7 +173,8 @@ account) and the help docs.
 - **No step sends a WhatsApp template.** WhatsApp appears only in `send_document` (a file, on the
   conversation's channel) and `follow_up_later` (`channel: whatsapp`); both send free-form messages,
   and the docs say a WhatsApp send outside the 24-hour window fails in delivery. A message a business
-  starts on WhatsApp therefore has no workflow route.
+  starts on WhatsApp has no workflow route; it goes from the app's server through
+  `/api/messaging/send` with a template (verified 2026-12-03).
 - **No WhatsApp trigger.** Triggers for messages in are `sms_inbound`, `email_inbound` and
   `conversation`; WhatsApp reaches an AI agent through its channel switches, which then runs the
   agent's conversation workflow.

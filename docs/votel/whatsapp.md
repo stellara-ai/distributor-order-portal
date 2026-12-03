@@ -213,6 +213,31 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   the sender's own number (+1 786-375-…) and arrived on the phone from "LAMO Distributor". The log
   shows Votel's status "sent" for it (Votel does not show "delivered" for WhatsApp).
 
+**2026-12-03: templates sent through Votel's API (verified)**
+
+- A template is made in Meta's WhatsApp Manager → Message templates → Create template: category
+  Utility, type Default, a name in lowercase with underscores, one language, the body, a sample for
+  each variable, Submit for review. Typing `{{` in the body inserts the next variable by itself.
+  The first one was approved within minutes ("Active - Quality pending" until it has been sent).
+- A payment method in WhatsApp Manager is needed before any template is sent.
+- Votel's `POST /api/messaging/send` with `sender_type: whatsapp` and `sender_identifier` = the
+  WhatsApp channel's id (from the channel list) takes `WhatsAppMessageData`, which is not in the
+  public reference. Read from Votel's validation errors: `recipient` (the number in digits, country
+  code included, no `+`: "+1…" is refused), `content` (required), `contact_id`, `template_name`,
+  `template_language` (exactly as created, e.g. `en`), `template_params` (a flat list, in order).
+  It answers `status: queued` and no provider message id; the message log shows "sent" and never
+  "delivered" for WhatsApp, so arrival is checked on the phone.
+- With `template_name` given, the template is sent and `content` is not: a test with different words
+  in `content` received the template's words. Votel passes the fields through to Zernio, whose own
+  API takes the same three template fields (docs.zernio.com, "WhatsApp templates", read through
+  Context7 on 2026-12-03).
+- Arrived: inside an open 24-hour window, and on a phone that had never written to the business (the
+  case templates exist for). Did not arrive: the very first send, minutes after the template and the
+  payment method were added, outside any window. Votel said "sent" for it; Meta's count stayed at 0.
+  Likely too soon after approval or the card; not retested.
+- Meta's template list counts sends a while after they go ("Fewer than 1,000 sends").
+- Lesson: when the field list of a request is not published, send it deliberately invalid values
+  (wrong types, so nothing can go out); the validation error names every field it knows.
 
 **Pricing (Meta's pricing page, rules effective 2026-10-01, read 2026-12-02)**
 
