@@ -102,7 +102,7 @@ async function cancelIt(reason: string) {
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.orderRef', { reference })" :back="list">
+  <OfficeLayout :title="t('office.orderRef', { reference })" :title-keeps="reference" :back="list">
     <template v-if="invoice.state.value?.kind === 'ready'" #actions>
       <InvoicePrinting :key="reference" :reference="reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
     </template>
