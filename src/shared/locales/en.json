@@ -66,6 +66,7 @@
       "day": "Delivery"
     },
     "number": "Order {reference}",
+    "numberWord": "Order",
     "timeline": {
       "delivery": "Delivery",
       "notCheckedTag": "Not checked",

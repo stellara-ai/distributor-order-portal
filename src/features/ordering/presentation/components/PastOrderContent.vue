@@ -51,7 +51,8 @@ const summary = computed(() => summarizeSentOrder(props.order))
 <template>
   <div class="flex min-h-0 flex-col">
     <header class="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b border-line px-5 py-3 max-sm:px-4 max-sm:py-1.5">
-      <h2 :id="headingId" class="text-2xl font-strong [overflow-wrap:anywhere] max-sm:text-xl">{{ t('order.number', { reference: order.reference }) }}</h2>
+      <!-- As the office shows it: the word faint, the number the thing to read. -->
+      <h2 :id="headingId" class="tabular text-2xl font-strong [overflow-wrap:anywhere] max-sm:text-xl"><span class="text-base font-normal text-faint">{{ t('order.numberWord') }}</span> {{ order.reference }}</h2>
       <div class="ml-auto flex items-center gap-2">
         <OrderStatusChips :status="order.status" />
         <slot name="close" />
