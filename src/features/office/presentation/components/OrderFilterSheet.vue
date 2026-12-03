@@ -95,9 +95,10 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
             {{ rangeWords[range]() }}
           </button>
         </div>
-        <div v-if="draft.range === 'custom'" class="mt-3 grid grid-cols-2 gap-3">
-          <label class="block"><span class="quiet-label">{{ t('office.find.from') }}</span><input v-model="draft.from" type="date" :class="field" /></label>
-          <label class="block"><span class="quiet-label">{{ t('office.find.to') }}</span><input v-model="draft.to" type="date" :class="field" /></label>
+        <!-- A phone's date field has a width of its own: each takes half and never more. -->
+        <div v-if="draft.range === 'custom'" class="mt-3 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
+          <label class="block min-w-0"><span class="quiet-label">{{ t('office.find.from') }}</span><input v-model="draft.from" type="date" :class="[field, 'min-w-0 appearance-none']" /></label>
+          <label class="block min-w-0"><span class="quiet-label">{{ t('office.find.to') }}</span><input v-model="draft.to" type="date" :class="[field, 'min-w-0 appearance-none']" /></label>
         </div>
       </fieldset>
 
