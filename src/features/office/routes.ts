@@ -12,6 +12,7 @@ export const officeScreens: RouteRecordRaw[] = [
   { path: 'settings/delivery-times', name: 'office-delivery-times', component: () => import('./presentation/views/DeliveryTimesView.vue'), meta: { depth: 3, opens: ['settings'], needs: 'settings.manage' } },
   { path: 'settings/roles/:roleId', name: 'office-role', component: () => import('./presentation/views/RoleView.vue'), props: true, meta: { depth: 3, opens: ['settings'], needs: 'team.manage' } },
   { path: 'settings/clients/:clientId', name: 'office-client', component: () => import('./presentation/views/ClientView.vue'), props: true, meta: { depth: 3, opens: ['settings'], needs: 'clients.manage' } },
+  { path: 'settings/products/:productId', name: 'office-product', component: () => import('./presentation/views/ProductView.vue'), props: true, meta: { depth: 3, opens: ['settings'], needs: 'products.manage' } },
   { path: 'settings/prices/:listId', name: 'office-price-list', component: () => import('./presentation/views/PriceListView.vue'), props: true, meta: { depth: 3, opens: ['settings'], needs: 'prices.set' } },
   { path: 'settings/routes/:routeId', name: 'office-route', component: () => import('./presentation/views/RouteView.vue'), props: true, meta: { depth: 3, opens: ['settings'], needs: 'routes.manage' } },
   { path: 'settings/:section', name: 'office-settings-section', component: () => import('./presentation/views/SettingsView.vue'), props: true, meta: { depth: 2, opens: ['settings'] } },

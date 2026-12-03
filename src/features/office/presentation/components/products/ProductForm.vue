@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { codeMax, nameMax, type ProductRecord, type ProductValues, unitMax } from '@core/products'
-import AsyncButton from '@/shared/AsyncButton.vue'
-import SheetDialog from '@/shared/SheetDialog.vue'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import ProductPhoto from './ProductPhoto.vue'
 import SettingChoice from '../settings/SettingChoice.vue'
@@ -14,12 +12,16 @@ import SettingChoice from '../settings/SettingChoice.vue'
  * both languages (the Spanish left empty is the English), its category or a new one, whether it is
  * on the FDA's Food Traceability List, and whether clients can order it. A product already saved
  * also has its photo here, saved on its own as soon as it is chosen; a new one gets it once saved.
+ * A form of its own page: the page's bar holds Save, which submits it by its id.
  */
 const props = defineProps<{
+  /** The product changed; none for a new one. */
+  product?: ProductRecord
+  /** The form's id, for the page's Save. */
+  id: string
   categories: { id: string; name: string }[]
   /** Another product has this code. */
   taken: (code: string, except?: string) => boolean
-  saving: boolean
   error?: string
   /** The open product's photo, its saving, and why it was not saved. */
   photo?: { url?: string; busy: boolean; error?: string; canGenerate: boolean; request?: { id: string; status: 'waiting' | 'applied' | 'ready'; url?: string } }
@@ -32,7 +34,6 @@ const emit = defineEmits<{
   answerPhoto: [requestId: string, answer: 'keep' | 'discard' | 'undo']
 }>()
 const { t } = useI18n()
-const sheet = useTemplateRef('sheet')
 
 const editing = ref<string>()
 const code = ref('')
@@ -47,7 +48,7 @@ const traceability = ref(false)
 const active = ref(true)
 const tried = ref(false)
 
-function open(product?: ProductRecord) {
+function fill(product?: ProductRecord) {
   editing.value = product?.id
   code.value = product?.itemCode ?? ''
   nameEn.value = product?.name.en ?? ''
@@ -60,9 +61,9 @@ function open(product?: ProductRecord) {
   traceability.value = product?.traceability ?? false
   active.value = product?.active ?? true
   tried.value = false
-  sheet.value?.open()
 }
-defineExpose({ open, close: () => sheet.value?.close() })
+// Filled once the product is read, and again only when another one is opened.
+watch(() => props.product?.id, () => fill(props.product), { immediate: true })
 
 const codeTaken = computed(() => code.value.trim() !== '' && props.taken(code.value, editing.value))
 
@@ -83,8 +84,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="editing ? t('businessSettings.products.editTitle') : t('businessSettings.products.newTitle')">
-    <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
+  <form :id="id" class="space-y-4" @submit.prevent="submit">
       <ProductPhoto
         v-if="editing && photo"
         v-bind="photo"
@@ -134,7 +134,5 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         <ToggleSwitch :label="t('businessSettings.products.active')" :hint="t('businessSettings.products.activeHint')" :on="active" @flip="active = !active" />
       </div>
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
-      <AsyncButton type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :busy="saving" :label="t('businessSettings.products.save')" :busy-label="t('common.saving')" />
-    </form>
-  </SheetDialog>
+  </form>
 </template>

@@ -1043,7 +1043,8 @@
       "undoPhoto": "Deshacer",
       "reviewPhoto": "Foto nueva por revisar",
       "generateFailed": "No se pudo pedir la foto. Inténtalo de nuevo.",
-      "noPhoto": "Sin foto"
+      "noPhoto": "Sin foto",
+      "notFound": "Este producto ya no está."
     },
     "prices": {
       "lists": "{n} lista | {n} listas",

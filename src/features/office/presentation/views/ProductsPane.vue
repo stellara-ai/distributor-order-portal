@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { RefusedError } from '@core/orderInput'
-import { codeTaken, type ProductRecord, type ProductValues, productTable, writeCsv } from '@core/products'
+import { type ProductRecord, productTable, writeCsv } from '@core/products'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import type { AppLocale } from '@/shared/i18n'
@@ -13,10 +13,9 @@ import { useRegion } from '@/shared/region'
 import LoadingSpinner from '@/shared/LoadingSpinner.vue'
 import ProductThumb from '@/shared/ProductThumb.vue'
 import SearchField from '@/shared/SearchField.vue'
-import { useImportProducts, useProductsQuery, useSaveProduct } from '../../data/productQueries'
+import { useImportProducts, useProductsQuery } from '../../data/productQueries'
 import ImportSheet from '../components/products/ImportSheet.vue'
 import ProductFinder from '../components/products/ProductFinder.vue'
-import ProductForm from '../components/products/ProductForm.vue'
 import { useProductPhotos } from './useProductPhotos'
 import { vListKeys } from '@/shared/listKeys'
 
@@ -30,9 +29,7 @@ const route = useRoute()
 const router = useRouter()
 const products = useProductsQuery()
 const { region, retry } = useRegion(products)
-const saving = useSaveProduct()
 const importing = useImportProducts()
-const form = useTemplateRef('form')
 const finder = useTemplateRef('finder')
 const importer = useTemplateRef('importer')
 
@@ -70,28 +67,14 @@ const groups = computed(() => {
     }))
     .filter((group) => group.products.length > 0)
 })
-const categories = computed(() => (book.value?.categories ?? []).map((category) => ({ id: category.id, name: category.name[lang.value] })))
 
-/** The product last opened, shown chosen when its sheet closes. */
-const chosen = ref<string>()
-const error = ref<string>()
+/** The product last opened, kept in the address: back on the list it shows chosen. */
+const chosen = computed(() => (typeof route.query.chosen === 'string' ? route.query.chosen : undefined))
+/** A product opens on its own page; the list's filter goes with it, for the way back. */
 function open(product?: ProductRecord) {
-  error.value = undefined
-  photos.clearError()
-  chosen.value = product?.id
   finder.value?.close()
-  form.value?.open(product)
+  void router.push({ name: 'office-product', params: { productId: product?.id ?? 'new' }, query: route.query.show ? { show: route.query.show } : {} })
 }
-function save(product: ProductValues) {
-  saving.mutate(product, {
-    onSuccess(id) {
-      chosen.value = id
-      form.value?.close()
-    },
-    onError: (failure) => (error.value = isNotAllowed(failure) ? t('common.notAllowed') : failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.products.invalid') : t('businessSettings.products.notSaved')),
-  })
-}
-const taken = (code: string, except?: string) => (book.value ? codeTaken(book.value, code, except) : false)
 
 const photos = useProductPhotos(book, chosen)
 const { desk, thumbOf, requestOf } = photos
@@ -101,10 +84,7 @@ watch(
   () => [route.query.product, book.value] as const,
   ([asked, loaded]) => {
     const product = typeof asked === 'string' ? loaded?.products.find((item) => item.id === asked) : undefined
-    // Only once the sheet is on the page: with the products already read, this runs before it is drawn.
-    if (!product || !form.value) return
-    open(product)
-    void router.replace({ query: { ...route.query, product: undefined } })
+    if (product) void router.replace({ name: 'office-product', params: { productId: product.id } })
   },
   { immediate: true, flush: 'post' },
 )
@@ -187,7 +167,6 @@ const action = 'raised pressable flex min-h-12 items-center justify-center gap-2
     <p class="mt-1.5 text-sm text-muted">{{ t('businessSettings.products.spreadsheetHint') }}</p>
 
     <ProductFinder ref="finder" :products="book?.products ?? []" :lang="lang" @pick="open" />
-    <ProductForm ref="form" :categories="categories" :taken="taken" :saving="saving.isPending.value" :error="error" :photo="photos.sheet.value" @save="save" @photo="photos.pick" @remove-photo="photos.remove" @generate-photo="photos.generate" @answer-photo="photos.answer" />
     <ImportSheet ref="importer" :book="book" :importing="importing.isPending.value" :error="importError" :done="imported" @import="bringBack" />
   </div>
 </template>

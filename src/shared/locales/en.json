@@ -1043,7 +1043,8 @@
       "undoPhoto": "Undo",
       "reviewPhoto": "New photo to review",
       "generateFailed": "Couldn't ask for a photo. Try again.",
-      "noPhoto": "No photo"
+      "noPhoto": "No photo",
+      "notFound": "This product is no longer here."
     },
     "prices": {
       "lists": "{n} list | {n} lists",
