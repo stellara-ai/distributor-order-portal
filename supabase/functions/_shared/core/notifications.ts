@@ -9,7 +9,7 @@
  */
 
 /** A customer's events the business may turn off per location (`notification_allowances`). */
-export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered'] as const
+export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected'] as const
 /** A customer's events that always reach them: the business canceling their order. */
 export const chefAlwaysEvents = ['order_canceled_by_office'] as const
 /** Every event a customer hears of. */
@@ -46,6 +46,7 @@ export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
   order_delivered: ['in_app', 'email'],
   cancel_answered: ['in_app', 'email', 'push'],
   order_canceled_by_office: ['in_app', 'email', 'push'],
+  invoice_corrected: ['in_app', 'email', 'push'],
   order_new: ['in_app'],
   order_changed_by_chef: ['in_app'],
   cancel_requested: ['in_app', 'push'],

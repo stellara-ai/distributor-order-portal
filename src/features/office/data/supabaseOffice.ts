@@ -85,7 +85,7 @@ const imported = z.object({ added: z.number(), changed: z.number(), same: z.numb
 const priceListSummaries = z.array(
   z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), priced: z.number(), clients: z.array(z.object({ id: z.string(), name: z.string() })), locations: z.array(z.object({ id: z.string(), name: z.string(), clientName: z.string() })) }),
 )
-const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean() })
+const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean(), invoice_corrected: z.boolean().default(true) })
 const clientSettings = z.object({
   defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), allowances: flags }),
   client: z.object({ clientSigns: z.boolean().nullable() }),

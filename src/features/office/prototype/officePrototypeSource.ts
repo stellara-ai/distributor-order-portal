@@ -523,7 +523,7 @@ export function createOfficePrototypeSource(
         const found = clientBook.find((entry) => entry.client.id === clientId)
         if (!found) throw new RefusedError('not_allowed')
         return {
-          defaults: { clientSigns: true, seesChanges: true, everyone: false, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true } },
+          defaults: { clientSigns: true, seesChanges: true, everyone: false, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true } },
           client: { clientSigns: ownSettings.clients.get(clientId) ?? null },
           locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) } })),
         }

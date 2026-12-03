@@ -24,6 +24,7 @@ const eventWords: Record<ChefEvent, () => string> = {
   delivery_moved: () => t('notifications.choices.events.delivery_moved'),
   order_delivered: () => t('notifications.choices.events.order_delivered'),
   cancel_answered: () => t('notifications.choices.events.cancel_answered'),
+  invoice_corrected: () => t('notifications.choices.events.invoice_corrected'),
 }
 </script>
 

@@ -57,6 +57,7 @@ const eventLabels: Record<string, () => string> = {
   delivery_moved: () => t('notifications.choices.events.delivery_moved'),
   order_delivered: () => t('notifications.choices.events.order_delivered'),
   cancel_answered: () => t('notifications.choices.events.cancel_answered'),
+  invoice_corrected: () => t('notifications.choices.events.invoice_corrected'),
   order_canceled_by_office: () => t('notifications.choices.events.order_canceled_by_office'),
   driver_order_new: () => t('notifications.choices.events.driver_order_new'),
   driver_order_changed: () => t('notifications.choices.events.driver_order_changed'),

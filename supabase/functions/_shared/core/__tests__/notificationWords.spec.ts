@@ -21,6 +21,12 @@ describe('what a notification says', () => {
     expect(wordsFor('order_confirmed', 'email', 'es', { ...facts, invoice: undefined }).body).toBe('Fresh Co confirmó el pedido 1035 para el sáb, 28 de nov.')
   })
 
+  it('tells the customer their invoice was replaced or revised, and why', () => {
+    const replaced = wordsFor('invoice_corrected', 'email', 'en', { ...facts, invoice: '57', replaces: '56', reason: 'Wrong price', variant: 'replaced' })
+    expect(replaced).toEqual({ title: 'Invoice 56 replaced by 57 · order 1035', body: 'Fresh Co voided invoice 56 for order 1035 and issued invoice 57 in its place. Reason: Wrong price' })
+    expect(wordsFor('invoice_corrected', 'in_app', 'es', { ...facts, invoice: '56', variant: 'revised' }).title).toBe('Factura 56 revisada · pedido 1035')
+  })
+
   it('says how a cancel request was answered', () => {
     expect(wordsFor('cancel_answered', 'in_app', 'en', { ...facts, variant: 'canceled' }).title).toBe('Order 1035 canceled')
     expect(wordsFor('cancel_answered', 'in_app', 'en', { ...facts, variant: 'kept' }).title).toBe('Order 1035 not canceled')

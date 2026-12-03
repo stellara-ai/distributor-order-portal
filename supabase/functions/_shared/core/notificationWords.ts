@@ -15,7 +15,7 @@
 import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
 
 /** A case the event's words depend on: how a cancel request was answered, a delivery signed with problems. */
-export type Variant = 'canceled' | 'kept' | 'exceptions'
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised'
 
 export interface MessageFacts {
   business: string
@@ -31,8 +31,10 @@ export interface MessageFacts {
   note?: string
   /** The day a moved order was for, ISO. */
   previousDate?: string
-  /** Why the business canceled the order, as it wrote it. */
+  /** Why the business canceled the order or corrected its invoice, as it wrote it. */
   reason?: string
+  /** The voided invoice a new one replaces. */
+  replaces?: string
   /** For drivers: what changed on the truck since they were last told. */
   changes?: readonly TruckChange[]
 }
@@ -60,6 +62,9 @@ const wording: Record<Language, Wording> = {
     order_delivered: { subject: 'Order {reference} delivered', body: 'Order {reference} was delivered to {location}.{invoiceLine}' },
     cancel_answered: { subject: 'Order {reference} canceled', body: '{business} canceled order {reference}, as you asked.' },
     order_canceled_by_office: { subject: 'Order {reference} canceled', body: '{business} canceled order {reference} for {date}.{reasonLine}' },
+    invoice_corrected: { subject: 'Invoice {invoice} corrected · order {reference}', body: '{business} corrected the invoice for order {reference}: invoice {invoice}.{reasonLine}' },
+    'invoice_corrected.replaced': { subject: 'Invoice {replaces} replaced by {invoice} · order {reference}', body: '{business} voided invoice {replaces} for order {reference} and issued invoice {invoice} in its place.{reasonLine}' },
+    'invoice_corrected.revised': { subject: 'Invoice {invoice} revised · order {reference}', body: '{business} revised invoice {invoice} for order {reference}.{reasonLine}' },
     'cancel_answered.kept': { subject: 'Order {reference} not canceled', body: '{business} could not cancel order {reference}. It arrives {date}.' },
     order_new: { subject: 'New order {reference}', body: '{location} sent order {reference} for {date}.' },
     order_changed_by_chef: { subject: 'Order {reference} changed', body: '{location} changed order {reference} for {date}.' },
@@ -80,6 +85,9 @@ const wording: Record<Language, Wording> = {
     order_delivered: { subject: 'Pedido {reference} entregado', body: 'El pedido {reference} se entregó en {location}.{invoiceLine}' },
     cancel_answered: { subject: 'Pedido {reference} cancelado', body: '{business} canceló el pedido {reference}, como pidió.' },
     order_canceled_by_office: { subject: 'Pedido {reference} cancelado', body: '{business} canceló el pedido {reference} para el {date}.{reasonLine}' },
+    invoice_corrected: { subject: 'Factura {invoice} corregida · pedido {reference}', body: '{business} corrigió la factura del pedido {reference}: factura {invoice}.{reasonLine}' },
+    'invoice_corrected.replaced': { subject: 'Factura {replaces} reemplazada por la {invoice} · pedido {reference}', body: '{business} anuló la factura {replaces} del pedido {reference} y emitió la factura {invoice} en su lugar.{reasonLine}' },
+    'invoice_corrected.revised': { subject: 'Factura {invoice} revisada · pedido {reference}', body: '{business} revisó la factura {invoice} del pedido {reference}.{reasonLine}' },
     'cancel_answered.kept': { subject: 'Pedido {reference} no cancelado', body: '{business} no pudo cancelar el pedido {reference}. Llega el {date}.' },
     order_new: { subject: 'Pedido nuevo {reference}', body: '{location} envió el pedido {reference} para el {date}.' },
     order_changed_by_chef: { subject: 'Pedido {reference} cambiado', body: '{location} cambió el pedido {reference} para el {date}.' },
@@ -144,6 +152,7 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     location: facts.location,
     date: sayDate(facts.date, language),
     invoice: facts.invoice ?? '',
+    replaces: facts.replaces ?? '',
     invoiceLine: facts.invoice ? ` ${invoiceWord[language]} ${facts.invoice}.` : '',
     lines: sayLines(facts.lines ?? [], language),
     noteLine: facts.note ? `\n${noteWord[language]}: ${facts.note}` : '',

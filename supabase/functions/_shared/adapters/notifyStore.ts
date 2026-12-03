@@ -183,6 +183,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           date: order.delivery_date,
           ...(invoices[0] ? { invoice: invoices[0].number } : {}),
           ...(typeof source.details.reason === 'string' && source.details.reason ? { reason: source.details.reason } : {}),
+          ...(typeof source.details.replaces === 'string' && source.details.replaces ? { replaces: source.details.replaces } : {}),
           ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}), ...(source.event === 'driver_order_changed' && driving.changes ? { changes: driving.changes } : {}) } : {}),
         },
         templates,

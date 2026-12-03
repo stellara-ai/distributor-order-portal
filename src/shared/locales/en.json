@@ -1373,7 +1373,8 @@
         "driver_order_canceled": "Order canceled",
         "driver_delivery_moved": "Day moved",
         "order_canceled_by_office": "Order canceled",
-        "invoice_issued": "Invoice issued"
+        "invoice_issued": "Invoice issued",
+        "invoice_corrected": "Invoice corrected"
       },
       "driverHint": "For orders delivering today or tomorrow.",
       "bell": "The bell always lists every notice."

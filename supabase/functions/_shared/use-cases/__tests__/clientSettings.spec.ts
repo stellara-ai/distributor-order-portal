@@ -6,7 +6,7 @@ import { type ClientSettingsStore, clientSettings, saveClientSettings, saveLocat
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const location = '3f1d2c4e-1111-4c51-9b8b-1f0e8f8f2a11'
 const refusal = (failure: unknown) => (failure instanceof RefusedError ? failure.refusal : failure)
-const none = { order_confirmed: null, order_changed_by_office: null, delivery_moved: null, order_delivered: null, cancel_answered: null }
+const none = { order_confirmed: null, order_changed_by_office: null, delivery_moved: null, order_delivered: null, cancel_answered: null, invoice_corrected: null }
 
 function store(overrides: Partial<ClientSettingsStore> = {}): ClientSettingsStore {
   return {

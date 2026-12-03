@@ -173,7 +173,7 @@ describe('a person’s own choices', () => {
 
   it('give a chef the chef events, on by the app’s defaults', () => {
     const choices = choicesFor({ membershipId: 'c', role: 'client' }, [{ id: 'loc', seesChanges: true }], [], [], [])
-    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'order_canceled_by_office']))
+    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected', 'order_canceled_by_office']))
     expect(on(choices, 'order_confirmed', 'email')).toMatchObject({ on: true, locked: false })
     expect(on(choices, 'order_confirmed', 'in_app')).toMatchObject({ on: true, locked: true })
   })

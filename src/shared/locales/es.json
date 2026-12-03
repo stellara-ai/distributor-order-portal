@@ -1373,7 +1373,8 @@
         "driver_order_canceled": "Pedido cancelado",
         "driver_delivery_moved": "Día cambiado",
         "order_canceled_by_office": "Pedido cancelado",
-        "invoice_issued": "Factura emitida"
+        "invoice_issued": "Factura emitida",
+        "invoice_corrected": "Factura corregida"
       },
       "driverHint": "De pedidos para hoy o mañana.",
       "bell": "La campana siempre muestra todos los avisos."

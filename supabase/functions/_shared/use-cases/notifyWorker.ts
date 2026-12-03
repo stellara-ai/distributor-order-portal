@@ -116,6 +116,7 @@ export interface NotifyResult {
 const variantOf = (event: NotificationEvent, details: Record<string, unknown>): Variant | undefined => {
   if (event === 'cancel_answered') return details.action === 'keep_order' ? 'kept' : 'canceled'
   if (event === 'delivery_signed' && details.outcome === 'exceptions') return 'exceptions'
+  if (event === 'invoice_corrected') return details.action === 'revise_invoice' ? 'revised' : 'replaced'
   return undefined
 }
 

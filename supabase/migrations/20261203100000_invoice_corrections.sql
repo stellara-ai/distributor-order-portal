@@ -504,3 +504,27 @@ begin
 end;
 $$;
 revoke execute on function private.queue_notification_events() from public, anon, authenticated;
+
+-- A location's page may turn the new customer notice off, as the other customer notices.
+create function private.rewrite_function(p_name text, p_old text, p_new text)
+returns void
+language plpgsql
+set search_path = ''
+as $$
+declare
+  definition text;
+begin
+  select pg_get_functiondef(p.oid) into definition
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public' and p.proname = p_name;
+  if definition is null then raise exception 'Function % not found', p_name; end if;
+  if (length(definition) - length(replace(definition, p_old, ''))) / length(p_old) <> 1 then
+    raise exception 'Function % does not hold the expected text exactly once', p_name;
+  end if;
+  execute replace(definition, p_old, p_new);
+end;
+$$;
+select private.rewrite_function('save_location_settings',
+  $old$('order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered')$old$,
+  $new$('order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected')$new$);
+drop function private.rewrite_function(text, text, text);
