@@ -8,8 +8,7 @@ import ConfirmSheet from '@/shared/ConfirmSheet.vue'
  * The business cancels an order itself: why, picked from the usual reasons or written, then
  * "Cancel order" above "Keep order". The customer is told the reason as it reads here.
  */
-/** `voids`: the number of the invoice canceling it voids, when it has one. */
-const props = defineProps<{ reference: string; busy: boolean; error?: string; voids?: string }>()
+const props = defineProps<{ reference: string; busy: boolean; error?: string }>()
 const emit = defineEmits<{ cancel: [reason: string] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
@@ -40,7 +39,7 @@ const shownError = computed(() => (missing.value ? t('office.businessCancel.need
   <ConfirmSheet
     ref="sheet"
     :title="t('office.businessCancel.title', { reference })"
-    :body="voids ? t('office.businessCancel.bodyVoids', { number: voids }) : t('office.businessCancel.body')"
+    :body="t('office.businessCancel.body')"
     :action-label="t('office.businessCancel.confirm')"
     :safe-label="t('office.businessCancel.keep')"
     :busy="busy"

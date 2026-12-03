@@ -518,7 +518,8 @@
     "businessCancel": {
       "title": "¿Cancelar el pedido {reference}?",
       "body": "Se le avisa al cliente y al chofer, con el motivo.",
-      "bodyVoids": "La factura {number} se anula con el motivo. Se avisa al cliente y al repartidor.",
+      "voidFirst": "Primero anule la factura.",
+      "undoFirst": "Primero deshaga la factura.",
       "reason": "Motivo",
       "reasons": {
         "stock": "Sin existencias",
@@ -531,8 +532,11 @@
       "failed": "No se canceló. Intente de nuevo."
     },
     "correction": {
-      "open": "Corregir factura {number}",
-      "title": "¿Corregir factura {number}?",
+      "openVoid": "Anular factura {number}",
+      "openRevise": "Revisar factura {number}",
+      "openAsk": "Anular o revisar factura {number}",
+      "titleVoid": "¿Anular factura {number}?",
+      "titleRevise": "¿Revisar factura {number}?",
       "how": "Cómo",
       "voidReplace": "Anular y reemplazar",
       "revise": "Revisar",
@@ -545,8 +549,13 @@
       "needReason": "Diga qué está mal.",
       "willVoid": "La factura {number} se anula ahora y el pedido vuelve a Por facturar. Al facturarlo recibe un número nuevo.",
       "willRevise": "El pedido vuelve a Por facturar. Al facturarlo de nuevo se emite la factura {number} revisada.",
-      "start": "Corregir",
+      "willCancel": "La factura {number} se anula y el pedido se cancela. Se avisa al cliente y al repartidor, con el motivo.",
+      "startVoid": "Anular factura",
+      "startRevise": "Revisar",
+      "startCancel": "Anular y cancelar",
       "back": "Dejarla",
+      "alsoCancel": "Cancelar también el pedido",
+      "alsoCancelHint": "Apagado: el pedido vuelve a Por facturar.",
       "failed": "No se inició. Inténtelo de nuevo."
     }
   },
@@ -1323,6 +1332,7 @@
     "share": "Toque Compartir en la barra del navegador.",
     "add": "Elija Agregar a inicio y luego Agregar.",
     "updated": "Hay una versión nueva.",
+    "outOfDate": "Esta versión ya no sirve. Recargue para seguir.",
     "reload": "Recargar",
     "openInApp": "Abra la app: toque el ícono de {name} en su pantalla de inicio.",
     "openInAppPlain": "Abra la app: toque su ícono en la pantalla de inicio.",

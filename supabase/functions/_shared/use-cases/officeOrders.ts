@@ -41,7 +41,7 @@ export interface OfficeOrderStore {
   confirm(reference: string, revision: number): Promise<void>
   undo(reference: string, confirmedAt?: string): Promise<void>
   /** Sends the invoiced order back to be invoiced under the business's correction method, or the one given when it asks. */
-  correct(reference: string, revision: number, reason: string, method?: CorrectionMethod): Promise<void>
+  correct(reference: string, revision: number, reason: string, method?: CorrectionMethod, cancel?: boolean): Promise<void>
   saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<void>
 }
 

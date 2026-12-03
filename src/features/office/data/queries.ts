@@ -189,8 +189,8 @@ export function useCorrectInvoice() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ reference, revision, reason, method }: { reference: string; revision: number; reason: string; method?: CorrectionMethod }) =>
-      source.correctInvoice(reference, revision, reason, method),
+    mutationFn: ({ reference, revision, reason, method, cancel }: { reference: string; revision: number; reason: string; method?: CorrectionMethod; cancel?: boolean }) =>
+      source.correctInvoice(reference, revision, reason, method, cancel),
     retry: 0,
     onError: (error) => {
       console.error('Correcting the invoice failed', error)

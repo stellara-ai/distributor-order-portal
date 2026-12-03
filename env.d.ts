@@ -10,3 +10,6 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+/** This build's release number, from app-release.json (vite.config.ts). */
+declare const __APP_RELEASE__: number

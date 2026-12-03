@@ -73,7 +73,10 @@ export const cancelByBusinessInput = z.object({ ...seen, reason: z.string().trim
 export const moveDeliveryInput = z.object({ ...seen, day })
 export const confirmInput = z.object(seen)
 /** Correct an issued invoice, saying why; the method only when the business asks each time. */
-export const correctInvoiceInput = z.object({ ...seen, reason: z.string().trim().min(1).max(500), method: z.enum(['void_and_replace', 'revise']).optional() })
+/** `cancel`: void the invoice and cancel the order in one step; only with voiding, and the reason is the cancel's (at most 200). */
+export const correctInvoiceInput = z
+  .object({ ...seen, reason: z.string().trim().min(1).max(500), method: z.enum(['void_and_replace', 'revise']).optional(), cancel: z.boolean().optional() })
+  .refine((input) => !input.cancel || (input.method !== 'revise' && input.reason.length <= 200))
 /** The confirmation it takes back, as the screen knows it, so it never takes back a later one. */
 export const undoInput = z.object({ reference, confirmedAt: z.iso.datetime({ offset: true }).optional() })
 export const printInput = z.object({ reference, printerId: z.uuid(), submitKey: z.uuid() })

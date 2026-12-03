@@ -45,7 +45,7 @@ const refusal = (work: Promise<unknown>) => work.then(() => 'allowed', (error: u
 describe('correcting an invoice', () => {
   it('opens a delivered, invoiced order again, saying why', async () => {
     await correctInvoice(store, { reference: '1001', revision: 5, reason: '  Wrong price  ' })
-    expect(calls).toEqual([['correct', '1001', 5, 'Wrong price', undefined]])
+    expect(calls).toEqual([['correct', '1001', 5, 'Wrong price', undefined, undefined]])
   })
 
   it('passes the method chosen when the business asks each time', async () => {
@@ -56,6 +56,19 @@ describe('correcting an invoice', () => {
   it('needs a reason, and refuses an order changed since it was read', async () => {
     expect(await refusal(correctInvoice(store, { reference: '1001', revision: 5, reason: '  ' }))).toBe('invalid')
     expect(await refusal(correctInvoice(store, { reference: '1001', revision: 4, reason: 'x' }))).toBe('stale')
+    expect(calls).toEqual([])
+  })
+
+  it('voids and cancels in one step, only when voiding', async () => {
+    await correctInvoice(store, { reference: '1001', revision: 5, reason: 'Duplicate order', cancel: true })
+    expect(calls).toEqual([['correct', '1001', 5, 'Duplicate order', undefined, true]])
+    expect(await refusal(correctInvoice(store, { reference: '1001', revision: 5, reason: 'x', method: 'revise', cancel: true }))).toBe('invalid')
+    expect(await refusal(correctInvoice(store, { reference: '1001', revision: 5, reason: 'x'.repeat(201), cancel: true }))).toBe('invalid')
+  })
+
+  it('changes nothing when asked again once voided and canceled', async () => {
+    stored = { ...invoiced, status: 'canceled', revision: 6 }
+    await correctInvoice(store, { reference: '1001', revision: 5, reason: 'Duplicate order', cancel: true })
     expect(calls).toEqual([])
   })
 

@@ -518,7 +518,8 @@
     "businessCancel": {
       "title": "Cancel order {reference}?",
       "body": "The customer and the driver are told, with the reason.",
-      "bodyVoids": "Invoice {number} is voided, saying why. The customer and the driver are told.",
+      "voidFirst": "Void the invoice first.",
+      "undoFirst": "Undo the invoice first.",
       "reason": "Reason",
       "reasons": {
         "stock": "Out of stock",
@@ -531,8 +532,11 @@
       "failed": "Not canceled. Try again."
     },
     "correction": {
-      "open": "Correct invoice {number}",
-      "title": "Correct invoice {number}?",
+      "openVoid": "Void invoice {number}",
+      "openRevise": "Revise invoice {number}",
+      "openAsk": "Void or revise invoice {number}",
+      "titleVoid": "Void invoice {number}?",
+      "titleRevise": "Revise invoice {number}?",
       "how": "How",
       "voidReplace": "Void and replace",
       "revise": "Revise",
@@ -545,8 +549,13 @@
       "needReason": "Say what's wrong.",
       "willVoid": "Invoice {number} is voided now and the order goes back to To invoice. Invoicing it gives a new number.",
       "willRevise": "The order goes back to To invoice. Invoicing it again issues invoice {number}, revised.",
-      "start": "Correct",
+      "willCancel": "Invoice {number} is voided and the order canceled. The customer and the driver are told, with the reason.",
+      "startVoid": "Void invoice",
+      "startRevise": "Revise",
+      "startCancel": "Void and cancel",
       "back": "Keep it",
+      "alsoCancel": "Also cancel the order",
+      "alsoCancelHint": "Off: the order goes back to To invoice.",
       "failed": "Not started. Try again."
     }
   },
@@ -1323,6 +1332,7 @@
     "share": "Tap Share in the browser’s bar.",
     "add": "Choose Add to Home Screen, then Add.",
     "updated": "A new version is ready.",
+    "outOfDate": "This version is out of date. Reload to keep working.",
     "reload": "Reload",
     "openInApp": "Open in the app: tap the {name} icon on your home screen.",
     "openInAppPlain": "Open in the app: tap its icon on your home screen.",

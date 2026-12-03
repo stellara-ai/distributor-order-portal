@@ -21,6 +21,7 @@ import type { HistoryRecord } from '@/shared/orderHistory'
 import DeliveryNotice from './DeliveryNotice.vue'
 import DetailLine from './DetailLine.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
+import OrderEndActions from './OrderEndActions.vue'
 import OrderFoot from './OrderFoot.vue'
 import OrderFlags from './OrderFlags.vue'
 import SenderContact from './SenderContact.vue'
@@ -45,8 +46,8 @@ const props = defineProps<{
   records?: readonly HistoryRecord[]
   /** Its recorded steps are being read: the history waits for them, so no step appears on its own later. */
   historyLoading?: boolean
-  /** The person may correct its issued invoice: its number, when it has one. */
-  correctable?: string
+  /** Voiding (or revising) its invoice, where the person may invoice: the button's words, and whether it is invoiced. */
+  voiding?: { label: string; on: boolean }
   /** Each product's photo by its id, when the business shows them; none, and the lines have no photos. */
   photos?: Record<string, string>
   /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). */
@@ -66,8 +67,18 @@ const lang = computed(() => locale.value as AppLocale)
 /** An invoiced order's lines change only while its invoice is being corrected. */
 const open = computed(() => !props.order.invoiced || props.order.correcting !== undefined)
 const editable = computed(() => props.editing.allowed && canChangeOrder(props.order) && open.value)
-/** The business may cancel an order itself, an invoiced one too (its invoice is voided); one the customer asked to cancel is answered above instead. */
-const cancelable = computed(() => props.editing.allowed && props.order.status !== 'canceled' && !cancelAsked(props.order))
+/**
+ * The business may cancel an order itself, never while it is invoiced (its invoice is voided first, or
+ * with it) nor while its invoice waits out its time to undo; one the customer asked to cancel is answered above instead.
+ */
+const canceling = computed(() => {
+  if (!props.editing.allowed || props.order.status === 'canceled' || cancelAsked(props.order)) return undefined
+  const label = t('office.businessCancel.confirm')
+  const undoing = props.order.undoUntil !== undefined && Date.parse(props.order.undoUntil) > Date.now()
+  if (undoing) return { label, on: false, first: t('office.businessCancel.undoFirst') }
+  if (props.order.invoiced || props.order.status === 'confirmed') return { label, on: false, first: t('office.businessCancel.voidFirst') }
+  return { label, on: true }
+})
 
 // Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
 const rows = computed<(EditorLine & { id: string; instead?: string; opens: boolean })[]>(() => {
@@ -183,12 +194,7 @@ function rowKey(row: EditorLine): string {
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
-    <button v-if="correctable && !order.correcting" type="button" class="pressable mt-3 min-h-11 w-full rounded-lg font-semibold text-brand-text active:bg-tap" @click="emit('correct')">
-      {{ t('office.correction.open', { number: correctable }) }}
-    </button>
-    <button v-if="cancelable" type="button" class="pressable mt-1 min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint" @click="emit('cancel')">
-      {{ t('office.businessCancel.confirm') }}
-    </button>
+    <OrderEndActions :voiding="order.status === 'canceled' ? undefined : voiding" :canceling="canceling" @void="emit('correct')" @cancel="emit('cancel')" />
 
     <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" />
 

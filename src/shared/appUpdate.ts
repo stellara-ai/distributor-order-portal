@@ -1,28 +1,28 @@
 import { onScopeDispose, type Ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+
+import { checkRelease, outOfDate } from './appRelease'
 
 /** How often an open app asks whether a new version is out. */
 export const CHECK_EVERY_MS = 60 * 60 * 1000
-/** Away this long, coming back counts as starting again: nothing typed before is still in hand. */
+/** Away this long, coming back counts as starting again: nothing begun before is still in hand. */
 export const AWAY_MS = 30 * 60 * 1000
 
 /**
- * Whether something typed may still be in hand: the person typed in a field since the app started,
- * since the screen last changed, or since they came back after being away `AWAY_MS` or more. Until
- * then a new version takes over at once, reloading the app: taps hold nothing a reload could lose, and
- * orders not sent are kept on the device. With something typed, it waits for the next screen change
- * (leaving the screen leaves what was typed), or for the Reload notice.
+ * Whether someone is at work: they tapped, typed or pressed a key since the app started, or since they
+ * came back after being away `AWAY_MS` or more. Opening the app from an alert starts it, so it counts
+ * as not yet at work.
  */
 export function touchedSince(touchedAt: number | undefined, cameBackAt: number | undefined): boolean {
   return touchedAt !== undefined && (cameBackAt === undefined || touchedAt >= cameBackAt)
 }
 
 /**
- * Keeps an installed app current: asks for a new version when it starts, every hour, and each time it
- * comes back on screen (a phone's app is resumed, not reloaded, so it would otherwise never ask), and
- * puts a new one in place at once unless something typed is in hand (`touchedSince`); then at the next
- * screen change. Meanwhile `needRefresh` stays true, for the Reload notice. Opening an alert changes
- * the screen, so it always lands on the newest version.
+ * Keeps an installed app current without ever reloading under someone at work (owner, 2026-12-03).
+ * It asks for a new version when it starts, every hour, and each time it comes back on screen (a
+ * phone's app is resumed, not reloaded, so it would otherwise never ask). A new version takes over by
+ * itself only while nobody is at work (`touchedSince`): as the app starts, or on coming back after a
+ * while. Otherwise `needRefresh` stays true and the notice offers Reload, at the person's choosing.
+ * A copy the server no longer works with (`outOfDate`) reloads the same way, and until then saves nothing.
  */
 export function useAppUpdate(sw: {
   needRefresh: Ref<boolean>
@@ -31,12 +31,22 @@ export function useAppUpdate(sw: {
   check: () => Promise<void>
 }) {
   let touchedAt: number | undefined
-  /** When the screen last changed, or the app came back after being away a while: typing before it no longer counts. */
+  /** When the app came back after being away a while: what was done before no longer counts. */
   let cameBackAt: number | undefined
   let hiddenAt: number | undefined
-  const mayReloadNow = () => !touchedSince(touchedAt, cameBackAt)
+  const idle = () => !touchedSince(touchedAt, cameBackAt)
 
-  /** Typing in a field: a tap on a button or a row holds nothing a reload could lose. */
+  function check() {
+    void sw.check()
+    void checkRelease()
+  }
+  /** While nobody is at work: the waiting version, else (out of date with none waiting yet) the page again. */
+  function takeOver() {
+    if (!idle()) return
+    if (sw.needRefresh.value) sw.apply()
+    else if (outOfDate.value) window.location.reload()
+  }
+
   const touch = () => (touchedAt = Date.now())
   function visibility() {
     if (document.visibilityState === 'hidden') {
@@ -46,29 +56,26 @@ export function useAppUpdate(sw: {
     const away = hiddenAt === undefined ? 0 : Date.now() - hiddenAt
     hiddenAt = undefined
     if (away >= AWAY_MS) cameBackAt = Date.now()
-    void sw.check()
-    if (sw.needRefresh.value && mayReloadNow()) sw.apply()
+    check()
+    takeOver()
   }
 
   const options = { capture: true, passive: true }
-  window.addEventListener('input', touch, options)
+  const used = ['pointerdown', 'keydown', 'input'] as const
+  for (const kind of used) window.addEventListener(kind, touch, options)
   document.addEventListener('visibilitychange', visibility)
-  const timer = setInterval(() => void sw.check(), CHECK_EVERY_MS)
-  // A new screen starts fresh: what was typed on the last one is behind the person, so a waiting version goes in.
-  // Another of the same kind (the next order, swiped to) is not a new screen: no reload lands mid-swipe.
-  const stopRoutes = useRouter().afterEach((to, from, failure) => {
-    if (failure || to.name === from.name) return
-    cameBackAt = Date.now()
-    if (sw.needRefresh.value) sw.apply()
-  })
+  const timer = setInterval(check, CHECK_EVERY_MS)
+  void checkRelease()
   onScopeDispose(() => {
-    window.removeEventListener('input', touch, options)
-    stopRoutes()
+    for (const kind of used) window.removeEventListener(kind, touch, options)
     document.removeEventListener('visibilitychange', visibility)
     clearInterval(timer)
   })
 
-  watch(sw.needRefresh, (ready) => {
-    if (ready && mayReloadNow()) sw.apply()
+  watch(sw.needRefresh, (ready) => ready && takeOver())
+  watch(outOfDate, (old) => {
+    if (!old) return
+    void sw.check()
+    takeOver()
   })
 }

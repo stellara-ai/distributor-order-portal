@@ -107,8 +107,12 @@ const correction = useInvoiceCorrection()
 const correctSheet = useTemplateRef('correctSheet')
 /** The invoice's number, when it is ready and the person may correct it. */
 const correctable = computed(() => (office.may.value.invoice && invoice.state.value?.kind === 'ready' ? invoice.state.value.number : undefined))
-async function correctIt(reason: string, method: CorrectionMethod) {
-  if (order.value && (await correction.correct(order.value, reason, method))) correctSheet.value?.close()
+/** Void invoice, where the person may invoice: pressable once the order is invoiced, a placeholder before. */
+const voiding = computed(() =>
+  office.may.value.invoice && order.value ? { label: correction.label(correctable.value), on: correctable.value !== undefined && order.value.correcting === undefined } : undefined,
+)
+async function correctIt(reason: string, method: CorrectionMethod, cancel: boolean) {
+  if (order.value && (await correction.correct(order.value, reason, method, cancel))) correctSheet.value?.close()
 }
 async function cancelIt(reason: string) {
   if (order.value && (await office.cancelOrder(order.value, reason))) cancelSheet.value?.close()
@@ -138,7 +142,7 @@ async function cancelIt(reason: string) {
             :editing="editing"
             @move="active && office.moveDay(item, $event)"
             @cancel="active && cancelSheet?.open()"
-            :correctable="active ? correctable : undefined"
+            :voiding="active ? voiding : office.may.value.invoice ? { label: correction.label(), on: false } : undefined"
             @correct="active && correctSheet?.open()"
           />
         </template>
@@ -172,7 +176,7 @@ async function cancelIt(reason: string) {
     <template v-else-if="barLoading" #bar>
       <SkeletonShapes shape="bar" />
     </template>
-    <CancelOrderSheet v-if="order" ref="cancelSheet" :voids="correctable" :reference="order.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
+    <CancelOrderSheet v-if="order" ref="cancelSheet" :reference="order.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
     <CorrectInvoiceSheet
       v-if="order && correctable"
       ref="correctSheet"

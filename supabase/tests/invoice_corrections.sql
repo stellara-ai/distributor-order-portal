@@ -1,6 +1,6 @@
 -- Correcting an issued invoice: the order goes back to be invoiced (a delivered one stays delivered),
--- and invoicing it again replaces or revises the invoice; the business's own cancel of an invoiced
--- order, the history's invoice steps and the customer's notice. Invented data,
+-- and invoicing it again replaces or revises the invoice; canceling only once the invoice is void,
+-- the history's invoice steps and the customer's notice. Invented data,
 -- undone at the end.
 --   npx supabase db query --remote -f supabase/tests/invoice_corrections.sql
 begin;
@@ -27,13 +27,13 @@ where business_id = '00000000-0000-4000-b000-00000000000a' and ready = 'driver';
 insert into public.categories (id, business_id, name_en, name_es) values ('00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-b000-00000000000a', 'Dairy', 'Lácteos');
 insert into public.products (id, business_id, category_id, name_en, name_es) values
   ('00000000-0000-4000-7000-0000000000a1', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-8000-0000000000a1', 'Milk', 'Leche');
--- Orders 1001 to 1003, each two cases of milk at $1.00.
+-- Orders 1001 to 1004, each two cases of milk at $1.00.
 insert into public.orders (id, business_id, client_id, location_id, reference, placed_by, placed_by_name, placed_by_email, delivery_date)
   select ('00000000-0000-4000-f000-00000000000' || n)::uuid, '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-d000-0000000000a1', '100' || n, '00000000-0000-4000-e000-000000000002', 'Chef', '2@test.invalid', '2026-12-01'
-  from generate_series(1, 3) n;
+  from generate_series(1, 4) n;
 insert into public.order_items (id, business_id, order_id, location_id, position, product_id, name_en, name_es, quantity, unit_price_cents)
   select ('00000000-0000-4000-6000-0000000000' || n || '1')::uuid, '00000000-0000-4000-b000-00000000000a', ('00000000-0000-4000-f000-00000000000' || n)::uuid, '00000000-0000-4000-d000-0000000000a1', 0, '00000000-0000-4000-7000-0000000000a1', 'Milk', 'Leche', 2000, 100
-  from generate_series(1, 3) n;
+  from generate_series(1, 4) n;
 
 create function pg_temp.run(person text, statement text) returns text language plpgsql as $$
 declare result text; who text := '''00000000-0000-4000-a000-00000000000' || person || '''';
@@ -133,10 +133,22 @@ select pg_temp.invoice('1003');
 select pg_temp.expect('1003 is invoiced as 59', (select i.number from public.invoices i join public.orders o on o.id = i.order_id where o.reference = '1003' and o.business_id = '00000000-0000-4000-b000-00000000000a' and i.status = 'issued'), '59');
 select pg_temp.refused('asking without a method', 'invalid', '1', pg_temp.correct('1003', 'Wrong product'));
 
--- The business cancels an invoiced order: its invoice is voided with the cancel's reason
-select pg_temp.run('1', format('select public.save_office_order($who, ''test'', ''office_cancel'', ''00000000-0000-4000-b000-00000000000a'', ''1003'', %s, %L, null)', pg_temp.revision('1003'),
-  jsonb_build_object('seen_status', 'confirmed', 'delivery_date', '2026-12-01', 'cancel_reason', 'Duplicate order', 'items', '[]'::jsonb)));
-select pg_temp.expect('1003 is canceled and 59 void, with why', (select o.status || ' ' || i.status || ' ' || i.void_reason from public.orders o join public.invoices i on i.order_id = o.id where o.reference = '1003' and o.business_id = '00000000-0000-4000-b000-00000000000a'), 'canceled void Duplicate order');
+-- The business may not cancel an invoiced order: its invoice is voided first, then the order may go
+create function pg_temp.office_cancel(ref text) returns text language sql as $$
+  select format('select public.save_office_order($who, ''test'', ''office_cancel'', ''00000000-0000-4000-b000-00000000000a'', %L, %s, %L, null)', ref, pg_temp.revision(ref),
+    jsonb_build_object('seen_status', (select status from public.orders where business_id = '00000000-0000-4000-b000-00000000000a' and reference = ref), 'delivery_date', '2026-12-01', 'cancel_reason', 'Duplicate order', 'items', '[]'::jsonb))
+$$;
+select pg_temp.refused('canceling an invoiced order', 'invoiced', '1', pg_temp.office_cancel('1003'));
+select pg_temp.run('1', pg_temp.correct('1003', 'Duplicate order', 'void_and_replace'));
+select pg_temp.run('1', pg_temp.office_cancel('1003'));
+select pg_temp.expect('1003 is canceled once 59 is void', (select o.status || ' ' || i.status from public.orders o join public.invoices i on i.order_id = o.id where o.reference = '1003' and o.business_id = '00000000-0000-4000-b000-00000000000a'), 'canceled void');
+
+-- Void invoice and cancel the order in one step: only when voiding, told as the business's cancel
+select pg_temp.invoice('1004');
+select pg_temp.refused('canceling with a revision', 'invalid', '1', format('select public.correct_invoice($who, ''test'', ''00000000-0000-4000-b000-00000000000a'', ''1004'', %s, ''Duplicate order'', ''revise'', true)', pg_temp.revision('1004')));
+select pg_temp.run('1', format('select public.correct_invoice($who, ''test'', ''00000000-0000-4000-b000-00000000000a'', ''1004'', %s, ''Duplicate order'', ''void_and_replace'', true)', pg_temp.revision('1004')));
+select pg_temp.expect('1004 is canceled, its invoice void, with why', (select o.status || ' ' || o.cancel_reason || ' ' || i.status || ' ' || o.invoice_voided from public.orders o join public.invoices i on i.order_id = o.id where o.reference = '1004' and o.business_id = '00000000-0000-4000-b000-00000000000a'), 'canceled Duplicate order void true');
+select pg_temp.expect('logged as a void, then the business''s cancel', (select string_agg(a.action, ',' order by a.at, a.action desc) from public.audit_log a where a.business_id = '00000000-0000-4000-b000-00000000000a' and a.details ->> 'reference' = '1004' and a.action in ('void_invoice', 'office_cancel')), 'void_invoice,office_cancel');
 
 -- The history: each invoice step names its invoice; the customer sees all but a revision being opened
 grant execute on function pg_temp.expect(text, anyelement, anyelement) to authenticated;
@@ -155,7 +167,7 @@ reset role;
 
 do $$ declare who text; name text; begin
   foreach who in array array['anon', 'authenticated'] loop
-    foreach name in array array['public.correct_invoice(uuid, text, uuid, text, int, text, text)', 'private.write_invoice(uuid, uuid, uuid)', 'private.write_invoice_lines(uuid, uuid, text)', 'private.revise_invoice(uuid, uuid, uuid, text)'] loop
+    foreach name in array array['public.correct_invoice(uuid, text, uuid, text, int, text, text, boolean)', 'private.write_invoice(uuid, uuid, uuid)', 'private.write_invoice_lines(uuid, uuid, text)', 'private.revise_invoice(uuid, uuid, uuid, text)'] loop
       if has_function_privilege(who, name, 'execute') then raise exception 'FAILED: % may call %', who, name; end if;
     end loop;
   end loop;

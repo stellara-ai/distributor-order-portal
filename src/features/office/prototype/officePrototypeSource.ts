@@ -152,11 +152,16 @@ export function createOfficePrototypeSource(
     return saved(moveDelivery(order, day, { today, deliveryWeekdays: book.dataset.deliveryWeekdays, at: new Date().toISOString() }))
   }
 
-  function correctIt(reference: string, revision: number, reason: string, method: CorrectionMethod = 'void_and_replace'): OfficeOrder {
+  function correctIt(reference: string, revision: number, reason: string, method: CorrectionMethod = 'void_and_replace', cancel = false): OfficeOrder {
     const order = book.allOrders().find((item) => item.reference === reference)
     if (!order) throw new Error(`No order ${reference} in the prototype.`)
-    if (order.correcting) return withLocation(order)
+    if (order.correcting || (cancel && order.status === 'canceled')) return withLocation(order)
     assertSeen(order, revision)
+    if (cancel) {
+      const gone: PastOrder = { ...order, status: 'canceled', cancelReason: reason, invoiceVoided: true, revision: order.revision + 1 }
+      delete gone.invoice
+      return saved(gone)
+    }
     // Back to be invoiced, as the server does: a delivered order stays delivered.
     const back: PastOrder = {
       ...order,
@@ -454,7 +459,7 @@ export function createOfficePrototypeSource(
     addLine: (reference, revision, line) => call(() => add(reference, revision, line), 400),
     answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
     cancelOrder: (reference, revision, reason) => call(() => cancelItself(reference, revision, reason), 400),
-    correctInvoice: (reference, revision, reason, method) => call(() => correctIt(reference, revision, reason, method), 400),
+    correctInvoice: (reference, revision, reason, method, cancel) => call(() => correctIt(reference, revision, reason, method, cancel), 400),
     moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
     getInvoice: async (reference) => {
       await pause()

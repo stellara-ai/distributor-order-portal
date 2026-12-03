@@ -5,12 +5,13 @@ import { useI18n } from 'vue-i18n'
 import type { CorrectionMethod } from '@core/order'
 import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 import PillTrack from '@/shared/PillTrack.vue'
+import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 
 /**
- * "Correct invoice": why, then what happens, said before anything is saved ("Invoice 56 is voided
- * now…" or "…stays until you issue the revised one"). The business's correction method decides;
- * a business that asks each time chooses here, its usual way first.
+ * "Void invoice" (or "Revise invoice"): why, then what happens, said before anything is saved. The
+ * business's correction method decides; a business that asks each time chooses here, voiding first.
+ * Voiding may cancel the order in the same step; then the reason is the cancel's, told to the customer.
  */
 const props = defineProps<{
   number: string
@@ -19,22 +20,30 @@ const props = defineProps<{
   busy: boolean
   error?: string
 }>()
-const emit = defineEmits<{ correct: [reason: string, method: CorrectionMethod] }>()
+const emit = defineEmits<{ correct: [reason: string, method: CorrectionMethod, cancel: boolean] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
 const reason = ref('')
 const missing = ref(false)
 const chosen = ref<CorrectionMethod>('void_and_replace')
 const slides = ref(false)
+const cancel = ref(false)
 
-const usual = computed(() => [t('office.correction.reasons.price'), t('office.correction.reasons.quantity'), t('office.correction.reasons.product')])
 const using = computed<CorrectionMethod>(() => (props.method === 'ask' ? chosen.value : props.method))
+/** Canceling goes only with voiding. */
+const canceling = computed(() => cancel.value && using.value === 'void_and_replace')
+const usual = computed(() =>
+  canceling.value
+    ? [t('office.businessCancel.reasons.duplicate'), t('office.businessCancel.reasons.called'), t('office.businessCancel.reasons.stock')]
+    : [t('office.correction.reasons.price'), t('office.correction.reasons.quantity'), t('office.correction.reasons.product')],
+)
 
 function open() {
   reason.value = ''
   missing.value = false
   chosen.value = 'void_and_replace'
   slides.value = false
+  cancel.value = false
   sheet.value?.open()
 }
 defineExpose({ open, close: () => sheet.value?.close() })
@@ -50,18 +59,26 @@ function confirm() {
     missing.value = true
     return
   }
-  emit('correct', said, using.value)
+  emit('correct', said, using.value, canceling.value)
 }
-const shownError = computed(() => (missing.value ? t('office.correction.needReason') : props.error))
-const body = computed(() => (using.value === 'revise' ? t('office.correction.willRevise', { number: props.number }) : t('office.correction.willVoid', { number: props.number })))
+const shownError = computed(() => (missing.value ? (canceling.value ? t('office.businessCancel.needReason') : t('office.correction.needReason')) : props.error))
+const body = computed(() =>
+  using.value === 'revise'
+    ? t('office.correction.willRevise', { number: props.number })
+    : canceling.value
+      ? t('office.correction.willCancel', { number: props.number })
+      : t('office.correction.willVoid', { number: props.number }),
+)
+const title = computed(() => (using.value === 'revise' ? t('office.correction.titleRevise', { number: props.number }) : t('office.correction.titleVoid', { number: props.number })))
+const action = computed(() => (using.value === 'revise' ? t('office.correction.startRevise') : canceling.value ? t('office.correction.startCancel') : t('office.correction.startVoid')))
 </script>
 
 <template>
   <ConfirmSheet
     ref="sheet"
-    :title="t('office.correction.title', { number })"
+    :title="title"
     :body="body"
-    :action-label="t('office.correction.start')"
+    :action-label="action"
     :safe-label="t('office.correction.back')"
     :busy="busy"
     :busy-label="t('common.saving')"
@@ -78,6 +95,7 @@ const body = computed(() => (using.value === 'revise' ? t('office.correction.wil
         {{ t('office.correction.revise') }}
       </button>
     </PillTrack>
+    <ToggleSwitch v-if="using === 'void_and_replace'" class="mt-2" :label="t('office.correction.alsoCancel')" :hint="t('office.correction.alsoCancelHint')" :on="cancel" flush data-vaul-no-drag @flip="(cancel = !cancel), (reason = '')" />
     <div class="mt-3 flex flex-wrap gap-2" data-vaul-no-drag>
       <button
         v-for="said in usual"
@@ -92,8 +110,8 @@ const body = computed(() => (using.value === 'revise' ? t('office.correction.wil
       </button>
     </div>
     <label class="mt-3 block" data-vaul-no-drag>
-      <span class="quiet-label">{{ t('office.correction.reason') }}</span>
-      <input v-model="reason" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="500" autocomplete="off" @input="missing = false" />
+      <span class="quiet-label">{{ canceling ? t('office.businessCancel.reason') : t('office.correction.reason') }}</span>
+      <input v-model="reason" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" :maxlength="canceling ? 200 : 500" autocomplete="off" @input="missing = false" />
     </label>
   </ConfirmSheet>
 </template>

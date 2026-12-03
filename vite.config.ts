@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, loadEnv, type Plugin } from 'vite'
@@ -15,6 +16,20 @@ function checkEnv(): Plugin {
     config(_config, { mode }) {
       if (process.env.VITEST) return
       parseAppEnv({ ...loadEnv(mode, process.cwd()), MODE: mode })
+    },
+  }
+}
+
+// The oldest app still working with the server: raised in app-release.json only for a release that
+// breaks older copies (a database change they cannot use). Each build carries its own number and
+// publishes it as /release.json; an open app older than the published one must reload before it saves
+// anything (src/shared/appRelease.ts). Not kept on the phone, so it is always asked of the site.
+const release: number = JSON.parse(readFileSync(new URL('./app-release.json', import.meta.url), 'utf8')).release
+function publishRelease(): Plugin {
+  return {
+    name: 'app:publish-release',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'release.json', source: JSON.stringify({ release }) })
     },
   }
 }
@@ -41,7 +56,8 @@ const installable = VitePWA({
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [checkEnv(), vue(), tailwindcss(), installable],
+  define: { __APP_RELEASE__: JSON.stringify(release) },
+  plugins: [checkEnv(), vue(), tailwindcss(), installable, publishRelease()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
