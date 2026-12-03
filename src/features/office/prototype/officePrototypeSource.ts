@@ -165,8 +165,9 @@ export function createOfficePrototypeSource(
     if (!order) throw new Error(`No order ${reference} in the prototype.`)
     if (!order.correcting) return withLocation(order)
     assertSeen(order, revision)
-    const { correcting: _done, ...reissued } = order
-    return saved({ ...reissued, revision: order.revision + 1 })
+    const reissued: PastOrder = { ...order, revision: order.revision + 1 }
+    delete reissued.correcting
+    return saved(reissued)
   }
 
   function saved(order: PastOrder): OfficeOrder {
