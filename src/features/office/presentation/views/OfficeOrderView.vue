@@ -21,6 +21,9 @@ import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../da
 import { useInvoice } from './useInvoice'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
+import { useOrderFinder } from './useOrderFinder'
+import { queryOf } from '@core/orderSearch'
+import FilteredStrip from '../components/FilteredStrip.vue'
 
 /**
  * One order on a phone or tablet, opened from All orders, with Confirm under the thumb.
@@ -38,13 +41,17 @@ const desk = useDesk()
 
 /** The view of All orders this order was opened from: back, and the next order, keep it. */
 const view = computed(() => filterIn(route.query))
-const list = computed(() => ({ name: 'office-all', query: { ...(view.value ? { view: view.value } : {}), order: props.reference } }))
+/** Opened from a search, the search goes with it: the swipe turns through what it found, and back returns to it. */
+const finder = useOrderFinder(() => office.today.value)
+const searched = computed(() => view.value === 'all' && finder.asking.value)
+const searchQuery = computed(() => (view.value === 'all' ? queryOf(finder.search.value) : {}))
+const list = computed(() => ({ name: 'office-all', query: { ...(view.value ? { view: view.value } : {}), ...searchQuery.value, order: props.reference } }))
 
-watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { order: props.reference, ...(view.value ? { view: view.value } : {}) } }), {
+watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { order: props.reference, ...(view.value ? { view: view.value } : {}), ...searchQuery.value } }), {
   immediate: true,
 })
 
-const order = computed(() => office.all.value.find((item) => item.reference === props.reference))
+const order = computed(() => office.all.value.find((item) => item.reference === props.reference) ?? finder.orders.value.find((item) => item.reference === props.reference))
 const editing = useLineEditing(order)
 const invoice = useInvoice(order)
 const steps = useOrderHistoryQuery(order)
@@ -52,8 +59,17 @@ const signature = useSignatureQuery(computed(() => order.value?.signed?.filter((
 
 /** The list it was opened from, as that list shows it: where this order stands, and its neighbours. */
 const listed = computed(() =>
-  sortOrders(filterOrders(office.all.value, view.value ?? 'all', office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
+  view.value === 'all'
+    ? finder.orders.value
+    : sortOrders(filterOrders(office.all.value, view.value ?? 'all', office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
 )
+/** Where this order stands in what was found ("3 of 7"), and the next page of it as the swipe nears its end. */
+const at = computed(() => listed.value.findIndex((item) => item.reference === props.reference))
+watch(at, (index) => {
+  if (view.value === 'all' && index >= listed.value.length - 3 && finder.found.hasNextPage.value && !finder.found.isFetching.value) void finder.found.fetchNextPage()
+})
+/** Off the search: this order stays, and the swipe turns through every order. */
+const leaveSearch = () => void router.replace({ name: 'office-order', params: { reference: props.reference }, query: { view: 'all' } })
 /** What a swipe turns through: that list, or this order alone once it is no longer in it (just invoiced from Ready). */
 const pages = computed(() => (listed.value.some((item) => item.reference === props.reference) ? listed.value : order.value ? [order.value] : []))
 
@@ -92,6 +108,7 @@ async function cancelIt(reason: string) {
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
+      <FilteredStrip v-if="order && searched" :asked="[finder.search.value.words ? t('find.wordsChip', { words: finder.search.value.words }) : '', ...finder.chips.value.map((chip) => chip.label)].filter(Boolean).join(t('order.summary.separator'))" :at="at" :of="finder.matches.value" @leave="leaveSearch" />
       <SwipePager v-if="order" class="-mx-1" :items="pages" :key-of="(item) => item.reference" :current="reference" @change="show" @turning="turning = $event">
         <template #default="{ item, active }">
           <OrderDetail

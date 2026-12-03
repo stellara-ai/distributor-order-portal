@@ -1475,6 +1475,8 @@
       "ordered": "Ordered",
       "invoiced": "Invoiced"
     },
-    "dateOfChip": "{kind}: {days}"
+    "dateOfChip": "{kind}: {days}",
+    "position": "{at} of {of}",
+    "leaveSearch": "Turn through every order"
   }
 }

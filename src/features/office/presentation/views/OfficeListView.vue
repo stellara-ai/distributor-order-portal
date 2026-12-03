@@ -3,6 +3,7 @@ import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from '
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import { queryOf } from '@core/orderSearch'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { AppLocale } from '@/shared/i18n'
 import AsyncButton from '@/shared/AsyncButton.vue'
@@ -44,7 +45,7 @@ const filter = computed<InboxFilter>({
 /** The order last opened from here, kept in the address so going back shows it chosen. */
 const lastOpened = computed(() => (typeof route.query.order === 'string' ? route.query.order : undefined))
 
-const orderLink = (reference: string) => ({ name: 'office-order', params: { reference }, query: { view: filter.value } })
+const orderLink = (reference: string) => ({ name: 'office-order', params: { reference }, query: { view: filter.value, ...(searching.value ? queryOf(finder.search.value) : {}) } })
 const href = (reference: string) => router.resolve(orderLink(reference)).href
 
 /** Notes the order on this page's address first, then opens it, so the way back leads to it. */

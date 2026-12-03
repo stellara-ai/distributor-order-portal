@@ -1475,6 +1475,8 @@
       "ordered": "Pedido",
       "invoiced": "Factura"
     },
-    "dateOfChip": "{kind}: {days}"
+    "dateOfChip": "{kind}: {days}",
+    "position": "{at} de {of}",
+    "leaveSearch": "Ver todos los pedidos"
   }
 }
