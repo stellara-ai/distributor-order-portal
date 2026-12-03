@@ -151,7 +151,17 @@ Read from the public API reference (`get_api_reference`) and the workflow catalo
   platform refuses further messages to that person
   (https://docs.stellarasystems.com/docs/faq/do-i-need-to-build-an-automation-to-handle-stop-replies-to-my-text-messages/,
   https://docs.stellarasystems.com/docs/faq/do-i-have-to-include-opt-out-wording-like-reply-stop-in-my-text-messages/).
-  UNVERIFIED: how an app learns of an opt-out (a field on the contact, an event, or a refused send).
-  Questions for Votel support drafted 2026-12-03; record the answers here.
+  An opt-out is kept on the contact as DND flags, per channel (calls, SMS, email, or all); once
+  set, nothing goes out on that channel, and it is removed by hand when the person opts back in
+  (https://docs.stellarasystems.com/docs/workflows/dnd-opt-out-node/).
+  UNVERIFIED: how an app learns of an opt-out. Votel's AI assistant (2026-12-03) says there is no
+  opt-out event; the STOP text itself arrives as `message.received`; the contacts API may carry the
+  DND flags (field name not in the public schema); a refused send may raise `message.not_sent`.
+- Also from Votel's AI assistant (2026-12-03), not yet checked: every webhook delivery carries a
+  `dataschema` URL (`…/api/outbound-webhooks/schemas/<date>/<event>`) with that event's
+  machine-readable schema; the Webhooks screen has "Send test event"; `subject` is
+  `<resource>/<id>` (for example `contact/<uuid>`). It could not find the `WhatsAppMessageData`
+  fields or the `message.received` fields either. Votel support: support@votel.ai, or in the app
+  Help & Support → Talk to a person. Questions drafted 2026-12-03; record the answers here.
 
 Last checked: 2026-12-03
