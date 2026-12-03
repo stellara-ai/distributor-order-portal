@@ -139,16 +139,6 @@ export function sortOrders(
   return [...orders].sort((a, b) => sign * compare[sort.key](a, b) || work(a, b))
 }
 
-/**
- * The order to open after confirming one: the next unconfirmed order further down
- * the list as shown, or else the first unconfirmed one above it.
- */
-export function nextToConfirm(view: readonly OfficeOrder[], afterReference: string): OfficeOrder | undefined {
-  const index = view.findIndex((order) => order.reference === afterReference)
-  const waiting = (order: OfficeOrder) => order.status === 'sent' && order.reference !== afterReference
-  return view.slice(index + 1).find(waiting) ?? view.slice(0, Math.max(index, 0)).find(waiting)
-}
-
 /** What "Confirm all" takes: the total of its orders, and how many clients they are for. Only ready orders, so nothing is left out for lack of a price. */
 export function batchTotals(orders: readonly OfficeOrder[]): { total: Cents; clients: number } {
   return {

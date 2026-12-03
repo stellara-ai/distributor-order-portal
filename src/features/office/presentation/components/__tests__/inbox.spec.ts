@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { awaitingInvoice, batchTotals, filterIn, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, sortOrders } from '../inbox'
+import { awaitingInvoice, batchTotals, filterIn, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, orderFlags, orderNotes, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -148,22 +148,6 @@ describe('the filters', () => {
   it('shows as invoiced the delivered orders too, and everything under All', () => {
     expect(refs(filterOrders(list, 'confirmed', today))).toEqual(['confirmed', 'delivered'])
     expect(filterOrders(list, 'all', today)).toHaveLength(5)
-  })
-})
-
-describe('what comes next after confirming', () => {
-  const view = [order('a'), order('b', { status: 'confirmed' }), order('c'), order('d')]
-
-  it('moves to the next unconfirmed order further down', () => {
-    expect(nextToConfirm(view, 'a')?.reference).toBe('c')
-  })
-
-  it('goes back to the first unconfirmed order above when none is left below', () => {
-    expect(nextToConfirm(view, 'd')?.reference).toBe('a')
-  })
-
-  it('has nothing next when every other order is confirmed', () => {
-    expect(nextToConfirm([order('a'), order('b', { status: 'confirmed' })], 'a')).toBeUndefined()
   })
 })
 

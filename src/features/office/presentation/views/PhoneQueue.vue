@@ -11,7 +11,7 @@ import SettlingBar from '@/shared/SettlingBar.vue'
 import SkeletonShapes from '@/shared/SkeletonShapes.vue'
 import SwipePager from '@/shared/SwipePager.vue'
 import { useShownAfter } from '@/shared/useShownAfter'
-import { filterOrders, isLate, sortOrders } from '../components/inbox'
+import { awaitingInvoice, filterOrders, isLate, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
@@ -19,13 +19,14 @@ import OrderDetail from '../components/OrderDetail.vue'
 import type { OfficeOrder } from '../../model'
 import { useLineEditing } from './useLineEditing'
 import { useLinePhotos } from '../../data/queries'
+import { useHeldOrders } from './useHeldOrders'
 import { useOffice } from './useOffice'
 
 /**
- * The phone: "Confirm and next". The next order to confirm fills the screen, in
- * the same order of work as the desk table; Confirm and next sits under the thumb.
- * A swipe left goes to the next order, and a swipe right back to the one before; the queue ends
- * at its last order. All orders is one tap away.
+ * The phone: the orders to invoice, one at a time, in the same order of work as the desk table;
+ * Invoice sits under the thumb. An order invoiced stays on screen with its time to undo; a swipe
+ * left goes to the next order, and a swipe right back to the one before; the queue ends at its last
+ * order. All orders is one tap away.
  */
 const { t, locale } = useI18n()
 const office = useOffice()
@@ -33,14 +34,11 @@ const readyCount = computed(() => filterOrders(office.all.value, 'ready', office
 /** All orders opens on those ready to invoice when there are some, where Invoice all is. */
 const allOrders = computed(() => ({ name: 'office-all', query: readyCount.value > 0 ? { view: 'ready' } : {} }))
 
-const queue = computed(() =>
-  sortOrders(
-    // Every new order, ready or not: the queue goes through them one at a time.
-    office.all.value.filter((order) => order.status === 'sent'),
-    { key: 'work', direction: 'asc' },
-    locale.value as AppLocale,
-    office.today.value,
-  ),
+// Every order waiting to be invoiced, ready or not: the queue goes through them one at a time. One just
+// invoiced keeps its place while the person is here, with its time to undo; they swipe on themselves.
+const queue = useHeldOrders(
+  () => sortOrders(office.all.value.filter(awaitingInvoice), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
+  () => office.all.value,
 )
 
 /** The order on screen, and where it stood: once confirmed it leaves the queue, and the one after it takes its place. */
@@ -62,10 +60,9 @@ function show(reference: string) {
   shown.value = reference
 }
 
-async function confirmNext() {
-  if (!current.value) return
-  const ok = await office.confirmOne(current.value.reference)
-  if (ok) window.scrollTo({ top: 0 })
+/** Invoiced, the order stays on screen; the person swipes to the next when ready. */
+function confirmNext() {
+  if (current.value) void office.confirmOne(current.value.reference)
 }
 
 /** With its new day the order takes its new place, and the next one fills the screen from the top. */

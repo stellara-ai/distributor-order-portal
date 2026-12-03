@@ -6,7 +6,6 @@ import { cancelAsked } from '@core/cancelRequest'
 import { hasSomethingToInvoice } from '@core/invoicing'
 import { orderHasChanges } from '@core/orderChanges'
 
-import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 import type { OfficeOrder } from '../../model'
@@ -60,7 +59,6 @@ const nothing = computed(() => !hasSomethingToInvoice(props.order))
 const label = computed(() => (orderHasChanges(props.order) ? t('office.confirmWithChanges') : t('office.confirmShort')))
 const style = computed(() => (props.late ? 'border border-brand-edge bg-chosen text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'))
 const priceStyle = computed(() => (props.late ? 'border border-waiting-edge bg-chosen text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'))
-const spoken = computed(() => (props.confirming || orderHasChanges(props.order) ? undefined : t('office.confirmNext')))
 </script>
 
 <template>
@@ -127,13 +125,11 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
         :busy="confirming"
         :disabled="disabled || nothing"
         :busy-label="t('office.confirming')"
-        :aria-label="spoken"
         @click="emit('confirm')"
       >
-        <!-- The arrow says "and next". A phone has room only for the short label; wider, it says the order was changed. -->
+        <!-- A phone has room only for the short label; wider, it says the order was changed. The order stays on screen once invoiced. -->
         <span v-if="label !== t('office.confirmShort')" class="max-sm:hidden">{{ label }}</span>
         <span :class="label !== t('office.confirmShort') ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
-        <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
       </AsyncButton>
     </template>
     <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />

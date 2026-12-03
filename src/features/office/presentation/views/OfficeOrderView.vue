@@ -10,7 +10,7 @@ import SkeletonShapes from '@/shared/SkeletonShapes.vue'
 import SwipePager from '@/shared/SwipePager.vue'
 import { useShownAfter } from '@/shared/useShownAfter'
 import { useDesk } from '@/shared/useDesk'
-import { filterIn, filterOrders, isLate, nextToConfirm, sortOrders } from '../components/inbox'
+import { filterIn, filterOrders, isLate, sortOrders } from '../components/inbox'
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import CancelOrderSheet from '../components/CancelOrderSheet.vue'
@@ -20,6 +20,7 @@ import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
+import { useHeldOrders } from './useHeldOrders'
 import { useInvoiceCorrection } from './useInvoiceCorrection'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
@@ -60,11 +61,18 @@ const invoice = useInvoice(order)
 const steps = useOrderHistoryQuery(order)
 const signature = useSignatureQuery(computed(() => order.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
 
-/** The list it was opened from, as that list shows it: where this order stands, and its neighbours. */
-const listed = computed(() =>
-  view.value === 'all'
-    ? finder.orders.value
-    : sortOrders(filterOrders(office.all.value, view.value ?? 'all', office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
+/**
+ * The list it was opened from, as that list shows it: where this order stands, and its neighbours. An
+ * order just invoiced keeps its place until the person leaves, so the swipe goes on from it.
+ */
+const listed = useHeldOrders(
+  () =>
+    view.value === 'all'
+      ? finder.orders.value
+      : sortOrders(filterOrders(office.all.value, view.value ?? 'all', office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
+  // The office's own copy wins over a search's, which may be older.
+  () => [...finder.orders.value, ...office.all.value],
+  () => `${view.value ?? ''}|${JSON.stringify(searchQuery.value)}`,
 )
 /** Where this order stands in what was found ("3 of 7"), and the next page of it as the swipe nears its end. */
 const at = computed(() => listed.value.findIndex((item) => item.reference === props.reference))
@@ -84,14 +92,9 @@ function show(reference: string) {
   void router.replace({ name: 'office-order', params: { reference }, query: route.query })
 }
 
-async function confirm(reference: string) {
-  // Worked out before the list refreshes, so "next" is next in the list as it was shown.
-  const listed = sortOrders(office.all.value, { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value)
-  const next = nextToConfirm(listed, reference)
-  const ok = await office.confirmOne(reference)
-  if (!ok || reference !== props.reference) return
-  if (next) router.replace({ name: 'office-order', params: { reference: next.reference }, query: route.query })
-  else router.push(list.value)
+/** Invoiced, the order stays on screen with its time to undo; the person swipes on when ready (owner, 2026-12-03). */
+function confirm(reference: string) {
+  void office.confirmOne(reference)
 }
 /** While the orders load, the bottom bar shows grey shapes where the total and the main button will be. */
 const barLoading = useShownAfter(() => office.region.value.state === 'loading')

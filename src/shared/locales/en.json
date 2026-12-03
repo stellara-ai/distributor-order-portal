@@ -355,7 +355,6 @@
       "products": "Products ({count})"
     },
     "confirmShort": "Invoice",
-    "confirmNext": "Invoice and next",
     "confirming": "Invoicing…",
     "nextToConfirm": "Next to invoice",
     "allOrders": "All orders",

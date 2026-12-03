@@ -14,7 +14,7 @@ import CancelOrderSheet from '../components/CancelOrderSheet.vue'
 import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import ExportSheet from '../components/ExportSheet.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import { filterIn, filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
+import { filterIn, filterOrders, type InboxFilter, isLate, isReady, needsPrice, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import KeyboardHelp from '../components/KeyboardHelp.vue'
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
@@ -30,6 +30,7 @@ import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
 import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
+import { useHeldOrders } from './useHeldOrders'
 import { useInvoiceCorrection } from './useInvoiceCorrection'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
@@ -37,7 +38,7 @@ import { useOrderFinder } from './useOrderFinder'
 
 /**
  * The desk: the order table beside the open order. Opens sorted by the order of
- * work (soonest delivery, new first). Confirming moves to the next unconfirmed row.
+ * work (soonest delivery, new first). An order invoiced stays open, its row in place.
  * Up and down arrows move the selection; Enter on the open order confirms it.
  */
 const { t, locale } = useI18n()
@@ -71,7 +72,13 @@ const searching = computed(() => filter.value === 'all')
 const workView = computed(() =>
   sortOrders(filterOrders(office.all.value, filter.value, office.today.value), sort.value, locale.value as AppLocale, office.today.value),
 )
-const view = computed(() => (searching.value ? finder.orders.value : workView.value))
+// An order just invoiced keeps its row until the person leaves the view or changes its sort or search.
+const view = useHeldOrders(
+  () => (searching.value ? finder.orders.value : workView.value),
+  // The office's own copy wins over a search's, which may be older.
+  () => [...finder.orders.value, ...office.all.value],
+  () => `${filter.value}|${JSON.stringify(sort.value)}|${JSON.stringify(searching.value ? finder.search.value : {})}`,
+)
 /** The table's sort under All: the search's, said as the table's columns say it. */
 const searchSortKeys = { delivery: 'delivery', reference: 'reference', client: 'location' } as const
 const tableSort = computed<Sort>(() => {
@@ -141,20 +148,17 @@ async function confirmReady() {
   if (selectedReference.value) focusRow(selectedReference.value)
 }
 
+/**
+ * Invoiced, the order stays open and its row in place, with its time to undo; ↓ goes on to the next
+ * (owner, 2026-12-03). The keyboard stays on the row, unless the office has moved on meanwhile.
+ */
 async function confirm(reference: string) {
-  // Worked out before the list refreshes, so "next" is next in the list as it was shown.
-  const next = nextToConfirm(view.value, reference)
   const focusAtStart = document.activeElement
   const ok = await office.confirmOne(reference)
   if (!ok) return
-  // Move on to the next order, and the keyboard with it, only if the office has not
-  // moved on meanwhile: focus still where it was, or fallen to the page with the
-  // confirmed row. If it went into the lines or to another row, everything stays put.
   const focusNow = document.activeElement
   const untouched = focusNow === focusAtStart || focusNow === document.body || !focusNow?.isConnected
-  if (!untouched) return
-  if (reference === selectedReference.value && next) await select(next.reference)
-  if (selectedReference.value) focusRow(selectedReference.value)
+  if (untouched && selectedReference.value) focusRow(selectedReference.value)
 }
 
 /** The order may leave this view with its new day: the keyboard goes on from the row then open. */

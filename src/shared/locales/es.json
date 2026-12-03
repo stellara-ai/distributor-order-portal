@@ -355,7 +355,6 @@
       "products": "Productos ({count})"
     },
     "confirmShort": "Facturar",
-    "confirmNext": "Facturar y seguir",
     "confirming": "Facturando…",
     "nextToConfirm": "Siguiente por facturar",
     "allOrders": "Todos los pedidos",
