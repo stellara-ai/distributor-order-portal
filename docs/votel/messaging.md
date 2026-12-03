@@ -164,4 +164,30 @@ Read from the public API reference (`get_api_reference`) and the workflow catalo
   fields or the `message.received` fields either. Votel support: support@votel.ai, or in the app
   Help & Support → Talk to a person. Questions drafted 2026-12-03; record the answers here.
 
+## Workflow building blocks for an app's messages (checked 2026-12-03)
+
+From the workflow catalog (`search_workflow_capabilities`, `get_workflow_capability_docs`, agency
+account) and the help docs.
+
+- **No step sends a WhatsApp template.** WhatsApp appears only in `send_document` (a file, on the
+  conversation's channel) and `follow_up_later` (`channel: whatsapp`); both send free-form messages,
+  and the docs say a WhatsApp send outside the 24-hour window fails in delivery. A message a business
+  starts on WhatsApp therefore has no workflow route.
+- **No WhatsApp trigger.** Triggers for messages in are `sms_inbound`, `email_inbound` and
+  `conversation`; WhatsApp reaches an AI agent through its channel switches, which then runs the
+  agent's conversation workflow.
+- **`sms_inbound`** gives `from_number`, `to_number`, `message`, `channel_id`, `sms_id`, `lead`;
+  STOP, HELP, CANCEL and UNSUBSCRIBE never reach it (the network handles them).
+- **An agent can call an outside API during a conversation**: the `webhook` step (GET/POST/PUT/
+  DELETE, JSON or form, headers) inside the conversation workflow, with `{{stage_outputs.<id>.response}}`
+  usable in the next Conversation step
+  (https://docs.stellarasystems.com/docs/faq/can-my-ai-agent-update-another-system-like-my-own-crm-or-a-student-portal-during/).
+  One agent answers every channel switched on for it: phone, SMS (after 10DLC), email, social, chat
+  (https://docs.stellarasystems.com/docs/faq/can-one-ai-agent-answer-phone-calls-texts-emails-social-messages-and-my-website/).
+- **Texts out from a workflow:** the `sms` step (to any number, from one of the account's numbers),
+  for example in a `webhook`-triggered workflow the app calls; the HTTP API (`/api/sms/send`) does
+  the same without a workflow.
+- UNVERIFIED: that an agent's conversation workflow runs on a WhatsApp message the same way it does
+  on a text; whether the `webhook` step can sign its request (only headers and basic auth are listed).
+
 Last checked: 2026-12-03
