@@ -4,7 +4,7 @@ import { createDriverStore } from '../_shared/adapters/driverStore.ts'
 import { createOfficeOrderStore } from '../_shared/adapters/officeOrderStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
 import { type DriverStore, invoiceOrder, setLoaded, setStopOrder } from '../_shared/use-cases/driving.ts'
-import { correctInvoice, reissueInvoice } from '../_shared/use-cases/invoiceCorrections.ts'
+import { correctInvoice } from '../_shared/use-cases/invoiceCorrections.ts'
 import { askToCancel, changeOrder, type ChefOrderStore, submitOrder } from '../_shared/use-cases/chefOrders.ts'
 import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
 
@@ -26,7 +26,6 @@ serveUseCases('orders', {
   confirmOrder: office(confirmOrder),
   undoConfirm: office(undoConfirm),
   correctInvoice: office(correctInvoice),
-  reissueInvoice: office(reissueInvoice),
   saveDeliveryTimes: office(saveDeliveryTimes),
   setLoaded: driver(setLoaded),
   invoiceOrder: driver(invoiceOrder),

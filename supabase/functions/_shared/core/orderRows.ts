@@ -8,7 +8,7 @@ import { outcomes, problems } from './signing.ts'
 
 /** The columns an order is read from, with its lines. Row-level security decides which orders. */
 export const orderColumns =
-  'reference, location_id, status, placed_by_name, placed_by_email, placed_by_phone, sent_at, delivery_date, moved_from, moved_at, delivery_time, note, revision, chef_change, cancel_request, cancel_reason, correcting, confirmed_at, undo_until, delivered_at, ' +
+  'reference, location_id, status, placed_by_name, placed_by_email, placed_by_phone, sent_at, delivery_date, moved_from, moved_at, delivery_time, note, revision, chef_change, cancel_request, cancel_reason, correcting, invoice_voided, confirmed_at, undo_until, delivered_at, ' +
   'order_items (id, position, product_id, name_en, name_es, unit_en, unit_es, quantity, unit_price_cents, original_quantity, removal_reason, changed_at, added_at, substitutes)'
 
 /** What was signed, for the screens that show it. */
@@ -94,6 +94,7 @@ export const orderRow = z.object({
     .object({ invoice_id: z.string(), number: z.string(), method: z.enum(['void_and_replace', 'revise']), reason: z.string() })
     .nullable()
     .catch(null),
+  invoice_voided: z.boolean().catch(false),
   confirmed_at: z.string().nullable(),
   undo_until: z.string().nullable(),
   delivered_at: z.string().nullable(),
@@ -199,6 +200,7 @@ export function orderFrom(row: z.infer<typeof orderRow>): PastOrder {
     ...(row.chef_change ? { chefChange: row.chef_change } : {}),
     ...(row.cancel_request ? { cancelRequest: row.cancel_request } : {}),
     ...(row.cancel_reason ? { cancelReason: row.cancel_reason } : {}),
+    ...(row.invoice_voided ? { invoiceVoided: true } : {}),
     ...(row.correcting ? { correcting: { invoiceId: row.correcting.invoice_id, number: row.correcting.number, method: row.correcting.method, reason: row.correcting.reason } } : {}),
     ...(row.confirmed_at ? { confirmedAt: row.confirmed_at } : {}),
     ...(row.confirmed_at && row.undo_until ? { undoUntil: row.undo_until } : {}),

@@ -200,18 +200,6 @@ export function useCorrectInvoice() {
   })
 }
 
-/** Never retried on its own; reissuing an invoice already reissued changes nothing. */
-export function useReissueInvoice() {
-  const source = useOfficeSource()
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: ({ reference, revision }: { reference: string; revision: number }) => source.reissueInvoice(reference, revision),
-    retry: 0,
-    onError: (error) => console.error('Reissuing the invoice failed', error),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
-  })
-}
-
 /** Never retried on its own; moving an order to the day it is already on changes nothing. */
 export function useMoveDelivery() {
   const source = useOfficeSource()

@@ -73,9 +73,6 @@ export function createOfficeOrderStore({ asPerson, asServer, userId, via }: { as
     async correct(reference, revision, reason, method) {
       savedBy('Correcting the invoice', await asServer.rpc('correct_invoice', { ...(await person()), p_reference: reference, p_seen_revision: revision, p_reason: reason, p_method: method ?? null }))
     },
-    async reissue(reference, revision) {
-      savedBy('Reissuing the invoice', await asServer.rpc('reissue_invoice', { ...(await person()), p_reference: reference, p_seen_revision: revision }))
-    },
     async saveDeliveryTimes(setting) {
       savedBy('Saving the delivery times', await asServer.rpc('save_delivery_times', { ...(await person()), p_setting: setting }))
     },

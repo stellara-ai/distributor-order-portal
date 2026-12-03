@@ -34,6 +34,7 @@ function label(flag: Mark): string {
   if (flag === 'late') return t('office.flags.late')
   if (flag === 'unpriced') return t('office.flags.unpriced')
   if (flag === 'request') return t('office.flags.request')
+  if (flag === 'invoiceVoided') return t('office.flags.invoiceVoided')
   return flag === 'note' ? t('office.flags.note') : t('office.flags.changed')
 }
 
@@ -44,6 +45,7 @@ const style: Record<Mark, string> = {
   request: 'bg-waiting-tint text-waiting',
   note: 'bg-key text-muted hc:bg-well',
   changed: 'bg-by-office-tint text-by-office',
+  invoiceVoided: 'bg-problem-tint text-problem',
 }
 
 const icons: Record<Mark, IconName> = {
@@ -53,6 +55,7 @@ const icons: Record<Mark, IconName> = {
   request: 'chat',
   note: 'note',
   changed: 'edit',
+  invoiceVoided: 'close',
 }
 </script>
 

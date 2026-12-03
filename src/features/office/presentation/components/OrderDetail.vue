@@ -142,10 +142,6 @@ function rowKey(row: EditorLine): string {
     </header>
 
     <DeliveryNotice :order="order" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
-    <p v-if="order.correcting" class="mt-3 rounded-lg bg-waiting-tint px-3 py-2 [overflow-wrap:anywhere]" role="status">
-      <span class="font-semibold text-waiting">{{ t('office.correction.banner', { number: order.correcting.number }) }}</span>
-      <span class="text-muted">{{ t('order.summary.separator') }}{{ order.correcting.reason }}</span>
-    </p>
     <!-- One line, as on the client's screen: when it goes, red when late. The chef's note follows, before the lines: it may say where to deliver or what to substitute. -->
     <p class="mt-4 text-base max-sm:mt-2">
       <span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">{{ deliveryLabel }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span>

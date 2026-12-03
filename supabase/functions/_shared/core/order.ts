@@ -91,8 +91,10 @@ export interface PastOrder {
   maySign?: boolean
   /** Its invoice, once the office invoiced it: `coming` until its PDF is kept. Read only by the screens. */
   invoice?: 'coming' | InvoiceFile
-  /** Its invoice is being corrected: the office may change its lines until it reissues it. */
+  /** Sent back to be invoiced, its invoice voided or to be revised: until Invoice issues it again. */
   correcting?: InvoiceCorrection
+  /** Its invoice was voided at some point: the office's lists say so, for good. */
+  invoiceVoided?: boolean
 }
 
 /** How an issued invoice is corrected: voided now and replaced at reissue, or revised under its number at reissue. */

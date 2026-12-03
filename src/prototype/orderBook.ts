@@ -78,6 +78,7 @@ const orderSchema = z.object({
   cancelRequest: z.object({ at: z.string(), by: z.string(), keptAt: z.string().optional() }).optional(),
   cancelReason: z.string().optional(),
   correcting: z.object({ invoiceId: z.string(), number: z.string(), method: z.enum(['void_and_replace', 'revise']), reason: z.string() }).optional(),
+  invoiceVoided: z.boolean().optional(),
   confirmedAt: z.string().optional(),
   deliveredAt: z.string().optional(),
   ...contents,

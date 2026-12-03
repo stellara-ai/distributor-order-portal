@@ -99,7 +99,7 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 const photos = useLinePhotos()
 
 const cancelSheet = useTemplateRef('cancelSheet')
-// Correcting its invoice: the sheet asks why (and how, when the business asks each time); the bar reissues it.
+// Correcting its invoice: the sheet asks why (and how, when the business asks each time); the order goes back to be invoiced, and stays on screen.
 const correction = useInvoiceCorrection()
 const correctSheet = useTemplateRef('correctSheet')
 /** The invoice's number, when it is ready and the person may correct it. */
@@ -163,8 +163,6 @@ async function cancelIt(reason: string) {
           @answer="office.answerCancel(order, $event)"
           @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
           @retry-invoice="invoice.retry"
-          :reissue="{ busy: correction.reissuing.value, failed: correction.reissueFailed.value }"
-          @reissue="correction.reissue(order)"
         />
       </SettlingBar>
     </template>

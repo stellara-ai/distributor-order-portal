@@ -74,7 +74,6 @@ export const moveDeliveryInput = z.object({ ...seen, day })
 export const confirmInput = z.object(seen)
 /** Correct an issued invoice, saying why; the method only when the business asks each time. */
 export const correctInvoiceInput = z.object({ ...seen, reason: z.string().trim().min(1).max(500), method: z.enum(['void_and_replace', 'revise']).optional() })
-export const reissueInput = z.object(seen)
 /** The confirmation it takes back, as the screen knows it, so it never takes back a later one. */
 export const undoInput = z.object({ reference, confirmedAt: z.iso.datetime({ offset: true }).optional() })
 export const printInput = z.object({ reference, printerId: z.uuid(), submitKey: z.uuid() })

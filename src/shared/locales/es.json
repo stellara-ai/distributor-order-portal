@@ -340,7 +340,8 @@
       "unpriced": "Sin precio",
       "request": "Solicitud",
       "note": "Nota",
-      "changed": "Cambios"
+      "changed": "Cambios",
+      "invoiceVoided": "Factura anulada"
     },
     "orderRef": "Pedido {reference}",
     "orderWord": "Pedido",
@@ -543,18 +544,11 @@
         "product": "Producto mal"
       },
       "needReason": "Diga qué está mal.",
-      "willVoid": "La factura {number} se anula ahora. Corrija el pedido y emita una nueva.",
-      "willRevise": "La factura {number} sigue igual hasta emitir la revisada. Corrija el pedido primero.",
+      "willVoid": "La factura {number} se anula ahora y el pedido vuelve a Por facturar. Al facturarlo recibe un número nuevo.",
+      "willRevise": "El pedido vuelve a Por facturar. Al facturarlo de nuevo se emite la factura {number} revisada.",
       "start": "Corregir",
       "back": "Dejarla",
-      "failed": "No se inició. Inténtelo de nuevo.",
-      "banner": "Corrigiendo factura {number}",
-      "hint": "Corrija las líneas y emita la factura.",
-      "needsPrice": "Toda línea necesita precio.",
-      "issueNew": "Emitir nueva factura",
-      "issueRevised": "Emitir factura {number} revisada",
-      "issuing": "Emitiendo…",
-      "issueFailed": "No se emitió. Inténtelo de nuevo."
+      "failed": "No se inició. Inténtelo de nuevo."
     }
   },
   "prototype": {

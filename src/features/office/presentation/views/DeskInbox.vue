@@ -159,7 +159,7 @@ async function confirm(reference: string) {
 
 /** The order may leave this view with its new day: the keyboard goes on from the row then open. */
 const cancelSheet = useTemplateRef('cancelSheet')
-// Correcting its invoice: the sheet asks why (and how, when the business asks each time); the bar reissues it.
+// Correcting its invoice: the sheet asks why (and how, when the business asks each time); the order goes back to be invoiced, and stays on screen.
 const correction = useInvoiceCorrection()
 const correctSheet = useTemplateRef('correctSheet')
 /** The invoice's number, when it is ready and the person may correct it. */
@@ -377,8 +377,6 @@ const photos = useLinePhotos()
             @undo="undo(selected)"
             @print="printing?.press()"
             @retry-invoice="invoice.retry"
-          :reissue="{ busy: correction.reissuing.value, failed: correction.reissueFailed.value }"
-          @reissue="correction.reissue(selected)"
           />
           <InvoicePrinting
             v-if="invoice.state.value?.kind === 'ready'"

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import type { PastOrder } from '../../core/order.ts'
 import { RefusedError } from '../../core/orderInput.ts'
-import { correctInvoice, reissueInvoice } from '../invoiceCorrections.ts'
+import { correctInvoice } from '../invoiceCorrections.ts'
 import type { OfficeOrderStore } from '../officeOrders.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
@@ -36,7 +36,6 @@ beforeEach(() => {
     confirm: async () => undefined,
     undo: async () => undefined,
     correct: async (...call) => void calls.push(['correct', ...call]),
-    reissue: async (...call) => void calls.push(['reissue', ...call]),
     saveDeliveryTimes: async () => undefined,
   }
 })
@@ -63,24 +62,6 @@ describe('correcting an invoice', () => {
   it('changes nothing when asked again while already open', async () => {
     stored = { ...invoiced, correcting }
     await correctInvoice(store, { reference: '1001', revision: 6, reason: 'Again' })
-    expect(calls).toEqual([])
-  })
-})
-
-describe('reissuing a corrected invoice', () => {
-  it('reissues the order being corrected', async () => {
-    stored = { ...invoiced, correcting }
-    await reissueInvoice(store, { reference: '1001', revision: 5 })
-    expect(calls).toEqual([['reissue', '1001', 5]])
-  })
-
-  it('refuses one with nothing priced to invoice', async () => {
-    stored = { ...invoiced, correcting, lines: [{ ...invoiced.lines[0]!, unitPrice: null }] }
-    expect(await refusal(reissueInvoice(store, { reference: '1001', revision: 5 }))).toBe('not_invoiceable')
-  })
-
-  it('changes nothing for an order not being corrected (a repeated press)', async () => {
-    await reissueInvoice(store, { reference: '1001', revision: 5 })
     expect(calls).toEqual([])
   })
 })

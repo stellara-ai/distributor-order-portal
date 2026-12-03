@@ -157,17 +157,17 @@ export function createOfficePrototypeSource(
     if (!order) throw new Error(`No order ${reference} in the prototype.`)
     if (order.correcting) return withLocation(order)
     assertSeen(order, revision)
-    return saved({ ...order, correcting: { invoiceId: `invoice-${reference}`, number: reference, method, reason }, revision: order.revision + 1 })
-  }
-
-  function reissueIt(reference: string, revision: number): OfficeOrder {
-    const order = book.allOrders().find((item) => item.reference === reference)
-    if (!order) throw new Error(`No order ${reference} in the prototype.`)
-    if (!order.correcting) return withLocation(order)
-    assertSeen(order, revision)
-    const reissued: PastOrder = { ...order, revision: order.revision + 1 }
-    delete reissued.correcting
-    return saved(reissued)
+    // Back to be invoiced, as the server does: a delivered order stays delivered.
+    const back: PastOrder = {
+      ...order,
+      status: order.status === 'delivered' ? 'delivered' : 'sent',
+      correcting: { invoiceId: `invoice-${reference}`, number: reference, method, reason },
+      invoiceVoided: order.invoiceVoided === true || method === 'void_and_replace',
+      revision: order.revision + 1,
+    }
+    delete back.confirmedAt
+    delete back.undoUntil
+    return saved(back)
   }
 
   function saved(order: PastOrder): OfficeOrder {
@@ -455,7 +455,6 @@ export function createOfficePrototypeSource(
     answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
     cancelOrder: (reference, revision, reason) => call(() => cancelItself(reference, revision, reason), 400),
     correctInvoice: (reference, revision, reason, method) => call(() => correctIt(reference, revision, reason, method), 400),
-    reissueInvoice: (reference, revision) => call(() => reissueIt(reference, revision), 600),
     moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
     getInvoice: async (reference) => {
       await pause()

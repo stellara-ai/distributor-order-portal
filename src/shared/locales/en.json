@@ -340,7 +340,8 @@
       "unpriced": "No price",
       "request": "Request",
       "note": "Note",
-      "changed": "Changes"
+      "changed": "Changes",
+      "invoiceVoided": "Invoice voided"
     },
     "orderRef": "Order {reference}",
     "orderWord": "Order",
@@ -543,18 +544,11 @@
         "product": "Wrong product"
       },
       "needReason": "Say what's wrong.",
-      "willVoid": "Invoice {number} is voided now. Fix the order, then issue a new invoice.",
-      "willRevise": "Invoice {number} stays as it is until you issue the revised one. Fix the order first.",
+      "willVoid": "Invoice {number} is voided now and the order goes back to To invoice. Invoicing it gives a new number.",
+      "willRevise": "The order goes back to To invoice. Invoicing it again issues invoice {number}, revised.",
       "start": "Correct",
       "back": "Keep it",
-      "failed": "Not started. Try again.",
-      "banner": "Correcting invoice {number}",
-      "hint": "Fix the lines, then issue the invoice.",
-      "needsPrice": "Every line needs a price first.",
-      "issueNew": "Issue new invoice",
-      "issueRevised": "Issue revised invoice {number}",
-      "issuing": "Issuing…",
-      "issueFailed": "Not issued. Try again."
+      "failed": "Not started. Try again."
     }
   },
   "prototype": {

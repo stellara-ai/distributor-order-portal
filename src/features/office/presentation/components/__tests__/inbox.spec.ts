@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { batchTotals, filterIn, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, sortOrders } from '../inbox'
+import { awaitingInvoice, batchTotals, filterIn, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, nextToConfirm, orderFlags, orderNotes, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -324,5 +324,27 @@ describe('the view named in the address', () => {
     expect(filterIn({ view: 'nonsense' })).toBeUndefined()
     expect(filterIn({ view: ['ready'] })).toBeUndefined()
     expect(filterIn({})).toBeUndefined()
+  })
+})
+
+describe('an order sent back to be invoiced', () => {
+  const correcting = { invoiceId: 'i75', number: '75', method: 'void_and_replace' as const, reason: 'Otra orden' }
+  const today = '2026-11-20'
+
+  it('waits to be invoiced again: a new one as Ready, a delivered one too, and leaves Invoiced', () => {
+    const back = order('1073', { correcting, invoiceVoided: true })
+    const delivered = order('1074', { status: 'delivered', correcting, invoiceVoided: true, deliveredAt: '2026-11-21T10:00:00Z' })
+    const kept = order('1075', { status: 'delivered', invoiced: true, confirmedAt: '2026-11-20T15:00:00Z', invoiceVoided: true })
+    const all = [back, delivered, kept]
+    expect(refs(filterOrders(all, 'ready', today))).toEqual(['1073', '1074'])
+    expect(refs(filterOrders(all, 'confirmed', today))).toEqual(['1075'])
+    expect(awaitingInvoice(delivered)).toBe(true)
+    expect(awaitingInvoice({ ...delivered, confirmedAt: '2026-11-21T11:00:00Z' })).toBe(false)
+  })
+
+  it('says its invoice was voided, for good, and where it stands', () => {
+    expect(orderFlags(order('1073', { correcting, invoiceVoided: true }), today)).toEqual(['sent', 'invoiceVoided'])
+    expect(orderFlags(order('1074', { status: 'delivered', correcting, invoiceVoided: true }), today)).toEqual(['sent', 'delivered', 'invoiceVoided'])
+    expect(orderFlags(order('1075', { status: 'delivered', invoiced: true, confirmedAt: '2026-11-20T15:00:00Z', invoiceVoided: true }), today)).toEqual(['confirmed', 'delivered', 'invoiceVoided'])
   })
 })

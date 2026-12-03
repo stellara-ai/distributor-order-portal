@@ -41,16 +41,24 @@ export function totalIsPartial(order: OfficeOrder): boolean {
   return notes.requests > 0 || notes.unpriced > 0
 }
 
+/**
+ * Waiting to be invoiced: a new order, or one sent back to be invoiced when its invoice was voided or
+ * is to be revised (a delivered one stays delivered), until Invoice is pressed again.
+ */
+export function awaitingInvoice(order: Pick<OfficeOrder, 'status' | 'correcting' | 'confirmedAt'>): boolean {
+  return order.status === 'sent' || (order.status === 'delivered' && order.correcting !== undefined && order.confirmedAt === undefined)
+}
+
 /** A new order the office should open before confirming, rather than confirm from the list. */
 export function needsALook(order: OfficeOrder): boolean {
-  if (order.status !== 'sent') return false
+  if (!awaitingInvoice(order)) return false
   const notes = orderNotes(order)
   return notes.requests > 0 || notes.unpriced > 0
 }
 
 /** Invoiced while something on it had no price, delivered or not: it waits for that price until the office sets it. */
 export function needsPrice(order: OfficeOrder): boolean {
-  return (order.status === 'confirmed' || order.status === 'delivered') && totalIsPartial(order)
+  return (order.status === 'confirmed' || order.status === 'delivered') && !awaitingInvoice(order) && totalIsPartial(order)
 }
 
 /**
@@ -70,13 +78,13 @@ export function filterIn(query: Record<string, unknown>): InboxFilter | undefine
 
 /** New, with nothing unpriced, not late, and not asked to be canceled: safe to confirm with the others. */
 export function isReady(order: OfficeOrder, today: IsoDate | undefined): boolean {
-  return order.status === 'sent' && !needsALook(order) && !isLate(order, today) && !cancelAsked(order) && hasSomethingToInvoice(order)
+  return awaitingInvoice(order) && !needsALook(order) && !isLate(order, today) && !cancelAsked(order) && hasSomethingToInvoice(order)
 }
 
 export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter, today: IsoDate | undefined): OfficeOrder[] {
   if (filter === 'ready') return orders.filter((order) => isReady(order, today))
-  if (filter === 'needsLook') return orders.filter((order) => (order.status === 'sent' && !isReady(order, today)) || needsPrice(order))
-  if (filter === 'confirmed') return orders.filter((order) => order.status === 'confirmed' || order.status === 'delivered')
+  if (filter === 'needsLook') return orders.filter((order) => (awaitingInvoice(order) && !isReady(order, today)) || needsPrice(order))
+  if (filter === 'confirmed') return orders.filter((order) => (order.status === 'confirmed' || order.status === 'delivered') && !awaitingInvoice(order))
   return [...orders]
 }
 
@@ -150,14 +158,14 @@ export function batchTotals(orders: readonly OfficeOrder[]): { total: Cents; cli
 }
 
 /** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, whether it was changed. */
-export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'unpriced' | 'request' | 'note' | 'changed'
+export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'unpriced' | 'request' | 'note' | 'changed' | 'invoiceVoided'
 
 export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
   const notes = orderNotes(order)
   const flags: [OrderFlag, boolean][] = [
     // A delivered order is invoiced too, and says both.
-    ['sent', order.status === 'sent'],
-    ['confirmed', order.status === 'confirmed' || order.status === 'delivered'],
+    ['sent', awaitingInvoice(order)],
+    ['confirmed', order.status === 'confirmed' || (order.status === 'delivered' && !awaitingInvoice(order))],
     ['delivered', order.status === 'delivered'],
     ['canceled', order.status === 'canceled'],
     ['cancelAsked', cancelAsked(order)],
@@ -166,6 +174,8 @@ export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): Orde
     ['request', notes.requests > 0 && order.status !== 'canceled'],
     ['note', hasChefNote(order)],
     ['changed', wasChanged(order)],
+    // Its invoice was voided at some point: said for good, however many times.
+    ['invoiceVoided', order.invoiceVoided === true],
   ]
   return flags.filter(([, applies]) => applies).map(([flag]) => flag)
 }

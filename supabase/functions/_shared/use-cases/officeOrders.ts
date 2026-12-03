@@ -40,10 +40,8 @@ export interface OfficeOrderStore {
   save(save: OfficeSave): Promise<void>
   confirm(reference: string, revision: number): Promise<void>
   undo(reference: string, confirmedAt?: string): Promise<void>
-  /** Opens the invoiced order again under the business's correction method, or the one given when it asks. */
+  /** Sends the invoiced order back to be invoiced under the business's correction method, or the one given when it asks. */
   correct(reference: string, revision: number, reason: string, method?: CorrectionMethod): Promise<void>
-  /** The corrected order's invoice: a new number replacing the voided one, or the next revision. */
-  reissue(reference: string, revision: number): Promise<void>
   saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<void>
 }
 
