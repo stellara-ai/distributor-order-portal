@@ -1468,6 +1468,13 @@
       "yes": "Sí",
       "no": "No"
     },
-    "wordsLabel": "Número de pedido o producto"
+    "wordsLabel": "Número de pedido o producto",
+    "dateOf": "Fecha de",
+    "dateKinds": {
+      "delivery": "Entrega",
+      "ordered": "Pedido",
+      "invoiced": "Factura"
+    },
+    "dateOfChip": "{kind}: {days}"
   }
 }

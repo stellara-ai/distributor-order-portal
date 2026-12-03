@@ -69,7 +69,8 @@ export function useHistorySearch(orders: Ref<readonly PastOrder[]>, today: Ref<I
       delete without.range
       delete without.from
       delete without.to
-      list.push({ label, without })
+      delete without.dateOf
+      list.push({ label: now.dateOf ? t('find.dateOfChip', { kind: (now.dateOf === 'ordered' ? t('find.dateKinds.ordered') : t('find.dateKinds.invoiced')), days: label }) : label, without })
     }
     for (const status of now.statuses) list.push({ label: statusWords[status](), without: { ...now, statuses: now.statuses.filter((item) => item !== status) } })
     return list

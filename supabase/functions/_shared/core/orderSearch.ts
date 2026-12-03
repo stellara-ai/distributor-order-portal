@@ -13,6 +13,9 @@ export const searchStatuses = ['sent', 'confirmed', 'delivered', 'canceled'] as 
 export type SearchStatus = (typeof searchStatuses)[number]
 export const searchSorts = ['delivery', 'sent', 'reference', 'client'] as const
 export type SearchSort = (typeof searchSorts)[number]
+/** Which day a search's days are: the delivery day, the day the order was placed, or the day it was invoiced. */
+export const dateKinds = ['delivery', 'ordered', 'invoiced'] as const
+export type DateKind = (typeof dateKinds)[number]
 export const dayRanges = ['today', 'tomorrow', 'thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'custom'] as const
 export type DayRange = (typeof dayRanges)[number]
 
@@ -23,6 +26,8 @@ export interface OrderSearch {
   words?: string
   /** A named range, or `custom` with its own from and to. */
   range?: DayRange
+  /** Which day the range is of; the delivery day unless said. */
+  dateOf?: Exclude<DateKind, 'delivery'>
   from?: IsoDate
   to?: IsoDate
   statuses: SearchStatus[]
@@ -53,12 +58,14 @@ export function searchFrom(query: Record<string, unknown>): OrderSearch {
   }
   const sort = searchSorts.find((name) => name === text('sort')) ?? 'delivery'
   const words = text('q')
+  const dateOf = (['ordered', 'invoiced'] as const).find((kind) => kind === text('on'))
   const clientId = pick('client')
   const locationId = pick('location')
   const routeId = pick('route')
   return {
     ...(words ? { words } : {}),
     ...(range ? { range } : {}),
+    ...(range && dateOf ? { dateOf } : {}),
     ...(range === 'custom' && from.success ? { from: from.data } : {}),
     ...(range === 'custom' && to.success ? { to: to.data } : {}),
     statuses: [...new Set(statuses)],
@@ -75,6 +82,7 @@ export function queryOf(search: OrderSearch): Record<string, string> {
   return {
     ...(search.words ? { q: search.words } : {}),
     ...(search.range ? { range: search.range } : {}),
+    ...(search.range && search.dateOf ? { on: search.dateOf } : {}),
     ...(search.range === 'custom' && search.from ? { from: search.from } : {}),
     ...(search.range === 'custom' && search.to ? { to: search.to } : {}),
     ...(search.statuses.length > 0 ? { status: search.statuses.join(',') } : {}),
@@ -132,3 +140,36 @@ export const filtersOn = (search: OrderSearch): number =>
 
 /** Typed words as a pattern the database matches literally: its wildcards are escaped. */
 export const literal = (words: string): string => words.replace(/[\\%_]/g, (character) => `\\${character}`)
+
+/** An order as a customer's own search reads it. */
+export interface Searchable {
+  reference: string
+  deliveryDate: IsoDate
+  /** When it was placed and invoiced, as ISO timestamps: for a search by those days. */
+  sentAt?: string
+  confirmedAt?: string
+  status: string
+  lines: readonly { name: { en: string; es: string } }[]
+  requests?: readonly { text: string }[]
+}
+
+/**
+ * Whether one of a customer's orders matches their search, on their own device (a location's
+ * orders are few): its number starts with the words, or a product or request on it holds them; its
+ * delivery day is in the days; its status is one asked for.
+ */
+export function matchesSearch(order: Searchable, search: OrderSearch, today: IsoDate): boolean {
+  const days = daysOf(search, today)
+  const day = search.dateOf === 'ordered' ? order.sentAt?.slice(0, 10) : search.dateOf === 'invoiced' ? order.confirmedAt?.slice(0, 10) : order.deliveryDate
+  // Days asked of a day the order does not have (not invoiced yet) leave it out.
+  if ((days.from || days.to) && !day) return false
+  if (days.from && day && day < days.from) return false
+  if (days.to && day && day > days.to) return false
+  if (search.statuses.length > 0 && !(search.statuses as readonly string[]).includes(order.status)) return false
+  const words = search.words?.toLocaleLowerCase()
+  if (!words) return true
+  if (order.reference.toLocaleLowerCase().startsWith(words)) return true
+  const fold = (text: string) => text.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  const wanted = fold(words)
+  return order.lines.some((line) => fold(line.name.en).includes(wanted) || fold(line.name.es).includes(wanted)) || (order.requests ?? []).some((request) => fold(request.text).includes(wanted))
+}

@@ -45,6 +45,13 @@ export interface OfficePrototypeOptions {
  * prototype shares: an order a chef sends appears here, and a confirmation made
  * here shows in the chef's history. Local and staging builds only.
  */
+/** Whether an order's day of the kind asked (delivery, placed, invoiced) is in the days. */
+function dayIn(order: { deliveryDate: string; sentAt: string; confirmedAt?: string }, kind: 'ordered' | 'invoiced' | undefined, days: { from?: string; to?: string }): boolean {
+  const day = kind === 'ordered' ? order.sentAt.slice(0, 10) : kind === 'invoiced' ? order.confirmedAt?.slice(0, 10) : order.deliveryDate
+  if (!days.from && !days.to) return true
+  return day !== undefined && (!days.from || day >= days.from) && (!days.to || day <= days.to)
+}
+
 export function createOfficePrototypeSource(
   datasetId: DatasetId,
   options: OfficePrototypeOptions,
@@ -405,8 +412,7 @@ export function createOfficePrototypeSource(
           .map(withLocation)
           .filter(
             (order) =>
-              (!days.from || order.deliveryDate >= days.from) &&
-              (!days.to || order.deliveryDate <= days.to) &&
+              dayIn(order, search.dateOf, days) &&
               (search.statuses.length === 0 || search.statuses.includes(order.status)) &&
               (!search.locationId || order.location.id === search.locationId) &&
               (!clientPlaces || clientPlaces.has(order.location.id)) &&

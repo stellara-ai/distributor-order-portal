@@ -71,7 +71,8 @@ export function useOrderFinder(today: () => string | undefined) {
     const list: { label: string; without: OrderSearch }[] = []
     if (now.range) {
       const label = now.range === 'custom' ? (now.from && now.to ? `${format.day(now.from)} – ${format.day(now.to)}` : now.from ? t('find.fromDay', { day: format.day(now.from) }) : now.to ? t('find.untilDay', { day: format.day(now.to) }) : '') || rangeWords.custom() : rangeWords[now.range]()
-      list.push({ label, without: without((next) => { delete next.range; delete next.from; delete next.to }) })
+      const said = now.dateOf ? t('find.dateOfChip', { kind: (now.dateOf === 'ordered' ? t('find.dateKinds.ordered') : t('find.dateKinds.invoiced')), days: label }) : label
+      list.push({ label: said, without: without((next) => { delete next.range; delete next.from; delete next.to; delete next.dateOf }) })
     }
     for (const status of now.statuses) list.push({ label: statusWords[status](), without: without((next) => (next.statuses = next.statuses.filter((item) => item !== status))) })
     const client = clients.value.find((item) => item.id === now.clientId)

@@ -49,6 +49,7 @@ async function invoicesOf(search: OrderSearch, today: IsoDate): Promise<Kept[]> 
     p_descending: search.descending,
     p_limit: EXPORT_LIMIT,
     p_offset: 0,
+    p_date_of: search.dateOf ?? 'delivery',
   })
   if (answer.error) throw new Error(`Searching the orders failed: ${answer.error.code}`)
   const references = found.parse(answer.data).map((row) => row.reference)

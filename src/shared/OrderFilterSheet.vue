@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { type DayRange, dayRanges, type OrderSearch, type SearchSort, searchSorts, type SearchStatus, searchStatuses } from '@core/orderSearch'
+import { type DateKind, dateKinds, type DayRange, dayRanges, type OrderSearch, type SearchSort, searchSorts, type SearchStatus, searchStatuses } from '@core/orderSearch'
 import AppIcon from './AppIcon.vue'
 import DateSheet from './DateSheet.vue'
 import { useFormat } from './format'
@@ -61,6 +61,17 @@ const rangeWords: Record<DayRange, () => string> = {
   lastMonth: () => t('find.ranges.lastMonth'),
   custom: () => t('find.ranges.custom'),
 }
+const kindWords: Record<DateKind, () => string> = {
+  delivery: () => t('find.dateKinds.delivery'),
+  ordered: () => t('find.dateKinds.ordered'),
+  invoiced: () => t('find.dateKinds.invoiced'),
+}
+function pickKind(kind: DateKind) {
+  const next: OrderSearch = { ...draft.value }
+  if (kind === 'delivery') delete next.dateOf
+  else next.dateOf = kind
+  draft.value = next
+}
 const statusWords: Record<SearchStatus, () => string> = {
   sent: () => (props.simple ? t('find.statuses.sentCustomer') : t('find.statuses.sent')),
   confirmed: () => t('find.statuses.confirmed'),
@@ -104,6 +115,7 @@ function clear() {
 function apply() {
   const words = draft.value.words?.trim()
   const next: OrderSearch = { ...draft.value }
+  if (!next.range) delete next.dateOf
   if (words) next.words = words
   else delete next.words
   draft.value = next
@@ -131,7 +143,12 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         />
       </label>
       <fieldset>
-        <legend class="quiet-label mb-2">{{ t('find.delivery') }}</legend>
+        <legend class="quiet-label mb-2">{{ t('find.dateOf') }}</legend>
+        <div class="mb-3 flex flex-wrap gap-2">
+          <button v-for="kind in dateKinds" :key="kind" type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip((draft.dateOf ?? 'delivery') === kind)" :aria-pressed="(draft.dateOf ?? 'delivery') === kind" @click="pickKind(kind)">
+            {{ kindWords[kind]() }}
+          </button>
+        </div>
         <div class="flex flex-wrap gap-2">
           <button v-for="range in dayRanges" :key="range" type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(draft.range === range)" :aria-pressed="draft.range === range" @click="pickRange(range)">
             {{ rangeWords[range]() }}

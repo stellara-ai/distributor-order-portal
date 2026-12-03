@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { daysOf, filtersOn, literal, queryOf, searchFrom } from '../orderSearch.ts'
+import { daysOf, filtersOn, literal, matchesSearch, queryOf, searchFrom } from '../orderSearch.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 
@@ -56,5 +56,35 @@ describe('the rest', () => {
   })
   it('matches typed words literally', () => {
     expect(literal('50%_off\\')).toBe('50\\%\\_off\\\\')
+  })
+})
+
+describe('a customer’s own search', () => {
+  const order = { reference: '1052', deliveryDate: '2026-12-03', status: 'confirmed', lines: [{ name: { en: 'Roma tomatoes', es: 'Tomates roma' } }], requests: [{ text: 'Café molido' }] }
+  const asked = (query: Record<string, string>) => searchFrom(query)
+  it('finds by number, product in either language without accents, or a request', () => {
+    expect(matchesSearch(order, asked({ q: '105' }), '2026-12-03')).toBe(true)
+    expect(matchesSearch(order, asked({ q: 'tomates' }), '2026-12-03')).toBe(true)
+    expect(matchesSearch(order, asked({ q: 'cafe' }), '2026-12-03')).toBe(true)
+    expect(matchesSearch(order, asked({ q: 'milk' }), '2026-12-03')).toBe(false)
+  })
+  it('keeps to the days and statuses asked', () => {
+    expect(matchesSearch(order, asked({ range: 'today', status: 'confirmed' }), '2026-12-03')).toBe(true)
+    expect(matchesSearch(order, asked({ range: 'lastWeek' }), '2026-12-03')).toBe(false)
+    expect(matchesSearch(order, asked({ status: 'delivered' }), '2026-12-03')).toBe(false)
+  })
+})
+
+describe('searching by which day', () => {
+  it('keeps the kind of day in the address only with a range', () => {
+    expect(searchFrom({ range: 'thisWeek', on: 'invoiced' })).toMatchObject({ range: 'thisWeek', dateOf: 'invoiced' })
+    expect(searchFrom({ on: 'invoiced' })).not.toHaveProperty('dateOf')
+    expect(queryOf(searchFrom({ range: 'today', on: 'ordered' }))).toEqual({ range: 'today', on: 'ordered' })
+  })
+  it('matches a customer’s order by the day it was placed or invoiced, and leaves out one not invoiced yet', () => {
+    const order = { reference: '1052', deliveryDate: '2026-12-05', sentAt: '2026-12-03T14:00:00Z', status: 'sent', lines: [] }
+    expect(matchesSearch(order, searchFrom({ range: 'today', on: 'ordered' }), '2026-12-03')).toBe(true)
+    expect(matchesSearch(order, searchFrom({ range: 'today' }), '2026-12-03')).toBe(false)
+    expect(matchesSearch(order, searchFrom({ range: 'today', on: 'invoiced' }), '2026-12-03')).toBe(false)
   })
 })
