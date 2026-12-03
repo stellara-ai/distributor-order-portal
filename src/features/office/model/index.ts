@@ -1,3 +1,4 @@
+import type { CorrectionMethod } from '@core/order'
 import type { Permission } from '@core/permissions'
 import type { ContactDetails } from '@core/contacts'
 import type { IsoDate, Weekday } from '@core/ordering'
@@ -32,4 +33,6 @@ export interface OfficeSession {
   deliveryWeekdays: Weekday[]
   /** What the person may do here; the screens show only that, and the server checks again. */
   permissions: Permission[]
+  /** How the business corrects an issued invoice: one way, or asked each time. */
+  correctionMethod: CorrectionMethod | 'ask'
 }

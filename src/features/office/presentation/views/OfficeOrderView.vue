@@ -14,14 +14,17 @@ import { filterIn, filterOrders, isLate, nextToConfirm, sortOrders } from '../co
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import CancelOrderSheet from '../components/CancelOrderSheet.vue'
+import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
+import { useInvoiceCorrection } from './useInvoiceCorrection'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
+import type { CorrectionMethod } from '@core/order'
 import { queryOf } from '@core/orderSearch'
 import FilteredStrip from '../components/FilteredStrip.vue'
 
@@ -96,6 +99,14 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 const photos = useLinePhotos()
 
 const cancelSheet = useTemplateRef('cancelSheet')
+// Correcting its invoice: the sheet asks why (and how, when the business asks each time); the bar reissues it.
+const correction = useInvoiceCorrection()
+const correctSheet = useTemplateRef('correctSheet')
+/** The invoice's number, when it is ready and the person may correct it. */
+const correctable = computed(() => (office.may.value.invoice && invoice.state.value?.kind === 'ready' ? invoice.state.value.number : undefined))
+async function correctIt(reason: string, method: CorrectionMethod) {
+  if (order.value && (await correction.correct(order.value, reason, method))) correctSheet.value?.close()
+}
 async function cancelIt(reason: string) {
   if (order.value && (await office.cancelOrder(order.value, reason))) cancelSheet.value?.close()
 }
@@ -124,6 +135,8 @@ async function cancelIt(reason: string) {
             :editing="editing"
             @move="active && office.moveDay(item, $event)"
             @cancel="active && cancelSheet?.open()"
+            :correctable="correctable"
+            @correct="active && correctSheet?.open()"
           />
         </template>
       </SwipePager>
@@ -150,12 +163,23 @@ async function cancelIt(reason: string) {
           @answer="office.answerCancel(order, $event)"
           @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
           @retry-invoice="invoice.retry"
+          :reissue="{ busy: correction.reissuing.value, failed: correction.reissueFailed.value }"
+          @reissue="correction.reissue(order)"
         />
       </SettlingBar>
     </template>
     <template v-else-if="barLoading" #bar>
       <SkeletonShapes shape="bar" />
     </template>
-    <CancelOrderSheet v-if="order" ref="cancelSheet" :reference="order.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
+    <CancelOrderSheet v-if="order" ref="cancelSheet" :voids="correctable" :reference="order.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
+    <CorrectInvoiceSheet
+      v-if="order && correctable"
+      ref="correctSheet"
+      :number="correctable"
+      :method="correction.method.value"
+      :busy="correction.correctingBusy.value"
+      :error="correction.correctFailed.value ? t('office.correction.failed') : undefined"
+      @correct="correctIt"
+    />
   </OfficeLayout>
 </template>

@@ -510,6 +510,7 @@
     "businessCancel": {
       "title": "¿Cancelar el pedido {reference}?",
       "body": "Se le avisa al cliente y al chofer, con el motivo.",
+      "bodyVoids": "La factura {number} se anula con el motivo. Se avisa al cliente y al repartidor.",
       "reason": "Motivo",
       "reasons": {
         "stock": "Sin existencias",
@@ -520,6 +521,32 @@
       "confirm": "Cancelar pedido",
       "keep": "Mantener pedido",
       "failed": "No se canceló. Intente de nuevo."
+    },
+    "correction": {
+      "open": "Corregir factura {number}",
+      "title": "¿Corregir factura {number}?",
+      "how": "Cómo",
+      "voidReplace": "Anular y reemplazar",
+      "revise": "Revisar",
+      "reason": "Qué está mal",
+      "reasons": {
+        "price": "Precio mal",
+        "quantity": "Cantidad mal",
+        "product": "Producto mal"
+      },
+      "needReason": "Diga qué está mal.",
+      "willVoid": "La factura {number} se anula ahora. Corrija el pedido y emita una nueva.",
+      "willRevise": "La factura {number} sigue igual hasta emitir la revisada. Corrija el pedido primero.",
+      "start": "Corregir",
+      "back": "Dejarla",
+      "failed": "No se inició. Inténtelo de nuevo.",
+      "banner": "Corrigiendo factura {number}",
+      "hint": "Corrija las líneas y emita la factura.",
+      "needsPrice": "Toda línea necesita precio.",
+      "issueNew": "Emitir nueva factura",
+      "issueRevised": "Emitir factura {number} revisada",
+      "issuing": "Emitiendo…",
+      "issueFailed": "No se emitió. Inténtelo de nuevo."
     }
   },
   "prototype": {

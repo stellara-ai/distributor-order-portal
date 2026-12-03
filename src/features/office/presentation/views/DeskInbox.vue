@@ -5,11 +5,13 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import type { CorrectionMethod } from '@core/order'
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
 import BatchSummary from '../components/BatchSummary.vue'
 import CancelOrderSheet from '../components/CancelOrderSheet.vue'
+import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import ExportSheet from '../components/ExportSheet.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterIn, filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
@@ -28,6 +30,7 @@ import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
 import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
+import { useInvoiceCorrection } from './useInvoiceCorrection'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
@@ -156,6 +159,14 @@ async function confirm(reference: string) {
 
 /** The order may leave this view with its new day: the keyboard goes on from the row then open. */
 const cancelSheet = useTemplateRef('cancelSheet')
+// Correcting its invoice: the sheet asks why (and how, when the business asks each time); the bar reissues it.
+const correction = useInvoiceCorrection()
+const correctSheet = useTemplateRef('correctSheet')
+/** The invoice's number, when it is ready and the person may correct it. */
+const correctable = computed(() => (office.may.value.invoice && invoice.state.value?.kind === 'ready' ? invoice.state.value.number : undefined))
+async function correctIt(reason: string, method: CorrectionMethod) {
+  if (selected.value && (await correction.correct(selected.value, reason, method))) correctSheet.value?.close()
+}
 async function cancelIt(reason: string) {
   if (selected.value && (await office.cancelOrder(selected.value, reason))) cancelSheet.value?.close()
 }
@@ -341,6 +352,8 @@ const photos = useLinePhotos()
             :editing="editing"
             @move="moveDay(selected, $event)"
             @cancel="cancelSheet?.open()"
+            :correctable="correctable"
+            @correct="correctSheet?.open()"
           />
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
@@ -364,6 +377,8 @@ const photos = useLinePhotos()
             @undo="undo(selected)"
             @print="printing?.press()"
             @retry-invoice="invoice.retry"
+          :reissue="{ busy: correction.reissuing.value, failed: correction.reissueFailed.value }"
+          @reissue="correction.reissue(selected)"
           />
           <InvoicePrinting
             v-if="invoice.state.value?.kind === 'ready'"
@@ -378,6 +393,15 @@ const photos = useLinePhotos()
     </div>
     <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch" />
-    <CancelOrderSheet v-if="selected" ref="cancelSheet" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
+    <CancelOrderSheet v-if="selected" ref="cancelSheet" :voids="correctable" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
+    <CorrectInvoiceSheet
+      v-if="selected && correctable"
+      ref="correctSheet"
+      :number="correctable"
+      :method="correction.method.value"
+      :busy="correction.correctingBusy.value"
+      :error="correction.correctFailed.value ? t('office.correction.failed') : undefined"
+      @correct="correctIt"
+    />
   </OfficeLayout>
 </template>

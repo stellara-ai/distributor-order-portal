@@ -12,6 +12,7 @@ import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 import type { OfficeOrder } from '../../model'
 import type { InvoiceState } from '../../model/invoice'
 import CancelQuestion from './CancelQuestion.vue'
+import CorrectionBar from './CorrectionBar.vue'
 import InvoiceActions from './InvoiceActions.vue'
 import { needsALook, needsPrice } from './inbox'
 import OfficeStatusChip from './OfficeStatusChip.vue'
@@ -44,8 +45,10 @@ const props = defineProps<{
   invoice?: InvoiceState
   /** The office's view the order was opened from, kept through signing so the way back returns to it. */
   view?: string
+  /** Issuing a corrected invoice: under way, or failed. */
+  reissue?: { busy: boolean; failed: boolean }
 }>()
-const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: []; print: [url: string]; retryInvoice: [] }>()
+const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: []; print: [url: string]; retryInvoice: []; reissue: [] }>()
 
 const { t } = useI18n()
 const question = useTemplateRef('question')
@@ -54,6 +57,8 @@ const withoutPrice = useTemplateRef('withoutPrice')
 const undoable = useUndoWindow(() => props.order)
 
 const asked = computed(() => cancelAsked(props.order))
+/** Its invoice is being corrected: issuing it again is the one way on. */
+const corrected = computed(() => (props.order.correcting ? { ...props.order, correcting: props.order.correcting } : undefined))
 const unpriced = computed(() => needsALook(props.order))
 const nothing = computed(() => !hasSomethingToInvoice(props.order))
 
@@ -136,6 +141,7 @@ const spoken = computed(() => (props.confirming || orderHasChanges(props.order) 
         <AppIcon name="chevron-right" class="-mr-1 ml-1 shrink-0" />
       </AsyncButton>
     </template>
+    <CorrectionBar v-else-if="corrected && may.invoice" :order="corrected" :busy="reissue?.busy ?? false" :failed="reissue?.failed ?? false" :disabled="disabled" @reissue="emit('reissue')" />
     <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable && may.edit">

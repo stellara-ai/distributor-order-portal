@@ -4,6 +4,7 @@ import { summarizeSentOrder } from '@core/ordering'
 import { cancelByBusiness, cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
+import type { CorrectionMethod } from '@core/order'
 import { RefusedError } from '@core/orderInput'
 import { type Permission, type ReadyRole, readyRoles } from '@core/permissions'
 import { type BrandImage, planChange, type SettingValues } from '@core/settings'
@@ -149,6 +150,23 @@ export function createOfficePrototypeSource(
     if (!order) throw new Error(`No order ${reference} in the prototype.`)
     assertSeen(order, revision)
     return saved(moveDelivery(order, day, { today, deliveryWeekdays: book.dataset.deliveryWeekdays, at: new Date().toISOString() }))
+  }
+
+  function correctIt(reference: string, revision: number, reason: string, method: CorrectionMethod = 'void_and_replace'): OfficeOrder {
+    const order = book.allOrders().find((item) => item.reference === reference)
+    if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    if (order.correcting) return withLocation(order)
+    assertSeen(order, revision)
+    return saved({ ...order, correcting: { invoiceId: `invoice-${reference}`, number: reference, method, reason }, revision: order.revision + 1 })
+  }
+
+  function reissueIt(reference: string, revision: number): OfficeOrder {
+    const order = book.allOrders().find((item) => item.reference === reference)
+    if (!order) throw new Error(`No order ${reference} in the prototype.`)
+    if (!order.correcting) return withLocation(order)
+    assertSeen(order, revision)
+    const { correcting: _done, ...reissued } = order
+    return saved({ ...reissued, revision: order.revision + 1 })
   }
 
   function saved(order: PastOrder): OfficeOrder {
@@ -388,7 +406,7 @@ export function createOfficePrototypeSource(
 
   return {
     key: `office-prototype-${datasetId}`,
-    getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin] })),
+    getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin], correctionMethod: 'ask' })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     // The demo saves a spreadsheet of its invented invoiced orders; it keeps no PDFs to put in a ZIP.
     exportInvoices: (kind, search, today, words) =>
@@ -435,6 +453,8 @@ export function createOfficePrototypeSource(
     addLine: (reference, revision, line) => call(() => add(reference, revision, line), 400),
     answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
     cancelOrder: (reference, revision, reason) => call(() => cancelItself(reference, revision, reason), 400),
+    correctInvoice: (reference, revision, reason, method) => call(() => correctIt(reference, revision, reason, method), 400),
+    reissueInvoice: (reference, revision) => call(() => reissueIt(reference, revision), 600),
     moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
     getInvoice: async (reference) => {
       await pause()

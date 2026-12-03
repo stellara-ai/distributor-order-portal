@@ -45,12 +45,14 @@ const props = defineProps<{
   records?: readonly HistoryRecord[]
   /** Its recorded steps are being read: the history waits for them, so no step appears on its own later. */
   historyLoading?: boolean
+  /** The person may correct its issued invoice: its number, when it has one. */
+  correctable?: string
   /** Each product's photo by its id, when the business shows them; none, and the lines have no photos. */
   photos?: Record<string, string>
   /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). */
   place?: { at: number; total: number }
 }>()
-const emit = defineEmits<{ move: [day: IsoDate]; cancel: [] }>()
+const emit = defineEmits<{ move: [day: IsoDate]; cancel: []; correct: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -61,9 +63,11 @@ const summary = computed(() => summarizeSentOrder(props.order))
 const flags = computed(() => orderFlags(props.order, props.today))
 const lang = computed(() => locale.value as AppLocale)
 /** Once its invoice is issued the order is locked: nothing on it opens, as the server refuses any change. */
-const editable = computed(() => props.editing.allowed && canChangeOrder(props.order) && !props.order.invoiced)
-/** The business may cancel a sent order itself; one the customer asked to cancel is answered above instead. */
-const cancelable = computed(() => props.editing.allowed && props.order.status === 'sent' && !props.order.invoiced && !cancelAsked(props.order))
+/** An invoiced order's lines change only while its invoice is being corrected. */
+const open = computed(() => !props.order.invoiced || props.order.correcting !== undefined)
+const editable = computed(() => props.editing.allowed && canChangeOrder(props.order) && open.value)
+/** The business may cancel an order itself, an invoiced one too (its invoice is voided); one the customer asked to cancel is answered above instead. */
+const cancelable = computed(() => props.editing.allowed && props.order.status !== 'canceled' && !cancelAsked(props.order))
 
 // Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
 const rows = computed<(EditorLine & { id: string; instead?: string; opens: boolean })[]>(() => {
@@ -95,7 +99,7 @@ const rows = computed<(EditorLine & { id: string; instead?: string; opens: boole
     ...row,
     instead: row.added?.substitutes && names.get(row.added.substitutes),
     // Before its invoice is issued, a line still without a price opens to price it, even after delivery.
-    opens: props.editing.allowed && !props.order.invoiced && (editable.value || canPriceLine(props.order, row)),
+    opens: props.editing.allowed && open.value && (editable.value || canPriceLine(props.order, row)),
   }))
 })
 
@@ -138,6 +142,10 @@ function rowKey(row: EditorLine): string {
     </header>
 
     <DeliveryNotice :order="order" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
+    <p v-if="order.correcting" class="mt-3 rounded-lg bg-waiting-tint px-3 py-2 [overflow-wrap:anywhere]" role="status">
+      <span class="font-semibold text-waiting">{{ t('office.correction.banner', { number: order.correcting.number }) }}</span>
+      <span class="text-muted">{{ t('order.summary.separator') }}{{ order.correcting.reason }}</span>
+    </p>
     <!-- One line, as on the client's screen: when it goes, red when late. The chef's note follows, before the lines: it may say where to deliver or what to substitute. -->
     <p class="mt-4 text-base max-sm:mt-2">
       <span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">{{ deliveryLabel }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span>
@@ -179,7 +187,10 @@ function rowKey(row: EditorLine): string {
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
-    <button v-if="cancelable" type="button" class="pressable mt-3 min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint" @click="emit('cancel')">
+    <button v-if="correctable && !order.correcting" type="button" class="pressable mt-3 min-h-11 w-full rounded-lg font-semibold text-brand-text active:bg-tap" @click="emit('correct')">
+      {{ t('office.correction.open', { number: correctable }) }}
+    </button>
+    <button v-if="cancelable" type="button" class="pressable mt-1 min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint" @click="emit('cancel')">
       {{ t('office.businessCancel.confirm') }}
     </button>
 

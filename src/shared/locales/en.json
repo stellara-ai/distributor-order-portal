@@ -510,6 +510,7 @@
     "businessCancel": {
       "title": "Cancel order {reference}?",
       "body": "The customer and the driver are told, with the reason.",
+      "bodyVoids": "Invoice {number} is voided, saying why. The customer and the driver are told.",
       "reason": "Reason",
       "reasons": {
         "stock": "Out of stock",
@@ -520,6 +521,32 @@
       "confirm": "Cancel order",
       "keep": "Keep order",
       "failed": "Not canceled. Try again."
+    },
+    "correction": {
+      "open": "Correct invoice {number}",
+      "title": "Correct invoice {number}?",
+      "how": "How",
+      "voidReplace": "Void and replace",
+      "revise": "Revise",
+      "reason": "What's wrong",
+      "reasons": {
+        "price": "Wrong price",
+        "quantity": "Wrong quantity",
+        "product": "Wrong product"
+      },
+      "needReason": "Say what's wrong.",
+      "willVoid": "Invoice {number} is voided now. Fix the order, then issue a new invoice.",
+      "willRevise": "Invoice {number} stays as it is until you issue the revised one. Fix the order first.",
+      "start": "Correct",
+      "back": "Keep it",
+      "failed": "Not started. Try again.",
+      "banner": "Correcting invoice {number}",
+      "hint": "Fix the lines, then issue the invoice.",
+      "needsPrice": "Every line needs a price first.",
+      "issueNew": "Issue new invoice",
+      "issueRevised": "Issue revised invoice {number}",
+      "issuing": "Issuing…",
+      "issueFailed": "Not issued. Try again."
     }
   },
   "prototype": {

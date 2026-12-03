@@ -4,6 +4,7 @@ import { computed, onScopeDispose, type Ref } from 'vue'
 
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
+import type { CorrectionMethod } from '@core/order'
 import type { IsoDate } from '@core/ordering'
 import type { ExportHeadings } from '@core/invoiceExport'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
@@ -180,6 +181,34 @@ export function useCancelOrder() {
       void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
+/** Never retried on its own; asking again for an order already being corrected changes nothing. */
+export function useCorrectInvoice() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, revision, reason, method }: { reference: string; revision: number; reason: string; method?: CorrectionMethod }) =>
+      source.correctInvoice(reference, revision, reason, method),
+    retry: 0,
+    onError: (error) => {
+      console.error('Correcting the invoice failed', error)
+      void queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] })
+    },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+/** Never retried on its own; reissuing an invoice already reissued changes nothing. */
+export function useReissueInvoice() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({ reference, revision }: { reference: string; revision: number }) => source.reissueInvoice(reference, revision),
+    retry: 0,
+    onError: (error) => console.error('Reissuing the invoice failed', error),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }
 
