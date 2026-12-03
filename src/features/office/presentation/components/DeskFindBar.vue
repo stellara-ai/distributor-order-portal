@@ -34,12 +34,12 @@ const button = 'raised pressable flex min-h-11 shrink-0 items-center gap-1.5 rou
 
 <template>
   <div class="flex min-w-0 items-center gap-2">
-    <SearchField v-model="typed" class="min-w-0 flex-1" :label="t('office.find.searchPlaceholder')" :placeholder="t('office.find.searchPlaceholder')" />
+    <SearchField v-model="typed" class="min-w-0 flex-1" :label="t('find.searchPlaceholder')" :placeholder="t('find.searchPlaceholder')" />
     <button type="button" :class="button" aria-haspopup="dialog" @click="emit('filters')">
-      <AppIcon name="filter" :size="20" />{{ filters > 0 ? t('office.find.filtersOn', { n: filters }) : t('office.find.filters') }}
+      <AppIcon name="filter" :size="20" />{{ filters > 0 ? t('find.filtersOn', { n: filters }) : t('find.filters') }}
     </button>
     <button v-if="exportable" type="button" :class="button" aria-haspopup="dialog" @click="emit('export')">
-      <AppIcon name="download" :size="20" />{{ t('office.find.export') }}
+      <AppIcon name="download" :size="20" />{{ t('find.export') }}
     </button>
   </div>
 </template>

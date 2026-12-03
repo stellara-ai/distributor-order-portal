@@ -3,10 +3,10 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { type DayRange, dayRanges, type OrderSearch, type SearchSort, searchSorts, type SearchStatus, searchStatuses } from '@core/orderSearch'
-import AppIcon from '@/shared/AppIcon.vue'
-import DateSheet from '@/shared/DateSheet.vue'
-import { useFormat } from '@/shared/format'
-import SheetDialog from '@/shared/SheetDialog.vue'
+import AppIcon from './AppIcon.vue'
+import DateSheet from './DateSheet.vue'
+import { useFormat } from './format'
+import SheetDialog from './SheetDialog.vue'
 
 /**
  * The filters of the office's order search, in the one sheet (from the bottom on a phone, a
@@ -17,6 +17,10 @@ import SheetDialog from '@/shared/SheetDialog.vue'
 const props = defineProps<{
   /** Today where the business is: the calendar opens on it. */
   today: string
+  /** Days and status only (a customer's own orders): no client, location, route or sort, and a sent order is "Sent". */
+  simple?: boolean
+  /** Asks for words too, at the top (where no search field of its own sits beside the list). */
+  withWords?: boolean
   clients: readonly { id: string; name: string }[]
   locations: readonly { id: string; name: string; clientName: string }[]
   routes: readonly { id: string; name: string }[]
@@ -49,25 +53,25 @@ function open(search: OrderSearch) {
 defineExpose({ open, close: () => sheet.value?.close() })
 
 const rangeWords: Record<DayRange, () => string> = {
-  today: () => t('office.find.ranges.today'),
-  tomorrow: () => t('office.find.ranges.tomorrow'),
-  thisWeek: () => t('office.find.ranges.thisWeek'),
-  lastWeek: () => t('office.find.ranges.lastWeek'),
-  thisMonth: () => t('office.find.ranges.thisMonth'),
-  lastMonth: () => t('office.find.ranges.lastMonth'),
-  custom: () => t('office.find.ranges.custom'),
+  today: () => t('find.ranges.today'),
+  tomorrow: () => t('find.ranges.tomorrow'),
+  thisWeek: () => t('find.ranges.thisWeek'),
+  lastWeek: () => t('find.ranges.lastWeek'),
+  thisMonth: () => t('find.ranges.thisMonth'),
+  lastMonth: () => t('find.ranges.lastMonth'),
+  custom: () => t('find.ranges.custom'),
 }
 const statusWords: Record<SearchStatus, () => string> = {
-  sent: () => t('office.find.statuses.sent'),
-  confirmed: () => t('office.find.statuses.confirmed'),
-  delivered: () => t('office.find.statuses.delivered'),
-  canceled: () => t('office.find.statuses.canceled'),
+  sent: () => (props.simple ? t('find.statuses.sentCustomer') : t('find.statuses.sent')),
+  confirmed: () => t('find.statuses.confirmed'),
+  delivered: () => t('find.statuses.delivered'),
+  canceled: () => t('find.statuses.canceled'),
 }
 const sortWords: Record<SearchSort, () => string> = {
-  delivery: () => t('office.find.sorts.delivery'),
-  sent: () => t('office.find.sorts.sent'),
-  reference: () => t('office.find.sorts.reference'),
-  client: () => t('office.find.sorts.client'),
+  delivery: () => t('find.sorts.delivery'),
+  sent: () => t('find.sorts.sent'),
+  reference: () => t('find.sorts.reference'),
+  client: () => t('find.sorts.client'),
 }
 
 /** A chosen client narrows the locations to its own. */
@@ -98,6 +102,11 @@ function clear() {
   draft.value = { ...(draft.value.words ? { words: draft.value.words } : {}), statuses: [], sort: 'delivery', descending: true }
 }
 function apply() {
+  const words = draft.value.words?.trim()
+  const next: OrderSearch = { ...draft.value }
+  if (words) next.words = words
+  else delete next.words
+  draft.value = next
   emit('apply', draft.value)
   sheet.value?.close()
 }
@@ -107,10 +116,22 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="t('office.find.filters')">
+  <SheetDialog ref="sheet" :title="t('find.filters')">
     <div class="space-y-5 px-4 pt-4" data-vaul-no-drag>
+      <label v-if="withWords" class="block">
+        <span class="quiet-label">{{ t('find.wordsLabel') }}</span>
+        <input
+          :value="draft.words ?? ''"
+          type="search"
+          enterkeyhint="search"
+          autocomplete="off"
+          maxlength="80"
+          :class="field"
+          @input="draft = { ...draft, words: ($event.target as HTMLInputElement).value }"
+        />
+      </label>
       <fieldset>
-        <legend class="quiet-label mb-2">{{ t('office.find.delivery') }}</legend>
+        <legend class="quiet-label mb-2">{{ t('find.delivery') }}</legend>
         <div class="flex flex-wrap gap-2">
           <button v-for="range in dayRanges" :key="range" type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(draft.range === range)" :aria-pressed="draft.range === range" @click="pickRange(range)">
             {{ rangeWords[range]() }}
@@ -119,9 +140,9 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         <!-- The app's own calendar, not the browser's date field: the same on every phone, never blank. -->
         <div v-if="draft.range === 'custom'" class="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-edge">
           <button v-for="end in (['from', 'to'] as const)" :key="end" type="button" class="pressable flex min-h-12 w-full items-center justify-between gap-3 px-3 text-left active:bg-tap" @click="openDay(end)">
-            <span class="quiet-label">{{ end === 'from' ? t('office.find.from') : t('office.find.to') }}</span>
+            <span class="quiet-label">{{ end === 'from' ? t('find.from') : t('find.to') }}</span>
             <span class="flex items-center gap-1 font-semibold">
-              <span :class="draft[end] ? '' : 'text-muted'">{{ draft[end] ? format.day(draft[end]) : t('office.find.anyDay') }}</span>
+              <span :class="draft[end] ? '' : 'text-muted'">{{ draft[end] ? format.day(draft[end]) : t('find.anyDay') }}</span>
               <AppIcon name="chevron-right" :size="18" class="text-muted" />
             </span>
           </button>
@@ -129,7 +150,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       </fieldset>
 
       <fieldset>
-        <legend class="quiet-label mb-2">{{ t('office.find.status') }}</legend>
+        <legend class="quiet-label mb-2">{{ t('find.status') }}</legend>
         <div class="flex flex-wrap gap-2">
           <button v-for="status in searchStatuses" :key="status" type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(draft.statuses.includes(status))" :aria-pressed="draft.statuses.includes(status)" @click="flipStatus(status)">
             {{ statusWords[status]() }}
@@ -137,49 +158,49 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         </div>
       </fieldset>
 
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div v-if="!simple" class="grid gap-4 sm:grid-cols-2">
         <label class="block">
-          <span class="quiet-label">{{ t('office.find.client') }}</span>
+          <span class="quiet-label">{{ t('find.client') }}</span>
           <select :value="draft.clientId ?? ''" :class="field" @change="setPick('clientId', ($event.target as HTMLSelectElement).value)">
-            <option value="">{{ t('office.find.anyClient') }}</option>
+            <option value="">{{ t('find.anyClient') }}</option>
             <option v-for="client in clients" :key="client.id" :value="client.id">{{ client.name }}</option>
           </select>
         </label>
         <label class="block">
-          <span class="quiet-label">{{ t('office.find.location') }}</span>
+          <span class="quiet-label">{{ t('find.location') }}</span>
           <select :value="draft.locationId ?? ''" :class="field" @change="setPick('locationId', ($event.target as HTMLSelectElement).value)">
-            <option value="">{{ t('office.find.anyLocation') }}</option>
+            <option value="">{{ t('find.anyLocation') }}</option>
             <option v-for="place in places" :key="place.id" :value="place.id">{{ place.name }}{{ clientName ? '' : ` · ${place.clientName}` }}</option>
           </select>
         </label>
         <label v-if="routes.length > 0" class="block">
-          <span class="quiet-label">{{ t('office.find.route') }}</span>
+          <span class="quiet-label">{{ t('find.route') }}</span>
           <select :value="draft.routeId ?? ''" :class="field" @change="setPick('routeId', ($event.target as HTMLSelectElement).value)">
-            <option value="">{{ t('office.find.anyRoute') }}</option>
+            <option value="">{{ t('find.anyRoute') }}</option>
             <option v-for="route in routes" :key="route.id" :value="route.id">{{ route.name }}</option>
           </select>
         </label>
         <label class="block">
-          <span class="quiet-label">{{ t('office.find.sort') }}</span>
+          <span class="quiet-label">{{ t('find.sort') }}</span>
           <select v-model="draft.sort" :class="field">
             <option v-for="sort in searchSorts" :key="sort" :value="sort">{{ sortWords[sort]() }}</option>
           </select>
         </label>
       </div>
-      <div class="flex gap-2">
-        <button type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(draft.descending)" :aria-pressed="draft.descending" @click="draft.descending = true">{{ t('office.find.newestFirst') }}</button>
-        <button type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(!draft.descending)" :aria-pressed="!draft.descending" @click="draft.descending = false">{{ t('office.find.oldestFirst') }}</button>
+      <div v-if="!simple" class="flex gap-2">
+        <button type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(draft.descending)" :aria-pressed="draft.descending" @click="draft.descending = true">{{ t('find.newestFirst') }}</button>
+        <button type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(!draft.descending)" :aria-pressed="!draft.descending" @click="draft.descending = false">{{ t('find.oldestFirst') }}</button>
       </div>
 
       <div class="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-line bg-ground px-4 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
-        <button type="button" class="raised pressable min-h-12 rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press" @click="apply">{{ t('office.find.apply') }}</button>
-        <button type="button" class="pressable min-h-11 rounded-lg font-semibold text-brand-text" @click="clear">{{ t('office.find.clear') }}</button>
+        <button type="button" class="raised pressable min-h-12 rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press" @click="apply">{{ t('find.apply') }}</button>
+        <button type="button" class="pressable min-h-11 rounded-lg font-semibold text-brand-text" @click="clear">{{ t('find.clear') }}</button>
       </div>
     </div>
   </SheetDialog>
   <DateSheet
     ref="daySheet"
-    :title="choosing === 'from' ? t('office.find.from') : t('office.find.to')"
+    :title="choosing === 'from' ? t('find.from') : t('find.to')"
     :chosen="draft[choosing] ?? today"
     :today="today"
     :earliest="shiftYears(today, -2)"

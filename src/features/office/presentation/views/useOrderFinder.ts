@@ -45,19 +45,19 @@ export function useOrderFinder(today: () => string | undefined) {
   const routes = computed(() => (routesRead.data.value?.routes ?? []).map(({ id, name }) => ({ id, name })))
 
   const rangeWords: Record<DayRange, () => string> = {
-    today: () => t('office.find.ranges.today'),
-    tomorrow: () => t('office.find.ranges.tomorrow'),
-    thisWeek: () => t('office.find.ranges.thisWeek'),
-    lastWeek: () => t('office.find.ranges.lastWeek'),
-    thisMonth: () => t('office.find.ranges.thisMonth'),
-    lastMonth: () => t('office.find.ranges.lastMonth'),
-    custom: () => t('office.find.ranges.custom'),
+    today: () => t('find.ranges.today'),
+    tomorrow: () => t('find.ranges.tomorrow'),
+    thisWeek: () => t('find.ranges.thisWeek'),
+    lastWeek: () => t('find.ranges.lastWeek'),
+    thisMonth: () => t('find.ranges.thisMonth'),
+    lastMonth: () => t('find.ranges.lastMonth'),
+    custom: () => t('find.ranges.custom'),
   }
   const statusWords: Record<SearchStatus, () => string> = {
-    sent: () => t('office.find.statuses.sent'),
-    confirmed: () => t('office.find.statuses.confirmed'),
-    delivered: () => t('office.find.statuses.delivered'),
-    canceled: () => t('office.find.statuses.canceled'),
+    sent: () => t('find.statuses.sent'),
+    confirmed: () => t('find.statuses.confirmed'),
+    delivered: () => t('find.statuses.delivered'),
+    canceled: () => t('find.statuses.canceled'),
   }
 
   /** Each filter on, said in words, with the search it leaves when taken off. */
@@ -70,16 +70,16 @@ export function useOrderFinder(today: () => string | undefined) {
     }
     const list: { label: string; without: OrderSearch }[] = []
     if (now.range) {
-      const label = now.range === 'custom' ? (now.from && now.to ? `${format.day(now.from)} – ${format.day(now.to)}` : now.from ? t('office.find.fromDay', { day: format.day(now.from) }) : now.to ? t('office.find.untilDay', { day: format.day(now.to) }) : '') || rangeWords.custom() : rangeWords[now.range]()
+      const label = now.range === 'custom' ? (now.from && now.to ? `${format.day(now.from)} – ${format.day(now.to)}` : now.from ? t('find.fromDay', { day: format.day(now.from) }) : now.to ? t('find.untilDay', { day: format.day(now.to) }) : '') || rangeWords.custom() : rangeWords[now.range]()
       list.push({ label, without: without((next) => { delete next.range; delete next.from; delete next.to }) })
     }
     for (const status of now.statuses) list.push({ label: statusWords[status](), without: without((next) => (next.statuses = next.statuses.filter((item) => item !== status))) })
     const client = clients.value.find((item) => item.id === now.clientId)
-    if (now.clientId) list.push({ label: client?.name ?? t('office.find.client'), without: without((next) => { delete next.clientId; delete next.locationId }) })
+    if (now.clientId) list.push({ label: client?.name ?? t('find.client'), without: without((next) => { delete next.clientId; delete next.locationId }) })
     const place = locations.value.find((item) => item.id === now.locationId)
-    if (now.locationId) list.push({ label: place?.name ?? t('office.find.location'), without: without((next) => delete next.locationId) })
+    if (now.locationId) list.push({ label: place?.name ?? t('find.location'), without: without((next) => delete next.locationId) })
     const path = routes.value.find((item) => item.id === now.routeId)
-    if (now.routeId) list.push({ label: path?.name ?? t('office.find.route'), without: without((next) => delete next.routeId) })
+    if (now.routeId) list.push({ label: path?.name ?? t('find.route'), without: without((next) => delete next.routeId) })
     return list
   })
 
@@ -88,8 +88,8 @@ export function useOrderFinder(today: () => string | undefined) {
   /** "Delivery day, newest first". */
   const sortLine = computed(() => {
     const { sort, descending } = search.value
-    const names = { delivery: t('office.find.sorts.delivery'), sent: t('office.find.sorts.sent'), reference: t('office.find.sorts.reference'), client: t('office.find.sorts.client') }
-    return t('office.find.sortLine', { sort: names[sort], direction: descending ? t('office.find.newest') : t('office.find.oldest') })
+    const names = { delivery: t('find.sorts.delivery'), sent: t('find.sorts.sent'), reference: t('find.sorts.reference'), client: t('find.sorts.client') }
+    return t('find.sortLine', { sort: names[sort], direction: descending ? t('find.newest') : t('find.oldest') })
   })
 
   /** The next page as the end of the list comes into view: watch the returned element. */
@@ -111,9 +111,9 @@ export function useOrderFinder(today: () => string | undefined) {
     const day = today()
     if (exported.isPending.value || !day) return
     const words = {
-      number: t('office.find.columns.number'), date: t('office.find.columns.date'), delivery: t('office.find.columns.delivery'), client: t('office.find.columns.client'),
-      location: t('office.find.columns.location'), order: t('office.find.columns.order'), total: t('office.find.columns.total'), status: t('office.find.columns.status'),
-      signed: t('office.find.columns.signed'), issued: t('office.find.columns.issued'), void: t('office.find.columns.void'), yes: t('office.find.columns.yes'), no: t('office.find.columns.no'),
+      number: t('find.columns.number'), date: t('find.columns.date'), delivery: t('find.columns.delivery'), client: t('find.columns.client'),
+      location: t('find.columns.location'), order: t('find.columns.order'), total: t('find.columns.total'), status: t('find.columns.status'),
+      signed: t('find.columns.signed'), issued: t('find.columns.issued'), void: t('find.columns.void'), yes: t('find.columns.yes'), no: t('find.columns.no'),
     }
     exported.mutate({ kind, search: search.value, today: day, words })
   }

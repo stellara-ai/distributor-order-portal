@@ -49,15 +49,15 @@ function choose(reference: string) {
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="t('office.find.search')" search>
+  <SheetDialog ref="sheet" :title="t('find.search')" search>
     <template #pinned>
       <div class="px-4 pt-1 pb-3">
-        <SearchField ref="field" v-model="typed" :label="t('office.find.searchPlaceholder')" :placeholder="t('office.find.searchPlaceholder')" />
+        <SearchField ref="field" v-model="typed" :label="t('find.searchPlaceholder')" :placeholder="t('find.searchPlaceholder')" />
       </div>
     </template>
     <p v-if="typed.trim() && !searching && orders.length === 0" class="min-h-40 px-4 py-8 text-center text-muted [overflow-wrap:anywhere]" role="status">{{ t('order.noMatches', { query: typed.trim() }) }}</p>
     <div v-else class="px-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-      <p v-if="matches !== undefined" class="tabular px-2 pb-2 text-sm text-muted" aria-live="polite">{{ t('office.find.matches', matches) }}</p>
+      <p v-if="matches !== undefined" class="tabular px-2 pb-2 text-sm text-muted" aria-live="polite">{{ t('find.matches', matches) }}</p>
       <OrderRows :orders="orders" :today="today" :delivery-label="deliveryLabel" :href="href" @open="choose" />
     </div>
   </SheetDialog>

@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
-import { useFormat } from '@/shared/format'
 import { invoiceLinkState } from '@/shared/invoiceLink'
 import { useDesk } from '@/shared/useDesk'
 import { useHistoryQuery, useInvoiceLinkQuery, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
@@ -12,6 +11,7 @@ import type { PastOrder } from '../../model'
 import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
+import HistorySearchBar from '../components/HistorySearchBar.vue'
 import HistoryTabs from '../components/HistoryTabs.vue'
 import { useRegion } from '@/shared/region'
 import RegionNotice from '@/shared/RegionNotice.vue'
@@ -24,6 +24,9 @@ import { useSendState } from './sendState'
 import { useAskedOrder, useStillShown } from './useAskedOrder'
 import { useCancelRequest } from './useCancelRequest'
 import { useHistoryKeys } from './useHistoryKeys'
+import { useHistorySearch } from './useHistorySearch'
+import { useProductPhotos } from './useProductPhotos'
+import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
 import { useListBefore } from './useListBefore'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
@@ -31,7 +34,6 @@ import { useReload } from './useReload'
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const format = useFormat()
 const order = useOrder()
 const retry = useReload()
 const cancel = useCancelRequest(order)
@@ -80,23 +82,16 @@ const view = computed<'upcoming' | 'past'>({
   set: (next) => void router.replace({ query: { ...route.query, view: next, order: undefined } }),
 })
 
-/** The tab's orders under their headings: by day while they are coming, by month afterwards. */
-const groups = computed(() =>
-  view.value === 'upcoming'
-    ? (split.value?.upcomingDays ?? []).map((group) => ({ key: group.day, heading: format.day(group.day), orders: group.orders }))
-    : (split.value?.pastMonths ?? []).map((group) => ({ key: group.month, heading: format.month(group.month), orders: group.orders })),
-)
+const finding = useHistorySearch(orders, today)
+const filterSheet = useTemplateRef('filterSheet')
+
+const groups = finding.shown(split, view)
 
 // On a desk the open order lives in the address too, so a refresh keeps it; it starts on the tab's first.
 const selected = computed<PastOrder | undefined>(() => asked.value ?? groups.value[0]?.orders[0])
 const headingId = useId()
 
-const photos = computed(() => {
-  const found = new Map<string, string>()
-  if (!order.showPhotos.value) return found
-  for (const [id, product] of order.productsById.value) if (product.photo) found.set(id, product.photo)
-  return found
-})
+const photos = useProductPhotos(order)
 
 function openOrder(past: PastOrder) {
   if (desk.value) void router.replace({ query: { ...route.query, view: view.value, order: past.reference } })
@@ -162,8 +157,10 @@ function apply(past: PastOrder) {
     <ListStatus v-if="region.state === 'loading' || failed || !split" :failed="failed" @retry="retry" />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
     <div v-else>
-      <HistoryTabs v-model="view" class="mx-4 mt-2 md:w-1/2 desk:mx-0 desk:mt-0" />
-      <p v-if="groups.length === 0" class="px-4 py-12 text-center text-muted">{{ view === 'upcoming' ? t('order.historyNoneUpcoming') : t('order.historyNonePast') }}</p>
+      <HistorySearchBar class="mx-4 mt-2 desk:mx-0 desk:mt-0" v-bind="finding.bar.value" @filters="filterSheet?.open(finding.search.value)" @change="finding.setSearch" @clear-words="finding.clearWords" @clear="finding.clear">
+        <HistoryTabs v-if="!finding.asking.value" v-model="view" class="min-w-0 flex-1 md:max-w-[50%]" />
+      </HistorySearchBar>
+      <p v-if="!finding.asking.value && groups.length === 0" class="px-4 py-12 text-center text-muted">{{ view === 'upcoming' ? t('order.historyNoneUpcoming') : t('order.historyNonePast') }}</p>
       <section
         v-for="(group, index) in groups"
         :key="group.key"
@@ -179,7 +176,7 @@ function apply(past: PastOrder) {
             v-for="past in group.orders"
             :key="past.reference"
             :order="past"
-            :show-day="view === 'past'"
+            :show-day="view === 'past' || finding.asking.value"
             :desk="desk"
             :selected="(desk ? selected?.reference : marked) === past.reference"
             :expanded="open === past.reference"
@@ -189,7 +186,7 @@ function apply(past: PastOrder) {
           />
         </ul>
       </section>
-      <div v-if="view === 'past' && split.olderCount > 0" class="px-4 pt-4 desk:px-0">
+      <div v-if="!finding.asking.value && view === 'past' && split.olderCount > 0" class="px-4 pt-4 desk:px-0">
         <button
           type="button"
           class="raised pressable flex h-11 w-full items-center justify-center rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"
@@ -214,6 +211,7 @@ function apply(past: PastOrder) {
       <p v-else class="ui-card rounded-lg px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
     </template>
 
+    <OrderFilterSheet ref="filterSheet" simple with-words :today="today ?? ''" :clients="[]" :locations="[]" :routes="[]" @apply="finding.setSearch" />
     <ReplaceOrderDialog ref="confirm" :product-count="order.summary.value.productCount" @replace="pending && apply(pending)" />
     <PastOrderDrawer
       v-if="shownOrder" ref="drawer"

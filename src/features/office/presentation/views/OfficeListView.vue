@@ -10,9 +10,9 @@ import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
 import ExportSheet from '../components/ExportSheet.vue'
-import FindChips from '../components/FindChips.vue'
+import FindChips from '@/shared/FindChips.vue'
 import InboxFilters from '../components/InboxFilters.vue'
-import OrderFilterSheet from '../components/OrderFilterSheet.vue'
+import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
 import OrderFindDrawer from '../components/OrderFindDrawer.vue'
 import OrderRows from '../components/OrderRows.vue'
 import { filterIn, filterOrders, type InboxFilter, sortOrders } from '../components/inbox'
@@ -100,10 +100,10 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
 <template>
   <OfficeLayout :title="title" :back="{ name: 'office-inbox' }">
     <template #actions>
-      <button type="button" :class="icon" :aria-label="t('office.find.search')" aria-haspopup="dialog" @click="findDrawer?.open()">
+      <button type="button" :class="icon" :aria-label="t('find.search')" aria-haspopup="dialog" @click="findDrawer?.open()">
         <AppIcon name="search" :size="22" />
       </button>
-      <button type="button" :class="icon" :aria-label="finder.chips.value.length > 0 ? t('office.find.filtersOn', { n: finder.chips.value.length }) : t('office.find.filters')" aria-haspopup="dialog" @click="filterSheet?.open(finder.search.value)">
+      <button type="button" :class="icon" :aria-label="finder.chips.value.length > 0 ? t('find.filtersOn', { n: finder.chips.value.length }) : t('find.filters')" aria-haspopup="dialog" @click="filterSheet?.open(finder.search.value)">
         <AppIcon name="filter" :size="22" />
         <span v-if="searching && finder.chips.value.length > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.chips.value.length }}</span>
       </button>
@@ -126,9 +126,9 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
     <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
       <div v-if="view.length === 0 && !(searching && finder.found.isPending.value)" class="py-10 text-center">
         <p class="text-muted [overflow-wrap:anywhere]" role="status">
-          {{ !searching ? t('office.emptyFilter') : finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : asking ? t('office.find.noMatchFiltered') : t('office.find.emptySearch') }}
+          {{ !searching ? t('office.emptyFilter') : finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : asking ? t('find.noMatchFiltered') : t('find.emptySearch') }}
         </p>
-        <button v-if="searching && asking" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="clearAll">{{ t('office.find.clearFilters') }}</button>
+        <button v-if="searching && asking" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="clearAll">{{ t('find.clearFilters') }}</button>
       </div>
       <OrderRows
         v-else
@@ -141,7 +141,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
         :one-client="searching && Boolean(finder.search.value.clientId)"
         @open="openOrder"
       />
-      <div v-if="searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('office.find.loadMore') : '' }}</div>
+      <div v-if="searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('find.loadMore') : '' }}</div>
 
       <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
       <div v-if="office.may.value.invoice && filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">

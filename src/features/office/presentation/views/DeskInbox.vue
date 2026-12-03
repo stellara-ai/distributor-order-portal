@@ -21,8 +21,8 @@ import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
 import DeskFindBar from '../components/DeskFindBar.vue'
-import FindChips from '../components/FindChips.vue'
-import OrderFilterSheet from '../components/OrderFilterSheet.vue'
+import FindChips from '@/shared/FindChips.vue'
+import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
 import { firstToLook, goToLook } from '../components/review'
 import type { OfficeOrder } from '../../model'
 import { movedOn } from './pressGuard'
@@ -283,8 +283,8 @@ const photos = useLinePhotos()
             </button>
           </div>
           <div v-else-if="searching && view.length === 0 && !finder.found.isPending.value" class="py-10 text-center">
-            <p class="text-muted [overflow-wrap:anywhere]" role="status">{{ finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : finder.asking.value ? t('office.find.noMatchFiltered') : t('office.find.emptySearch') }}</p>
-            <button v-if="finder.asking.value" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="finder.clearAll">{{ t('office.find.clearFilters') }}</button>
+            <p class="text-muted [overflow-wrap:anywhere]" role="status">{{ finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : finder.asking.value ? t('find.noMatchFiltered') : t('find.emptySearch') }}</p>
+            <button v-if="finder.asking.value" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="finder.clearAll">{{ t('find.clearFilters') }}</button>
           </div>
           <p v-else-if="view.length === 0 && !searching" class="py-10 text-center text-muted">
             {{ filter === 'ready' ? t('office.allCaughtUp') : t('office.emptyFilter') }}
@@ -306,7 +306,7 @@ const photos = useLinePhotos()
             @confirm="confirm"
             @review="review"
           />
-          <div v-if="searching" ref="moreBelow" class="py-3 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('office.find.loadMore') : '' }}</div>
+          <div v-if="searching" ref="moreBelow" class="py-3 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('find.loadMore') : '' }}</div>
           <!--
             Under Ready, "Confirm all" comes after the last order, lined up with the row
             Confirms: reaching it means passing every order it will confirm.

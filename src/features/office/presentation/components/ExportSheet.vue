@@ -20,13 +20,13 @@ const button = 'raised pressable flex min-h-12 w-full items-center justify-cente
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="t('office.find.export')">
+  <SheetDialog ref="sheet" :title="t('find.export')">
     <div class="space-y-3 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" data-vaul-no-drag>
-      <p class="text-muted">{{ t('office.find.exportHint') }}</p>
-      <AsyncButton :class="button" :busy="busy === 'sheet'" :disabled="busy !== undefined" :label="t('office.find.exportCsv')" :busy-label="t('office.find.exporting')" @click="emit('export', 'sheet')" />
-      <AsyncButton :class="button" :busy="busy === 'pdfs'" :disabled="busy !== undefined" :label="t('office.find.exportZip')" :busy-label="t('office.find.exporting')" @click="emit('export', 'pdfs')" />
-      <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('office.find.exportFailed') }}</p>
-      <p v-else-if="nothing" class="text-sm text-muted" role="status">{{ t('office.find.exportNone') }}</p>
+      <p class="text-muted">{{ t('find.exportHint') }}</p>
+      <AsyncButton :class="button" :busy="busy === 'sheet'" :disabled="busy !== undefined" :label="t('find.exportCsv')" :busy-label="t('find.exporting')" @click="emit('export', 'sheet')" />
+      <AsyncButton :class="button" :busy="busy === 'pdfs'" :disabled="busy !== undefined" :label="t('find.exportZip')" :busy-label="t('find.exporting')" @click="emit('export', 'pdfs')" />
+      <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('find.exportFailed') }}</p>
+      <p v-else-if="nothing" class="text-sm text-muted" role="status">{{ t('find.exportNone') }}</p>
     </div>
   </SheetDialog>
 </template>
