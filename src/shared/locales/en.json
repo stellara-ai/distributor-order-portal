@@ -569,7 +569,17 @@
       "exportFailed": "Could not export. Try again.",
       "loadMore": "Loading more…",
       "emptySearch": "No orders match.",
-      "apply": "Show orders"
+      "apply": "Show orders",
+      "anyDay": "Any day",
+      "search": "Find an order",
+      "sortLine": "{sort}, {direction}",
+      "newest": "newest first",
+      "oldest": "oldest first",
+      "clearFilters": "Clear filters",
+      "noMatchFiltered": "No orders match these filters.",
+      "wordsChip": "“{words}”",
+      "fromDay": "From {day}",
+      "untilDay": "Until {day}"
     }
   },
   "prototype": {
@@ -671,7 +681,8 @@
     "offline": "No connection. Your signature is still here: save again when it returns.",
     "closed": "Not saved. It was signed or changed meanwhile.",
     "failed": "Not saved. Try again.",
-    "by": "Signed by {name}, {time}"
+    "by": "Signed by {name}, {time}",
+    "deliveredUnsigned": "Delivered without signing"
   },
   "profile": {
     "title": "Profile",

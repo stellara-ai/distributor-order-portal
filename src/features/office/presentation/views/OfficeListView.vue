@@ -3,35 +3,32 @@ import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from '
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { summarizeSentOrder } from '@core/ordering'
-
-import { useDeliveryTime } from '@/shared/deliveryTime'
-import { useFormat } from '@/shared/format'
-import type { AppLocale } from '@/shared/i18n'
+import type { OrderSearch } from '@core/orderSearch'
 import AppIcon from '@/shared/AppIcon.vue'
+import type { AppLocale } from '@/shared/i18n'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import OrderFilterSheet from '../components/OrderFilterSheet.vue'
-import OrderSearchBar from '../components/OrderSearchBar.vue'
-import { filterIn, filterOrders, type InboxFilter, isLate, orderFlags, sortOrders } from '../components/inbox'
+import OrderFindDrawer from '../components/OrderFindDrawer.vue'
+import OrderRows from '../components/OrderRows.vue'
+import { filterIn, filterOrders, type InboxFilter, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
-import OrderFlags from '../components/OrderFlags.vue'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
 
 /**
- * All orders on a phone: the desk table folded into rows, with the same filters
- * and the same order of work. Tapping a row opens the order. A desk shows the table.
- * All searches every order on the server, a page at a time: words, filters, sort, export.
+ * The office's orders on a phone. Ready, Review and Invoiced are the day's work, in the order of
+ * work; All finds any order the business ever had, on the server, a page at a time. Finding is one
+ * model: Search and Filters sit in the top bar on every view and lead to All with what was asked.
+ * What is on shows as chips under the views only when something is; the list starts right under
+ * them otherwise. A desk shows the table.
  */
 const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
-const format = useFormat()
-const { shortText } = useDeliveryTime()
 const office = useOffice()
 const desk = useDesk()
 
@@ -47,6 +44,7 @@ const filter = computed<InboxFilter>({
 const lastOpened = computed(() => (typeof route.query.order === 'string' ? route.query.order : undefined))
 
 const orderLink = (reference: string) => ({ name: 'office-order', params: { reference }, query: { view: filter.value } })
+const href = (reference: string) => router.resolve(orderLink(reference)).href
 
 /** Notes the order on this page's address first, then opens it, so the way back leads to it. */
 async function openOrder(reference: string) {
@@ -67,7 +65,28 @@ watch(
 
 const finder = useOrderFinder(() => office.today.value)
 const filterSheet = useTemplateRef('filterSheet')
+const findDrawer = useTemplateRef('findDrawer')
 const searching = computed(() => filter.value === 'all')
+
+/** A search from any view lands on All, where finding happens. */
+function search(next: OrderSearch) {
+  finder.setSearch(next)
+  if (!searching.value) void router.replace({ query: { ...route.query, view: 'all' } })
+}
+function setWords(words: string) {
+  const next: OrderSearch = { ...finder.search.value }
+  if (words) next.words = words
+  else delete next.words
+  search(next)
+}
+const asking = computed(() => Boolean(finder.search.value.words) || finder.chips.value.length > 0)
+const clearAll = () => search({ statuses: [], sort: 'delivery', descending: true })
+
+const sortWords = computed(() => {
+  const { sort, descending } = finder.search.value
+  const names = { delivery: t('office.find.sorts.delivery'), sent: t('office.find.sorts.sent'), reference: t('office.find.sorts.reference'), client: t('office.find.sorts.client') }
+  return t('office.find.sortLine', { sort: names[sort], direction: descending ? t('office.find.newest') : t('office.find.oldest') })
+})
 
 // The next page loads as the end of the list comes into view.
 const end = ref<HTMLElement>()
@@ -83,83 +102,87 @@ watch(end, (element) => {
 onScopeDispose(() => watcher?.disconnect())
 
 const workView = computed(() =>
-  sortOrders(
-    filterOrders(office.all.value, filter.value, office.today.value),
-    { key: 'work', direction: 'asc' },
-    locale.value as AppLocale,
-    office.today.value,
-  ),
+  sortOrders(filterOrders(office.all.value, filter.value, office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
 )
 const view = computed(() => (searching.value ? finder.orders.value : workView.value))
+
+/** The title says the view: "Ready", "Review", "Invoiced", or "All orders". */
+const title = computed(() =>
+  ({ ready: t('office.filters.ready'), needsLook: t('office.filters.needsLook'), confirmed: t('office.filters.confirmed'), all: t('office.allOrders') })[filter.value],
+)
+const icon = 'pressable relative flex size-11 items-center justify-center rounded-full text-ink active:bg-tap'
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.allOrders')" :back="{ name: 'office-inbox' }">
-    <div class="px-4 pt-4 pb-2">
+  <OfficeLayout :title="title" :back="{ name: 'office-inbox' }">
+    <template #actions>
+      <button type="button" :class="icon" :aria-label="t('office.find.search')" aria-haspopup="dialog" @click="findDrawer?.open()">
+        <AppIcon name="search" :size="22" />
+      </button>
+      <button type="button" :class="icon" :aria-label="finder.chips.value.length > 0 ? t('office.find.filtersOn', { n: finder.chips.value.length }) : t('office.find.filters')" aria-haspopup="dialog" @click="filterSheet?.open(finder.search.value)">
+        <AppIcon name="filter" :size="22" />
+        <span v-if="searching && finder.chips.value.length > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.chips.value.length }}</span>
+      </button>
+    </template>
+    <div class="px-4 pt-4 pb-2 max-sm:px-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" />
-      <OrderSearchBar
-        v-if="searching"
-        class="mt-3"
-        :search="finder.search.value"
-        :matches="finder.matches.value"
-        :chips="finder.chips.value"
-        :exportable="false"
-        @change="finder.setSearch"
-        @filters="filterSheet?.open(finder.search.value)"
-      />
+      <!-- What is asked, only when something is: the words and each filter, a tap takes it off. -->
+      <div v-if="searching && asking" class="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] max-sm:-mx-2 max-sm:px-2">
+        <button v-if="finder.search.value.words" type="button" class="pressable flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-chosen px-3 text-sm font-normal text-brand-text active:bg-tap" :aria-label="t('office.find.remove', { filter: finder.search.value.words })" @click="setWords('')">
+          {{ t('office.find.wordsChip', { words: finder.search.value.words }) }}<AppIcon name="close" :size="16" />
+        </button>
+        <button v-for="chip in finder.chips.value" :key="chip.label" type="button" class="pressable flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-chosen px-3 text-sm font-normal whitespace-nowrap text-brand-text active:bg-tap" :aria-label="t('office.find.remove', { filter: chip.label })" @click="search(chip.without)">
+          {{ chip.label }}<AppIcon name="close" :size="16" />
+        </button>
+      </div>
+      <p v-if="searching && finder.matches.value !== undefined" class="tabular mt-2 px-1 text-sm text-muted" aria-live="polite">{{ t('office.find.matches', finder.matches.value) }}{{ t('order.summary.separator') }}{{ sortWords }}</p>
     </div>
     <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
-    <p v-if="view.length === 0 && !(searching && finder.found.isPending.value)" class="py-10 text-center text-muted">{{ searching ? t('office.find.emptySearch') : t('office.emptyFilter') }}</p>
-    <ul v-else class="space-y-3 pb-6 max-sm:space-y-1.5">
-      <li v-for="order in view" :key="order.reference" class="ui-card overflow-hidden rounded-lg">
-        <a
-          :href="router.resolve(orderLink(order.reference)).href"
-          :data-reference="order.reference"
-          :class="order.reference === lastOpened ? 'ui-chosen-card' : 'hover:bg-well'"
-          class="ui-row pressable grid min-h-20 max-sm:min-h-16 max-sm:px-2.5 max-sm:py-2 grid-cols-[minmax(0,1fr)_auto_1.25rem] items-center gap-x-3 px-4 py-4 active:bg-tap"
-          @click.exact.prevent="openOrder(order.reference)"
-        >
-          <span class="min-w-0">
-            <span class="block leading-snug [overflow-wrap:anywhere]" :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'">
-              {{ order.location.name }}
-            </span>
-            <span class="block text-sm text-muted [overflow-wrap:anywhere]"><span class="tabular font-strong text-ink">{{ order.reference }}</span>{{ t('order.summary.separator') }}{{ order.location.clientName }}</span>
-            <!-- One date per row: when a delivered order arrived (its flag says Delivered), otherwise the day it is due. -->
-            <span
-              class="tabular mt-0.5 block text-sm"
-              :class="isLate(order, office.today.value) ? 'text-problem' : ''"
-            >
-              <template v-if="order.status === 'delivered' && order.deliveredAt">
-                {{ format.dateTime(order.deliveredAt) }}
-              </template>
-              <template v-else>
-                {{ office.deliveryLabel(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}{{ shortText(order.deliveryTime) }}</template>
-              </template>
-            </span>
-        </span>
-          <!-- A canceled order's total is not money coming in. -->
-          <span class="tabular self-start" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-figure'">{{ format.money(summarizeSentOrder(order).total) }}</span>
-          <AppIcon name="chevron-right" :size="20" class="col-start-3 row-span-2 row-start-1 text-muted" />
-          <OrderFlags class="col-span-2 mt-1.5" :flags="orderFlags(order, office.today.value)" />
-        </a>
-      </li>
-    </ul>
-    <div v-if="searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('office.find.loadMore') : '' }}</div>
-
-    <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
-    <div v-if="office.may.value.invoice && filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-      <BatchSummary id="confirm-all" class="mb-2 justify-center" :orders="view" />
-      <AsyncButton
-        aria-describedby="confirm-all"
-        class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
-        :busy="office.confirmingMany.value"
-        :disabled="!office.online.value"
-        :label="t('office.confirmAll', view.length)"
-        :busy-label="t('office.confirming')"
-        @click="office.confirmMany(view.map((order) => order.reference))"
+      <div v-if="view.length === 0 && !(searching && finder.found.isPending.value)" class="py-10 text-center">
+        <p class="text-muted [overflow-wrap:anywhere]" role="status">
+          {{ !searching ? t('office.emptyFilter') : finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : asking ? t('office.find.noMatchFiltered') : t('office.find.emptySearch') }}
+        </p>
+        <button v-if="searching && asking" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="clearAll">{{ t('office.find.clearFilters') }}</button>
+      </div>
+      <OrderRows
+        v-else
+        class="mb-6"
+        :orders="view"
+        :today="office.today.value"
+        :delivery-label="office.deliveryLabel"
+        :href="href"
+        :chosen="lastOpened"
+        :one-client="searching && Boolean(finder.search.value.clientId)"
+        @open="openOrder"
       />
-    </div>
+      <div v-if="searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('office.find.loadMore') : '' }}</div>
+
+      <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
+      <div v-if="office.may.value.invoice && filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
+        <BatchSummary id="confirm-all" class="mb-2 justify-center" :orders="view" />
+        <AsyncButton
+          aria-describedby="confirm-all"
+          class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
+          :busy="office.confirmingMany.value"
+          :disabled="!office.online.value"
+          :label="t('office.confirmAll', view.length)"
+          :busy-label="t('office.confirming')"
+          @click="office.confirmMany(view.map((order) => order.reference))"
+        />
+      </div>
     </AsyncRegion>
-    <OrderFilterSheet ref="filterSheet" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch" />
+    <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="search" />
+    <OrderFindDrawer
+      ref="findDrawer"
+      :words="finder.search.value.words"
+      :orders="finder.orders.value"
+      :matches="finder.search.value.words ? finder.matches.value : undefined"
+      :searching="finder.found.isFetching.value"
+      :today="office.today.value"
+      :delivery-label="office.deliveryLabel"
+      :href="href"
+      @words="setWords"
+      @open="openOrder"
+    />
   </OfficeLayout>
 </template>

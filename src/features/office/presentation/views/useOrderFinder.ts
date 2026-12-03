@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchStatus } from '@core/orderSearch'
+import { useFormat } from '@/shared/format'
 import { useClientsQuery, useOrderSearch, useRoutesQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 
@@ -15,6 +16,7 @@ export function useOrderFinder(today: () => string | undefined) {
   const route = useRoute()
   const router = useRouter()
   const { t } = useI18n()
+  const format = useFormat()
 
   /** What the address holds besides the search: the view, and the order last opened. */
   const kept = () => Object.fromEntries(Object.entries(route.query).filter(([key]) => key === 'view' || key === 'order'))
@@ -60,7 +62,7 @@ export function useOrderFinder(today: () => string | undefined) {
     }
     const list: { label: string; without: OrderSearch }[] = []
     if (now.range) {
-      const label = now.range === 'custom' ? [now.from, now.to].filter(Boolean).join(' – ') || rangeWords.custom() : rangeWords[now.range]()
+      const label = now.range === 'custom' ? (now.from && now.to ? `${format.day(now.from)} – ${format.day(now.to)}` : now.from ? t('office.find.fromDay', { day: format.day(now.from) }) : now.to ? t('office.find.untilDay', { day: format.day(now.to) }) : '') || rangeWords.custom() : rangeWords[now.range]()
       list.push({ label, without: without((next) => { delete next.range; delete next.from; delete next.to }) })
     }
     for (const status of now.statuses) list.push({ label: statusWords[status](), without: without((next) => (next.statuses = next.statuses.filter((item) => item !== status))) })

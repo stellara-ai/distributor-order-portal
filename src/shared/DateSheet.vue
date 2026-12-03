@@ -20,6 +20,11 @@ const props = defineProps<{
   allowed: (day: IsoDate) => boolean
   /** Marked with a dot. */
   daysWithOrders?: ReadonlySet<IsoDate>
+  /** The months it may show: today's to the latest delivery day unless given (a search reaches back). */
+  earliest?: IsoDate
+  latest?: IsoDate
+  /** Its title; "Delivery day" unless given. */
+  title?: string
 }>()
 const emit = defineEmits<{ choose: [day: IsoDate] }>()
 
@@ -33,13 +38,15 @@ const month = ref('')
 const current = ref<IsoDate>('')
 
 const weeks = computed(() => (month.value ? monthWeeks(month.value) : []))
-const hasPrevious = computed(() => month.value > props.today.slice(0, 7))
-const hasNext = computed(() => month.value < latestDeliveryDay(props.today).slice(0, 7))
+const first = computed(() => props.earliest ?? props.today)
+const last = computed(() => props.latest ?? latestDeliveryDay(props.today))
+const hasPrevious = computed(() => month.value > first.value.slice(0, 7))
+const hasNext = computed(() => month.value < last.value.slice(0, 7))
 
 /** Where the calendar opens: on the chosen day, or on the first that can be chosen when that one no longer can. */
 function start(): IsoDate {
   if (props.allowed(props.chosen)) return props.chosen
-  for (let day = props.today; day <= latestDeliveryDay(props.today); day = shiftDay(day, 1)) if (props.allowed(day)) return day
+  for (let day = props.today; day <= last.value; day = shiftDay(day, 1)) if (props.allowed(day)) return day
   return props.today
 }
 
@@ -91,7 +98,7 @@ function label(day: IsoDate): string {
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="t('order.deliveryDay')">
+  <SheetDialog ref="sheet" :title="title ?? t('order.deliveryDay')">
     <div class="px-1.5 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-4">
       <div class="flex items-center justify-between">
         <button

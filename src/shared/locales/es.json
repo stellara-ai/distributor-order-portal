@@ -569,7 +569,17 @@
       "exportFailed": "No se pudo exportar. Intente de nuevo.",
       "loadMore": "Cargando más…",
       "emptySearch": "Ningún pedido coincide.",
-      "apply": "Ver pedidos"
+      "apply": "Ver pedidos",
+      "anyDay": "Cualquier día",
+      "search": "Buscar un pedido",
+      "sortLine": "{sort}, {direction}",
+      "newest": "más recientes",
+      "oldest": "más antiguos",
+      "clearFilters": "Quitar filtros",
+      "noMatchFiltered": "Ningún pedido coincide con estos filtros.",
+      "wordsChip": "«{words}»",
+      "fromDay": "Desde {day}",
+      "untilDay": "Hasta {day}"
     }
   },
   "prototype": {
@@ -671,7 +681,8 @@
     "offline": "Sin conexión. Su firma sigue aquí: guarde de nuevo cuando vuelva.",
     "closed": "No se guardó. Ya se firmó o cambió.",
     "failed": "No se guardó. Inténtelo de nuevo.",
-    "by": "Firmó {name}, {time}"
+    "by": "Firmó {name}, {time}",
+    "deliveredUnsigned": "Entregado sin firma"
   },
   "profile": {
     "title": "Perfil",
