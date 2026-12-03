@@ -1,4 +1,6 @@
+import { exportName, invoiceCsv } from '@core/invoiceExport'
 import { daysOf, PAGE_SIZE } from '@core/orderSearch'
+import { summarizeSentOrder } from '@core/ordering'
 import { cancelByBusiness, cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
 import { rangesToFix } from '@core/delivery'
@@ -381,6 +383,18 @@ export function createOfficePrototypeSource(
     key: `office-prototype-${datasetId}`,
     getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin] })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
+    // The demo saves a spreadsheet of its invented invoiced orders; it keeps no PDFs to put in a ZIP.
+    exportInvoices: (kind, search, today, words) =>
+      call(() => {
+        if (kind === 'pdfs') return 0
+        const days = daysOf(search, today)
+        const invoiced = book.allOrders().map(withLocation).filter((order) => (order.status === 'confirmed' || order.status === 'delivered') && (!days.from || order.deliveryDate >= days.from) && (!days.to || order.deliveryDate <= days.to))
+        if (invoiced.length === 0) return 0
+        const csv = invoiceCsv(invoiced.map((order) => ({ number: order.reference, date: order.deliveryDate, deliveryDate: order.deliveryDate, client: order.location.clientName, location: order.location.name, reference: order.reference, totalCents: summarizeSentOrder(order).total, status: 'issued' as const })), words)
+        const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `${exportName(days.from, days.to, today)}.csv` })
+        link.click()
+        return invoiced.length
+      }, 400),
     searchOrders: (search, today, page) =>
       call(() => {
         const days = daysOf(search, today)

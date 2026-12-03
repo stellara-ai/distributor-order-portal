@@ -5,6 +5,7 @@ import { computed, onScopeDispose, type Ref } from 'vue'
 import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
+import type { ExportHeadings } from '@core/invoiceExport'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import type { BrandImage } from '@core/settings'
 import { UndoExpiredError } from '@core/orderStatus'
@@ -51,6 +52,16 @@ export function useOrderSearch(search: () => OrderSearch, today: () => IsoDate |
     enabled: today() !== undefined,
     placeholderData: keepPreviousData,
   }))
+}
+
+/** Saves the invoices of the orders a search finds; never retried on its own. Gives how many it held. */
+export function useInvoiceExport() {
+  const source = useOfficeSource()
+  return useMutation({
+    mutationFn: ({ kind, search, today, words }: { kind: 'sheet' | 'pdfs'; search: OrderSearch; today: IsoDate; words: ExportHeadings }) => source.exportInvoices(kind, search, today, words),
+    retry: 0,
+    onError: (error) => console.error('Exporting the invoices failed', error),
+  })
 }
 
 /** The live doorbell for the office's orders: one per screen, in the office's frame. */

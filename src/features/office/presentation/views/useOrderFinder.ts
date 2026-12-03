@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchStatus } from '@core/orderSearch'
 import { useFormat } from '@/shared/format'
-import { useClientsQuery, useOrderSearch, useRoutesQuery } from '../../data/queries'
+import { useClientsQuery, useInvoiceExport, useOrderSearch, useRoutesQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 
 /**
@@ -102,5 +102,21 @@ export function useOrderFinder(today: () => string | undefined) {
     return () => watcher.disconnect()
   }
 
-  return { search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
+  // Exporting the invoices of what is found: a spreadsheet or a ZIP of PDFs, saved by the browser.
+  const exported = useInvoiceExport()
+  const exporting = computed(() => (exported.isPending.value ? exported.variables.value?.kind : undefined))
+  const exportNothing = computed(() => exported.data.value === 0)
+  const exportFailed = computed(() => exported.isError.value)
+  function exportInvoices(kind: 'sheet' | 'pdfs') {
+    const day = today()
+    if (exported.isPending.value || !day) return
+    const words = {
+      number: t('office.find.columns.number'), date: t('office.find.columns.date'), delivery: t('office.find.columns.delivery'), client: t('office.find.columns.client'),
+      location: t('office.find.columns.location'), order: t('office.find.columns.order'), total: t('office.find.columns.total'), status: t('office.find.columns.status'),
+      signed: t('office.find.columns.signed'), issued: t('office.find.columns.issued'), void: t('office.find.columns.void'), yes: t('office.find.columns.yes'), no: t('office.find.columns.no'),
+    }
+    exported.mutate({ kind, search: search.value, today: day, words })
+  }
+
+  return { exporting, exportNothing, exportFailed, exportInvoices, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
 }

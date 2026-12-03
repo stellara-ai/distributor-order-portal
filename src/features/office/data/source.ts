@@ -5,6 +5,7 @@ import type { AddressCheck, AddressSuggestion, CheckedAddress, LookupAnswer } fr
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { IsoDate } from '@core/ordering'
 import type { OrderSearch } from '@core/orderSearch'
+import type { ExportHeadings } from '@core/invoiceExport'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
 import type { ClientSettings, LocationAnswers } from '@core/clientSettings'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
@@ -34,6 +35,8 @@ export interface OfficeSource {
   listOrders(): Promise<OfficeOrder[]>
   /** One page of the business's orders that match a search, in its order, and how many match in all. */
   searchOrders(search: OrderSearch, today: IsoDate, page: number): Promise<{ orders: OfficeOrder[]; matches: number }>
+  /** Saves the invoices of the orders a search finds: a spreadsheet, or their PDFs in a ZIP. Gives how many it holds (none: nothing saved). */
+  exportInvoices(kind: 'sheet' | 'pdfs', search: OrderSearch, today: IsoDate, words: ExportHeadings): Promise<number>
   /** Calls `changed` when an order may have been added or changed. Gives the way to stop. */
   listenForOrders(changed: () => void): () => void
   /** Confirms a sent order as the office saw it: refused when it changed since, when nothing on it has a price, or while the kitchen asks to cancel it. Safe to call again: a confirmed order stays confirmed. */

@@ -579,7 +579,22 @@
       "noMatchFiltered": "No orders match these filters.",
       "wordsChip": "“{words}”",
       "fromDay": "From {day}",
-      "untilDay": "Until {day}"
+      "untilDay": "Until {day}",
+      "columns": {
+        "number": "Invoice",
+        "date": "Invoice date",
+        "delivery": "Delivery day",
+        "client": "Client",
+        "location": "Location",
+        "order": "Order",
+        "total": "Total",
+        "status": "Status",
+        "signed": "Signed",
+        "issued": "Issued",
+        "void": "Void",
+        "yes": "Yes",
+        "no": "No"
+      }
     }
   },
   "prototype": {

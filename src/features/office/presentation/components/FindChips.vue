@@ -15,8 +15,10 @@ defineProps<{
   matches?: number
   /** "Delivery day, newest first". */
   sortLine: string
+  /** Offers Export at the end of the count line (a phone: the desk has it in its bar). */
+  exportable?: boolean
 }>()
-const emit = defineEmits<{ change: [search: OrderSearch]; clearWords: [] }>()
+const emit = defineEmits<{ change: [search: OrderSearch]; clearWords: []; export: [] }>()
 const { t } = useI18n()
 const chip = 'pressable flex min-h-11 shrink-0 items-center gap-1 rounded-full bg-chosen px-3 text-sm font-normal whitespace-nowrap text-brand-text hc:font-semibold active:bg-tap'
 </script>
@@ -31,6 +33,11 @@ const chip = 'pressable flex min-h-11 shrink-0 items-center gap-1 rounded-full b
         {{ item.label }}<AppIcon name="close" :size="16" />
       </button>
     </div>
-    <p v-if="matches !== undefined" class="tabular mt-1 px-1 text-sm text-muted" aria-live="polite">{{ t('office.find.matches', matches) }}{{ t('order.summary.separator') }}{{ sortLine }}</p>
+    <div v-if="matches !== undefined" class="mt-1 flex items-center gap-2">
+      <p class="tabular min-w-0 flex-1 px-1 text-sm text-muted" aria-live="polite">{{ t('office.find.matches', matches) }}{{ t('order.summary.separator') }}{{ sortLine }}</p>
+      <button v-if="exportable" type="button" class="pressable flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-2 text-sm font-semibold text-brand-text active:bg-tap" aria-haspopup="dialog" @click="emit('export')">
+        <AppIcon name="download" :size="18" />{{ t('office.find.export') }}
+      </button>
+    </div>
   </div>
 </template>

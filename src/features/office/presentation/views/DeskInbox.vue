@@ -10,6 +10,7 @@ import type { IsoDate } from '@core/ordering'
 import type { AppLocale } from '@/shared/i18n'
 import BatchSummary from '../components/BatchSummary.vue'
 import CancelOrderSheet from '../components/CancelOrderSheet.vue'
+import ExportSheet from '../components/ExportSheet.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterIn, filterOrders, type InboxFilter, isLate, isReady, needsPrice, nextToConfirm, type Sort, type SortKey, sortOrders } from '../components/inbox'
 import KeyboardHelp from '../components/KeyboardHelp.vue'
@@ -62,6 +63,7 @@ const sort = ref<Sort>({ key: 'work', direction: 'asc' })
 // All finds any order on the server, a page at a time; the other views are the day's work.
 const finder = useOrderFinder(() => office.today.value)
 const filterSheet = useTemplateRef('filterSheet')
+const exportSheet = useTemplateRef('exportSheet')
 const searching = computed(() => filter.value === 'all')
 const workView = computed(() =>
   sortOrders(filterOrders(office.all.value, filter.value, office.today.value), sort.value, locale.value as AppLocale, office.today.value),
@@ -261,7 +263,7 @@ const photos = useLinePhotos()
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
           <InboxFilters class="shrink-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
           <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
-            <DeskFindBar class="max-w-[34rem] min-w-0 flex-1" :words="finder.search.value.words" :filters="finder.chips.value.length" :exportable="false" @words="finder.setWords" @filters="filterSheet?.open(finder.search.value)" />
+            <DeskFindBar class="max-w-[34rem] min-w-0 flex-1" :words="finder.search.value.words" :filters="finder.chips.value.length" :exportable="searching && office.may.value.invoice" @words="finder.setWords" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
             <KeyboardHelp />
           </div>
         </div>
@@ -374,6 +376,7 @@ const photos = useLinePhotos()
         </div>
       </aside>
     </div>
+    <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch" />
     <CancelOrderSheet v-if="selected" ref="cancelSheet" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
   </OfficeLayout>

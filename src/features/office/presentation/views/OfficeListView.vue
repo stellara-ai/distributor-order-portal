@@ -9,6 +9,7 @@ import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useDesk } from '@/shared/useDesk'
 import BatchSummary from '../components/BatchSummary.vue'
+import ExportSheet from '../components/ExportSheet.vue'
 import FindChips from '../components/FindChips.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import OrderFilterSheet from '../components/OrderFilterSheet.vue'
@@ -66,6 +67,7 @@ watch(
 const finder = useOrderFinder(() => office.today.value)
 const filterSheet = useTemplateRef('filterSheet')
 const findDrawer = useTemplateRef('findDrawer')
+const exportSheet = useTemplateRef('exportSheet')
 const searching = computed(() => filter.value === 'all')
 
 const search = finder.setSearch
@@ -115,8 +117,10 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
         :chips="finder.chips.value"
         :matches="finder.matches.value"
         :sort-line="sortWords"
+        :exportable="office.may.value.invoice"
         @change="search"
         @clear-words="setWords('')"
+        @export="exportSheet?.open()"
       />
     </div>
     <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
@@ -154,6 +158,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
       </div>
     </AsyncRegion>
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="search" />
+    <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
     <OrderFindDrawer
       ref="findDrawer"
       :words="finder.search.value.words"

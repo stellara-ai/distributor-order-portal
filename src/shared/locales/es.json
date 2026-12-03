@@ -579,7 +579,22 @@
       "noMatchFiltered": "Ningún pedido coincide con estos filtros.",
       "wordsChip": "«{words}»",
       "fromDay": "Desde {day}",
-      "untilDay": "Hasta {day}"
+      "untilDay": "Hasta {day}",
+      "columns": {
+        "number": "Factura",
+        "date": "Fecha de factura",
+        "delivery": "Día de entrega",
+        "client": "Cliente",
+        "location": "Local",
+        "order": "Pedido",
+        "total": "Total",
+        "status": "Estado",
+        "signed": "Firmada",
+        "issued": "Emitida",
+        "void": "Anulada",
+        "yes": "Sí",
+        "no": "No"
+      }
     }
   },
   "prototype": {

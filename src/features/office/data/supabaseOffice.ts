@@ -23,6 +23,7 @@ import { dayIn } from '@/shared/dates'
 import type { OfficeInvoice } from '../model/invoice'
 import type { RoleEntry } from '../model/roles'
 import type { OfficeOrder } from '../model'
+import { exportInvoicePdfs, exportInvoiceSheet } from './invoiceExport'
 import type { OfficeSource } from './source'
 
 const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
@@ -189,6 +190,7 @@ export function createSupabaseOffice(): OfficeSource {
     },
     listOrders: () => orders(),
     searchOrders,
+    exportInvoices: (kind, search, today, words) => (kind === 'sheet' ? exportInvoiceSheet(search, today, words) : exportInvoicePdfs(search, today)),
     listenForOrders: (changed) => onRowsChanged('orders', changed),
     getCatalog: createCatalogReader(),
     getDeliveryTimes: async () => (await placeOf('admin')).business.deliveryTimes,
