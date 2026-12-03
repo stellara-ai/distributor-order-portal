@@ -36,6 +36,8 @@ const props = defineProps<{
   back?: RouteLocationRaw
   /** The screen shows its own title where there is room: the bar leads with the business's name, and has the title only below that width. */
   titleInPage?: boolean
+  /** The screen's own views (its tabs) say where the person is: the bar keeps its room for actions; the title stays for screen readers and the browser tab. */
+  titleHidden?: boolean
 }>()
 
 const { t } = useI18n()
@@ -69,7 +71,10 @@ const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length 
           <h1 class="ml-2 truncate border-l border-bar-edge py-1.5 pl-4 text-lg leading-none font-semibold wide:hidden">{{ title }}</h1>
           <span class="flex-1" />
         </template>
-        <h1 v-else class="min-w-0 flex-1 truncate text-lg font-bold" :class="back ? 'px-1' : 'px-2 desk:px-0'">{{ title }}</h1>
+        <template v-else>
+          <h1 class="min-w-0 flex-1 truncate text-lg font-bold" :class="[back ? 'px-1' : 'px-2 desk:px-0', titleHidden ? 'sr-only' : '']">{{ title }}</h1>
+          <span v-if="titleHidden" class="flex-1" />
+        </template>
         <slot name="actions" />
         <!-- On a desk only, where the bar has room: a phone reaches it from the menu. -->
         <RouterLink

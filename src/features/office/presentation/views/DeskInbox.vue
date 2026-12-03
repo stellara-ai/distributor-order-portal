@@ -263,7 +263,7 @@ const photos = useLinePhotos()
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
           <InboxFilters class="shrink-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
           <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
-            <DeskFindBar class="max-w-[34rem] min-w-0 flex-1" :words="finder.search.value.words" :filters="finder.chips.value.length" :exportable="searching && office.may.value.invoice" @words="finder.setWords" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
+            <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :words="finder.search.value.words" :filters="finder.chips.value.length" :exportable="searching && office.may.value.invoice" @words="finder.setWords" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
             <KeyboardHelp />
           </div>
         </div>

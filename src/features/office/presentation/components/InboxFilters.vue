@@ -10,8 +10,8 @@ import { filterOrders, type InboxFilter, inboxFilters, isLate } from './inbox'
 /**
  * Which orders the list shows, each choice with its count. Needs a look also says,
  * in red, how many of its orders are late, so they are seen without opening it.
- * Two rows of two on a phone; one row where there is room, and there the chosen
- * choice is a pill that slides to the one clicked.
+ * One row: on a phone it scrolls sideways when the four do not fit (the chosen one always in
+ * view); where there is room, the chosen choice is a pill that slides to the one clicked.
  */
 const props = defineProps<{ orders: OfficeOrder[]; today: IsoDate | undefined }>()
 const filter = defineModel<InboxFilter>({ required: true })
@@ -44,17 +44,31 @@ function choose(choice: InboxFilter, event: MouseEvent) {
   filter.value = choice
 }
 
+/** The chosen choice stays in view in a row that scrolls. */
+function showChosen() {
+  // After the row has its widths: centered where it can be, never scrolling the page itself.
+  requestAnimationFrame(() => {
+    const row = track.value
+    const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !chosen || row.scrollWidth <= row.clientWidth) return
+    row.scrollLeft = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2))
+  })
+}
+
 watch(filter, async () => {
   await nextTick()
   place()
+  showChosen()
 })
 
 let observer: ResizeObserver | undefined
 onMounted(() => {
   place()
+  showChosen()
   observer = new ResizeObserver(() => {
     slides.value = false
     place()
+    showChosen()
   })
   // The choices' own widths change with their counts, the language and the text size.
   for (const choice of track.value?.querySelectorAll('button') ?? []) observer.observe(choice)
@@ -65,7 +79,7 @@ onBeforeUnmount(() => observer?.disconnect())
 <template>
   <div
     ref="track"
-    class="ui-segmented relative grid grid-cols-2 gap-1 rounded-lg p-1 @min-[36rem]/app:flex"
+    class="ui-segmented relative flex gap-1 overflow-x-auto rounded-lg p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     role="group"
     :aria-label="t('office.filters.label')"
   >
@@ -79,7 +93,7 @@ onBeforeUnmount(() => observer?.disconnect())
       v-for="choice in inboxFilters"
       :key="choice"
       type="button"
-      class="pressable relative flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-x-1.5 rounded-lg px-2 py-1 text-[0.9375rem] font-semibold whitespace-nowrap @min-[36rem]/app:px-3"
+      class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] font-semibold whitespace-nowrap @min-[36rem]/app:px-3"
       :class="filter === choice ? 'text-ink @max-[36rem]/app:bg-thumb @max-[36rem]/app:shadow-chosen' : 'text-muted hover:text-ink active:bg-tap'"
       :aria-pressed="filter === choice"
       @click="choose(choice, $event)"

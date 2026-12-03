@@ -98,7 +98,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
 </script>
 
 <template>
-  <OfficeLayout :title="title" :back="{ name: 'office-inbox' }">
+  <OfficeLayout :title="title" title-hidden :back="{ name: 'office-inbox' }">
     <template #actions>
       <button type="button" :class="icon" :aria-label="t('find.search')" aria-haspopup="dialog" @click="findDrawer?.open()">
         <AppIcon name="search" :size="22" />
