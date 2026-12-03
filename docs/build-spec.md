@@ -205,9 +205,9 @@ Changing a confirmed order before delivery (a line's quantity, a removal, a pric
 
 *Void and replace (default):*
 
-1. The app voids the invoice: it keeps its number, its status becomes Void, and the reason, who and when are recorded. Its lines and total are set to zero, and it shows a VOID stamp and "Replaced by N".
+1. The app voids the invoice: it keeps its number, its status becomes Void, and the reason, who and when are recorded. It keeps its lines and total as issued, so it still shows what was billed, and counts as nothing anywhere (owner, 2026-12-03). Its copy to show is stamped VOID across the page, with the reason; the PDF as issued is kept beside it.
 2. The original is kept twice: the issued PDF stays saved and is never replaced ("View original as issued"), and the audit log entry for the void holds a copy of the original lines and total.
-3. The app copies the lines into a new editable draft, which is issued under the next number in the same sequence (shared or the client's own) and prints "Replaces invoice N".
+3. The order opens again for the office to fix its lines ("Correcting invoice N"), delivered or not; "Issue new invoice" then issues it under the next number in the same sequence (shared or the client's own), printed "Replaces invoice N".
 4. A voided invoice counts as zero everywhere: balances, reports and monthly lists read only from `billable_invoices`. A test voids an invoice and checks it is absent and its replacement present.
 5. With an accounting connector on, the void is sent as that system's own void (`voidInvoice`) and the replacement as a new invoice (`pushInvoice`). Both are safe to retry.
 

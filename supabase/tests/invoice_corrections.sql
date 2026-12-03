@@ -80,7 +80,8 @@ create function pg_temp.edit(ref text, quantity int) returns text language sql a
 $$;
 
 -- Void and replace (the default)
-select pg_temp.expect('1001 is invoiced as 56', (select number from public.invoices where id = pg_temp.invoice('1001')), '56');
+select pg_temp.invoice('1001');
+select pg_temp.expect('1001 is invoiced as 56', (select i.number from public.invoices i join public.orders o on o.id = i.order_id where o.reference = '1001' and o.business_id = '00000000-0000-4000-b000-00000000000a' and i.status = 'issued'), '56');
 select pg_temp.refused('a line change once issued', 'invoiced', '1', pg_temp.edit('1001', 3000));
 select pg_temp.refused('correcting without a reason', 'invalid', '1', pg_temp.correct('1001', '  '));
 select pg_temp.refused('a driver who may not invoice', 'not_allowed', '3', pg_temp.correct('1001', 'Wrong price'));
@@ -116,7 +117,8 @@ select pg_temp.expect('the customer is told, with the new number and the one it 
 
 -- Revise under the same number
 update public.business_settings set correction_method = 'revise' where business_id = '00000000-0000-4000-b000-00000000000a';
-select pg_temp.expect('1002 is invoiced as 58', (select number from public.invoices where id = pg_temp.invoice('1002')), '58');
+select pg_temp.invoice('1002');
+select pg_temp.expect('1002 is invoiced as 58', (select i.number from public.invoices i join public.orders o on o.id = i.order_id where o.reference = '1002' and o.business_id = '00000000-0000-4000-b000-00000000000a' and i.status = 'issued'), '58');
 select pg_temp.run('1', pg_temp.correct('1002', 'Short one case'));
 select pg_temp.expect('58 stays until reissued', (select status || ' ' || revision from public.invoices where number = '58' and business_id = '00000000-0000-4000-b000-00000000000a'), 'issued 1');
 select pg_temp.run('1', pg_temp.edit('1002', 1000));
@@ -127,7 +129,8 @@ select pg_temp.expect('no new number was used', (select next_invoice_number from
 
 -- Asked each time
 update public.business_settings set correction_method = 'ask' where business_id = '00000000-0000-4000-b000-00000000000a';
-select pg_temp.expect('1003 is invoiced as 59', (select number from public.invoices where id = pg_temp.invoice('1003')), '59');
+select pg_temp.invoice('1003');
+select pg_temp.expect('1003 is invoiced as 59', (select i.number from public.invoices i join public.orders o on o.id = i.order_id where o.reference = '1003' and o.business_id = '00000000-0000-4000-b000-00000000000a' and i.status = 'issued'), '59');
 select pg_temp.refused('asking without a method', 'invalid', '1', pg_temp.correct('1003', 'Wrong product'));
 
 -- The business cancels an invoiced order: its invoice is voided with the cancel's reason
@@ -136,9 +139,13 @@ select pg_temp.run('1', format('select public.save_office_order($who, ''test'', 
 select pg_temp.expect('1003 is canceled and 59 void, with why', (select o.status || ' ' || i.status || ' ' || i.void_reason from public.orders o join public.invoices i on i.order_id = o.id where o.reference = '1003' and o.business_id = '00000000-0000-4000-b000-00000000000a'), 'canceled void Duplicate order');
 
 -- The history: each invoice step names its invoice; the customer sees all but a revision being opened
+grant execute on function pg_temp.expect(text, anyelement, anyelement) to authenticated;
+select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-a000-000000000001', 'role', 'authenticated')::text, true);
+set local role authenticated;
 select pg_temp.expect('the office sees every invoice step',
   (select string_agg(h.action || ':' || (h.invoice ->> 'number'), ',' order by h.at) from (select * from public.order_history('00000000-0000-4000-d000-0000000000a1', '1002')) h where h.invoice is not null),
   'issue_invoice:58,open_revision:58,revise_invoice:58');
+reset role;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-a000-000000000002', 'role', 'authenticated')::text, true);
 set local role authenticated;
 select pg_temp.expect('the customer sees the revision, not its opening',
