@@ -141,7 +141,7 @@ Prices are copied onto the order line when the order is placed.
 4. Catalog and price lists, with both language names
 5. Aliases: view, add, edit, remove; filter by client
 6. Clients, locations and users
-7. Invoices list, filterable by status, with "Correct invoice" on issued invoices
+7. Invoices list, filterable by status, with "Void invoice" (or "Revise invoice") on issued invoices
 8. Admin chat, read-only: questions about orders, invoices and locations
 9. Late orders: approve for the earlier delivery day, or leave for the next one
 10. Settings: invoice numbering, correction method (void and replace, revise, or ask each time; chosen when the business is set up, and changeable later), cutoff time and delivery days, delivery times offered, delivery mode, credit settings, copy labels, languages, branding, accountant and billing contacts, accounting connection
@@ -197,7 +197,9 @@ Scope limit: the assistant builds and changes the user's draft order and answers
 
 **Correcting an issued invoice**
 
-Drafts can be edited freely. An issued invoice is never changed without keeping the original. For an invoice that is wrong as a whole, the admin taps "Correct invoice" and gives a short reason; what happens next depends on the business's correction method setting.
+Drafts can be edited freely. An issued invoice is never changed without keeping the original. For an invoice that is wrong as a whole, the admin taps "Void invoice N" ("Revise invoice N" under revise, "Void or revise invoice N" when the business asks each time) and gives a short reason; what happens next depends on the business's correction method setting. The button is always in its place on the order, faded until the order is invoiced.
+
+An invoiced order is never canceled as it stands: its invoice is voided first, and then it may be canceled. Until then Cancel order shows faded, saying "Void the invoice first" (or "Undo the invoice first" during the time to undo); the server refuses it too. Voiding may cancel the order in the same step: "Also cancel the order" on the Void invoice sheet, with a cancel's reason, told to the customer and the driver as any cancel by the business (owner, 2026-12-03).
 
 Changing a confirmed order before delivery (a line's quantity, a removal, a price, a substitution) is a correction of its invoice and follows the same setting. The screen says which will happen before saving ("This will replace invoice 1042" or "This will revise invoice 1042"); an issued invoice never changes silently. To the office and the client it is still the same order; the invoices behind it keep the history. A business that amends the paper invoice at the door chooses revise, so the copy in hand and the record carry the same number.
 
@@ -207,18 +209,18 @@ Changing a confirmed order before delivery (a line's quantity, a removal, a pric
 
 1. The app voids the invoice: it keeps its number, its status becomes Void, and the reason, who and when are recorded. It keeps its lines and total as issued, so it still shows what was billed, and counts as nothing anywhere (owner, 2026-12-03). Its copy to show is stamped VOID across the page, with the reason; the PDF as issued is kept beside it.
 2. The original is kept twice: the issued PDF stays saved and is never replaced ("View original as issued"), and the audit log entry for the void holds a copy of the original lines and total.
-3. The order opens again for the office to fix its lines ("Correcting invoice N"), delivered or not; "Issue new invoice" then issues it under the next number in the same sequence (shared or the client's own), printed "Replaces invoice N".
+3. The order goes back to To invoice as it stood before it was invoiced (a delivered order stays delivered), with no prompt and no special mode; the person stays on it. It carries an "Invoice voided" tag, without a number, for good. Its lines may be fixed, and Invoice then issues it under the next number in the same sequence (shared or the client's own), printed "Replaces invoice N".
 4. A voided invoice counts as zero everywhere: balances, reports and monthly lists read only from `billable_invoices`. A test voids an invoice and checks it is absent and its replacement present.
 5. With an accounting connector on, the void is sent as that system's own void (`voidInvoice`) and the replacement as a new invoice (`pushInvoice`). Both are safe to retry.
 
 *Revise under the same number:*
 
 1. The current version is kept unchanged in `invoice_revisions`, with its PDF.
-2. The app opens an editable copy. When issued, it becomes the next revision of the same invoice number (1042, revision 2) and prints marked REVISED.
+2. The order goes back to To invoice as with a void, its invoice still in force. Its lines may be fixed, and Invoice then issues the next revision of the same invoice number (1042, revision 2), printed marked REVISED.
 3. Only the latest revision counts in `billable_invoices`; earlier ones stay viewable ("View revision 1").
 4. With an accounting connector on, the revision is sent as an update of the same invoice (`updateInvoice`); safe to retry.
 
-*Either method:* shortages, damage, returns and single-line overcharges after issue use a credit memo, not a correction (see "Credits and credit memos"). Until credit memos can be issued (phase 3), the office uses "Correct invoice" for these too.
+*Either method:* shortages, damage, returns and single-line overcharges after issue use a credit memo, not a correction (see "Credits and credit memos"). Until credit memos can be issued (phase 3), the office uses "Void invoice" (or "Revise invoice") for these too.
 
 **Credits and credit memos**
 

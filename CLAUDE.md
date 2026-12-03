@@ -137,7 +137,7 @@ Skills shape how the work is done. They never override this file or the blueprin
 | Build to `dist` for production (reads `.env.production.local`) | `npm run build` |
 | Build to `dist` for staging (reads `.env.staging.local`) | `npm run build:staging` |
 | Preview the build | `npm run preview` |
-| Upload the staging build to the LAMO Portal site, only on the owner's word ("ship it"): after `npm run build:staging` and copying `dist/index.html` to `dist/bunnycdn_errors/404.html`. The script reads the storage password from the macOS Keychain (service `lamo-portal-storage`), else asks. Then purge the cache with the Votel MCP `purge_cache` for the LAMO Distributor Portal site (whoami first); Votel's HTTP API has no purge. Ship the site before any migration that removes something, since an open app needs two reloads to take a new build | `scripts/upload-dist.sh` |
+| Upload the staging build to the LAMO Portal site, only on the owner's word ("ship it"): after `npm run build:staging` and copying `dist/index.html` to `dist/bunnycdn_errors/404.html`. The script reads the storage password from the macOS Keychain (service `lamo-portal-storage`), else asks. Then purge the cache with the Votel MCP `purge_cache` for the LAMO Distributor Portal site (whoami first); Votel's HTTP API has no purge. Ship the site before any migration that removes something: an open app takes a new build only when it starts, comes back after 30 minutes, or the person taps Reload. For a release that breaks older copies, raise `release` in `app-release.json` by one before building; older open copies then save nothing until reloaded | `scripts/upload-dist.sh` |
 
 Migrate and deploy commands are added in the tasks that create them (1.7 and 1.3).
 
