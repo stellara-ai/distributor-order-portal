@@ -91,6 +91,21 @@ export interface PastOrder {
   maySign?: boolean
   /** Its invoice, once the office invoiced it: `coming` until its PDF is kept. Read only by the screens. */
   invoice?: 'coming' | InvoiceFile
+  /** Its invoice is being corrected: the office may change its lines until it reissues it. */
+  correcting?: InvoiceCorrection
+}
+
+/** How an issued invoice is corrected: voided now and replaced at reissue, or revised under its number at reissue. */
+export type CorrectionMethod = 'void_and_replace' | 'revise'
+export const correctionMethods = ['void_and_replace', 'revise'] as const satisfies readonly CorrectionMethod[]
+
+/** An invoiced order opened again to correct its invoice. */
+export interface InvoiceCorrection {
+  invoiceId: string
+  /** The number being corrected: voided already, or to be revised. */
+  number: string
+  method: CorrectionMethod
+  reason: string
 }
 
 /** An issued invoice's PDF: the copy with the latest signature, or as it was issued. */

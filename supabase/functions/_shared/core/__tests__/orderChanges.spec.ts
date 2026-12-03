@@ -14,6 +14,13 @@ describe('which orders the office may change', () => {
     expect(canChangeOrder({ status: 'delivered' })).toBe(false)
   })
 
+  it('opens an invoiced order, delivered or not, while its invoice is being corrected; never a canceled one', () => {
+    const correcting = { invoiceId: 'i1', number: '56', method: 'void_and_replace', reason: 'Wrong price' }
+    expect(canChangeOrder({ status: 'delivered', correcting })).toBe(true)
+    expect(canChangeOrder({ status: 'confirmed', correcting })).toBe(true)
+    expect(canChangeOrder({ status: 'canceled', correcting })).toBe(false)
+  })
+
   it('refuses to edit a line of a delivered order', () => {
     expect(() => editLine({ status: 'delivered' }, milk, { quantity: 20_000 }, at)).toThrow(OrderStatusError)
   })

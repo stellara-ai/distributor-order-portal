@@ -66,8 +66,11 @@ describe('the business canceling an order itself', () => {
   it('cancels a sent order, keeping why', () => {
     expect(cancelByBusiness(sent, 'Out of stock')).toEqual({ status: 'canceled', revision: 4, cancelReason: 'Out of stock' })
   })
-  it('changes nothing done again, and refuses an order no longer sent', () => {
+  it('changes nothing done again', () => {
     expect(cancelByBusiness({ status: 'canceled' as const, revision: 4 }, 'x')).toEqual({ status: 'canceled', revision: 4 })
-    expect(() => cancelByBusiness({ status: 'confirmed' as const, revision: 4 }, 'x')).toThrow(OrderStatusError)
+  })
+  it('cancels an invoiced or delivered order too: the database voids its invoice with the reason', () => {
+    expect(cancelByBusiness({ status: 'confirmed' as const, revision: 4 }, 'Duplicate')).toEqual({ status: 'canceled', revision: 5, cancelReason: 'Duplicate' })
+    expect(cancelByBusiness({ status: 'delivered' as const, revision: 6 }, 'Refused')).toEqual({ status: 'canceled', revision: 7, cancelReason: 'Refused' })
   })
 })

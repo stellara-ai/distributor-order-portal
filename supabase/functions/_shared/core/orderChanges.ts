@@ -60,13 +60,18 @@ export class LineEditError extends Error {
 interface Order {
   status: OrderStatus
   cancelRequest?: CancelRequest
+  /** Set while its invoice is being corrected. */
+  correcting?: unknown
 }
 
 /**
  * The office may change an order until it is delivered, but not while the kitchen asks
- * to cancel it; after delivery, changes go through a credit memo.
+ * to cancel it. An invoiced order only while its invoice is being corrected, delivered or not
+ * (until credit memos exist, owner 2026-12-03); the server refuses the rest.
  */
 export function canChangeOrder(order: Order): boolean {
+  if (order.status === 'canceled') return false
+  if (order.correcting !== undefined) return true
   return (order.status === 'sent' && !cancelAsked(order)) || order.status === 'confirmed'
 }
 

@@ -12,7 +12,7 @@ import { DeliveryMoveError, moveDelivery as move } from '../core/deliveryMove.ts
 import { assertInvoiceable, NotInvoiceableError } from '../core/invoicing.ts'
 import type { Cents } from '../core/money.ts'
 import { addOfficeLine, type LineTarget } from '../core/officeLines.ts'
-import type { OfficeRequest, PastOrder, PastOrderLine } from '../core/order.ts'
+import type { CorrectionMethod, OfficeRequest, PastOrder, PastOrderLine } from '../core/order.ts'
 import { editLine as edited, LineEditError } from '../core/orderChanges.ts'
 import { addLineInput, answerCancelInput, cancelByBusinessInput, confirmInput, deliveryTimesInput, editLineInput, moveDeliveryInput, RefusedError, undoInput } from '../core/orderInput.ts'
 import type { IsoDate, Weekday } from '../core/ordering.ts'
@@ -40,13 +40,17 @@ export interface OfficeOrderStore {
   save(save: OfficeSave): Promise<void>
   confirm(reference: string, revision: number): Promise<void>
   undo(reference: string, confirmedAt?: string): Promise<void>
+  /** Opens the invoiced order again under the business's correction method, or the one given when it asks. */
+  correct(reference: string, revision: number, reason: string, method?: CorrectionMethod): Promise<void>
+  /** The corrected order's invoice: a new number replacing the voided one, or the next revision. */
+  reissue(reference: string, revision: number): Promise<void>
   saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<void>
 }
 
 /** A line the office added and took back to zero leaves the order. */
 const stillThere = (line: { quantity: number; added?: unknown }) => line.quantity > 0 || line.added === undefined
 
-async function found(store: OfficeOrderStore, reference: string): Promise<PastOrder> {
+export async function found(store: OfficeOrderStore, reference: string): Promise<PastOrder> {
   await store.business()
   const order = await store.order(reference)
   if (!order) throw new RefusedError('not_allowed')

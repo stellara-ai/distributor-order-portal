@@ -45,6 +45,8 @@ beforeEach(() => {
     save: async (save) => void saves.push(save),
     confirm: async (...call) => void calls.push(['confirm', ...call]),
     undo: async (...call) => void calls.push(['undo', ...call]),
+    correct: async (...call) => void calls.push(['correct', ...call]),
+    reissue: async (...call) => void calls.push(['reissue', ...call]),
     saveDeliveryTimes: async (...call) => void calls.push(['times', ...call]),
   }
 })
