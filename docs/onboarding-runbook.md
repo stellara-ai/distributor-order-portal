@@ -46,7 +46,9 @@ Done when: every row has an answer or a named gap.
 
 1. **Stellara**: create the sub-account in the agency, owned by the contact person.
 2. **Claude**: apply the snapshot **Distribution · Order Portal** to it (`apply_snapshot`), then read
-   back that every agent arrived (`list_snapshots`, `list_ai_agents` in the sub-account).
+   back that every agent arrived (`list_snapshots`, `list_ai_agents` in the sub-account). Move every
+   agent of the product into the **Distribution** folder (`update_ai_agent`, `folder_name`); the apply
+   does not always keep it.
 3. **Stellara**: add the sub-account's MCP connection to the session, so Claude can work inside it.
 4. **Stellara**: make an Admin API key in the sub-account and save it as the business's own key
    (step 5b).
