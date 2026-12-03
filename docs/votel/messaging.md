@@ -152,6 +152,6 @@ Read from the public API reference (`get_api_reference`) and the workflow catalo
   (https://docs.stellarasystems.com/docs/faq/do-i-need-to-build-an-automation-to-handle-stop-replies-to-my-text-messages/,
   https://docs.stellarasystems.com/docs/faq/do-i-have-to-include-opt-out-wording-like-reply-stop-in-my-text-messages/).
   UNVERIFIED: how an app learns of an opt-out (a field on the contact, an event, or a refused send).
-  Questions sent to Votel support: see below.
+  Questions for Votel support drafted 2026-12-03; record the answers here.
 
 Last checked: 2026-12-03
