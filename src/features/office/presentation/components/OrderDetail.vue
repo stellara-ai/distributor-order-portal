@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { cancelAsked } from '@core/cancelRequest'
 import { canChangeOrder, canPriceLine } from '@core/orderChanges'
+import { undoUntil } from '@core/orderStatus'
 import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
@@ -74,7 +75,8 @@ const editable = computed(() => props.editing.allowed && canChangeOrder(props.or
 const canceling = computed(() => {
   if (!props.editing.allowed || props.order.status === 'canceled' || cancelAsked(props.order)) return undefined
   const label = t('office.businessCancel.confirm')
-  const undoing = props.order.undoUntil !== undefined && Date.parse(props.order.undoUntil) > Date.now()
+  const until = undoUntil(props.order)
+  const undoing = until !== undefined && Date.parse(until) > Date.now()
   if (undoing) return { label, on: false, first: t('office.businessCancel.undoFirst') }
   if (props.order.invoiced || props.order.status === 'confirmed') return { label, on: false, first: t('office.businessCancel.voidFirst') }
   return { label, on: true }

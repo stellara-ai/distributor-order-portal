@@ -18,10 +18,9 @@ import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
-import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
-import { useInvoice } from './useInvoice'
+import { useLinePhotos } from '../../data/queries'
 import { useHeldOrders } from './useHeldOrders'
-import { useInvoiceCorrection } from './useInvoiceCorrection'
+import { useOrderTools } from './useOrderTools'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
@@ -57,9 +56,8 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { or
 
 const order = computed(() => office.all.value.find((item) => item.reference === props.reference) ?? finder.orders.value.find((item) => item.reference === props.reference))
 const editing = useLineEditing(order)
-const invoice = useInvoice(order)
-const steps = useOrderHistoryQuery(order)
-const signature = useSignatureQuery(computed(() => order.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
+const tools = useOrderTools(order, office)
+const { invoice, steps, signature, correction, correctable } = tools
 
 /**
  * The list it was opened from, as that list shows it: where this order stands, and its neighbours. An
@@ -102,20 +100,13 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 const photos = useLinePhotos()
 
 const cancelSheet = useTemplateRef('cancelSheet')
-// Correcting its invoice: the sheet asks why (and how, when the business asks each time); the order goes back to be invoiced, and stays on screen.
-const correction = useInvoiceCorrection()
+// Voiding its invoice: the sheet asks why (and how, when the business asks each time); the order goes back to be invoiced, and stays on screen.
 const correctSheet = useTemplateRef('correctSheet')
-/** The invoice's number, when it is ready and the person may correct it. */
-const correctable = computed(() => (office.may.value.invoice && invoice.state.value?.kind === 'ready' ? invoice.state.value.number : undefined))
-/** Void invoice, where the person may invoice: pressable once the order is invoiced, a placeholder before. */
-const voiding = computed(() =>
-  office.may.value.invoice && order.value ? { label: correction.label(correctable.value), on: correctable.value !== undefined && order.value.correcting === undefined } : undefined,
-)
 async function correctIt(reason: string, method: CorrectionMethod, cancel: boolean) {
-  if (order.value && (await correction.correct(order.value, reason, method, cancel))) correctSheet.value?.close()
+  if (await tools.voidIt(reason, method, cancel)) correctSheet.value?.close()
 }
 async function cancelIt(reason: string) {
-  if (order.value && (await office.cancelOrder(order.value, reason))) cancelSheet.value?.close()
+  if (await tools.cancelIt(reason)) cancelSheet.value?.close()
 }
 </script>
 
@@ -142,7 +133,7 @@ async function cancelIt(reason: string) {
             :editing="editing"
             @move="active && office.moveDay(item, $event)"
             @cancel="active && cancelSheet?.open()"
-            :voiding="active ? voiding : office.may.value.invoice ? { label: correction.label(), on: false } : undefined"
+            :voiding="active ? tools.voiding.value : tools.voidingAside.value"
             @correct="active && correctSheet?.open()"
           />
         </template>

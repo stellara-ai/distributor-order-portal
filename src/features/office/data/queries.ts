@@ -1,4 +1,3 @@
-import type { PastOrder } from '@/shared/orderTypes'
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, onScopeDispose, type Ref } from 'vue'
 
@@ -307,10 +306,14 @@ export function useSignatureQuery(path: Ref<string | undefined>) {
 }
 
 /** The open order's recorded steps, read again whenever the order changes. */
-export function useOrderHistoryQuery(order: Ref<PastOrder | undefined>) {
+export function useOrderHistoryQuery(order: Ref<OfficeOrder | undefined>) {
   const source = useOfficeSource()
   return useQuery({
-    queryKey: computed(() => [root, source.key, 'order-history', order.value?.locationId, order.value?.reference, order.value?.revision, order.value?.status, order.value?.signed?.length]),
+    // Read again on any change to the order, its signatures, and its invoice being issued (which changes no revision).
+    queryKey: computed(() => [
+      root, source.key, 'order-history', order.value?.locationId, order.value?.reference, order.value?.revision, order.value?.status, order.value?.signed?.length,
+      order.value?.invoiced,
+    ]),
     queryFn: () => source.orderHistory(order.value?.locationId as string, order.value?.reference as string),
     enabled: computed(() => order.value !== undefined),
   })
