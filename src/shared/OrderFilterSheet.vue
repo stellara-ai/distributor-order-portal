@@ -6,6 +6,7 @@ import { type DateKind, dateKinds, type DayRange, dayRanges, type OrderSearch, t
 import AppIcon from './AppIcon.vue'
 import DateSheet from './DateSheet.vue'
 import { useFormat } from './format'
+import { pillIdle, pillSegment } from './pillTrack'
 import SheetDialog from './SheetDialog.vue'
 
 /**
@@ -144,8 +145,17 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       </label>
       <fieldset>
         <legend class="quiet-label mb-2">{{ t('find.dateOf') }}</legend>
-        <div class="mb-3 flex flex-wrap gap-2">
-          <button v-for="kind in dateKinds" :key="kind" type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip((draft.dateOf ?? 'delivery') === kind)" :aria-pressed="(draft.dateOf ?? 'delivery') === kind" @click="pickKind(kind)">
+        <!-- Which date is one setting, a segmented bar; the days below are chips, so the two never read as one row of choices. -->
+        <div class="ui-segmented mb-4 grid grid-cols-3 gap-1 rounded-lg p-1" role="radiogroup" :aria-label="t('find.dateOf')">
+          <button
+            v-for="kind in dateKinds"
+            :key="kind"
+            type="button"
+            role="radio"
+            :aria-checked="(draft.dateOf ?? 'delivery') === kind"
+            :class="[pillSegment, (draft.dateOf ?? 'delivery') === kind ? 'bg-chosen text-ink shadow-chosen' : pillIdle]"
+            @click="pickKind(kind)"
+          >
             {{ kindWords[kind]() }}
           </button>
         </div>
