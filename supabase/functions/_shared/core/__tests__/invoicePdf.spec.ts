@@ -49,6 +49,14 @@ describe('the invoice', () => {
     expect(await pagesOf(invoice([odd], { number: '9'.repeat(40), billTo: { name: long, address: Array(9).fill(long) } }))).toBe(2)
   })
 
+  it('draws a revision, a replacement and a voided copy, however long the reason', async () => {
+    expect(await pagesOf(invoice([line(1)], { revision: 2 }))).toBe(2)
+    expect(await pagesOf(invoice([line(1)], { replaces: '1000' }))).toBe(2)
+    const pdf = await PDFDocument.load(await drawInvoice(invoice([line(1)], { voided: { reason: 'Wrong price '.repeat(40) } })))
+    expect(pdf.getPageCount()).toBe(2)
+    expect(pdf.getTitle()).toBe('2026-11-25_1001_A_kitchen_void')
+  })
+
   it('draws in every layout, with a delivery signed on paper', async () => {
     for (const tableLines of ['columns', 'grid', 'none'] as const) {
       const options = { ...defaultInvoiceOptions, tableLines, showCopyLabels: true, colorMode: 'color' as const }

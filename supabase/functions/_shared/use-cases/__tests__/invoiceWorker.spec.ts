@@ -26,6 +26,8 @@ beforeEach(() => {
     withoutPdf: async () => [],
     read: async (id) => ({ id, document }),
     keepPdf,
+    withoutVoidCopy: async () => [],
+    keepVoidPdf: async () => undefined,
     claimPrints: async () => [],
     link: async () => ({ businessId: 'lamo', number: '1', fileName: '2026-11-26_1_A.pdf', url: 'https://files/1.pdf' }),
     finishPrint: async (...call) => void finished.push(call),
@@ -48,6 +50,15 @@ describe('the invoice worker', () => {
     expect(emailFor).toHaveBeenCalledWith('lamo')
     expect(sendDocument).toHaveBeenCalledWith('printer@example.com', { subject: '1', fileName: '2026-11-26_1_A.pdf', url: 'https://files/1.pdf' })
     expect(finished).toEqual([['k']])
+  })
+
+  it("draws a voided invoice's copy stamped VOID and keeps it apart", async () => {
+    const kept: string[] = []
+    store.withoutVoidCopy = async () => ['v1']
+    store.keepVoidPdf = async (id) => void kept.push(id)
+    expect((await run()).kept).toBe(1)
+    expect(kept).toEqual(['v1'])
+    expect(keepPdf).not.toHaveBeenCalled()
   })
 
   it('does not count one that another run issued, or that was undone', async () => {

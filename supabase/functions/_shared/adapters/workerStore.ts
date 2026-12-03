@@ -60,7 +60,10 @@ export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
         ...(branding.primary ? { primaryColor: branding.primary } : {}),
         ...(branding.onPrimary ? { onPrimaryColor: branding.onPrimary } : {}),
       }
-      return { id, document: invoiceDocument(row, issuer, settings.invoice_options) }
+      const replaced = row.replaces
+        ? rowsOf('the replaced invoice', z.object({ number: z.string() }), await asServer.from('invoices').select('number').eq('id', row.replaces).single()).number
+        : undefined
+      return { id, document: invoiceDocument(row, issuer, settings.invoice_options, replaced) }
     },
     async keepPdf(id, pdf) {
       const row = await place(id)
@@ -70,6 +73,18 @@ export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
       if (kept.error && !/exists/i.test(kept.error.message)) throw new Error('Keeping the PDF failed')
       const { error } = await asServer.from('invoices').update({ pdf_path: path }).eq('id', id).is('pdf_path', null)
       if (error) throw new Error(`Recording the PDF failed: ${error.code}`)
+    },
+    async withoutVoidCopy() {
+      const result = await asServer.from('invoices').select('id').eq('imported', false).eq('status', 'void').is('void_pdf_path', null).order('voided_at').limit(20)
+      return rowsOf('the voided invoices', z.array(z.object({ id: z.string() })), result).map((row) => row.id)
+    },
+    async keepVoidPdf(id, pdf) {
+      const row = await place(id)
+      const path = `${row.business_id}/${row.location_id}/${id}/${invoiceFileName({ date: row.date, number: row.number, revision: row.revision, shipTo: row.ship_to, voided: { reason: '' } })}`
+      const kept = await files().upload(path, pdf, { contentType: 'application/pdf', upsert: false })
+      if (kept.error && !/exists/i.test(kept.error.message)) throw new Error('Keeping the void copy failed')
+      const { error } = await asServer.from('invoices').update({ void_pdf_path: path }).eq('id', id).is('void_pdf_path', null)
+      if (error) throw new Error(`Recording the void copy failed: ${error.code}`)
     },
     async claimPrints() {
       const rows = rowsOf('the prints', printRows, await asServer.rpc('claim_automatic_prints'))

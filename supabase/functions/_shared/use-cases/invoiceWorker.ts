@@ -1,6 +1,7 @@
 /**
  * What the clock does every minute: issues the invoices whose time to undo has passed, keeps
- * the PDF of each, and sends the automatic prints. The database decides what is ready and
+ * the PDF of each (and of each new revision), draws a voided one's copy stamped VOID, and sends
+ * the automatic prints. The database decides what is ready and
  * that each happens once; one that fails waits for the next minute and stops no other.
  */
 
@@ -22,6 +23,10 @@ export interface WorkerStore {
   read(invoiceId: string): Promise<IssuedInvoice>
   /** Kept once, and never replaced. */
   keepPdf(invoiceId: string, pdf: Uint8Array): Promise<void>
+  /** Voided here and without their copy stamped VOID. */
+  withoutVoidCopy(): Promise<string[]>
+  /** The copy stamped VOID, kept once beside the one as issued. */
+  keepVoidPdf(invoiceId: string, pdf: Uint8Array): Promise<void>
   /** The automatic prints to send now; no other run gets the same ones. */
   claimPrints(): Promise<{ submitKey: string; invoiceId: string; email: string }[]>
   /** A link to the kept PDF that soon ends. */
@@ -58,6 +63,14 @@ export async function runInvoiceWorker({ store, emailFor, draw }: { store: Worke
     for (const invoice of await store.withoutPdf()) {
       await step('pdf', async () => {
         await store.keepPdf(invoice, await draw((await store.read(invoice)).document))
+        result.kept += 1
+      })
+    }
+  })
+  await step('void copies', async () => {
+    for (const invoice of await store.withoutVoidCopy()) {
+      await step('void copy', async () => {
+        await store.keepVoidPdf(invoice, await draw((await store.read(invoice)).document))
         result.kept += 1
       })
     }

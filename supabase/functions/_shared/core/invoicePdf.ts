@@ -8,7 +8,7 @@
  * library does not start there (proof of concept, 2026-11-17).
  */
 
-import { PDFDocument, type PDFFont, type PDFImage, type PDFPage, rgb, StandardFonts } from '@pdfme/pdf-lib'
+import { degrees, PDFDocument, type PDFFont, type PDFImage, type PDFPage, rgb, StandardFonts } from '@pdfme/pdf-lib'
 
 import {
   chooseLayout,
@@ -83,6 +83,10 @@ export interface InvoiceDocument {
   lines: InvoiceLine[]
   /** Absent until it is delivered: the space stays blank to sign by hand. */
   delivery?: InvoiceDelivery
+  /** The number of the voided invoice this one replaces. */
+  replaces?: string
+  /** Voided: the copy kept to show is stamped VOID, with why. */
+  voided?: { reason: string }
 }
 
 // Documents are in English; a document language per client comes with the client's settings.
@@ -99,6 +103,10 @@ const words = {
   total: 'Total',
   continued: 'Continued on next page',
   page: (number: number, count: number) => `Page ${number} of ${count}`,
+  revised: (revision: number) => `REVISED · Version ${revision}`,
+  replaces: (number: string) => `Replaces invoice ${number}`,
+  void: 'VOID',
+  voidReason: (reason: string) => `Void: ${reason}`,
 }
 const locale = 'en-US'
 
@@ -109,6 +117,7 @@ const RULE = rgb(0.8, 0.8, 0.8)
 const SHADE = rgb(0.94, 0.94, 0.94)
 const HEADING_GREY = rgb(0.85, 0.85, 0.85)
 const WHITE = rgb(1, 1, 1)
+const VOID_RED = rgb(0.78, 0.12, 0.12)
 
 const plainAmount = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const plainQuantity = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 })
@@ -276,6 +285,12 @@ function drawBusiness(page: PDFPage, { invoice: { options, business }, fonts, lo
 function drawTitle(page: PDFPage, { invoice, fonts, palette, copyLabel }: PageContext) {
   const { options } = invoice
   drawText(page, words.invoice, RIGHT, TOP - 20, fonts.bold, 24, { color: palette.accent, align: 'right' })
+  // What this copy is, beside the title: a revision, or the invoice it replaces.
+  const mark = (invoice.revision ?? 1) > 1 ? words.revised(invoice.revision ?? 1) : invoice.replaces ? words.replaces(invoice.replaces) : undefined
+  if (mark) {
+    const titleWidth = fonts.bold.widthOfTextAtSize(words.invoice, 24)
+    drawText(page, mark, RIGHT - titleWidth - 12, TOP - 19, fonts.bold, 10, { color: palette.accent, align: 'right', maxWidth: 200, minSize: 7 })
+  }
   const cells: [string, string][] = [
     ...(options.showDate ? [[words.date, documentDate(invoice.date)] as [string, string]] : []),
     ...(options.showShipDate && invoice.shipDate ? [[words.shipDate, documentDate(invoice.shipDate)] as [string, string]] : []),
@@ -374,6 +389,18 @@ function drawBottomRow(page: PDFPage, context: PageContext) {
   })
 }
 
+/** Across the page, so no copy of a voided invoice can pass for one that counts; why, at the top. */
+function drawVoid(page: PDFPage, { fonts }: PageContext, reason: string) {
+  const size = 150
+  const width = fonts.bold.widthOfTextAtSize(words.void, size)
+  const angle = 35
+  const radians = (angle * Math.PI) / 180
+  const x = PAGE.width / 2 - (Math.cos(radians) * width) / 2 + (Math.sin(radians) * size * 0.35)
+  const y = PAGE.height / 2 - (Math.sin(radians) * width) / 2 - (Math.cos(radians) * size * 0.35)
+  page.drawText(words.void, { x, y, size, font: fonts.bold, color: VOID_RED, opacity: 0.22, rotate: degrees(angle) })
+  drawText(page, words.voidReason(reason), LEFT, MARGIN - 13, fonts.bold, 9, { color: VOID_RED, maxWidth: RIGHT - LEFT - 80, minSize: 6 })
+}
+
 function drawPage(page: PDFPage, context: PageContext, lines: readonly InvoiceLine[]) {
   const { invoice, fonts, pageNumber, pageCount } = context
   drawBusiness(page, context)
@@ -386,6 +413,7 @@ function drawPage(page: PDFPage, context: PageContext, lines: readonly InvoiceLi
   if (invoice.options.showPageNumbers && pageCount > 1) {
     drawText(page, words.page(pageNumber, pageCount), RIGHT, MARGIN - 13, fonts.regular, 8, { color: GREY, align: 'right' })
   }
+  if (invoice.voided) drawVoid(page, context, invoice.voided.reason)
 }
 
 function embed(pdf: PDFDocument, image: InvoiceImage | undefined): Promise<PDFImage | undefined> {

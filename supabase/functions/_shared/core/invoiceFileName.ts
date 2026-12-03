@@ -6,7 +6,7 @@
 
 import type { InvoiceDocument } from './invoicePdf.ts'
 
-type Named = Pick<InvoiceDocument, 'date' | 'number' | 'revision' | 'delivery'> & { shipTo: { name: string } }
+type Named = Pick<InvoiceDocument, 'date' | 'number' | 'revision' | 'delivery' | 'voided'> & { shipTo: { name: string } }
 
 function plain(text: string): string {
   return text
@@ -18,8 +18,8 @@ function plain(text: string): string {
 }
 
 /** Each copy of one invoice has a name of its own. */
-export function invoiceFileName({ date, number, shipTo, revision = 1, delivery }: Named): string {
+export function invoiceFileName({ date, number, shipTo, revision = 1, delivery, voided }: Named): string {
   const signed = delivery && (delivery.signedOnPaper ? 'signed_on_paper' : delivery.early ? 'signed_before_delivery' : 'signed')
-  const parts = [date, plain(number), plain(shipTo.name), revision > 1 ? `r${revision}` : undefined, signed]
+  const parts = [date, plain(number), plain(shipTo.name), revision > 1 ? `r${revision}` : undefined, signed, voided ? 'void' : undefined]
   return `${parts.filter(Boolean).join('_')}.pdf`
 }

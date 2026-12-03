@@ -6,7 +6,7 @@ import type { InvoiceDocument } from './invoicePdf.ts'
 import { readInvoiceOptions } from './invoiceOptions.ts'
 
 export const invoiceColumns =
-  'id, location_id, revision, number, date, ship_date, bill_to, ship_to, invoice_items (position, item_code, description, unit, quantity, unit_price_cents), orders!inner (reference)'
+  'id, location_id, revision, number, status, void_reason, replaces, date, ship_date, bill_to, ship_to, invoice_items (position, item_code, description, unit, quantity, unit_price_cents), orders!inner (reference)'
 
 const party = z.object({ name: z.string(), address: z.array(z.string()) })
 export const invoiceRow = z.object({
@@ -14,6 +14,9 @@ export const invoiceRow = z.object({
   location_id: z.string(),
   revision: z.number(),
   number: z.string(),
+  status: z.enum(['issued', 'void']).catch('issued'),
+  void_reason: z.string().nullable().catch(null),
+  replaces: z.string().nullable().catch(null),
   date: z.string(),
   ship_date: z.string().nullable(),
   bill_to: party,
@@ -23,8 +26,11 @@ export const invoiceRow = z.object({
   ),
 })
 
-/** `options` is the business's setting as stored; anything wrong in it falls back to the defaults. */
-export function invoiceDocument(row: z.infer<typeof invoiceRow>, business: InvoiceDocument['business'], options: unknown): InvoiceDocument {
+/**
+ * `options` is the business's setting as stored; anything wrong in it falls back to the defaults.
+ * `replaces` is the number of the invoice it replaces, read apart (`row.replaces` holds its id).
+ */
+export function invoiceDocument(row: z.infer<typeof invoiceRow>, business: InvoiceDocument['business'], options: unknown, replaces?: string): InvoiceDocument {
   return {
     options: readInvoiceOptions(options),
     business,
@@ -34,6 +40,8 @@ export function invoiceDocument(row: z.infer<typeof invoiceRow>, business: Invoi
     ...(row.ship_date ? { shipDate: row.ship_date } : {}),
     billTo: row.bill_to,
     shipTo: row.ship_to,
+    ...(replaces ? { replaces } : {}),
+    ...(row.status === 'void' ? { voided: { reason: row.void_reason ?? '' } } : {}),
     lines: [...row.invoice_items]
       .sort((a, b) => a.position - b.position)
       .map(({ item_code: itemCode, description, unit, quantity, unit_price_cents: unitPrice }) => ({ itemCode, description, unit, quantity, unitPrice })),

@@ -27,6 +27,7 @@ describe("the name of an invoice's file", () => {
       invoiceFileName({ ...invoice, delivery: { ...delivery, early: true } }),
       invoiceFileName({ ...invoice, delivery: { ...delivery, signedOnPaper: true } }),
       invoiceFileName({ ...invoice, revision: 2, delivery }),
+      invoiceFileName({ ...invoice, voided: { reason: 'x' } }),
     ]
     expect(names.map((name) => name.replace('2026-11-26_5_Coral_Gables_Hospital', ''))).toEqual([
       '.pdf',
@@ -35,6 +36,7 @@ describe("the name of an invoice's file", () => {
       '_signed_before_delivery.pdf',
       '_signed_on_paper.pdf',
       '_r2_signed.pdf',
+      '_void.pdf',
     ])
   })
 })
