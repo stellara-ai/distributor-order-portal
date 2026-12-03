@@ -93,7 +93,15 @@
       "canceled": "Cancelación aprobada",
       "invoiceUndone": "Factura deshecha",
       "canceledByBusiness": "Cancelado",
-      "reason": "Motivo: {reason}"
+      "reason": "Motivo: {reason}",
+      "invoiceVoided": "Factura anulada",
+      "invoiceCorrecting": "Factura en corrección",
+      "invoiceReissued": "Nueva factura",
+      "invoiceRevised": "Factura revisada",
+      "invoiceNumber": "Factura {number}",
+      "invoiceVersion": "Factura {number}, versión {revision}",
+      "replaces": "Reemplaza la {number}",
+      "invoiceUnopened": "No se abrió. Inténtelo de nuevo."
     },
     "back": "Atrás",
     "close": "Cerrar",

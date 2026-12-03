@@ -6,7 +6,7 @@ import type { RemovalReason } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
 import type { Outcome, Problem } from '@core/signing'
 
-import type { HistoryRecord, OrderSnapshot } from './orderHistory'
+import type { HistoryRecord, InvoiceRef, OrderSnapshot } from './orderHistory'
 
 /** What happened to an order. Each is said the same way: when, who, what. */
 export type TimelineAction =
@@ -20,6 +20,10 @@ export type TimelineAction =
   | 'productsChanged'
   | 'dayChanged'
   | 'invoiced'
+  | 'invoiceVoided'
+  | 'invoiceCorrecting'
+  | 'invoiceReissued'
+  | 'invoiceRevised'
   | 'signedEarly'
   | 'signed'
   | 'signedWithProblems'
@@ -47,6 +51,8 @@ export interface TimelineEntry {
   /** The person; absent when it was the office. */
   by?: string
   action: TimelineAction
+  /** The invoice the step is about, to open it from the history. */
+  invoice?: InvoiceRef
   /** What changed, for a change. */
   details?: ChangeDetail[]
 }
@@ -205,12 +211,44 @@ export function orderTimeline(order: PastOrder, records?: readonly HistoryRecord
   if (records && records.length === 0) return summaryTimeline(order).filter(({ action }) => MILESTONES.has(action))
   // Records keep each step's order from 2026-11-26; an order sent before then tells its own story, and its
   // records add what the order cannot say: when it was canceled, and an invoice taken back.
-  if (records?.some(({ action, after }) => action === 'submit_order' && after)) return recordEntries(order, records)
+  if (records?.some(({ action, after }) => action === 'submit_order' && after)) return withInvoices(recordEntries(order, records), records)
   const told = (records ?? []).flatMap((record): TimelineEntry[] => {
     const action = stepActions[record.action]
     return action === 'canceled' || action === 'invoiceUndone' ? [{ at: record.at, ...(record.byName ? { by: record.byName } : {}), action }] : []
   })
-  return [...summaryTimeline(order), ...told].sort((a, b) => a.at.localeCompare(b.at))
+  return withInvoices([...summaryTimeline(order), ...told].sort((a, b) => a.at.localeCompare(b.at)), records ?? [])
+}
+
+const invoiceSteps: Record<string, TimelineAction> = {
+  void_invoice: 'invoiceVoided',
+  open_revision: 'invoiceCorrecting',
+  reissue_invoice: 'invoiceReissued',
+  revise_invoice: 'invoiceRevised',
+}
+
+/**
+ * Each invoice step names its invoice, so the history opens it: an issued invoice goes on the
+ * "Invoiced" before it (Invoice is pressed, the number follows when the time to undo has passed);
+ * a void, a revision opened, a reissue and a revision are steps of their own, with why.
+ */
+export function withInvoices(entries: TimelineEntry[], records: readonly HistoryRecord[]): TimelineEntry[] {
+  const all = entries.map((entry) => ({ ...entry }))
+  for (const record of records) {
+    const { invoice } = record
+    if (!invoice) continue
+    const by = record.byName ? { by: record.byName } : {}
+    if (record.action === 'issue_invoice') {
+      const pressed = all.filter((entry) => entry.action === 'invoiced' && !entry.invoice && entry.at <= record.at).at(-1)
+      if (pressed) pressed.invoice = invoice
+      else all.push({ at: record.at, ...by, action: 'invoiced', invoice })
+      continue
+    }
+    const action = invoiceSteps[record.action]
+    if (!action) continue
+    const reason: ChangeDetail[] = invoice.reason && action !== 'invoiceReissued' ? [{ kind: 'reason', text: invoice.reason }] : []
+    all.push({ at: record.at, ...by, action, invoice, ...(reason.length > 0 ? { details: reason } : {}) })
+  }
+  return all.sort((a, b) => a.at.localeCompare(b.at))
 }
 
 function summaryTimeline(order: PastOrder): TimelineEntry[] {

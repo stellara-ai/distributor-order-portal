@@ -2,7 +2,9 @@
 import { watchEffect } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { demo } from './app/router'
 import InstallBanner from './shared/InstallBanner.vue'
+import { provideInvoiceOpener } from './shared/invoiceOpener'
 import { useKeepFocusedVisible } from './shared/keepFocusedVisible'
 import NoticeHost from './shared/NoticeHost.vue'
 import RouteStage from './shared/RouteStage.vue'
@@ -14,6 +16,9 @@ const { t, locale } = useI18n()
 
 // Applies the language saved on this device before the first screen draws.
 usePreferencesStore()
+
+// An invoice number in an order's history opens that invoice; the demo keeps no invoices to open.
+if (!demo) provideInvoiceOpener()
 
 // On a touch screen, the field being typed into stays above the keyboard, on every screen.
 useKeepFocusedVisible()

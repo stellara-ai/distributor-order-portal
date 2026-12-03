@@ -93,7 +93,15 @@
       "canceled": "Cancellation approved",
       "invoiceUndone": "Invoice undone",
       "canceledByBusiness": "Canceled",
-      "reason": "Reason: {reason}"
+      "reason": "Reason: {reason}",
+      "invoiceVoided": "Invoice voided",
+      "invoiceCorrecting": "Invoice being corrected",
+      "invoiceReissued": "New invoice",
+      "invoiceRevised": "Invoice revised",
+      "invoiceNumber": "Invoice {number}",
+      "invoiceVersion": "Invoice {number}, version {revision}",
+      "replaces": "Replaces {number}",
+      "invoiceUnopened": "Couldn't open it. Try again."
     },
     "back": "Back",
     "close": "Close",

@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { PastOrder } from '@core/order'
 
 import { useDeliveryTime } from './deliveryTime'
 import AppIcon, { type IconName } from './AppIcon.vue'
-import type { HistoryRecord } from './orderHistory'
+import { useInvoiceOpener } from './invoiceOpener'
+import type { HistoryRecord, InvoiceRef } from './orderHistory'
 import { useFormat } from './format'
 import type { AppLocale } from './i18n'
 import { type ChangeDetail, type ChangedItem, orderTimeline, type TimelineEntry } from './orderTimeline'
@@ -24,6 +25,17 @@ const props = defineProps<{
 }>()
 
 const { t, locale } = useI18n()
+const openInvoice = useInvoiceOpener()
+/** The invoice that could not be opened, said beside its step. */
+const unopened = ref<string>()
+async function open(invoice: InvoiceRef) {
+  if (!openInvoice) return
+  unopened.value = undefined
+  if (!(await openInvoice(invoice.id))) unopened.value = invoice.id
+}
+/** "Invoice 57", "Invoice 56, version 2". */
+const invoiceName = (invoice: InvoiceRef) =>
+  invoice.revision && invoice.revision > 1 ? t('order.timeline.invoiceVersion', { number: invoice.number, revision: invoice.revision }) : t('order.timeline.invoiceNumber', { number: invoice.number })
 const format = useFormat()
 const { shortText } = useDeliveryTime()
 /** The entries under the day each happened, in the device's own calendar. */
@@ -51,6 +63,10 @@ const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> =
   cancelAsked: { icon: 'close', tone: 'bg-problem-tint text-problem' },
   cancelDeclined: { icon: 'check', tone: 'bg-well text-ink' },
   invoiced: { icon: 'check', tone: 'bg-ok-tint text-ok' },
+  invoiceVoided: { icon: 'close', tone: 'bg-problem-tint text-problem' },
+  invoiceCorrecting: { icon: 'edit', tone: 'bg-waiting-tint text-waiting' },
+  invoiceReissued: { icon: 'check', tone: 'bg-ok-tint text-ok' },
+  invoiceRevised: { icon: 'check', tone: 'bg-ok-tint text-ok' },
   signedEarly: { icon: 'note', tone: 'bg-well text-ink' },
   signed: { icon: 'truck', tone: 'bg-well text-ink' },
   signedWithProblems: { icon: 'alert', tone: 'bg-problem-tint text-problem' },
@@ -71,6 +87,10 @@ function what({ action }: TimelineEntry): string {
     productsChanged: t('order.timeline.productsChanged'),
     dayChanged: t('order.timeline.dayChanged'),
     invoiced: t('order.timeline.invoiced'),
+    invoiceVoided: t('order.timeline.invoiceVoided'),
+    invoiceCorrecting: t('order.timeline.invoiceCorrecting'),
+    invoiceReissued: t('order.timeline.invoiceReissued'),
+    invoiceRevised: t('order.timeline.invoiceRevised'),
     signedEarly: t('order.timeline.signedEarly'),
     signed: t('order.timeline.signed'),
     signedWithProblems: t('order.timeline.signedWithProblems'),
@@ -129,6 +149,20 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
               <time :datetime="entry.at" class="tabular shrink-0 text-xs text-muted">{{ entry.time }}</time>
             </p>
             <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ entry.by ?? t('order.timeline.office') }}</p>
+            <!-- An invoice step names its invoice, and opens it where the app keeps invoices. -->
+            <p v-if="entry.invoice" class="flex flex-wrap items-center gap-x-2">
+              <button
+                v-if="openInvoice"
+                type="button"
+                class="pressable -mx-1 inline-flex min-h-11 items-center rounded-lg px-1 font-semibold text-brand-text underline underline-offset-2 active:bg-tap"
+                @click="open(entry.invoice)"
+              >
+                {{ invoiceName(entry.invoice) }}
+              </button>
+              <span v-else class="font-semibold">{{ invoiceName(entry.invoice) }}</span>
+              <span v-if="entry.invoice.replaces" class="text-xs text-muted">{{ t('order.timeline.replaces', { number: entry.invoice.replaces }) }}</span>
+              <span v-if="unopened === entry.invoice.id" class="text-xs font-semibold text-problem" role="alert">{{ t('order.timeline.invoiceUnopened') }}</span>
+            </p>
             <ul v-if="entry.details?.length" class="mt-1 space-y-0.5">
               <li v-for="(detail, at) in entry.details" :key="at" class="[overflow-wrap:anywhere]">{{ detailText(detail, entry.action) }}</li>
             </ul>

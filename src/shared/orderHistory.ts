@@ -33,12 +33,42 @@ export interface HistoryRecord {
   after?: OrderSnapshot
   /** The order just before this step, which may be one the reader is not shown: what the step changed is told against it. */
   before?: OrderSnapshot
+  /** The invoice an invoice step is about: issued, voided, opened for revision, reissued or revised. */
+  invoice?: InvoiceRef
 }
 
+/** An invoice as a history step names it, to open it. */
+export interface InvoiceRef {
+  id: string
+  number: string
+  /** Above 1 once revised under the same number. */
+  revision?: number
+  /** The number of the voided invoice a new one replaces. */
+  replaces?: string
+  reason?: string
+}
+const invoiceRef = z.object({ id: z.string(), number: z.string(), revision: z.number().optional(), replaces: z.string().optional(), reason: z.string().optional() })
+
 export const historyRows = z.array(
-  z.object({ at: z.string(), action: z.string(), by_name: z.string().nullable(), by_office: z.boolean(), after: orderSnapshot.nullable().catch(null), before: orderSnapshot.nullable().optional().catch(null) }),
+  z.object({
+    at: z.string(),
+    action: z.string(),
+    by_name: z.string().nullable(),
+    by_office: z.boolean(),
+    after: orderSnapshot.nullable().catch(null),
+    before: orderSnapshot.nullable().optional().catch(null),
+    invoice: invoiceRef.nullable().optional().catch(null),
+  }),
 )
 
 export function historyFrom(rows: z.infer<typeof historyRows>): HistoryRecord[] {
-  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after, before }) => ({ at, action, byOffice, ...(byName ? { byName } : {}), ...(after ? { after } : {}), ...(before ? { before } : {}) }))
+  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after, before, invoice }) => ({
+    at,
+    action,
+    byOffice,
+    ...(byName ? { byName } : {}),
+    ...(after ? { after } : {}),
+    ...(before ? { before } : {}),
+    ...(invoice ? { invoice: { id: invoice.id, number: invoice.number, ...(invoice.revision ? { revision: invoice.revision } : {}), ...(invoice.replaces ? { replaces: invoice.replaces } : {}), ...(invoice.reason ? { reason: invoice.reason } : {}) } } : {}),
+  }))
 }

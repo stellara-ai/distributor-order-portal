@@ -192,3 +192,40 @@ describe('the history from its records', () => {
     expect(orderTimeline(order, old)).toEqual(orderTimeline(order))
   })
 })
+
+describe("an order's invoice steps", () => {
+  const invoiced: PastOrder = { ...order, status: 'confirmed', confirmedAt: '2026-11-25T17:00:00Z' }
+  const step = (at: string, action: string, invoice: HistoryRecord['invoice'], byName?: string): HistoryRecord => ({ at, action, byOffice: true, ...(byName ? { byName } : {}), ...(invoice ? { invoice } : {}) })
+
+  it('names the invoice issued on the Invoiced before it', () => {
+    const records = [step('2026-11-25T17:02:00Z', 'issue_invoice', { id: 'i56', number: '56' })]
+    const shown = orderTimeline(invoiced, records)
+    expect(shown.filter((entry) => entry.action === 'invoiced')).toEqual([{ at: '2026-11-25T17:00:00Z', action: 'invoiced', invoice: { id: 'i56', number: '56' } }])
+  })
+
+  it('tells a void and its replacement, each opening its own invoice, the void with why', () => {
+    const records = [
+      step('2026-11-25T17:02:00Z', 'issue_invoice', { id: 'i56', number: '56' }),
+      step('2026-11-26T08:00:00Z', 'void_invoice', { id: 'i56', number: '56', reason: 'Wrong price' }, 'Olga'),
+      step('2026-11-26T08:10:00Z', 'reissue_invoice', { id: 'i57', number: '57', replaces: '56', reason: 'Wrong price' }, 'Olga'),
+    ]
+    const shown = orderTimeline(invoiced, records).filter((entry) => entry.invoice)
+    expect(shown.map(({ action, invoice, details }) => [action, invoice?.number, details?.[0]])).toEqual([
+      ['invoiced', '56', undefined],
+      ['invoiceVoided', '56', { kind: 'reason', text: 'Wrong price' }],
+      ['invoiceReissued', '57', undefined],
+    ])
+    expect(shown[2]?.invoice?.replaces).toBe('56')
+  })
+
+  it('tells a revision under the same number, with its version', () => {
+    const records = [
+      step('2026-11-26T08:00:00Z', 'open_revision', { id: 'i56', number: '56', revision: 1, reason: 'Short one case' }),
+      step('2026-11-26T08:10:00Z', 'revise_invoice', { id: 'i56', number: '56', revision: 2, reason: 'Short one case' }),
+    ]
+    expect(orderTimeline(invoiced, records).filter((entry) => entry.invoice).map(({ action, invoice }) => [action, invoice?.revision])).toEqual([
+      ['invoiceCorrecting', 1],
+      ['invoiceRevised', 2],
+    ])
+  })
+})
