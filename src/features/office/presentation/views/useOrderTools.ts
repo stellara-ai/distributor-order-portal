@@ -19,12 +19,8 @@ export function useOrderTools(order: Ref<OfficeOrder | undefined>, office: Retur
 
   /** The invoice's number, when it is ready and the person may void it. */
   const correctable = computed(() => (office.may.value.invoice && invoice.state.value?.kind === 'ready' ? invoice.state.value.number : undefined))
-  /** Void invoice, where the person may invoice: pressable once the order is invoiced, a placeholder before. */
-  const voiding = computed(() =>
-    office.may.value.invoice && order.value ? { label: correction.label(correctable.value), on: correctable.value !== undefined && order.value.correcting === undefined } : undefined,
-  )
-  /** The same, faded, on an order beside it while it is swiped past. */
-  const voidingAside = computed(() => (office.may.value.invoice ? { label: correction.label(), on: false } : undefined))
+  /** Void invoice's words, once its invoice is ready and the person may void it. */
+  const voidLabel = computed(() => (correctable.value === undefined ? undefined : correction.label(correctable.value)))
 
   /** Resolves to whether it worked; the sheet says a failure. */
   async function voidIt(reason: string, method: CorrectionMethod, cancel: boolean): Promise<boolean> {
@@ -34,5 +30,5 @@ export function useOrderTools(order: Ref<OfficeOrder | undefined>, office: Retur
     return order.value !== undefined && (await office.cancelOrder(order.value, reason))
   }
 
-  return { invoice, steps, signature, correction, correctable, voiding, voidingAside, voidIt, cancelIt }
+  return { invoice, steps, signature, correction, correctable, voidLabel, voidIt, cancelIt }
 }

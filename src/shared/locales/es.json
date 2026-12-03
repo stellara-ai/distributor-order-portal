@@ -518,8 +518,6 @@
     "businessCancel": {
       "title": "¿Cancelar el pedido {reference}?",
       "body": "Se le avisa al cliente y al chofer, con el motivo.",
-      "voidFirst": "Primero anule la factura.",
-      "undoFirst": "Primero deshaga la factura.",
       "reason": "Motivo",
       "reasons": {
         "stock": "Sin existencias",

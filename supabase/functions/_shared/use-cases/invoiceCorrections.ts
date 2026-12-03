@@ -9,7 +9,7 @@
  */
 
 import { assertSeen } from '../core/chefChanges.ts'
-import { correctInvoiceInput } from '../core/orderInput.ts'
+import { correctInvoiceInput, RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 import { found, type OfficeOrderStore, refusing } from './officeOrders.ts'
 
@@ -19,6 +19,8 @@ export async function correctInvoice(store: OfficeOrderStore, input: unknown) {
   // Asked again (a retry): already back to be invoiced, or already voided and canceled.
   if (order.correcting || (cancel && order.status === 'canceled')) return { reference }
   refusing(() => assertSeen(order, revision))
+  // A delivered order is final (owner, 2026-12-03).
+  if (order.status === 'delivered') throw new RefusedError('closed', 'A delivered order is final.')
   await store.correct(reference, revision, reason, method, cancel)
   return { reference }
 }

@@ -12,7 +12,7 @@ const invoiced: PastOrder = {
   placedBy: { name: 'Ana', email: 'ana@example.com' },
   sentAt: '2026-11-26T14:00:00Z',
   deliveryDate: '2026-11-27',
-  status: 'delivered',
+  status: 'confirmed',
   revision: 5,
   note: '',
   lines: [{ productId: id(11), name: { en: 'Milk', es: 'Leche' }, unit: { en: '', es: '' }, unitPrice: 900, quantity: 2000 }],
@@ -43,7 +43,7 @@ beforeEach(() => {
 const refusal = (work: Promise<unknown>) => work.then(() => 'allowed', (error: unknown) => (error instanceof RefusedError ? error.refusal : error))
 
 describe('correcting an invoice', () => {
-  it('opens a delivered, invoiced order again, saying why', async () => {
+  it('opens an invoiced order again, saying why', async () => {
     await correctInvoice(store, { reference: '1001', revision: 5, reason: '  Wrong price  ' })
     expect(calls).toEqual([['correct', '1001', 5, 'Wrong price', undefined, undefined]])
   })
@@ -69,6 +69,12 @@ describe('correcting an invoice', () => {
   it('changes nothing when asked again once voided and canceled', async () => {
     stored = { ...invoiced, status: 'canceled', revision: 6 }
     await correctInvoice(store, { reference: '1001', revision: 5, reason: 'Duplicate order', cancel: true })
+    expect(calls).toEqual([])
+  })
+
+  it('refuses a delivered order: it is final', async () => {
+    stored = { ...invoiced, status: 'delivered' }
+    expect(await refusal(correctInvoice(store, { reference: '1001', revision: 5, reason: 'Found later' }))).toBe('closed')
     expect(calls).toEqual([])
   })
 

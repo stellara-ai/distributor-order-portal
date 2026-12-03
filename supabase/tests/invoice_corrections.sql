@@ -1,4 +1,4 @@
--- Correcting an issued invoice: the order goes back to be invoiced (a delivered one stays delivered),
+-- Correcting an issued invoice: the order goes back to be invoiced; a delivered order is final,
 -- and invoicing it again replaces or revises the invoice; canceling only once the invoice is void,
 -- the history's invoice steps and the customer's notice. Invented data,
 -- undone at the end.
@@ -116,13 +116,12 @@ select pg_temp.expect('the customer is told, with the new number and the one it 
 update public.business_settings set correction_method = 'revise' where business_id = '00000000-0000-4000-b000-00000000000a';
 select pg_temp.invoice('1002');
 select pg_temp.expect('1002 is invoiced as 58', (select i.number from public.invoices i join public.orders o on o.id = i.order_id where o.reference = '1002' and o.business_id = '00000000-0000-4000-b000-00000000000a' and i.status = 'issued'), '58');
-update public.orders set status = 'delivered', delivered_at = now() where reference = '1002' and business_id = '00000000-0000-4000-b000-00000000000a';
 select pg_temp.run('1', pg_temp.correct('1002', 'Short one case'));
-select pg_temp.expect('a delivered order stays delivered, back to be invoiced', (select status || ' ' || (confirmed_at is null) || ' ' || invoice_voided from public.orders where reference = '1002' and business_id = '00000000-0000-4000-b000-00000000000a'), 'delivered true false');
+select pg_temp.expect('back to be invoiced, not tagged as voided', (select status || ' ' || (confirmed_at is null) || ' ' || invoice_voided from public.orders where reference = '1002' and business_id = '00000000-0000-4000-b000-00000000000a'), 'sent true false');
 select pg_temp.expect('58 stays until invoiced again', (select status || ' ' || revision from public.invoices where number = '58' and business_id = '00000000-0000-4000-b000-00000000000a'), 'issued 1');
 select pg_temp.run('1', pg_temp.edit('1002', 1000));
 select pg_temp.invoice('1002');
-select pg_temp.expect('still delivered once invoiced again', (select status from public.orders where reference = '1002' and business_id = '00000000-0000-4000-b000-00000000000a'), 'delivered');
+select pg_temp.expect('invoiced again', (select status from public.orders where reference = '1002' and business_id = '00000000-0000-4000-b000-00000000000a'), 'confirmed');
 select pg_temp.expect('58 is version 2, with the new total', (select revision || ' ' || total_cents from public.invoices where number = '58' and business_id = '00000000-0000-4000-b000-00000000000a'), '2 100');
 select pg_temp.expect('version 1 is kept whole', (select (contents ->> 'total_cents') || ' ' || reason from public.invoice_revisions r join public.invoices i on i.id = r.invoice_id where i.number = '58' and r.revision = 1), '200 Short one case');
 select pg_temp.expect('no new number was used', (select next_invoice_number from public.business_settings where business_id = '00000000-0000-4000-b000-00000000000a'), 59::bigint);
@@ -142,6 +141,13 @@ select pg_temp.refused('canceling an invoiced order', 'invoiced', '1', pg_temp.o
 select pg_temp.run('1', pg_temp.correct('1003', 'Duplicate order', 'void_and_replace'));
 select pg_temp.run('1', pg_temp.office_cancel('1003'));
 select pg_temp.expect('1003 is canceled once 59 is void', (select o.status || ' ' || i.status from public.orders o join public.invoices i on i.order_id = o.id where o.reference = '1003' and o.business_id = '00000000-0000-4000-b000-00000000000a'), 'canceled void');
+
+-- A delivered order is final: its invoice is not voided or revised, and it is not canceled
+update public.orders set status = 'delivered', delivered_at = now() where reference = '1002' and business_id = '00000000-0000-4000-b000-00000000000a';
+select pg_temp.refused('voiding a delivered order''s invoice', 'closed', '1', pg_temp.correct('1002', 'Found later', 'void_and_replace'));
+select pg_temp.refused('canceling a delivered order', 'closed', '1', pg_temp.office_cancel('1002'));
+select pg_temp.refused('adding to a delivered order', 'closed', '1', format('select public.save_office_order($who, ''test'', ''add_line'', ''00000000-0000-4000-b000-00000000000a'', ''1002'', %s, %L, null)', pg_temp.revision('1002'),
+  jsonb_build_object('seen_status', 'delivered', 'delivery_date', '2026-12-01', 'items', '[]'::jsonb)));
 
 -- Void invoice and cancel the order in one step: only when voiding, told as the business's cancel
 select pg_temp.invoice('1004');

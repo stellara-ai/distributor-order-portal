@@ -168,10 +168,6 @@ const correction = useInvoiceCorrection()
 const correctSheet = useTemplateRef('correctSheet')
 /** The invoice's number, when it is ready and the person may correct it. */
 const correctable = computed(() => (office.may.value.invoice && invoice.state.value?.kind === 'ready' ? invoice.state.value.number : undefined))
-/** Void invoice, where the person may invoice: pressable once the order is invoiced, a placeholder before. */
-const voiding = computed(() =>
-  office.may.value.invoice && selected.value ? { label: correction.label(correctable.value), on: correctable.value !== undefined && selected.value.correcting === undefined } : undefined,
-)
 async function correctIt(reason: string, method: CorrectionMethod, cancel: boolean) {
   if (selected.value && (await correction.correct(selected.value, reason, method, cancel))) correctSheet.value?.close()
 }
@@ -360,7 +356,7 @@ const photos = useLinePhotos()
             :editing="editing"
             @move="moveDay(selected, $event)"
             @cancel="cancelSheet?.open()"
-            :voiding="voiding"
+            :void-label="correctable ? correction.label(correctable) : undefined"
             @correct="correctSheet?.open()"
           />
         </div>

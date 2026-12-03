@@ -133,7 +133,7 @@ async function cancelIt(reason: string) {
             :editing="editing"
             @move="active && office.moveDay(item, $event)"
             @cancel="active && cancelSheet?.open()"
-            :voiding="active ? tools.voiding.value : tools.voidingAside.value"
+            :void-label="active ? tools.voidLabel.value : undefined"
             @correct="active && correctSheet?.open()"
           />
         </template>

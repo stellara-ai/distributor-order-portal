@@ -518,8 +518,6 @@
     "businessCancel": {
       "title": "Cancel order {reference}?",
       "body": "The customer and the driver are told, with the reason.",
-      "voidFirst": "Void the invoice first.",
-      "undoFirst": "Undo the invoice first.",
       "reason": "Reason",
       "reasons": {
         "stock": "Out of stock",

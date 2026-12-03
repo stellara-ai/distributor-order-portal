@@ -14,10 +14,11 @@ describe('which orders the office may change', () => {
     expect(canChangeOrder({ status: 'delivered' })).toBe(false)
   })
 
-  it('opens an invoiced order, delivered or not, while its invoice is being corrected; never a canceled one', () => {
+  it('opens an invoiced order once its invoice is voided or being revised; never a delivered or canceled one', () => {
     const correcting = { invoiceId: 'i1', number: '56', method: 'void_and_replace', reason: 'Wrong price' }
-    expect(canChangeOrder({ status: 'delivered', correcting })).toBe(true)
+    expect(canChangeOrder({ status: 'sent', correcting })).toBe(true)
     expect(canChangeOrder({ status: 'confirmed', correcting })).toBe(true)
+    expect(canChangeOrder({ status: 'delivered', correcting })).toBe(false)
     expect(canChangeOrder({ status: 'canceled', correcting })).toBe(false)
   })
 
