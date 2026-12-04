@@ -132,7 +132,7 @@ Exit checks to be written when phase 5 closes.
 
 ## Parked
 
-- Search at the bottom of the phone screen (owner, 2026-12-04). On a phone the header icons (search, filters, export) sit beyond the thumb; search would move near the bottom, as newer phone apps place it, sharing the spot the bottom action bar keeps for the command bar. The view tabs stay at the top. Proposed phase: planned together with the command bar.
+- Search at the bottom of the phone screen (owner, 2026-12-04; built 2026-12-04 for the office's orders list, with all its tools in a bottom toolbar; the office's other screens and the customer's to follow). On a phone the header icons (search, filters, export) sit beyond the thumb; search would move near the bottom, as newer phone apps place it, sharing the spot the bottom action bar keeps for the command bar. The view tabs stay at the top. Proposed phase: planned together with the command bar.
 - Mark delivered in bulk (owner, 2026-12-04). Mark every invoiced order a filter finds as delivered without a signature, with a confirm step, through the same rule as one delivery. Undecided whether it is wanted at all. Proposed phase: after go-live, if the office asks.
 - Send an export by email or to Google Drive (owner, 2026-12-04). The invoice and order exports save a file on the device today; send the same file to an address, or put it in a chosen Drive folder, possibly on a schedule. Proposed phase: after go-live.
 - One list of every location's orders for a customer with several locations (owner, 2026-12-04). Today the orders screen shows the chosen location; a customer who sees several would see them together, with the location on each row and a location filter. Proposed phase: after go-live.

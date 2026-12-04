@@ -4,22 +4,19 @@ import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import { mayOpen } from '@core/permissions'
-import { sectionIds } from '@core/settings'
 
 import { useBusinessBrand } from '@/shared/barMark'
-import ProfileMenu from '@/shared/ProfileMenu.vue'
 import AppIcon from '@/shared/AppIcon.vue'
-import { businessBadge } from '@/shared/brand'
 import BottomActionBar from '@/shared/BottomActionBar.vue'
+import BottomToolbar from '@/shared/BottomToolbar.vue'
 import BusinessName from '@/shared/BusinessName.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import { useDesk } from '@/shared/useDesk'
-import { useNotificationBell } from '@/shared/notificationBell'
 import { useLiveOrders, useOfficeSessionQuery } from '../../data/queries'
-import { sectionsFor } from '../../model/settings'
 import InvoiceProblems from './InvoiceProblems.vue'
 import OfficeNotice from './OfficeNotice.vue'
+import OfficePerson from './OfficePerson.vue'
 
 /**
  * The frame of the office's order screens: the brand bar with the screen's title
@@ -27,7 +24,6 @@ import OfficeNotice from './OfficeNotice.vue'
  * held under the thumb (the `bar` slot), which takes its own room after the screen. The notice after Confirm sits just above
  * that bar, or floats at the bottom where there is none.
  */
-const bell = useNotificationBell()
 // New and changed orders arrive live on every office screen.
 useLiveOrders()
 const props = defineProps<{
@@ -38,6 +34,8 @@ const props = defineProps<{
   titleInPage?: boolean
   /** The screen's own views (its tabs) say where the person is: the bar keeps its room for actions; the title stays for screen readers and the browser tab. */
   titleHidden?: boolean
+  /** On a phone and an upright tablet the bar's buttons, the back arrow first and the person last, sit at the bottom under the thumb, and the top bar goes. */
+  toolbar?: boolean
 }>()
 
 const { t } = useI18n()
@@ -46,24 +44,19 @@ const desk = useDesk()
 const session = useOfficeSessionQuery()
 usePageTitle(() => props.title)
 const mark = useBusinessBrand(() => session.data.value?.brand)
-const held = computed(() => session.data.value?.permissions ?? [])
-/** The links to other parts show only to whoever may open them. */
-const drives = computed(() => mayOpen(held.value, 'drive'))
-const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length > 0)
+/** The driver's screen, on a desk's bar, only for whoever may open it. */
+const drives = computed(() => mayOpen(session.data.value?.permissions ?? [], 'drive'))
+const atBottom = computed(() => props.toolbar && !desk.value)
+const backLink = 'pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press'
 </script>
 
 <template>
   <div :class="{ 'office-desk': desk }" class="flex min-h-dvh flex-col bg-ground text-ink desk:h-[calc(100dvh-var(--prototype-strip,0px))] desk:min-h-0">
     <!-- Paints the brand color under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <header class="bg-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
+    <header v-if="!atBottom" class="bg-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
       <div class="mx-auto flex min-h-14 max-w-[112.5rem] items-center gap-2 desk:px-6 wider:px-8">
-        <RouterLink
-          v-if="back"
-          :to="back"
-          class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
-          :aria-label="t('office.back')"
-        >
+        <RouterLink v-if="back" :to="back" :class="backLink" :aria-label="t('office.back')">
           <AppIcon name="chevron-left" />
         </RouterLink>
         <template v-if="titleInPage">
@@ -86,21 +79,10 @@ const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length 
         >
           <AppIcon name="truck" />
         </RouterLink>
-        <component :is="bell" v-if="bell" />
-        <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person" :business="businessBadge(session.data.value?.brand)">
-          <template #links="{ close }">
-            <RouterLink v-if="keepsSettings" :to="{ name: 'office-settings' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
-              <AppIcon name="store" :size="20" />
-              <span>{{ t('businessSettings.open') }}</span>
-            </RouterLink>
-            <RouterLink v-if="drives" :to="{ name: 'drive-load' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
-              <AppIcon name="truck" :size="20" />
-              <span>{{ t('office.driverScreen') }}</span>
-            </RouterLink>
-          </template>
-        </ProfileMenu>
+        <OfficePerson />
       </div>
     </header>
+    <h1 v-else class="sr-only">{{ title }}</h1>
 
     <p
       v-if="!online"
@@ -113,7 +95,7 @@ const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length 
 
     <InvoiceProblems />
 
-    <main class="isolate min-h-0 flex-1">
+    <main class="isolate min-h-0 flex-1" :class="{ 'pt-[env(safe-area-inset-top,0px)]': atBottom }">
       <slot />
     </main>
 
@@ -122,5 +104,12 @@ const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length 
       <div class="mx-auto max-w-[46rem]"><slot name="bar" /></div>
     </BottomActionBar>
     <OfficeNotice v-else :floating="true" />
+    <BottomToolbar v-if="atBottom">
+      <RouterLink v-if="back" :to="back" :class="backLink" :aria-label="t('office.back')">
+        <AppIcon name="chevron-left" />
+      </RouterLink>
+      <slot name="actions" />
+      <OfficePerson />
+    </BottomToolbar>
   </div>
 </template>

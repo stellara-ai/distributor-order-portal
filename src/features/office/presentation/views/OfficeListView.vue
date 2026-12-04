@@ -29,7 +29,7 @@ import { useExporting } from './useExporting'
 /**
  * The office's orders on a phone. Ready, Review and Invoiced are the day's work, in the order of
  * work; All finds any order the business ever had, on the server, a page at a time. Finding is one
- * model: Search and Filters sit in the top bar on every view and lead to All with what was asked.
+ * model: Search and Filters sit in the bar (at the bottom on a phone) on every view and lead to All with what was asked.
  * What is on shows as chips under the views only when something is; the list starts right under
  * them otherwise. A desk shows the table.
  */
@@ -134,7 +134,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
 </script>
 
 <template>
-  <OfficeLayout :title="title" title-hidden :back="{ name: 'office-inbox' }">
+  <OfficeLayout :title="title" title-hidden toolbar :back="{ name: 'office-inbox' }">
     <template #actions>
       <button type="button" :class="icon" :aria-label="t('find.search')" aria-haspopup="dialog" @click="findDrawer?.open()">
         <AppIcon name="search" :size="22" />
