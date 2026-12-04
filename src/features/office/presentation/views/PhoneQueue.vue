@@ -92,7 +92,7 @@ const photos = useLinePhotos()
       >
         <AppIcon name="inbox" :size="22" />
       </RouterLink>
-      <OrderToolbar v-if="current" :order="current" :office="office" :tools="tools" :editing="editing" @move="moveDay(current, $event)" />
+      <OrderToolbar v-if="current" :order="current" :office="office" :tools="tools" :editing="editing" />
     </template>
 
     <div class="mx-auto max-w-3xl px-4 py-5 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
@@ -122,6 +122,7 @@ const photos = useLinePhotos()
               :records="active ? (steps.data.value ?? undefined) : undefined"
               :history-loading="!active || steps.isPending.value"
               tools-in-bar
+              @move="moveDay(item, $event)"
             />
           </template>
         </SwipePager>

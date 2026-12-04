@@ -17,7 +17,6 @@
     "print": "Print",
     "call": "Call",
     "email": "Email",
-    "day": "Day",
     "unsigned": "No signature",
     "more": "More",
     "search": "Search",
@@ -76,7 +75,10 @@
       "chosen": "{day} · Change",
       "previous": "Previous month",
       "next": "Next month",
-      "today": "today"
+      "today": "today",
+      "now": "set now",
+      "asked": "asked for",
+      "pick": "Choose the new day"
     },
     "deliveryTo": "Delivery to",
     "confirmLocation": {
@@ -495,6 +497,9 @@
       "late": "Due {day} and not invoiced. Was it delivered, or does it move to another day?",
       "moved": "The office changed the day. It was {day}.",
       "change": "Change day",
+      "now": "Now {day}",
+      "asked": "Asked for {day}",
+      "moveTo": "Move to {day}",
       "failed": "Not saved. Try again."
     },
     "clients": "1 client | {n} clients",

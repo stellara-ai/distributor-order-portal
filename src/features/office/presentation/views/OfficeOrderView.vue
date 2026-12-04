@@ -102,7 +102,7 @@ const photos = useLinePhotos()
   <OfficeLayout :title="t('office.orderRef', { reference })" :back="list" title-hidden toolbar>
     <!-- Its tools under the thumb, beside back and the bell; what does not fit, and what cannot be undone, under More. -->
     <template v-if="order" #actions>
-      <OrderToolbar :order="order" :office="office" :tools="tools" :editing="editing" :view="view" @move="office.moveDay(order, $event)" />
+      <OrderToolbar :order="order" :office="office" :tools="tools" :editing="editing" :view="view" />
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
@@ -121,6 +121,7 @@ const photos = useLinePhotos()
             :history-loading="!active || steps.isPending.value"
             :editing="editing"
             tools-in-bar
+            @move="office.moveDay(item, $event)"
           />
         </template>
       </SwipePager>

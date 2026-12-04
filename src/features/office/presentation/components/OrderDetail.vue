@@ -6,7 +6,6 @@ import { canChangeOrder, canPriceLine } from '@core/orderChanges'
 import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
-import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { withSubstitutes } from '@/shared/lineOrder'
@@ -17,6 +16,7 @@ import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import type { DayMove } from './dayMove'
 import type { HistoryRecord } from '@/shared/orderHistory'
+import DeliveryDayLine from './DeliveryDayLine.vue'
 import DeliveryNotice from './DeliveryNotice.vue'
 import DetailLine from './DetailLine.vue'
 import LineEditor, { type EditorLine } from './LineEditor.vue'
@@ -149,10 +149,8 @@ function rowKey(row: EditorLine): string {
     </header>
 
     <DeliveryNotice :order="order" :tools="!toolsInBar" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
-    <!-- One line, as on the client's screen: when it goes, red when late. The chef's note follows, before the lines: it may say where to deliver or what to substitute. -->
-    <p class="mt-4 text-base max-sm:mt-2">
-      <span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">{{ deliveryLabel }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span>
-    </p>
+    <!-- The chef's note follows, before the lines: it may say where to deliver or what to substitute. -->
+    <DeliveryDayLine :order="order" :delivery-label="deliveryLabel" :late="flags.includes('late')" :today="today" :day-move="dayMove" @move="emit('move', $event)" />
     <div v-if="order.note" class="mt-2 rounded-lg bg-well px-4 py-3 max-sm:px-3 max-sm:py-2">
       <p class="quiet-label">{{ t('office.chef.note') }}</p>
       <p class="mt-0.5 max-w-prose whitespace-pre-line [overflow-wrap:anywhere]">{{ order.note }}</p>

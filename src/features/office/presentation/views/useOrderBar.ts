@@ -51,8 +51,6 @@ export function useOrderBar(
           return reach.phone
             ? tool(key, { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), href: `tel:${reach.phone.value}` })
             : tool(key, { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), href: `mailto:${reach.email?.value ?? ''}` })
-        case 'day':
-          return tool(key, { icon: 'calendar', word: t('barWords.day'), label: t('office.day.change') })
         case 'print':
           return tool(key, { icon: 'printer', word: t('barWords.print'), label: t('office.invoice.printNumber', { number }) })
         case 'unsigned':

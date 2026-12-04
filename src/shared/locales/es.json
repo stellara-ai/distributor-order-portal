@@ -17,7 +17,6 @@
     "print": "Imprimir",
     "call": "Llamar",
     "email": "Correo",
-    "day": "Día",
     "unsigned": "Sin firma",
     "more": "Más",
     "search": "Buscar",
@@ -76,7 +75,10 @@
       "chosen": "{day} · Cambiar",
       "previous": "Mes anterior",
       "next": "Mes siguiente",
-      "today": "hoy"
+      "today": "hoy",
+      "now": "día actual",
+      "asked": "día pedido",
+      "pick": "Elija el nuevo día"
     },
     "deliveryTo": "Entrega en",
     "confirmLocation": {
@@ -495,6 +497,9 @@
       "late": "Era para el {day} y no se facturó. ¿Se entregó o cambia de día?",
       "moved": "La oficina cambió el día. Era {day}.",
       "change": "Cambiar día",
+      "now": "Ahora {day}",
+      "asked": "Pidió {day}",
+      "moveTo": "Mover al {day}",
       "failed": "No se guardó. Inténtelo de nuevo."
     },
     "clients": "1 cliente | {n} clientes",

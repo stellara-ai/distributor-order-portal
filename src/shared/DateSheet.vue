@@ -13,6 +13,9 @@ import SheetDialog from './SheetDialog.vue'
 /**
  * A month at a time, to choose a delivery day. A tap chooses and closes. Days that are
  * not allowed are switched off. The arrow keys move between the days that can be chosen.
+ * With `commit`, a change others are told about: a tap only picks the day, and the button
+ * at the foot, naming the move, makes it; closing changes nothing. The day it is on now
+ * stays outlined beside the one picked, and the day first asked for is dashed.
  */
 const props = defineProps<{
   chosen: IsoDate
@@ -25,6 +28,12 @@ const props = defineProps<{
   latest?: IsoDate
   /** Its title; "Delivery day" unless given. */
   title?: string
+  /** A line under the title: what is set now. */
+  lead?: string
+  /** The day first asked for, dashed, when the day has been moved since. */
+  asked?: IsoDate
+  /** The words of the button that makes the change to a picked day ("Move to Tue Dec 8"); without it, a tap chooses. */
+  commit?: (day: IsoDate) => string
 }>()
 const emit = defineEmits<{ choose: [day: IsoDate] }>()
 
@@ -36,6 +45,10 @@ const grid = useTemplateRef('grid')
 const month = ref('')
 /** The one day Tab stops on; the arrow keys move it. */
 const current = ref<IsoDate>('')
+/** With `commit`: the day picked, before the button makes it. */
+const picked = ref<IsoDate>()
+const marked = computed(() => picked.value ?? props.chosen)
+const changed = computed(() => picked.value !== undefined && picked.value !== props.chosen)
 
 const weeks = computed(() => (month.value ? monthWeeks(month.value) : []))
 const first = computed(() => props.earliest ?? props.today)
@@ -52,6 +65,7 @@ function start(): IsoDate {
 
 async function open() {
   current.value = start()
+  picked.value = undefined
   month.value = current.value.slice(0, 7)
   sheet.value?.open()
   await focusCurrent()
@@ -85,13 +99,33 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 function choose(day: IsoDate) {
+  if (props.commit) {
+    picked.value = day
+    current.value = day
+    return
+  }
   emit('choose', day)
   sheet.value?.close()
+}
+
+function make() {
+  if (!changed.value || picked.value === undefined) return
+  emit('choose', picked.value)
+  sheet.value?.close()
+}
+
+function look(day: IsoDate): string {
+  if (day === marked.value && props.allowed(day)) return 'bg-brand text-on-brand'
+  if (day === props.chosen) return 'border-2 border-edge active:bg-well'
+  if (day === props.asked) return 'border-2 border-dashed border-edge active:bg-well'
+  return 'active:bg-well'
 }
 
 function label(day: IsoDate): string {
   const parts = [format.spokenDay(day)]
   if (daysBetween(props.today, day) === 0) parts.push(t('order.otherDate.today'))
+  if (props.commit && day === props.chosen) parts.push(t('order.otherDate.now'))
+  if (day === props.asked) parts.push(t('order.otherDate.asked'))
   if (props.daysWithOrders?.has(day)) parts.push(t('order.sameDay.tile'))
   return parts.join(', ')
 }
@@ -100,6 +134,7 @@ function label(day: IsoDate): string {
 <template>
   <SheetDialog ref="sheet" :title="title ?? t('order.deliveryDay')">
     <div class="px-1.5 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-4">
+      <p v-if="lead" class="px-2.5 pb-1 text-base text-muted sm:px-1">{{ lead }}</p>
       <div class="flex items-center justify-between">
         <button
           type="button"
@@ -137,9 +172,9 @@ function label(day: IsoDate): string {
                 v-if="day"
                 type="button"
                 class="pressable tabular relative flex h-11 w-full items-center justify-center rounded-lg text-base font-semibold disabled:font-normal disabled:text-faint disabled:opacity-60"
-                :class="day !== chosen ? 'active:bg-well' : allowed(day) ? 'bg-brand text-on-brand' : 'border border-edge'"
+                :class="look(day)"
                 :aria-label="label(day)"
-                :aria-pressed="day === chosen"
+                :aria-pressed="day === marked"
                 :disabled="!allowed(day)"
                 :tabindex="day === current ? 0 : -1"
                 @click="choose(day)"
@@ -151,6 +186,15 @@ function label(day: IsoDate): string {
           </tr>
         </tbody>
       </table>
+      <button
+        v-if="commit"
+        type="button"
+        class="pressable mx-1.5 mt-3 flex min-h-12 w-[calc(100%-0.75rem)] items-center justify-center rounded-lg bg-brand px-4 text-base font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-muted sm:mx-0 sm:w-full"
+        :disabled="!changed"
+        @click="make"
+      >
+        {{ changed && picked ? commit(picked) : t('order.otherDate.pick') }}
+      </button>
     </div>
   </SheetDialog>
 </template>

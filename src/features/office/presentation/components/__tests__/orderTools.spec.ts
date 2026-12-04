@@ -34,23 +34,23 @@ function bar(item: OfficeOrder, context: Partial<OrderToolContext> = {}) {
 }
 
 describe('the tools of an open order in its bottom toolbar', () => {
-  it('a new order: change the day; Cancel order under More', () => {
-    expect(bar(order())).toEqual({ shown: ['day'], more: ['cancel'] })
+  it('a new order: Cancel order under More; its day is changed on its delivery line', () => {
+    expect(bar(order())).toEqual({ shown: [], more: ['cancel'] })
   })
 
-  it('a late new order: call first, then the day, with Cancel order under More, the most at once', () => {
-    expect(bar(order(), { today: '2026-11-23' })).toEqual({ shown: ['contact', 'day'], more: ['cancel'] })
+  it('a late new order: call, with Cancel order under More', () => {
+    expect(bar(order(), { today: '2026-11-23' })).toEqual({ shown: ['contact'], more: ['cancel'] })
   })
 
   it('a late order with no phone or email to reach: no call', () => {
-    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: '' } }), { today: '2026-11-23' }).shown).toEqual(['day'])
+    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: '' } }), { today: '2026-11-23' }).shown).toEqual([])
   })
 
   it('a new order the customer asked to cancel: nothing, as the answer is in the action bar', () => {
     expect(bar(order({ cancelRequest: { at: '2026-11-20T14:00:00Z', by: 'Ana Ruiz' } }))).toEqual({ shown: [], more: [] })
   })
 
-  it('someone who may not change orders: no day and no cancel', () => {
+  it('someone who may not change orders: no cancel', () => {
     expect(bar(order(), { mayEdit: false })).toEqual({ shown: [], more: [] })
   })
 
