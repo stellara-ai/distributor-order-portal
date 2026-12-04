@@ -38,7 +38,7 @@ Deno.serve(async (request) => {
       senders: {
         email: async ({ businessId, address, language, payload }) => {
           if (!address) throw new UndeliverableError('No email address')
-          await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...emailWords[language] })
+          await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...emailWords[language], ...(payload.open ? { open: payload.open } : {}) })
         },
         ...(push ? { push } : {}),
       },

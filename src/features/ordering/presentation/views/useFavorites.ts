@@ -1,0 +1,67 @@
+import { learnedPattern, readyFavorites } from '@core/favorites'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { useFavoritesQuery, useFavoritesWrite } from '../../data/favoriteQueries'
+import type { KeptFavorite } from '../../data/favorites'
+import { useHistoryQuery } from '../../data/queries'
+import { askedQuantities } from '../../model/change'
+import type { PastOrder } from '../../model'
+import type { useOrder } from './useOrder'
+
+type Order = ReturnType<typeof useOrder>
+
+/**
+ * The location's favorites as the screens use them: which order carries a star, which favorites are
+ * ready to send now, the days and time a reminder would suit (from the location's own orders), and
+ * the writes. The clock is read again each minute, so one comes ready while the screen is open.
+ */
+export function useFavorites(order: Order) {
+  const { t, locale } = useI18n()
+  const query = useFavoritesQuery(order.locationId)
+  const history = useHistoryQuery(order.locationId)
+  const write = useFavoritesWrite()
+
+  const now = ref(new Date())
+  let timer: ReturnType<typeof setInterval> | undefined
+  onMounted(() => (timer = setInterval(() => (now.value = new Date()), 60_000)))
+  onBeforeUnmount(() => clearInterval(timer))
+
+  const favorites = computed(() => query.data.value?.favorites ?? [])
+  const timeZone = computed(() => query.data.value?.timeZone)
+  const sentAts = computed(() => (history.data.value ?? []).filter((past) => past.status !== 'canceled').map((past) => past.sentAt))
+  const ready = computed(() => (timeZone.value ? readyFavorites(favorites.value, query.data.value?.skips ?? [], sentAts.value, timeZone.value, now.value) : []))
+  const reminder = computed(() => query.data.value?.reminder ?? null)
+  /** What a reminder would suit, offered while the person has none. */
+  const pattern = computed(() => (timeZone.value && query.data.value && !reminder.value ? learnedPattern(sentAts.value, timeZone.value, now.value) : undefined))
+
+  const starredFrom = (past: PastOrder) => favorites.value.find((favorite) => favorite.fromOrder === past.reference && favorite.locationId === past.locationId)
+
+  /** An order's star, where the person may order there. */
+  function starOf(past: PastOrder): { on: boolean; scheduled: boolean } | undefined {
+    if (!order.may.value.place || !query.data.value) return undefined
+    const kept = starredFrom(past)
+    return { on: kept !== undefined, scheduled: (kept?.days.length ?? 0) > 0 }
+  }
+
+  /** Stars an order (its products and quantities, named by its delivery day), or takes the star off. */
+  function toggleStar(past: PastOrder) {
+    const kept = starredFrom(past)
+    if (kept) {
+      write.mutate({ kind: 'remove', id: kept.id, locationId: kept.locationId })
+      return
+    }
+    const lines = Object.entries(askedQuantities(past))
+      .filter(([, quantity]) => quantity > 0)
+      .map(([productId, quantity]) => ({ productId, quantity }))
+    if (lines.length === 0) return
+    const day = new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${past.deliveryDate}T12:00:00Z`))
+    write.mutate({ kind: 'save', favorite: { id: crypto.randomUUID(), locationId: past.locationId, name: t('favorites.defaultName', { day }), lines, fromOrder: past.reference } })
+  }
+
+  /** A favorite's products still listed, at its quantities, as the cart would take them. */
+  const quantitiesOf = (favorite: KeptFavorite): Record<string, number> =>
+    Object.fromEntries(favorite.lines.filter((line) => order.productsById.value.has(line.productId)).map((line) => [line.productId, line.quantity]))
+
+  return { query, write, favorites, ready, reminder, pattern, timeZone, starOf, toggleStar, quantitiesOf }
+}

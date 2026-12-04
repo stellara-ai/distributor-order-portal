@@ -32,6 +32,7 @@ import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 import { useCustomerExporting } from './useCustomerExporting'
 import { useOrderAgain } from './useOrderAgain'
+import { useFavorites } from './useFavorites'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -125,6 +126,7 @@ function offers(past: PastOrder) {
     signature: past.signed ? signature.data.value : undefined,
     records: past.reference === opened.value?.reference ? (steps.data.value ?? undefined) : undefined,
     invoice: invoiceLinkState(past.invoice, invoiceLink.data.value, invoiceLink.isError.value),
+    star: favorites.starOf(past),
   }
 }
 
@@ -132,6 +134,7 @@ function change(past: PastOrder) {
   if (order.startChange(past)) router.push({ name: 'order-review' })
 }
 
+const favorites = useFavorites(order)
 const { pending, orderAgain, apply } = useOrderAgain(order, sendState.locked, backTo, () => confirm.value?.open())
 </script>
 
@@ -194,6 +197,7 @@ const { pending, orderAgain, apply } = useOrderAgain(order, sendState.locked, ba
           @change="change(selected)"
           @withdraw="cancel.withdraw(selected)"
           @order-again="orderAgain(selected)"
+          @star="favorites.toggleStar(selected)"
           @read-invoice="invoiceLink.refetch()"
         />
       </section>
@@ -210,6 +214,7 @@ const { pending, orderAgain, apply } = useOrderAgain(order, sendState.locked, ba
       @change="change(shownOrder)"
       @withdraw="cancel.withdraw(shownOrder)"
       @order-again="orderAgain(shownOrder)"
+      @star="favorites.toggleStar(shownOrder)"
       @read-invoice="invoiceLink.refetch()"
     />
   </OrderLayout>

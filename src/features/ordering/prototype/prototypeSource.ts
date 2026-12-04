@@ -5,6 +5,7 @@ import { usualFromHistory } from '@core/usual'
 import { invoiceCsv, orderCsv } from '@core/invoiceExport'
 import { summarizeSentOrder } from '@core/ordering'
 import { saveCsv } from '@/shared/saveFile'
+import { createPrototypeFavorites } from './prototypeFavorites'
 
 import { miamiDay, pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
@@ -84,6 +85,10 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
           today,
         ),
       ),
+    ...createPrototypeFavorites(call, (locationId) => {
+      const [latest] = book.ordersFor(locationId).filter((order) => order.status !== 'canceled').sort((a, b) => b.sentAt.localeCompare(a.sentAt))
+      return latest ? latest.lines.map((line) => ({ productId: line.productId, quantity: asked(line) })).filter((line) => line.quantity > 0) : []
+    }),
     signatureLink: async (path) => path,
     orderHistory: async () => null,
     invoiceLink: async (path) => path,

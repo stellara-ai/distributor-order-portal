@@ -3,8 +3,10 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { allEvents, chefEvents, channels, type ChefEvent, isCustomerEvent, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
-import type { Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
-import { orderLinks } from '../core/appLink.ts'
+import type { AskedCandidate, Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
+import { appLink, orderLinks } from '../core/appLink.ts'
+import { orderedOn } from '../core/favorites.ts'
+import type { Weekday } from '../core/ordering.ts'
 import { audienceOf } from '../core/permissions.ts'
 import { driversHearing, type Routing } from '../core/routes.ts'
 import { loadAppHost, loadChannelSwitches } from './messagingStore.ts'
@@ -32,7 +34,7 @@ const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity:
 const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), channels: z.array(channel), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
   .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
-const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional() })
+const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional(), open: z.string().optional() })
 const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
 
 /** How many events one run takes: the rest wait for the next minute. */
@@ -202,7 +204,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         event: row.event,
         channel: row.channel,
         language: row.language,
-        order_id: row.orderId,
+        order_id: row.orderId ?? null,
         payload: row.payload,
         dedupe_key: row.dedupeKey,
         // The in-app list is the delivery: it is there once it is kept.
@@ -236,6 +238,72 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         if (!owner || keys.some((key) => key.startsWith(`late:${order.id}:${order.delivery_date}:`))) return []
         return [{ orderId: order.id, deliveryDate: order.delivery_date, cutoff: owner.order_cutoff, timeZone: owner.time_zone }]
       })
+    },
+
+    async askedCandidates() {
+      const days = z.array(z.number().int().min(0).max(6)).transform((list) => list as Weekday[])
+      const zone = z.object({ time_zone: z.string() })
+      const [reminders, favorites] = await Promise.all([
+        read('the reminders', z.array(z.object({ id: z.string(), business_id: z.string(), membership_id: z.string(), location_id: z.string(), days, remind_at: z.string(), businesses: zone })), asServer.from('order_reminders').select('id, business_id, membership_id, location_id, days, remind_at, businesses (time_zone)')),
+        read('the scheduled favorites', z.array(z.object({ id: z.string(), business_id: z.string(), location_id: z.string(), name: z.string(), days, ready_at: z.string(), businesses: zone, favorite_skips: z.array(z.object({ day: z.string() })) })), asServer.from('favorite_orders').select('id, business_id, location_id, name, days, ready_at, businesses (time_zone), favorite_skips (day)').neq('days', '{}')),
+      ])
+      return [
+        ...reminders.map((row): AskedCandidate => ({ event: 'order_reminder', id: row.id, businessId: row.business_id, locationId: row.location_id, membershipId: row.membership_id, days: row.days, at: row.remind_at.slice(0, 5), timeZone: row.businesses.time_zone })),
+        ...favorites.map((row): AskedCandidate => ({ event: 'favorite_ready', id: row.id, businessId: row.business_id, locationId: row.location_id, name: row.name, days: row.days, at: row.ready_at.slice(0, 5), timeZone: row.businesses.time_zone, skipped: row.favorite_skips.map((skip) => skip.day) })),
+      ]
+    },
+
+    async told(key) {
+      const rows = await read('what was told', z.array(z.object({ id: z.string() })), asServer.from('notifications').select('id').like('dedupe_key', `${key}:%`).limit(1))
+      return rows.length > 0
+    },
+
+    async orderedOn(locationId, day, timeZone) {
+      // A day and a half back covers the day in every time zone; the rule decides which are that day.
+      const since = new Date(Date.now() - 36 * 3_600_000).toISOString()
+      const rows = await read('the day’s orders', z.array(z.object({ sent_at: z.string() })), asServer.from('orders').select('sent_at').eq('location_id', locationId).gte('sent_at', since))
+      return orderedOn(rows.map((row) => row.sent_at), day, timeZone)
+    },
+
+    async askedContext(candidate) {
+      const { businessId, locationId, event: asked } = candidate
+      const [location, business, host, places] = await Promise.all([
+        read('the location', z.object({ name: z.string(), client_id: z.string() }), asServer.from('locations').select('name, client_id').eq('id', locationId).single()),
+        read('the business', z.object({ name: z.string() }), asServer.from('businesses').select('name').eq('id', businessId).single()),
+        loadAppHost(asServer, businessId),
+        read('the client’s locations', z.array(z.object({ id: z.string(), client_id: z.string() })), asServer.from('locations').select('id, client_id').eq('business_id', businessId).eq('active', true)),
+      ])
+      const members = asServer.from('memberships').select(memberColumns).eq('business_id', businessId).eq('client_id', location.client_id).is('removed_at', null)
+      const found = await read('the location’s people', memberRows, candidate.event === 'order_reminder' ? members.eq('id', candidate.membershipId) : members)
+      const own = places.filter((place) => place.client_id === location.client_id).length
+      // Each while they may still open the location.
+      const people = found.filter((member) => member.role === 'client' && (member.all_locations || member.membership_locations.some((place) => place.location_id === locationId)))
+      const ids = people.map((person) => person.id)
+      const [defaults, preferences, templates, channelSwitches] = await Promise.all([
+        read('the defaults', z.array(z.object({ event, role, channel, enabled: z.boolean() })), asServer.from('notification_defaults').select('event, role, channel, enabled').eq('business_id', businessId).eq('event', asked)),
+        ids.length === 0
+          ? []
+          : read('the choices', z.array(z.object({ membership_id: z.string(), event, channel, enabled: z.boolean() })), asServer.from('notification_preferences').select('membership_id, event, channel, enabled').in('membership_id', ids).eq('event', asked)),
+        read('the wording', z.array(z.object({ event, channel, language, subject: z.string().nullable(), body: z.string() })), asServer.from('notification_templates').select('event, channel, language, subject, body').eq('business_id', businessId).eq('event', asked)),
+        loadChannelSwitches(asServer, businessId),
+      ])
+      return {
+        businessId,
+        channels: channelSwitches,
+        audience: {
+          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, channels: person.channels, ...((person.all_locations ? own : person.membership_locations.length) > 1 ? { manyPlaces: true } : {}) })),
+          // A location's own addresses hear of orders, not of reminders.
+          addresses: [],
+          locationId,
+          clientSeesChanges: false,
+          businessDefaults: defaults,
+          preferences: preferences.map((value) => ({ membershipId: value.membership_id, event: value.event, channel: value.channel, enabled: value.enabled })),
+          allowances: [],
+        },
+        facts: { business: business.name, reference: '', location: location.name, date: '', ...(candidate.event === 'favorite_ready' ? { favorite: candidate.name } : {}) },
+        templates,
+        ...(host ? { link: appLink(host, candidate.event === 'favorite_ready' ? `/order?favorite=${encodeURIComponent(candidate.id)}` : '/order') } : {}),
+      }
     },
 
     async claim() {

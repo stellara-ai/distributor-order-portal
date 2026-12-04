@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { channelSwitchesOf } from '../../core/settings.ts'
-import { type Claimed, type EventContext, type Finish, type NotifyStore, type Outgoing, runNotifyWorker, UndeliverableError } from '../notifyWorker.ts'
+import { type AskedCandidate, type AskedContext, type Claimed, type EventContext, type Finish, type NotifyStore, type Outgoing, runNotifyWorker, UndeliverableError } from '../notifyWorker.ts'
 
 const now = new Date('2026-11-28T15:00:00Z')
 const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
@@ -47,6 +47,10 @@ beforeEach(() => {
     lateCandidates: async () => [],
     claim: async () => [],
     finish: async (id, outcome) => void finished.push([id, outcome]),
+    askedCandidates: async () => [],
+    told: async () => false,
+    orderedOn: async () => false,
+    askedContext: async () => askedContext(),
   }
 })
 
@@ -222,5 +226,49 @@ describe('telling drivers', () => {
     store.contextOf = async () => driverContext({ lastTold: 'a:2' })
     await run()
     expect(added.map((row) => row.event)).toEqual(['driver_order_changed'])
+  })
+})
+
+// Saturday 10:00 in New York.
+const reminder: AskedCandidate = { event: 'order_reminder', id: 'r1', businessId: 'b', locationId: 'loc', membershipId: 'chef', days: [6], at: '09:30', timeZone: 'America/New_York' }
+const favorite: AskedCandidate = { event: 'favorite_ready', id: 'f1', businessId: 'b', locationId: 'loc', name: 'Weekend', days: [6], at: '09:00', timeZone: 'America/New_York', skipped: [] }
+const askedContext = (): AskedContext => ({
+  businessId: 'b',
+  channels: channelSwitchesOf({ business: {} }),
+  audience: { ...context().audience, people: [context().audience.people[1]!] },
+  facts: { business: 'Fresh Co', reference: '', location: 'Main Kitchen', date: '', favorite: 'Weekend' },
+  templates: [],
+  link: 'https://order.example.com/order',
+})
+
+describe('reminders and favorites ready to send', () => {
+  it('reminds the person on their day, in their language, leading to ordering, once per channel', async () => {
+    store.askedCandidates = async () => [reminder]
+    expect((await run()).made).toBe(2)
+    expect(added.map((row) => [row.channel, row.membershipId, row.orderId, row.dedupeKey])).toEqual([
+      ['in_app', 'chef', undefined, 'order_reminder:r1:2026-11-28:chef:in_app'],
+      ['email', 'chef', undefined, 'order_reminder:r1:2026-11-28:chef:email'],
+    ])
+    expect(added[1]?.payload).toMatchObject({ title: 'Hora de pedir · Main Kitchen', link: 'https://order.example.com/order', open: 'Pedir ahora' })
+  })
+
+  it('tells of a favorite ready to send by its name', async () => {
+    store.askedCandidates = async () => [favorite]
+    await run()
+    expect(added[0]?.payload.title).toBe('Weekend listo para enviar')
+  })
+
+  it('tells nothing once the location ordered that day, once told, or for a favorite set aside', async () => {
+    store.askedCandidates = async () => [reminder, { ...favorite, skipped: ['2026-11-28'] }]
+    store.orderedOn = async () => true
+    expect((await run()).made).toBe(0)
+    store.orderedOn = async () => false
+    store.told = async () => true
+    expect((await run()).made).toBe(0)
+  })
+
+  it('tells nothing on another day, or two hours after its time', async () => {
+    store.askedCandidates = async () => [{ ...reminder, days: [1] }, { ...reminder, at: '08:00' }]
+    expect((await run()).made).toBe(0)
   })
 })

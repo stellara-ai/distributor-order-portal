@@ -71,6 +71,12 @@ async function openApp() {
     orderHistory: async () => null,
     invoiceLink: async (path) => path,
     exportForCustomer: async () => 0,
+    getFavorites: async () => ({ favorites: [], skips: [], reminder: null, timeZone: 'America/New_York' }),
+    saveFavorite: async () => undefined,
+    setFavorite: async () => undefined,
+    removeFavorite: async () => undefined,
+    skipFavorite: async () => undefined,
+    setReminder: async () => undefined,
     getSession: async () => ({
         person: { name: 'Ana', email: 'ana@example.com' },
       locations: [

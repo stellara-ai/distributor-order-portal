@@ -11,6 +11,7 @@ import ColumnHeader from '../components/ColumnHeader.vue'
 import { useRegion } from '@/shared/region'
 import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
+import FavoritesArea from './FavoritesArea.vue'
 import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
@@ -110,6 +111,7 @@ watch(showHint, (shown) => {
       </div>
       <p v-if="showHint" class="pt-2 text-sm text-muted sm:pt-3">{{ t('order.usualHint') }}</p>
     </div>
+    <FavoritesArea v-if="!loading && !failed" />
     <component :is="smsWelcome" v-if="smsWelcome" />
     <ColumnHeader />
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />

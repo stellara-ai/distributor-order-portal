@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AsyncButton from '@/shared/AsyncButton.vue'
@@ -7,6 +7,7 @@ import { cancelAsked } from '@core/cancelRequest'
 import { summarizeSentOrder } from '@core/ordering'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 import DeliveryRecords from '@/shared/DeliveryRecords.vue'
 import DeliveryTimeText from '@/shared/DeliveryTimeText.vue'
 import OrderTimeline from '@/shared/OrderTimeline.vue'
@@ -40,8 +41,17 @@ const props = defineProps<{
   invoice?: InvoiceLinkState
   /** Its recorded steps, where read. */
   records?: readonly HistoryRecord[]
+  /** Its star, where the person may order: on when it is a favorite of the location; scheduled when it has days. */
+  star?: { on: boolean; scheduled: boolean }
 }>()
-const emit = defineEmits<{ change: []; withdraw: []; orderAgain: []; readInvoice: [] }>()
+const emit = defineEmits<{ change: []; withdraw: []; orderAgain: []; readInvoice: []; star: [] }>()
+const unstarSheet = useTemplateRef('unstarSheet')
+
+/** Taking the star off a favorite with days takes its days too: asked first. */
+function starTapped() {
+  if (props.star?.on && props.star.scheduled) unstarSheet.value?.open()
+  else emit('star')
+}
 
 const { t } = useI18n()
 const format = useFormat()
@@ -54,6 +64,18 @@ const summary = computed(() => summarizeSentOrder(props.order))
       <!-- As the office shows it: the word faint, the number the thing to read. -->
       <h2 :id="headingId" class="tabular text-2xl font-strong [overflow-wrap:anywhere] max-sm:text-xl"><span class="text-base font-normal text-faint">{{ t('order.numberWord') }}</span> {{ order.reference }}</h2>
       <div class="ml-auto flex items-center gap-2">
+        <button
+          v-if="star"
+          type="button"
+          class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well"
+          :class="star.on ? 'text-brand-text' : 'text-muted'"
+          :aria-pressed="star.on"
+          :aria-label="t('favorites.star')"
+          data-vaul-no-drag
+          @click="starTapped"
+        >
+          <AppIcon name="star" :filled="star.on" />
+        </button>
         <OrderStatusChips :status="order.status" />
         <slot name="close" />
       </div>
@@ -120,5 +142,6 @@ const summary = computed(() => summarizeSentOrder(props.order))
         </button>
       </div>
     </div>
+    <ConfirmSheet ref="unstarSheet" :title="t('favorites.unstarTitle')" :body="t('favorites.unstarBody')" :action-label="t('favorites.unstar')" :safe-label="t('favorites.keep')" @confirm="emit('star')" />
   </div>
 </template>

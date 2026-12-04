@@ -1370,7 +1370,9 @@
         "driver_delivery_moved": "Día cambiado",
         "order_canceled_by_office": "Pedido cancelado",
         "invoice_issued": "Factura emitida",
-        "invoice_corrected": "Factura corregida"
+        "invoice_corrected": "Factura corregida",
+        "order_reminder": "Aviso para pedir",
+        "favorite_ready": "Favorito listo para enviar"
       },
       "driverHint": "De pedidos para hoy o mañana.",
       "bell": "La campana siempre muestra todos los avisos."
@@ -1586,5 +1588,39 @@
     "editNamed": "Editar {name}",
     "barFailed": "Su barra no se guardó. Intente de nuevo.",
     "nothingMore": "Todas las vistas están en su barra."
+  },
+  "favorites": {
+    "heading": "Favoritos",
+    "star": "Favorito",
+    "unstar": "Quitar favorito",
+    "unstarTitle": "¿Quitar este favorito?",
+    "unstarBody": "También se quitan sus días.",
+    "keep": "Dejarlo",
+    "defaultName": "Pedido del {day}",
+    "products": "{n} producto | {n} productos",
+    "ready": "Listo para enviar",
+    "use": "Usar este pedido",
+    "checkAndSend": "Revisar y enviar",
+    "notToday": "Hoy no",
+    "remove": "Quitar",
+    "name": "Nombre",
+    "days": "Listo para enviar los",
+    "daysHint": "Nada se envía solo. Usted lo revisa y lo envía.",
+    "time": "Desde",
+    "save": "Guardar",
+    "failed": "No se pudo guardar. Intente de nuevo.",
+    "missing": "{n} producto ya no se vende y se deja fuera. | {n} productos ya no se venden y se dejan fuera.",
+    "reminder": "Aviso",
+    "reminderOff": "Apagado",
+    "reminderTitle": "Avisarme para pedir",
+    "reminderHint": "Solo los días sin pedido a esa hora.",
+    "reminderDays": "Días",
+    "reminderAt": "A las",
+    "turnOn": "Activar",
+    "turnOff": "Apagar",
+    "offer": "Suele pedir {days}. ¿Le avisamos a las {at} si no hay pedido?",
+    "offerYes": "Avisarme",
+    "offerNo": "No, gracias",
+    "offerChange": "Otros días u hora"
   }
 }

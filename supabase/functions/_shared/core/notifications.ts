@@ -12,8 +12,13 @@
 export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected'] as const
 /** A customer's events that always reach them: the business canceling their order. */
 export const chefAlwaysEvents = ['order_canceled_by_office'] as const
+/**
+ * What a customer hears of with no order behind it, only once they asked: their reminder to order,
+ * and a favorite of their location ready to send (owner, 2026-12-04).
+ */
+export const customerAskedEvents = ['order_reminder', 'favorite_ready'] as const
 /** Every event a customer hears of. */
-export const customerEvents = [...chefEvents, ...chefAlwaysEvents] as const
+export const customerEvents = [...chefEvents, ...chefAlwaysEvents, ...customerAskedEvents] as const
 export const officeEvents = ['order_new', 'order_changed_by_chef', 'cancel_requested', 'order_not_invoiced', 'delivery_signed', 'invoice_issued'] as const
 /** What a driver needs on the road: a new order, its lines changed, canceled, or its day moved. */
 export const driverEvents = ['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved'] as const
@@ -22,6 +27,7 @@ export type ChefEvent = (typeof chefEvents)[number]
 export type OfficeEvent = (typeof officeEvents)[number]
 export type DriverEvent = (typeof driverEvents)[number]
 export type CustomerEvent = (typeof customerEvents)[number]
+export type CustomerAskedEvent = (typeof customerAskedEvents)[number]
 export type NotificationEvent = CustomerEvent | OfficeEvent | DriverEvent
 
 export const channels = ['in_app', 'email', 'push', 'sms', 'whatsapp'] as const
@@ -47,6 +53,8 @@ export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
   cancel_answered: ['in_app', 'email', 'push'],
   order_canceled_by_office: ['in_app', 'email', 'push'],
   invoice_corrected: ['in_app', 'email', 'push'],
+  order_reminder: ['in_app', 'email', 'push'],
+  favorite_ready: ['in_app', 'push'],
   order_new: ['in_app'],
   order_changed_by_chef: ['in_app'],
   cancel_requested: ['in_app', 'push'],

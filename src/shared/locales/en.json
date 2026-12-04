@@ -1370,7 +1370,9 @@
         "driver_delivery_moved": "Day moved",
         "order_canceled_by_office": "Order canceled",
         "invoice_issued": "Invoice issued",
-        "invoice_corrected": "Invoice corrected"
+        "invoice_corrected": "Invoice corrected",
+        "order_reminder": "Reminder to order",
+        "favorite_ready": "Favorite ready to send"
       },
       "driverHint": "For orders delivering today or tomorrow.",
       "bell": "The bell always lists every notice."
@@ -1586,5 +1588,39 @@
     "editNamed": "Edit {name}",
     "barFailed": "Your bar was not saved. Try again.",
     "nothingMore": "Every view is on your bar."
+  },
+  "favorites": {
+    "heading": "Favorites",
+    "star": "Favorite",
+    "unstar": "Remove favorite",
+    "unstarTitle": "Remove this favorite?",
+    "unstarBody": "Its days are removed too.",
+    "keep": "Keep it",
+    "defaultName": "{day} order",
+    "products": "{n} product | {n} products",
+    "ready": "Ready to send",
+    "use": "Use this order",
+    "checkAndSend": "Check and send",
+    "notToday": "Not today",
+    "remove": "Remove",
+    "name": "Name",
+    "days": "Ready to send on",
+    "daysHint": "Nothing sends by itself. You check it and send it.",
+    "time": "From",
+    "save": "Save",
+    "failed": "Could not save. Try again.",
+    "missing": "{n} product is no longer sold and is left out. | {n} products are no longer sold and are left out.",
+    "reminder": "Reminder",
+    "reminderOff": "Off",
+    "reminderTitle": "Remind me to order",
+    "reminderHint": "Only on days with no order in by then.",
+    "reminderDays": "Days",
+    "reminderAt": "At",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "offer": "You usually order {days}. Remind you at {at} if no order is in?",
+    "offerYes": "Remind me",
+    "offerNo": "No thanks",
+    "offerChange": "Other days or time"
   }
 }

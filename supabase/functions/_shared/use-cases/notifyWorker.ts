@@ -6,8 +6,10 @@
  * tried again later. Each notification's key is unique, so nothing is made or sent twice.
  */
 
-import { type Audience, type Channel, type ChannelOpen, channels, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, recipientsOf } from '../core/notifications.ts'
-import { type MessageFacts, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
+import { type IsoDate, type Weekday } from '../core/ordering.ts'
+import { noticeDay } from '../core/favorites.ts'
+import { type Audience, type Channel, type ChannelOpen, channels, type CustomerAskedEvent, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, recipientsOf } from '../core/notifications.ts'
+import { type MessageFacts, orderButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 
 export interface EventSource {
   event: NotificationEvent
@@ -48,6 +50,8 @@ export interface Payload {
   truck?: string
   /** The order's location, named for a customer with more than one. */
   place?: string
+  /** An email's button, where it leads to ordering rather than to an order. */
+  open?: string
 }
 
 export interface Outgoing {
@@ -57,7 +61,8 @@ export interface Outgoing {
   event: NotificationEvent
   channel: Channel
   language: 'en' | 'es'
-  orderId: string
+  /** None for a reminder or a favorite ready to send. */
+  orderId?: string
   payload: Payload
   dedupeKey: string
 }
@@ -83,6 +88,28 @@ export interface Claimed {
 
 export type Finish = { status: 'sent' } | { status: 'failed'; error: string; nextTryAt: string } | { status: 'skipped'; error: string }
 
+/** A reminder (one person's) or a favorite with days (its location's), with where its business is. */
+export type AskedCandidate = {
+  /** The reminder's or the favorite's own id. */
+  id: string
+  businessId: string
+  locationId: string
+  days: Weekday[]
+  at: string
+  timeZone: string
+} & ({ event: 'order_reminder'; membershipId: string } | { event: 'favorite_ready'; name: string; skipped: IsoDate[] })
+
+/** Who hears a reminder or a ready favorite, on which channels, in which words; no order behind it. */
+export interface AskedContext {
+  businessId: string
+  audience: Omit<Audience, 'event' | 'actorMembershipId' | 'available'>
+  channels: ChannelOpen
+  facts: Omit<MessageFacts, 'variant'>
+  templates: Template[]
+  /** The ordering screen, when the business has a web address. */
+  link?: string
+}
+
 /** A waiting event with what its step recorded. */
 export type PendingSource = PendingEvent & Pick<EventSource, 'actorMembershipId' | 'details'>
 
@@ -97,6 +124,13 @@ export interface NotifyStore {
   lateCandidates(): Promise<LateCandidate[]>
   /** What is due to be sent (never in-app); no other run gets the same ones. */
   claim(): Promise<Claimed[]>
+  /** Every reminder, and every favorite with days. */
+  askedCandidates(): Promise<AskedCandidate[]>
+  /** Whether notices with this key's start were made. */
+  told(key: string): Promise<boolean>
+  /** Whether the location sent an order that day, where its business is. */
+  orderedOn(locationId: string, day: IsoDate, timeZone: string): Promise<boolean>
+  askedContext(candidate: AskedCandidate): Promise<AskedContext>
   finish(id: string, outcome: Finish): Promise<void>
 }
 
@@ -147,6 +181,27 @@ export function notificationsOf(source: EventSource, key: string, context: Event
   }))
 }
 
+/** A reminder's or a ready favorite's notices: one per reader and channel, leading to ordering. */
+export function askedNotificationsOf(event: CustomerAskedEvent, key: string, context: AskedContext, available: readonly Channel[]): Outgoing[] {
+  const recipients = recipientsOf({ ...context.audience, event, actorMembershipId: null, available })
+  return recipients.map((recipient) => ({
+    businessId: context.businessId,
+    ...(recipient.membershipId ? { membershipId: recipient.membershipId } : {}),
+    ...(recipient.address ? { address: recipient.address } : {}),
+    event,
+    channel: recipient.channel,
+    language: recipient.language,
+    payload: {
+      ...wordsFor(event, recipient.channel, recipient.language, { ...context.facts }, context.templates),
+      reference: '',
+      ...(context.link ? { link: context.link } : {}),
+      open: orderButtonWords[recipient.language][event],
+      ...(recipient.manyPlaces ? { place: context.facts.location } : {}),
+    },
+    dedupeKey: dedupeKey(key, recipient),
+  }))
+}
+
 /**
  * Drivers hear of an order only when it is for today or tomorrow (or moved from one of them), and of
  * a change only when what goes on the truck is not what they were last told: pricing a line tells
@@ -190,6 +245,21 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
     for (const late of await store.lateCandidates()) {
       if (!pastCutoff(late.deliveryDate, late.cutoff, late.timeZone, now())) continue
       await step('late order', () => make({ event: 'order_not_invoiced', orderId: late.orderId, actorMembershipId: null, details: {} }, `late:${late.orderId}:${late.deliveryDate}`))
+    }
+  })
+  // Within two hours of its time, on its day, once, and only while the location has not ordered that day.
+  await step('asked', async () => {
+    for (const candidate of await store.askedCandidates()) {
+      await step('asked notice', async () => {
+        const day = noticeDay(candidate, candidate.timeZone, now())
+        if (!day || (candidate.event === 'favorite_ready' && candidate.skipped.includes(day))) return
+        const key = `${candidate.event}:${candidate.id}:${day}`
+        if ((await store.told(key)) || (await store.orderedOn(candidate.locationId, day, candidate.timeZone))) return
+        const context = await store.askedContext(candidate)
+        const made = askedNotificationsOf(candidate.event, key, context, offeredChannelsFor(context.channels, channels, available))
+        if (made.length > 0) await store.add(made)
+        result.made += made.length
+      })
     }
   })
   await step('send', async () => {

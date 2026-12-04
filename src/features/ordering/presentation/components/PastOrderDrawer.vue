@@ -22,8 +22,9 @@ defineProps<{
   signature?: string
   invoice?: InvoiceLinkState
   records?: readonly HistoryRecord[]
+  star?: { on: boolean; scheduled: boolean }
 }>()
-const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: []; readInvoice: [] }>()
+const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: []; readInvoice: []; star: [] }>()
 
 const { t } = useI18n()
 const headingId = useId()
@@ -45,6 +46,7 @@ defineExpose({
       @withdraw="emit('withdraw')"
       @order-again="emit('orderAgain')"
       @read-invoice="emit('readInvoice')"
+      @star="emit('star')"
     >
       <template #close>
         <button

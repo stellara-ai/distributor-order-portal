@@ -37,6 +37,8 @@ export interface MessageFacts {
   replaces?: string
   /** For drivers: what changed on the truck since they were last told. */
   changes?: readonly TruckChange[]
+  /** A favorite's name, as its location keeps it. */
+  favorite?: string
 }
 
 export interface Template {
@@ -77,6 +79,8 @@ const wording: Record<Language, Wording> = {
     driver_order_changed: { subject: 'Order {reference} changed · {location}', body: '{location}, {date}.\n{changesLine}Now:\n{lines}{noteLine}' },
     driver_order_canceled: { subject: 'Order {reference} canceled', body: 'Order {reference} for {location} on {date} was canceled. Leave it off the truck.' },
     driver_delivery_moved: { subject: 'Order {reference} moved to {date}', body: 'Order {reference} for {location} moved from {previousDate} to {date}.' },
+    order_reminder: { subject: 'Time to order · {location}', body: 'No order yet today from {location}. Your usual is a tap away.' },
+    favorite_ready: { subject: '{favorite} is ready to send', body: '{favorite} for {location} is ready. Check it and send it.' },
   },
   es: {
     order_confirmed: { subject: 'Pedido {reference} confirmado', body: '{business} confirmó el pedido {reference} para el {date}.{invoiceLine}' },
@@ -100,6 +104,8 @@ const wording: Record<Language, Wording> = {
     driver_order_changed: { subject: 'Pedido {reference} cambiado · {location}', body: '{location}, {date}.\n{changesLine}Ahora:\n{lines}{noteLine}' },
     driver_order_canceled: { subject: 'Pedido {reference} cancelado', body: 'El pedido {reference} de {location} para el {date} se canceló. No lo cargue.' },
     driver_delivery_moved: { subject: 'Pedido {reference} pasa al {date}', body: 'El pedido {reference} de {location} pasó del {previousDate} al {date}.' },
+    order_reminder: { subject: 'Hora de pedir · {location}', body: '{location} aún no ha pedido hoy. Su pedido habitual está a un toque.' },
+    favorite_ready: { subject: '{favorite} listo para enviar', body: '{favorite} para {location} está listo. Revíselo y envíelo.' },
   },
 }
 
@@ -126,6 +132,12 @@ export const sayLines = (lines: readonly TruckLine[], language: Language): strin
     .filter((line) => line.quantity > 0)
     .map((line) => `${line.quantity} ${line.unit[language]} · ${line.name[language]}`)
     .join('\n')
+
+/** The button of an email that leads to ordering, not to an order. */
+export const orderButtonWords: Record<Language, Record<'order_reminder' | 'favorite_ready', string>> = {
+  en: { order_reminder: 'Order now', favorite_ready: 'Check and send' },
+  es: { order_reminder: 'Pedir ahora', favorite_ready: 'Revisar y enviar' },
+}
 
 /** The words around every email. */
 export const emailWords: Record<Language, { open: string; why: string }> = {
@@ -159,6 +171,7 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     reasonLine: facts.reason ? ` ${reasonWord[language]}: ${facts.reason}` : '',
     changesLine: facts.changes && facts.changes.length > 0 ? `${changedWord[language]}:\n${sayChanges(facts.changes, language)}\n` : '',
     previousDate: facts.previousDate ? sayDate(facts.previousDate, language) : '',
+    favorite: facts.favorite ?? '',
   }
   return { title: fill(own?.subject ?? app.subject, values).trim(), body: fill(own?.body ?? app.body, values).trim() }
 }

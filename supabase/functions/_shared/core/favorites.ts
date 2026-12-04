@@ -1,0 +1,132 @@
+/**
+ * Favorites and reminders (owner, 2026-12-04). A favorite is an order a location keeps under a
+ * name: its products and quantities, never its prices. A favorite may have days: on each, at its
+ * time, it is ready to send, and stays so that day until the location orders or someone says
+ * "Not today". Nothing sends on its own; a person reviews it and sends it as any order.
+ *
+ * A reminder is one person's: on their days, at their time, when their location has not ordered
+ * that day, they are told. The days and time are offered from the location's own history
+ * (`learnedPattern`), and the person may change or turn them off.
+ *
+ * Days are the days an order is placed, in the business's time zone; times are "HH:MM" there.
+ * Pure, no I/O: the server and the screens compute the same answers.
+ */
+
+import type { Thousandths } from './money.ts'
+import { daysBetween, type IsoDate, type Weekday } from './ordering.ts'
+
+export const FAVORITES_PER_LOCATION = 20
+export const FAVORITE_NAME_MAX = 40
+/** As many products as an order may hold. */
+export const FAVORITE_LINES_MAX = 300
+/** Where a new schedule or reminder starts when nothing better is known. */
+export const DEFAULT_TIME = '09:00'
+export const weekdays: readonly Weekday[] = [1, 2, 3, 4, 5, 6, 0]
+
+export interface FavoriteLine {
+  productId: string
+  quantity: Thousandths
+}
+
+export interface Favorite {
+  id: string
+  locationId: string
+  name: string
+  lines: FavoriteLine[]
+  /** The days it is ready to send; none means it is only kept. */
+  days: Weekday[]
+  /** From what time on those days, "HH:MM". */
+  at: string
+}
+
+export interface Reminder {
+  locationId: string
+  days: Weekday[]
+  at: string
+}
+
+/** A favorite set aside for one day ("Not today"). */
+export interface Skip {
+  favoriteId: string
+  day: IsoDate
+}
+
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+export const isClockTime = (text: string): boolean => TIME.test(text)
+
+/** The day, its weekday and the time ("HH:MM") in a time zone. */
+export function clockAt(timeZone: string, now: Date): { day: IsoDate; weekday: Weekday; time: string } {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)
+  const part = (type: string) => parts.find((value) => value.type === type)?.value ?? ''
+  const day = `${part('year')}-${part('month')}-${part('day')}`
+  return { day, weekday: new Date(`${day}T00:00:00Z`).getUTCDay() as Weekday, time: `${part('hour')}:${part('minute')}` }
+}
+
+/** The day it is due, where the business is: one of its days, at or after its time. Else undefined. */
+export function dueDay(schedule: { days: readonly Weekday[]; at: string }, timeZone: string, now: Date): IsoDate | undefined {
+  const { day, weekday, time } = clockAt(timeZone, now)
+  return schedule.days.includes(weekday) && time >= schedule.at ? day : undefined
+}
+
+/** Whether an order was sent on that day where the business is. */
+export function orderedOn(sentAts: readonly string[], day: IsoDate, timeZone: string): boolean {
+  return sentAts.some((sentAt) => clockAt(timeZone, new Date(sentAt)).day === day)
+}
+
+/** The favorites ready to send now: due today, not set aside today, and the location has not ordered today. */
+export function readyFavorites<F extends Pick<Favorite, 'id' | 'days' | 'at'>>(favorites: readonly F[], skips: readonly Skip[], sentAts: readonly string[], timeZone: string, now: Date): F[] {
+  const { day } = clockAt(timeZone, now)
+  if (orderedOn(sentAts, day, timeZone)) return []
+  return favorites.filter((favorite) => dueDay(favorite, timeZone, now) === day && !skips.some((skip) => skip.favoriteId === favorite.id && skip.day === day))
+}
+
+/** How many of the last weeks a weekday must have an order in to count as usual. */
+const WEEKS = 4
+const USUAL_IN = 3
+
+/**
+ * The days a location usually orders, and a time to remind before it does, from its own history:
+ * a weekday counts when it had an order in at least 3 of the last 4 weeks (today not counted). The
+ * time is an hour before its usual (middle) time of sending on those days, on the half hour, between
+ * 06:00 and 20:00. Undefined while no day counts.
+ */
+export function learnedPattern(sentAts: readonly string[], timeZone: string, now: Date): { days: Weekday[]; at: string } | undefined {
+  const today = clockAt(timeZone, now).day
+  const seen = new Map<Weekday, { weeks: Set<number>; minutes: number[] }>()
+  for (const sentAt of sentAts) {
+    const { day, weekday, time } = clockAt(timeZone, new Date(sentAt))
+    const age = daysBetween(day, today)
+    if (age <= 0 || age > WEEKS * 7) continue
+    const entry = seen.get(weekday) ?? { weeks: new Set<number>(), minutes: [] }
+    entry.weeks.add(Math.floor((age - 1) / 7))
+    const [hours, minutes] = time.split(':').map(Number) as [number, number]
+    entry.minutes.push(hours * 60 + minutes)
+    seen.set(weekday, entry)
+  }
+  const days = weekdays.filter((weekday) => (seen.get(weekday)?.weeks.size ?? 0) >= USUAL_IN)
+  if (days.length === 0) return undefined
+  const minutes = days.flatMap((weekday) => seen.get(weekday)?.minutes ?? []).sort((a, b) => a - b)
+  const middle = minutes[Math.floor((minutes.length - 1) / 2)] ?? 9 * 60
+  const at = Math.min(20 * 60, Math.max(6 * 60, Math.floor((middle - 60) / 30) * 30))
+  return { days: [...days].sort((a, b) => a - b), at: `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}` }
+}
+
+/** The days in the order a week is read (Monday first), for showing. */
+export const inWeekOrder = (days: readonly Weekday[]): Weekday[] => weekdays.filter((weekday) => days.includes(weekday))
+
+/** A reminder, or a favorite's notice that it is ready, is told within this long of its time. */
+export const NOTICE_WINDOW_MINUTES = 120
+const minutesOf = (time: string): number => {
+  const [hours, minutes] = time.split(':').map(Number) as [number, number]
+  return hours * 60 + minutes
+}
+
+/**
+ * The day to tell of it: due today and still within two hours of its time. Set later in the day
+ * than its time, it waits for its next day instead of going off at once.
+ */
+export function noticeDay(schedule: { days: readonly Weekday[]; at: string }, timeZone: string, now: Date): IsoDate | undefined {
+  const day = dueDay(schedule, timeZone, now)
+  if (!day) return undefined
+  return minutesOf(clockAt(timeZone, now).time) - minutesOf(schedule.at) < NOTICE_WINDOW_MINUTES ? day : undefined
+}

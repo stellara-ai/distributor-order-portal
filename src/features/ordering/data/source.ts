@@ -3,6 +3,7 @@ import { inject, type InjectionKey } from 'vue'
 
 import type { CancelAsk, Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
 import type { CustomerExport } from './customerExport'
+import type { FavoritesSource } from './favorites'
 
 /**
  * Everything the ordering screens read and the writes they make. The screens
@@ -10,7 +11,7 @@ import type { CustomerExport } from './customerExport'
  * the Supabase adapter (task 1.17 onward) will read through row-level security and
  * send through the `submitOrder` and `changeOrder` use cases.
  */
-export interface OrderingSource {
+export interface OrderingSource extends FavoritesSource {
   /** Part of every query key, so data from two sources never mixes in the cache. */
   readonly key: string
   getSession(): Promise<OrderingSession>

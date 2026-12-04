@@ -11,6 +11,7 @@ import { readOrderHistory } from '@/shared/api/orderHistory'
 import { callUseCase } from '@/shared/api/useCase'
 import { isIssuedHere, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
 import { exportForCustomer } from './customerExport'
+import { createSupabaseFavorites } from './supabaseFavorites'
 import { maySign } from '@core/signing'
 import { dayIn } from '@/shared/dates'
 import type { LocationMay, PastOrder } from '../model'
@@ -127,6 +128,7 @@ export function createSupabaseOrdering(): OrderingSource {
     orderHistory: readOrderHistory,
     invoiceLink: (path) => fileLink('invoices', path),
     exportForCustomer,
+    ...createSupabaseFavorites(),
     async findSubmitted(submitKey) {
       const { data, error } = await api().from('order_submissions').select(`orders (${orderColumns})`).eq('submit_key', submitKey).maybeSingle()
       if (error) throw new Error(`Asking for the order failed: ${error.code}`)

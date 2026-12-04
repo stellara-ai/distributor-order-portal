@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { allEvents, truckChanges } from '../notifications.ts'
 import { sayChanges, sayDate, wordsFor } from '../notificationWords.ts'
 
-const facts = { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', invoice: '33' }
+const facts = { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', invoice: '33', favorite: 'Weekend' }
 
 describe('what a notification says', () => {
   it('says each event in English and Spanish, with every placeholder filled', () => {
@@ -11,7 +11,8 @@ describe('what a notification says', () => {
       for (const language of ['en', 'es'] as const) {
         const { title, body } = wordsFor(event, 'email', language, facts)
         expect(`${title} ${body}`).not.toMatch(/[{}]/)
-        expect(title).toContain('1035')
+        // A reminder and a ready favorite have no order behind them: they name the location.
+        expect(title).toContain(event === 'order_reminder' ? 'Main Kitchen' : event === 'favorite_ready' ? 'Weekend' : '1035')
       }
     }
   })
