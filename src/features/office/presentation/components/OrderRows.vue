@@ -6,12 +6,12 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import { vListKeys } from '@/shared/listKeys'
 import type { OfficeOrder } from '../../model'
-import { isLate, orderFlags } from './inbox'
+import { isLate, listFlags } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 
 /**
  * Orders as a ruled list, two lines each, so a phone shows about eight: the location and its total,
- * then the number, the client (unless the list is one client's) and always the delivery day, with
+ * then the number and its invoice's (unless hidden, as in Ready), the client (unless the list is one client's) and always the delivery day, with
  * the flags. The same on the office's list and in its search. The row last opened looks chosen.
  */
 defineProps<{
@@ -23,6 +23,8 @@ defineProps<{
   chosen?: string
   /** The list is one client's: its name is not repeated on every row. */
   oneClient?: boolean
+  /** Ready, where no invoice is issued yet, leaves the invoice number out. */
+  hideInvoice?: boolean
 }>()
 const emit = defineEmits<{ open: [reference: string] }>()
 const { t } = useI18n()
@@ -45,9 +47,9 @@ const { shortText } = useDeliveryTime()
         <span class="tabular text-right" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-figure'">{{ format.money(summarizeSentOrder(order).total) }}</span>
         <span class="col-span-2 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span class="tabular min-w-0 [overflow-wrap:anywhere]" :class="isLate(order, today) ? 'text-problem' : 'text-muted'">
-            <span class="font-strong text-ink">{{ order.reference }}</span><template v-if="!oneClient">{{ t('order.summary.separator') }}{{ order.location.clientName }}</template>{{ t('order.summary.separator') }}{{ deliveryLabel(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}{{ shortText(order.deliveryTime) }}</template>
+            <span class="font-strong text-ink">{{ order.reference }}</span><template v-if="!hideInvoice && order.invoiceNumber">{{ t('order.summary.separator') }}<span class="text-ink">{{ t('office.invoiceShort', { number: order.invoiceNumber }) }}</span></template><template v-if="!oneClient">{{ t('order.summary.separator') }}{{ order.location.clientName }}</template>{{ t('order.summary.separator') }}{{ deliveryLabel(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}{{ shortText(order.deliveryTime) }}</template>
           </span>
-          <OrderFlags :flags="orderFlags(order, today)" note-icon />
+          <OrderFlags :flags="listFlags(order, today, !hideInvoice)" note-icon />
         </span>
       </a>
     </li>

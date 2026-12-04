@@ -88,7 +88,7 @@ export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter
   return [...orders]
 }
 
-export type SortKey = 'work' | 'location' | 'reference' | 'delivery' | 'status' | 'total'
+export type SortKey = 'work' | 'location' | 'reference' | 'invoice' | 'delivery' | 'status' | 'total'
 export interface Sort {
   key: SortKey
   direction: 'asc' | 'desc'
@@ -130,13 +130,15 @@ export function sortOrders(
     work: () => 0,
     location: (a, b) => collator.compare(a.location.name, b.location.name) || collator.compare(a.location.clientName, b.location.clientName),
     reference: (a, b) => collator.compare(a.reference, b.reference),
+    invoice: (a, b) => collator.compare(a.invoiceNumber ?? '', b.invoiceNumber ?? ''),
     delivery: (a, b) => a.deliveryDate.localeCompare(b.deliveryDate),
     total: (a, b) => summarizeSentOrder(a).total - summarizeSentOrder(b).total,
     status: (a, b) => statusRank[a.status] - statusRank[b.status],
   }
   const sign = sort.direction === 'asc' ? 1 : -1
   const work = byWork(today)
-  return [...orders].sort((a, b) => sign * compare[sort.key](a, b) || work(a, b))
+  const missingLast = (a: OfficeOrder, b: OfficeOrder) => (sort.key === 'invoice' ? (a.invoiceNumber === undefined ? 1 : 0) - (b.invoiceNumber === undefined ? 1 : 0) : 0)
+  return [...orders].sort((a, b) => missingLast(a, b) || sign * compare[sort.key](a, b) || work(a, b))
 }
 
 /** What "Confirm all" takes: the total of its orders, and how many clients they are for. Only ready orders, so nothing is left out for lack of a price. */
@@ -168,6 +170,12 @@ export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): Orde
     ['invoiceVoided', order.invoiceVoided === true],
   ]
   return flags.filter(([, applies]) => applies).map(([flag]) => flag)
+}
+
+/** In a list that shows the invoice number, the number says it is invoiced: Invoiced is not said again. */
+export function listFlags(order: OfficeOrder, today: IsoDate | undefined, showsInvoice: boolean): OrderFlag[] {
+  const flags = orderFlags(order, today)
+  return showsInvoice && order.invoiceNumber !== undefined ? flags.filter((flag) => flag !== 'confirmed') : flags
 }
 
 /**

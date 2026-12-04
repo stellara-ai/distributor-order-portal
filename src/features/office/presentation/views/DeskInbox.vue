@@ -311,6 +311,7 @@ const photos = useLinePhotos()
             :delivery-label="(date) => office.deliveryLabel(date)"
             :today="office.today.value"
             :show-status="filter === 'confirmed' || filter === 'all'"
+            :show-invoice="filter !== 'ready'"
             :online="office.online.value"
             :batching="office.confirmingMany.value"
             :may-invoice="office.may.value.invoice"

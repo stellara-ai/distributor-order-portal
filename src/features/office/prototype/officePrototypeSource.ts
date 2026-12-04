@@ -68,7 +68,9 @@ export function createOfficePrototypeSource(
     if (!location) throw new Error(`Prototype order ${order.reference} names an unknown location.`)
     // As the real source: invoiced once an invoice is issued, which waits until every line has a price
     // and is voided while the invoice is being corrected.
-    return { ...order, location, invoiced: canBeIssued(order) && order.correcting === undefined }
+    const invoiced = canBeIssued(order) && order.correcting === undefined
+    // Invented numbers, apart from the order's, as an invoice series is.
+    return { ...order, location, invoiced, ...(invoiced ? { invoiceNumber: String(Number(order.reference) + 1000) } : {}) }
   }
 
   // What the use case will do: confirm only what the office has seen. Confirming again is harmless.

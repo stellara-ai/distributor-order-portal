@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { awaitingInvoice, batchTotals, filterIn, filterOrders, hasChefNote, isLate, needsALook, needsPrice, totalIsPartial, orderFlags, orderNotes, sortOrders } from '../inbox'
+import { awaitingInvoice, batchTotals, filterIn, filterOrders, hasChefNote, isLate, listFlags, needsALook, needsPrice, totalIsPartial, orderFlags, orderNotes, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -330,5 +330,27 @@ describe('an order sent back to be invoiced', () => {
     expect(orderFlags(order('1073', { correcting, invoiceVoided: true }), today)).toEqual(['sent', 'invoiceVoided'])
     expect(orderFlags(order('1074', { status: 'delivered', correcting, invoiceVoided: true }), today)).toEqual(['sent', 'delivered', 'invoiceVoided'])
     expect(orderFlags(order('1075', { status: 'delivered', invoiced: true, confirmedAt: '2026-11-20T15:00:00Z', invoiceVoided: true }), today)).toEqual(['confirmed', 'delivered', 'invoiceVoided'])
+  })
+})
+
+describe('the invoice number in the lists', () => {
+  const today = '2026-11-21'
+  const invoiced = order('a', { status: 'confirmed', invoiced: true, invoiceNumber: '2041' })
+  const delivered = order('b', { status: 'delivered', invoiced: true, invoiceNumber: '2042' })
+
+  it('says it is invoiced, so the status leaves out Invoiced where the number shows', () => {
+    expect(listFlags(invoiced, today, true)).toEqual([])
+    expect(listFlags(delivered, today, true)).toEqual(['delivered'])
+    expect(listFlags(invoiced, today, false)).toEqual(['confirmed'])
+  })
+
+  it('keeps Invoiced where no number is shown, as while a price is missing', () => {
+    expect(listFlags(order('c', { status: 'confirmed' }), today, true)).toEqual(['confirmed'])
+  })
+
+  it('sorts by number, with orders not invoiced last either way round', () => {
+    const list = [order('x'), order('y', { invoiceNumber: '2100' }), order('z', { invoiceNumber: '990' })]
+    expect(refs(sortOrders(list, { key: 'invoice', direction: 'asc' }, 'en', today))).toEqual(['z', 'y', 'x'])
+    expect(refs(sortOrders(list, { key: 'invoice', direction: 'desc' }, 'en', today))).toEqual(['y', 'z', 'x'])
   })
 })

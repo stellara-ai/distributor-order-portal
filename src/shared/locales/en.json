@@ -315,6 +315,7 @@
     "columns": {
       "location": "Location",
       "reference": "Order",
+      "invoice": "Invoice",
       "expected": "Expected delivery",
       "total": "Total",
       "status": "Status",
@@ -546,7 +547,10 @@
       "alsoCancel": "Also cancel the order",
       "alsoCancelHint": "Off: the order goes back to To invoice.",
       "failed": "Not started. Try again."
-    }
+    },
+    "invoiceShort": "Inv {number}",
+    "noInvoice": "Not invoiced",
+    "noInvoiceMark": "—"
   },
   "prototype": {
     "title": "Prototype",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { summarizeSentOrder } from '@core/ordering'
@@ -10,11 +11,11 @@ import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import type { OfficeOrder } from '../../model'
-import { isLate, isReady, needsPrice, orderFlags, type Sort, type SortKey, totalIsPartial } from './inbox'
+import { isLate, isReady, listFlags, needsPrice, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 
 /**
- * The desk's order table: where each order goes, its number, when it is due, how it
+ * The desk's order table: where each order goes, its number, its invoice's number (not in Ready, where none is issued), when it is due, how it
  * stands and what is wrong, its total, and what to do. A new order that is ready shows
  * Invoice; any other new one, a late one included, shows Review, which opens it at what
  * to look at, as does one invoiced without a price; the rest show View. Who sent it,
@@ -36,6 +37,8 @@ const props = defineProps<{
   batching: boolean
   /** The person may invoice: each ready row has its Invoice button. */
   mayInvoice: boolean
+  /** The Invoice column, with each order's invoice number; Status then leaves out Invoiced. */
+  showInvoice: boolean
 }>()
 
 const emit = defineEmits<{
@@ -49,13 +52,15 @@ const { t } = useI18n()
 const format = useFormat()
 const { shortText } = useDeliveryTime()
 
-const columns: { key: SortKey; label: () => string; align?: 'right' }[] = [
+const allColumns: { key: SortKey; label: () => string; align?: 'right' }[] = [
   { key: 'location', label: () => t('office.columns.location') },
   { key: 'reference', label: () => t('office.columns.reference') },
+  { key: 'invoice', label: () => t('office.columns.invoice') },
   { key: 'delivery', label: () => t('office.columns.expected') },
   { key: 'status', label: () => t('office.columns.status') },
   { key: 'total', label: () => t('office.columns.total'), align: 'right' },
 ]
+const columns = computed(() => allColumns.filter(({ key }) => key !== 'invoice' || props.showInvoice))
 
 /** Status sorts only where statuses mix. */
 function sorts(key: SortKey): boolean {
@@ -64,7 +69,7 @@ function sorts(key: SortKey): boolean {
 
 /** Every order says where it stands, in every view, as on the phone. */
 function flagsOf(order: OfficeOrder) {
-  return orderFlags(order, props.today)
+  return listFlags(order, props.today, props.showInvoice)
 }
 
 function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
@@ -136,6 +141,11 @@ const sortButton =
           </button>
         </td>
         <td class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">{{ order.reference }}</td>
+        <!-- An order not invoiced yet, or being corrected, has a dash, so the column reads as empty on purpose. -->
+        <td v-if="showInvoice" class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">
+          <template v-if="order.invoiceNumber">{{ order.invoiceNumber }}</template>
+          <span v-else class="text-muted" :aria-label="t('office.noInvoice')">{{ t('office.noInvoiceMark') }}</span>
+        </td>
         <td class="px-2 py-2 max-wide:px-1.5 whitespace-nowrap">
           <span class="block" :class="isLate(order, today) ? 'text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
           <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>

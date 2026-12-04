@@ -15,6 +15,8 @@ export interface OfficeOrder extends PastOrder {
   location: OfficeLocation
   /** Its invoice has been issued. A confirmed order waits for it a few minutes at most. */
   invoiced: boolean
+  /** The number of its issued invoice; none until one is issued, or while it is being corrected. */
+  invoiceNumber?: string
   /** Issued here and not delivered: its invoice can be signed. */
   signable?: boolean
   /** Someone signed whose name was not known there before. */

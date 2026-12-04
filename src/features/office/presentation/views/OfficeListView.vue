@@ -140,6 +140,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
         :href="href"
         :chosen="lastOpened"
         :one-client="searching && Boolean(finder.search.value.clientId)"
+        :hide-invoice="filter === 'ready'"
         @open="openOrder"
       />
       <div v-if="searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('find.loadMore') : '' }}</div>

@@ -315,6 +315,7 @@
     "columns": {
       "location": "Local",
       "reference": "Pedido",
+      "invoice": "Factura",
       "expected": "Entrega prevista",
       "total": "Total",
       "status": "Estado",
@@ -546,7 +547,10 @@
       "alsoCancel": "Cancelar también el pedido",
       "alsoCancelHint": "Apagado: el pedido vuelve a Por facturar.",
       "failed": "No se inició. Inténtelo de nuevo."
-    }
+    },
+    "invoiceShort": "Fact {number}",
+    "noInvoice": "Sin factura",
+    "noInvoiceMark": "—"
   },
   "prototype": {
     "title": "Prototipo",

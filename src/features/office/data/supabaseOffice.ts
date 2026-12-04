@@ -113,9 +113,11 @@ function asTheScreensKnow(error: unknown): unknown {
 
 function officeOrder({ locations, office_alerts: alerts, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
   const reach = locations.location_contacts.find(({ role, active }) => active && role === 'orders')
+  const issued = row.invoices?.find(({ status }) => status === 'issued')
   return {
     ...orderFrom(row),
-    invoiced: row.invoices?.some(({ status }) => status === 'issued') ?? false,
+    invoiced: issued !== undefined,
+    ...(issued ? { invoiceNumber: issued.number } : {}),
     newSigner: alerts.some(({ kind }) => kind === 'new_signer'),
     signable: row.status === 'confirmed' && isIssuedHere(row),
     location: {
