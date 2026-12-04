@@ -2,15 +2,19 @@ import { api } from '@/shared/api/client'
 import { placeOf } from '@/shared/api/business'
 import * as z from 'zod'
 
-import { type ExportedInvoice, exportName, type ExportHeadings, invoiceCsv } from '@core/invoiceExport'
-import type { IsoDate } from '@core/ordering'
-import { daysOf, type OrderSearch } from '@core/orderSearch'
+import { type ExportedInvoice, type ExportedOrder, exportName, type ExportHeadings, invoiceCsv, orderCsv, type OrderHeadings, viewExportName } from '@core/invoiceExport'
+import { summarizeSentOrder, type IsoDate } from '@core/ordering'
+import { daysOf } from '@core/orderSearch'
+import { dayIn } from '@/shared/dates'
+import type { OfficeOrder } from '../model'
+import type { ExportTarget } from '../model/exports'
 import { searchArgs } from './searchArgs'
 
 /**
- * The office's export of the invoices of the orders a search found (up to 500 orders): a
- * spreadsheet, or their PDFs in one ZIP made on this device. Read with the person's own rights,
- * as the screens read; the file is handed to the browser to save.
+ * The office's exports of the orders a view shows (up to 500): their invoices as a spreadsheet or
+ * their PDFs in one ZIP made on this device, or the orders themselves as a spreadsheet. Everything
+ * is read with the person's own rights, as the screens read, so row-level security decides what
+ * any of it can hold; the file is handed to the browser to save.
  */
 
 /** As many orders as one export takes. */
@@ -34,11 +38,24 @@ interface Kept extends ExportedInvoice {
   pdfPath: string | null
 }
 
-async function invoicesOf(search: OrderSearch, today: IsoDate): Promise<Kept[]> {
-  const { business } = await placeOf('admin')
-  const answer = await api().rpc('search_orders', searchArgs(business.id, search, today, EXPORT_LIMIT, 0))
+/** The orders' references, in the view's order: found by the search, or those the view shows. */
+async function referencesOf(target: ExportTarget, today: IsoDate, business: string): Promise<string[]> {
+  if (!('search' in target)) return target.references.slice(0, EXPORT_LIMIT)
+  const answer = await api().rpc('search_orders', searchArgs(business, target.search, today, EXPORT_LIMIT, 0))
   if (answer.error) throw new Error(`Searching the orders failed: ${answer.error.code}`)
-  const references = found.parse(answer.data).map((row) => row.reference)
+  return found.parse(answer.data).map((row) => row.reference)
+}
+
+/** The file's name: by its days for a search, by its view otherwise. */
+function nameOf(target: ExportTarget, today: IsoDate, what: 'invoices' | 'orders'): string {
+  if (!('search' in target)) return viewExportName(target.view, today, what)
+  const days = daysOf(target.search, today)
+  return exportName(days.from, days.to, today, what)
+}
+
+async function invoicesOf(target: ExportTarget, today: IsoDate): Promise<Kept[]> {
+  const { business } = await placeOf('admin')
+  const references = await referencesOf(target, today, business.id)
   if (references.length === 0) return []
   const orders = await api().from('orders').select('id, reference, delivery_date, locations (name, clients (name))').eq('business_id', business.id).in('reference', references)
   if (orders.error) throw new Error(`Reading the orders failed: ${orders.error.code}`)
@@ -66,17 +83,55 @@ function save(blob: Blob, name: string) {
 }
 
 /** Saves the spreadsheet; gives how many invoices it holds (none: nothing is saved). */
-export async function exportInvoiceSheet(search: OrderSearch, today: IsoDate, words: ExportHeadings): Promise<number> {
-  const invoices = await invoicesOf(search, today)
+export async function exportInvoiceSheet(target: ExportTarget, today: IsoDate, words: ExportHeadings): Promise<number> {
+  const invoices = await invoicesOf(target, today)
   if (invoices.length === 0) return 0
-  const days = daysOf(search, today)
-  save(new Blob([invoiceCsv(invoices, words)], { type: 'text/csv;charset=utf-8' }), `${exportName(days.from, days.to, today)}.csv`)
+  save(new Blob([invoiceCsv(invoices, words)], { type: 'text/csv;charset=utf-8' }), `${nameOf(target, today, 'invoices')}.csv`)
   return invoices.length
 }
 
+/** Whole orders read 100 at a time, so no request grows too long; in the order asked. */
+const CHUNK = 100
+
+/**
+ * Saves the orders spreadsheet, one row per order with the totals the screens show; gives how many
+ * it holds. `read` reads whole orders by reference, as the office's screens do.
+ */
+export async function exportOrderSheet(target: ExportTarget, today: IsoDate, words: OrderHeadings, read: (references: string[]) => Promise<OfficeOrder[]>): Promise<number> {
+  const { business } = await placeOf('admin')
+  const references = await referencesOf(target, today, business.id)
+  if (references.length === 0) return 0
+  const orders: OfficeOrder[] = []
+  for (let at = 0; at < references.length; at += CHUNK) orders.push(...(await read(references.slice(at, at + CHUNK))))
+  const byReference = new Map(orders.map((order) => [order.reference, order]))
+  const rows = references.flatMap((reference): ExportedOrder[] => {
+    const order = byReference.get(reference)
+    if (!order) return []
+    const summary = summarizeSentOrder(order)
+    return [
+      {
+        reference,
+        sentDay: dayIn(order.sentAt, business.timeZone),
+        deliveryDate: order.deliveryDate,
+        client: order.location.clientName,
+        location: order.location.name,
+        status: order.status,
+        ...(order.invoiceNumber ? { invoiceNumber: order.invoiceNumber } : {}),
+        products: summary.productCount,
+        totalCents: summary.total,
+        unpriced: summary.unpricedCount,
+        sentBy: order.placedBy.name,
+      },
+    ]
+  })
+  if (rows.length === 0) return 0
+  save(new Blob([orderCsv(rows, words)], { type: 'text/csv;charset=utf-8' }), `${nameOf(target, today, 'orders')}.csv`)
+  return rows.length
+}
+
 /** Saves the PDFs in one ZIP, each named by its invoice number; gives how many it holds. */
-export async function exportInvoicePdfs(search: OrderSearch, today: IsoDate): Promise<number> {
-  const invoices = (await invoicesOf(search, today)).filter((invoice): invoice is Kept & { pdfPath: string } => invoice.pdfPath !== null)
+export async function exportInvoicePdfs(target: ExportTarget, today: IsoDate): Promise<number> {
+  const invoices = (await invoicesOf(target, today)).filter((invoice): invoice is Kept & { pdfPath: string } => invoice.pdfPath !== null)
   if (invoices.length === 0) return 0
   // Loaded only when someone exports: most visits never need it.
   const { BlobReader, BlobWriter, ZipWriter, configure } = await import('@zip.js/zip.js')
@@ -92,7 +147,6 @@ export async function exportInvoicePdfs(search: OrderSearch, today: IsoDate): Pr
     names.add(name)
     await zip.add(name, new BlobReader(kept.data))
   }
-  const days = daysOf(search, today)
-  save(await zip.close(), `${exportName(days.from, days.to, today)}.zip`)
+  save(await zip.close(), `${nameOf(target, today, 'invoices')}.zip`)
   return invoices.length
 }

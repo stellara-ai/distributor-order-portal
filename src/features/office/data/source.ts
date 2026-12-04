@@ -6,7 +6,7 @@ import type { DeliveryTimeSetting } from '@core/delivery'
 import type { CorrectionMethod } from '@core/order'
 import type { IsoDate } from '@core/ordering'
 import type { OrderSearch } from '@core/orderSearch'
-import type { ExportHeadings } from '@core/invoiceExport'
+import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
 import type { ClientSettings, LocationAnswers } from '@core/clientSettings'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
@@ -22,6 +22,7 @@ import type { ClientChange, ClientDetail, ClientSummary } from '../model/clients
 import type { RoleChange, RoleEntry } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { SavedView, SavedViewChange } from '../model/savedViews'
+import type { ExportTarget } from '../model/exports'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -37,8 +38,10 @@ export interface OfficeSource {
   listOrders(): Promise<OfficeOrder[]>
   /** One page of the business's orders that match a search, in its order, and how many match in all. */
   searchOrders(search: OrderSearch, today: IsoDate, page: number): Promise<{ orders: OfficeOrder[]; matches: number }>
-  /** Saves the invoices of the orders a search finds: a spreadsheet, or their PDFs in a ZIP. Gives how many it holds (none: nothing saved). */
-  exportInvoices(kind: 'sheet' | 'pdfs', search: OrderSearch, today: IsoDate, words: ExportHeadings): Promise<number>
+  /** Saves the invoices of the orders a view shows: a spreadsheet, or their PDFs in a ZIP. Gives how many it holds (none: nothing saved). */
+  exportInvoices(kind: 'sheet' | 'pdfs', target: ExportTarget, today: IsoDate, words: ExportHeadings): Promise<number>
+  /** Saves the orders a view shows as a spreadsheet, one row each. Gives how many it holds (none: nothing saved). */
+  exportOrders(target: ExportTarget, today: IsoDate, words: OrderHeadings): Promise<number>
   /** The person's saved views and those shared with the office, by name. */
   listSavedViews(): Promise<SavedView[]>
   /** Keeps a view, new or changed. Refused when the name is taken (`in_use`) or the person has 30 (`too_many`). Safe to call again: the id is made here. */

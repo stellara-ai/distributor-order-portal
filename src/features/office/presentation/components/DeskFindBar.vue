@@ -14,7 +14,7 @@ import SearchSuggestions from './SearchSuggestions.vue'
  * Enter alone picks the first, the most exact. Then Filters (how many are on, on a badge) and
  * Export, as icons named for a screen reader and on hover.
  */
-const props = defineProps<{ suggest: (typed: string) => Suggestion[]; filters: number; exportable: boolean }>()
+const props = defineProps<{ suggest: (typed: string) => Suggestion[]; filters: number }>()
 const emit = defineEmits<{ pick: [suggestion: Suggestion]; filters: []; export: [] }>()
 const { t } = useI18n()
 
@@ -66,7 +66,7 @@ const icon = 'raised pressable relative flex size-11 shrink-0 items-center justi
       <AppIcon name="filter" :size="20" />
       <span v-if="filters > 0" class="tabular absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs leading-5 font-bold text-on-brand" aria-hidden="true">{{ filters }}</span>
     </button>
-    <button v-if="exportable" type="button" :class="icon" aria-haspopup="dialog" :aria-label="t('find.export')" :title="t('find.export')" @click="emit('export')">
+    <button type="button" :class="icon" aria-haspopup="dialog" :aria-label="t('find.export')" :title="t('find.export')" @click="emit('export')">
       <AppIcon name="download" :size="20" />
     </button>
   </div>

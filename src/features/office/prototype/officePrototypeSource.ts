@@ -1,4 +1,4 @@
-import { exportName, invoiceCsv } from '@core/invoiceExport'
+import { exportName, invoiceCsv, orderCsv, viewExportName } from '@core/invoiceExport'
 import { daysOf, type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import { summarizeSentOrder } from '@core/ordering'
 import { cancelByBusiness, cancelOrder, keepOrder } from '@core/cancelRequest'
@@ -25,6 +25,7 @@ import type { ClientChange, ClientDetail } from '../model/clients'
 import type { RoleChange } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { SavedView, SavedViewChange } from '../model/savedViews'
+import type { ExportTarget } from '../model/exports'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
 import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
@@ -442,6 +443,47 @@ export function createOfficePrototypeSource(
   }
   let viewBar: string[] | undefined
 
+  /** Every order a search finds, in its order. */
+  function searchAll(search: OrderSearch, today: IsoDate): OfficeOrder[] {
+    const days = daysOf(search, today)
+    const words = search.words?.toLocaleLowerCase()
+    const clientPlaces = search.clientId ? new Set(clientBook.find((entry) => entry.client.id === search.clientId)?.locations.map((place) => place.id) ?? []) : undefined
+    const found = book
+      .allOrders()
+      .map(withLocation)
+      .filter(
+        (order) =>
+          dayIn(order, search.dateOf, days) &&
+          (search.statuses.length === 0 || search.statuses.includes(order.status)) &&
+          (!search.locationId || order.location.id === search.locationId) &&
+          (!search.orderNumber || order.reference === search.orderNumber) &&
+          (!search.invoiceNumber || order.invoiceNumber === search.invoiceNumber) &&
+          meetsMoreFilters(order, search) &&
+          (!clientPlaces || clientPlaces.has(order.location.id)) &&
+          (!words || order.reference.startsWith(words) || `${order.location.name} ${order.location.clientName}`.toLocaleLowerCase().includes(words)),
+      )
+    const key = (order: OfficeOrder) => (search.sort === 'sent' ? order.sentAt : search.sort === 'reference' ? order.reference.padStart(12, '0') : search.sort === 'client' ? order.location.clientName.toLocaleLowerCase() : order.deliveryDate)
+    return found.sort((a, b) => (search.descending ? -1 : 1) * key(a).localeCompare(key(b)) || b.sentAt.localeCompare(a.sentAt))
+  }
+
+  /** The orders an export takes, up to 500 as the real one does. */
+  function ordersOf(target: ExportTarget, today: IsoDate): OfficeOrder[] {
+    if ('search' in target) return searchAll(target.search, today).slice(0, 500)
+    const all = new Map(book.allOrders().map(withLocation).map((order) => [order.reference, order]))
+    return target.references.slice(0, 500).flatMap((reference) => all.get(reference) ?? [])
+  }
+
+  function fileName(target: ExportTarget, today: IsoDate, what: 'invoices' | 'orders'): string {
+    if (!('search' in target)) return `${viewExportName(target.view, today, what)}.csv`
+    const days = daysOf(target.search, today)
+    return `${exportName(days.from, days.to, today, what)}.csv`
+  }
+
+  function saveFile(text: string, name: string) {
+    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: name })
+    link.click()
+  }
+
   async function call<T>(work: () => T, ms?: number): Promise<T> {
     await pause(ms)
     if (options.isOffline()) throw new PrototypeNetworkError()
@@ -452,39 +494,29 @@ export function createOfficePrototypeSource(
     key: `office-prototype-${datasetId}`,
     getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin], correctionMethod: 'ask' })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
-    // The demo saves a spreadsheet of its invented invoiced orders; it keeps no PDFs to put in a ZIP.
-    exportInvoices: (kind, search, today, words) =>
+    // The demo saves spreadsheets of its invented orders and their invoices; it keeps no PDFs to put in a ZIP.
+    exportInvoices: (kind, target, today, words) =>
       call(() => {
         if (kind === 'pdfs') return 0
-        const days = daysOf(search, today)
-        const invoiced = book.allOrders().map(withLocation).filter((order) => (order.status === 'confirmed' || order.status === 'delivered') && (!days.from || order.deliveryDate >= days.from) && (!days.to || order.deliveryDate <= days.to))
+        const invoiced = ordersOf(target, today).filter((order) => order.status === 'confirmed' || order.status === 'delivered')
         if (invoiced.length === 0) return 0
-        const csv = invoiceCsv(invoiced.map((order) => ({ number: order.reference, date: order.deliveryDate, deliveryDate: order.deliveryDate, client: order.location.clientName, location: order.location.name, reference: order.reference, totalCents: summarizeSentOrder(order).total, status: 'issued' as const })), words)
-        const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([csv], { type: 'text/csv' })), download: `${exportName(days.from, days.to, today)}.csv` })
-        link.click()
+        saveFile(invoiceCsv(invoiced.map((order) => ({ number: order.invoiceNumber ?? order.reference, date: order.deliveryDate, deliveryDate: order.deliveryDate, client: order.location.clientName, location: order.location.name, reference: order.reference, totalCents: summarizeSentOrder(order).total, status: 'issued' as const })), words), fileName(target, today, 'invoices'))
         return invoiced.length
+      }, 400),
+    exportOrders: (target, today, words) =>
+      call(() => {
+        const orders = ordersOf(target, today)
+        if (orders.length === 0) return 0
+        const rows = orders.map((order) => {
+          const summary = summarizeSentOrder(order)
+          return { reference: order.reference, sentDay: order.sentAt.slice(0, 10), deliveryDate: order.deliveryDate, client: order.location.clientName, location: order.location.name, status: order.status, ...(order.invoiceNumber ? { invoiceNumber: order.invoiceNumber } : {}), products: summary.productCount, totalCents: summary.total, unpriced: summary.unpricedCount, sentBy: order.placedBy.name }
+        })
+        saveFile(orderCsv(rows, words), fileName(target, today, 'orders'))
+        return rows.length
       }, 400),
     searchOrders: (search, today, page) =>
       call(() => {
-        const days = daysOf(search, today)
-        const words = search.words?.toLocaleLowerCase()
-        const clientPlaces = search.clientId ? new Set(clientBook.find((entry) => entry.client.id === search.clientId)?.locations.map((place) => place.id) ?? []) : undefined
-        const found = book
-          .allOrders()
-          .map(withLocation)
-          .filter(
-            (order) =>
-              dayIn(order, search.dateOf, days) &&
-              (search.statuses.length === 0 || search.statuses.includes(order.status)) &&
-              (!search.locationId || order.location.id === search.locationId) &&
-              (!search.orderNumber || order.reference === search.orderNumber) &&
-              (!search.invoiceNumber || order.invoiceNumber === search.invoiceNumber) &&
-              meetsMoreFilters(order, search) &&
-              (!clientPlaces || clientPlaces.has(order.location.id)) &&
-              (!words || order.reference.startsWith(words) || `${order.location.name} ${order.location.clientName}`.toLocaleLowerCase().includes(words)),
-          )
-        const key = (order: OfficeOrder) => (search.sort === 'sent' ? order.sentAt : search.sort === 'reference' ? order.reference.padStart(12, '0') : search.sort === 'client' ? order.location.clientName.toLocaleLowerCase() : order.deliveryDate)
-        found.sort((a, b) => (search.descending ? -1 : 1) * key(a).localeCompare(key(b)) || b.sentAt.localeCompare(a.sentAt))
+        const found = searchAll(search, today)
         return { orders: found.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), matches: found.length }
       }),
     listSavedViews: () => call(() => savedViews),

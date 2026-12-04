@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchHas, type SearchStatus, type Suggestion, suggestionsFor, withSuggestion } from '@core/orderSearch'
 import { useFormat } from '@/shared/format'
-import { useClientsQuery, useInvoiceExport, useOrderSearch, useRoutesQuery } from '../../data/queries'
+import { useClientsQuery, useOrderSearch, useRoutesQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 
 /**
@@ -133,21 +133,5 @@ export function useOrderFinder(today: () => string | undefined) {
     return () => watcher.disconnect()
   }
 
-  // Exporting the invoices of what is found: a spreadsheet or a ZIP of PDFs, saved by the browser.
-  const exported = useInvoiceExport()
-  const exporting = computed(() => (exported.isPending.value ? exported.variables.value?.kind : undefined))
-  const exportNothing = computed(() => exported.data.value === 0)
-  const exportFailed = computed(() => exported.isError.value)
-  function exportInvoices(kind: 'sheet' | 'pdfs') {
-    const day = today()
-    if (exported.isPending.value || !day) return
-    const words = {
-      number: t('find.columns.number'), date: t('find.columns.date'), delivery: t('find.columns.delivery'), client: t('find.columns.client'),
-      location: t('find.columns.location'), order: t('find.columns.order'), total: t('find.columns.total'), status: t('find.columns.status'),
-      signed: t('find.columns.signed'), issued: t('find.columns.issued'), void: t('find.columns.void'), yes: t('find.columns.yes'), no: t('find.columns.no'),
-    }
-    exported.mutate({ kind, search: search.value, today: day, words })
-  }
-
-  return { hasWords, suggest, pick, filterCount, exporting, exportNothing, exportFailed, exportInvoices, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
+  return { hasWords, suggest, pick, filterCount, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
 }

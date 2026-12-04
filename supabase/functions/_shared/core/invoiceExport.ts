@@ -1,6 +1,6 @@
 /**
- * The office's invoice export: the invoices of the orders a search found, one row each, as a
- * spreadsheet opens it (CSV: comma-separated, quoted where needed, a byte-order mark so Excel reads
+ * The office's exports: the invoices of the orders a view shows, one row each, or the orders
+ * themselves, one row each, as a spreadsheet opens them (CSV: comma-separated, quoted where needed, a byte-order mark so Excel reads
  * accents). Amounts in dollars with two decimals; no prices of lines. Pure, no I/O.
  */
 
@@ -57,6 +57,63 @@ export function invoiceCsv(invoices: readonly ExportedInvoice[], words: ExportHe
   return `﻿${[head, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`
 }
 
-/** A file name safe on every system: "invoices-2026-12-01-to-2026-12-31". */
-export const exportName = (from: string | undefined, to: string | undefined, today: string): string =>
-  `invoices-${from ?? 'start'}-to-${to ?? today}`
+/** A file name safe on every system: "invoices-2026-12-01-to-2026-12-31", "orders-start-to-2026-12-04". */
+export const exportName = (from: string | undefined, to: string | undefined, today: string, what: 'invoices' | 'orders' = 'invoices'): string =>
+  `${what}-${from ?? 'start'}-to-${to ?? today}`
+
+/** A file name for a view that is not a range of days: "orders-ready-2026-12-04". */
+export const viewExportName = (view: 'ready' | 'review' | 'invoiced', today: string, what: 'invoices' | 'orders'): string => `${what}-${view}-${today}`
+
+export interface ExportedOrder {
+  reference: string
+  /** The day it was sent, in the business's time zone. */
+  sentDay: string
+  deliveryDate: string
+  client: string
+  location: string
+  status: 'sent' | 'confirmed' | 'delivered' | 'canceled'
+  /** Its issued invoice's number; absent when none is issued. */
+  invoiceNumber?: string
+  /** Lines ordered, a quantity above zero. */
+  products: number
+  /** What its priced lines come to; unpriced lines are never estimated. */
+  totalCents: number
+  /** Lines still without a price. */
+  unpriced: number
+  sentBy: string
+}
+
+export interface OrderHeadings {
+  order: string
+  sent: string
+  delivery: string
+  client: string
+  location: string
+  status: string
+  invoice: string
+  products: string
+  total: string
+  unpriced: string
+  sentBy: string
+  /** The words for each status, as the office's screens say them. */
+  statuses: Record<ExportedOrder['status'], string>
+}
+
+/** The orders spreadsheet: one row per order, in the order given. Safe from formulas as the invoices one is. */
+export function orderCsv(orders: readonly ExportedOrder[], words: OrderHeadings): string {
+  const head = [words.order, words.sent, words.delivery, words.client, words.location, words.status, words.invoice, words.products, words.total, words.unpriced, words.sentBy]
+  const rows = orders.map((order) => [
+    order.reference,
+    order.sentDay,
+    order.deliveryDate,
+    order.client,
+    order.location,
+    words.statuses[order.status],
+    order.invoiceNumber ?? '',
+    String(order.products),
+    (order.totalCents / 100).toFixed(2),
+    String(order.unpriced),
+    order.sentBy,
+  ])
+  return `\uFEFF${[head, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`
+}

@@ -38,6 +38,7 @@ import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
 import { useSavedViews } from './useSavedViews'
+import { useExporting } from './useExporting'
 
 /**
  * The desk: the order table beside the open order. Opens sorted by the order of
@@ -95,6 +96,12 @@ function openViewSheet() {
   viewSheet.value?.open(chosen?.mine ? chosen : undefined)
 }
 const exportSheet = useTemplateRef('exportSheet')
+// Export on every view: what its search finds, or the orders it lists.
+const exporting = useExporting(() => office.today.value)
+function openExport() {
+  exporting.clear()
+  exportSheet.value?.open()
+}
 const searching = computed(() => filter.value === 'all')
 const workView = computed(() =>
   sortOrders(filterOrders(office.all.value, filter.value, office.today.value), sort.value, locale.value as AppLocale, office.today.value),
@@ -306,7 +313,7 @@ const photos = useLinePhotos()
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
           <InboxFilters class="min-w-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @update:model-value="pick" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" />
           <div class="ml-auto flex min-w-64 flex-1 items-center justify-end gap-2">
-            <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :suggest="finder.suggest" :filters="finder.filterCount.value" :exportable="searching && office.may.value.invoice" @pick="finder.pick" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
+            <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :suggest="finder.suggest" :filters="finder.filterCount.value" @pick="finder.pick" @filters="filterSheet?.open(finder.search.value)" @export="openExport" />
           </div>
         </div>
 
@@ -438,7 +445,7 @@ const photos = useLinePhotos()
       @save="(change) => savedViews.save(change, () => viewSheet?.close())"
       @remove="(id) => savedViews.remove(id, () => viewSheet?.close())"
     />
-    <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
+    <ExportSheet ref="exportSheet" :busy="exporting.busy.value" :nothing="exporting.nothing.value" :failed="exporting.failed.value" :invoices="office.may.value.invoice" @export="(kind) => exporting.run(kind, exporting.targetOf(filter, finder.search.value, workView))" />
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch">
       <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
     </OrderFilterSheet>

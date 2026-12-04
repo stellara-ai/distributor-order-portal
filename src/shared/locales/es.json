@@ -1470,7 +1470,7 @@
     "export": "Exportar",
     "exportCsv": "Facturas (hoja de cálculo)",
     "exportZip": "PDF de facturas (ZIP)",
-    "exportHint": "Las facturas de los pedidos mostrados, hasta 500.",
+    "exportHint": "Lo que muestra esta vista, hasta 500.",
     "exporting": "Preparando…",
     "exportNone": "Estos pedidos no tienen facturas.",
     "exportFailed": "No se pudo exportar. Intente de nuevo.",
@@ -1500,7 +1500,11 @@
       "issued": "Emitida",
       "void": "Anulada",
       "yes": "Sí",
-      "no": "No"
+      "no": "No",
+      "sent": "Fecha enviada",
+      "products": "Productos",
+      "unpriced": "Sin precio",
+      "sentBy": "Enviada por"
     },
     "wordsLabel": "Número de pedido o producto",
     "dateOf": "Fecha de",
@@ -1542,7 +1546,9 @@
       "totalMax": "Total hasta {max}",
       "productChip": "Producto: {product}",
       "sentByChip": "Enviado por {name}"
-    }
+    },
+    "exportOrders": "Pedidos (hoja de cálculo)",
+    "exportNoOrders": "No hay pedidos en esta vista."
   },
   "views": {
     "saveView": "Guardar vista",

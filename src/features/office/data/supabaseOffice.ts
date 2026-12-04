@@ -23,7 +23,7 @@ import { dayIn } from '@/shared/dates'
 import type { OfficeInvoice } from '../model/invoice'
 import type { RoleEntry } from '../model/roles'
 import type { OfficeOrder } from '../model'
-import { exportInvoicePdfs, exportInvoiceSheet } from './invoiceExport'
+import { exportInvoicePdfs, exportInvoiceSheet, exportOrderSheet } from './invoiceExport'
 import type { OfficeSource } from './source'
 import { searchArgs } from './searchArgs'
 import type { SavedView } from '../model/savedViews'
@@ -153,10 +153,16 @@ export function createSupabaseOffice(): OfficeSource {
     const found = z.array(z.object({ reference: z.string(), matches: z.number() })).parse(data)
     if (found.length === 0) return { orders: [], matches: 0 }
     const references = found.map((row) => row.reference)
-    const { data: rows, error: readError } = await api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind)`).eq('business_id', business.id).in('reference', references)
-    if (readError) throw new Error(`Reading the orders found failed: ${readError.code}`)
-    const byReference = new Map(officeRows.parse(rows).map(officeOrder).map((order) => [order.reference, order]))
+    const byReference = new Map((await ordersByReference(references)).map((order) => [order.reference, order]))
     return { orders: references.flatMap((reference) => byReference.get(reference) ?? []), matches: found[0]?.matches ?? 0 }
+  }
+
+  /** Whole orders by reference, as the screens read them: through the person's own rights. */
+  async function ordersByReference(references: string[]): Promise<OfficeOrder[]> {
+    const { business } = await placeOf('admin')
+    const { data: rows, error } = await api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind)`).eq('business_id', business.id).in('reference', references)
+    if (error) throw new Error(`Reading the orders found failed: ${error.code}`)
+    return officeRows.parse(rows).map(officeOrder)
   }
 
   /** The server saves it; the order is then read as any other. */
@@ -187,7 +193,8 @@ export function createSupabaseOffice(): OfficeSource {
     },
     listOrders: () => orders(),
     searchOrders,
-    exportInvoices: (kind, search, today, words) => (kind === 'sheet' ? exportInvoiceSheet(search, today, words) : exportInvoicePdfs(search, today)),
+    exportInvoices: (kind, target, today, words) => (kind === 'sheet' ? exportInvoiceSheet(target, today, words) : exportInvoicePdfs(target, today)),
+    exportOrders: (target, today, words) => exportOrderSheet(target, today, words, ordersByReference),
     listenForOrders: (changed) => onRowsChanged('orders', changed),
     getCatalog: createCatalogReader(),
     getDeliveryTimes: async () => (await placeOf('admin')).business.deliveryTimes,

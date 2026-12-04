@@ -5,7 +5,7 @@ import { StaleOrderError } from '@core/chefChanges'
 import type { DeliveryTimeSetting } from '@core/delivery'
 import type { CorrectionMethod } from '@core/order'
 import type { IsoDate } from '@core/ordering'
-import type { ExportHeadings } from '@core/invoiceExport'
+import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import type { BrandImage } from '@core/settings'
 import { UndoExpiredError } from '@core/orderStatus'
@@ -16,6 +16,7 @@ import type { ClientChange } from '../model/clients'
 import type { RoleChange } from '../model/roles'
 import type { RouteChange } from '../model/routes'
 import type { SavedViewChange } from '../model/savedViews'
+import type { ExportTarget } from '../model/exports'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
@@ -55,15 +56,19 @@ export function useOrderSearch(search: () => OrderSearch, today: () => IsoDate |
   }))
 }
 
-/** Saves the invoices of the orders a search finds; never retried on its own. Gives how many it held. */
-export function useInvoiceExport() {
+/** Saves the orders a view shows, or their invoices, as a file; never retried on its own. Gives how many it held. */
+export function useExport() {
   const source = useOfficeSource()
   return useMutation({
-    mutationFn: ({ kind, search, today, words }: { kind: 'sheet' | 'pdfs'; search: OrderSearch; today: IsoDate; words: ExportHeadings }) => source.exportInvoices(kind, search, today, words),
+    mutationFn: ({ kind, target, today, words }: { kind: ExportKind; target: ExportTarget; today: IsoDate; words: { invoices: ExportHeadings; orders: OrderHeadings } }) =>
+      kind === 'orders' ? source.exportOrders(target, today, words.orders) : source.exportInvoices(kind, target, today, words.invoices),
     retry: 0,
-    onError: (error) => console.error('Exporting the invoices failed', error),
+    onError: (error) => console.error('Exporting failed', error),
   })
 }
+
+/** The three files an export makes: the orders, their invoices, or the invoices' PDFs. */
+export type ExportKind = 'orders' | 'sheet' | 'pdfs'
 
 /** The person's saved views and those shared with the office, by name. */
 export function useSavedViewsQuery() {

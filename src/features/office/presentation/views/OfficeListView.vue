@@ -24,6 +24,7 @@ import OfficeLayout from './OfficeLayout.vue'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
 import { useSavedViews } from './useSavedViews'
+import { useExporting } from './useExporting'
 
 /**
  * The office's orders on a phone. Ready, Review and Invoiced are the day's work, in the order of
@@ -97,6 +98,12 @@ function openViewSheet() {
 }
 const findDrawer = useTemplateRef('findDrawer')
 const exportSheet = useTemplateRef('exportSheet')
+// Export on every view: what its search finds, or the orders it lists.
+const exporting = useExporting(() => office.today.value)
+function openExport() {
+  exporting.clear()
+  exportSheet.value?.open()
+}
 const searching = computed(() => filter.value === 'all')
 
 const search = finder.setSearch
@@ -136,6 +143,9 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
         <AppIcon name="filter" :size="22" />
         <span v-if="searching && finder.filterCount.value > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.filterCount.value }}</span>
       </button>
+      <button type="button" :class="icon" :aria-label="t('find.export')" aria-haspopup="dialog" @click="openExport">
+        <AppIcon name="download" :size="22" />
+      </button>
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" />
@@ -146,12 +156,10 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
         :chips="finder.chips.value"
         :matches="finder.matches.value"
         :sort-line="sortWords"
-        :exportable="office.may.value.invoice"
         :view="viewAction"
         @view="openViewSheet"
         @change="search"
         @clear-words="setWords('')"
-        @export="exportSheet?.open()"
       />
     </div>
     <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
@@ -192,7 +200,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="search">
       <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
     </OrderFilterSheet>
-    <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
+    <ExportSheet ref="exportSheet" :busy="exporting.busy.value" :nothing="exporting.nothing.value" :failed="exporting.failed.value" :invoices="office.may.value.invoice" @export="(kind) => exporting.run(kind, exporting.targetOf(filter, finder.search.value, workView))" />
     <ViewsSheet
       ref="viewsMenu"
       :bar="savedViews.bar.value"
