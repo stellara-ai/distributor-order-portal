@@ -36,6 +36,6 @@ const pulse = 'animate-pulse rounded-lg bg-well motion-reduce:animate-none'
       </template>
     </div>
     <OrderTimeline v-else :order="order" :records="records" />
-    <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" details />
+    <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" :new-name-untold="order.newSignerUntold" details />
   </div>
 </template>

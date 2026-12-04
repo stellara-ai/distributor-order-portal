@@ -16,7 +16,7 @@
 import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
 
 /** A case the event's words depend on: how a cancel request was answered, a delivery signed with problems, an invoice signed on the signer's own device. */
-export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self'
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached'
 
 export interface MessageFacts {
   business: string
@@ -85,6 +85,7 @@ const wording: Record<Language, Wording> = {
     order_reminder: { subject: 'Time to order · {location}', body: 'No order yet today from {location}. Your usual is a tap away.' },
     favorite_ready: { subject: '{favorite} is ready to send', body: '{favorite} for {location} is ready. Check it and send it.' },
     signed_for_you: { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. Open it to see the signature. If it was not you, tell {business}.' },
+    'signed_for_you.attached': { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. The signed invoice is attached. If it was not you, tell {business}.' },
     'signed_for_you.self': { subject: 'You signed invoice {invoice} · order {reference}', body: 'You signed invoice {invoice} for order {reference} ({location}). Open it to see your signature. If it was not you, tell {business}.' },
   },
   es: {
@@ -112,6 +113,7 @@ const wording: Record<Language, Wording> = {
     order_reminder: { subject: 'Hora de pedir · {location}', body: '{location} aún no ha pedido hoy. Su pedido habitual está a un toque.' },
     favorite_ready: { subject: '{favorite} listo para enviar', body: '{favorite} para {location} está listo. Revíselo y envíelo.' },
     signed_for_you: { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Ábrala para ver la firma. Si no fue usted, avise a {business}.' },
+    'signed_for_you.attached': { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Va adjunta la factura firmada. Si no fue usted, avise a {business}.' },
     'signed_for_you.self': { subject: 'Usted firmó la factura {invoice} · pedido {reference}', body: 'Usted firmó la factura {invoice} del pedido {reference} ({location}). Ábrala para ver su firma. Si no fue usted, avise a {business}.' },
   },
 }

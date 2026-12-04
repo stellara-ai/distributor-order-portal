@@ -22,6 +22,8 @@ export interface DeliverySave {
   checkMode?: string
   signerContactId?: string
   signerName?: string
+  /** A new name's email, so they can be told. */
+  signerEmail?: string
   signaturePath?: string
   photoPath?: string
   useEarly: boolean
@@ -93,6 +95,7 @@ export async function recordDelivery({ store, draw, drawFailed }: SigningTools, 
       ...said,
       ...(signer && 'contactId' in signer ? { signerContactId: signer.contactId } : {}),
       ...(signer && 'name' in signer ? { signerName: clientName ?? signer.name } : {}),
+      ...(signer && 'name' in signer && signer.email && !clientName ? { signerEmail: signer.email } : {}),
       ...(pathOf('signature') ? { signaturePath: pathOf('signature') } : {}),
       ...(pathOf('photo') ? { photoPath: pathOf('photo') } : {}),
     })

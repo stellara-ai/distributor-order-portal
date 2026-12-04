@@ -16,10 +16,10 @@ insert into public.memberships (id, business_id, user_id, role_id, client_id, al
   ('00000000-0000-4000-e000-000000000004', '00000000-0000-4000-b000-00000000000b', '00000000-0000-4000-a000-000000000004', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000b' and r.ready = 'admin'), null, false, 'Office B', '4@x.x', null),
   ('00000000-0000-4000-e000-000000000005', '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-a000-000000000005', (select r.id from public.roles r where r.business_id = '00000000-0000-4000-b000-00000000000a' and r.ready = 'admin'), null, false, 'Gone', '5@x.x', now());
 insert into public.membership_locations values ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-b000-00000000000a');
--- 1 to 5 are due tomorrow or later, 6 today; 7 has no invoice, 8 an imported one. 5 is the cafeteria's.
+-- 1 to 5 and 9 are due tomorrow or later, 6 today; 7 has no invoice, 8 an imported one. 5 is the cafeteria's.
 insert into public.orders (id, business_id, client_id, location_id, reference, placed_by, placed_by_name, placed_by_email, delivery_date, status, confirmed_at)
   select ('00000000-0000-4000-f000-00000000000' || n)::uuid, '00000000-0000-4000-b000-00000000000a', '00000000-0000-4000-c000-0000000000a1', ('00000000-0000-4000-d000-0000000000a' || case n when 5 then 2 else 1 end)::uuid,
-    '100' || n, '00000000-0000-4000-e000-000000000003', 'x', 'x@x', (now() at time zone 'America/New_York')::date + case n when 6 then 0 else 1 end, 'confirmed', now() from generate_series(1, 8) n;
+    '100' || n, '00000000-0000-4000-e000-000000000003', 'x', 'x@x', (now() at time zone 'America/New_York')::date + case n when 6 then 0 else 1 end, 'confirmed', now() from generate_series(1, 9) n;
 insert into public.invoices (id, business_id, client_id, location_id, order_id, number, date, bill_to, ship_to, total_cents, imported)
   select ('00000000-0000-4000-9000-00000000000' || right(reference, 1))::uuid, business_id, client_id, location_id, id, right(reference, 1), delivery_date, '{}', '{}', 200, reference = '1008' from public.orders where business_id = '00000000-0000-4000-b000-00000000000a' and reference <> '1007';
 insert into public.invoice_items (id, business_id, invoice_id, location_id, position, description, quantity, unit_price_cents, amount_cents)
@@ -59,6 +59,7 @@ select pg_temp.expect('the same save again', pg_temp.sign(1, '1001', 10, 'all_re
 select pg_temp.expect('it is delivered', pg_temp.status('1001'), 'delivered');
 select pg_temp.expect('a second one', pg_temp.sign(2, '1001', 11, 'all_received'), 'closed');
 select pg_temp.expect('never signed in the future', (select signed_at <= now() from public.deliveries where order_id = '00000000-0000-4000-f000-000000000001'), true);
+select pg_temp.expect('a new name with no email cannot be told', (select details ->> 'told' from public.office_alerts where order_id = '00000000-0000-4000-f000-000000000001' and kind = 'new_signer'), 'false');
 select pg_temp.expect('the name is remembered', (select count(*) from public.location_contacts where name = 'Rosa' and location_id = '00000000-0000-4000-d000-0000000000a1'), 1::bigint);
 
 -- A user of the location, chosen on the office's device
@@ -69,6 +70,12 @@ select pg_temp.expect('a user of it', pg_temp.sign(1, '1005', 14, 'all_received'
 delete from public.membership_locations where location_id = '00000000-0000-4000-d000-0000000000a2';
 select pg_temp.expect('recorded as that user', (select signer_name || signer_membership_id::text from public.deliveries where order_id = '00000000-0000-4000-f000-000000000005'), 'Chef00000000-0000-4000-e000-000000000003');
 select pg_temp.expect('who is not a new name', (select count(*) from public.office_alerts where order_id = '00000000-0000-4000-f000-000000000005'), 0::bigint);
+
+-- A new name with an email is kept with it, and told
+select pg_temp.expect('a new name with an email', pg_temp.sign(1, '1009', 15, 'signed_early', '{"signer_name":"Luz Prueba","signer_email":"luz@test.invalid"}'), 'saved');
+select pg_temp.expect('the email is kept', (select email from public.location_contacts where name = 'Luz Prueba'), 'luz@test.invalid');
+select pg_temp.expect('the office knows they can be told', (select details ->> 'told' from public.office_alerts where order_id = '00000000-0000-4000-f000-000000000009' and kind = 'new_signer'), 'true');
+select pg_temp.expect('and they are told', (select count(*) from public.notification_events where order_id = '00000000-0000-4000-f000-000000000009' and event = 'signed_for_you'), 1::bigint);
 
 -- Problems
 select pg_temp.expect('no line named', pg_temp.sign(2, '1002', 20, 'exceptions', '{"items":[]}'), 'not_allowed');

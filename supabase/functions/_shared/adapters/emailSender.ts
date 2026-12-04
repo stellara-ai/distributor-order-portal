@@ -17,6 +17,8 @@ export interface NotificationEmail {
   title: string
   body: string
   link?: string
+  /** A document sent with it, fetched by the provider from this link (a signed invoice). */
+  attachment?: { url: string; fileName: string }
   /** The words around it: the button's and why it came. */
   open: string
   why: string
@@ -195,7 +197,10 @@ function senderOver(send: Transport): EmailSender {
     sendDocument: (to, { subject, fileName, url }) =>
       // A printer may print the body as a page of its own, so there is nothing in it.
       send(to, { subject, content: '<p>&nbsp;</p>', attachment: { url, fileName } }, DOCUMENT_TIMEOUT_MS),
-    sendNotification: (to, message) => send(to, notificationEmail(message), SEND_TIMEOUT_MS),
+    sendNotification: (to, message) =>
+      message.attachment
+        ? send(to, { ...notificationEmail(message), attachment: message.attachment }, DOCUMENT_TIMEOUT_MS)
+        : send(to, notificationEmail(message), SEND_TIMEOUT_MS),
   }
 }
 

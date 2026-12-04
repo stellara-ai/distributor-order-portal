@@ -2,7 +2,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 import { businessEmailSenders, loadAppHost } from '../_shared/adapters/messagingStore.ts'
-import { createNotifyStore } from '../_shared/adapters/notifyStore.ts'
+import { createNotifyStore, signedCopyLink } from '../_shared/adapters/notifyStore.ts'
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
 import { emailWords } from '../_shared/core/notificationWords.ts'
 import { projectKey } from '../_shared/server.ts'
@@ -36,9 +36,12 @@ Deno.serve(async (request) => {
     const { made, sent, failed, problems } = await runNotifyWorker({
       store: createNotifyStore(asServer),
       senders: {
-        email: async ({ businessId, address, language, payload }) => {
+        email: async ({ businessId, address, language, payload, attempts }) => {
           if (!address) throw new UndeliverableError('No email address')
-          await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...emailWords[language], ...(payload.open ? { open: payload.open } : {}) })
+          // The signed copy is drawn just after the signature: wait for it a few tries, then send without it.
+          const attachment = payload.attachment ? await signedCopyLink(asServer, businessId, payload.attachment.delivery) : undefined
+          if (payload.attachment && !attachment && attempts < 3) throw new Error('The signed copy is not ready yet')
+          await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...emailWords[language], ...(payload.open ? { open: payload.open } : {}), ...(attachment ? { attachment } : {}) })
         },
         ...(push ? { push } : {}),
       },

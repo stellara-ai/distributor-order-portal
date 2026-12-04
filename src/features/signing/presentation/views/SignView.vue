@@ -162,6 +162,8 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
                 :signers="invoice.signers"
                 :contact-id="signing.contactId.value"
                 :name="signing.name.value"
+                :email="signing.email.value"
+                @email="(email) => (signing.email.value = email)"
                 @contact="(id) => ((signing.contactId.value = id), (signing.name.value = ''))"
                 @name="(name) => ((signing.name.value = name), (signing.contactId.value = undefined))"
               />

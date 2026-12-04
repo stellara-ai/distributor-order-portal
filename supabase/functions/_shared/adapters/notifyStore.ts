@@ -34,8 +34,24 @@ const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity:
 const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), channels: z.array(channel), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
   .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
-const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional(), open: z.string().optional() })
+const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional(), open: z.string().optional(), attachment: z.object({ delivery: z.string() }).optional() })
 const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
+
+/** How long the provider has to fetch an attached signed copy: a workflow may send it later. */
+const COPY_LINK_SECONDS = 24 * 60 * 60
+
+/**
+ * A link to a delivery's signed copy of its invoice, for the email provider to attach, with its
+ * file name; undefined while the copy is not drawn yet. Only the business's own delivery.
+ */
+export async function signedCopyLink(asServer: SupabaseClient, businessId: string, deliveryId: string): Promise<{ url: string; fileName: string } | undefined> {
+  const found = await asServer.from('deliveries').select('signed_pdf_path').eq('business_id', businessId).eq('id', deliveryId).maybeSingle()
+  const path = rowsOf('the signed copy', z.object({ signed_pdf_path: z.string().nullable() }).nullable(), found)?.signed_pdf_path
+  if (!path) return undefined
+  const { data, error } = await asServer.storage.from('invoices').createSignedUrl(path, COPY_LINK_SECONDS)
+  if (error) throw new Error('Linking to the signed invoice failed')
+  return { url: data.signedUrl, fileName: path.slice(path.lastIndexOf('/') + 1) }
+}
 
 /** How many events one run takes: the rest wait for the next minute. */
 const EVENTS_PER_RUN = 100
@@ -221,6 +237,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         },
         templates,
         links: host ? orderLinks(host, { reference: order.reference, locationId: order.location_id, day: order.delivery_date }, source.event !== 'driver_order_canceled') : {},
+        ...(signedFor && typeof source.details.delivery === 'string' ? { signedCopy: source.details.delivery } : {}),
         ...(driving ? { driving: { days: driving.days, timeZone: driving.timeZone, truck: driving.truck, ...(driving.lastTold ? { lastTold: driving.lastTold } : {}) } } : {}),
       }
       return context

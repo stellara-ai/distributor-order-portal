@@ -76,6 +76,20 @@ describe('the notification worker', () => {
     expect(expanded).toEqual([7])
   })
 
+  it('sends a signer with no account the signed copy, not a link they could not open', async () => {
+    store.pendingEvents = async () => [{ id: 9, event: 'signed_for_you', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { delivery: 'd1', signed_for: { contact: 'c1' } } }]
+    store.contextOf = async () => ({
+      ...context({ people: [], addresses: [{ channel: 'email', address: 'rosa@example.com', language: 'es' }] }),
+      facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-29', invoice: '33', by: 'Office' },
+      signedCopy: 'd1',
+    })
+    await run()
+    expect(added.map((row) => [row.address, row.channel])).toEqual([['rosa@example.com', 'email']])
+    expect(added[0]?.payload.attachment).toEqual({ delivery: 'd1' })
+    expect(added[0]?.payload.link).toBeUndefined()
+    expect(added[0]?.payload.body).toContain('Va adjunta la factura firmada')
+  })
+
   it('names the location for a customer with several, and only for them', async () => {
     store.contextOf = async () =>
       context({

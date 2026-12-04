@@ -77,6 +77,7 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
           check_mode: save.checkMode ?? null,
           signer_contact_id: save.signerContactId ?? null,
           signer_name: save.signerName ?? null,
+          signer_email: save.signerEmail ?? null,
           signature_path: save.signaturePath ?? null,
           photo_path: save.photoPath ?? null,
           use_early: save.useEarly,

@@ -44,7 +44,8 @@ export interface DeliveryRecord {
   submitKey: string
   outcome: Outcome
   checkMode?: 'skipped' | 'one_by_one' | 'select_all'
-  signer?: { contactId: string } | { name: string }
+  /** A name typed in may come with an email, so that person is told it was signed in their name. */
+  signer?: { contactId: string } | { name: string; email?: string }
   /** PNG, as base64. */
   signature?: string
   /** JPG, as base64. */

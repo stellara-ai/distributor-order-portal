@@ -91,7 +91,7 @@ export const deliveryInput = z
     submitKey: z.uuid(),
     outcome: z.enum(outcomes),
     checkMode: z.enum(['skipped', 'one_by_one', 'select_all']).optional(),
-    signer: z.union([z.object({ contactId: z.uuid() }), z.object({ name: z.string().trim().min(2).max(80) })]).optional(),
+    signer: z.union([z.object({ contactId: z.uuid() }), z.object({ name: z.string().trim().min(2).max(80), email: z.email().max(254).optional() })]).optional(),
     signature: z.base64().max(700_000).optional(),
     photo: z.base64().max(4_000_000).optional(),
     /** Under the signature the client already gave. */
@@ -108,6 +108,12 @@ export const deliveryInput = z
 /** Why a use case said no, as the screen receives it. */
 export const refusals = ['not_signed_in', 'invalid', 'not_allowed', 'stale', 'closed', 'invoiced', 'not_invoiceable', 'undo_expired', 'not_issued', 'number_used', 'last_office_member', 'last_manager', 'in_use', 'needs_confirmation', 'too_many', 'failed'] as const
 export type Refusal = (typeof refusals)[number]
+
+/** Empty, or shaped like an email address: what a screen checks before the server's stricter test. */
+export function looksLikeEmail(text: string): boolean {
+  const typed = text.trim()
+  return typed === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed)
+}
 
 export class RefusedError extends Error {
   constructor(readonly refusal: Refusal, message: string = refusal) {

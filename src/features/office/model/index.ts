@@ -21,6 +21,8 @@ export interface OfficeOrder extends PastOrder {
   signable?: boolean
   /** Someone signed whose name was not known there before. */
   newSigner?: boolean
+  /** That new name gave no email, so they cannot be told it was signed in their name. */
+  newSignerUntold?: boolean
 }
 
 /** What the office screens need about the signed-in business. */

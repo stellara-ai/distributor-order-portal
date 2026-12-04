@@ -29,6 +29,11 @@ export interface EventContext {
   templates: Template[]
   /** The order's page for its reader, when the business has a web address. */
   links: { chef?: string; office?: string; driver?: string }
+  /**
+   * For an invoice signed in someone's name: the delivery whose signed copy goes, attached, to a
+   * signer with no account (a contact), who could not open the order without signing in.
+   */
+  signedCopy?: string
   /** For a driver event: the days that decide whether drivers hear of it, and what is on the truck. */
   driving?: {
     /** The order's delivery day, and the day it moved from. */
@@ -52,6 +57,8 @@ export interface Payload {
   place?: string
   /** An email's button, where it leads to ordering rather than to an order. */
   open?: string
+  /** The signed copy of this delivery, attached to the email (for someone with no account). */
+  attachment?: { delivery: string }
 }
 
 export interface Outgoing {
@@ -163,7 +170,10 @@ export function notificationsOf(source: EventSource, key: string, context: Event
   const facts: MessageFacts = { ...context.facts, ...(variant ? { variant } : {}) }
   const link = isCustomerEvent(source.event) ? context.links.chef : isDriverEvent(source.event) ? context.links.driver : context.links.office
   const truck = (source.event === 'driver_order_new' || source.event === 'driver_order_changed') && context.driving ? { truck: context.driving.truck } : {}
-  return recipients.map((recipient) => ({
+  return recipients.map((recipient) => {
+    // Someone with no account gets the signed copy itself, not a link they could not open.
+    const attached = context.signedCopy && !recipient.membershipId && recipient.channel === 'email' ? context.signedCopy : undefined
+    return {
     businessId: context.businessId,
     ...(recipient.membershipId ? { membershipId: recipient.membershipId } : {}),
     ...(recipient.address ? { address: recipient.address } : {}),
@@ -172,15 +182,16 @@ export function notificationsOf(source: EventSource, key: string, context: Event
     language: recipient.language,
     orderId: source.orderId,
     payload: {
-      ...wordsFor(source.event, recipient.channel, recipient.language, facts, context.templates),
+      ...wordsFor(source.event, recipient.channel, recipient.language, attached ? { ...facts, variant: 'attached' } : facts, context.templates),
       reference: context.facts.reference,
-      ...(link ? { link } : {}),
+      ...(attached ? { attachment: { delivery: attached } } : link ? { link } : {}),
       ...truck,
       // Which of their locations, for a customer with several.
       ...(recipient.manyPlaces ? { place: context.facts.location } : {}),
     },
     dedupeKey: dedupeKey(key, recipient),
-  }))
+    }
+  })
 }
 
 /** A reminder's or a ready favorite's notices: one per reader and channel, leading to ordering. */

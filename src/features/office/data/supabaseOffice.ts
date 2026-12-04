@@ -31,7 +31,7 @@ import type { SavedView } from '../model/savedViews'
 const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
 const officeRows = z.array(
-  orderRow.extend({ office_alerts: z.array(z.object({ kind: z.string() })), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
+  orderRow.extend({ office_alerts: z.array(z.object({ kind: z.string(), details: z.object({ told: z.boolean().optional() }).catch({}) })), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
 )
 
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), is_default: z.boolean() }))
@@ -123,6 +123,7 @@ function officeOrder({ locations, office_alerts: alerts, ...row }: z.infer<typeo
     invoiced: issued !== undefined,
     ...(issued ? { invoiceNumber: issued.number } : {}),
     newSigner: alerts.some(({ kind }) => kind === 'new_signer'),
+    newSignerUntold: alerts.some(({ kind, details }) => kind === 'new_signer' && details.told === false),
     signable: row.status === 'confirmed' && isIssuedHere(row),
     location: {
       id: locations.id,
@@ -139,7 +140,7 @@ export function createSupabaseOffice(): OfficeSource {
   async function orders(reference?: string): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
     const rows = await allRows('the orders', (from, to) => {
-      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind)`).eq('business_id', business.id)
+      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind, details)`).eq('business_id', business.id)
       return (reference === undefined ? wanted : wanted.eq('reference', reference)).order('sent_at', { ascending: false }).order('id').range(from, to)
     })
     return officeRows.parse(rows).map(officeOrder)
@@ -160,7 +161,7 @@ export function createSupabaseOffice(): OfficeSource {
   /** Whole orders by reference, as the screens read them: through the person's own rights. */
   async function ordersByReference(references: string[]): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
-    const { data: rows, error } = await api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind)`).eq('business_id', business.id).in('reference', references)
+    const { data: rows, error } = await api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind, details)`).eq('business_id', business.id).in('reference', references)
     if (error) throw new Error(`Reading the orders found failed: ${error.code}`)
     return officeRows.parse(rows).map(officeOrder)
   }

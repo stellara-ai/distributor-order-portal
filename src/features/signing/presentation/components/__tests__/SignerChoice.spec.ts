@@ -12,8 +12,8 @@ const signers = [
   { id: 'c2', name: 'Luis Ortega' },
 ]
 
-function handedOver(contactId: string | undefined, name = '') {
-  return mount(SignerChoice, { props: { self: undefined, signers, contactId, name }, global: { plugins: [i18n] } })
+function handedOver(contactId: string | undefined, name = '', email = '') {
+  return mount(SignerChoice, { props: { self: undefined, signers, contactId, name, email }, global: { plugins: [i18n] } })
 }
 
 describe('who signs on the business\'s phone', () => {
@@ -31,5 +31,12 @@ describe('who signs on the business\'s phone', () => {
     expect(chosen.emitted('contact')).toEqual([[undefined]])
     expect(chosen.emitted('name')).toBeUndefined()
     expect(handedOver(undefined).find('input').attributes('disabled')).toBeUndefined()
+  })
+
+  it('asks a new name for an email, never someone listed, and says when it cannot be right', () => {
+    expect(handedOver(undefined, 'Grace Kim').find('input[type=email]').exists()).toBe(false)
+    expect(handedOver(undefined, 'Rosa Diaz').find('input[type=email]').exists()).toBe(true)
+    expect(handedOver(undefined, 'Rosa Diaz', 'rosa@').find('[role=alert]').exists()).toBe(true)
+    expect(handedOver(undefined, 'Rosa Diaz', 'rosa@example.com').find('[role=alert]').exists()).toBe(false)
   })
 })
