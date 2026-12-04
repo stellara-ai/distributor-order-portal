@@ -84,18 +84,27 @@ select pg_temp.expect('no signature kept', (select signature_path is null and si
 -- The client, on their own device
 update public.businesses set client_signing = true where id = '00000000-0000-4000-b000-00000000000a';
 select pg_temp.expect('a location not theirs', pg_temp.sign(3, '1005', 40, 'signed_early'), 'not_allowed');
-select pg_temp.expect('what arrived, before its day', pg_temp.sign(3, '1004', 41, 'all_received'), 'not_allowed');
 select pg_temp.expect('on paper', pg_temp.sign(3, '1004', 42, 'signed_on_paper'), 'not_allowed');
-select pg_temp.expect('early', pg_temp.sign(3, '1004', 43, 'signed_early'), 'saved');
+select pg_temp.expect('not delivered yet', pg_temp.sign(3, '1004', 43, 'signed_early'), 'saved');
 select pg_temp.expect('it is not delivered by that', pg_temp.status('1004'), 'confirmed');
 select pg_temp.expect('as themselves, whatever name was sent', (select signer_name || (signer_contact_id is null)::text from public.deliveries where order_id = '00000000-0000-4000-f000-000000000004'), 'Cheftrue');
-select pg_temp.expect('early twice', pg_temp.sign(3, '1004', 44, 'signed_early'), 'closed');
-select pg_temp.expect('the office signs nothing early', pg_temp.sign(1, '1006', 45, 'signed_early'), 'not_allowed');
+select pg_temp.expect('not delivered yet, twice', pg_temp.sign(3, '1004', 44, 'signed_early'), 'closed');
 select pg_temp.expect('at the door, under that signature', pg_temp.sign(2, '1004', 46, 'all_received', '{"use_early":true,"signature_path":null,"signer_name":null}'), 'saved');
 select pg_temp.expect('now it is delivered', pg_temp.status('1004'), 'delivered');
 select pg_temp.expect('the same user signed', (select count(*) from public.deliveries where order_id = '00000000-0000-4000-f000-000000000004' and signer_membership_id = '00000000-0000-4000-e000-000000000003'), 2::bigint);
-select pg_temp.expect('early, on its day', pg_temp.sign(3, '1006', 47, 'signed_early'), 'not_allowed');
+
+-- Not delivered yet, on the office's device, in a listed person's name: that person is told; nobody is told it was delivered
+select pg_temp.expect('the office''s device, not delivered yet', pg_temp.sign(1, '1006', 45, 'signed_early'), 'saved');
+select pg_temp.expect('it is not delivered by that either', pg_temp.status('1006'), 'confirmed');
+select pg_temp.expect('Rosa is told, the customer is not told it was delivered',
+  (select string_agg(event, ',' order by event) from public.notification_events where order_id = '00000000-0000-4000-f000-000000000006'), 'delivery_signed,signed_for_you');
+select pg_temp.expect('once per invoice', pg_temp.sign(3, '1006', 47, 'signed_early'), 'closed');
+-- Its invoice voided or revised, and the order confirmed again: that signature counts no more.
+update public.orders set confirmed_at = now() + interval '1 minute' where reference = '1006' and business_id = '00000000-0000-4000-b000-00000000000a';
+select pg_temp.expect('signed again for the invoice issued now', pg_temp.sign(3, '1006', 50, 'signed_early'), 'saved');
 select pg_temp.expect('what arrived, on its day', pg_temp.sign(3, '1006', 48, 'all_received'), 'saved');
+select pg_temp.expect('signing as themselves tells nobody it was in their name',
+  (select count(*) from public.notification_events where order_id = '00000000-0000-4000-f000-000000000006' and event = 'signed_for_you'), 1::bigint);
 update public.clients set client_signing = false where id = '00000000-0000-4000-c000-0000000000a1';
 select pg_temp.expect('a client that does not sign', pg_temp.sign(3, '1004', 49, 'all_received'), 'not_allowed');
 

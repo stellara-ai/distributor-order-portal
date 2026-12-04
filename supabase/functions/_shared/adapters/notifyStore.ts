@@ -27,7 +27,7 @@ const pendingRows = z.array(z.object({
   actor_membership_id: z.string().nullable(),
   details: z.record(z.string(), z.unknown()),
 }))
-const orderRow = z.object({ business_id: z.string(), location_id: z.string(), reference: z.string(), delivery_date: z.string(), placed_by: z.string().nullable(), note: z.string() })
+const orderRow = z.object({ id: z.string(), business_id: z.string(), location_id: z.string(), reference: z.string(), delivery_date: z.string(), placed_by: z.string().nullable(), note: z.string() })
 const locationRow = z.object({ name: z.string(), client_id: z.string(), client_sees_changes: z.boolean().nullable(), client_notify_everyone: z.boolean().nullable() })
 const businessRow = z.object({ name: z.string(), client_sees_changes: z.boolean(), client_notify_everyone: z.boolean(), time_zone: z.string() })
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
@@ -81,6 +81,30 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       .map((member) => ({ ...member, manyPlaces: (member.all_locations ? places.length : member.membership_locations.length) > 1 }))
   }
 
+  /**
+   * The one person an invoice was signed for, in their name, by someone else's hand or device: a
+   * customer's user, or a contact by their email, in the invoice's language. And whose device it was.
+   */
+  async function signerOf(order: z.infer<typeof orderRow>, details: Record<string, unknown>, actor: string | null) {
+    const signedFor = z.object({ membership: z.string().optional(), contact: z.string().optional() }).catch({}).parse(details.signed_for)
+    const [people, contacts, invoices, holders] = await Promise.all([
+      signedFor.membership
+        ? read('the signer', memberRows, asServer.from('memberships').select(memberColumns).eq('business_id', order.business_id).eq('id', signedFor.membership).not('client_id', 'is', null).is('removed_at', null))
+        : [],
+      signedFor.contact
+        ? read('the signer’s email', z.array(z.object({ email: z.string().nullable() })), asServer.from('location_contacts').select('email').eq('business_id', order.business_id).eq('id', signedFor.contact))
+        : [],
+      read('the invoice’s language', z.array(z.object({ language })), asServer.from('invoices').select('language').eq('business_id', order.business_id).eq('order_id', order.id).eq('status', 'issued').limit(1)),
+      actor ? read('whose device', z.array(z.object({ name: z.string() })), asServer.from('memberships').select('name').eq('id', actor)) : [],
+    ])
+    const email = contacts[0]?.email?.trim()
+    return {
+      people,
+      addresses: email ? [{ channel: 'email' as const, address: email, language: invoices[0]?.language ?? 'en' }] : [],
+      by: holders[0]?.name,
+    }
+  }
+
   /** The business's routes, their stops, and the day's changes. */
   async function routingOf(businessId: string): Promise<Routing> {
     const [routes, stops, dayDrivers, dayStops] = await Promise.all([
@@ -130,7 +154,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     },
 
     async contextOf(source) {
-      const order = await read('the order', orderRow, asServer.from('orders').select('business_id, location_id, reference, delivery_date, placed_by, note').eq('id', source.orderId).single())
+      const order = await read('the order', orderRow, asServer.from('orders').select('id, business_id, location_id, reference, delivery_date, placed_by, note').eq('id', source.orderId).single())
       const businessId = order.business_id
       const [location, business, host, invoices] = await Promise.all([
         read('the location', locationRow, asServer.from('locations').select('name, client_id, client_sees_changes, client_notify_everyone').eq('id', order.location_id).single()),
@@ -142,7 +166,11 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const chef = isCustomerEvent(source.event)
       const driver = isDriverEvent(source.event)
       const members = asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('removed_at', null)
-      const people = chef
+      // Signed in someone's name: only that person hears of it.
+      const signedFor = source.event === 'signed_for_you' ? await signerOf(order, source.details, source.actorMembershipId) : undefined
+      const people = signedFor
+        ? signedFor.people
+        : chef
         ? await customersTold(order, location, location.client_notify_everyone ?? business.client_notify_everyone)
         : driver
           ? await driversFor(businessId, order.location_id, [order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined])
@@ -157,7 +185,9 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         chef
           ? read('the allowances', z.array(z.object({ location_id: z.string().nullable(), event: z.enum(chefEvents), allowed: z.boolean() })), asServer.from('notification_allowances').select('location_id, event, allowed').eq('business_id', businessId).eq('event', source.event).or(`location_id.is.null,location_id.eq.${order.location_id}`))
           : [],
-        chef
+        signedFor
+          ? signedFor.addresses
+          : chef
           ? read('the location’s addresses', z.array(z.object({ channel: z.enum(['email', 'sms', 'whatsapp']), address: z.string(), language })), asServer.from('location_notification_addresses').select('channel, address, language').eq('location_id', order.location_id))
           : [],
         read('the wording', z.array(z.object({ event, channel, language, subject: z.string().nullable(), body: z.string() })), asServer.from('notification_templates').select('event, channel, language, subject, body').eq('business_id', businessId).eq('event', source.event)),
@@ -186,6 +216,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           ...(invoices[0] ? { invoice: invoices[0].number } : {}),
           ...(typeof source.details.reason === 'string' && source.details.reason ? { reason: source.details.reason } : {}),
           ...(typeof source.details.replaces === 'string' && source.details.replaces ? { replaces: source.details.replaces } : {}),
+          ...(signedFor?.by ? { by: signedFor.by } : {}),
           ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}), ...(source.event === 'driver_order_changed' && driving.changes ? { changes: driving.changes } : {}) } : {}),
         },
         templates,

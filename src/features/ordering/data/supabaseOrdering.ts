@@ -12,7 +12,7 @@ import { callUseCase } from '@/shared/api/useCase'
 import { isIssuedHere, orderColumns, orderFrom, orderRow, signedColumns } from '@core/orderRows'
 import { exportForCustomer } from './customerExport'
 import { createSupabaseFavorites } from './supabaseFavorites'
-import { maySign } from '@core/signing'
+import { maySign, signatureAhead } from '@core/signing'
 import { dayIn } from '@/shared/dates'
 import type { LocationMay, PastOrder } from '../model'
 import type { OrderingSource } from './source'
@@ -67,7 +67,7 @@ export function createSupabaseOrdering(): OrderingSource {
     const today = dayIn(new Date(), business.timeZone)
     return z.array(orderRow).parse(rows).map((row) => {
       const order = orderFrom(row)
-      const signedEarly = order.signed?.some(({ outcome }) => outcome === 'signed_early') ?? false
+      const signedEarly = signatureAhead(order) !== undefined
       const may = maySign({ status: order.status, issued: isIssuedHere(row), deliveryDate: order.deliveryDate, signedEarly }, { role: 'client', clientSigning, today })
       return may === 'nothing' ? order : { ...order, maySign: true }
     })

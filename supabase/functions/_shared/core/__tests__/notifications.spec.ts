@@ -173,7 +173,7 @@ describe('a person’s own choices', () => {
 
   it('give a chef the chef events, on by the app’s defaults', () => {
     const choices = choicesFor({ membershipId: 'c', role: 'client' }, [{ id: 'loc', seesChanges: true }], [], [], [])
-    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected', 'order_canceled_by_office', 'order_reminder', 'favorite_ready']))
+    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected', 'order_canceled_by_office', 'order_reminder', 'favorite_ready', 'signed_for_you']))
     expect(on(choices, 'order_confirmed', 'email')).toMatchObject({ on: true, locked: false })
     expect(on(choices, 'order_confirmed', 'in_app')).toMatchObject({ on: true, locked: true })
   })
@@ -254,5 +254,24 @@ describe('the business canceling an order', () => {
     const allowances = [{ locationId: null, event: 'cancel_answered' as const, allowed: false }]
     const told = recipientsOf(audience({ event: 'order_canceled_by_office', people: [chef], allowances, available: ['in_app', 'email'] }))
     expect(told.map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
+  })
+})
+
+describe('an invoice signed in someone’s name', () => {
+  it('tells only that person, whatever the location allows, and never whoever held the device', () => {
+    const signer = { membershipId: 'ana', role: 'client' as const, language: 'es' as const, email: 'ana@example.com', phone: null, channels: ['email', 'push'] as const }
+    const recipients = recipientsOf({
+      event: 'signed_for_you',
+      actorMembershipId: 'driver',
+      people: [signer],
+      addresses: [],
+      locationId: 'loc',
+      clientSeesChanges: false,
+      businessDefaults: [],
+      preferences: [],
+      allowances: [{ locationId: null, event: 'order_delivered', allowed: false }],
+      available: ['in_app', 'email', 'push'],
+    })
+    expect(recipients.map((recipient) => recipient.channel)).toEqual(['in_app', 'email', 'push'])
   })
 })

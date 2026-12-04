@@ -7,7 +7,7 @@ import type { Thousandths } from './money.ts'
 import type { IsoDate } from './ordering.ts'
 import type { OrderStatus } from './orderStatus.ts'
 
-/** `signed_early`: the client signed before anything arrived, so it says nothing of what did. */
+/** `signed_early`: signed before it was delivered, so it says nothing of what arrived. */
 export const outcomes = ['all_received', 'exceptions', 'not_checked', 'signed_on_paper', 'signed_early'] as const
 export type Outcome = (typeof outcomes)[number]
 
@@ -49,18 +49,21 @@ export function lineProblems(lines: readonly InvoicedLine[], arrived: ReadonlySe
   })
 }
 
-/** What may be signed now: nothing, only that it was seen, or what arrived. */
-export type MaySign = 'nothing' | 'early' | 'arrival'
+/**
+ * What may be signed now: nothing; what arrived; or either, the person saying whether it was
+ * delivered (owner, 2026-12-04). Once signed before delivery, its arrival is recorded under that
+ * signature: by the office or the driver any day, by the client from the delivery day.
+ */
+export type MaySign = 'nothing' | 'arrival' | 'either'
 
 export function maySign(
   { status, issued, deliveryDate, signedEarly }: { status: OrderStatus; issued: boolean; deliveryDate: IsoDate; signedEarly: boolean },
   { role, clientSigning, today }: { role: 'staff' | 'client'; clientSigning: boolean; today: IsoDate },
 ): MaySign {
   if (!issued || status !== 'confirmed') return 'nothing'
-  if (role === 'staff') return 'arrival'
-  if (!clientSigning) return 'nothing'
-  if (today >= deliveryDate) return 'arrival'
-  return signedEarly ? 'nothing' : 'early'
+  if (role === 'client' && !clientSigning) return 'nothing'
+  if (!signedEarly) return 'either'
+  return role === 'staff' || today >= deliveryDate ? 'arrival' : 'nothing'
 }
 
 /**

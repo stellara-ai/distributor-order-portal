@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRoute, useRouter } from 'vue-router'
 
@@ -52,15 +52,8 @@ const home = computed<RouteLocationRaw>(() =>
     : { name: 'order-history', query: { order: props.reference } },
 )
 
-// Only that they signed: there is nothing to ask first.
-watch(
-  () => invoice.value?.may,
-  (may) => may === 'early' && step.value === 'ask' && signing.answer('signed_early'),
-  { immediate: true },
-)
-
 function back() {
-  if (step.value === 'ask' || step.value === 'paper' || (step.value === 'sign' && invoice.value?.may === 'early')) void router.push(home.value)
+  if (step.value === 'ask' || step.value === 'paper') void router.push(home.value)
   else signing.back()
 }
 
@@ -88,6 +81,8 @@ async function takePhoto(event: Event) {
 }
 
 const big = 'raised pressable min-h-16 w-full rounded-lg px-5 text-left text-lg disabled:opacity-60'
+const lead = 'bg-brand text-on-brand active:bg-brand-press'
+const key = 'border border-key-edge bg-key active:bg-tap'
 const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint hc:font-semibold'
 </script>
 
@@ -123,11 +118,13 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
         <p class="tabular text-muted">{{ format.day(invoice.deliveryDate) }}{{ t('order.summary.separator') }}{{ t('order.summary.products', invoice.lines.length) }}{{ t('order.summary.separator') }}{{ format.money(invoice.total) }}</p>
         <InvoiceLink v-if="signing.invoiceLink.value" class="mt-3" :invoice="signing.invoiceLink.value" @retry="signing.readInvoice" />
 
-        <section v-if="step === 'ask'" class="mt-6 space-y-3">
+        <!-- Before its day, not delivered yet leads; from its day, everything arrived does. -->
+        <section v-if="step === 'ask'" class="mt-6 flex flex-col gap-3">
           <h2 class="text-2xl font-semibold">{{ t('signing.question') }}</h2>
-          <button type="button" :class="big" class="bg-brand text-on-brand active:bg-brand-press" @click="signing.answer('all_received')">{{ t('signing.everything') }}</button>
-          <button type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="step = 'check'">{{ t('signing.check') }}</button>
-          <button type="button" :class="big" class="border border-key-edge bg-key active:bg-tap" @click="signing.answer('not_checked')">{{ t('signing.cannotCheck') }}</button>
+          <button type="button" :class="[big, invoice.beforeDay ? key : lead]" @click="signing.answer('all_received')">{{ t('signing.everything') }}</button>
+          <button type="button" :class="[big, key]" @click="step = 'check'">{{ t('signing.check') }}</button>
+          <button type="button" :class="[big, key]" @click="signing.answer('not_checked')">{{ t('signing.cannotCheck') }}</button>
+          <button v-if="invoice.may === 'either'" type="button" :class="[big, invoice.beforeDay ? `${lead} -order-1` : key]" @click="signing.answer('signed_early')">{{ t('signing.early') }}</button>
         </section>
 
         <section v-else-if="step === 'check'" class="mt-6">

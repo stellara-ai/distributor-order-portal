@@ -647,7 +647,7 @@
     "check": "Check the items",
     "cannotCheck": "Can't check now",
     "paper": "Signed on paper",
-    "early": "Signed before delivery",
+    "early": "Not delivered yet",
     "withProblems": "Received with problems",
     "notChecked": "Received, not checked",
     "selectAll": "Everything is here",
@@ -1421,7 +1421,8 @@
         "invoice_issued": "Invoice issued",
         "invoice_corrected": "Invoice corrected",
         "order_reminder": "Reminder to order",
-        "favorite_ready": "Favorite ready to send"
+        "favorite_ready": "Favorite ready to send",
+        "signed_for_you": "Invoice signed in your name"
       },
       "driverHint": "For orders delivering today or tomorrow.",
       "bell": "The bell always lists every notice."

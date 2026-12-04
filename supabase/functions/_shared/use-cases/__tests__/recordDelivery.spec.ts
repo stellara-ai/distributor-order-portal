@@ -110,10 +110,12 @@ describe('what may be signed', () => {
   const client = { role: 'client' as const, clientSigning: true, today: '2026-11-26' }
 
   it.each([
-    ['the office, any day', order, { ...client, role: 'staff' as const, clientSigning: false }, 'arrival'],
-    ['a client before its day', order, client, 'early'],
-    ['a client who already did', { ...order, signedEarly: true }, client, 'nothing'],
-    ['a client on its day', order, { ...client, today: '2026-11-27' }, 'arrival'],
+    ['the office, any day', order, { ...client, role: 'staff' as const, clientSigning: false }, 'either'],
+    ['the office, once signed before delivery: what arrived, under that signature', { ...order, signedEarly: true }, { ...client, role: 'staff' as const }, 'arrival'],
+    ['a client before its day', order, client, 'either'],
+    ['a client on its day', order, { ...client, today: '2026-11-27' }, 'either'],
+    ['a client who signed before its day, until it', { ...order, signedEarly: true }, client, 'nothing'],
+    ['a client who signed before its day, on it', { ...order, signedEarly: true }, { ...client, today: '2026-11-27' }, 'arrival'],
     ['a client where clients do not sign', order, { ...client, clientSigning: false }, 'nothing'],
     ['nothing issued', { ...order, issued: false }, { ...client, role: 'staff' as const }, 'nothing'],
     ['already delivered', { ...order, status: 'delivered' as const }, { ...client, role: 'staff' as const }, 'nothing'],

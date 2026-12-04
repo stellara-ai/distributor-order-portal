@@ -647,7 +647,7 @@
     "check": "Revisar productos",
     "cannotCheck": "No puedo revisar",
     "paper": "Firmada en papel",
-    "early": "Firmada antes de la entrega",
+    "early": "Aún no ha llegado",
     "withProblems": "Recibida con problemas",
     "notChecked": "Recibida sin revisar",
     "selectAll": "Está todo",
@@ -1421,7 +1421,8 @@
         "invoice_issued": "Factura emitida",
         "invoice_corrected": "Factura corregida",
         "order_reminder": "Aviso para pedir",
-        "favorite_ready": "Favorito listo para enviar"
+        "favorite_ready": "Favorito listo para enviar",
+        "signed_for_you": "Factura firmada a su nombre"
       },
       "driverHint": "De pedidos para hoy o mañana.",
       "bell": "La campana siempre muestra todos los avisos."

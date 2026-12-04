@@ -80,6 +80,7 @@ export function createSupabaseSigning(): SigningSource {
       const signers = await api().rpc('location_signers', { p_location: order.location_id })
       if (signers.error) throw new Error(`Reading who signs failed: ${signers.error.code}`)
       const { clients } = order.locations
+      const today = dayIn(new Date(), business.timeZone)
       const path = latestCopy(invoice.pdf_path, order.deliveries)
       return {
         reference,
@@ -89,6 +90,7 @@ export function createSupabaseSigning(): SigningSource {
         total: invoice.total_cents,
         file: path ? { number: invoice.number, path } : 'coming',
         deliveryDate: order.delivery_date,
+        beforeDay: today < order.delivery_date,
         lines: [...invoice.invoice_items]
           .sort((a, b) => a.position - b.position)
           .map(({ id, description, unit, quantity, order_items: item }) => ({
@@ -102,7 +104,7 @@ export function createSupabaseSigning(): SigningSource {
         ...(role === 'client' ? { self: person.name } : {}),
         may: maySign(
           { status: order.status, issued: true, deliveryDate: order.delivery_date, signedEarly: early !== undefined },
-          { role, clientSigning: clients.client_signing ?? clients.businesses.client_signing, today: dayIn(new Date(), business.timeZone) },
+          { role, clientSigning: clients.client_signing ?? clients.businesses.client_signing, today },
         ),
         ...(early?.signer_name ? { early: { signerName: early.signer_name, signedAt: early.signed_at } } : {}),
       }

@@ -23,6 +23,8 @@ export interface SignableInvoice {
   number: string
   total: Cents
   deliveryDate: IsoDate
+  /** Its delivery day has not come: not delivered yet is the likely answer. */
+  beforeDay: boolean
   lines: SignableLine[]
   /** Its PDF, to read before signing. */
   file: 'coming' | InvoiceFile
@@ -31,7 +33,7 @@ export interface SignableInvoice {
   /** The people allowed to sign at this location. */
   signers: { id: string; name: string }[]
   may: MaySign
-  /** The client signed before the delivery: what arrived can be recorded under it. */
+  /** Signed before it was delivered: what arrived can be recorded under it. */
   early?: { signerName: string; signedAt: string }
 }
 

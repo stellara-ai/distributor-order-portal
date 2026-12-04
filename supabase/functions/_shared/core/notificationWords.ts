@@ -6,7 +6,8 @@
  * also {lines} (one line each: "3 Case · Roma tomatoes", never a price), {noteLine} (the chef's
  * note, or nothing), {previousDate} (the day an order moved from) and {changesLine} (what changed
  * since drivers were last told, a line each, ending in a line break; nothing when not known), and
- * {reasonLine} (" Reason: out of stock." when the business gave one).
+ * {reasonLine} (" Reason: out of stock." when the business gave one), and {by} (whose device an invoice
+ * was signed on, in someone else's name).
  *
  * Pure, no I/O. The text is written once, when the notification is made, so every channel and
  * the in-app list show the same words.
@@ -39,6 +40,8 @@ export interface MessageFacts {
   changes?: readonly TruckChange[]
   /** A favorite's name, as its location keeps it. */
   favorite?: string
+  /** Whose device an invoice was signed on, in someone else's name. */
+  by?: string
 }
 
 export interface Template {
@@ -81,6 +84,7 @@ const wording: Record<Language, Wording> = {
     driver_delivery_moved: { subject: 'Order {reference} moved to {date}', body: 'Order {reference} for {location} moved from {previousDate} to {date}.' },
     order_reminder: { subject: 'Time to order · {location}', body: 'No order yet today from {location}. Your usual is a tap away.' },
     favorite_ready: { subject: '{favorite} is ready to send', body: '{favorite} for {location} is ready. Check it and send it.' },
+    signed_for_you: { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. If it was not you, tell {business}.' },
   },
   es: {
     order_confirmed: { subject: 'Pedido {reference} confirmado', body: '{business} confirmó el pedido {reference} para el {date}.{invoiceLine}' },
@@ -106,6 +110,7 @@ const wording: Record<Language, Wording> = {
     driver_delivery_moved: { subject: 'Pedido {reference} pasa al {date}', body: 'El pedido {reference} de {location} pasó del {previousDate} al {date}.' },
     order_reminder: { subject: 'Hora de pedir · {location}', body: '{location} aún no ha pedido hoy. Su pedido habitual está a un toque.' },
     favorite_ready: { subject: '{favorite} listo para enviar', body: '{favorite} para {location} está listo. Revíselo y envíelo.' },
+    signed_for_you: { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Si no fue usted, avise a {business}.' },
   },
 }
 
@@ -172,6 +177,7 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     changesLine: facts.changes && facts.changes.length > 0 ? `${changedWord[language]}:\n${sayChanges(facts.changes, language)}\n` : '',
     previousDate: facts.previousDate ? sayDate(facts.previousDate, language) : '',
     favorite: facts.favorite ?? '',
+    by: facts.by ?? '',
   }
   return { title: fill(own?.subject ?? app.subject, values).trim(), body: fill(own?.body ?? app.body, values).trim() }
 }
