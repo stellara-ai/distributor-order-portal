@@ -890,6 +890,23 @@ dialog[open].ui-menu-dropdown {
     background: var(--color-track);
   }
 
+  /*
+   * Every button in a bar, top or bottom: the bar's own text color, worked out for each business's
+   * bar color, and a darker shade of the bar while pressed. A button in a bar never sets its own color.
+   */
+  .ui-bar-button {
+    color: var(--color-on-bar);
+  }
+
+  .ui-bar-button:active {
+    background: var(--color-bar-press);
+  }
+
+  /* A count on a bar button: ringed in the bar's text color only when the bar's color would hide its fill. */
+  .ui-bar-badge {
+    box-shadow: 0 0 0 2px var(--business-bar-badge-ring, transparent);
+  }
+
   /* The end of a segmented row that the rest scrolls under: its shadow only while something is under it. */
   .ui-segmented-cap {
     background: var(--color-track);

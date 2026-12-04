@@ -19,7 +19,7 @@ const { t } = useI18n()
 const desk = useDesk()
 const dialog = useTemplateRef('dialog')
 const printing = usePrinting(computed(() => props.reference))
-const iconClass = 'pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press'
+const iconClass = 'pressable flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button'
 
 function press() {
   if (printing.printers.value.length === 0) return printPdf(props.url)

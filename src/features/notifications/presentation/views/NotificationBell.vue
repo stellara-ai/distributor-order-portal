@@ -70,7 +70,7 @@ function go(notification: AppNotification) {
     ref="button"
     v-bind="$attrs"
     type="button"
-    class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
+    class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
     :aria-label="count > 0 ? t('notifications.openUnread', { count }) : t('notifications.title')"
     aria-haspopup="dialog"
     :aria-expanded="isOpen"
@@ -79,7 +79,7 @@ function go(notification: AppNotification) {
     <AppIcon name="bell" :size="22" />
     <span
       v-if="count > 0"
-      class="tabular absolute top-1 right-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-problem px-1 text-[0.6875rem] leading-none font-bold text-white"
+      class="tabular absolute top-1 right-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center ui-bar-badge rounded-full bg-problem px-1 text-[0.6875rem] leading-none font-bold text-white"
       aria-hidden="true"
     >
       {{ count > 9 ? t('notifications.many') : count }}

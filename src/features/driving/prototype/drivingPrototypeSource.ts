@@ -73,7 +73,7 @@ export function createDrivingPrototypeSource(datasetId: DatasetId, options: { is
     key: `prototype:${datasetId}`,
     async getSession() {
       await reached()
-      return { person: prototypeDriver, brand: prototypeBrand, office: true, mayInvoice: true }
+      return { person: prototypeDriver, brand: prototypeBrand(), office: true, mayInvoice: true }
     },
     async getDays() {
       await reached()

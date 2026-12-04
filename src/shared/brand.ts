@@ -33,11 +33,16 @@ export interface BarMark {
   wordmark?: string
 }
 
-import { readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
+import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
 
 import type { Theme } from './appearance'
 
 const HEX = /^#[0-9a-f]{6}$/i
+/** The fills of counts on a bar's buttons in light appearance: the problem red, and Stellara's own main color. Keep in step with `main.css`. */
+const PROBLEM = '#b42318'
+const BASE_PRIMARY = '#7c3aed'
+/** A count's fill shows against the bar from 3 to 1; below that it is ringed in the bar's text color. */
+const BADGE_SHOWS = 3
 
 const fields: [keyof BusinessBrand, string][] = [
   ['primary', '--business-primary'],
@@ -70,6 +75,9 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
     if (text !== primary) variables['--business-text'] = text
   }
   if (bar) variables['--business-on-bar'] ??= textOn(bar)
+  if (bar && [PROBLEM, primary ?? BASE_PRIMARY].some((fill) => contrast(fill, bar) < BADGE_SHOWS)) {
+    variables['--business-bar-badge-ring'] = variables['--business-on-bar'] ?? textOn(bar)
+  }
   // The bar's color is the business's second color: the chosen tab and links, where it shows on a light page.
   if (bar && showsOnWhite(bar)) {
     variables['--business-secondary'] = bar
@@ -83,7 +91,7 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
 export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
   for (const [, name] of fields) root.style.removeProperty(name)
-  for (const name of ['--business-text', '--business-secondary', '--business-on-secondary', '--business-secondary-text']) root.style.removeProperty(name)
+  for (const name of ['--business-text', '--business-secondary', '--business-on-secondary', '--business-secondary-text', '--business-bar-badge-ring']) root.style.removeProperty(name)
   for (const [name, value] of Object.entries(brandVariables(brand))) root.style.setProperty(name, value)
   matchStatusBar()
 }

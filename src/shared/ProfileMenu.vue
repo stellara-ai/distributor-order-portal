@@ -69,7 +69,7 @@ async function install() {
     ref="button"
     v-bind="$attrs"
     type="button"
-    class="pressable flex size-11 shrink-0 items-center justify-center rounded-full active:bg-bar-press"
+    class="pressable flex size-11 shrink-0 items-center justify-center rounded-full ui-bar-button"
     :aria-label="t('profile.open', { name: shown.name || shown.email })"
     aria-haspopup="dialog"
     :aria-expanded="isOpen"

@@ -94,7 +94,7 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
 <template>
   <div class="flex min-h-dvh flex-col bg-ground text-ink">
     <header class="flex items-center gap-1 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar hc:border-b hc:border-bar-edge">
-      <button type="button" class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press" :aria-label="t('order.back')" :disabled="signing.saving.value" @click="back">
+      <button type="button" class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button" :aria-label="t('order.back')" :disabled="signing.saving.value" @click="back">
         <AppIcon name="chevron-left" />
       </button>
       <h1 class="min-w-0 flex-1 truncate py-3 text-lg font-bold">{{ title }}</h1>

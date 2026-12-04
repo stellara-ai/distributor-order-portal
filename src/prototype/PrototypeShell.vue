@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useQueryClient } from '@tanstack/vue-query'
 import { computed, onBeforeUnmount, onMounted, provide, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -6,6 +7,7 @@ import * as z from 'zod'
 
 import { readStored, writeStored } from '@/shared/deviceStorage'
 import { browserConnection, connectionKey } from '@/shared/connection'
+import { type TestBrandId, testBrandIds, useTestBrand } from './common'
 import { type DatasetId, datasetIds } from './fixtures'
 import PrototypeSources from './PrototypeSources.vue'
 import RouteStage from '@/shared/RouteStage.vue'
@@ -13,8 +15,8 @@ import { clearPrototypeData } from './reset'
 
 /**
  * The prototype's frame: invented data in place of the business's, and a small
- * panel (break-ui) to switch to the worst case, a new location, a failed send
- * or no connection. The settings are kept on the device, so moving between
+ * panel (break-ui) to switch to the worst case, a new location, a failed send,
+ * no connection, or a business's hard colors (each bar and count must still read). The settings are kept on the device, so moving between
  * screens or reloading keeps them; a link such as ?data=worst sets them.
  * Local and staging builds only.
  */
@@ -26,12 +28,14 @@ const settingsSchema = z.object({
   dataset: z.enum(datasetIds as [DatasetId, ...DatasetId[]]),
   failFirstSend: z.boolean(),
   simulateOffline: z.boolean(),
+  brand: z.enum(testBrandIds as [TestBrandId, ...TestBrandId[]]).default('base'),
 })
 type Settings = z.infer<typeof settingsSchema>
 
 function fromLink(stored: Settings): Settings {
-  const { data, send, offline } = route.query
+  const { data, send, offline, brand } = route.query
   return {
+    brand: settingsSchema.shape.brand.safeParse(brand).success && brand !== undefined ? (brand as TestBrandId) : stored.brand,
     dataset: settingsSchema.shape.dataset.safeParse(data).success ? (data as DatasetId) : stored.dataset,
     failFirstSend: send === undefined ? stored.failFirstSend : send === 'fail',
     simulateOffline: offline === undefined ? stored.simulateOffline : offline === '1',
@@ -39,9 +43,20 @@ function fromLink(stored: Settings): Settings {
 }
 
 const settings = ref<Settings>(
-  fromLink(readStored(storageKey, settingsSchema) ?? { dataset: 'demo', failFirstSend: false, simulateOffline: false }),
+  fromLink(readStored(storageKey, settingsSchema) ?? { dataset: 'demo', failFirstSend: false, simulateOffline: false, brand: 'base' }),
 )
 watch(settings, (value) => writeStored(storageKey, value), { deep: true, immediate: true })
+
+// The business's colors come with its data: a new choice is read again on every screen.
+const queryClient = useQueryClient()
+useTestBrand(settings.value.brand)
+watch(
+  () => settings.value.brand,
+  (brand) => {
+    useTestBrand(brand)
+    void queryClient.invalidateQueries()
+  },
+)
 
 const dataset = computed(() => settings.value.dataset)
 const failFirstSend = computed(() => settings.value.failFirstSend)
@@ -86,6 +101,15 @@ const datasetLabels = computed<Record<DatasetId, string>>(() => ({
   one: t('prototype.data.one'),
 }))
 
+const brandLabels = computed<Record<TestBrandId, string>>(() => ({
+  base: t('prototype.brand.base'),
+  black: t('prototype.brand.black'),
+  white: t('prototype.brand.white'),
+  yellow: t('prototype.brand.yellow'),
+  red: t('prototype.brand.red'),
+  blue: t('prototype.brand.blue'),
+}))
+
 function reset() {
   clearPrototypeData(globalThis.localStorage)
   globalThis.location.reload()
@@ -128,6 +152,19 @@ const idleSegment = 'text-neutral-600'
         </button>
         <button type="button" :class="[segment, failFirstSend ? activeSegment : idleSegment]" :aria-pressed="failFirstSend" @click="settings.failFirstSend = true">
           {{ t('prototype.send.failsOnce') }}
+        </button>
+      </div>
+      <p class="mt-3 text-xs font-semibold text-neutral-500 uppercase">{{ t('prototype.brandLabel') }}</p>
+      <div class="mt-1 flex flex-wrap gap-1 rounded-lg bg-neutral-200 p-1">
+        <button
+          v-for="id in testBrandIds"
+          :key="id"
+          type="button"
+          :class="[segment, settings.brand === id ? activeSegment : idleSegment]"
+          :aria-pressed="settings.brand === id"
+          @click="settings.brand = id"
+        >
+          {{ brandLabels[id] }}
         </button>
       </div>
       <p class="mt-3 text-xs font-semibold text-neutral-500 uppercase">{{ t('prototype.connectionLabel') }}</p>

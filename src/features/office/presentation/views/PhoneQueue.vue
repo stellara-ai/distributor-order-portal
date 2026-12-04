@@ -97,7 +97,7 @@ const photos = useLinePhotos()
       <InvoicePrinting v-if="current && invoice.state.value?.kind === 'ready'" :key="current.reference" :reference="current.reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
       <RouterLink
         :to="allOrders"
-        class="pressable flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold active:bg-bar-press"
+        class="pressable flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold ui-bar-button"
         :aria-label="t('office.allOrders')"
       >
         {{ t('office.allShort') }}

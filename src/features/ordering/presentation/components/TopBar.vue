@@ -57,7 +57,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
       <RouterLink
         v-if="back"
         :to="back"
-        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
         :class="backLabel ? 'desk:hidden' : ''"
         :aria-label="backLabel ?? t('order.back')"
       >
@@ -72,7 +72,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
       <RouterLink
         v-slot="{ isExactActive }"
         :to="{ name: 'order-history' }"
-        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
+        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
         :aria-label="t('order.historyTitle')"
       >
         <!-- An icon only, as the bell and the profile beside it; its name is read aloud. -->

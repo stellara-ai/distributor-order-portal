@@ -568,6 +568,15 @@
       "works": "Works",
       "failsOnce": "Fails once"
     },
+    "brandLabel": "Brand",
+    "brand": {
+      "base": "Base",
+      "black": "Black",
+      "white": "White",
+      "yellow": "Yellow",
+      "red": "Red",
+      "blue": "Blue"
+    },
     "connectionLabel": "Connection",
     "connection": {
       "online": "Online",

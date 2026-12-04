@@ -134,7 +134,7 @@ const readyRows = computed(() => swipe.rows.value.get('ready') ?? [])
 const title = computed(() =>
   ({ ready: t('office.filters.ready'), needsLook: t('office.filters.needsLook'), confirmed: t('office.filters.confirmed'), all: t('office.allOrders') })[filter.value],
 )
-const icon = 'pressable relative flex size-11 items-center justify-center rounded-full active:bg-bar-press'
+const icon = 'pressable relative flex size-11 items-center justify-center rounded-full ui-bar-button'
 </script>
 
 <template>
@@ -145,7 +145,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
       </button>
       <button type="button" :class="icon" :aria-label="finder.filterCount.value > 0 ? t('find.filtersOn', { n: finder.filterCount.value }) : t('find.filters')" aria-haspopup="dialog" @click="filterSheet?.open(finder.search.value)">
         <AppIcon name="filter" :size="22" />
-        <span v-if="searching && finder.filterCount.value > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.filterCount.value }}</span>
+        <span v-if="searching && finder.filterCount.value > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center ui-bar-badge rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.filterCount.value }}</span>
       </button>
       <button type="button" :class="icon" :aria-label="t('find.export')" aria-haspopup="dialog" @click="openExport">
         <AppIcon name="download" :size="22" />

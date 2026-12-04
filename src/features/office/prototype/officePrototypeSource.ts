@@ -211,7 +211,7 @@ export function createOfficePrototypeSource(
 
   // The business's settings for this tab: a name and the delivery days set, the first invoice number not yet, so the setup card shows.
   let settings: SettingValues['business'] = {
-    'business.name': prototypeBrand.name,
+    'business.name': prototypeBrand().name,
     'business.address': ['1450 NW 14th St', 'Miami, FL 33125'],
     'business.phone': '+13055550100',
     'business.email': prototypeOfficePerson.email,
@@ -492,7 +492,7 @@ export function createOfficePrototypeSource(
 
   return {
     key: `office-prototype-${datasetId}`,
-    getSession: () => call(() => ({ brand: prototypeBrand, person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin], correctionMethod: 'ask' })),
+    getSession: () => call(() => ({ brand: prototypeBrand(), person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin], correctionMethod: 'ask' })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     // The demo saves spreadsheets of its invented orders and their invoices; it keeps no PDFs to put in a ZIP.
     exportInvoices: (kind, target, today, words) =>

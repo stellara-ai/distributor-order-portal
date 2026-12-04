@@ -35,7 +35,7 @@ function pick(day: IsoDate) {
   <button
     v-if="days.length > 1"
     type="button"
-    class="pressable flex min-h-12 min-w-0 items-center gap-1 rounded-lg px-2 text-left active:bg-bar-press"
+    class="pressable flex min-h-12 min-w-0 items-center gap-1 rounded-lg px-2 text-left ui-bar-button"
     :aria-label="t('drive.dayMenu', { day: label(chosen ?? today) })"
     @click="sheet?.open()"
   >

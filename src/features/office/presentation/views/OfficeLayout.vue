@@ -47,7 +47,7 @@ const mark = useBusinessBrand(() => session.data.value?.brand)
 /** The driver's screen, on a desk's bar, only for whoever may open it. */
 const drives = computed(() => mayOpen(session.data.value?.permissions ?? [], 'drive'))
 const atBottom = computed(() => props.toolbar && !desk.value)
-const backLink = 'pressable flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press'
+const backLink = 'pressable flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button'
 </script>
 
 <template>
@@ -73,7 +73,7 @@ const backLink = 'pressable flex size-11 shrink-0 items-center justify-center ro
         <RouterLink
           v-if="drives"
           :to="{ name: 'drive-load' }"
-          class="pressable hidden size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press desk:flex"
+          class="pressable hidden size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button desk:flex"
           :aria-label="t('office.driverScreen')"
           :title="t('office.driverScreen')"
         >

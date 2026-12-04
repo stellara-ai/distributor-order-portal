@@ -14,7 +14,7 @@ const { t } = useI18n()
   <button
     v-if="canSwitch"
     type="button"
-    class="pressable flex min-h-11 min-w-0 items-center gap-1 rounded-lg px-2 text-left active:bg-bar-press"
+    class="pressable flex min-h-11 min-w-0 items-center gap-1 rounded-lg px-2 text-left ui-bar-button"
     :aria-label="t('order.location.switch', { location: name })"
     @click="emit('open')"
   >

@@ -10,9 +10,30 @@ import type { BusinessBrand } from '@/shared/brand'
 import { ConnectionError } from '@/shared/connectionError'
 import { dayIn } from '@/shared/dates'
 
-/** The prototype business: it sets no colors, so it shows the base every business starts from (`src/assets/main.css`). */
-export const prototypeBrand: BusinessBrand = {
-  name: 'Mercado',
+/**
+ * Hard colors to try every screen under (break-ui for brands): a black, a white, a yellow and a red
+ * bar, and a blue one with the same main color, as a business may well choose.
+ */
+export const testBrands = {
+  base: {},
+  black: { primary: '#111111', bar: '#000000' },
+  white: { primary: '#7c3aed', bar: '#ffffff' },
+  yellow: { primary: '#facc15', bar: '#fde047' },
+  red: { primary: '#dc2626', bar: '#b91c1c' },
+  blue: { primary: '#2563eb', bar: '#2563eb' },
+} as const satisfies Record<string, BusinessBrand>
+export type TestBrandId = keyof typeof testBrands
+export const testBrandIds = Object.keys(testBrands) as TestBrandId[]
+
+let testBrand: TestBrandId = 'base'
+/** The colors the prototype's panel chose, from the next time a screen reads the business. */
+export function useTestBrand(id: TestBrandId): void {
+  testBrand = id
+}
+
+/** The prototype business: with no colors it shows the base every business starts from (`src/assets/main.css`). */
+export function prototypeBrand(): BusinessBrand {
+  return { name: 'Mercado', ...testBrands[testBrand] }
 }
 
 /** The invented person at the office. */

@@ -568,6 +568,15 @@
       "works": "Funciona",
       "failsOnce": "Falla una vez"
     },
+    "brandLabel": "Marca",
+    "brand": {
+      "base": "Base",
+      "black": "Negro",
+      "white": "Blanco",
+      "yellow": "Amarillo",
+      "red": "Rojo",
+      "blue": "Azul"
+    },
     "connectionLabel": "Conexión",
     "connection": {
       "online": "En línea",

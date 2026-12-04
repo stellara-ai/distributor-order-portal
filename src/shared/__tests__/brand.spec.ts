@@ -58,6 +58,22 @@ describe("a business's brand on screen", () => {
   })
 })
 
+describe('counts on the bar’s buttons', () => {
+  const ring = (brand: Parameters<typeof brandVariables>[0]) => brandVariables(brand)['--business-bar-badge-ring']
+
+  it('are ringed in the bar’s text color where the bar would hide their red or the brand color', () => {
+    expect(ring({ bar: '#b91c1c' })).toBe('#ffffff')
+    expect(ring({ primary: '#2563eb', bar: '#2563eb' })).toBe('#ffffff')
+    expect(ring({ primary: '#facc15', bar: '#fde047' })).toBe('#111111')
+  })
+
+  it('stand on their own on a bar they show against', () => {
+    expect(ring({ bar: '#f4f4f6' })).toBeUndefined()
+    expect(ring({ primary: '#7c3aed', bar: '#ffffff' })).toBeUndefined()
+    expect(ring({})).toBeUndefined()
+  })
+})
+
 describe('the business in the top bar', () => {
   const mark = { icon: 'icon.png', wordmark: 'light.png', wordmarkDark: 'dark.png' }
 

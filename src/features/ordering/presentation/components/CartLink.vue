@@ -10,13 +10,13 @@ defineProps<{ to: RouteLocationRaw; count: number; label: string }>()
 <template>
   <RouterLink
     :to="to"
-    class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-bar-press"
+    class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
     :aria-label="label"
   >
     <AppIcon name="cart" />
     <!-- The ring keeps the badge apart from a bar of the same color. -->
     <span
-      class="tabular absolute top-1 right-0 flex h-5 min-w-5 items-center justify-center rounded-lg bg-brand px-1 text-xs leading-none font-bold text-on-brand ring-1 ring-on-bar"
+      class="tabular absolute top-1 right-0 flex h-5 min-w-5 items-center justify-center rounded-lg bg-brand px-1 text-xs leading-none font-bold text-on-brand ui-bar-badge"
       aria-hidden="true"
       >{{ count }}</span
     >
