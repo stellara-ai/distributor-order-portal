@@ -66,6 +66,16 @@ describe('the tools of an open order in its bottom toolbar', () => {
     expect(bar(invoiced, { invoiceReady: true, mayVoid: false })).toEqual({ shown: ['invoice', 'sign'], more: ['print', 'unsigned'] })
   })
 
+  it('an invoice the customer signed before delivery: no Sign; marking it delivered, then Void', () => {
+    const signed = { ...invoiced, confirmedAt: '2026-11-20T14:00:00Z', signed: [{ outcome: 'signed_early' as const, signerName: 'Ana Ruiz', signedAt: '2026-11-20T15:00:00Z', byClient: true, problems: [] }] }
+    expect(orderTools(signed, { ...office, invoiceReady: true })).toEqual(['invoice', 'print', 'unsigned', 'void'])
+  })
+
+  it('a signature on an invoice voided since: it is signed again', () => {
+    const resigned = { ...invoiced, confirmedAt: '2026-11-20T16:00:00Z', signed: [{ outcome: 'signed_early' as const, signerName: 'Ana Ruiz', signedAt: '2026-11-20T15:00:00Z', byClient: true, problems: [] }] }
+    expect(orderTools(resigned, { ...office, invoiceReady: true })).toContain('sign')
+  })
+
   it('an invoiced order not to be signed here: view and print it, Void under More', () => {
     expect(bar({ ...invoiced, signable: false }, { invoiceReady: true })).toEqual({ shown: ['invoice', 'print'], more: ['void'] })
   })

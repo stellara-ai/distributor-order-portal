@@ -3,6 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { CorrectionMethod } from '@core/order'
+import { signatureAhead } from '@core/signing'
 
 import BarTools from '@/shared/BarTools.vue'
 import type { OfficeOrder } from '../../model'
@@ -70,6 +71,7 @@ async function cancelIt(reason: string) {
     ref="correctSheet"
     :number="tools.correctable.value"
     :about="about"
+    :signed-by="signatureAhead(order)?.signerName"
     :method="tools.correction.method.value"
     :busy="tools.correction.correctingBusy.value"
     :error="tools.correction.correctFailed.value ? t('office.correction.failed') : undefined"

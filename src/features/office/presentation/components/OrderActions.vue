@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { cancelAsked } from '@core/cancelRequest'
 import { hasSomethingToInvoice } from '@core/invoicing'
 import { orderHasChanges } from '@core/orderChanges'
+import { signatureAhead } from '@core/signing'
 
 import AsyncButton from '@/shared/AsyncButton.vue'
 import ConfirmSheet from '@/shared/ConfirmSheet.vue'
@@ -134,7 +135,7 @@ const priceStyle = computed(() => (props.late ? 'border border-waiting-edge bg-c
         <span :class="label !== t('office.confirmShort') ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
       </AsyncButton>
     </template>
-    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :tools-in-bar="toolsInBar" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
+    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :signed="signatureAhead(order) !== undefined" :view="view" :tools-in-bar="toolsInBar" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable && may.edit">
         <AsyncButton

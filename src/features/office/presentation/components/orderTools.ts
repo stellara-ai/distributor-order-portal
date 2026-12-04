@@ -2,6 +2,7 @@ import { cancelAsked } from '@core/cancelRequest'
 import { howToReach } from '@core/contacts'
 import { canMoveDelivery } from '@core/deliveryMove'
 import type { IsoDate } from '@core/ordering'
+import { signatureAhead } from '@core/signing'
 
 import type { OfficeOrder } from '../../model'
 import { isLate } from './inbox'
@@ -38,13 +39,13 @@ export function endActionOf(order: OfficeOrder, context: Pick<OrderToolContext, 
 }
 
 /**
- * Every tool the open order has now: view and print its invoice once issued, and sign it while it waits for a signature; call or email whoever sent it
- * while it is late; mark it delivered without a signature while its invoice waits to be signed; and its last action.
+ * Every tool the open order has now: view and print its invoice once issued, and sign it while nobody has; call or email whoever sent it
+ * while it is late; mark it delivered while it waits, under the signature given or without one; and its last action.
  */
 export function orderTools(order: OfficeOrder, context: OrderToolContext): OrderToolKey[] {
   const tools: OrderToolKey[] = []
   if (context.invoiceReady) tools.push('invoice')
-  if (context.invoiceReady && order.signable) tools.push('sign')
+  if (context.invoiceReady && order.signable && !signatureAhead(order)) tools.push('sign')
   if (context.invoiceReady) tools.push('print')
   const reach = howToReach(order.placedBy, order.location)
   if (isLate(order, context.today) && canMoveDelivery(order) && (reach.phone || reach.email)) tools.push('contact')

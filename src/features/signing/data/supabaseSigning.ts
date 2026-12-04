@@ -1,7 +1,7 @@
 import { RefusedError } from '@core/orderInput'
 import { latestCopy } from '@core/orderRows'
 import { orderStatuses } from '@core/orderStatus'
-import { maySign, outcomes } from '@core/signing'
+import { maySign, outcomes, signatureAhead } from '@core/signing'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
@@ -18,6 +18,7 @@ const row = z.object({
   location_id: z.string(),
   status: z.enum(orderStatuses),
   delivery_date: z.string(),
+  confirmed_at: z.string().nullable(),
   locations: z.object({ name: z.string(), clients: z.object({ client_signing: z.boolean().nullable(), businesses: z.object({ client_signing: z.boolean() }) }) }),
   invoices: z.array(
     z.object({
@@ -58,7 +59,7 @@ export function createSupabaseSigning(): SigningSource {
       const { data, error } = await api()
         .from('orders')
         .select(
-          'reference, location_id, status, delivery_date, locations (name, clients (client_signing, businesses (client_signing))), ' +
+          'reference, location_id, status, delivery_date, confirmed_at, locations (name, clients (client_signing, businesses (client_signing))), ' +
             'invoices (number, status, imported, total_cents, pdf_path, invoice_items (id, position, description, unit, quantity, order_items (name_en, name_es, unit_en, unit_es))), ' +
             'deliveries (outcome, signer_name, signed_at, signed_pdf_path)',
         )
@@ -70,7 +71,12 @@ export function createSupabaseSigning(): SigningSource {
       const order = row.parse(data)
       const invoice = order.invoices.find(({ status, imported }) => status === 'issued' && !imported)
       if (!invoice) return null
-      const early = order.deliveries.find(({ outcome }) => outcome === 'signed_early')
+      // A signature on an invoice voided or revised since counts no more.
+      const early = signatureAhead({
+        status: order.status,
+        ...(order.confirmed_at ? { confirmedAt: order.confirmed_at } : {}),
+        signed: order.deliveries.map((delivery) => ({ ...delivery, signedAt: delivery.signed_at })),
+      })
       const signers = await api().rpc('location_signers', { p_location: order.location_id })
       if (signers.error) throw new Error(`Reading who signs failed: ${signers.error.code}`)
       const { clients } = order.locations

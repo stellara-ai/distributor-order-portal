@@ -67,6 +67,8 @@ export interface DriveOrder {
   status: 'sent' | 'confirmed' | 'delivered'
   /** Its invoice is issued, so it can be signed at the door. */
   invoiced: boolean
+  /** Its invoice is signed already, before delivery: at the door it is only marked delivered. */
+  signed?: boolean
   /** Something sent has no price yet: only the office can invoice it. */
   needsPrice: boolean
   /** As it was read: invoicing it names this, so a change made since is caught. */

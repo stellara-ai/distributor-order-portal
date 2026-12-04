@@ -13,6 +13,8 @@ defineProps<{
   invoice: InvoiceState
   /** The order whose invoice can be signed or marked delivered. */
   sign?: string
+  /** Its invoice is signed already: it is only marked delivered, under that signature. */
+  signed?: boolean
   /** The office's view the order was opened from: signing returns to it. */
   view?: string
   /** On a phone the invoice, Sign and the rest are in the bottom toolbar: here only while the invoice is being made, or failed. */
@@ -56,16 +58,16 @@ const line = 'flex min-h-13 min-w-0 flex-1 items-center justify-center px-3.5 py
     <!--
       The next step leads, in the business's color, as Confirm does on a new order: signing it here,
       the device handed over. Marking it delivered without a signature is the exception, so it is
-      quieter, under it.
+      quieter, under it. Once signed, marking it delivered is the next step.
     -->
     <div v-if="sign && !toolsInBar" class="mt-2 flex flex-col gap-1">
       <RouterLink
-        :to="{ name: 'office-sign', params: { reference: sign }, query: view ? { view } : {} }"
+        :to="{ name: signed ? 'office-deliver' : 'office-sign', params: { reference: sign }, query: view ? { view } : {} }"
         class="raised pressable flex min-h-13 items-center justify-center rounded-lg bg-brand px-3.5 text-center font-normal text-on-brand hc:font-semibold active:bg-brand-press"
       >
-        {{ t('signing.sign') }}
+        {{ signed ? t('signing.markDelivered') : t('signing.sign') }}
       </RouterLink>
-      <RouterLink :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" class="pressable flex min-h-11 items-center justify-center rounded-lg font-semibold text-brand-text active:bg-tap">
+      <RouterLink v-if="!signed" :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" class="pressable flex min-h-11 items-center justify-center rounded-lg font-semibold text-brand-text active:bg-tap">
         {{ t('signing.deliveredUnsigned') }}
       </RouterLink>
     </div>

@@ -21,6 +21,8 @@ const props = defineProps<{
   method: CorrectionMethod | 'ask'
   busy: boolean
   error?: string
+  /** Who signed it, before delivery: the signature stays with it, so they are told before. */
+  signedBy?: string
 }>()
 const emit = defineEmits<{ correct: [reason: string, method: CorrectionMethod, cancel: boolean] }>()
 const { t } = useI18n()
@@ -90,6 +92,7 @@ const action = computed(() => (using.value === 'revise' ? t('office.correction.s
     :closes-on-confirm="false"
     @confirm="confirm"
   >
+    <p v-if="signedBy" class="mt-2 font-semibold [overflow-wrap:anywhere]">{{ t('office.correction.signed', { name: signedBy }) }}</p>
     <PillTrack v-if="method === 'ask'" class="mt-3" :label="t('office.correction.how')" :second="chosen === 'revise'" :slides="slides" data-vaul-no-drag>
       <button type="button" :class="[pillSegment, chosen === 'void_and_replace' ? pillActive : pillIdle]" :aria-pressed="chosen === 'void_and_replace'" @click="choose('void_and_replace', $event)">
         {{ t('office.correction.voidReplace') }}

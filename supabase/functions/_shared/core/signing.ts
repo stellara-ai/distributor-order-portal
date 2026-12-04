@@ -62,3 +62,14 @@ export function maySign(
   if (today >= deliveryDate) return 'arrival'
   return signedEarly ? 'nothing' : 'early'
 }
+
+/**
+ * The signature on the invoice issued now, given before it was delivered: the order waits for its
+ * delivery to be recorded, under that signature. One given before the order was last confirmed
+ * went with an invoice voided or revised since, and counts no more.
+ */
+export function signatureAhead<T extends { outcome: Outcome; signedAt: string }>(order: { status: OrderStatus; confirmedAt?: string; signed?: readonly T[] }): T | undefined {
+  if (order.status !== 'confirmed' || !order.confirmedAt) return undefined
+  const since = order.confirmedAt
+  return order.signed?.filter(({ outcome, signedAt }) => outcome === 'signed_early' && signedAt >= since).at(-1)
+}

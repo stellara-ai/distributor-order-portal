@@ -57,7 +57,15 @@ const lines = computed(() => props.order.lines.filter((line) => line.quantity > 
       </li>
     </ul>
     <footer class="border-t border-line p-3">
-      <template v-if="order.invoiced && sign">
+      <!-- Signed already, before delivery: it is only marked delivered, under that signature. -->
+      <RouterLink
+        v-if="order.invoiced && order.signed && paper"
+        :to="paper"
+        class="raised pressable flex min-h-14 w-full items-center justify-center rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press"
+      >
+        {{ t('signing.markDelivered') }}
+      </RouterLink>
+      <template v-else-if="order.invoiced && sign">
         <RouterLink :to="sign" class="raised pressable flex min-h-14 w-full items-center justify-center rounded-lg bg-brand text-lg font-bold text-on-brand active:bg-brand-press">
           {{ t('drive.stop.sign') }}
         </RouterLink>

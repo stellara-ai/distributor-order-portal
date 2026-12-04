@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import type { CorrectionMethod } from '@core/order'
 import type { IsoDate } from '@core/ordering'
+import { signatureAhead } from '@core/signing'
 
 import type { AppLocale } from '@/shared/i18n'
 import BatchSummary from '../components/BatchSummary.vue'
@@ -454,6 +455,7 @@ const photos = useLinePhotos()
       v-if="selected && correctable"
       ref="correctSheet"
       :number="correctable"
+      :signed-by="signatureAhead(selected)?.signerName"
       :method="correction.method.value"
       :busy="correction.correctingBusy.value"
       :error="correction.correctFailed.value ? t('office.correction.failed') : undefined"

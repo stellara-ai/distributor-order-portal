@@ -2,6 +2,7 @@ import { orderRow as savedOrder } from '@core/orderRows'
 import type { IsoDate } from '@core/ordering'
 import { isPermission, mayOpen, type Permission } from '@core/permissions'
 import { onMyScreens } from '@core/routes'
+import { outcomes, signatureAhead } from '@core/signing'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
@@ -42,6 +43,7 @@ const orderRow = z.object({
   status: z.enum(['sent', 'confirmed', 'delivered']),
   sent_at: z.string(),
   delivered_at: z.string().nullable(),
+  confirmed_at: z.string().nullable(),
   delivery_time: savedOrder.shape.delivery_time,
   locations: z.object({
     id: z.string(),
@@ -51,13 +53,14 @@ const orderRow = z.object({
     location_contacts: z.array(z.object({ name: z.string(), role: z.string(), phone: z.string().nullable(), active: z.boolean() })),
   }),
   invoices: z.array(z.object({ status: z.string() })),
+  deliveries: z.array(z.object({ outcome: z.enum(outcomes), signed_at: z.string() })),
   order_items: z.array(itemRow),
 })
 
 const orderColumns =
-  'reference, placed_by_name, placed_by_phone, revision, status, sent_at, delivered_at, delivery_time, ' +
+  'reference, placed_by_name, placed_by_phone, revision, status, sent_at, delivered_at, confirmed_at, delivery_time, ' +
   'locations (id, name, address, clients (name), location_contacts (name, role, phone, active)), ' +
-  'invoices (status), ' +
+  'invoices (status), deliveries (outcome, signed_at), ' +
   'order_items (id, product_id, name_en, name_es, unit_en, unit_es, quantity, unit_price_cents, position, products (categories (id, name_en, name_es, position)), order_item_loads (quantity))'
 
 function lineFrom(item: z.infer<typeof itemRow>): DriveLine {
@@ -89,6 +92,13 @@ function orderFrom(row: z.infer<typeof orderRow>): DriveOrder {
     sentAt: row.sent_at,
     status: row.status,
     invoiced: row.invoices.some(({ status }) => status === 'issued'),
+    ...(signatureAhead({
+      status: row.status,
+      ...(row.confirmed_at ? { confirmedAt: row.confirmed_at } : {}),
+      signed: row.deliveries.map(({ outcome, signed_at }) => ({ outcome, signedAt: signed_at })),
+    })
+      ? { signed: true }
+      : {}),
     needsPrice: row.order_items.some((item) => item.quantity > 0 && item.unit_price_cents === null),
     revision: row.revision,
     ...(row.delivered_at ? { deliveredAt: row.delivered_at } : {}),

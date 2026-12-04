@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 
 import { howToReach } from '@core/contacts'
 import { summarizeSentOrder } from '@core/ordering'
+import { signatureAhead } from '@core/signing'
 
 import type { BarTool } from '@/shared/BarTools.vue'
 import { useFormat } from '@/shared/format'
@@ -54,7 +55,10 @@ export function useOrderBar(
         case 'print':
           return tool(key, { icon: 'printer', word: t('barWords.print'), label: t('office.invoice.printNumber', { number }) })
         case 'unsigned':
-          return tool(key, { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } })
+          // Signed already: it is only marked delivered, under that signature, in Sign's place.
+          return signatureAhead(item)
+            ? { ...tool(key, { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } }), priority: orderToolPriority.sign }
+            : tool(key, { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } })
         case 'void':
           return tool(key, { icon: 'close', word: t('barWords.void'), label: tools.voidLabel.value ?? '' })
         case 'cancel':
