@@ -8,11 +8,14 @@ import { daysBetween, type IsoDate } from '@core/ordering'
 import AppIcon from './AppIcon.vue'
 import { monthWeeks, shiftDay, shiftMonth } from './calendar'
 import { useFormat } from './format'
+import MonthGrid from './MonthGrid.vue'
 import SheetDialog from './SheetDialog.vue'
+import SwipePager from './SwipePager.vue'
 
 /**
- * A month at a time, to choose a delivery day. A tap chooses and closes. Days that are
- * not allowed are switched off. The arrow keys move between the days that can be chosen.
+ * A month at a time, to choose a delivery day: swiped between, as pages turn, or by its arrows.
+ * A tap chooses and closes. Days that are not allowed are switched off. The arrow keys move
+ * between the days that can be chosen. A swipe on the days never drags the sheet.
  * With `commit`, a change others are told about: a tap only picks the day, and the button
  * at the foot, naming the move, makes it; closing changes nothing. The day it is on now
  * stays outlined beside the one picked, and the day first asked for is dashed.
@@ -41,6 +44,7 @@ const { t } = useI18n()
 const format = useFormat()
 const sheet = useTemplateRef('sheet')
 const grid = useTemplateRef('grid')
+const pager = useTemplateRef('pager')
 
 const month = ref('')
 /** The one day Tab stops on; the arrow keys move it. */
@@ -50,11 +54,17 @@ const picked = ref<IsoDate>()
 const marked = computed(() => picked.value ?? props.chosen)
 const changed = computed(() => picked.value !== undefined && picked.value !== props.chosen)
 
-const weeks = computed(() => (month.value ? monthWeeks(month.value) : []))
 const first = computed(() => props.earliest ?? props.today)
 const last = computed(() => props.latest ?? latestDeliveryDay(props.today))
 const hasPrevious = computed(() => month.value > first.value.slice(0, 7))
 const hasNext = computed(() => month.value < last.value.slice(0, 7))
+/** Every month it may show, and the one shown, should that be outside them. */
+const months = computed(() => {
+  const ends = [first.value.slice(0, 7), last.value.slice(0, 7), month.value].filter(Boolean).sort()
+  const list: string[] = []
+  for (let at = ends[0] ?? ''; at && at <= (ends.at(-1) ?? ''); at = shiftMonth(at, 1)) list.push(at)
+  return list
+})
 
 /** Where the calendar opens: on the chosen day, or on the first that can be chosen when that one no longer can. */
 function start(): IsoDate {
@@ -80,7 +90,7 @@ async function focusCurrent() {
 function showMonth(next: string) {
   month.value = next
   // Tab still finds a day in the month now shown.
-  current.value = weeks.value.flat().find((day) => day !== null && props.allowed(day)) ?? current.value
+  current.value = monthWeeks(next).flat().find((day) => day !== null && props.allowed(day)) ?? current.value
 }
 
 const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }
@@ -141,7 +151,7 @@ function label(day: IsoDate): string {
           class="pressable flex size-11 items-center justify-center rounded-lg active:bg-well disabled:text-line"
           :aria-label="t('order.otherDate.previous')"
           :disabled="!hasPrevious"
-          @click="showMonth(shiftMonth(month, -1))"
+          @click="pager?.previous()"
         >
           <AppIcon name="chevron-left" />
         </button>
@@ -151,41 +161,34 @@ function label(day: IsoDate): string {
           class="pressable flex size-11 items-center justify-center rounded-lg active:bg-well disabled:text-line"
           :aria-label="t('order.otherDate.next')"
           :disabled="!hasNext"
-          @click="showMonth(shiftMonth(month, 1))"
+          @click="pager?.next()"
         >
           <AppIcon name="chevron-right" />
         </button>
       </div>
-      <table ref="grid" class="mt-1 w-full table-fixed border-collapse" @keydown="onKeydown">
-        <thead>
-          <tr>
-            <!-- A week known to start on a Sunday, for the names of the days. -->
-            <th v-for="offset in 7" :key="offset" scope="col" class="h-8 text-xs font-semibold text-muted">
-              {{ format.weekday(shiftDay('2026-11-01', offset - 1)) }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="(week, index) in weeks" :key="index">
-            <td v-for="(day, column) in week" :key="column" class="p-0 text-center">
-              <button
-                v-if="day"
-                type="button"
-                class="pressable tabular relative flex h-11 w-full items-center justify-center rounded-lg text-base font-semibold disabled:font-normal disabled:text-faint disabled:opacity-60"
-                :class="look(day)"
-                :aria-label="label(day)"
-                :aria-pressed="day === marked"
-                :disabled="!allowed(day)"
-                :tabindex="day === current ? 0 : -1"
-                @click="choose(day)"
-              >
-                <span :class="day === today ? 'border-b-2 border-current' : ''">{{ Number(day.slice(8)) }}</span>
-                <span v-if="daysWithOrders?.has(day)" class="absolute bottom-1 size-1.5 rounded-full bg-current" aria-hidden="true" />
-              </button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <div class="mt-1 grid grid-cols-7 px-1" aria-hidden="true">
+        <!-- A week known to start on a Sunday, for the names of the days. -->
+        <span v-for="offset in 7" :key="offset" class="flex h-8 items-center justify-center text-xs font-semibold text-muted">
+          {{ format.weekday(shiftDay('2026-11-01', offset - 1)) }}
+        </span>
+      </div>
+      <div ref="grid" data-vaul-no-drag @keydown="onKeydown">
+        <SwipePager v-if="month" ref="pager" :items="months" :key-of="(item) => item" :current="month" placeholder="cards" @change="showMonth">
+          <template #default="{ item }">
+            <MonthGrid
+              :month="item"
+              :today="today"
+              :current="current"
+              :marked="marked"
+              :allowed="allowed"
+              :look="look"
+              :label="label"
+              :days-with-orders="daysWithOrders"
+              @choose="choose"
+            />
+          </template>
+        </SwipePager>
+      </div>
       <button
         v-if="commit"
         type="button"
