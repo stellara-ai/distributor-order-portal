@@ -70,7 +70,7 @@ select pg_temp.run('1', pg_temp.secret('votel_api_key', 'sk_test_value_2'));
 select pg_temp.expect('the server reads the latest key', pg_temp.run('1', 'select public.business_secret(''00000000-0000-4000-b000-00000000000a'', ''votel_api_key'')'), 'sk_test_value_2');
 select pg_temp.expect('one key, replaced, not two', (select count(*) from vault.secrets where name = 'business/00000000-0000-4000-b000-00000000000a/votel_api_key'), 1::bigint);
 select pg_temp.expect('which keys exist', pg_temp.run('1', 'select string_agg(kind || ''='' || present, '','' order by kind) from public.business_secrets_present(''00000000-0000-4000-b000-00000000000a'')'),
-  'google_places_key=false,votel_api_key=true,votel_webhook_secret=false');
+  'google_places_key=false,votel_api_key=true,votel_email_webhook=false,votel_webhook_secret=false');
 select pg_temp.expect('no key for another business', pg_temp.run('1', 'select public.business_secret(''00000000-0000-4000-b000-00000000000b'', ''votel_api_key'')'), null::text);
 
 -- The audit log says what changed, never a key

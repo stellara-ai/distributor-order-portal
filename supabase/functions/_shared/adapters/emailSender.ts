@@ -23,11 +23,27 @@ export interface NotificationEmail {
 }
 
 export class EmailSendError extends Error {
-  constructor(message: string) {
+  /**
+   * The way the email was sent answered that it no longer exists (Votel's endpoint withdrawn, the
+   * workflow deleted): nothing was sent, so the other way may be tried without sending it twice.
+   */
+  readonly routeGone: boolean
+
+  constructor(message: string, { routeGone = false }: { routeGone?: boolean } = {}) {
     super(message)
     this.name = 'EmailSendError'
+    this.routeGone = routeGone
   }
 }
+
+/** How a business's email goes out: straight through Votel's API, or through a Votel workflow. */
+export type EmailRoute = 'api' | 'workflow'
+
+/**
+ * The answers that mean "this way of sending is gone", never "try again": not found, method not
+ * allowed, gone. A timeout or a server error is not one of them: the email may have left.
+ */
+const GONE = new Set([404, 405, 410])
 
 export interface VotelConfig {
   apiHost: string
@@ -86,43 +102,99 @@ function notificationEmail({ title, body, link, open, why }: NotificationEmail):
   }
 }
 
+/** One email, built whole by the app, ready for either way of sending it. */
+interface Outgoing {
+  subject: string
+  content: string
+  attachment?: { url: string; fileName: string }
+}
+
+type Transport = (to: string, message: Outgoing, timeout: number) => Promise<void>
+
+async function post(url: string | URL, init: RequestInit, timeout: number): Promise<Response> {
+  try {
+    return await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) })
+  } catch {
+    throw new EmailSendError('Could not reach the email provider.')
+  }
+}
+
 /**
  * Votel's template endpoint does not put the caller's values into the email, so the message
  * is built here and sent whole through `/api/emails/test` (proof of concept, 2026-11-15).
  */
-export function createVotelEmailSender(config: VotelConfig): EmailSender {
-  async function send(to: string, message: { subject: string; content: string; attachments?: object[] }, timeout: number): Promise<void> {
-      let response: Response
-      try {
-        response = await fetch(new URL('/api/emails/test', config.apiHost), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'X-API-Key': config.apiKey },
-          body: JSON.stringify({
-            recipient_emails: to,
-            ...message,
-            is_marketing: false,
-            from_email: config.fromEmail,
-            from_name: config.fromName,
-            reply_to: config.replyTo,
-          }),
-          signal: AbortSignal.timeout(timeout),
-        })
-      } catch {
-        throw new EmailSendError('Could not reach the email provider.')
-      }
-      if (response.status === 401 || response.status === 403) {
-        throw new EmailSendError(`The email provider refused the key (status ${response.status}). Check VOTEL_API_KEY.`)
-      }
-      if (!response.ok) throw new EmailSendError(`The email provider did not accept the email (status ${response.status}).`)
+function apiTransport(config: VotelConfig): Transport {
+  return async (to, { subject, content, attachment }, timeout) => {
+    const response = await post(new URL('/api/emails/test', config.apiHost), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': config.apiKey },
+      body: JSON.stringify({
+        recipient_emails: to,
+        subject,
+        content,
+        ...(attachment && { attachments: [{ url: attachment.url, filename: attachment.fileName, name: attachment.fileName, content_type: 'application/pdf' }] }),
+        is_marketing: false,
+        from_email: config.fromEmail,
+        from_name: config.fromName,
+        reply_to: config.replyTo,
+      }),
+    }, timeout)
+    if (response.status === 401 || response.status === 403) {
+      throw new EmailSendError(`The email provider refused the key (status ${response.status}). Check VOTEL_API_KEY.`)
+    }
+    if (GONE.has(response.status)) throw new EmailSendError(`The email provider's send endpoint is gone (status ${response.status}).`, { routeGone: true })
+    if (!response.ok) throw new EmailSendError(`The email provider did not accept the email (status ${response.status}).`)
   }
+}
 
+/**
+ * Votel's workflow route: the app posts the built email to the workflow's webhook, and the
+ * workflow's email step sends it (verified 2026-12-03, docs/votel/workflows-crm.md). Votel only
+ * queues it: an accepted post says nothing of delivery. The fields go both at the top level and
+ * under `payload`, as the workflow reads `{{trigger.payload.<field>}}`.
+ */
+function workflowTransport(webhookUrl: string): Transport {
+  return async (to, { subject, content, attachment }, timeout) => {
+    const fields = { email: to, subject, html: content, attachment_url: attachment?.url ?? '', attachment_name: attachment?.fileName ?? '' }
+    const response = await post(webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...fields, payload: fields }),
+    }, timeout)
+    if (GONE.has(response.status)) throw new EmailSendError(`The email workflow is gone (status ${response.status}).`, { routeGone: true })
+    if (!response.ok) throw new EmailSendError(`The email workflow did not accept the email (status ${response.status}).`)
+  }
+}
+
+/**
+ * The chosen way first; the other only when the chosen one answers that it is gone, so an email
+ * is never sent twice. `onFallback` hears each time, to mark the business for attention.
+ */
+function routed(chosen: Transport, other: Transport | undefined, onFallback: (detail: string) => void): Transport {
+  if (!other) return chosen
+  return async (to, message, timeout) => {
+    try {
+      await chosen(to, message, timeout)
+    } catch (error) {
+      if (!(error instanceof EmailSendError && error.routeGone)) throw error
+      onFallback(error.message)
+      await other(to, message, timeout)
+    }
+  }
+}
+
+function senderOver(send: Transport): EmailSender {
   return {
     sendSignInCode: (to, code) => send(to, signInEmail(code), SEND_TIMEOUT_MS),
     sendDocument: (to, { subject, fileName, url }) =>
       // A printer may print the body as a page of its own, so there is nothing in it.
-      send(to, { subject, content: '<p>&nbsp;</p>', attachments: [{ url, filename: fileName, name: fileName, content_type: 'application/pdf' }] }, DOCUMENT_TIMEOUT_MS),
+      send(to, { subject, content: '<p>&nbsp;</p>', attachment: { url, fileName } }, DOCUMENT_TIMEOUT_MS),
     sendNotification: (to, message) => send(to, notificationEmail(message), SEND_TIMEOUT_MS),
   }
+}
+
+export function createVotelEmailSender(config: VotelConfig): EmailSender {
+  return senderOver(apiTransport(config))
 }
 
 /** A business's own email settings and key (from `business_messaging` and Vault); any may be missing. */
@@ -131,6 +203,10 @@ export interface BusinessEmailSettings {
   fromEmail?: string | null
   fromName?: string | null
   replyTo?: string | null
+  /** Which way its email goes; the API when it has not said. */
+  route?: EmailRoute | null
+  /** Its email workflow's webhook address (a key: it sends email as the business). */
+  workflowUrl?: string | null
 }
 
 /**
@@ -153,23 +229,49 @@ export function votelConfigFor(own: BusinessEmailSettings | undefined, readEnv: 
   }
 }
 
+/**
+ * A business's sender: its chosen way, and the other way kept for when the chosen one is gone.
+ * A business that chose the workflow but has no webhook address yet sends through the API.
+ */
+export function businessEmailSender(
+  own: BusinessEmailSettings | undefined,
+  readEnv: (name: string) => string | undefined,
+  onFallback: (detail: string) => void = () => {},
+): EmailSender {
+  const api = (): Transport => apiTransport(votelConfigFor(own, readEnv))
+  const workflow = own?.workflowUrl ? workflowTransport(own.workflowUrl) : undefined
+  if (own?.route === 'workflow' && workflow) {
+    let fallback: Transport | undefined
+    try {
+      fallback = api()
+    } catch {
+      fallback = undefined
+    }
+    return senderOver(routed(workflow, fallback, onFallback))
+  }
+  if (own?.route === 'workflow') onFallback('The email route is the workflow, but its webhook address is not set.')
+  return senderOver(routed(api(), workflow, onFallback))
+}
+
 const OWN_SETTINGS_KEPT_MS = 5 * 60_000
 
 /**
  * One sender per business, each with that business's own settings, read once and kept for five
- * minutes so a batch of messages does not read the key again for each one.
+ * minutes so a batch of messages does not read the key again for each one. `onFallback` hears when
+ * a business's email went the other way, with the business and why.
  */
 export function createBusinessEmailSenders(
   loadOwn: (businessId: string) => Promise<BusinessEmailSettings | undefined>,
   readEnv: (name: string) => string | undefined,
   now: () => number = Date.now,
+  onFallback: (businessId: string, detail: string) => void = () => {},
 ): { forBusiness(businessId: string): Promise<EmailSender> } {
   const kept = new Map<string, { sender: EmailSender; until: number }>()
   return {
     async forBusiness(businessId) {
       const known = kept.get(businessId)
       if (known && known.until > now()) return known.sender
-      const sender = createVotelEmailSender(votelConfigFor(await loadOwn(businessId), readEnv))
+      const sender = businessEmailSender(await loadOwn(businessId), readEnv, (detail) => onFallback(businessId, detail))
       kept.set(businessId, { sender, until: now() + OWN_SETTINGS_KEPT_MS })
       return sender
     },

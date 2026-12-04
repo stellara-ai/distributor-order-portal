@@ -6,24 +6,55 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { channelSwitchesOf, type ChannelSwitches, channelValuesFrom } from '../core/settings.ts'
-import type { BusinessEmailSettings } from './emailSender.ts'
+import { type BusinessEmailSettings, createBusinessEmailSenders } from './emailSender.ts'
 
 const row = z
-  .object({ email_from_address: z.string().nullable(), email_from_name: z.string().nullable(), reply_to: z.string().nullable() })
+  .object({
+    email_from_address: z.string().nullable(),
+    email_from_name: z.string().nullable(),
+    reply_to: z.string().nullable(),
+    // Votel's settings; only the email route is read here, and anything but 'workflow' is the API.
+    provider_settings: z.object({ email_route: z.enum(['api', 'workflow']).catch('api') }).catch({ email_route: 'api' }),
+  })
   .nullable()
 
-/** A business's email settings, its own key included; undefined when it has none of its own. */
+const secret = (result: { data: unknown }) => (typeof result.data === 'string' ? result.data : null)
+
+/** A business's email settings, its own keys included; undefined when it has none of its own. */
 export async function loadBusinessEmail(asServer: SupabaseClient, businessId: string): Promise<BusinessEmailSettings | undefined> {
-  const [settings, key] = await Promise.all([
-    asServer.from('business_messaging').select('email_from_address, email_from_name, reply_to').eq('business_id', businessId).maybeSingle(),
+  const [settings, key, webhook] = await Promise.all([
+    asServer.from('business_messaging').select('email_from_address, email_from_name, reply_to, provider_settings').eq('business_id', businessId).maybeSingle(),
     asServer.rpc('business_secret', { p_business: businessId, p_kind: 'votel_api_key' }),
+    asServer.rpc('business_secret', { p_business: businessId, p_kind: 'votel_email_webhook' }),
   ])
   if (settings.error) throw new Error(`Reading the business's messaging failed: ${settings.error.code}`)
   if (key.error) throw new Error(`Reading the business's key failed: ${key.error.code}`)
+  if (webhook.error) throw new Error(`Reading the business's email webhook failed: ${webhook.error.code}`)
   const own = row.parse(settings.data)
-  const apiKey = typeof key.data === 'string' ? key.data : null
-  if (!own && !apiKey) return undefined
-  return { apiKey, fromEmail: own?.email_from_address, fromName: own?.email_from_name, replyTo: own?.reply_to }
+  const apiKey = secret(key)
+  const workflowUrl = secret(webhook)
+  if (!own && !apiKey && !workflowUrl) return undefined
+  return {
+    apiKey,
+    fromEmail: own?.email_from_address,
+    fromName: own?.email_from_name,
+    replyTo: own?.reply_to,
+    route: own?.provider_settings.email_route,
+    workflowUrl,
+  }
+}
+
+/**
+ * Every business's email sender, as the functions use them. When a business's email had to go the
+ * other way, its messaging is marked for attention, with why, so Stellara sees it.
+ */
+export function businessEmailSenders(asServer: SupabaseClient, readEnv: (name: string) => string | undefined) {
+  return createBusinessEmailSenders((businessId) => loadBusinessEmail(asServer, businessId), readEnv, Date.now, (businessId, detail) => {
+    console.warn(`email: business ${businessId} sent the other way: ${detail}`)
+    void asServer.rpc('record_messaging_health', { p_business: businessId, p_health: 'needs_attention', p_detail: `Email sent the other way: ${detail}` }).then(({ error }) => {
+      if (error) console.error(`email: could not mark the business for attention: ${error.code}`)
+    })
+  })
 }
 
 const memberships = z.array(z.object({ business_id: z.string() }))

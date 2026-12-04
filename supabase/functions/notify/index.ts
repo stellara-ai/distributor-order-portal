@@ -1,8 +1,7 @@
 /** The notification worker. Only the database's clock may call it, with the secret the database made. */
 import { createClient } from '@supabase/supabase-js'
 
-import { createBusinessEmailSenders } from '../_shared/adapters/emailSender.ts'
-import { loadAppHost, loadBusinessEmail } from '../_shared/adapters/messagingStore.ts'
+import { businessEmailSenders, loadAppHost } from '../_shared/adapters/messagingStore.ts'
 import { createNotifyStore } from '../_shared/adapters/notifyStore.ts'
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
 import { emailWords } from '../_shared/core/notificationWords.ts'
@@ -23,7 +22,7 @@ Deno.serve(async (request) => {
     if (known !== true) return new Response(null, { status: 401 })
 
     // Each business's emails go out with its own sender and key, else the project's.
-    const emails = createBusinessEmailSenders((businessId) => loadBusinessEmail(asServer, businessId), (name) => Deno.env.get(name))
+    const emails = businessEmailSenders(asServer, (name) => Deno.env.get(name))
     // App alerts, once the app's alert keys are set (scripts/set-push-keys.sh). Signed for the business's own address.
     const publicKey = Deno.env.get('PUSH_PUBLIC_KEY')
     const privateKey = Deno.env.get('PUSH_PRIVATE_KEY')

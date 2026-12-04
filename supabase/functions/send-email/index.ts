@@ -6,8 +6,8 @@
 import { createClient } from '@supabase/supabase-js'
 import { Webhook } from 'npm:standardwebhooks@1.0.0'
 
-import { createBusinessEmailSenders, createEmailSender, EmailSendError, type EmailSender } from '../_shared/adapters/emailSender.ts'
-import { businessOfPerson, loadBusinessEmail } from '../_shared/adapters/messagingStore.ts'
+import { createEmailSender, EmailSendError, type EmailSender } from '../_shared/adapters/emailSender.ts'
+import { businessEmailSenders, businessOfPerson } from '../_shared/adapters/messagingStore.ts'
 import { projectKey } from '../_shared/server.ts'
 
 interface HookPayload {
@@ -28,7 +28,7 @@ async function senderFor(userId: string): Promise<EmailSender> {
     if (!url) throw new Error('SUPABASE_URL is not set')
     const asServer = createClient(url, projectKey('SUPABASE_SECRET_KEYS', 'SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false, autoRefreshToken: false } })
     const business = await businessOfPerson(asServer, userId)
-    if (business) return await createBusinessEmailSenders((id) => loadBusinessEmail(asServer, id), readEnv).forBusiness(business)
+    if (business) return await businessEmailSenders(asServer, readEnv).forBusiness(business)
   } catch (error) {
     console.error(`send-email: using the project's sender: ${error instanceof Error ? error.message : 'unknown'}`)
   }
