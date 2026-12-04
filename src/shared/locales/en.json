@@ -1543,5 +1543,22 @@
       "productChip": "Product: {product}",
       "sentByChip": "Sent by {name}"
     }
+  },
+  "views": {
+    "saveView": "Save view",
+    "editView": "Edit view",
+    "saveTitle": "Save this view",
+    "editTitle": "Edit view",
+    "name": "Name",
+    "shared": "Shared with the office",
+    "sharedHint": "Everyone in the office sees it. Only you can change it.",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Delete view",
+    "needName": "Give it a name.",
+    "nameTaken": "You already have a view with that name.",
+    "tooMany": "You have 30 views. Delete one first.",
+    "offline": "Not saved. Check the connection and try again.",
+    "failed": "Not saved. Try again."
   }
 }

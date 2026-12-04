@@ -1543,5 +1543,22 @@
       "productChip": "Producto: {product}",
       "sentByChip": "Enviado por {name}"
     }
+  },
+  "views": {
+    "saveView": "Guardar vista",
+    "editView": "Editar vista",
+    "saveTitle": "Guardar esta vista",
+    "editTitle": "Editar vista",
+    "name": "Nombre",
+    "shared": "Compartida con la oficina",
+    "sharedHint": "Toda la oficina la ve. Solo usted la cambia.",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "remove": "Eliminar vista",
+    "needName": "Póngale un nombre.",
+    "nameTaken": "Ya tiene una vista con ese nombre.",
+    "tooMany": "Tiene 30 vistas. Elimine una primero.",
+    "offline": "No se guardó. Revise la conexión e intente de nuevo.",
+    "failed": "No se guardó. Intente de nuevo."
   }
 }

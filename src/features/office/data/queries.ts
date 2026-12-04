@@ -15,6 +15,7 @@ import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { ClientChange } from '../model/clients'
 import type { RoleChange } from '../model/roles'
 import type { RouteChange } from '../model/routes'
+import type { SavedViewChange } from '../model/savedViews'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
@@ -61,6 +62,32 @@ export function useInvoiceExport() {
     mutationFn: ({ kind, search, today, words }: { kind: 'sheet' | 'pdfs'; search: OrderSearch; today: IsoDate; words: ExportHeadings }) => source.exportInvoices(kind, search, today, words),
     retry: 0,
     onError: (error) => console.error('Exporting the invoices failed', error),
+  })
+}
+
+/** The person's saved views and those shared with the office, by name. */
+export function useSavedViewsQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'views'], queryFn: () => source.listSavedViews() })
+}
+
+/** Keeps a view, new or changed; the list is read again either way. */
+export function useSaveView() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (view: SavedViewChange) => source.saveView(view),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'views'] }),
+  })
+}
+
+/** Takes away one of the person's own views. */
+export function useRemoveView() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => source.removeView(id),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'views'] }),
   })
 }
 

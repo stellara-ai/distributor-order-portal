@@ -24,6 +24,7 @@ import type { OfficeSource } from '../data/source'
 import type { ClientChange, ClientDetail } from '../model/clients'
 import type { RoleChange } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
+import type { SavedView, SavedViewChange } from '../model/savedViews'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
 import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
@@ -430,6 +431,16 @@ export function createOfficePrototypeSource(
     settings = current.business
   }
 
+  // Saved views for this tab: all the demo person's own, by name; a name once, whatever its case.
+  let savedViews: SavedView[] = []
+  function saveView(view: SavedViewChange) {
+    const name = view.name.trim()
+    const others = savedViews.filter((item) => item.id !== view.id)
+    if (others.some((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new RefusedError('in_use')
+    if (others.length === savedViews.length && savedViews.length >= 30) throw new RefusedError('too_many')
+    savedViews = [...others, { ...view, name, mine: true }].sort((a, b) => a.name.localeCompare(b.name))
+  }
+
   async function call<T>(work: () => T, ms?: number): Promise<T> {
     await pause(ms)
     if (options.isOffline()) throw new PrototypeNetworkError()
@@ -475,6 +486,9 @@ export function createOfficePrototypeSource(
         found.sort((a, b) => (search.descending ? -1 : 1) * key(a).localeCompare(key(b)) || b.sentAt.localeCompare(a.sentAt))
         return { orders: found.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE), matches: found.length }
       }),
+    listSavedViews: () => call(() => savedViews),
+    saveView: (view) => call(() => saveView(view), 400),
+    removeView: (id) => call(() => void (savedViews = savedViews.filter((item) => item.id !== id)), 400),
     // The demo's orders change only here, and it says so itself.
     listenForOrders: () => () => undefined,
     confirmOrder: (reference, revision) => call(() => confirm(reference, revision), 500),

@@ -21,6 +21,7 @@ import type { Printer, PrintProblem } from '../model/printing'
 import type { ClientChange, ClientDetail, ClientSummary } from '../model/clients'
 import type { RoleChange, RoleEntry } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
+import type { SavedView, SavedViewChange } from '../model/savedViews'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -38,6 +39,12 @@ export interface OfficeSource {
   searchOrders(search: OrderSearch, today: IsoDate, page: number): Promise<{ orders: OfficeOrder[]; matches: number }>
   /** Saves the invoices of the orders a search finds: a spreadsheet, or their PDFs in a ZIP. Gives how many it holds (none: nothing saved). */
   exportInvoices(kind: 'sheet' | 'pdfs', search: OrderSearch, today: IsoDate, words: ExportHeadings): Promise<number>
+  /** The person's saved views and those shared with the office, by name. */
+  listSavedViews(): Promise<SavedView[]>
+  /** Keeps a view, new or changed. Refused when the name is taken (`in_use`) or the person has 30 (`too_many`). Safe to call again: the id is made here. */
+  saveView(view: SavedViewChange): Promise<void>
+  /** Takes away one of the person's own views. Safe to call again. */
+  removeView(id: string): Promise<void>
   /** Calls `changed` when an order may have been added or changed. Gives the way to stop. */
   listenForOrders(changed: () => void): () => void
   /** Confirms a sent order as the office saw it: refused when it changed since, when nothing on it has a price, or while the kitchen asks to cancel it. Safe to call again: a confirmed order stays confirmed. */

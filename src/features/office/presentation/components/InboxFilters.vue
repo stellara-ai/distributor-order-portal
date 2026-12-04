@@ -12,9 +12,12 @@ import { filterOrders, type InboxFilter, inboxFilters, isLate } from './inbox'
  * in red, how many of its orders are late, so they are seen without opening it.
  * One row: on a phone it scrolls sideways when the four do not fit (the chosen one always in
  * view); where there is room, the chosen choice is a pill that slides to the one clicked.
+ * The office's saved views follow the four, by name and without a count; one chosen, none of the
+ * four is.
  */
-const props = defineProps<{ orders: OfficeOrder[]; today: IsoDate | undefined }>()
+const props = defineProps<{ orders: OfficeOrder[]; today: IsoDate | undefined; saved?: readonly { id: string; name: string }[]; savedChosen?: string }>()
 const filter = defineModel<InboxFilter>({ required: true })
+const emit = defineEmits<{ openSaved: [id: string]; leaveSaved: [] }>()
 
 const { t } = useI18n()
 
@@ -29,6 +32,9 @@ function label(choice: InboxFilter): string {
   return t('office.filters.all')
 }
 
+const on = 'text-ink @max-[36rem]/app:bg-thumb @max-[36rem]/app:shadow-chosen'
+const off = 'text-muted hover:text-ink active:bg-tap'
+
 const track = useTemplateRef<HTMLElement>('track')
 const pill = ref({ left: 0, width: 0 })
 /** Only a click slides it: a key, or a count that changes a width, moves it at once. */
@@ -41,7 +47,13 @@ function place() {
 
 function choose(choice: InboxFilter, event: MouseEvent) {
   slides.value = event.detail > 0
-  filter.value = choice
+  // The view already picked, from a saved view on it (All): the saved view's search is let go.
+  if (props.savedChosen && choice === filter.value) emit('leaveSaved')
+  else filter.value = choice
+}
+function chooseSaved(id: string, event: MouseEvent) {
+  slides.value = event.detail > 0
+  emit('openSaved', id)
 }
 
 /** The chosen choice stays in view in a row that scrolls. */
@@ -55,13 +67,20 @@ function showChosen() {
   })
 }
 
-watch(filter, async () => {
+let observer: ResizeObserver | undefined
+// The choices' own widths change with their counts, the language and the text size; saved views come later.
+const observeChoices = () => {
+  observer?.disconnect()
+  for (const choice of track.value?.querySelectorAll('button') ?? []) observer?.observe(choice)
+}
+
+watch([filter, () => props.savedChosen, () => props.saved?.map(({ id, name }) => `${id}:${name}`).join('|')], async () => {
   await nextTick()
+  observeChoices()
   place()
   showChosen()
 })
 
-let observer: ResizeObserver | undefined
 onMounted(() => {
   place()
   showChosen()
@@ -70,8 +89,7 @@ onMounted(() => {
     place()
     showChosen()
   })
-  // The choices' own widths change with their counts, the language and the text size.
-  for (const choice of track.value?.querySelectorAll('button') ?? []) observer.observe(choice)
+  observeChoices()
 })
 onBeforeUnmount(() => observer?.disconnect())
 </script>
@@ -94,8 +112,8 @@ onBeforeUnmount(() => observer?.disconnect())
       :key="choice"
       type="button"
       class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] font-semibold whitespace-nowrap @min-[36rem]/app:px-3"
-      :class="filter === choice ? 'text-ink @max-[36rem]/app:bg-thumb @max-[36rem]/app:shadow-chosen' : 'text-muted hover:text-ink active:bg-tap'"
-      :aria-pressed="filter === choice"
+      :class="filter === choice && !savedChosen ? on : off"
+      :aria-pressed="filter === choice && !savedChosen"
       @click="choose(choice, $event)"
     >
       <span>{{ label(choice) }}</span>
@@ -103,6 +121,17 @@ onBeforeUnmount(() => observer?.disconnect())
       <span v-if="choice === 'needsLook' && lateCount() > 0" class="tabular rounded-lg text-xs leading-5 font-semibold text-problem hc:bg-problem-tint hc:px-1.5">
         {{ t('office.filters.late', lateCount()) }}
       </span>
+    </button>
+    <button
+      v-for="view in saved ?? []"
+      :key="view.id"
+      type="button"
+      class="pressable relative flex min-h-11 max-w-[12rem] shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
+      :class="savedChosen === view.id ? on : off"
+      :aria-pressed="savedChosen === view.id"
+      @click="chooseSaved(view.id, $event)"
+    >
+      <span class="truncate">{{ view.name }}</span>
     </button>
   </div>
 </template>

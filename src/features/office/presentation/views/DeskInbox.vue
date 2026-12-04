@@ -22,6 +22,7 @@ import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
 import DeskFindBar from '../components/DeskFindBar.vue'
+import SaveViewSheet from '../components/SaveViewSheet.vue'
 import FindChips from '@/shared/FindChips.vue'
 import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
 import MoreFilters from '../components/MoreFilters.vue'
@@ -35,6 +36,7 @@ import { useInvoiceCorrection } from './useInvoiceCorrection'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
+import { useSavedViews } from './useSavedViews'
 
 /**
  * The desk: the order table beside the open order. Opens sorted by the order of
@@ -67,6 +69,20 @@ const sort = ref<Sort>({ key: 'work', direction: 'asc' })
 // All finds any order on the server, a page at a time; the other views are the day's work.
 const finder = useOrderFinder(() => office.today.value)
 const filterSheet = useTemplateRef('filterSheet')
+
+// Saved views: after the four, the person's own and the shared ones; the search on screen can be kept as one.
+const savedViews = useSavedViews(() => finder.search.value)
+const viewSheet = useTemplateRef('viewSheet')
+const viewAction = computed(() => {
+  const chosen = savedViews.chosen.value
+  if (chosen) return chosen.mine ? 'edit' : undefined
+  return finder.asking.value ? 'save' : undefined
+})
+function openViewSheet() {
+  const chosen = savedViews.chosen.value
+  savedViews.clearError()
+  viewSheet.value?.open(chosen?.mine ? chosen : undefined)
+}
 const exportSheet = useTemplateRef('exportSheet')
 const searching = computed(() => filter.value === 'all')
 const workView = computed(() =>
@@ -277,13 +293,13 @@ const photos = useLinePhotos()
         <!-- One line, so the rows keep the height. Where it has no room, the title stays in the bar and the search goes. -->
         <div class="flex items-center gap-x-6 gap-y-2 pb-3 max-wide:flex-wrap">
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
-          <InboxFilters class="shrink-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
-          <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
+          <InboxFilters class="min-w-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @update:model-value="pick" @open-saved="savedViews.open" @leave-saved="finder.clearAll" />
+          <div class="ml-auto flex min-w-64 flex-1 items-center justify-end gap-2">
             <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :suggest="finder.suggest" :filters="finder.filterCount.value" :exportable="searching && office.may.value.invoice" @pick="finder.pick" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
           </div>
         </div>
 
-        <FindChips v-if="searching" class="pb-3" :words="finder.search.value.words" :chips="finder.chips.value" :matches="finder.matches.value" :sort-line="finder.sortLine.value" @change="finder.setSearch" @clear-words="finder.setWords('')" />
+        <FindChips v-if="searching" class="pb-3" :words="finder.search.value.words" :chips="finder.chips.value" :matches="finder.matches.value" :sort-line="finder.sortLine.value" :view="viewAction" @view="openViewSheet" @change="finder.setSearch" @clear-words="finder.setWords('')" />
         <div ref="tableArea" class="scroll-fade -mr-(--scroll-lane) min-h-0 flex-1 overflow-x-auto overflow-y-scroll overscroll-contain pb-6">
           <AsyncRegion :region="office.region.value" shape="rows" @retry="office.retry">
           <!-- An empty Ready view points to what is left, rather than looking finished. -->
@@ -394,6 +410,13 @@ const photos = useLinePhotos()
         </div>
       </aside>
     </div>
+    <SaveViewSheet
+      ref="viewSheet"
+      :busy="savedViews.busy.value"
+      :error="savedViews.error.value"
+      @save="(change) => savedViews.save(change, () => viewSheet?.close())"
+      @remove="(id) => savedViews.remove(id, () => viewSheet?.close())"
+    />
     <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch">
       <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>

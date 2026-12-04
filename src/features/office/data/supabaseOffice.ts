@@ -26,6 +26,7 @@ import type { OfficeOrder } from '../model'
 import { exportInvoicePdfs, exportInvoiceSheet } from './invoiceExport'
 import type { OfficeSource } from './source'
 import { searchArgs } from './searchArgs'
+import type { SavedView } from '../model/savedViews'
 
 const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
@@ -98,6 +99,7 @@ const photoRequestRows = z.array(
 )
 const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), channels: z.array(z.enum(personChannels)), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
+const savedViewRows = z.array(z.object({ id: z.string(), name: z.string(), search: z.record(z.string(), z.string()), shared: z.boolean(), user_id: z.string() }))
 const settingsAnswer = z.object({
   editor: z.enum(['admin', 'platform']),
   values: z.record(z.string(), z.unknown()),
@@ -275,6 +277,19 @@ export function createSupabaseOffice(): OfficeSource {
     async changeMember({ channels, ...change }) {
       await callUseCase('settings', 'changeMember', change)
       if (!change.remove && channels) await callUseCase('settings', 'setPersonChannels', { id: change.id, channels })
+    },
+    async listSavedViews(): Promise<SavedView[]> {
+      const { data: session } = await api().auth.getSession()
+      const me = session.session?.user.id
+      const { data, error } = await api().from('saved_views').select('id, name, search, shared, user_id').order('name')
+      if (error) throw new Error(`Reading the saved views failed: ${error.code}`)
+      return savedViewRows.parse(data).map(({ user_id: owner, ...view }) => ({ ...view, mine: owner === me }))
+    },
+    async saveView(view) {
+      await callUseCase('orders', 'saveView', view)
+    },
+    async removeView(id) {
+      await callUseCase('orders', 'removeView', { id })
     },
     listPrinterEntries: async () => printerEntries.parse(await callUseCase('settings', 'listPrinters', {})),
     async savePrinter(printer) {
