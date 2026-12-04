@@ -43,8 +43,8 @@ export interface OrderSearch {
 }
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
-/** An order or invoice number: digits, or an invoice's client prefix and digits ("HOS-1070"). */
-const numberShape = /^([A-Za-z0-9]{1,8}-)?[0-9]{1,15}$/
+/** An invoice number: digits, with a client's prefix ("HOS-1070") or an imported number's suffix ("303072-B"). */
+const numberShape = /^(?=[^\s]{1,24}$)(?=.*\d)[A-Za-z0-9]+(-[A-Za-z0-9]+)*$/
 const id = z.uuid()
 const one = (value: unknown) => (Array.isArray(value) ? value[0] : value)
 

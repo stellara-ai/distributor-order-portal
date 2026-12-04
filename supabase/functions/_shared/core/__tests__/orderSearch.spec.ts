@@ -133,6 +133,8 @@ describe('explicit search: what typing suggests', () => {
   it('offers a prefixed invoice number only as an invoice', () => {
     expect(suggestionsFor('hos-1070', names).map((item) => item.kind)).toEqual(['invoice', 'words'])
     expect(suggestionsFor('hos-1070', names)[0]).toEqual({ kind: 'invoice', number: 'HOS-1070' })
+    expect(suggestionsFor('303072-b', names)[0]).toEqual({ kind: 'invoice', number: '303072-B' })
+    expect(suggestionsFor('cafe', names).some((item) => item.kind === 'invoice')).toBe(false)
   })
 
   it('offers clients and locations by name, accents and case aside, names starting with it first', () => {
