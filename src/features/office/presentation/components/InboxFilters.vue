@@ -166,17 +166,17 @@ onBeforeUnmount(() => observer?.disconnect())
     </div>
     <button
       type="button"
-      class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
+      class="pressable relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-2.5 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
       :class="off"
       aria-haspopup="dialog"
       @click="emit('views')"
     >
-      <span>{{ t('views.menu') }}</span>
+      <span class="sr-only">{{ t('views.menu') }}</span>
       <span v-if="offBar > 0" class="tabular rounded-lg text-center text-xs leading-5 font-semibold text-muted hc:min-w-5 hc:bg-tap hc:px-1.5 hc:text-ink">{{ offBar }}</span>
       <span v-if="lateOnViews > 0" class="tabular rounded-lg text-xs leading-5 font-semibold text-problem hc:bg-problem-tint hc:px-1.5">
         {{ t('office.filters.late', lateOnViews) }}
       </span>
-      <AppIcon name="chevron-down" :size="16" class="-mr-1 text-muted" />
+      <AppIcon name="chevron-down" :size="20" class="text-muted" />
     </button>
   </div>
 </template>
