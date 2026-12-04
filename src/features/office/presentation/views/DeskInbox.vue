@@ -15,7 +15,6 @@ import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import ExportSheet from '../components/ExportSheet.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import { filterIn, filterOrders, type InboxFilter, isLate, isReady, needsPrice, type Sort, type SortKey, sortOrders } from '../components/inbox'
-import KeyboardHelp from '../components/KeyboardHelp.vue'
 import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
@@ -279,7 +278,6 @@ const photos = useLinePhotos()
           <InboxFilters class="shrink-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
           <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
             <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :words="finder.search.value.words" :filters="finder.chips.value.length" :exportable="searching && office.may.value.invoice" @words="finder.setWords" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
-            <KeyboardHelp />
           </div>
         </div>
 

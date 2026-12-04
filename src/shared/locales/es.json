@@ -471,15 +471,6 @@
     "chef": {
       "note": "Nota"
     },
-    "keyboard": {
-      "title": "Atajos de teclado",
-      "move": "Recorrer pedidos o líneas",
-      "lines": "Entrar en las líneas",
-      "back": "Volver a la lista",
-      "enter": "Facturar, abrir una línea o ir a lo que hay que revisar",
-      "undo": "Deshacer la última factura",
-      "help": "Ver esta lista"
-    },
     "day": {
       "late": "Era para el {day} y no se facturó. ¿Se entregó o cambia de día?",
       "moved": "La oficina cambió el día. Era {day}.",

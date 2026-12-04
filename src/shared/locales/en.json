@@ -471,15 +471,6 @@
     "chef": {
       "note": "Note"
     },
-    "keyboard": {
-      "title": "Keyboard shortcuts",
-      "move": "Move between orders or lines",
-      "lines": "Go into the order’s lines",
-      "back": "Go back to the list",
-      "enter": "Invoice, open a line, or go to what needs review",
-      "undo": "Undo the last invoice",
-      "help": "Show this list"
-    },
     "day": {
       "late": "Due {day} and not invoiced. Was it delivered, or does it move to another day?",
       "moved": "The office changed the day. It was {day}.",
