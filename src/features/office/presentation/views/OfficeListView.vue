@@ -134,7 +134,7 @@ const readyRows = computed(() => swipe.rows.value.get('ready') ?? [])
 const title = computed(() =>
   ({ ready: t('office.filters.ready'), needsLook: t('office.filters.needsLook'), confirmed: t('office.filters.confirmed'), all: t('office.allOrders') })[filter.value],
 )
-const icon = 'pressable relative flex size-11 items-center justify-center rounded-full text-ink active:bg-tap'
+const icon = 'pressable relative flex size-11 items-center justify-center rounded-full active:bg-bar-press'
 </script>
 
 <template>
