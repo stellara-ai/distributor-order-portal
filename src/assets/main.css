@@ -1092,3 +1092,19 @@ dialog[open].ui-menu-dropdown {
 .ui-bottom-toolbar [data-word] > span:first-child {
   width: 1.75rem;
 }
+
+/*
+ * Too many for their words (a small phone with large text): icons alone, each still 44 points, in
+ * points rather than rem so a larger text size does not push them off the screen again.
+ */
+.ui-bottom-toolbar [data-crowded] [data-word] {
+  flex-direction: row;
+  gap: 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0;
+}
+
+.ui-bottom-toolbar [data-crowded] [data-word]::after {
+  content: none;
+}

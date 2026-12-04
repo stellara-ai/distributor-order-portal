@@ -3,6 +3,7 @@ import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { useBottomChrome } from './bottomChrome'
+import { useToolbarWords } from './toolbarWords'
 
 /**
  * A screen's tools at the bottom of a phone, under the thumb: the buttons the top bar would hold
@@ -16,6 +17,9 @@ const props = defineProps<{
 }>()
 const bar = useTemplateRef('bar')
 if (!props.embedded) useBottomChrome(bar)
+// The words under the icons, while they all fit.
+const row = useTemplateRef('row')
+useToolbarWords(row)
 const { t } = useI18n()
 </script>
 
@@ -27,7 +31,7 @@ const { t } = useI18n()
     class="ui-bottom-toolbar border-t border-line pb-[env(safe-area-inset-bottom,0px)] hc:border-t-2 hc:border-ink"
     :class="embedded ? '' : 'sticky inset-x-0 bottom-0 z-20'"
   >
-    <div class="mx-auto flex min-h-14 max-w-2xl items-center justify-around px-2">
+    <div ref="row" class="mx-auto flex min-h-14 max-w-2xl items-center justify-around px-2">
       <slot />
     </div>
   </div>
