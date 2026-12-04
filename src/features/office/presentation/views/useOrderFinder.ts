@@ -12,14 +12,18 @@ import type { OfficeOrder } from '../../model'
  * the view and the order last opened), its pages as one list, how many match, each filter on as a
  * chip, and the clients, locations and routes to filter by. Shared by the phone's list and the desk.
  */
-export function useOrderFinder(today: () => string | undefined) {
+/**
+ * `base`: the saved view open, if one is: its own filters are its base, not shown as chips nor counted,
+ * and said once in words (`baseLine`); only what is added or changed on top shows.
+ */
+export function useOrderFinder(today: () => string | undefined, base: () => OrderSearch | undefined = () => undefined) {
   const route = useRoute()
   const router = useRouter()
   const { t } = useI18n()
   const format = useFormat()
 
-  /** What the address holds besides the search: the view, and the order last opened. */
-  const kept = () => Object.fromEntries(Object.entries(route.query).filter(([key]) => key === 'view' || key === 'order'))
+  /** What the address holds besides the search: the view, the saved view open, and the order last opened. */
+  const kept = () => Object.fromEntries(Object.entries(route.query).filter(([key]) => key === 'view' || key === 'order' || key === 'saved'))
   const search = computed(() => searchFrom(route.query))
   /** A search from any view lands on All, where finding happens. */
   function setSearch(next: OrderSearch) {
@@ -31,7 +35,14 @@ export function useOrderFinder(today: () => string | undefined) {
     else delete next.words
     setSearch(next)
   }
-  const clearAll = () => setSearch({ statuses: [], sort: 'delivery', descending: true })
+  const plain: OrderSearch = { statuses: [], sort: 'delivery', descending: true }
+  /** Leaves the saved view open, if any, for All with nothing asked. */
+  function leave() {
+    const order = typeof route.query.order === 'string' ? { order: route.query.order } : {}
+    void router.replace({ query: { ...order, view: 'all' } })
+  }
+  /** Takes off what was asked: in a saved view, back to the view as it is kept; else nothing asked. */
+  const clearAll = () => setSearch(base() ?? plain)
 
   const found = useOrderSearch(() => search.value, today)
   const orders = computed<OfficeOrder[]>(() => found.data.value?.pages.flatMap((page) => page.orders) ?? [])
@@ -67,9 +78,8 @@ export function useOrderFinder(today: () => string | undefined) {
     changed: () => t('office.flags.changed'),
   }
 
-  /** Each filter on, said in words, with the search it leaves when taken off. */
-  const chips = computed(() => {
-    const now = search.value
+  /** Each filter on in a search, said in words, with the search it leaves when taken off. */
+  function chipsOf(now: OrderSearch) {
     const without = (change: (next: OrderSearch) => void) => {
       const next: OrderSearch = { ...now, statuses: [...now.statuses] }
       change(next)
@@ -104,6 +114,24 @@ export function useOrderFinder(today: () => string | undefined) {
     if (now.sentBy) list.push({ label: t('find.more.sentByChip', { name: now.sentBy }), without: without((next) => delete next.sentBy) })
     for (const item of now.has ?? []) list.push({ label: hasWords[item](), without: without((next) => (next.has = (next.has ?? []).filter((other) => other !== item))) })
     return list
+  }
+  /** The view's own filters, said once: "Coral Gables Hospital, Invoiced: Last month". */
+  const baseLine = computed(() => {
+    const view = base()
+    return view ? chipsOf(view).map((chip) => chip.label).join(', ') : undefined
+  })
+  /** Only what is asked beyond the saved view open, if one is. */
+  const chips = computed(() => {
+    const view = base()
+    const own = new Set(view ? chipsOf(view).map((chip) => chip.label) : [])
+    return chipsOf(search.value).filter((chip) => !own.has(chip.label))
+  })
+  /** The saved view open was added to or changed: its search here is not the one kept. */
+  const changed = computed(() => {
+    const view = base()
+    if (!view) return false
+    const [now, was] = [queryOf(search.value), queryOf(view)]
+    return Object.keys({ ...now, ...was }).some((key) => now[key] !== was[key])
   })
 
   /** How many filters are on, for the Filters badge: the numbers picked are a search, as the words are. */
@@ -114,8 +142,8 @@ export function useOrderFinder(today: () => string | undefined) {
   /** The search with a suggestion picked; from any view, it lands on All. */
   const pick = (picked: Suggestion) => setSearch(withSuggestion(search.value, picked))
 
-  /** Something is asked: words or a filter. */
-  const asking = computed(() => Boolean(search.value.words) || chips.value.length > 0)
+  /** Something is asked: words or a filter, a saved view's own included. */
+  const asking = computed(() => Boolean(search.value.words) || chipsOf(search.value).length > 0)
   /** "Delivery day, newest first". */
   const sortLine = computed(() => {
     const { sort, descending } = search.value
@@ -133,5 +161,5 @@ export function useOrderFinder(today: () => string | undefined) {
     return () => watcher.disconnect()
   }
 
-  return { hasWords, suggest, pick, filterCount, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
+  return { hasWords, suggest, pick, filterCount, search, setSearch, setWords, clearAll, leave, baseLine, changed, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
 }

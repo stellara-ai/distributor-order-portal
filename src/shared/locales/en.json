@@ -1612,6 +1612,7 @@
   },
   "views": {
     "saveView": "Save view",
+    "updateView": "Update view",
     "editView": "Edit view",
     "saveTitle": "Save this view",
     "editTitle": "Edit view",

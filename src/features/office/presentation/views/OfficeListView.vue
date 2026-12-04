@@ -3,7 +3,7 @@ import { computed, nextTick, onScopeDispose, ref, useTemplateRef, watch } from '
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { queryOf } from '@core/orderSearch'
+import { queryOf, searchFrom } from '@core/orderSearch'
 import BarTools, { type BarTool } from '@/shared/BarTools.vue'
 import type { AppLocale } from '@/shared/i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -25,6 +25,7 @@ import OfficeLayout from './OfficeLayout.vue'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
 import { useSavedViews } from './useSavedViews'
+import { useViewActions } from './useViewActions'
 import { useExporting } from './useExporting'
 import { useViewPages } from './useViewPages'
 
@@ -72,7 +73,7 @@ watch(
   { immediate: true },
 )
 
-const finder = useOrderFinder(() => office.today.value)
+const finder = useOrderFinder(() => office.today.value, () => (savedViews.chosen.value ? searchFrom(savedViews.chosen.value.search) : undefined))
 const filterSheet = useTemplateRef('filterSheet')
 
 // Saved views: the person's bar on the row, every view in the Views menu; the search on screen can be kept as one.
@@ -81,23 +82,7 @@ const viewSheet = useTemplateRef('viewSheet')
 const viewsMenu = useTemplateRef('viewsMenu')
 const openFromMenu = (key: string) => savedViews.openKey(key, (view) => (filter.value = view))
 /** Changing one of the person's own views, from the menu: the menu goes, the view's sheet comes. */
-function editFromMenu(id: string) {
-  const view = savedViews.views.value.find((item) => item.id === id)
-  if (!view) return
-  viewsMenu.value?.close()
-  savedViews.clearError()
-  viewSheet.value?.open(view)
-}
-const viewAction = computed(() => {
-  const chosen = savedViews.chosen.value
-  if (chosen) return chosen.mine ? 'edit' : undefined
-  return finder.asking.value ? 'save' : undefined
-})
-function openViewSheet() {
-  const chosen = savedViews.chosen.value
-  savedViews.clearError()
-  viewSheet.value?.open(chosen?.mine ? chosen : undefined)
-}
+const { viewAction, openViewSheet, editFromMenu, mayUpdate, update: updateView, updateError } = useViewActions(savedViews, finder, () => viewSheet.value, () => viewsMenu.value)
 const findDrawer = useTemplateRef('findDrawer')
 const exportSheet = useTemplateRef('exportSheet')
 // Export on every view: what its search finds, or the orders it lists.
@@ -153,7 +138,7 @@ function pickTool(key: string) {
       <BarTools :tools="listTools" :title="title" @use="pickTool" />
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
-      <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" :drag="swipe.drag.value" />
+      <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.leave" @views="viewsMenu?.open()" :drag="swipe.drag.value" />
       <FindChips
         v-if="searching"
         class="mt-3"
@@ -162,6 +147,11 @@ function pickTool(key: string) {
         :matches="finder.matches.value"
         :sort-line="sortWords"
         :view="viewAction"
+        :base="finder.baseLine.value"
+        :update="mayUpdate"
+        :update-error="updateError"
+        :updating="savedViews.busy.value"
+        @update="updateView"
         @view="openViewSheet"
         @change="search"
         @clear-words="setWords('')"

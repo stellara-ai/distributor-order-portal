@@ -43,7 +43,7 @@ export function useViewPages(
     landing = key
     if (isBuiltInView(key)) filter.value = key
     else if (key !== 'all') savedViews.open(key)
-    else if (savedViews.chosen.value) finder.clearAll()
+    else if (savedViews.chosen.value) finder.leave()
     else filter.value = 'all'
     // In case the view never opens: the pill goes back to the one open.
     setTimeout(landed, 1000)

@@ -1612,6 +1612,7 @@
   },
   "views": {
     "saveView": "Guardar vista",
+    "updateView": "Actualizar vista",
     "editView": "Editar vista",
     "saveTitle": "Guardar esta vista",
     "editTitle": "Editar vista",

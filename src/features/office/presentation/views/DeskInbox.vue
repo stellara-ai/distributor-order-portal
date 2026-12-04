@@ -8,6 +8,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { CorrectionMethod } from '@core/order'
 import type { IsoDate } from '@core/ordering'
 import { signatureAhead } from '@core/signing'
+import { searchFrom } from '@core/orderSearch'
 
 import type { AppLocale } from '@/shared/i18n'
 import BatchSummary from '../components/BatchSummary.vue'
@@ -39,6 +40,7 @@ import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
 import { useSavedViews } from './useSavedViews'
+import { useViewActions } from './useViewActions'
 import { useExporting } from './useExporting'
 
 /**
@@ -68,7 +70,7 @@ watch(
 const sort = ref<Sort>({ key: 'work', direction: 'asc' })
 
 // All finds any order on the server, a page at a time; the other views are the day's work.
-const finder = useOrderFinder(() => office.today.value)
+const finder = useOrderFinder(() => office.today.value, () => (savedViews.chosen.value ? searchFrom(savedViews.chosen.value.search) : undefined))
 const filterSheet = useTemplateRef('filterSheet')
 
 // Saved views: the person's bar on the row, every view in the Views menu; the search on screen can be kept as one.
@@ -77,23 +79,7 @@ const viewSheet = useTemplateRef('viewSheet')
 const viewsMenu = useTemplateRef('viewsMenu')
 const openFromMenu = (key: string) => savedViews.openKey(key, pick)
 /** Changing one of the person's own views, from the menu: the menu goes, the view's sheet comes. */
-function editFromMenu(id: string) {
-  const view = savedViews.views.value.find((item) => item.id === id)
-  if (!view) return
-  viewsMenu.value?.close()
-  savedViews.clearError()
-  viewSheet.value?.open(view)
-}
-const viewAction = computed(() => {
-  const chosen = savedViews.chosen.value
-  if (chosen) return chosen.mine ? 'edit' : undefined
-  return finder.asking.value ? 'save' : undefined
-})
-function openViewSheet() {
-  const chosen = savedViews.chosen.value
-  savedViews.clearError()
-  viewSheet.value?.open(chosen?.mine ? chosen : undefined)
-}
+const { viewAction, openViewSheet, editFromMenu, mayUpdate, update: updateView, updateError } = useViewActions(savedViews, finder, () => viewSheet.value, () => viewsMenu.value)
 const exportSheet = useTemplateRef('exportSheet')
 // Export on every view: what its search finds, or the orders it lists.
 const exporting = useExporting(() => office.today.value)
@@ -310,13 +296,13 @@ const photos = useLinePhotos()
         <!-- One line, so the rows keep the height. Where it has no room, the title stays in the bar and the search goes. -->
         <div class="flex items-center gap-x-6 gap-y-2 pb-3 max-wide:flex-wrap">
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
-          <InboxFilters class="min-w-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @update:model-value="pick" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" />
+          <InboxFilters class="min-w-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @update:model-value="pick" @open-saved="savedViews.open" @leave-saved="finder.leave" @views="viewsMenu?.open()" />
           <div class="ml-auto flex min-w-64 flex-1 items-center justify-end gap-2">
             <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :suggest="finder.suggest" :filters="finder.filterCount.value" @pick="finder.pick" @filters="filterSheet?.open(finder.search.value)" @export="openExport" />
           </div>
         </div>
 
-        <FindChips v-if="searching" class="pb-3" :words="finder.search.value.words" :chips="finder.chips.value" :matches="finder.matches.value" :sort-line="finder.sortLine.value" :view="viewAction" @view="openViewSheet" @change="finder.setSearch" @clear-words="finder.setWords('')" />
+        <FindChips v-if="searching" class="pb-3" :words="finder.search.value.words" :chips="finder.chips.value" :matches="finder.matches.value" :sort-line="finder.sortLine.value" :view="viewAction" :base="finder.baseLine.value" :update="mayUpdate" :update-error="updateError" :updating="savedViews.busy.value" @update="updateView" @view="openViewSheet" @change="finder.setSearch" @clear-words="finder.setWords('')" />
         <div ref="tableArea" class="scroll-fade -mr-(--scroll-lane) min-h-0 flex-1 overflow-x-auto overflow-y-scroll overscroll-contain pb-6">
           <AsyncRegion :region="office.region.value" shape="rows" @retry="office.retry">
           <!-- An empty Ready view points to what is left, rather than looking finished. -->

@@ -37,7 +37,15 @@ export function useSavedViews(search: () => OrderSearch) {
     settingBar.mutate(next, { onError: () => (barError.value = t('views.barFailed')) })
   }
 
-  const chosen = computed(() => (route.query.view === 'all' ? views.value.find((view) => sameSearch(view.search, queryOf(search()))) : undefined))
+  /**
+   * The saved view open: the one the address names, whatever is added on top of it; else, under All,
+   * one whose search is the page's (a link from before views were named, or a search just saved).
+   */
+  const chosen = computed(() => {
+    if (route.query.view !== 'all') return undefined
+    const named = typeof route.query.saved === 'string' ? route.query.saved : undefined
+    return named ? views.value.find((view) => view.id === named) : views.value.find((view) => sameSearch(view.search, queryOf(search())))
+  })
 
   /** Opens a view from the Views menu: a built-in one by the screen's own way of choosing, a saved one here. */
   function openKey(key: string, pick: (view: BuiltInView) => void) {
@@ -58,7 +66,7 @@ export function useSavedViews(search: () => OrderSearch) {
     const view = views.value.find((item) => item.id === id)
     if (!view) return
     const order = typeof route.query.order === 'string' ? { order: route.query.order } : {}
-    void router.replace({ query: { ...order, view: 'all', ...view.search } })
+    void router.replace({ query: { ...order, view: 'all', saved: view.id, ...view.search } })
   }
 
   const saving = useSaveView()
@@ -77,11 +85,14 @@ export function useSavedViews(search: () => OrderSearch) {
             : t('views.failed')
   }
 
-  /** Keeps the page's search under a name (a new view), or changes one of the person's own. */
-  function save(change: { id?: string; name: string; shared: boolean }, done: () => void) {
+  /**
+   * Keeps the page's search under a name (a new view), or changes one of the person's own: its name
+   * and sharing, or (`update`) its search to the page's, with what was added on top.
+   */
+  function save(change: { id?: string; name: string; shared: boolean; update?: boolean }, done: () => void) {
     error.value = undefined
     const kept = change.id ? views.value.find((view) => view.id === change.id) : undefined
-    const view = { id: change.id ?? crypto.randomUUID(), name: change.name, shared: change.shared, search: kept?.search ?? queryOf(search()) }
+    const view = { id: change.id ?? crypto.randomUUID(), name: change.name, shared: change.shared, search: (change.update ? undefined : kept?.search) ?? queryOf(search()) }
     saving.mutate(view, {
       onSuccess: () => {
         const placed = change.id ? undefined : addToBar(bar.value, view.id)
