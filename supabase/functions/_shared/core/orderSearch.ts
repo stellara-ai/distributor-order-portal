@@ -19,6 +19,10 @@ export type DateKind = (typeof dateKinds)[number]
 export const dayRanges = ['today', 'tomorrow', 'thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'custom'] as const
 export type DayRange = (typeof dayRanges)[number]
 
+/** What an order may be asked to have, in More filters: a line without a price, a request, a note, a change by the office. */
+export const searchHas = ['noPrice', 'request', 'note', 'changed'] as const
+export type SearchHas = (typeof searchHas)[number]
+
 /** One page holds this many orders; the next loads as the list is scrolled. */
 export const PAGE_SIZE = 50
 
@@ -38,6 +42,18 @@ export interface OrderSearch {
   clientId?: string
   locationId?: string
   routeId?: string
+  /** More filters: invoice numbers from and to, by their last digits. */
+  invoiceFrom?: number
+  invoiceTo?: number
+  /** More filters: the total at least and at most, in cents. */
+  totalMin?: number
+  totalMax?: number
+  /** More filters: a product on the order, by its name in either language. */
+  product?: string
+  /** More filters: who sent it, by name. */
+  sentBy?: string
+  /** More filters: what it must have, every one of them. */
+  has?: SearchHas[]
   sort: SearchSort
   descending: boolean
 }
@@ -67,6 +83,21 @@ export function searchFrom(query: Record<string, unknown>): OrderSearch {
   const orderNumber = text('no')
   const invoiceNumber = text('inv')
   const dateOf = (['ordered', 'invoiced'] as const).find((kind) => kind === text('on'))
+  const whole = (key: string) => {
+    const value = text(key)
+    return value && /^\d{1,15}$/.test(value) ? Number(value) : undefined
+  }
+  const cents = (key: string) => {
+    const value = text(key)
+    return value && /^\d{1,9}(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : undefined
+  }
+  const invoiceFrom = whole('ifrom')
+  const invoiceTo = whole('ito')
+  const totalMin = cents('min')
+  const totalMax = cents('max')
+  const product = text('product')
+  const sentBy = text('by')
+  const has = searchHas.filter((item) => (text('has') ?? '').split(',').includes(item))
   const clientId = pick('client')
   const locationId = pick('location')
   const routeId = pick('route')
@@ -82,6 +113,13 @@ export function searchFrom(query: Record<string, unknown>): OrderSearch {
     ...(clientId ? { clientId } : {}),
     ...(locationId ? { locationId } : {}),
     ...(routeId ? { routeId } : {}),
+    ...(invoiceFrom !== undefined ? { invoiceFrom } : {}),
+    ...(invoiceTo !== undefined ? { invoiceTo } : {}),
+    ...(totalMin !== undefined ? { totalMin } : {}),
+    ...(totalMax !== undefined ? { totalMax } : {}),
+    ...(product ? { product } : {}),
+    ...(sentBy ? { sentBy } : {}),
+    ...(has.length > 0 ? { has } : {}),
     sort,
     descending: text('dir') !== 'asc',
   }
@@ -101,6 +139,13 @@ export function queryOf(search: OrderSearch): Record<string, string> {
     ...(search.clientId ? { client: search.clientId } : {}),
     ...(search.locationId ? { location: search.locationId } : {}),
     ...(search.routeId ? { route: search.routeId } : {}),
+    ...(search.invoiceFrom !== undefined ? { ifrom: String(search.invoiceFrom) } : {}),
+    ...(search.invoiceTo !== undefined ? { ito: String(search.invoiceTo) } : {}),
+    ...(search.totalMin !== undefined ? { min: String(search.totalMin / 100) } : {}),
+    ...(search.totalMax !== undefined ? { max: String(search.totalMax / 100) } : {}),
+    ...(search.product ? { product: search.product } : {}),
+    ...(search.sentBy ? { by: search.sentBy } : {}),
+    ...(search.has && search.has.length > 0 ? { has: search.has.join(',') } : {}),
     ...(search.sort !== 'delivery' ? { sort: search.sort } : {}),
     ...(!search.descending ? { dir: 'asc' } : {}),
   }
@@ -146,9 +191,17 @@ export function daysOf(search: Pick<OrderSearch, 'range' | 'from' | 'to'>, today
   }
 }
 
+/** How many of More filters are on: each range, text and thing to have counts once. */
+export const moreFiltersOn = (search: OrderSearch): number =>
+  (search.invoiceFrom !== undefined || search.invoiceTo !== undefined ? 1 : 0) +
+  (search.totalMin !== undefined || search.totalMax !== undefined ? 1 : 0) +
+  (search.product ? 1 : 0) +
+  (search.sentBy ? 1 : 0) +
+  (search.has?.length ?? 0)
+
 /** How many filters are on, for the phone's "Filters · 2". Sort and words are not filters. */
 export const filtersOn = (search: OrderSearch): number =>
-  (search.range ? 1 : 0) + (search.statuses.length > 0 ? 1 : 0) + (search.clientId ? 1 : 0) + (search.locationId ? 1 : 0) + (search.routeId ? 1 : 0)
+  (search.range ? 1 : 0) + (search.statuses.length > 0 ? 1 : 0) + (search.clientId ? 1 : 0) + (search.locationId ? 1 : 0) + (search.routeId ? 1 : 0) + moreFiltersOn(search)
 
 /** What typing in the search box offers, each to be picked, so a search says what it looks for. */
 export type Suggestion =
@@ -283,5 +336,8 @@ export function coherent(search: OrderSearch, today: IsoDate): OrderSearch {
   }
   const fits = statusesFor(next, today)
   next.statuses = next.statuses.filter((status) => fits.includes(status))
+  // From never after to: the two ends are put the right way round.
+  if (next.invoiceFrom !== undefined && next.invoiceTo !== undefined && next.invoiceFrom > next.invoiceTo) [next.invoiceFrom, next.invoiceTo] = [next.invoiceTo, next.invoiceFrom]
+  if (next.totalMin !== undefined && next.totalMax !== undefined && next.totalMin > next.totalMax) [next.totalMin, next.totalMax] = [next.totalMax, next.totalMin]
   return next
 }

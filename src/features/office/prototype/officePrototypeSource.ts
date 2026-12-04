@@ -1,5 +1,5 @@
 import { exportName, invoiceCsv } from '@core/invoiceExport'
-import { daysOf, PAGE_SIZE } from '@core/orderSearch'
+import { daysOf, type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import { summarizeSentOrder } from '@core/ordering'
 import { cancelByBusiness, cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
@@ -12,7 +12,7 @@ import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable, canBeIssued } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
 import type { ChefEvent } from '@core/notifications'
-import { editLine } from '@core/orderChanges'
+import { editLine, orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
 
 import { pause, PrototypeNetworkError, prototypeBrand, prototypeOfficePerson, prototypeTimeZone, todayInMiami } from '@/prototype/common'
@@ -46,6 +46,28 @@ export interface OfficePrototypeOptions {
  * prototype shares: an order a chef sends appears here, and a confirmation made
  * here shows in the chef's history. Local and staging builds only.
  */
+/** Whether an order meets More filters, as the server's search decides it. */
+function meetsMoreFilters(order: OfficeOrder, search: OrderSearch): boolean {
+  const lastDigits = order.invoiceNumber ? Number(/(\d{1,18})\D*$/.exec(order.invoiceNumber)?.[1]) : undefined
+  if ((search.invoiceFrom !== undefined || search.invoiceTo !== undefined) && (lastDigits === undefined || Number.isNaN(lastDigits))) return false
+  if (search.invoiceFrom !== undefined && lastDigits !== undefined && lastDigits < search.invoiceFrom) return false
+  if (search.invoiceTo !== undefined && lastDigits !== undefined && lastDigits > search.invoiceTo) return false
+  const total = summarizeSentOrder(order).total
+  if (search.totalMin !== undefined && total < search.totalMin) return false
+  if (search.totalMax !== undefined && total > search.totalMax) return false
+  const has = (text: string, part: string) => text.toLocaleLowerCase().includes(part.toLocaleLowerCase())
+  const still = order.lines.filter((line) => line.quantity > 0)
+  if (search.product && !still.some((line) => has(line.name.en, search.product ?? '') || has(line.name.es, search.product ?? ''))) return false
+  if (search.sentBy && !has(order.placedBy.name, search.sentBy)) return false
+  const holds = {
+    noPrice: still.some((line) => line.unitPrice === null),
+    request: order.requests.some((request) => request.quantity > 0),
+    note: order.note.trim() !== '',
+    changed: order.moved !== undefined || orderHasChanges(order),
+  }
+  return (search.has ?? []).every((item) => holds[item])
+}
+
 /** Whether an order's day of the kind asked (delivery, placed, invoiced) is in the days. */
 function dayIn(order: { deliveryDate: string; sentAt: string; confirmedAt?: string }, kind: 'ordered' | 'invoiced' | undefined, days: { from?: string; to?: string }): boolean {
   const day = kind === 'ordered' ? order.sentAt.slice(0, 10) : kind === 'invoiced' ? order.confirmedAt?.slice(0, 10) : order.deliveryDate
@@ -445,6 +467,7 @@ export function createOfficePrototypeSource(
               (!search.locationId || order.location.id === search.locationId) &&
               (!search.orderNumber || order.reference === search.orderNumber) &&
               (!search.invoiceNumber || order.invoiceNumber === search.invoiceNumber) &&
+              meetsMoreFilters(order, search) &&
               (!clientPlaces || clientPlaces.has(order.location.id)) &&
               (!words || order.reference.startsWith(words) || `${order.location.name} ${order.location.clientName}`.toLocaleLowerCase().includes(words)),
           )

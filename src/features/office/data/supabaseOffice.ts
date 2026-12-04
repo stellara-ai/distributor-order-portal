@@ -5,7 +5,7 @@ import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
 import { personChannels } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
-import { daysOf, literal, type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
+import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import { isPermission, type Permission } from '@core/permissions'
 import * as z from 'zod'
 
@@ -25,6 +25,7 @@ import type { RoleEntry } from '../model/roles'
 import type { OfficeOrder } from '../model'
 import { exportInvoicePdfs, exportInvoiceSheet } from './invoiceExport'
 import type { OfficeSource } from './source'
+import { searchArgs } from './searchArgs'
 
 const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
@@ -144,24 +145,7 @@ export function createSupabaseOffice(): OfficeSource {
   /** One page of a search: the server finds the references in order; they are then read as any order. */
   async function searchOrders(search: OrderSearch, today: IsoDate, page: number): Promise<{ orders: OfficeOrder[]; matches: number }> {
     const { business } = await placeOf('admin')
-    const days = daysOf(search, today)
-    const { data, error } = await api().rpc('search_orders', {
-      p_business: business.id,
-      p_words: search.words ? literal(search.words) : null,
-      p_from: days.from ?? null,
-      p_to: days.to ?? null,
-      p_statuses: search.statuses.length > 0 ? search.statuses : null,
-      p_client: search.clientId ?? null,
-      p_location: search.locationId ?? null,
-      p_route: search.routeId ?? null,
-      p_sort: search.sort,
-      p_descending: search.descending,
-      p_limit: PAGE_SIZE,
-      p_offset: page * PAGE_SIZE,
-      p_date_of: search.dateOf ?? 'delivery',
-      p_order: search.orderNumber ?? null,
-      p_invoice: search.invoiceNumber ?? null,
-    })
+    const { data, error } = await api().rpc('search_orders', searchArgs(business.id, search, today, PAGE_SIZE, page * PAGE_SIZE))
     if (error) throw new Error(`Searching the orders failed: ${error.code}`)
     const found = z.array(z.object({ reference: z.string(), matches: z.number() })).parse(data)
     if (found.length === 0) return { orders: [], matches: 0 }

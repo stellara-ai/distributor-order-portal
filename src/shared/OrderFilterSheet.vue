@@ -239,6 +239,9 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
         <button type="button" class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold" :class="chip(!draft.descending)" :aria-pressed="!draft.descending" @click="draft.descending = false">{{ t('find.oldestFirst') }}</button>
       </div>
 
+      <!-- More filters, for the office: the screen that uses the sheet puts them here, in the same draft. -->
+      <slot v-if="!simple" name="more" :search="draft" :change="(next: OrderSearch) => (draft = fit(next))" />
+
       <div class="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-line bg-ground px-4 pt-3 pb-[calc(0.5rem+env(safe-area-inset-bottom,0px))]">
         <button type="button" class="raised pressable min-h-12 rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press" @click="apply">{{ t('find.apply') }}</button>
         <button type="button" class="pressable min-h-11 rounded-lg font-semibold text-brand-text" @click="clear">{{ t('find.clear') }}</button>

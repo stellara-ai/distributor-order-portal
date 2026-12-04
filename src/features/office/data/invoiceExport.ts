@@ -4,7 +4,8 @@ import * as z from 'zod'
 
 import { type ExportedInvoice, exportName, type ExportHeadings, invoiceCsv } from '@core/invoiceExport'
 import type { IsoDate } from '@core/ordering'
-import { daysOf, literal, type OrderSearch } from '@core/orderSearch'
+import { daysOf, type OrderSearch } from '@core/orderSearch'
+import { searchArgs } from './searchArgs'
 
 /**
  * The office's export of the invoices of the orders a search found (up to 500 orders): a
@@ -35,24 +36,7 @@ interface Kept extends ExportedInvoice {
 
 async function invoicesOf(search: OrderSearch, today: IsoDate): Promise<Kept[]> {
   const { business } = await placeOf('admin')
-  const days = daysOf(search, today)
-  const answer = await api().rpc('search_orders', {
-    p_business: business.id,
-    p_words: search.words ? literal(search.words) : null,
-    p_from: days.from ?? null,
-    p_to: days.to ?? null,
-    p_statuses: search.statuses.length > 0 ? search.statuses : null,
-    p_client: search.clientId ?? null,
-    p_location: search.locationId ?? null,
-    p_route: search.routeId ?? null,
-    p_sort: search.sort,
-    p_descending: search.descending,
-    p_limit: EXPORT_LIMIT,
-    p_offset: 0,
-    p_date_of: search.dateOf ?? 'delivery',
-    p_order: search.orderNumber ?? null,
-    p_invoice: search.invoiceNumber ?? null,
-  })
+  const answer = await api().rpc('search_orders', searchArgs(business.id, search, today, EXPORT_LIMIT, 0))
   if (answer.error) throw new Error(`Searching the orders failed: ${answer.error.code}`)
   const references = found.parse(answer.data).map((row) => row.reference)
   if (references.length === 0) return []

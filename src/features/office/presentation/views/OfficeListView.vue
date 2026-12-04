@@ -14,6 +14,7 @@ import ExportSheet from '../components/ExportSheet.vue'
 import FindChips from '@/shared/FindChips.vue'
 import InboxFilters from '../components/InboxFilters.vue'
 import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
+import MoreFilters from '../components/MoreFilters.vue'
 import OrderFindDrawer from '../components/OrderFindDrawer.vue'
 import OrderRows from '../components/OrderRows.vue'
 import { filterIn, filterOrders, type InboxFilter, sortOrders } from '../components/inbox'
@@ -159,7 +160,9 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
         />
       </div>
     </AsyncRegion>
-    <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="search" />
+    <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="search">
+      <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
+    </OrderFilterSheet>
     <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
     <OrderFindDrawer
       ref="findDrawer"

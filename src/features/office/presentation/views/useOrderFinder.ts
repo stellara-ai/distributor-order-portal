@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchStatus, type Suggestion, suggestionsFor, withSuggestion } from '@core/orderSearch'
+import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchHas, type SearchStatus, type Suggestion, suggestionsFor, withSuggestion } from '@core/orderSearch'
 import { useFormat } from '@/shared/format'
 import { useClientsQuery, useInvoiceExport, useOrderSearch, useRoutesQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
@@ -60,6 +60,13 @@ export function useOrderFinder(today: () => string | undefined) {
     canceled: () => t('find.statuses.canceled'),
   }
 
+  const hasWords: Record<SearchHas, () => string> = {
+    noPrice: () => t('office.flags.unpriced'),
+    request: () => t('office.flags.request'),
+    note: () => t('office.flags.note'),
+    changed: () => t('office.flags.changed'),
+  }
+
   /** Each filter on, said in words, with the search it leaves when taken off. */
   const chips = computed(() => {
     const now = search.value
@@ -83,6 +90,19 @@ export function useOrderFinder(today: () => string | undefined) {
     if (now.locationId) list.push({ label: place?.name ?? t('find.location'), without: without((next) => delete next.locationId) })
     const path = routes.value.find((item) => item.id === now.routeId)
     if (now.routeId) list.push({ label: path?.name ?? t('find.route'), without: without((next) => delete next.routeId) })
+    // More filters, each as said in the sheet.
+    const { invoiceFrom: from, invoiceTo: to, totalMin: min, totalMax: max } = now
+    if (from !== undefined || to !== undefined) {
+      const label = from !== undefined && to !== undefined ? t('find.more.invoicesBetween', { from, to }) : from !== undefined ? t('find.more.invoicesFrom', { from }) : t('find.more.invoicesTo', { to })
+      list.push({ label, without: without((next) => { delete next.invoiceFrom; delete next.invoiceTo }) })
+    }
+    if (min !== undefined || max !== undefined) {
+      const label = min !== undefined && max !== undefined ? t('find.more.totalBetween', { min: format.money(min), max: format.money(max) }) : min !== undefined ? t('find.more.totalMin', { min: format.money(min) }) : t('find.more.totalMax', { max: format.money(max ?? 0) })
+      list.push({ label, without: without((next) => { delete next.totalMin; delete next.totalMax }) })
+    }
+    if (now.product) list.push({ label: t('find.more.productChip', { product: now.product }), without: without((next) => delete next.product) })
+    if (now.sentBy) list.push({ label: t('find.more.sentByChip', { name: now.sentBy }), without: without((next) => delete next.sentBy) })
+    for (const item of now.has ?? []) list.push({ label: hasWords[item](), without: without((next) => (next.has = (next.has ?? []).filter((other) => other !== item))) })
     return list
   })
 
@@ -129,5 +149,5 @@ export function useOrderFinder(today: () => string | undefined) {
     exported.mutate({ kind, search: search.value, today: day, words })
   }
 
-  return { suggest, pick, filterCount, exporting, exportNothing, exportFailed, exportInvoices, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
+  return { hasWords, suggest, pick, filterCount, exporting, exportNothing, exportFailed, exportInvoices, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
 }

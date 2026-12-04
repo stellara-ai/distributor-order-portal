@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { coherent, daysOf, filtersOn, literal, matchesSearch, type OrderSearch, queryOf, rangesFor, searchFrom, statusesFor, suggestionsFor, withSuggestion } from '../orderSearch.ts'
+import { coherent, daysOf, filtersOn, moreFiltersOn, literal, matchesSearch, type OrderSearch, queryOf, rangesFor, searchFrom, statusesFor, suggestionsFor, withSuggestion } from '../orderSearch.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 
@@ -162,5 +162,26 @@ describe('explicit search: what typing suggests', () => {
     expect(search).toMatchObject({ orderNumber: '1070', invoiceNumber: 'HOS-2041' })
     expect(queryOf(search)).toEqual({ no: '1070', inv: 'HOS-2041' })
     expect(searchFrom({ no: '10a', inv: '%' })).toEqual({ statuses: [], sort: 'delivery', descending: true })
+  })
+})
+
+describe('more filters', () => {
+  it('keep their conditions in the address, money in dollars, and leave out what is not a number', () => {
+    const search = searchFrom({ ifrom: '2040', ito: '2060', min: '500', max: '1250.5', product: ' Eggs ', by: 'Ana', has: 'note,nope,noPrice' })
+    expect(search).toMatchObject({ invoiceFrom: 2040, invoiceTo: 2060, totalMin: 50000, totalMax: 125050, product: 'Eggs', sentBy: 'Ana', has: ['noPrice', 'note'] })
+    expect(queryOf(search)).toMatchObject({ ifrom: '2040', ito: '2060', min: '500', max: '1250.5', product: 'Eggs', by: 'Ana', has: 'noPrice,note' })
+    expect(searchFrom(queryOf(search))).toEqual(search)
+    expect(searchFrom({ ifrom: 'x', min: '-5', max: '1.234' })).toEqual({ statuses: [], sort: 'delivery', descending: true })
+  })
+
+  it('count as filters: a range once, each thing to have once', () => {
+    const search: OrderSearch = { invoiceFrom: 1, invoiceTo: 9, totalMin: 100, has: ['note', 'request'], statuses: [], sort: 'delivery', descending: true }
+    expect(moreFiltersOn(search)).toBe(4)
+    expect(filtersOn(search)).toBe(4)
+  })
+
+  it('put the ends of a range the right way round', () => {
+    const search: OrderSearch = { invoiceFrom: 90, invoiceTo: 10, totalMin: 500, totalMax: 100, statuses: [], sort: 'delivery', descending: true }
+    expect(coherent(search, '2026-12-03')).toMatchObject({ invoiceFrom: 10, invoiceTo: 90, totalMin: 100, totalMax: 500 })
   })
 })

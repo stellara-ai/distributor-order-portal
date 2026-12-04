@@ -1522,6 +1522,26 @@
       "invoice": "Invoice",
       "client": "Client",
       "location": "Location"
+    },
+    "more": {
+      "title": "More filters",
+      "invoices": "Invoice numbers",
+      "total": "Total",
+      "product": "Product",
+      "sentBy": "Sent by",
+      "has": "Has",
+      "from": "From",
+      "to": "To",
+      "atLeast": "At least",
+      "atMost": "At most",
+      "invoicesBetween": "Invoices {from}–{to}",
+      "invoicesFrom": "Invoices from {from}",
+      "invoicesTo": "Invoices up to {to}",
+      "totalBetween": "Total {min}–{max}",
+      "totalMin": "Total {min} or more",
+      "totalMax": "Total up to {max}",
+      "productChip": "Product: {product}",
+      "sentByChip": "Sent by {name}"
     }
   }
 }

@@ -1522,6 +1522,26 @@
       "invoice": "Factura",
       "client": "Cliente",
       "location": "Local"
+    },
+    "more": {
+      "title": "Más filtros",
+      "invoices": "Números de factura",
+      "total": "Total",
+      "product": "Producto",
+      "sentBy": "Enviado por",
+      "has": "Tiene",
+      "from": "Desde",
+      "to": "Hasta",
+      "atLeast": "Mínimo",
+      "atMost": "Máximo",
+      "invoicesBetween": "Facturas {from}–{to}",
+      "invoicesFrom": "Facturas desde {from}",
+      "invoicesTo": "Facturas hasta {to}",
+      "totalBetween": "Total {min}–{max}",
+      "totalMin": "Total {min} o más",
+      "totalMax": "Total hasta {max}",
+      "productChip": "Producto: {product}",
+      "sentByChip": "Enviado por {name}"
     }
   }
 }
