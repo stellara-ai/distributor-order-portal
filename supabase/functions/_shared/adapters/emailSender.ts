@@ -111,6 +111,12 @@ interface Outgoing {
 
 type Transport = (to: string, message: Outgoing, timeout: number) => Promise<void>
 
+/**
+ * A mark only the person checking can see (Gmail: Show original): which way the email actually
+ * went, added by the way that sent it, so an email that fell back says so.
+ */
+const markedVia = (content: string, route: EmailRoute) => `${content}<!-- via: ${route} -->`
+
 async function post(url: string | URL, init: RequestInit, timeout: number): Promise<Response> {
   try {
     return await fetch(url, { ...init, signal: AbortSignal.timeout(timeout) })
@@ -131,7 +137,7 @@ function apiTransport(config: VotelConfig): Transport {
       body: JSON.stringify({
         recipient_emails: to,
         subject,
-        content,
+        content: markedVia(content, 'api'),
         ...(attachment && { attachments: [{ url: attachment.url, filename: attachment.fileName, name: attachment.fileName, content_type: 'application/pdf' }] }),
         is_marketing: false,
         from_email: config.fromEmail,
@@ -155,7 +161,7 @@ function apiTransport(config: VotelConfig): Transport {
  */
 function workflowTransport(webhookUrl: string): Transport {
   return async (to, { subject, content, attachment }, timeout) => {
-    const fields = { email: to, subject, html: content, attachment_url: attachment?.url ?? '', attachment_name: attachment?.fileName ?? '' }
+    const fields = { email: to, subject, html: markedVia(content, 'workflow'), attachment_url: attachment?.url ?? '', attachment_name: attachment?.fileName ?? '' }
     const response = await post(webhookUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

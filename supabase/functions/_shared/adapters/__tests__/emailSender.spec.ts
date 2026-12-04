@@ -186,6 +186,15 @@ describe('the route each business chooses, and the fallback', () => {
     expect(heard).toHaveBeenCalledOnce()
   })
 
+  it('marks each email, out of sight, with the way it actually went', async () => {
+    const send = answers(404, 200)
+    await businessEmailSender({ workflowUrl: hook }, env).sendSignInCode('ana@example.com', '1')
+    const [tried, sent] = send.mock.calls.map(([, request]) => JSON.parse(String(request?.body)))
+    expect(tried.content).toMatch(/<!-- via: api -->$/)
+    expect(sent.html).toMatch(/<!-- via: workflow -->$/)
+    expect(sent.html).not.toContain('via: api')
+  })
+
   it('tells which business went the other way', async () => {
     answers(410, 200)
     const heard = vi.fn()
