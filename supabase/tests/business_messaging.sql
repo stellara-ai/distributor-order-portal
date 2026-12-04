@@ -60,6 +60,7 @@ select pg_temp.refused('another business sets them', 'not_allowed', '3', pg_temp
 select pg_temp.refused('a business''s own office sets a key', 'not_allowed', '2', pg_temp.secret('votel_api_key', 'sk_test_value_1'));
 select pg_temp.refused('an unknown kind of key', 'invalid', '1', pg_temp.secret('stripe_key', 'sk_test_value_1'));
 select pg_temp.refused('a key too short', 'invalid', '1', pg_temp.secret('votel_api_key', 'short'));
+select pg_temp.refused('an email webhook that is not https', 'invalid', '1', pg_temp.secret('votel_email_webhook', 'http://hooks.example.com/w/1'));
 
 -- Stellara sets them
 select pg_temp.run('1', pg_temp.settings('+17865550100'));
@@ -71,10 +72,12 @@ select pg_temp.expect('the server reads the latest key', pg_temp.run('1', 'selec
 select pg_temp.expect('one key, replaced, not two', (select count(*) from vault.secrets where name = 'business/00000000-0000-4000-b000-00000000000a/votel_api_key'), 1::bigint);
 select pg_temp.expect('which keys exist', pg_temp.run('1', 'select string_agg(kind || ''='' || present, '','' order by kind) from public.business_secrets_present(''00000000-0000-4000-b000-00000000000a'')'),
   'google_places_key=false,votel_api_key=true,votel_email_webhook=false,votel_webhook_secret=false');
+select pg_temp.run('1', pg_temp.secret('votel_email_webhook', 'https://hooks.example.com/w/1'));
+select pg_temp.expect('the email webhook kept', pg_temp.run('1', 'select public.business_secret(''00000000-0000-4000-b000-00000000000a'', ''votel_email_webhook'')'), 'https://hooks.example.com/w/1');
 select pg_temp.expect('no key for another business', pg_temp.run('1', 'select public.business_secret(''00000000-0000-4000-b000-00000000000b'', ''votel_api_key'')'), null::text);
 
 -- The audit log says what changed, never a key
-select pg_temp.expect('a key added, then replaced', (select string_agg(action, ',' order by id) from public.audit_log where business_id = '00000000-0000-4000-b000-00000000000a' and action like '%business_secret'), 'add_business_secret,replace_business_secret');
+select pg_temp.expect('a key added, then replaced', (select string_agg(action, ',' order by id) from public.audit_log where business_id = '00000000-0000-4000-b000-00000000000a' and action like '%business_secret'), 'add_business_secret,replace_business_secret,add_business_secret');
 select pg_temp.expect('no key in the audit log', (select count(*) from public.audit_log where details::text like '%sk_test_value%'), 0::bigint);
 
 -- Health: reset by a change, set by a check
