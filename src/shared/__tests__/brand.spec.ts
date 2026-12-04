@@ -8,7 +8,8 @@ describe("a business's brand on screen", () => {
       brandVariables({
         primary: '#527A38',
         onPrimary: '#FFFFFF',
-        bar: '#F1F0E5',
+        barStyle: 'custom',
+        barColor: '#F1F0E5',
         onBar: '#521F12',
         barDark: '#521F12',
         onBarDark: '#F1F0E5',
@@ -39,12 +40,23 @@ describe("a business's brand on screen", () => {
   })
 
   it('picks readable text on the brand color and the bar, and a darker shade of a light brand color for text', () => {
-    const yellow = brandVariables({ primary: '#FFD400', bar: '#0B3D2E' })
+    const yellow = brandVariables({ primary: '#FFD400', barStyle: 'custom', barColor: '#0B3D2E' })
     expect(yellow['--business-on-primary']).toBe('#111111')
     expect(yellow['--business-on-bar']).toBe('#ffffff')
     expect(yellow['--business-text']).toBeDefined()
     expect(brandVariables({ primary: '#1a4d8f' })['--business-text']).toBeUndefined()
     expect(brandVariables({ primary: '#ffd400', onPrimary: '#000000' })['--business-on-primary']).toBe('#000000')
+  })
+
+  it('keeps the bars the page’s own color until the business colors them, with its main color or one of its own', () => {
+    expect(brandVariables({ primary: '#1a4d8f', bar: '#0b6e4f' })['--business-bar']).toBeUndefined()
+    expect(brandVariables({ primary: '#1a4d8f', barStyle: 'main' })).toMatchObject({ '--business-bar': '#1a4d8f', '--business-on-bar': '#ffffff' })
+    expect(brandVariables({ barStyle: 'custom', barColor: '#fde047' })).toMatchObject({ '--business-bar': '#fde047', '--business-on-bar': '#111111' })
+  })
+
+  it('leaves the bottom toolbar the page’s own color unless it is to match the top bar', () => {
+    expect(brandVariables({ barStyle: 'custom', barColor: '#2563eb' })['--business-bottom-bar']).toBeUndefined()
+    expect(brandVariables({ barStyle: 'custom', barColor: '#2563eb', bottomBar: 'same' })).toMatchObject({ '--business-bottom-bar': '#2563eb', '--business-on-bottom-bar': '#ffffff' })
   })
 
   it('makes the bar’s color the second color, for tabs and links, where it shows on a light page', () => {
@@ -62,14 +74,15 @@ describe('counts on the bar’s buttons', () => {
   const ring = (brand: Parameters<typeof brandVariables>[0]) => brandVariables(brand)['--business-bar-badge-ring']
 
   it('are ringed in the bar’s text color where the bar would hide their red or the brand color', () => {
-    expect(ring({ bar: '#b91c1c' })).toBe('#ffffff')
-    expect(ring({ primary: '#2563eb', bar: '#2563eb' })).toBe('#ffffff')
-    expect(ring({ primary: '#facc15', bar: '#fde047' })).toBe('#111111')
+    expect(ring({ barStyle: 'custom', barColor: '#b91c1c' })).toBe('#ffffff')
+    expect(ring({ primary: '#2563eb', barStyle: 'main' })).toBe('#ffffff')
+    expect(ring({ primary: '#facc15', barStyle: 'custom', barColor: '#fde047' })).toBe('#111111')
   })
 
   it('stand on their own on a bar they show against', () => {
-    expect(ring({ bar: '#f4f4f6' })).toBeUndefined()
-    expect(ring({ primary: '#7c3aed', bar: '#ffffff' })).toBeUndefined()
+    expect(ring({ barStyle: 'custom', barColor: '#f4f4f6' })).toBeUndefined()
+    expect(ring({ primary: '#7c3aed', barStyle: 'custom', barColor: '#ffffff' })).toBeUndefined()
+    expect(ring({ bar: '#b91c1c' })).toBeUndefined()
     expect(ring({})).toBeUndefined()
   })
 })
@@ -80,8 +93,9 @@ describe('the business in the top bar', () => {
   it('takes the wordmark made for the bar’s color, a dark bar in light mode included', () => {
     expect(barMark({ mark }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'light.png' })
     expect(barMark({ mark }, 'dark')).toEqual({ icon: 'icon.png', wordmark: 'dark.png' })
-    expect(barMark({ mark, bar: '#0b3d2e' }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'dark.png' })
-    expect(barMark({ mark, barDark: '#f2efe6' }, 'dark')).toEqual({ icon: 'icon.png', wordmark: 'light.png' })
+    expect(barMark({ mark, barStyle: 'custom', barColor: '#0b3d2e' }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'dark.png' })
+    expect(barMark({ mark, bar: '#0b3d2e' }, 'light')).toEqual({ icon: 'icon.png', wordmark: 'light.png' })
+    expect(barMark({ mark, barStyle: 'custom', barColor: '#0b3d2e', barDark: '#f2efe6' }, 'dark')).toEqual({ icon: 'icon.png', wordmark: 'light.png' })
   })
 
   it('keeps the name where the business has not uploaded the image the bar needs', () => {

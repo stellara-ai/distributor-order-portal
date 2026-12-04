@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { barFills } from '@core/barColors'
 import { nearStateColor, readableGround, showsOnWhite } from '@core/contrast'
 import { appShortName } from '@core/installName'
 import { RefusedError } from '@core/orderInput'
@@ -18,8 +19,8 @@ import SettingText from '../components/settings/SettingText.vue'
 import UseDefault from '../components/settings/UseDefault.vue'
 
 /**
- * The business's look: its main and secondary colors (the secondary is the top bar's, and marks the
- * chosen tab and links) and the page's background, previewed as its people will see
+ * The business's look: its main and secondary colors (the secondary marks the chosen tab and links),
+ * its bars' color (plain, the main color or its own; the bottom bar on a phone plain or the same) and the page's background, previewed as its people will see
  * them, and its logo and wordmark (each for light and for dark screens) and app icon. A background
  * too dark for the page's text is refused here and again on the server. The app never shows a logo in the top bar; the logo is for invoices and
  * the sign-in page, the icon for the phone's home screen.
@@ -46,9 +47,12 @@ const secondaryWarning = computed(() => {
   return showsOnWhite(bar.value) ? undefined : t('businessSettings.brand.tooLightForLinks')
 })
 const background = computed(() => text('brand.background'))
+const barStyle = computed(() => text('brand.barStyle') ?? 'neutral')
+const barColor = computed(() => text('brand.barColor'))
+const bars = computed(() => barFills({ primary: primary.value, barStyle: barStyle.value, barColor: barColor.value, bottomBar: text('brand.bottomBar') }))
 const tooDark = ref(false)
 
-function color(key: 'brand.primary' | 'brand.bar' | 'brand.background', value: string) {
+function color(key: 'brand.primary' | 'brand.bar' | 'brand.barColor' | 'brand.background', value: string) {
   const typed = value.trim().toLowerCase()
   const hex = typed.startsWith('#') ? typed : `#${typed}`
   if (key === 'brand.background') {
@@ -93,7 +97,7 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
 <template>
   <div class="divide-y divide-line">
     <div class="p-4">
-      <BrandPreview :name="text('business.name') ?? ''" :primary="primary" :bar="bar" :background="background" />
+      <BrandPreview :name="text('business.name') ?? ''" :primary="primary" :bar="bar" :top="bars.top" :bottom="bars.bottom" :background="background" />
     </div>
     <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
       <div class="flex flex-wrap items-center gap-3">
@@ -108,6 +112,33 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
         <SettingText id="brand-bar" class="max-w-36" :value="bar ?? ''" placeholder="#ffffff" @save="color('brand.bar', $event)" />
         <UseDefault v-if="bar" @clear="clear('brand.bar')" />
       </div>
+    </SettingRow>
+    <SettingRow :label="t('businessSettings.brand.bars')" :hint="t('businessSettings.brand.barsHint')" for-id="brand-bar-color" :saved="saved === 'brand.barStyle' || saved === 'brand.barColor'" :error="errors['brand.barStyle'] ?? errors['brand.barColor']">
+      <SettingChoice
+        :label="t('businessSettings.brand.bars')"
+        :options="[
+          { value: 'neutral', label: t('businessSettings.brand.barStyles.neutral') },
+          { value: 'main', label: t('businessSettings.brand.barStyles.main') },
+          { value: 'custom', label: t('businessSettings.brand.barStyles.custom') },
+        ]"
+        :value="barStyle"
+        @choose="emit('save', [{ key: 'brand.barStyle', value: $event }])"
+      />
+      <div v-if="barStyle === 'custom'" class="mt-3 flex flex-wrap items-center gap-3">
+        <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="barColor ?? bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.barColor')" @change="color('brand.barColor', ($event.target as HTMLInputElement).value)" />
+        <SettingText id="brand-bar-color" class="max-w-36" :value="barColor ?? ''" placeholder="#ffffff" @save="color('brand.barColor', $event)" />
+      </div>
+    </SettingRow>
+    <SettingRow v-if="barStyle !== 'neutral'" :label="t('businessSettings.brand.bottomBar')" :hint="t('businessSettings.brand.bottomBarHint')" :saved="saved === 'brand.bottomBar'" :error="errors['brand.bottomBar']">
+      <SettingChoice
+        :label="t('businessSettings.brand.bottomBar')"
+        :options="[
+          { value: 'neutral', label: t('businessSettings.brand.bottomBars.neutral') },
+          { value: 'same', label: t('businessSettings.brand.bottomBars.same') },
+        ]"
+        :value="text('brand.bottomBar') ?? 'neutral'"
+        @choose="emit('save', [{ key: 'brand.bottomBar', value: $event }])"
+      />
     </SettingRow>
     <SettingRow :label="t('businessSettings.brand.background')" :hint="t('businessSettings.brand.backgroundHint')" for-id="brand-background" :saved="saved === 'brand.background'" :error="tooDark ? t('businessSettings.brand.tooDark') : errors['brand.background']">
       <div class="flex flex-wrap items-center gap-3">

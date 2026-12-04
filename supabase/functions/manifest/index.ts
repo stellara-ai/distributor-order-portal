@@ -8,6 +8,7 @@
  */
 import { createClient } from '@supabase/supabase-js'
 
+import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
 import { appShortName } from '../_shared/core/installName.ts'
 import { projectKey } from '../_shared/server.ts'
 
@@ -17,7 +18,7 @@ const HEX = /^#[0-9a-f]{6}$/i
 
 const headers = { 'Content-Type': 'application/manifest+json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=300' }
 const jsonHeaders = { ...headers, 'Content-Type': 'application/json' }
-const COLORS = ['primary', 'bar', 'barDark', 'background'] as const
+const COLORS = ['primary', 'bar', 'barColor', 'barDark', 'background'] as const
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers })
@@ -40,13 +41,18 @@ Deno.serve(async (request) => {
     if (params.get('front') === '1') {
       if (!business) return new Response(JSON.stringify({ business: null }), { headers: jsonHeaders })
       const colors = Object.fromEntries(COLORS.flatMap((key) => (typeof branding[key] === 'string' && HEX.test(branding[key]) ? [[key, branding[key]]] : [])))
+      const styles = {
+        ...((barStyles as readonly unknown[]).includes(branding.barStyle) ? { barStyle: branding.barStyle } : {}),
+        ...((bottomBars as readonly unknown[]).includes(branding.bottomBar) ? { bottomBar: branding.bottomBar } : {}),
+      }
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),
       )
-      return new Response(JSON.stringify({ business: { name: business.name, ...colors, mark } }), { headers: jsonHeaders })
+      return new Response(JSON.stringify({ business: { name: business.name, ...colors, ...styles, mark } }), { headers: jsonHeaders })
     }
 
-    const bar = typeof branding.bar === 'string' && HEX.test(branding.bar) ? branding.bar : GROUND
+    // The installed app's title bar takes the top bar's color, as the screens do.
+    const bar = barFills(branding as Parameters<typeof barFills>[0]).top ?? GROUND
     const icon = address(branding.iconPath)
     const icons = icon
       ? [{ src: icon, sizes: '512x512', type: 'image/png', purpose: 'any' }]

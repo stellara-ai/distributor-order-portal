@@ -13,8 +13,13 @@ export interface BusinessBrand {
   primary?: string
   /** Text and icons on the primary color. */
   onPrimary?: string
-  /** The business's second (secondary) color: the top bar in light appearances, and the chosen tab and links. */
+  /** The business's second (secondary) color: the chosen tab and links. */
   bar?: string
+  /** How the bars are colored: the page's own color (neutral, the default), the main color, or `barColor`. */
+  barStyle?: string
+  barColor?: string
+  /** The bottom toolbar on a phone: neutral (the default), or the same as the top bar. */
+  bottomBar?: string
   onBar?: string
   /** The top bar in dark appearance. */
   barDark?: string
@@ -33,6 +38,7 @@ export interface BarMark {
   wordmark?: string
 }
 
+import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
 
 import type { Theme } from './appearance'
@@ -40,58 +46,88 @@ import type { Theme } from './appearance'
 const HEX = /^#[0-9a-f]{6}$/i
 /** The fills of counts on a bar's buttons in light appearance: the problem red, and Stellara's own main color. Keep in step with `main.css`. */
 const PROBLEM = '#b42318'
-const BASE_PRIMARY = '#7c3aed'
 /** A count's fill shows against the bar from 3 to 1; below that it is ringed in the bar's text color. */
 const BADGE_SHOWS = 3
 
 const fields: [keyof BusinessBrand, string][] = [
   ['primary', '--business-primary'],
   ['onPrimary', '--business-on-primary'],
-  ['bar', '--business-bar'],
-  ['onBar', '--business-on-bar'],
-  ['barDark', '--business-bar-dark'],
-  ['onBarDark', '--business-on-bar-dark'],
   ['background', '--business-ground'],
 ]
+const valid = (value: unknown) => (typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : undefined)
 
 /**
  * The CSS variables a brand sets. Any color that is not a six-digit hex code is left out, so the
- * default applies. Text on the brand color and on the bar is chosen for contrast when the business
+ * default applies. Text on the brand color and on the bars is chosen for contrast when the business
  * has not set it, and a light brand color gets a darker shade for text on the page. A background
- * too dark for the page's text is left out.
+ * too dark for the page's text is left out. The bars keep the page's color until the business colors
+ * them (`barFills`); its secondary color marks the chosen tab and links.
  */
 export function brandVariables(brand: BusinessBrand | undefined): Record<string, string> {
   const variables: Record<string, string> = {}
   for (const [field, name] of fields) {
-    const value = brand?.[field]
+    const value = valid(brand?.[field])
     // A background the page's text would not read on is left out, as the settings refuse it.
-    if (typeof value === 'string' && HEX.test(value) && (field !== 'background' || readableGround(value))) variables[name] = value.toLowerCase()
+    if (value && (field !== 'background' || readableGround(value))) variables[name] = value
   }
   const primary = variables['--business-primary']
-  const bar = variables['--business-bar']
   if (primary) {
     variables['--business-on-primary'] ??= textOn(primary)
     const text = readableOnWhite(primary)
     if (text !== primary) variables['--business-text'] = text
   }
-  if (bar) variables['--business-on-bar'] ??= textOn(bar)
-  if (bar && [PROBLEM, primary ?? BASE_PRIMARY].some((fill) => contrast(fill, bar) < BADGE_SHOWS)) {
-    variables['--business-bar-badge-ring'] = variables['--business-on-bar'] ?? textOn(bar)
+  const { top, bottom } = barFills(brand)
+  if (top) {
+    const onTop = valid(brand?.onBar) ?? textOn(top)
+    variables['--business-bar'] = top
+    variables['--business-on-bar'] = onTop
+    const dark = valid(brand?.barDark)
+    if (dark) {
+      variables['--business-bar-dark'] = dark
+      variables['--business-on-bar-dark'] = valid(brand?.onBarDark) ?? textOn(dark)
+    }
+    if (bottom) {
+      variables['--business-bottom-bar'] = bottom
+      variables['--business-on-bottom-bar'] = onTop
+      if (dark) {
+        variables['--business-bottom-bar-dark'] = dark
+        variables['--business-on-bottom-bar-dark'] = variables['--business-on-bar-dark'] ?? textOn(dark)
+      }
+    }
+    if ([PROBLEM, primary ?? BASE_PRIMARY].some((fill) => contrast(fill, top) < BADGE_SHOWS)) variables['--business-bar-badge-ring'] = onTop
   }
-  // The bar's color is the business's second color: the chosen tab and links, where it shows on a light page.
-  if (bar && showsOnWhite(bar)) {
-    variables['--business-secondary'] = bar
-    variables['--business-on-secondary'] = textOn(bar)
-    variables['--business-secondary-text'] = readableOnWhite(bar)
+  // The business's second color: the chosen tab and links, where it shows on a light page.
+  const secondary = valid(brand?.bar)
+  if (secondary && showsOnWhite(secondary)) {
+    variables['--business-secondary'] = secondary
+    variables['--business-on-secondary'] = textOn(secondary)
+    variables['--business-secondary-text'] = readableOnWhite(secondary)
   }
   return variables
 }
 
+/** Every variable a brand may set, so a new brand replaces all of an earlier one's. */
+const allVariables = [
+  ...fields.map(([, name]) => name),
+  '--business-text',
+  '--business-bar',
+  '--business-on-bar',
+  '--business-bar-dark',
+  '--business-on-bar-dark',
+  '--business-bottom-bar',
+  '--business-on-bottom-bar',
+  '--business-bottom-bar-dark',
+  '--business-on-bottom-bar-dark',
+  '--business-bar-badge-ring',
+  '--business-secondary',
+  '--business-on-secondary',
+  '--business-secondary-text',
+]
+
 /** Hands a brand to the page, replacing any earlier one. */
 export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
-  for (const [, name] of fields) root.style.removeProperty(name)
-  for (const name of ['--business-text', '--business-secondary', '--business-on-secondary', '--business-secondary-text', '--business-bar-badge-ring']) root.style.removeProperty(name)
+  for (const name of allVariables) root.style.removeProperty(name)
   for (const [name, value] of Object.entries(brandVariables(brand))) root.style.setProperty(name, value)
   matchStatusBar()
 }
@@ -104,10 +140,10 @@ export function matchStatusBar(): void {
 
 /** The top bar's color in an appearance, as `assets/main.css` works it out. */
 function barColor(brand: BusinessBrand | undefined, theme: Theme): string {
-  const valid = (value: string | undefined) => (value && HEX.test(value) ? value : undefined)
-  if (theme === 'dark') return valid(brand?.barDark) ?? '#000000'
-  if (theme === 'contrast') return valid(brand?.bar) ?? '#ffffff'
-  return valid(brand?.bar) ?? (brand?.background && HEX.test(brand.background) && readableGround(brand.background) ? brand.background : '#f5f5f7')
+  const { top } = barFills(brand)
+  if (theme === 'dark') return (top && valid(brand?.barDark)) || '#000000'
+  if (theme === 'contrast') return top ?? '#ffffff'
+  return top ?? (brand?.background && HEX.test(brand.background) && readableGround(brand.background) ? brand.background : '#f5f5f7')
 }
 
 /**

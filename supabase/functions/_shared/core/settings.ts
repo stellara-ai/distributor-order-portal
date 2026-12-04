@@ -10,6 +10,7 @@
 import * as z from 'zod'
 
 import { checkedAddress } from './address.ts'
+import { barStyles, bottomBars } from './barColors.ts'
 import { readableGround } from './contrast.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { type Channel } from './notifications.ts'
@@ -63,8 +64,13 @@ const specs = {
   'business.documentLanguage': { section: 'business', schema: z.enum(['en', 'es']), default: 'en', levels: ['business', 'client'], editors: office },
 
   'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
-  /** The secondary color: the top bar, the chosen tab and links (the main color marks those until it shows on a light page). */
+  /** The secondary color: the chosen tab and links (the main color marks those until it shows on a light page). */
   'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  /** The bars' color: the page's own (neutral), the main color, or `brand.barColor`. */
+  'brand.barStyle': { section: 'brand', schema: z.enum(barStyles), default: 'neutral', levels: business, editors: office },
+  'brand.barColor': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  /** The bottom toolbar on a phone: the page's own color, or the same as the top bar. */
+  'brand.bottomBar': { section: 'brand', schema: z.enum(bottomBars), default: 'neutral', levels: business, editors: office },
   /** The page's background in light appearance; dark and high contrast keep their own. Light enough for the page's text to read. */
   'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), levels: business, editors: office, clearable: true },
   'brand.logo': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },

@@ -922,7 +922,21 @@
       "primary": "Main color",
       "primaryHint": "Main buttons, chosen rows and quantities.",
       "bar": "Secondary color",
-      "barHint": "The top bar, the chosen tab and links. Until set, the bar stays plain and tabs and links use the main color.",
+      "barHint": "The chosen tab and links. Until set, they use the main color.",
+      "bars": "Bars",
+      "barsHint": "The top bar, and the bar along the bottom on a phone. Plain keeps the page's color.",
+      "barStyles": {
+        "neutral": "Plain",
+        "main": "Main color",
+        "custom": "Own color"
+      },
+      "barColor": "Bar color",
+      "bottomBar": "Bottom bar on a phone",
+      "bottomBarHint": "Plain lets the main buttons above it stand out.",
+      "bottomBars": {
+        "same": "Same as top",
+        "neutral": "Plain"
+      },
       "logo": "Logo",
       "logoHint": "On invoices and the sign-in page. A PNG with a transparent background, so it sits well on any color. One for light mode, one for dark. Up to 1 MB.",
       "wordmark": "Wordmark",

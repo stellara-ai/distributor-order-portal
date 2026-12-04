@@ -922,7 +922,21 @@
       "primary": "Color principal",
       "primaryHint": "Botones principales, filas elegidas y cantidades.",
       "bar": "Color secundario",
-      "barHint": "La barra de arriba, la pestaña elegida y los enlaces. Mientras tanto, la barra queda neutra y pestañas y enlaces usan el color principal.",
+      "barHint": "La pestaña elegida y los enlaces. Mientras tanto, usan el color principal.",
+      "bars": "Barras",
+      "barsHint": "La barra de arriba, y la de abajo en un teléfono. Neutra mantiene el color de la página.",
+      "barStyles": {
+        "neutral": "Neutra",
+        "main": "Color principal",
+        "custom": "Otro color"
+      },
+      "barColor": "Color de las barras",
+      "bottomBar": "Barra de abajo en el teléfono",
+      "bottomBarHint": "Neutra hace resaltar los botones principales sobre ella.",
+      "bottomBars": {
+        "same": "Igual que arriba",
+        "neutral": "Neutra"
+      },
       "logo": "Logo",
       "logoHint": "En facturas y la página para entrar. Un PNG con fondo transparente, para que se vea bien sobre cualquier color. Uno para modo claro y otro para oscuro. Hasta 1 MB.",
       "wordmark": "Nombre en imagen",
