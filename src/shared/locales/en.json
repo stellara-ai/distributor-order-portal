@@ -680,7 +680,7 @@
     "closed": "Not saved. It was signed or changed meanwhile.",
     "failed": "Not saved. Try again.",
     "by": "Signed by {name}, {time}",
-    "deliveredUnsigned": "Delivered without signing"
+    "deliveredUnsigned": "Delivery without signature"
   },
   "profile": {
     "title": "Profile",
