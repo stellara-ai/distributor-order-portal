@@ -99,8 +99,15 @@ watch([filter, () => props.savedChosen, () => shown.value.map((key) => `${key}:$
 onMounted(() => {
   place()
   showChosen()
-  observer = new ResizeObserver(() => {
-    slides.value = false
+  // Watching a choice again reports its size once: only a width that really changed stops a slide under way.
+  const widths = new WeakMap<Element, number>()
+  observer = new ResizeObserver((entries) => {
+    const resized = entries.filter((entry) => {
+      const was = widths.get(entry.target)
+      widths.set(entry.target, entry.contentRect.width)
+      return was !== undefined && was !== entry.contentRect.width
+    })
+    if (resized.length > 0) slides.value = false
     place()
     showChosen()
   })
