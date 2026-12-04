@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest'
+
+import { fitTools } from '../toolbarFit'
+
+const tool = (key: string, priority: number, final = false) => ({ key, priority, final })
+const keys = (tools: { key: string }[]) => tools.map((item) => item.key)
+
+describe('the tools in a bottom toolbar', () => {
+  it('shows every tool, by priority, when they fit', () => {
+    const fit = fitTools([tool('day', 3), tool('print', 1)], 3)
+    expect(keys(fit.shown)).toEqual(['print', 'day'])
+    expect(fit.more).toEqual([])
+  })
+
+  it('fills every slot when the tools match them exactly, with no More', () => {
+    const fit = fitTools([tool('search', 1), tool('filters', 2), tool('export', 3)], 3)
+    expect(keys(fit.shown)).toEqual(['search', 'filters', 'export'])
+    expect(fit.more).toEqual([])
+  })
+
+  it('keeps the last slot for More when they do not fit, the rest in it by priority', () => {
+    const fit = fitTools([tool('d', 4), tool('a', 1), tool('c', 3), tool('b', 2)], 3)
+    expect(keys(fit.shown)).toEqual(['a', 'b'])
+    expect(keys(fit.more)).toEqual(['c', 'd'])
+  })
+
+  it('puts what cannot be undone in More always, last, even with room to spare', () => {
+    const fit = fitTools([tool('void', 9, true), tool('print', 1), tool('unsigned', 4)], 3)
+    expect(keys(fit.shown)).toEqual(['print', 'unsigned'])
+    expect(keys(fit.more)).toEqual(['void'])
+  })
+
+  it('lists the overflow before what cannot be undone', () => {
+    const fit = fitTools([tool('cancel', 9, true), tool('c', 3), tool('a', 1), tool('b', 2)], 3)
+    expect(keys(fit.shown)).toEqual(['a', 'b'])
+    expect(keys(fit.more)).toEqual(['c', 'cancel'])
+  })
+
+  it('shows More alone when only what cannot be undone is left', () => {
+    const fit = fitTools([tool('cancel', 9, true)], 3)
+    expect(fit.shown).toEqual([])
+    expect(keys(fit.more)).toEqual(['cancel'])
+  })
+
+  it('shows nothing when there are no tools', () => {
+    expect(fitTools([], 3)).toEqual({ shown: [], more: [] })
+  })
+})

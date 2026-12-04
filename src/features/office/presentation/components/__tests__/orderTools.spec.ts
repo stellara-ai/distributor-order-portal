@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+
+import { fitTools } from '@/shared/toolbarFit'
+import type { OfficeOrder } from '../../../model'
+import { orderToolPriority, orderTools, type OrderToolContext, type OrderToolKey } from '../orderTools'
+
+function order(fields: Partial<OfficeOrder> = {}): OfficeOrder {
+  return {
+    reference: '1049',
+    invoiced: false,
+    locationId: 'loc-1',
+    placedBy: { name: 'Ana Ruiz', email: '', phone: '+13055550142' },
+    location: { id: 'loc-1', name: 'Main kitchen', clientName: 'Client' },
+    sentAt: '2026-11-20T13:00:00Z',
+    deliveryDate: '2026-11-21',
+    status: 'sent',
+    revision: 1,
+    note: '',
+    requests: [],
+    lines: [],
+    ...fields,
+  }
+}
+
+const office: OrderToolContext = { today: '2026-11-20', invoiceReady: false, mayVoid: true, mayEdit: true }
+const invoiced = order({ status: 'confirmed', invoiced: true, invoiceNumber: '2045', signable: true })
+
+/** The bar as a phone shows it, three slots between back and the bell: the icons, then what is under More. */
+function bar(item: OfficeOrder, context: Partial<OrderToolContext> = {}) {
+  const tools = orderTools(item, { ...office, ...context }).map((key) => ({ key, priority: orderToolPriority[key], final: key === 'void' || key === 'cancel' }))
+  const fit = fitTools(tools, 3)
+  const keys = (list: { key: OrderToolKey }[]) => list.map((tool) => tool.key)
+  return { shown: keys(fit.shown), more: keys(fit.more) }
+}
+
+describe('the tools of an open order in its bottom toolbar', () => {
+  it('a new order: change the day; Cancel order under More', () => {
+    expect(bar(order())).toEqual({ shown: ['day'], more: ['cancel'] })
+  })
+
+  it('a late new order: call first, then the day, with Cancel order under More, the most at once', () => {
+    expect(bar(order(), { today: '2026-11-23' })).toEqual({ shown: ['contact', 'day'], more: ['cancel'] })
+  })
+
+  it('a late order with no phone or email to reach: no call', () => {
+    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: '' } }), { today: '2026-11-23' }).shown).toEqual(['day'])
+  })
+
+  it('a new order the customer asked to cancel: nothing, as the answer is in the action bar', () => {
+    expect(bar(order({ cancelRequest: { at: '2026-11-20T14:00:00Z', by: 'Ana Ruiz' } }))).toEqual({ shown: [], more: [] })
+  })
+
+  it('someone who may not change orders: no day and no cancel', () => {
+    expect(bar(order(), { mayEdit: false })).toEqual({ shown: [], more: [] })
+  })
+
+  it('an order in its time to undo, before its invoice is ready: nothing', () => {
+    expect(bar(order({ status: 'confirmed', invoiced: true }), { invoiceReady: false })).toEqual({ shown: [], more: [] })
+  })
+
+  it('an invoiced order waiting to be signed: print; delivered without a signature, then Void, under More', () => {
+    expect(bar(invoiced, { invoiceReady: true })).toEqual({ shown: ['print', 'unsigned'], more: ['void'] })
+  })
+
+  it('an invoiced order someone may not void: print and delivered without a signature, no More', () => {
+    expect(bar(invoiced, { invoiceReady: true, mayVoid: false })).toEqual({ shown: ['print', 'unsigned'], more: [] })
+  })
+
+  it('an invoice being corrected: no Void while it is', () => {
+    expect(bar({ ...invoiced, correcting: { invoiceId: 'i1', number: '2045', method: 'void_and_replace', reason: 'Wrong price' } }, { invoiceReady: true }).more).toEqual([])
+  })
+
+  it('a delivered order: print only, as a delivered order is final', () => {
+    expect(bar(order({ status: 'delivered', invoiced: true, invoiceNumber: '2045' }), { invoiceReady: true })).toEqual({ shown: ['print'], more: [] })
+  })
+
+  it('a canceled order: nothing', () => {
+    expect(bar(order({ status: 'canceled' }))).toEqual({ shown: [], more: [] })
+  })
+})

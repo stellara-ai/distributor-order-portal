@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { CorrectionMethod } from '@core/order'
 import type { IsoDate } from '@core/ordering'
 
 import type { AppLocale } from '@/shared/i18n'
@@ -13,10 +12,8 @@ import SkeletonShapes from '@/shared/SkeletonShapes.vue'
 import SwipePager from '@/shared/SwipePager.vue'
 import { useShownAfter } from '@/shared/useShownAfter'
 import { awaitingInvoice, filterOrders, isLate, sortOrders } from '../components/inbox'
-import InvoicePrinting from './InvoicePrinting.vue'
+import OrderToolbar from './OrderToolbar.vue'
 import OfficeLayout from './OfficeLayout.vue'
-import CancelOrderSheet from '../components/CancelOrderSheet.vue'
-import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
@@ -59,15 +56,7 @@ watch(index, (at) => {
 const editing = useLineEditing(current)
 // Its invoice, history, Void invoice and Cancel order, as on the order's own page.
 const tools = useOrderTools(current, office)
-const { invoice, steps, signature, correction, correctable } = tools
-const cancelSheet = useTemplateRef('cancelSheet')
-const correctSheet = useTemplateRef('correctSheet')
-async function correctIt(reason: string, method: CorrectionMethod, cancel: boolean) {
-  if (await tools.voidIt(reason, method, cancel)) correctSheet.value?.close()
-}
-async function cancelIt(reason: string) {
-  if (await tools.cancelIt(reason)) cancelSheet.value?.close()
-}
+const { invoice, steps, signature } = tools
 
 /** While an order slides in, Invoice waits: it acts on the order that comes to rest. */
 const turning = ref(false)
@@ -92,9 +81,9 @@ const photos = useLinePhotos()
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.title')">
+  <OfficeLayout :title="t('office.title')" toolbar>
+    <!-- All orders where back would be, then the order's tools, as on the order's own page. -->
     <template #actions>
-      <InvoicePrinting v-if="current && invoice.state.value?.kind === 'ready'" :key="current.reference" :reference="current.reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
       <RouterLink
         :to="allOrders"
         class="pressable flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold ui-bar-button"
@@ -102,6 +91,7 @@ const photos = useLinePhotos()
       >
         {{ t('office.allShort') }}
       </RouterLink>
+      <OrderToolbar v-if="current" :order="current" :office="office" :tools="tools" :editing="editing" @move="moveDay(current, $event)" />
     </template>
 
     <div class="mx-auto max-w-3xl px-4 py-5 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
@@ -130,10 +120,7 @@ const photos = useLinePhotos()
               :signature="active ? signature.data.value : undefined"
               :records="active ? (steps.data.value ?? undefined) : undefined"
               :history-loading="!active || steps.isPending.value"
-              :void-label="active ? tools.voidLabel.value : undefined"
-              @move="active && moveDay(item, $event)"
-              @cancel="active && cancelSheet?.open()"
-              @correct="active && correctSheet?.open()"
+              tools-in-bar
             />
           </template>
         </SwipePager>
@@ -165,6 +152,7 @@ const photos = useLinePhotos()
           :answer-failed="office.answerFailed.value" :answer-refused="office.answerRefused.value"
           :undoing="office.undoing.value"
           :invoice="invoice.state.value"
+          tools-in-bar
           @confirm="confirmNext"
           @retry-invoice="invoice.retry"
           @answer="office.answerCancel(current, $event)"
@@ -175,15 +163,5 @@ const photos = useLinePhotos()
     <template v-else-if="barLoading" #bar>
       <SkeletonShapes shape="bar" />
     </template>
-    <CancelOrderSheet v-if="current" ref="cancelSheet" :reference="current.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
-    <CorrectInvoiceSheet
-      v-if="current && correctable"
-      ref="correctSheet"
-      :number="correctable"
-      :method="correction.method.value"
-      :busy="correction.correctingBusy.value"
-      :error="correction.correctFailed.value ? t('office.correction.failed') : undefined"
-      @correct="correctIt"
-    />
   </OfficeLayout>
 </template>

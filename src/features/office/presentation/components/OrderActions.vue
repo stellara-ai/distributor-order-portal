@@ -43,6 +43,8 @@ const props = defineProps<{
   invoice?: InvoiceState
   /** The office's view the order was opened from, kept through signing so the way back returns to it. */
   view?: string
+  /** The order's tools are in the phone's bottom toolbar. */
+  toolsInBar?: boolean
 }>()
 const emit = defineEmits<{ confirm: []; answer: [cancel: boolean]; undo: []; print: [url: string]; retryInvoice: [] }>()
 
@@ -132,7 +134,7 @@ const priceStyle = computed(() => (props.late ? 'border border-waiting-edge bg-c
         <span :class="label !== t('office.confirmShort') ? 'sm:hidden' : ''">{{ t('office.confirmShort') }}</span>
       </AsyncButton>
     </template>
-    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
+    <InvoiceActions v-else-if="invoice" :sign="order.signable ? order.reference : undefined" :view="view" :tools-in-bar="toolsInBar" :invoice="invoice" @print="emit('print', $event)" @retry="emit('retryInvoice')" />
     <div v-else class="flex items-center gap-2 @max-[20rem]/app:flex-col-reverse @max-[20rem]/app:items-stretch">
       <template v-if="undoable && may.edit">
         <AsyncButton

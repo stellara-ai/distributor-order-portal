@@ -10,8 +10,12 @@ import { useBottomChrome } from './bottomChrome'
  * indicator, in the bottom toolbar's colors (the page's own, or the top bar's where the business chose). It tells the page its height, so notices float above it.
  * For a list's tools, never its main action: that is the action bar's.
  */
+const props = defineProps<{
+  /** Inside the action bar, under its buttons: that bar sticks and tells the page its height. */
+  embedded?: boolean
+}>()
 const bar = useTemplateRef('bar')
-useBottomChrome(bar)
+if (!props.embedded) useBottomChrome(bar)
 const { t } = useI18n()
 </script>
 
@@ -20,7 +24,8 @@ const { t } = useI18n()
     ref="bar"
     role="group"
     :aria-label="t('common.tools')"
-    class="ui-bottom-toolbar sticky inset-x-0 bottom-0 z-20 border-t border-line pb-[env(safe-area-inset-bottom,0px)] hc:border-t-2 hc:border-ink"
+    class="ui-bottom-toolbar border-t border-line pb-[env(safe-area-inset-bottom,0px)] hc:border-t-2 hc:border-ink"
+    :class="embedded ? '' : 'sticky inset-x-0 bottom-0 z-20'"
   >
     <div class="mx-auto flex min-h-14 max-w-2xl items-center justify-around px-2">
       <slot />

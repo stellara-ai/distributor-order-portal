@@ -16,6 +16,8 @@ const {
   closesOnConfirm = true,
 } = defineProps<{
   title: string
+  /** What it acts on, read before anything else: "Main kitchen · $698.66". */
+  about?: string
   body?: string
   /** "Undo confirmation", "Empty order". */
   actionLabel: string
@@ -51,6 +53,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
 <template>
   <SheetDialog ref="sheet" :title="title" @close="emit('close')">
     <div class="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
+      <p v-if="about" class="tabular mb-1 font-semibold [overflow-wrap:anywhere]">{{ about }}</p>
       <p v-if="body" class="text-muted">{{ body }}</p>
       <slot />
       <p v-if="error" class="mt-3 text-sm font-semibold text-problem" role="alert">{{ error }}</p>

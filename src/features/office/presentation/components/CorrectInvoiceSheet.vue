@@ -15,6 +15,8 @@ import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
  */
 const props = defineProps<{
   number: string
+  /** What it corrects: where the order goes and its total. */
+  about?: string
   /** The business's setting: one method, or ask each time. */
   method: CorrectionMethod | 'ask'
   busy: boolean
@@ -76,6 +78,7 @@ const action = computed(() => (using.value === 'revise' ? t('office.correction.s
 <template>
   <ConfirmSheet
     ref="sheet"
+    :about="about"
     :title="title"
     :body="body"
     :action-label="action"

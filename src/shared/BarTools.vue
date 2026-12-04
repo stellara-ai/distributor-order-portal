@@ -1,0 +1,88 @@
+<script setup lang="ts">
+import { computed, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+import type { RouteLocationRaw } from 'vue-router'
+
+import AppIcon, { type IconName } from './AppIcon.vue'
+import SheetDialog from './SheetDialog.vue'
+import { fitTools, type FitTool } from './toolbarFit'
+
+/** A tool of a screen, for its bar: what it is called, its icon, and where it leads or what it opens. */
+export interface BarTool extends FitTool {
+  key: string
+  icon: IconName
+  label: string
+  /** A screen of the app it leads to. */
+  to?: RouteLocationRaw
+  /** An address outside the app: a phone number, an email, a file in a new tab. */
+  href?: string
+  /** A count beside its icon, such as the filters on. */
+  badge?: number
+}
+
+/**
+ * A screen's tools in the middle of its bottom toolbar, between back and the bell: as many as
+ * its slots hold, by priority, and the rest under More (⋯), in a sheet with their words. What
+ * cannot be undone is always there, last, in red. A tool without `to` or `href` is announced
+ * with `use`, after the sheet has closed, so the sheet it opens comes up alone.
+ */
+const props = withDefaults(defineProps<{ tools: readonly BarTool[]; slots?: number; title: string }>(), { slots: 3 })
+const emit = defineEmits<{ use: [key: string] }>()
+
+const { t } = useI18n()
+const sheet = useTemplateRef('sheet')
+const fit = computed(() => fitTools(props.tools, props.slots))
+/** A line sets what cannot be undone apart from the rest. */
+const firstFinal = computed(() => fit.value.more.findIndex((tool) => tool.final))
+
+const icon = 'pressable relative flex size-11 shrink-0 items-center justify-center rounded-full ui-bar-button'
+const row = 'pressable flex min-h-13 w-full items-center gap-3 rounded-lg px-3 text-left text-base active:bg-tap'
+
+/** A file or page opens beside the app; a phone number or email opens the phone's own app. */
+const newTab = (href: string) => /^(https?|blob):/.test(href)
+
+function choose(tool: BarTool) {
+  sheet.value?.close()
+  if (!tool.to && !tool.href) emit('use', tool.key)
+}
+</script>
+
+<template>
+  <template v-for="tool in fit.shown" :key="tool.key">
+    <RouterLink v-if="tool.to" :to="tool.to" :class="icon" :aria-label="tool.label">
+      <AppIcon :name="tool.icon" :size="22" />
+    </RouterLink>
+    <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="icon" :aria-label="tool.label">
+      <AppIcon :name="tool.icon" :size="22" />
+    </a>
+    <button v-else type="button" :class="icon" :aria-label="tool.label" aria-haspopup="dialog" @click="emit('use', tool.key)">
+      <AppIcon :name="tool.icon" :size="22" />
+      <span
+        v-if="tool.badge"
+        class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center ui-bar-badge rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand"
+        aria-hidden="true"
+      >{{ tool.badge }}</span>
+    </button>
+  </template>
+  <button v-if="fit.more.length > 0" type="button" :class="icon" :aria-label="t('common.more')" aria-haspopup="dialog" @click="sheet?.open()">
+    <AppIcon name="more" :size="22" />
+  </button>
+  <SheetDialog v-if="fit.more.length > 0" ref="sheet" :title="title">
+    <ul class="px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+      <li v-for="(tool, index) in fit.more" :key="tool.key" :class="index > 0 && index === firstFinal ? 'mt-1 border-t border-line pt-1' : ''">
+        <RouterLink v-if="tool.to" :to="tool.to" :class="row" @click="choose(tool)">
+          <AppIcon :name="tool.icon" :size="22" class="shrink-0 text-muted" />
+          <span class="min-w-0 [overflow-wrap:anywhere]">{{ tool.label }}</span>
+        </RouterLink>
+        <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="row" @click="choose(tool)">
+          <AppIcon :name="tool.icon" :size="22" class="shrink-0 text-muted" />
+          <span class="min-w-0 [overflow-wrap:anywhere]">{{ tool.label }}</span>
+        </a>
+        <button v-else type="button" :class="[row, tool.final ? 'font-semibold text-problem active:bg-problem-tint' : '']" @click="choose(tool)">
+          <AppIcon :name="tool.icon" :size="22" class="shrink-0" :class="tool.final ? '' : 'text-muted'" />
+          <span class="min-w-0 [overflow-wrap:anywhere]">{{ tool.label }}</span>
+        </button>
+      </li>
+    </ul>
+  </SheetDialog>
+</template>

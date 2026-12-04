@@ -15,6 +15,8 @@ defineProps<{
   sign?: string
   /** The office's view the order was opened from: signing returns to it. */
   view?: string
+  /** Delivered without a signature is under More in the phone's bottom toolbar. */
+  toolsInBar?: boolean
 }>()
 const emit = defineEmits<{ print: [url: string]; retry: [] }>()
 
@@ -63,7 +65,7 @@ const line = 'flex min-h-13 min-w-0 flex-1 items-center justify-center px-3.5 py
       >
         {{ t('signing.sign') }}
       </RouterLink>
-      <RouterLink :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" class="pressable flex min-h-11 items-center justify-center rounded-lg font-semibold text-brand-text active:bg-tap">
+      <RouterLink v-if="!toolsInBar" :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" class="pressable flex min-h-11 items-center justify-center rounded-lg font-semibold text-brand-text active:bg-tap">
         {{ t('signing.deliveredUnsigned') }}
       </RouterLink>
     </div>

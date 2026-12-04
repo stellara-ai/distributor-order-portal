@@ -1,6 +1,7 @@
 {
   "common": {
     "tools": "Herramientas",
+    "more": "Más",
     "loading": "Cargando…",
     "retry": "Reintentar",
     "loadFailed": "No se pudo cargar.",

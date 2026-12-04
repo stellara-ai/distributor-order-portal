@@ -1,6 +1,7 @@
 {
   "common": {
     "tools": "Tools",
+    "more": "More",
     "loading": "Loading…",
     "retry": "Try again",
     "loadFailed": "This didn’t load.",

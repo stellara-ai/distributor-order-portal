@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { queryOf } from '@core/orderSearch'
-import AppIcon from '@/shared/AppIcon.vue'
+import BarTools, { type BarTool } from '@/shared/BarTools.vue'
 import type { AppLocale } from '@/shared/i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import SkeletonShapes from '@/shared/SkeletonShapes.vue'
@@ -134,22 +134,23 @@ const readyRows = computed(() => swipe.rows.value.get('ready') ?? [])
 const title = computed(() =>
   ({ ready: t('office.filters.ready'), needsLook: t('office.filters.needsLook'), confirmed: t('office.filters.confirmed'), all: t('office.allOrders') })[filter.value],
 )
-const icon = 'pressable relative flex size-11 items-center justify-center rounded-full ui-bar-button'
+/** Search, filters (with how many are on) and export, through the one bar's tools, as every screen's. */
+const listTools = computed<BarTool[]>(() => [
+  { key: 'search', priority: 1, icon: 'search', label: t('find.search') },
+  { key: 'filters', priority: 2, icon: 'filter', label: finder.filterCount.value > 0 ? t('find.filtersOn', { n: finder.filterCount.value }) : t('find.filters'), ...(searching.value && finder.filterCount.value > 0 ? { badge: finder.filterCount.value } : {}) },
+  { key: 'export', priority: 3, icon: 'download', label: t('find.export') },
+])
+function pickTool(key: string) {
+  if (key === 'search') findDrawer.value?.open()
+  else if (key === 'filters') filterSheet.value?.open(finder.search.value)
+  else openExport()
+}
 </script>
 
 <template>
   <OfficeLayout :title="title" title-hidden toolbar :back="{ name: 'office-inbox' }">
     <template #actions>
-      <button type="button" :class="icon" :aria-label="t('find.search')" aria-haspopup="dialog" @click="findDrawer?.open()">
-        <AppIcon name="search" :size="22" />
-      </button>
-      <button type="button" :class="icon" :aria-label="finder.filterCount.value > 0 ? t('find.filtersOn', { n: finder.filterCount.value }) : t('find.filters')" aria-haspopup="dialog" @click="filterSheet?.open(finder.search.value)">
-        <AppIcon name="filter" :size="22" />
-        <span v-if="searching && finder.filterCount.value > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center ui-bar-badge rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.filterCount.value }}</span>
-      </button>
-      <button type="button" :class="icon" :aria-label="t('find.export')" aria-haspopup="dialog" @click="openExport">
-        <AppIcon name="download" :size="22" />
-      </button>
+      <BarTools :tools="listTools" :title="title" @use="pickTool" />
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" :drag="swipe.drag.value" />

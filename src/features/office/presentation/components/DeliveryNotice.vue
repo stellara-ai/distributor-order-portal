@@ -20,7 +20,16 @@ import { isLate } from './inbox'
  * it keeps the day the chef asked for, and the day can be changed again until the
  * order is invoiced. Nothing on any other order.
  */
-const props = defineProps<{ order: OfficeOrder; today: IsoDate | undefined; dayMove: DayMove }>()
+const props = withDefaults(
+  defineProps<{
+    order: OfficeOrder
+    today: IsoDate | undefined
+    dayMove: DayMove
+    /** Its buttons (new day, call) are here; on a phone they are in the bottom toolbar, and this only says why. */
+    tools?: boolean
+  }>(),
+  { tools: true },
+)
 const emit = defineEmits<{ move: [day: IsoDate]; call: [] }>()
 
 const { t } = useI18n()
@@ -47,7 +56,7 @@ const saving = computed(() => props.dayMove.saving === props.order.reference)
         <span v-if="late" class="block">{{ t('office.day.late', { day: format.day(order.deliveryDate) }) }}</span>
       </span>
     </p>
-    <div v-if="movable && today" class="mt-2.5 flex flex-wrap gap-2">
+    <div v-if="tools && movable && today" class="mt-2.5 flex flex-wrap gap-2">
       <AsyncButton
         v-if="dayMove.allowed"
         :data-look="late ? '' : undefined"

@@ -8,7 +8,6 @@ import { mayOpen } from '@core/permissions'
 import { useBusinessBrand } from '@/shared/barMark'
 import AppIcon from '@/shared/AppIcon.vue'
 import BottomActionBar from '@/shared/BottomActionBar.vue'
-import BottomToolbar from '@/shared/BottomToolbar.vue'
 import BusinessName from '@/shared/BusinessName.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
@@ -17,6 +16,7 @@ import { useLiveOrders, useOfficeSessionQuery } from '../../data/queries'
 import InvoiceProblems from './InvoiceProblems.vue'
 import OfficeNotice from './OfficeNotice.vue'
 import OfficePerson from './OfficePerson.vue'
+import OfficeToolbar from './OfficeToolbar.vue'
 
 /**
  * The frame of the office's order screens: the brand bar with the screen's title
@@ -99,17 +99,15 @@ const backLink = 'pressable flex size-11 shrink-0 items-center justify-center ro
       <slot />
     </main>
 
-    <BottomActionBar v-if="$slots.bar" class="px-4 pt-2.5 desk:fixed">
-      <template #notice><div class="mx-auto max-w-[46rem]"><OfficeNotice :floating="false" /></div></template>
-      <div class="mx-auto max-w-[46rem]"><slot name="bar" /></div>
+    <BottomActionBar v-if="$slots.bar" class="pt-2.5 desk:fixed">
+      <template #notice><div class="px-4"><div class="mx-auto max-w-[46rem]"><OfficeNotice :floating="false" /></div></div></template>
+      <div class="px-4"><div class="mx-auto max-w-[46rem]"><slot name="bar" /></div></div>
+      <!-- With an action bar, the toolbar is under it, the two one piece at the bottom. -->
+      <template v-if="atBottom" #below>
+        <OfficeToolbar :back="back" embedded><slot name="actions" /></OfficeToolbar>
+      </template>
     </BottomActionBar>
     <OfficeNotice v-else :floating="true" />
-    <BottomToolbar v-if="atBottom">
-      <RouterLink v-if="back" :to="back" :class="backLink" :aria-label="t('office.back')">
-        <AppIcon name="chevron-left" />
-      </RouterLink>
-      <slot name="actions" />
-      <OfficePerson />
-    </BottomToolbar>
+    <OfficeToolbar v-if="atBottom && !$slots.bar" :back="back"><slot name="actions" /></OfficeToolbar>
   </div>
 </template>

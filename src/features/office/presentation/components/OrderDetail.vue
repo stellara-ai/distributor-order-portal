@@ -2,7 +2,6 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { cancelAsked } from '@core/cancelRequest'
 import { canChangeOrder, canPriceLine } from '@core/orderChanges'
 import { type IsoDate, summarizeSentOrder } from '@core/ordering'
 
@@ -24,6 +23,7 @@ import LineEditor, { type EditorLine } from './LineEditor.vue'
 import OrderEndActions from './OrderEndActions.vue'
 import OrderFoot from './OrderFoot.vue'
 import OrderFlags from './OrderFlags.vue'
+import { endActionOf } from './orderTools'
 import SenderContact from './SenderContact.vue'
 
 /**
@@ -52,6 +52,8 @@ const props = defineProps<{
   photos?: Record<string, string>
   /** Where it stands in the queue of orders to invoice, counted as phones count pages ("4 / 10"). */
   place?: { at: number; total: number }
+  /** Its tools (the day, the call, its last action) are in the phone's bottom toolbar, not on the order. */
+  toolsInBar?: boolean
 }>()
 const emit = defineEmits<{ move: [day: IsoDate]; cancel: []; correct: [] }>()
 
@@ -67,17 +69,11 @@ const lang = computed(() => locale.value as AppLocale)
 /** An invoiced order's lines change only while its invoice is being corrected. */
 const open = computed(() => !props.order.invoiced || props.order.correcting !== undefined)
 const editable = computed(() => props.editing.allowed && canChangeOrder(props.order) && open.value)
-/**
- * Its one last action: Void invoice once invoiced (the person may invoice, the invoice is ready), Cancel
- * order before (the business's own cancel; one the customer asked for is answered above instead). None
- * during the time to undo, and none once delivered or canceled: a delivered order is final (owner, 2026-12-03).
- */
+/** Its one last action, on a desk at its end (`endActionOf`); a phone has it under More in its bar. */
 const endAction = computed<{ kind: 'void' | 'cancel'; label: string } | undefined>(() => {
-  const order = props.order
-  if (order.status === 'canceled' || order.status === 'delivered') return undefined
-  if (order.invoiced) return order.correcting === undefined && props.voidLabel ? { kind: 'void', label: props.voidLabel } : undefined
-  if (order.status === 'confirmed' || !props.editing.allowed || cancelAsked(order)) return undefined
-  return { kind: 'cancel', label: t('office.businessCancel.confirm') }
+  const kind = endActionOf(props.order, { mayVoid: props.voidLabel !== undefined, mayEdit: props.editing.allowed })
+  if (kind === 'void') return { kind, label: props.voidLabel ?? '' }
+  return kind === 'cancel' ? { kind, label: t('office.businessCancel.confirm') } : undefined
 })
 
 // Products first, then requests, each with what is sent instead of it; a request the chef left at zero was never ordered.
@@ -152,7 +148,7 @@ function rowKey(row: EditorLine): string {
       </div>
     </header>
 
-    <DeliveryNotice :order="order" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
+    <DeliveryNotice :order="order" :tools="!toolsInBar" :today="today" :day-move="dayMove" @move="emit('move', $event)" @call="contact?.open()" />
     <!-- One line, as on the client's screen: when it goes, red when late. The chef's note follows, before the lines: it may say where to deliver or what to substitute. -->
     <p class="mt-4 text-base max-sm:mt-2">
       <span class="text-muted">{{ t('order.timeline.delivery') }}</span>{{ ' ' }}<span class="font-semibold" :class="flags.includes('late') ? 'text-problem' : ''">{{ deliveryLabel }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}<DeliveryTimeText :time="order.deliveryTime" /></template></span>
@@ -194,7 +190,7 @@ function rowKey(row: EditorLine): string {
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
-    <OrderEndActions :action="endAction" @void="emit('correct')" @cancel="emit('cancel')" />
+    <OrderEndActions v-if="!toolsInBar" :action="endAction" @void="emit('correct')" @cancel="emit('cancel')" />
 
     <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" />
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -11,20 +11,17 @@ import SwipePager from '@/shared/SwipePager.vue'
 import { useShownAfter } from '@/shared/useShownAfter'
 import { useDesk } from '@/shared/useDesk'
 import { filterIn, filterOrders, isLate, sortOrders } from '../components/inbox'
-import InvoicePrinting from './InvoicePrinting.vue'
 import OfficeLayout from './OfficeLayout.vue'
-import CancelOrderSheet from '../components/CancelOrderSheet.vue'
-import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
+import OrderToolbar from './OrderToolbar.vue'
 import { useLinePhotos } from '../../data/queries'
 import { useHeldOrders } from './useHeldOrders'
 import { useOrderTools } from './useOrderTools'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
-import type { CorrectionMethod } from '@core/order'
 import { queryOf } from '@core/orderSearch'
 import FilteredStrip from '../components/FilteredStrip.vue'
 
@@ -57,7 +54,7 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox', query: { or
 const order = computed(() => office.all.value.find((item) => item.reference === props.reference) ?? finder.orders.value.find((item) => item.reference === props.reference))
 const editing = useLineEditing(order)
 const tools = useOrderTools(order, office)
-const { invoice, steps, signature, correction, correctable } = tools
+const { invoice, steps, signature } = tools
 
 /**
  * The list it was opened from, as that list shows it: where this order stands, and its neighbours. An
@@ -99,21 +96,13 @@ const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 /** Each product's photo beside its line, unless the business turned them off. */
 const photos = useLinePhotos()
 
-const cancelSheet = useTemplateRef('cancelSheet')
-// Voiding its invoice: the sheet asks why (and how, when the business asks each time); the order goes back to be invoiced, and stays on screen.
-const correctSheet = useTemplateRef('correctSheet')
-async function correctIt(reason: string, method: CorrectionMethod, cancel: boolean) {
-  if (await tools.voidIt(reason, method, cancel)) correctSheet.value?.close()
-}
-async function cancelIt(reason: string) {
-  if (await tools.cancelIt(reason)) cancelSheet.value?.close()
-}
 </script>
 
 <template>
-  <OfficeLayout :title="t('office.orderRef', { reference })" :back="list" title-hidden>
-    <template v-if="invoice.state.value?.kind === 'ready'" #actions>
-      <InvoicePrinting :key="reference" :reference="reference" :number="invoice.state.value.number" :url="invoice.state.value.url" icon />
+  <OfficeLayout :title="t('office.orderRef', { reference })" :back="list" title-hidden toolbar>
+    <!-- Its tools under the thumb, beside back and the bell; what does not fit, and what cannot be undone, under More. -->
+    <template v-if="order" #actions>
+      <OrderToolbar :order="order" :office="office" :tools="tools" :editing="editing" :view="view" @move="office.moveDay(order, $event)" />
     </template>
     <div class="mx-auto max-w-3xl px-4 py-4 max-sm:px-2 max-sm:py-2 @max-[22rem]/app:px-3">
       <AsyncRegion :region="office.region.value" shape="detail" @retry="office.retry">
@@ -131,10 +120,7 @@ async function cancelIt(reason: string) {
             :records="active ? (steps.data.value ?? undefined) : undefined"
             :history-loading="!active || steps.isPending.value"
             :editing="editing"
-            @move="active && office.moveDay(item, $event)"
-            @cancel="active && cancelSheet?.open()"
-            :void-label="active ? tools.voidLabel.value : undefined"
-            @correct="active && correctSheet?.open()"
+            tools-in-bar
           />
         </template>
       </SwipePager>
@@ -157,6 +143,7 @@ async function cancelIt(reason: string) {
           :undoing="office.undoing.value"
           :invoice="invoice.state.value"
           :view="view"
+          tools-in-bar
           @confirm="confirm(order.reference)"
           @answer="office.answerCancel(order, $event)"
           @undo="office.undo({ references: [order.reference], label: office.orderLabel(order) })"
@@ -167,15 +154,5 @@ async function cancelIt(reason: string) {
     <template v-else-if="barLoading" #bar>
       <SkeletonShapes shape="bar" />
     </template>
-    <CancelOrderSheet v-if="order" ref="cancelSheet" :reference="order.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
-    <CorrectInvoiceSheet
-      v-if="order && correctable"
-      ref="correctSheet"
-      :number="correctable"
-      :method="correction.method.value"
-      :busy="correction.correctingBusy.value"
-      :error="correction.correctFailed.value ? t('office.correction.failed') : undefined"
-      @correct="correctIt"
-    />
   </OfficeLayout>
 </template>
