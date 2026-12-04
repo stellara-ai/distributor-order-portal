@@ -38,3 +38,9 @@ export function swapOnBar(bar: readonly string[], out: string, key: string): str
 export function removeFromBar(bar: readonly string[], key: string): string[] {
   return bar.filter((item) => item !== key)
 }
+
+/** The row's views in order, as tapped or swiped: the bar, then a view opened that is not on it, then All. */
+export function rowViews(bar: readonly string[], open: string | undefined): string[] {
+  const keys = open !== undefined && open !== 'all' && !bar.includes(open) ? [...bar, open] : [...bar]
+  return [...keys, 'all']
+}

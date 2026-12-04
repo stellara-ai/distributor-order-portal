@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, wa
 import { useI18n } from 'vue-i18n'
 
 import type { IsoDate } from '@core/ordering'
-import { builtInViews, isBuiltInView } from '@core/viewBar'
+import { builtInViews, isBuiltInView, rowViews } from '@core/viewBar'
 import AppIcon from '@/shared/AppIcon.vue'
 
 import type { OfficeOrder } from '../../model'
@@ -26,6 +26,8 @@ const props = defineProps<{
   bar: readonly string[]
   saved: readonly { id: string; name: string }[]
   savedChosen?: string
+  /** While the list is swiped: where the finger is, in choices from the first (1.5 is halfway from the second to the third). */
+  drag?: number
 }>()
 const filter = defineModel<InboxFilter>({ required: true })
 const emit = defineEmits<{ openSaved: [id: string]; leaveSaved: []; views: [] }>()
@@ -39,10 +41,7 @@ function lateCount(): number {
 const savedName = (id: string) => props.saved.find((view) => view.id === id)?.name
 /** What is open: a saved view, or a built-in one other than All. */
 const openKey = computed(() => props.savedChosen ?? (filter.value === 'all' ? undefined : filter.value))
-const shown = computed(() => {
-  const keys = props.bar.filter((key) => isBuiltInView(key) || savedName(key) !== undefined)
-  return openKey.value && !keys.includes(openKey.value) ? [...keys, openKey.value] : keys
-})
+const shown = computed(() => rowViews(props.bar.filter((key) => isBuiltInView(key) || savedName(key) !== undefined), openKey.value).slice(0, -1))
 /** Views not on the bar, counted on the Views pill. */
 const offBar = computed(() => builtInViews.length + props.saved.length - props.bar.length)
 const lateOnViews = computed(() => (shown.value.includes('needsLook') ? 0 : lateCount()))
@@ -61,7 +60,19 @@ function measureCover() {
   covering.value = !!row && row.scrollLeft + row.clientWidth < row.scrollWidth - 1
 }
 
+/** While the list under the row is swiped, the pill follows the finger between the choices it lies between. */
+function follow(at: number) {
+  const choices = [...(track.value?.querySelectorAll<HTMLElement>('[aria-pressed]') ?? [])]
+  const from = choices[Math.floor(at)]
+  const to = choices[Math.ceil(at)] ?? from
+  if (!from || !to) return
+  const part = at - Math.floor(at)
+  slides.value = false
+  pill.value = { left: from.offsetLeft + (to.offsetLeft - from.offsetLeft) * part, width: from.offsetWidth + (to.offsetWidth - from.offsetWidth) * part }
+}
+
 function place() {
+  if (props.drag !== undefined) return follow(props.drag)
   const chosen = track.value?.querySelector<HTMLElement>('[aria-pressed="true"]')
   if (chosen) pill.value = { left: chosen.offsetLeft, width: chosen.offsetWidth }
   measureCover()
@@ -106,6 +117,14 @@ watch([filter, () => props.savedChosen, () => shown.value.map((key) => `${key}:$
   place()
   showChosen()
 })
+
+watch(
+  () => props.drag,
+  (at) => {
+    if (at === undefined) place()
+    else follow(at)
+  },
+)
 
 onMounted(() => {
   place()

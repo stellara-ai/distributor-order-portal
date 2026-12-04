@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addToBar, BAR_SIZE, DEFAULT_BAR, removeFromBar, shownBar, swapOnBar } from '../viewBar.ts'
+import { addToBar, BAR_SIZE, DEFAULT_BAR, removeFromBar, rowViews, shownBar, swapOnBar } from '../viewBar.ts'
 
 const a = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const b = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a11'
@@ -35,5 +35,17 @@ describe('changing the bar', () => {
 
   it('takes one off', () => {
     expect(removeFromBar(['ready', a], 'ready')).toEqual([a])
+  })
+})
+
+describe('the row, as tapped or swiped', () => {
+  it('is the bar, then All', () => {
+    expect(rowViews(['ready', a], undefined)).toEqual(['ready', a, 'all'])
+  })
+
+  it('shows a view opened off the bar after the bar, before All', () => {
+    expect(rowViews(['ready'], b)).toEqual(['ready', b, 'all'])
+    expect(rowViews(['ready', b], b)).toEqual(['ready', b, 'all'])
+    expect(rowViews(['ready'], 'all')).toEqual(['ready', 'all'])
   })
 })

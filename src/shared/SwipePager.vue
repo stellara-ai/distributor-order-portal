@@ -28,9 +28,12 @@ const props = defineProps<{
   current: string
   /** Past the last comes the first again, and before the first the last. */
   circular?: boolean
+  /** The grey shapes of a page not drawn yet: an order's, unless the pages are lists. */
+  placeholder?: 'detail' | 'cards'
 }>()
 /** `turning`: pages are moving; whatever acts on the one on screen waits until it says false. */
-const emit = defineEmits<{ change: [key: string]; turning: [moving: boolean] }>()
+/** `progress`: while pages move, where the finger is, in pages from the first (1.5 is halfway from the second to the third); not when going round. */
+const emit = defineEmits<{ change: [key: string]; turning: [moving: boolean]; progress: [at: number] }>()
 defineSlots<{ default(props: { item: T; active: boolean }): unknown }>()
 
 const EDGE_PX = 24
@@ -165,6 +168,7 @@ function measure() {
   const element = viewport.value
   const width = pageWidth()
   if (!element || width === 0) return
+  if (!round.value) emit('progress', Math.min(Math.max(element.scrollLeft / width, 0), props.items.length - 1))
   const under = indexAt(Math.min(Math.max(Math.round(element.scrollLeft / width), 0), props.items.length - 1))
   if (under !== heading) {
     direction = Math.sign(offset(heading, under))
@@ -316,7 +320,7 @@ defineExpose({
         :inert="index !== currentIndex"
       >
         <slot v-if="near(index)" :item="item" :active="index === currentIndex" />
-        <SkeletonShapes v-else-if="close(index)" shape="detail" />
+        <SkeletonShapes v-else-if="close(index)" :shape="placeholder ?? 'detail'" />
       </div>
     </div>
   </div>

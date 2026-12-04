@@ -6,10 +6,11 @@ import { useRoute, useRouter } from 'vue-router'
 import { queryOf } from '@core/orderSearch'
 import AppIcon from '@/shared/AppIcon.vue'
 import type { AppLocale } from '@/shared/i18n'
-import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
+import SkeletonShapes from '@/shared/SkeletonShapes.vue'
+import SwipePager from '@/shared/SwipePager.vue'
 import { useDesk } from '@/shared/useDesk'
-import BatchSummary from '../components/BatchSummary.vue'
+import InvoiceAllBlock from '../components/InvoiceAllBlock.vue'
 import ExportSheet from '@/shared/ExportSheet.vue'
 import FindChips from '@/shared/FindChips.vue'
 import InboxFilters from '../components/InboxFilters.vue'
@@ -25,6 +26,7 @@ import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
 import { useSavedViews } from './useSavedViews'
 import { useExporting } from './useExporting'
+import { useViewPages } from './useViewPages'
 
 /**
  * The office's orders on a phone. Ready, Review and Invoiced are the day's work, in the order of
@@ -65,7 +67,7 @@ watch(
   async (reference) => {
     if (!reference) return
     await nextTick()
-    document.querySelector(`[data-reference="${CSS.escape(reference)}"]`)?.scrollIntoView({ block: 'center' })
+    document.querySelector(`[data-current-page] [data-reference="${CSS.escape(reference)}"]`)?.scrollIntoView({ block: 'center' })
   },
   { immediate: true },
 )
@@ -124,7 +126,9 @@ onScopeDispose(() => stopLoading?.())
 const workView = computed(() =>
   sortOrders(filterOrders(office.all.value, filter.value, office.today.value), { key: 'work', direction: 'asc' }, locale.value as AppLocale, office.today.value),
 )
-const view = computed(() => (searching.value ? finder.orders.value : workView.value))
+
+const swipe = useViewPages(filter, locale, office, savedViews, finder)
+const readyRows = computed(() => swipe.rows.value.get('ready') ?? [])
 
 /** The title says the view: "Ready", "Review", "Invoiced", or "All orders". */
 const title = computed(() =>
@@ -148,7 +152,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
       </button>
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
-      <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" />
+      <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" :drag="swipe.drag.value" />
       <FindChips
         v-if="searching"
         class="mt-3"
@@ -162,40 +166,41 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
         @clear-words="setWords('')"
       />
     </div>
-    <AsyncRegion class="px-4 max-sm:px-2" :region="office.region.value" shape="cards" @retry="office.retry">
-      <div v-if="view.length === 0 && !(searching && finder.found.isPending.value)" class="py-10 text-center">
-        <p class="text-muted [overflow-wrap:anywhere]" role="status">
-          {{ !searching ? t('office.emptyFilter') : finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : asking ? t('find.noMatchFiltered') : t('find.emptySearch') }}
-        </p>
-        <button v-if="searching && asking" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="clearAll">{{ t('find.clearFilters') }}</button>
-      </div>
-      <OrderRows
-        v-else
-        class="mb-6"
-        :orders="view"
-        :today="office.today.value"
-        :delivery-label="office.deliveryLabel"
-        :href="href"
-        :chosen="lastOpened"
-        :one-client="searching && Boolean(finder.search.value.clientId)"
-        :hide-invoice="filter === 'ready'"
-        @open="openOrder"
-      />
-      <div v-if="searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('find.loadMore') : '' }}</div>
+    <AsyncRegion class="px-3 max-sm:px-1" :region="office.region.value" shape="cards" @retry="office.retry">
+      <SwipePager :items="swipe.pages.value" :key-of="(key) => key" :current="swipe.current.value" placeholder="cards" @change="swipe.select" @turning="swipe.turning" @progress="(at) => (swipe.drag.value = at)">
+        <template #default="{ item, active }">
+          <div :data-current-page="active || undefined">
+            <SkeletonShapes v-if="swipe.rows.value.get(item) === undefined" shape="cards" />
+            <div v-else-if="swipe.rows.value.get(item)?.length === 0 && !(active && searching && finder.found.isPending.value)" class="py-10 text-center">
+              <p class="text-muted [overflow-wrap:anywhere]" role="status">
+                {{ !(active && searching) ? t('office.emptyFilter') : finder.search.value.words ? t('order.noMatches', { query: finder.search.value.words }) : asking ? t('find.noMatchFiltered') : t('find.emptySearch') }}
+              </p>
+              <button v-if="active && searching && asking" type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="clearAll">{{ t('find.clearFilters') }}</button>
+            </div>
+            <OrderRows
+              v-else
+              class="mb-6"
+              :orders="swipe.rows.value.get(item) ?? []"
+              :today="office.today.value"
+              :delivery-label="office.deliveryLabel"
+              :href="href"
+              :chosen="lastOpened"
+              :one-client="active && searching && Boolean(finder.search.value.clientId)"
+              :hide-invoice="item === 'ready'"
+              @open="openOrder"
+            />
+            <div v-if="active && searching" ref="end" class="py-4 text-center text-sm text-muted">{{ finder.found.isFetchingNextPage.value ? t('find.loadMore') : '' }}</div>
 
-      <!-- Under Ready, "Confirm all" comes after the last order: reaching it means passing every order it will confirm. -->
-      <div v-if="office.may.value.invoice && filter === 'ready' && view.length > 1" class="pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-        <BatchSummary id="confirm-all" class="mb-2 justify-center" :orders="view" />
-        <AsyncButton
-          aria-describedby="confirm-all"
-          class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-5 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
-          :busy="office.confirmingMany.value"
-          :disabled="!office.online.value"
-          :label="t('office.confirmAll', view.length)"
-          :busy-label="t('office.confirming')"
-          @click="office.confirmMany(view.map((order) => order.reference))"
-        />
-      </div>
+            <InvoiceAllBlock
+              v-if="item === 'ready' && office.may.value.invoice && readyRows.length > 1"
+              :orders="readyRows"
+              :busy="office.confirmingMany.value"
+              :offline="!office.online.value"
+              @confirm="office.confirmMany(readyRows.map((order) => order.reference))"
+            />
+          </div>
+        </template>
+      </SwipePager>
     </AsyncRegion>
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="search">
       <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
