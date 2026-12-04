@@ -11,8 +11,14 @@ import AppIcon from './AppIcon.vue'
  * default, so no search ever says it looks for the wrong thing.
  */
 const query = defineModel<string>({ required: true })
-defineProps<{ opens?: boolean; label: string; placeholder: string }>()
-const emit = defineEmits<{ open: [] }>()
+defineProps<{
+  opens?: boolean
+  label: string
+  placeholder: string
+  /** A list of suggestions under the field (`listbox`), and the one the arrow keys are on (`active`). */
+  listbox?: { id: string; expanded: boolean; active?: string }
+}>()
+const emit = defineEmits<{ open: []; key: [event: KeyboardEvent] }>()
 
 const { t } = useI18n()
 const input = useTemplateRef('input')
@@ -40,7 +46,13 @@ defineExpose({ focus: () => input.value?.focus() })
         autocorrect="off"
         :placeholder="placeholder"
         :readonly="opens"
-        :aria-haspopup="opens ? 'dialog' : undefined"
+        :aria-haspopup="opens ? 'dialog' : listbox ? 'listbox' : undefined"
+        :role="listbox ? 'combobox' : undefined"
+        :aria-controls="listbox?.id"
+        :aria-expanded="listbox ? listbox.expanded : undefined"
+        :aria-activedescendant="listbox?.active"
+        :aria-autocomplete="listbox ? 'list' : undefined"
+        @keydown="emit('key', $event)"
         @click="opens && emit('open')"
         @keydown.enter="opens && emit('open')"
         class="h-12 w-full rounded-lg border border-key-edge bg-key pl-10 md:h-13 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text [&::-webkit-search-cancel-button]:appearance-none"

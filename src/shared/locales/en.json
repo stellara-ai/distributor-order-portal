@@ -1511,6 +1511,17 @@
     },
     "dateOfChip": "{kind}: {days}",
     "position": "{at} of {of}",
-    "leaveSearch": "Turn through every order"
+    "leaveSearch": "Turn through every order",
+    "orderChip": "Order {number}",
+    "invoiceChip": "Invoice {number}",
+    "allWith": "Anything with “{words}”",
+    "suggestions": "Suggestions",
+    "typeToFind": "Type a number or a name",
+    "kinds": {
+      "order": "Order",
+      "invoice": "Invoice",
+      "client": "Client",
+      "location": "Location"
+    }
   }
 }

@@ -1511,6 +1511,17 @@
     },
     "dateOfChip": "{kind}: {days}",
     "position": "{at} de {of}",
-    "leaveSearch": "Ver todos los pedidos"
+    "leaveSearch": "Ver todos los pedidos",
+    "orderChip": "Pedido {number}",
+    "invoiceChip": "Factura {number}",
+    "allWith": "Todo con «{words}»",
+    "suggestions": "Sugerencias",
+    "typeToFind": "Escriba un número o un nombre",
+    "kinds": {
+      "order": "Pedido",
+      "invoice": "Factura",
+      "client": "Cliente",
+      "location": "Local"
+    }
   }
 }

@@ -443,6 +443,8 @@ export function createOfficePrototypeSource(
               dayIn(order, search.dateOf, days) &&
               (search.statuses.length === 0 || search.statuses.includes(order.status)) &&
               (!search.locationId || order.location.id === search.locationId) &&
+              (!search.orderNumber || order.reference === search.orderNumber) &&
+              (!search.invoiceNumber || order.invoiceNumber === search.invoiceNumber) &&
               (!clientPlaces || clientPlaces.has(order.location.id)) &&
               (!words || order.reference.startsWith(words) || `${order.location.name} ${order.location.clientName}`.toLocaleLowerCase().includes(words)),
           )

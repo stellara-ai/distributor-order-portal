@@ -159,6 +159,8 @@ export function createSupabaseOffice(): OfficeSource {
       p_limit: PAGE_SIZE,
       p_offset: page * PAGE_SIZE,
       p_date_of: search.dateOf ?? 'delivery',
+      p_order: search.orderNumber ?? null,
+      p_invoice: search.invoiceNumber ?? null,
     })
     if (error) throw new Error(`Searching the orders failed: ${error.code}`)
     const found = z.array(z.object({ reference: z.string(), matches: z.number() })).parse(data)

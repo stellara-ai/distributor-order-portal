@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchStatus } from '@core/orderSearch'
+import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchStatus, type Suggestion, suggestionsFor, withSuggestion } from '@core/orderSearch'
 import { useFormat } from '@/shared/format'
 import { useClientsQuery, useInvoiceExport, useOrderSearch, useRoutesQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
@@ -69,6 +69,8 @@ export function useOrderFinder(today: () => string | undefined) {
       return next
     }
     const list: { label: string; without: OrderSearch }[] = []
+    if (now.orderNumber) list.push({ label: t('find.orderChip', { number: now.orderNumber }), without: without((next) => delete next.orderNumber) })
+    if (now.invoiceNumber) list.push({ label: t('find.invoiceChip', { number: now.invoiceNumber }), without: without((next) => delete next.invoiceNumber) })
     if (now.range) {
       const label = now.range === 'custom' ? (now.from && now.to ? `${format.day(now.from)} – ${format.day(now.to)}` : now.from ? t('find.fromDay', { day: format.day(now.from) }) : now.to ? t('find.untilDay', { day: format.day(now.to) }) : '') || rangeWords.custom() : rangeWords[now.range]()
       const said = now.dateOf ? t('find.dateOfChip', { kind: (now.dateOf === 'ordered' ? t('find.dateKinds.ordered') : t('find.dateKinds.invoiced')), days: label }) : label
@@ -83,6 +85,14 @@ export function useOrderFinder(today: () => string | undefined) {
     if (now.routeId) list.push({ label: path?.name ?? t('find.route'), without: without((next) => delete next.routeId) })
     return list
   })
+
+  /** How many filters are on, for the Filters badge: the numbers picked are a search, as the words are. */
+  const filterCount = computed(() => chips.value.length - (search.value.orderNumber ? 1 : 0) - (search.value.invoiceNumber ? 1 : 0))
+
+  /** What the typed text may mean, to pick from: an order or invoice number, a client, a location, or the words. */
+  const suggest = (typed: string): Suggestion[] => suggestionsFor(typed, { clients: clients.value, locations: locations.value })
+  /** The search with a suggestion picked; from any view, it lands on All. */
+  const pick = (picked: Suggestion) => setSearch(withSuggestion(search.value, picked))
 
   /** Something is asked: words or a filter. */
   const asking = computed(() => Boolean(search.value.words) || chips.value.length > 0)
@@ -119,5 +129,5 @@ export function useOrderFinder(today: () => string | undefined) {
     exported.mutate({ kind, search: search.value, today: day, words })
   }
 
-  return { exporting, exportNothing, exportFailed, exportInvoices, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
+  return { suggest, pick, filterCount, exporting, exportNothing, exportFailed, exportInvoices, search, setSearch, setWords, clearAll, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
 }

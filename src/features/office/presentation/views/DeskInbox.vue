@@ -76,7 +76,8 @@ const view = useHeldOrders(
   () => (searching.value ? finder.orders.value : workView.value),
   // The office's own copy wins over a search's, which may be older.
   () => [...finder.orders.value, ...office.all.value],
-  () => `${filter.value}|${JSON.stringify(sort.value)}|${JSON.stringify(searching.value ? finder.search.value : {})}`,
+  // While a new search loads, the last one's orders stand in: the list starts afresh again when its own arrive, so they are not held as if worked on.
+  () => `${filter.value}|${JSON.stringify(sort.value)}|${JSON.stringify(searching.value ? finder.search.value : {})}|${searching.value && finder.found.isPlaceholderData.value}`,
 )
 /** The table's sort under All: the search's, said as the table's columns say it. */
 const searchSortKeys = { delivery: 'delivery', reference: 'reference', client: 'location' } as const
@@ -277,7 +278,7 @@ const photos = useLinePhotos()
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
           <InboxFilters class="shrink-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" @update:model-value="pick" />
           <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
-            <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :words="finder.search.value.words" :filters="finder.chips.value.length" :exportable="searching && office.may.value.invoice" @words="finder.setWords" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
+            <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :suggest="finder.suggest" :filters="finder.filterCount.value" :exportable="searching && office.may.value.invoice" @pick="finder.pick" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
           </div>
         </div>
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { coherent, daysOf, filtersOn, literal, matchesSearch, type OrderSearch, queryOf, rangesFor, searchFrom, statusesFor } from '../orderSearch.ts'
+import { coherent, daysOf, filtersOn, literal, matchesSearch, type OrderSearch, queryOf, rangesFor, searchFrom, statusesFor, suggestionsFor, withSuggestion } from '../orderSearch.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 
@@ -113,5 +113,52 @@ describe('a search whose choices fit together', () => {
     expect(coherent({ ...base, dateOf: 'invoiced', range: 'thisMonth', statuses: ['sent', 'confirmed', 'canceled'] }, today)).toMatchObject({ range: 'thisMonth', statuses: ['confirmed'] })
     expect(coherent({ ...base, dateOf: 'ordered', range: 'tomorrow', statuses: ['delivered'] }, today)).toEqual({ ...base, dateOf: 'ordered', statuses: ['delivered'] })
     expect(coherent({ ...base, range: 'tomorrow', statuses: ['sent', 'delivered'] }, today).statuses).toEqual(['sent'])
+  })
+})
+
+describe('explicit search: what typing suggests', () => {
+  const names = {
+    clients: [{ id: 'c1', name: 'Hospital Group' }, { id: 'c2', name: 'Café Sol' }],
+    locations: [{ id: 'l1', name: 'Main kitchen', clientName: 'Hospital Group' }, { id: 'l2', name: 'Hospital café', clientName: 'Café Sol' }],
+  }
+
+  it('offers digits as an order and as an invoice, apart, then everything holding them', () => {
+    expect(suggestionsFor(' 107 ', names)).toEqual([
+      { kind: 'order', number: '107' },
+      { kind: 'invoice', number: '107' },
+      { kind: 'words', words: '107' },
+    ])
+  })
+
+  it('offers a prefixed invoice number only as an invoice', () => {
+    expect(suggestionsFor('hos-1070', names).map((item) => item.kind)).toEqual(['invoice', 'words'])
+    expect(suggestionsFor('hos-1070', names)[0]).toEqual({ kind: 'invoice', number: 'HOS-1070' })
+  })
+
+  it('offers clients and locations by name, accents and case aside, names starting with it first', () => {
+    expect(suggestionsFor('cafe', names)).toEqual([
+      { kind: 'client', id: 'c2', name: 'Café Sol' },
+      { kind: 'location', id: 'l2', name: 'Hospital café', clientName: 'Café Sol' },
+      { kind: 'words', words: 'cafe' },
+    ])
+    expect(suggestionsFor('hosp', names).filter((item) => item.kind === 'location').map((item) => item.kind === 'location' && item.id)).toEqual(['l2'])
+  })
+
+  it('offers nothing for nothing typed', () => {
+    expect(suggestionsFor('   ', names)).toEqual([])
+  })
+
+  it('picks one number, replacing the other and the words; a client drops the location; the rest stays', () => {
+    const asked: OrderSearch = { words: '10', invoiceNumber: '2041', locationId: 'l1', range: 'thisWeek', statuses: ['confirmed'], sort: 'delivery', descending: true }
+    expect(withSuggestion(asked, { kind: 'order', number: '1070' })).toEqual({ orderNumber: '1070', locationId: 'l1', range: 'thisWeek', statuses: ['confirmed'], sort: 'delivery', descending: true })
+    expect(withSuggestion(asked, { kind: 'client', id: 'c1', name: 'Hospital Group' })).toMatchObject({ clientId: 'c1', words: '10' })
+    expect(withSuggestion(asked, { kind: 'client', id: 'c1', name: 'Hospital Group' })).not.toHaveProperty('locationId')
+  })
+
+  it('keeps the numbers in the address, and leaves out ones that are not numbers', () => {
+    const search = searchFrom({ no: '1070', inv: 'hos-2041' })
+    expect(search).toMatchObject({ orderNumber: '1070', invoiceNumber: 'HOS-2041' })
+    expect(queryOf(search)).toEqual({ no: '1070', inv: 'HOS-2041' })
+    expect(searchFrom({ no: '10a', inv: '%' })).toEqual({ statuses: [], sort: 'delivery', descending: true })
   })
 })

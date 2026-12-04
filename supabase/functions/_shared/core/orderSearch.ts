@@ -24,6 +24,10 @@ export const PAGE_SIZE = 50
 
 export interface OrderSearch {
   words?: string
+  /** One order, by its exact number: picked from the suggestions, never typed into the words. */
+  orderNumber?: string
+  /** The order of one invoice, by its exact number, a voided one's too. */
+  invoiceNumber?: string
   /** A named range, or `custom` with its own from and to. */
   range?: DayRange
   /** Which day the range is of; the delivery day unless said. */
@@ -39,6 +43,8 @@ export interface OrderSearch {
 }
 
 const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+/** An order or invoice number: digits, or an invoice's client prefix and digits ("HOS-1070"). */
+const numberShape = /^([A-Za-z0-9]{1,8}-)?[0-9]{1,15}$/
 const id = z.uuid()
 const one = (value: unknown) => (Array.isArray(value) ? value[0] : value)
 
@@ -58,12 +64,16 @@ export function searchFrom(query: Record<string, unknown>): OrderSearch {
   }
   const sort = searchSorts.find((name) => name === text('sort')) ?? 'delivery'
   const words = text('q')
+  const orderNumber = text('no')
+  const invoiceNumber = text('inv')
   const dateOf = (['ordered', 'invoiced'] as const).find((kind) => kind === text('on'))
   const clientId = pick('client')
   const locationId = pick('location')
   const routeId = pick('route')
   return {
     ...(words ? { words } : {}),
+    ...(orderNumber && /^\d{1,15}$/.test(orderNumber) ? { orderNumber } : {}),
+    ...(invoiceNumber && numberShape.test(invoiceNumber) ? { invoiceNumber: invoiceNumber.toUpperCase() } : {}),
     ...(range ? { range } : {}),
     ...(range && dateOf ? { dateOf } : {}),
     ...(range === 'custom' && from.success ? { from: from.data } : {}),
@@ -81,6 +91,8 @@ export function searchFrom(query: Record<string, unknown>): OrderSearch {
 export function queryOf(search: OrderSearch): Record<string, string> {
   return {
     ...(search.words ? { q: search.words } : {}),
+    ...(search.orderNumber ? { no: search.orderNumber } : {}),
+    ...(search.invoiceNumber ? { inv: search.invoiceNumber } : {}),
     ...(search.range ? { range: search.range } : {}),
     ...(search.range && search.dateOf ? { on: search.dateOf } : {}),
     ...(search.range === 'custom' && search.from ? { from: search.from } : {}),
@@ -137,6 +149,72 @@ export function daysOf(search: Pick<OrderSearch, 'range' | 'from' | 'to'>, today
 /** How many filters are on, for the phone's "Filters · 2". Sort and words are not filters. */
 export const filtersOn = (search: OrderSearch): number =>
   (search.range ? 1 : 0) + (search.statuses.length > 0 ? 1 : 0) + (search.clientId ? 1 : 0) + (search.locationId ? 1 : 0) + (search.routeId ? 1 : 0)
+
+/** What typing in the search box offers, each to be picked, so a search says what it looks for. */
+export type Suggestion =
+  | { kind: 'order'; number: string }
+  | { kind: 'invoice'; number: string }
+  | { kind: 'client'; id: string; name: string }
+  | { kind: 'location'; id: string; name: string; clientName?: string }
+  | { kind: 'words'; words: string }
+
+/** At most this many clients, and as many locations, are offered: more words narrow them. */
+export const SUGGESTED_NAMES = 4
+
+/**
+ * What the typed text may mean, most exact first: an order number (digits only), an invoice number
+ * (digits, or a client prefix and digits), the clients and the locations whose names hold it
+ * (accents and case aside, names that start with it first), and last, everything that holds it, as
+ * the words search always did. Nothing for nothing typed.
+ */
+export function suggestionsFor(
+  typed: string,
+  names: { clients: readonly { id: string; name: string }[]; locations: readonly { id: string; name: string; clientName?: string }[] },
+): Suggestion[] {
+  const text = typed.trim().slice(0, 80)
+  if (!text) return []
+  const fold = (value: string) => value.toLocaleLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+  const wanted = fold(text)
+  const byName = <T extends { name: string }>(items: readonly T[]) =>
+    items
+      .filter((item) => fold(item.name).includes(wanted))
+      .sort((a, b) => Number(!fold(a.name).startsWith(wanted)) - Number(!fold(b.name).startsWith(wanted)) || a.name.localeCompare(b.name))
+      .slice(0, SUGGESTED_NAMES)
+  const numbers: Suggestion[] = [
+    ...(/^\d{1,15}$/.test(text) ? [{ kind: 'order' as const, number: text }] : []),
+    ...(numberShape.test(text) ? [{ kind: 'invoice' as const, number: text.toUpperCase() }] : []),
+  ]
+  return [
+    ...numbers,
+    ...byName(names.clients).map(({ id, name }) => ({ kind: 'client' as const, id, name })),
+    ...byName(names.locations).map(({ id, name, clientName }) => ({ kind: 'location' as const, id, name, ...(clientName ? { clientName } : {}) })),
+    { kind: 'words', words: text },
+  ]
+}
+
+/**
+ * The search with a suggestion picked. A number replaces any other number and the words (one order
+ * is asked for); a client replaces the client and any location; a location replaces the location;
+ * words replace the words. Days, statuses and the rest stay.
+ */
+export function withSuggestion(search: OrderSearch, picked: Suggestion): OrderSearch {
+  const next: OrderSearch = { ...search, statuses: [...search.statuses] }
+  if (picked.kind === 'order' || picked.kind === 'invoice') {
+    delete next.orderNumber
+    delete next.invoiceNumber
+    delete next.words
+    if (picked.kind === 'order') next.orderNumber = picked.number
+    else next.invoiceNumber = picked.number
+  } else if (picked.kind === 'client') {
+    next.clientId = picked.id
+    delete next.locationId
+  } else if (picked.kind === 'location') {
+    next.locationId = picked.id
+  } else {
+    next.words = picked.words
+  }
+  return next
+}
 
 /** Typed words as a pattern the database matches literally: its wildcards are escaped. */
 export const literal = (words: string): string => words.replace(/[\\%_]/g, (character) => `\\${character}`)

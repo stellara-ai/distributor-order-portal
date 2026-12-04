@@ -104,9 +104,9 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
       <button type="button" :class="icon" :aria-label="t('find.search')" aria-haspopup="dialog" @click="findDrawer?.open()">
         <AppIcon name="search" :size="22" />
       </button>
-      <button type="button" :class="icon" :aria-label="finder.chips.value.length > 0 ? t('find.filtersOn', { n: finder.chips.value.length }) : t('find.filters')" aria-haspopup="dialog" @click="filterSheet?.open(finder.search.value)">
+      <button type="button" :class="icon" :aria-label="finder.filterCount.value > 0 ? t('find.filtersOn', { n: finder.filterCount.value }) : t('find.filters')" aria-haspopup="dialog" @click="filterSheet?.open(finder.search.value)">
         <AppIcon name="filter" :size="22" />
-        <span v-if="searching && finder.chips.value.length > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.chips.value.length }}</span>
+        <span v-if="searching && finder.filterCount.value > 0" class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand" aria-hidden="true">{{ finder.filterCount.value }}</span>
       </button>
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
@@ -163,15 +163,8 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
     <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
     <OrderFindDrawer
       ref="findDrawer"
-      :words="finder.search.value.words"
-      :orders="finder.orders.value"
-      :matches="finder.search.value.words ? finder.matches.value : undefined"
-      :searching="finder.found.isFetching.value"
-      :today="office.today.value"
-      :delivery-label="office.deliveryLabel"
-      :href="href"
-      @words="setWords"
-      @open="openOrder"
+      :suggest="finder.suggest"
+      @pick="finder.pick"
     />
   </OfficeLayout>
 </template>
