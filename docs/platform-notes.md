@@ -28,6 +28,13 @@ Facts checked against vendor documentation on 2026-11-15. Re-check before relyin
 - Registering a passkey requires an existing confirmed user, so emailed-code sign-in stays as the first step and the fallback.
 - One passkey domain per project: Supabase Auth takes a single relying-party ID (`RP_ID`) for passkeys, plus a list of allowed origins. A multi-tenant app whose tenants each use their own registrable domain cannot use Supabase's built-in passkey sign-in for all of them from one project. Options: keep every tenant under one domain family, give a tenant its own project, or build passkeys as an app-level step-up check per domain. (Source: Supabase Auth source, `WebAuthnConfiguration` and `PasskeyConfiguration` in `configuration.go`, read 2026-11-19. Documented, not tested.)
 
+**New tables: grant and policy (verified 2026-12-04)**
+
+- If a migration revokes the default rights on new tables (`alter default privileges ... revoke all on tables from anon, authenticated`), row-level security alone is not enough: each new table also needs `grant select on <table> to authenticated`. Without it every read fails with `permission denied for table` (42501), before any policy is looked at.
+- A policy runs as the signed-in person, so every function it calls must be executable by `authenticated`. A helper kept for the server (granted only to `service_role`) makes every read fail with `permission denied for function`. Give policies their own small security-definer helper that reads `auth.uid()` itself, granted to `authenticated`.
+- Both faults pass a test that runs as the service role. Each table's database test must read as a signed-in person (set `request.jwt.claims`, then `set local role authenticated`) and check what that person sees, plus `has_table_privilege` for the grants.
+- Source: two tables shipped to a staging project without either, found when their database test was rewritten to read as a person. Run with `npx supabase db query --remote --yes -f <test>.sql`; the CLI refuses any statement that is not `--read-only` without `--yes`.
+
 **Edge Function limits**
 
 - TypeScript on Deno. Meant for short requests.

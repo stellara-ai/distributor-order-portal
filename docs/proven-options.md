@@ -53,7 +53,7 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Browser key | Supabase publishable key only | Documented | Safe with row-level security on |
 | Secrets | Supabase secrets, read only by Edge Functions | Proven | An Edge Function reported a secret as set without revealing it, refused signed-out callers, and the value was absent from the build output, 2026-11-16 |
 | Secrets in the hosting platform | Votel "Secret" variables | Rejected for apps with a Supabase backend | Splits the backend across two platforms |
-| Tenant isolation | Tenant ID on every table plus row-level security against a memberships table | Proven | Two businesses and a user with no membership: each saw only its own rows, files, stored PDFs and signatures, also through an MCP server; signed-out callers refused, 2026-11-17 and 2026-11-19 |
+| Tenant isolation | Tenant ID on every table plus row-level security against a memberships table | Proven | Two businesses and a user with no membership: each saw only its own rows, files, stored PDFs and signatures, also through an MCP server; signed-out callers refused, 2026-11-17 and 2026-11-19. With default rights revoked, each new table needs its own `grant select` and policies may call only helpers granted to `authenticated`; test as a signed-in person (platform notes, 2026-12-04) |
 | Private files per tenant | Storage folders named by tenant id, policies on membership | Proven | Logos, PDFs and signatures readable only by members; users may add signature files to their own tenant's folder and never replace or delete them, 2026-11-17 and 2026-11-19 |
 | Session length | Supabase defaults: one-hour token renewed automatically | Documented | Time limits and inactivity timeouts need the Pro plan |
 
