@@ -59,7 +59,7 @@ export function imageFrom(base64: string): Image {
 
 /** What the signed copy says beside the signature. Documents are in English. */
 export function deliveryNote(outcome: Outcome, byClient: boolean): string | undefined {
-  const said = { not_checked: 'Received, not checked', exceptions: 'Received with problems', signed_early: 'Signed before delivery', all_received: undefined, signed_on_paper: undefined }[outcome]
+  const said = { not_checked: 'Received, not checked', exceptions: 'Received with problems', signed_early: 'Invoice signed', all_received: undefined, signed_on_paper: undefined }[outcome]
   // A signature on the business's own device is never taken for one on the client's.
   const where = byClient || outcome === 'signed_on_paper' ? undefined : "Signed on distributor's device"
   return [said, where].filter(Boolean).join('. ') || undefined

@@ -27,7 +27,7 @@ The office and drivers (`deliveries.record`). Customers do not mark orders deliv
 
 1. Open the order.
    - **Signed already:** tap **Mark delivered**. On a phone it is in the bottom toolbar; on a desk it is under the invoice; a driver sees it at the stop.
-   - **Not signed:** tap **Delivery without signature**. On a phone it is under **More**; a driver taps **Signed on paper**.
+   - **Not signed:** tap **Delivery without electronic signature**. On a phone it is under **More**; a driver taps **Signed on paper**.
 2. Check what the screen says. To record a paper signature, tap **Photo of the signed paper** to add one if you have it.
 3. Tap **Mark delivered**. It cannot be changed after.
 
@@ -35,7 +35,7 @@ The office and drivers (`deliveries.record`). Customers do not mark orders deliv
 
 1. Abra el pedido.
    - **Ya firmada:** toque **Marcar entregado**. En el teléfono está en la barra de abajo; en la computadora, bajo la factura; el repartidor lo ve en la parada.
-   - **Sin firma:** toque **Entrega sin firma**. En el teléfono está en **Más**; el repartidor toca **Firmado en papel**.
+   - **Sin firma:** toque **Entrega sin firma electrónica**. En el teléfono está en **Más**; el repartidor toca **Firmado en papel**.
 2. Revise lo que dice la pantalla. Para una firma en papel, toque **Foto del papel firmado** para añadir una foto si la tiene.
 3. Toque **Marcar entregado**. Después no se puede cambiar.
 

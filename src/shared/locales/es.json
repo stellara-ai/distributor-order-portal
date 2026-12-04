@@ -687,7 +687,7 @@
     "closed": "No se guardó. Ya se firmó o cambió.",
     "failed": "No se guardó. Inténtelo de nuevo.",
     "by": "Firmó {name}, {time}",
-    "deliveredUnsigned": "Entrega sin firma"
+    "deliveredUnsigned": "Entrega sin firma electrónica"
   },
   "profile": {
     "title": "Perfil",
