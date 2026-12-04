@@ -31,6 +31,19 @@ describe('the office prototype source', () => {
     expect(orders.some((order) => order.status === 'sent')).toBe(true)
   })
 
+  it('counts an order as invoiced only once its invoice can be issued: one still without a price is not, so its line opens', async () => {
+    vi.useFakeTimers()
+    const office = createOfficePrototypeSource('demo', online, memoryStorage())
+    const listing = office.listOrders()
+    await vi.runAllTimersAsync()
+    const orders = await listing
+    const unpriced = (order: (typeof orders)[number]) => [...order.lines, ...order.requests].some((line) => line.quantity > 0 && (line.unitPrice ?? null) === null)
+    const waiting = orders.filter((order) => (order.status === 'confirmed' || order.status === 'delivered') && unpriced(order))
+    expect(waiting.length).toBeGreaterThan(0)
+    expect(waiting.every((order) => !order.invoiced)).toBe(true)
+    expect(orders.some((order) => order.invoiced)).toBe(true)
+  })
+
   it('confirms an order once; confirming again returns it unchanged', async () => {
     vi.useFakeTimers()
     const office = createOfficePrototypeSource('demo', online, memoryStorage())

@@ -9,7 +9,7 @@ import { RefusedError } from '@core/orderInput'
 import { type Permission, type ReadyRole, readyRoles } from '@core/permissions'
 import { type BrandImage, planChange, type SettingValues } from '@core/settings'
 import { moveDelivery } from '@core/deliveryMove'
-import { assertInvoiceable } from '@core/invoicing'
+import { assertInvoiceable, canBeIssued } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
 import type { ChefEvent } from '@core/notifications'
 import { editLine } from '@core/orderChanges'
@@ -66,7 +66,9 @@ export function createOfficePrototypeSource(
   function withLocation(order: PastOrder): OfficeOrder {
     const location = locations.get(order.locationId)
     if (!location) throw new Error(`Prototype order ${order.reference} names an unknown location.`)
-    return { ...order, location, invoiced: order.status !== 'sent' && order.status !== 'canceled' }
+    // As the real source: invoiced once an invoice is issued, which waits until every line has a price
+    // and is voided while the invoice is being corrected.
+    return { ...order, location, invoiced: canBeIssued(order) && order.correcting === undefined }
   }
 
   // What the use case will do: confirm only what the office has seen. Confirming again is harmless.
