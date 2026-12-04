@@ -6,6 +6,7 @@ import { type ExportedInvoice, type ExportedOrder, exportName, type ExportHeadin
 import { summarizeSentOrder, type IsoDate } from '@core/ordering'
 import { daysOf } from '@core/orderSearch'
 import { dayIn } from '@/shared/dates'
+import { saveCsv, saveFile, zipOf } from '@/shared/saveFile'
 import type { OfficeOrder } from '../model'
 import type { ExportTarget } from '../model/exports'
 import { searchArgs } from './searchArgs'
@@ -74,19 +75,11 @@ async function invoicesOf(target: ExportTarget, today: IsoDate): Promise<Kept[]>
     .sort((a, b) => (place.get(a.reference) ?? 0) - (place.get(b.reference) ?? 0) || a.number.localeCompare(b.number))
 }
 
-function save(blob: Blob, name: string) {
-  const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name })
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(link.href), 10_000)
-}
-
 /** Saves the spreadsheet; gives how many invoices it holds (none: nothing is saved). */
 export async function exportInvoiceSheet(target: ExportTarget, today: IsoDate, words: ExportHeadings): Promise<number> {
   const invoices = await invoicesOf(target, today)
   if (invoices.length === 0) return 0
-  save(new Blob([invoiceCsv(invoices, words)], { type: 'text/csv;charset=utf-8' }), `${nameOf(target, today, 'invoices')}.csv`)
+  saveCsv(invoiceCsv(invoices, words), `${nameOf(target, today, 'invoices')}.csv`)
   return invoices.length
 }
 
@@ -125,7 +118,7 @@ export async function exportOrderSheet(target: ExportTarget, today: IsoDate, wor
     ]
   })
   if (rows.length === 0) return 0
-  save(new Blob([orderCsv(rows, words)], { type: 'text/csv;charset=utf-8' }), `${nameOf(target, today, 'orders')}.csv`)
+  saveCsv(orderCsv(rows, words), `${nameOf(target, today, 'orders')}.csv`)
   return rows.length
 }
 
@@ -133,20 +126,16 @@ export async function exportOrderSheet(target: ExportTarget, today: IsoDate, wor
 export async function exportInvoicePdfs(target: ExportTarget, today: IsoDate): Promise<number> {
   const invoices = (await invoicesOf(target, today)).filter((invoice): invoice is Kept & { pdfPath: string } => invoice.pdfPath !== null)
   if (invoices.length === 0) return 0
-  // Loaded only when someone exports: most visits never need it.
-  const { BlobReader, BlobWriter, ZipWriter, configure } = await import('@zip.js/zip.js')
-  // The app's security policy allows no worker made from a blob: compress on this thread.
-  configure({ useWebWorkers: false })
-  const zip = new ZipWriter(new BlobWriter('application/zip'))
-  const names = new Set<string>()
-  for (const invoice of invoices) {
-    const kept = await api().storage.from('invoices').download(invoice.pdfPath)
-    if (kept.error) throw new Error(`Reading invoice ${invoice.number} failed`)
-    let name = `${invoice.number}${invoice.status === 'void' ? '-void' : ''}.pdf`
-    for (let copy = 2; names.has(name); copy += 1) name = `${invoice.number}-${copy}.pdf`
-    names.add(name)
-    await zip.add(name, new BlobReader(kept.data))
-  }
-  save(await zip.close(), `${nameOf(target, today, 'invoices')}.zip`)
+  const zip = await zipOf(
+    invoices.map((invoice) => ({
+      name: `${invoice.number}${invoice.status === 'void' ? '-void' : ''}.pdf`,
+      read: async () => {
+        const kept = await api().storage.from('invoices').download(invoice.pdfPath)
+        if (kept.error) throw new Error(`Reading invoice ${invoice.number} failed`)
+        return kept.data
+      },
+    })),
+  )
+  saveFile(zip, `${nameOf(target, today, 'invoices')}.zip`)
   return invoices.length
 }

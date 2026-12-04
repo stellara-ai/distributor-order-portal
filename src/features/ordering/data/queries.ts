@@ -4,6 +4,7 @@ import { computed, type Ref } from 'vue'
 
 import type { CancelAsk, OrderChange, OrderSubmission } from '../model'
 import { useOrderingSource } from './source'
+import type { CustomerExport } from './customerExport'
 
 const root = 'ordering'
 
@@ -168,5 +169,15 @@ export function useOrderHistoryQuery(order: Ref<PastOrder | undefined>) {
     queryKey: computed(() => [root, source.key, 'order-history', order.value?.locationId, order.value?.reference, order.value?.revision, order.value?.status, order.value?.signed?.length]),
     queryFn: () => source.orderHistory(order.value?.locationId as string, order.value?.reference as string),
     enabled: computed(() => order.value !== undefined),
+  })
+}
+
+/** Saves the orders shown, their invoices, or the PDFs as a file; never retried on its own. Gives how many it held. */
+export function useCustomerExport() {
+  const source = useOrderingSource()
+  return useMutation({
+    mutationFn: (request: CustomerExport) => source.exportForCustomer(request),
+    retry: 0,
+    onError: (error) => console.error('Exporting failed', error),
   })
 }

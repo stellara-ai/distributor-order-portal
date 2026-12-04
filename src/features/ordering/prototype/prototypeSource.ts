@@ -2,6 +2,9 @@ import { askToCancel, withdrawCancel } from '@core/cancelRequest'
 import { applyChefChange, asked } from '@core/chefChanges'
 import { type DeliveryTime, deliveryTimeFor, mayDeliverOn } from '@core/delivery'
 import { usualFromHistory } from '@core/usual'
+import { invoiceCsv, orderCsv } from '@core/invoiceExport'
+import { summarizeSentOrder } from '@core/ordering'
+import { saveCsv } from '@/shared/saveFile'
 
 import { miamiDay, pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
@@ -84,6 +87,24 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     signatureLink: async (path) => path,
     orderHistory: async () => null,
     invoiceLink: async (path) => path,
+    // The demo saves spreadsheets of the orders shown and of the invented invoices of those invoiced; it keeps no PDFs.
+    exportForCustomer: ({ kind, orders, location, name, words }) =>
+      call(() => {
+        if (kind === 'pdfs') return 0
+        const shown = orders.slice(0, 500)
+        if (kind === 'orders') {
+          const rows = shown.map((order) => {
+            const summary = summarizeSentOrder(order)
+            return { reference: order.reference, sentDay: order.sentAt.slice(0, 10), deliveryDate: order.deliveryDate, client: location.clientName, location: location.name, status: order.status, products: summary.productCount, totalCents: summary.total, unpriced: summary.unpricedCount, sentBy: order.placedBy.name }
+          })
+          if (rows.length > 0) saveCsv(orderCsv(rows, words.orders), `${name('orders')}.csv`)
+          return rows.length
+        }
+        const invoiced = shown.filter((order) => order.status === 'confirmed' || order.status === 'delivered')
+        if (invoiced.length > 0)
+          saveCsv(invoiceCsv(invoiced.map((order) => ({ number: order.reference, date: order.deliveryDate, deliveryDate: order.deliveryDate, client: location.clientName, location: location.name, reference: order.reference, totalCents: summarizeSentOrder(order).total, status: 'issued' as const })), words.invoices), `${name('invoices')}.csv`)
+        return invoiced.length
+      }),
     getHistory: (locationId) => call(() => book.ordersFor(locationId)),
     locationOfOrder: (reference) =>
       call(() => dataset.locations.find((location) => book.ordersFor(location.id).some((item) => item.reference === reference))?.id ?? null),

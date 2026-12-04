@@ -70,6 +70,7 @@ async function openApp() {
     signatureLink: async (path) => path,
     orderHistory: async () => null,
     invoiceLink: async (path) => path,
+    exportForCustomer: async () => 0,
     getSession: async () => ({
         person: { name: 'Ana', email: 'ana@example.com' },
       locations: [

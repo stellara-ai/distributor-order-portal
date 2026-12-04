@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { OrderSearch } from '@core/orderSearch'
+import { useExportWords } from '@/shared/exportWords'
 import { type ExportKind, useExport } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { ExportTarget, ExportView } from '../../model/exports'
@@ -17,6 +18,7 @@ const views: Record<Exclude<InboxFilter, 'all'>, ExportView> = { ready: 'ready',
 export function useExporting(today: () => string | undefined) {
   const { t } = useI18n()
   const exported = useExport()
+  const wordsFor = useExportWords()
 
   const busy = computed(() => (exported.isPending.value ? exported.variables.value?.kind : undefined))
   const failed = computed(() => exported.isError.value)
@@ -30,18 +32,7 @@ export function useExporting(today: () => string | undefined) {
   function run(kind: ExportKind, target: ExportTarget) {
     const day = today()
     if (exported.isPending.value || !day) return
-    const invoices = {
-      number: t('find.columns.number'), date: t('find.columns.date'), delivery: t('find.columns.delivery'), client: t('find.columns.client'),
-      location: t('find.columns.location'), order: t('find.columns.order'), total: t('find.columns.total'), status: t('find.columns.status'),
-      signed: t('find.columns.signed'), issued: t('find.columns.issued'), void: t('find.columns.void'), yes: t('find.columns.yes'), no: t('find.columns.no'),
-    }
-    const orders = {
-      order: t('find.columns.order'), sent: t('find.columns.sent'), delivery: t('find.columns.delivery'), client: t('find.columns.client'),
-      location: t('find.columns.location'), status: t('find.columns.status'), invoice: t('find.columns.number'), products: t('find.columns.products'),
-      total: t('find.columns.total'), unpriced: t('find.columns.unpriced'), sentBy: t('find.columns.sentBy'),
-      statuses: { sent: t('office.status.sent'), confirmed: t('office.status.confirmed'), delivered: t('office.status.delivered'), canceled: t('office.status.canceled') },
-    }
-    exported.mutate({ kind, target, today: day, words: { invoices, orders } })
+    exported.mutate({ kind, target, today: day, words: wordsFor('office') })
   }
 
   return { busy, failed, nothing, targetOf, run, clear: () => exported.reset() }

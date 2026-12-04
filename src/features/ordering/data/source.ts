@@ -2,6 +2,7 @@ import type { HistoryRecord } from '@/shared/orderHistory'
 import { inject, type InjectionKey } from 'vue'
 
 import type { CancelAsk, Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
+import type { CustomerExport } from './customerExport'
 
 /**
  * Everything the ordering screens read and the writes they make. The screens
@@ -24,6 +25,8 @@ export interface OrderingSource {
   orderHistory(locationId: string, reference: string): Promise<HistoryRecord[] | null>
   /** A link to an invoice's PDF, good for a while. */
   invoiceLink(path: string): Promise<string>
+  /** Saves the orders shown, their invoices, or the invoices' PDFs as a file. Gives how many it holds (none: nothing saved). */
+  exportForCustomer(request: CustomerExport): Promise<number>
   /** Safe to call again with the same submit key: it returns the order already made. */
   submitOrder(submission: OrderSubmission): Promise<PastOrder>
   /**

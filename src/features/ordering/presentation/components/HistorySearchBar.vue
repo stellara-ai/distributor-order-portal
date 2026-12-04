@@ -7,10 +7,11 @@ import FindChips from '@/shared/FindChips.vue'
 
 /**
  * Finding one of the location's orders: Filters beside the tabs (words, days, status in one sheet),
- * then what is asked as chips, how many match, and a way back when none does.
+ * and Export, for what is shown; then what is asked as chips, how many match, and a way back when
+ * none does.
  */
 defineProps<{ asking: boolean; words?: string; chips: readonly { label: string; without: OrderSearch }[]; matches: number; sortLine: string }>()
-const emit = defineEmits<{ filters: []; change: [search: OrderSearch]; clearWords: []; clear: [] }>()
+const emit = defineEmits<{ filters: []; export: []; change: [search: OrderSearch]; clearWords: []; clear: [] }>()
 const { t } = useI18n()
 </script>
 
@@ -25,6 +26,16 @@ const { t } = useI18n()
         @click="emit('filters')"
       >
         <AppIcon name="filter" :size="20" />{{ asking ? t('find.filtersOn', { n: chips.length + (words ? 1 : 0) }) : t('find.filters') }}
+      </button>
+      <button
+        type="button"
+        class="raised pressable flex size-11 shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap"
+        aria-haspopup="dialog"
+        :aria-label="t('find.export')"
+        :title="t('find.export')"
+        @click="emit('export')"
+      >
+        <AppIcon name="download" :size="20" />
       </button>
     </div>
     <FindChips v-if="asking" class="mt-3" :words="words" :chips="chips" :matches="matches" :sort-line="sortLine" @change="emit('change', $event)" @clear-words="emit('clearWords')" />

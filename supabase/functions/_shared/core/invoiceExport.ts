@@ -62,7 +62,7 @@ export const exportName = (from: string | undefined, to: string | undefined, tod
   `${what}-${from ?? 'start'}-to-${to ?? today}`
 
 /** A file name for a view that is not a range of days: "orders-ready-2026-12-04". */
-export const viewExportName = (view: 'ready' | 'review' | 'invoiced', today: string, what: 'invoices' | 'orders'): string => `${what}-${view}-${today}`
+export const viewExportName = (view: 'ready' | 'review' | 'invoiced' | 'upcoming' | 'past', today: string, what: 'invoices' | 'orders'): string => `${what}-${view}-${today}`
 
 export interface ExportedOrder {
   reference: string

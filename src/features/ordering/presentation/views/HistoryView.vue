@@ -8,7 +8,6 @@ import { invoiceLinkState } from '@/shared/invoiceLink'
 import { useDesk } from '@/shared/useDesk'
 import { useHistoryQuery, useInvoiceLinkQuery, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
-import { askedQuantities } from '../../model/change'
 import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
 import HistorySearchBar from '../components/HistorySearchBar.vue'
@@ -27,9 +26,12 @@ import { useHistoryKeys } from './useHistoryKeys'
 import { useHistorySearch } from './useHistorySearch'
 import { useProductPhotos } from './useProductPhotos'
 import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
+import ExportSheet from '@/shared/ExportSheet.vue'
 import { useListBefore } from './useListBefore'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
+import { useCustomerExporting } from './useCustomerExporting'
+import { useOrderAgain } from './useOrderAgain'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -46,7 +48,6 @@ const desk = useDesk()
 const backTo = useListBefore() // Back returns to the list the chef came from.
 
 const showOlder = ref(false)
-const pending = ref<PastOrder>()
 const confirm = useTemplateRef('confirm')
 
 const orders = computed(() => history.data.value ?? [])
@@ -99,6 +100,10 @@ function openOrder(past: PastOrder) {
 }
 
 const listed = computed(() => groups.value.flatMap((group) => group.orders))
+
+// Export what is shown: the tab's orders, or what the filters find.
+const exportSheet = useTemplateRef('exportSheet')
+const exporting = useCustomerExporting(() => ({ orders: listed.value, location: order.session.data.value?.locations.find((place) => place.id === order.locationId.value), today: today.value, search: finding.asking.value ? finding.search.value : undefined, tab: view.value }))
 useHistoryKeys({ listed, selected, desk, select: openOrder })
 
 /** On a phone in its drawer, on a desk beside the list. */
@@ -123,27 +128,11 @@ function offers(past: PastOrder) {
   }
 }
 
-function orderAgain(past: PastOrder) {
-  if (sendState.locked.value || order.change.value) return
-  if (order.isEmpty.value) apply(past)
-  else {
-    pending.value = past
-    confirm.value?.open()
-  }
-}
-
 function change(past: PastOrder) {
   if (order.startChange(past)) router.push({ name: 'order-review' })
 }
 
-function apply(past: PastOrder) {
-  const key = order.draftKey.value
-  if (!key || order.change.value) return
-  // A product the business no longer lists is left out.
-  const listed = Object.entries(askedQuantities(past)).filter(([productId]) => order.productsById.value.has(productId))
-  order.drafts.replaceQuantities(key, Object.fromEntries(listed))
-  router.push({ name: backTo.value })
-}
+const { pending, orderAgain, apply } = useOrderAgain(order, sendState.locked, backTo, () => confirm.value?.open())
 </script>
 
 <template>
@@ -157,7 +146,7 @@ function apply(past: PastOrder) {
     <ListStatus v-if="region.state === 'loading' || failed || !split" :failed="failed" @retry="retry" />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>
     <div v-else>
-      <HistorySearchBar class="mx-4 mt-2 desk:mx-0 desk:mt-0" v-bind="finding.bar.value" @filters="filterSheet?.open(finding.search.value)" @change="finding.setSearch" @clear-words="finding.clearWords" @clear="finding.clear">
+      <HistorySearchBar class="mx-4 mt-2 desk:mx-0 desk:mt-0" v-bind="finding.bar.value" @filters="filterSheet?.open(finding.search.value)" @export="exporting.clear(), exportSheet?.open()" @change="finding.setSearch" @clear-words="finding.clearWords" @clear="finding.clear">
         <HistoryTabs v-if="!finding.asking.value" v-model="view" class="min-w-0 flex-1 md:max-w-[50%]" />
       </HistorySearchBar>
       <p v-if="!finding.asking.value && groups.length === 0" class="px-4 py-12 text-center text-muted">{{ view === 'upcoming' ? t('order.historyNoneUpcoming') : t('order.historyNonePast') }}</p>
@@ -211,6 +200,7 @@ function apply(past: PastOrder) {
       <p v-else class="ui-card rounded-lg px-4 py-6 text-center text-muted">{{ t('order.historyChoose') }}</p>
     </template>
 
+    <ExportSheet ref="exportSheet" :busy="exporting.busy.value" :nothing="exporting.nothing.value" :failed="exporting.failed.value" invoices @export="exporting.run" />
     <OrderFilterSheet ref="filterSheet" simple with-words :today="today ?? ''" :clients="[]" :locations="[]" :routes="[]" @apply="finding.setSearch" />
     <ReplaceOrderDialog ref="confirm" :product-count="order.summary.value.productCount" @replace="pending && apply(pending)" />
     <PastOrderDrawer
