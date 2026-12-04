@@ -54,10 +54,17 @@ const track = useTemplateRef<HTMLElement>('track')
 const pill = ref({ left: 0, width: 0 })
 /** Only a click slides it: a key, or a count that changes a width, moves it at once. */
 const slides = ref(false)
+/** Choices lie under the Views button: the row scrolls and is not at its end. */
+const covering = ref(false)
+function measureCover() {
+  const row = track.value
+  covering.value = !!row && row.scrollLeft + row.clientWidth < row.scrollWidth - 1
+}
 
 function place() {
   const chosen = track.value?.querySelector<HTMLElement>('[aria-pressed="true"]')
   if (chosen) pill.value = { left: chosen.offsetLeft, width: chosen.offsetWidth }
+  measureCover()
 }
 
 function choose(choice: InboxFilter, event: MouseEvent) {
@@ -89,6 +96,8 @@ let observer: ResizeObserver | undefined
 const observeChoices = () => {
   observer?.disconnect()
   for (const choice of track.value?.querySelectorAll('button') ?? []) observer?.observe(choice)
+  // The row itself, for the window's width: it changes what lies under Views, not a choice's width.
+  if (track.value) observer?.observe(track.value)
 }
 
 watch([filter, () => props.savedChosen, () => shown.value.map((key) => `${key}:${savedName(key) ?? ''}`).join('|')], async () => {
@@ -105,6 +114,7 @@ onMounted(() => {
   const widths = new WeakMap<Element, number>()
   observer = new ResizeObserver((entries) => {
     const resized = entries.filter((entry) => {
+      if (entry.target === track.value) return false
       const was = widths.get(entry.target)
       widths.set(entry.target, entry.contentRect.width)
       return was !== undefined && was !== entry.contentRect.width
@@ -121,7 +131,7 @@ onBeforeUnmount(() => observer?.disconnect())
 <template>
   <!-- Views stays at the end, outside the part that scrolls, so it is always in sight on a phone. -->
   <div class="ui-segmented flex items-stretch gap-1 rounded-lg p-1" role="group" :aria-label="t('office.filters.label')">
-    <div ref="track" class="scroll-fade-x relative flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div ref="track" class="scroll-fade-x relative flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" @scroll.passive="measureCover">
       <span
         aria-hidden="true"
         class="absolute inset-y-0 left-0 rounded-lg bg-thumb shadow-chosen"
@@ -168,8 +178,9 @@ onBeforeUnmount(() => observer?.disconnect())
     </div>
     <button
       type="button"
-      class="pressable relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-2.5 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
+      class="ui-segmented-cap pressable relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-2.5 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
       :class="off"
+      :data-covering="covering"
       aria-haspopup="dialog"
       @click="emit('views')"
     >

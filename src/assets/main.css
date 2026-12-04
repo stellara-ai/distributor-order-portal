@@ -130,6 +130,8 @@
   /* A button that sits up off the page; flat again while pressed. */
   --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.14), 0 1px 1px rgb(0 0 0 / 0.06);
   --shadow-bar: 0 -1px 0 rgb(0 0 0 / 0.08);
+  /* What sits over a row that scrolls under it: a soft shadow cast to its left. */
+  --shadow-cap: -6px 0 8px -4px rgb(0 0 0 / 0.2);
   --shadow-card: 2px 4px 12px rgb(0 0 0 / 0.08);
   --shadow-float: 3px 5px 30px rgb(0 0 0 / 0.22);
 
@@ -149,6 +151,7 @@
   color-scheme: dark;
   /* A shadow barely shows on black: a faint light edge on top carries the lift. */
   --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.6);
+  --shadow-cap: -6px 0 8px -4px rgb(0 0 0 / 0.7);
   --color-ink: #f5f5f7;
   --color-muted: #a1a1a6;
   --color-faint: #a1a1a6;
@@ -885,6 +888,20 @@ dialog[open].ui-menu-dropdown {
 
   .ui-segmented {
     background: var(--color-track);
+  }
+
+  /* The end of a segmented row that the rest scrolls under: its shadow only while something is under it. */
+  .ui-segmented-cap {
+    background: var(--color-track);
+    transition: box-shadow 150ms ease-out;
+  }
+
+  .ui-segmented-cap[data-covering="true"] {
+    box-shadow: var(--shadow-cap);
+  }
+
+  :root[data-theme="contrast"] .ui-segmented-cap[data-covering="true"] {
+    box-shadow: inset 1px 0 0 var(--color-line);
   }
 
   .ui-bottom-bar {
