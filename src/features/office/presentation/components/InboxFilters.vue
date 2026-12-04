@@ -69,6 +69,12 @@ function follow(at: number) {
   const part = at - Math.floor(at)
   slides.value = false
   pill.value = { left: from.offsetLeft + (to.offsetLeft - from.offsetLeft) * part, width: from.offsetWidth + (to.offsetWidth - from.offsetWidth) * part }
+  // The row scrolls along with the pill, so the choice being swiped to comes into sight.
+  const row = track.value
+  if (row && row.scrollWidth > row.clientWidth) {
+    const left = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, pill.value.left - (row.clientWidth - pill.value.width) / 2))
+    row.scrollTo({ left, behavior: 'instant' })
+  }
 }
 
 function place() {

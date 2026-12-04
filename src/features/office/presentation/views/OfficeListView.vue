@@ -47,7 +47,7 @@ watch(desk, (wide) => wide && router.replace({ name: 'office-inbox' }), { immedi
 // and going back from an order, or reloading, returns to the view it was opened from.
 const filter = computed<InboxFilter>({
   get: () => filterIn(route.query) ?? 'all',
-  set: (view) => void router.replace({ query: { ...route.query, view } }),
+  set: (view) => savedViews.show(view),
 })
 /** The order last opened from here, kept in the address so going back shows it chosen. */
 const lastOpened = computed(() => (typeof route.query.order === 'string' ? route.query.order : undefined))

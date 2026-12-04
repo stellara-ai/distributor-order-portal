@@ -56,9 +56,7 @@ const office = useOffice()
 // picks is kept in the address, so it stays picked through a reload or going back.
 const opening = ref<InboxFilter>('ready')
 const filter = computed(() => filterIn(route.query) ?? opening.value)
-function pick(choice: InboxFilter) {
-  void router.replace({ query: { ...route.query, view: choice } })
-}
+const pick = (choice: InboxFilter) => savedViews.show(choice)
 watch(
   () => office.loading.value,
   (loading) => {

@@ -45,6 +45,15 @@ export function useSavedViews(search: () => OrderSearch) {
     else open(key)
   }
 
+  /**
+   * Shows another built-in view (or All). Leaving a saved view lets its search go, so coming back to
+   * All is All, not that view again.
+   */
+  function show(view: string) {
+    const query = chosen.value ? Object.fromEntries(Object.entries(route.query).filter(([key]) => key === 'order')) : route.query
+    void router.replace({ query: { ...query, view } })
+  }
+
   function open(id: string) {
     const view = views.value.find((item) => item.id === id)
     if (!view) return
@@ -88,5 +97,5 @@ export function useSavedViews(search: () => OrderSearch) {
   }
 
   const busy = computed(() => saving.isPending.value || removing.isPending.value)
-  return { views, chosen, open, openKey, save, remove, busy, error, clearError: () => (error.value = undefined), bar, setBar, barError }
+  return { views, chosen, open, openKey, show, save, remove, busy, error, clearError: () => (error.value = undefined), bar, setBar, barError }
 }
