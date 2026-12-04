@@ -1,0 +1,19 @@
+# Help
+
+One file per task: one source each for the people who use the app and for the AI agents that act through it. The app is AI-first, so every task a person does on a screen is also a tool an agent calls: the in-app assistant, the admin chat, or an outside AI app over MCP. Both go through the same use case and the same permission check.
+
+Each file has the same parts:
+
+1. **What it does**: one or two lines.
+2. **Who may**: the permission, and who has it by default.
+3. **Rules**: what the code enforces, whoever asks.
+4. **What follows**: what changes, and who is told.
+5. **Steps on screen**: in English, then in Spanish, using the exact words on the screen.
+6. **Tool for agents**: its name, what the model is told, its input, read or write, whether a person confirms it, and its permission.
+
+The tool sections are written ahead of the tool catalog (task 1.30). Once the catalog exists, each tool is generated from its use case, input schema and permission. This text becomes its description, and a test fails when a tool has no help or a help names a tool that does not exist. Until then, keep each tool section in step with its use case by hand.
+
+| Task | File | Use case |
+|---|---|---|
+| Sign an invoice | [sign-invoice.md](sign-invoice.md) | `recordDelivery` (function `signing`) |
+| Mark an order delivered | [mark-delivered.md](mark-delivered.md) | `recordDelivery` (function `signing`) |
