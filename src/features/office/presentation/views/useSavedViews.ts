@@ -4,9 +4,10 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { type OrderSearch, queryOf } from '@core/orderSearch'
 import { RefusedError } from '@core/orderInput'
+import { addToBar, isBuiltInView, type BuiltInView, shownBar } from '@core/viewBar'
 import { ConnectionError } from '@/shared/connectionError'
 import { isNotAllowed } from '@/shared/notAllowed'
-import { useRemoveView, useSavedViewsQuery, useSaveView } from '../../data/queries'
+import { useRemoveView, useSavedViewsQuery, useSaveView, useSetViewBar, useViewBarQuery } from '../../data/queries'
 import type { SavedView } from '../../model/savedViews'
 
 const sameSearch = (a: Record<string, string>, b: Record<string, string>) => {
@@ -15,9 +16,10 @@ const sameSearch = (a: Record<string, string>, b: Record<string, string>) => {
 }
 
 /**
- * The office's saved views, after the four built in: each a search kept under a name. The one whose
- * search is the page's, under All, shows as chosen; opening one puts its search in the address.
- * Saving and taking one away, with what went wrong said in words beside the sheet's buttons.
+ * The office's saved views, each a search kept under a name, and the person's bar: the views shown
+ * on the row, in their order. The one whose search is the page's, under All, shows as chosen;
+ * opening one puts its search in the address. A view the person saves goes on their bar while it
+ * has room. Saving and taking one away, with what went wrong said in words beside the sheet's buttons.
  */
 export function useSavedViews(search: () => OrderSearch) {
   const route = useRoute()
@@ -26,7 +28,22 @@ export function useSavedViews(search: () => OrderSearch) {
 
   const read = useSavedViewsQuery()
   const views = computed<SavedView[]>(() => read.data.value ?? [])
+  const barRead = useViewBarQuery()
+  const bar = computed(() => shownBar(barRead.data.value, views.value.map((view) => view.id)))
+  const settingBar = useSetViewBar()
+  const barError = ref<string>()
+  function setBar(next: string[]) {
+    barError.value = undefined
+    settingBar.mutate(next, { onError: () => (barError.value = t('views.barFailed')) })
+  }
+
   const chosen = computed(() => (route.query.view === 'all' ? views.value.find((view) => sameSearch(view.search, queryOf(search()))) : undefined))
+
+  /** Opens a view from the Views menu: a built-in one by the screen's own way of choosing, a saved one here. */
+  function openKey(key: string, pick: (view: BuiltInView) => void) {
+    if (isBuiltInView(key)) pick(key)
+    else open(key)
+  }
 
   function open(id: string) {
     const view = views.value.find((item) => item.id === id)
@@ -56,7 +73,14 @@ export function useSavedViews(search: () => OrderSearch) {
     error.value = undefined
     const kept = change.id ? views.value.find((view) => view.id === change.id) : undefined
     const view = { id: change.id ?? crypto.randomUUID(), name: change.name, shared: change.shared, search: kept?.search ?? queryOf(search()) }
-    saving.mutate(view, { onSuccess: done, onError: failed })
+    saving.mutate(view, {
+      onSuccess: () => {
+        const placed = change.id ? undefined : addToBar(bar.value, view.id)
+        if (placed) setBar(placed)
+        done()
+      },
+      onError: failed,
+    })
   }
   function remove(id: string, done: () => void) {
     error.value = undefined
@@ -64,5 +88,5 @@ export function useSavedViews(search: () => OrderSearch) {
   }
 
   const busy = computed(() => saving.isPending.value || removing.isPending.value)
-  return { views, chosen, open, save, remove, busy, error, clearError: () => (error.value = undefined) }
+  return { views, chosen, open, openKey, save, remove, busy, error, clearError: () => (error.value = undefined), bar, setBar, barError }
 }

@@ -45,6 +45,10 @@ export interface OfficeSource {
   saveView(view: SavedViewChange): Promise<void>
   /** Takes away one of the person's own views. Safe to call again. */
   removeView(id: string): Promise<void>
+  /** The person's views bar as last saved, built-in and saved views in their order; undefined when never saved. */
+  getViewBar(): Promise<string[] | undefined>
+  /** Keeps the person's bar whole, in its order. Safe to call again. */
+  setViewBar(views: string[]): Promise<void>
   /** Calls `changed` when an order may have been added or changed. Gives the way to stop. */
   listenForOrders(changed: () => void): () => void
   /** Confirms a sent order as the office saw it: refused when it changed since, when nothing on it has a price, or while the kitchen asks to cancel it. Safe to call again: a confirmed order stays confirmed. */

@@ -71,6 +71,14 @@ export function needsPrice(order: OfficeOrder): boolean {
 export const inboxFilters = ['ready', 'needsLook', 'confirmed', 'all'] as const
 export type InboxFilter = (typeof inboxFilters)[number]
 
+/** A view's name on the row and in the Views menu. */
+export function builtInLabel(choice: InboxFilter, t: (key: string) => string): string {
+  if (choice === 'ready') return t('office.filters.ready')
+  if (choice === 'needsLook') return t('office.filters.needsLook')
+  if (choice === 'confirmed') return t('office.filters.confirmed')
+  return t('office.filters.all')
+}
+
 /** The view named in the page's address (`?view=`), so going back or reloading returns to it. Undefined when none is named. */
 export function filterIn(query: Record<string, unknown>): InboxFilter | undefined {
   return inboxFilters.find((choice) => choice === query.view)

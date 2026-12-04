@@ -1559,6 +1559,26 @@
     "nameTaken": "Ya tiene una vista con ese nombre.",
     "tooMany": "Tiene 30 vistas. Elimine una primero.",
     "offline": "No se guardó. Revise la conexión e intente de nuevo.",
-    "failed": "No se guardó. Intente de nuevo."
+    "failed": "No se guardó. Intente de nuevo.",
+    "menu": "Vistas",
+    "find": "Buscar vista",
+    "edit": "Editar",
+    "done": "Listo",
+    "onBar": "En su barra",
+    "onBarCount": "En su barra · {n} de {max}",
+    "more": "Más vistas",
+    "sharedByOffice": "Compartidas por la oficina",
+    "sharedByYou": "Compartida",
+    "madeBy": "De {name}",
+    "barEmpty": "Su barra está vacía. Todos y Vistas siempre están.",
+    "barFull": "Su barra está llena. Poner {name} en lugar de:",
+    "addToBar": "Agregar {name} a la barra",
+    "removeFromBar": "Quitar {name} de la barra",
+    "drag": "Arrastrar {name}",
+    "moveUp": "Subir {name}",
+    "moveDown": "Bajar {name}",
+    "editNamed": "Editar {name}",
+    "barFailed": "Su barra no se guardó. Intente de nuevo.",
+    "nothingMore": "Todas las vistas están en su barra."
   }
 }

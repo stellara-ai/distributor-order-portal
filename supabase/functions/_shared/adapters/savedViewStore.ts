@@ -22,5 +22,8 @@ export function createSavedViewStore({ asPerson, asServer, userId }: { asPerson:
     async remove(id) {
       savedBy('Removing the view', await asServer.rpc('remove_view', { p_user: userId, p_business: await business(), p_id: id }))
     },
+    async setBar(views) {
+      savedBy('Saving the views bar', await asServer.rpc('set_view_bar', { p_user: userId, p_business: await business(), p_views: views }))
+    },
   }
 }

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 
 /**
- * The day's stops in the driver's order, to put in another: drag one by its handle, or move it
- * up or down a place with the arrows. The finger keeps hold of the stop while it moves, and the
+ * A list to put in another order (the day's stops, a person's views bar): drag one by its handle, or
+ * move it up or down a place with the arrows; with `say.remove`, each can also be taken out. The finger keeps hold of the stop while it moves, and the
  * others make room. Emits the new order each time a stop is let go or moved. The finger is followed
  * on the whole screen while it holds a stop, so letting go anywhere, at any moment, always lets go:
  * a stop moved past its neighbour can lose the finger on a phone, and would otherwise stay held.
@@ -15,9 +15,21 @@ const props = defineProps<{
   items: { id: string; name: string; detail: string }[]
   /** Each stop's name can be pressed, for what else can be done with it. */
   choosable?: boolean
+  /** The buttons' names for a screen reader, each with the item's name; a stop's when not given. */
+  say?: { drag: (name: string) => string; moveUp: (name: string) => string; moveDown: (name: string) => string; remove?: (name: string) => string }
+  /** Leaves out the place numbers, for a list whose order is not a count. */
+  unnumbered?: boolean
 }>()
-const emit = defineEmits<{ reorder: [ids: string[]]; choose: [id: string] }>()
+const emit = defineEmits<{ reorder: [ids: string[]]; choose: [id: string]; remove: [id: string] }>()
 const { t } = useI18n()
+const words = computed(
+  () =>
+    props.say ?? {
+      drag: (name: string) => t('drive.stops.drag', { name }),
+      moveUp: (name: string) => t('drive.stops.moveUp', { name }),
+      moveDown: (name: string) => t('drive.stops.moveDown', { name }),
+    },
+)
 
 const order = ref(props.items.map((item) => item.id))
 watch(
@@ -119,12 +131,12 @@ function letGo(event: PointerEvent) {
       <button
         type="button"
         class="flex size-12 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted active:cursor-grabbing active:bg-tap"
-        :aria-label="t('drive.stops.drag', { name: byId(id)?.name ?? '' })"
+        :aria-label="words.drag(byId(id)?.name ?? '')"
         @pointerdown="grab($event, id)"
       >
         <AppIcon name="grip" :size="26" />
       </button>
-      <span class="tabular w-7 shrink-0 text-center text-lg font-bold text-brand-text">{{ index + 1 }}</span>
+      <span v-if="!unnumbered" class="tabular w-7 shrink-0 text-center text-lg font-bold text-brand-text">{{ index + 1 }}</span>
       <component
         :is="choosable ? 'button' : 'span'"
         :type="choosable ? 'button' : undefined"
@@ -139,7 +151,7 @@ function letGo(event: PointerEvent) {
         type="button"
         class="pressable flex size-12 shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap disabled:opacity-40"
         :disabled="index === 0"
-        :aria-label="t('drive.stops.moveUp', { name: byId(id)?.name ?? '' })"
+        :aria-label="words.moveUp(byId(id)?.name ?? '')"
         @click="move(index, index - 1)"
       >
         <AppIcon name="arrow-up" :size="22" />
@@ -148,10 +160,19 @@ function letGo(event: PointerEvent) {
         type="button"
         class="pressable flex size-12 shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap disabled:opacity-40"
         :disabled="index === order.length - 1"
-        :aria-label="t('drive.stops.moveDown', { name: byId(id)?.name ?? '' })"
+        :aria-label="words.moveDown(byId(id)?.name ?? '')"
         @click="move(index, index + 1)"
       >
         <AppIcon name="arrow-down" :size="22" />
+      </button>
+      <button
+        v-if="words.remove"
+        type="button"
+        class="pressable flex size-12 shrink-0 items-center justify-center rounded-lg text-problem active:bg-problem-tint"
+        :aria-label="words.remove(byId(id)?.name ?? '')"
+        @click="emit('remove', id)"
+      >
+        <AppIcon name="minus" :size="22" />
       </button>
     </li>
   </ol>

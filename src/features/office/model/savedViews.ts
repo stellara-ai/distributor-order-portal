@@ -7,7 +7,9 @@ export interface SavedView {
   shared: boolean
   /** Made by the person reading it: only then may they rename, share or remove it. */
   mine: boolean
+  /** Who made it, as the office knows them; said on a shared view. */
+  maker: string
 }
 
 /** What saving a view sends: everything but whose it is, which the server knows. */
-export type SavedViewChange = Omit<SavedView, 'mine'>
+export type SavedViewChange = Omit<SavedView, 'mine' | 'maker'>

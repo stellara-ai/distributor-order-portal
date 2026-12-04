@@ -23,6 +23,7 @@ import OrderDetail from '../components/OrderDetail.vue'
 import OrderTable from '../components/OrderTable.vue'
 import DeskFindBar from '../components/DeskFindBar.vue'
 import SaveViewSheet from '../components/SaveViewSheet.vue'
+import ViewsSheet from '../components/ViewsSheet.vue'
 import FindChips from '@/shared/FindChips.vue'
 import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
 import MoreFilters from '../components/MoreFilters.vue'
@@ -70,9 +71,19 @@ const sort = ref<Sort>({ key: 'work', direction: 'asc' })
 const finder = useOrderFinder(() => office.today.value)
 const filterSheet = useTemplateRef('filterSheet')
 
-// Saved views: after the four, the person's own and the shared ones; the search on screen can be kept as one.
+// Saved views: the person's bar on the row, every view in the Views menu; the search on screen can be kept as one.
 const savedViews = useSavedViews(() => finder.search.value)
 const viewSheet = useTemplateRef('viewSheet')
+const viewsMenu = useTemplateRef('viewsMenu')
+const openFromMenu = (key: string) => savedViews.openKey(key, pick)
+/** Changing one of the person's own views, from the menu: the menu goes, the view's sheet comes. */
+function editFromMenu(id: string) {
+  const view = savedViews.views.value.find((item) => item.id === id)
+  if (!view) return
+  viewsMenu.value?.close()
+  savedViews.clearError()
+  viewSheet.value?.open(view)
+}
 const viewAction = computed(() => {
   const chosen = savedViews.chosen.value
   if (chosen) return chosen.mine ? 'edit' : undefined
@@ -293,7 +304,7 @@ const photos = useLinePhotos()
         <!-- One line, so the rows keep the height. Where it has no room, the title stays in the bar and the search goes. -->
         <div class="flex items-center gap-x-6 gap-y-2 pb-3 max-wide:flex-wrap">
           <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
-          <InboxFilters class="min-w-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @update:model-value="pick" @open-saved="savedViews.open" @leave-saved="finder.clearAll" />
+          <InboxFilters class="min-w-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @update:model-value="pick" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" />
           <div class="ml-auto flex min-w-64 flex-1 items-center justify-end gap-2">
             <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :suggest="finder.suggest" :filters="finder.filterCount.value" :exportable="searching && office.may.value.invoice" @pick="finder.pick" @filters="filterSheet?.open(finder.search.value)" @export="exportSheet?.open()" />
           </div>
@@ -410,6 +421,16 @@ const photos = useLinePhotos()
         </div>
       </aside>
     </div>
+    <ViewsSheet
+      ref="viewsMenu"
+      :bar="savedViews.bar.value"
+      :views="savedViews.views.value"
+      :chosen="savedViews.chosen.value?.id ?? (filter === 'all' ? undefined : filter)"
+      :error="savedViews.barError.value"
+      @open="openFromMenu"
+      @set-bar="savedViews.setBar"
+      @edit="editFromMenu"
+    />
     <SaveViewSheet
       ref="viewSheet"
       :busy="savedViews.busy.value"

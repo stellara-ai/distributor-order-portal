@@ -17,6 +17,7 @@ import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
 import MoreFilters from '../components/MoreFilters.vue'
 import OrderFindDrawer from '../components/OrderFindDrawer.vue'
 import SaveViewSheet from '../components/SaveViewSheet.vue'
+import ViewsSheet from '../components/ViewsSheet.vue'
 import OrderRows from '../components/OrderRows.vue'
 import { filterIn, filterOrders, type InboxFilter, sortOrders } from '../components/inbox'
 import OfficeLayout from './OfficeLayout.vue'
@@ -71,9 +72,19 @@ watch(
 const finder = useOrderFinder(() => office.today.value)
 const filterSheet = useTemplateRef('filterSheet')
 
-// Saved views: after the four, the person's own and the shared ones; the search on screen can be kept as one.
+// Saved views: the person's bar on the row, every view in the Views menu; the search on screen can be kept as one.
 const savedViews = useSavedViews(() => finder.search.value)
 const viewSheet = useTemplateRef('viewSheet')
+const viewsMenu = useTemplateRef('viewsMenu')
+const openFromMenu = (key: string) => savedViews.openKey(key, (view) => (filter.value = view))
+/** Changing one of the person's own views, from the menu: the menu goes, the view's sheet comes. */
+function editFromMenu(id: string) {
+  const view = savedViews.views.value.find((item) => item.id === id)
+  if (!view) return
+  viewsMenu.value?.close()
+  savedViews.clearError()
+  viewSheet.value?.open(view)
+}
 const viewAction = computed(() => {
   const chosen = savedViews.chosen.value
   if (chosen) return chosen.mine ? 'edit' : undefined
@@ -127,7 +138,7 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
       </button>
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
-      <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.clearAll" />
+      <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.clearAll" @views="viewsMenu?.open()" />
       <FindChips
         v-if="searching"
         class="mt-3"
@@ -182,6 +193,16 @@ const icon = 'pressable relative flex size-11 items-center justify-center rounde
       <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
     </OrderFilterSheet>
     <ExportSheet ref="exportSheet" :busy="finder.exporting.value" :nothing="finder.exportNothing.value" :failed="finder.exportFailed.value" @export="finder.exportInvoices" />
+    <ViewsSheet
+      ref="viewsMenu"
+      :bar="savedViews.bar.value"
+      :views="savedViews.views.value"
+      :chosen="savedViews.chosen.value?.id ?? (filter === 'all' ? undefined : filter)"
+      :error="savedViews.barError.value"
+      @open="openFromMenu"
+      @set-bar="savedViews.setBar"
+      @edit="editFromMenu"
+    />
     <SaveViewSheet
       ref="viewSheet"
       :busy="savedViews.busy.value"

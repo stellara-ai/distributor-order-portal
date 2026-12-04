@@ -6,7 +6,7 @@ import { createSavedViewStore } from '../_shared/adapters/savedViewStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
 import { type DriverStore, invoiceOrder, setLoaded, setStopOrder } from '../_shared/use-cases/driving.ts'
 import { correctInvoice } from '../_shared/use-cases/invoiceCorrections.ts'
-import { removeView, saveView, type SavedViewStore } from '../_shared/use-cases/savedViews.ts'
+import { removeView, saveView, type SavedViewStore, setViewBar } from '../_shared/use-cases/savedViews.ts'
 import { askToCancel, changeOrder, type ChefOrderStore, submitOrder } from '../_shared/use-cases/chefOrders.ts'
 import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
 
@@ -35,4 +35,5 @@ serveUseCases('orders', {
   setStopOrder: driver(setStopOrder),
   saveView: views(saveView),
   removeView: views(removeView),
+  setViewBar: views(setViewBar),
 })

@@ -81,6 +81,30 @@ export function useSaveView() {
   })
 }
 
+/** The person's views bar as last saved; undefined when never saved (the three built in). */
+export function useViewBarQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'viewBar'], queryFn: async () => (await source.getViewBar()) ?? null })
+}
+
+/** Keeps the bar whole. Shown at once; put back as it was if the server refuses it. */
+export function useSetViewBar() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  const key = [root, source.key, 'viewBar']
+  return useMutation({
+    mutationFn: (views: string[]) => source.setViewBar(views),
+    onMutate: async (views) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<string[] | null>(key)
+      queryClient.setQueryData(key, views)
+      return { before }
+    },
+    onError: (_error, _views, context) => queryClient.setQueryData(key, context?.before ?? null),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: key }),
+  })
+}
+
 /** Takes away one of the person's own views. */
 export function useRemoveView() {
   const source = useOfficeSource()

@@ -1559,6 +1559,26 @@
     "nameTaken": "You already have a view with that name.",
     "tooMany": "You have 30 views. Delete one first.",
     "offline": "Not saved. Check the connection and try again.",
-    "failed": "Not saved. Try again."
+    "failed": "Not saved. Try again.",
+    "menu": "Views",
+    "find": "Find a view",
+    "edit": "Edit",
+    "done": "Done",
+    "onBar": "On your bar",
+    "onBarCount": "On your bar · {n} of {max}",
+    "more": "More views",
+    "sharedByOffice": "Shared by the office",
+    "sharedByYou": "Shared",
+    "madeBy": "By {name}",
+    "barEmpty": "Nothing on your bar. All and Views are always there.",
+    "barFull": "Your bar is full. Put {name} in place of:",
+    "addToBar": "Add {name} to the bar",
+    "removeFromBar": "Take {name} off the bar",
+    "drag": "Drag {name}",
+    "moveUp": "Move {name} up",
+    "moveDown": "Move {name} down",
+    "editNamed": "Edit {name}",
+    "barFailed": "Your bar was not saved. Try again.",
+    "nothingMore": "Every view is on your bar."
   }
 }

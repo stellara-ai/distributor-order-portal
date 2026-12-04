@@ -858,6 +858,16 @@ dialog[open].ui-menu-dropdown {
   }
 }
 
+/* The same fade for a row that scrolls sideways: its right edge fades while more lies that way. */
+@utility scroll-fade-x {
+  :root:not([data-theme="contrast"]) & {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--scroll-fade)), transparent);
+    animation: scroll-fade auto linear both;
+    animation-timeline: scroll(self inline);
+    animation-range: calc(100% - 2.5rem) 100%;
+  }
+}
+
 @utility tabular {
   font-variant-numeric: tabular-nums;
 }

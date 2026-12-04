@@ -438,8 +438,9 @@ export function createOfficePrototypeSource(
     const others = savedViews.filter((item) => item.id !== view.id)
     if (others.some((item) => item.name.toLocaleLowerCase() === name.toLocaleLowerCase())) throw new RefusedError('in_use')
     if (others.length === savedViews.length && savedViews.length >= 30) throw new RefusedError('too_many')
-    savedViews = [...others, { ...view, name, mine: true }].sort((a, b) => a.name.localeCompare(b.name))
+    savedViews = [...others, { ...view, name, mine: true, maker: '' }].sort((a, b) => a.name.localeCompare(b.name))
   }
+  let viewBar: string[] | undefined
 
   async function call<T>(work: () => T, ms?: number): Promise<T> {
     await pause(ms)
@@ -489,6 +490,8 @@ export function createOfficePrototypeSource(
     listSavedViews: () => call(() => savedViews),
     saveView: (view) => call(() => saveView(view), 400),
     removeView: (id) => call(() => void (savedViews = savedViews.filter((item) => item.id !== id)), 400),
+    getViewBar: () => call(() => viewBar),
+    setViewBar: (views) => call(() => void (viewBar = [...views]), 300),
     // The demo's orders change only here, and it says so itself.
     listenForOrders: () => () => undefined,
     confirmOrder: (reference, revision) => call(() => confirm(reference, revision), 500),

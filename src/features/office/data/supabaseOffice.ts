@@ -99,7 +99,8 @@ const photoRequestRows = z.array(
 )
 const memberRows = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), phone: z.string().optional(), roleId: z.string(), channels: z.array(z.enum(personChannels)), you: z.boolean() }))
 const printerEntries = z.array(z.object({ id: z.string(), name: z.string(), email: z.string(), isDefault: z.boolean() }))
-const savedViewRows = z.array(z.object({ id: z.string(), name: z.string(), search: z.record(z.string(), z.string()), shared: z.boolean(), user_id: z.string() }))
+const savedViewRows = z.array(z.object({ id: z.string(), name: z.string(), search: z.record(z.string(), z.string()), shared: z.boolean(), user_id: z.string(), maker_name: z.string() }))
+const viewBarRows = z.array(z.object({ views: z.array(z.string()) }))
 const settingsAnswer = z.object({
   editor: z.enum(['admin', 'platform']),
   values: z.record(z.string(), z.unknown()),
@@ -281,9 +282,18 @@ export function createSupabaseOffice(): OfficeSource {
     async listSavedViews(): Promise<SavedView[]> {
       const { data: session } = await api().auth.getSession()
       const me = session.session?.user.id
-      const { data, error } = await api().from('saved_views').select('id, name, search, shared, user_id').order('name')
+      const { data, error } = await api().from('saved_views').select('id, name, search, shared, user_id, maker_name').order('name')
       if (error) throw new Error(`Reading the saved views failed: ${error.code}`)
-      return savedViewRows.parse(data).map(({ user_id: owner, ...view }) => ({ ...view, mine: owner === me }))
+      return savedViewRows.parse(data).map(({ user_id: owner, maker_name: maker, ...view }) => ({ ...view, maker, mine: owner === me }))
+    },
+    async getViewBar() {
+      // Row-level security gives the person their own bar only.
+      const { data, error } = await api().from('view_bars').select('views').limit(1)
+      if (error) throw new Error(`Reading the views bar failed: ${error.code}`)
+      return viewBarRows.parse(data)[0]?.views
+    },
+    async setViewBar(views) {
+      await callUseCase('orders', 'setViewBar', { views })
     },
     async saveView(view) {
       await callUseCase('orders', 'saveView', view)
