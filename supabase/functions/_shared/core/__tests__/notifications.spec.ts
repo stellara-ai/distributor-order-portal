@@ -274,4 +274,21 @@ describe('an invoice signed in someone’s name', () => {
     })
     expect(recipients.map((recipient) => recipient.channel)).toEqual(['in_app', 'email', 'push'])
   })
+
+  it('tells them even when they signed on their own device', () => {
+    const signer = { membershipId: 'ana', role: 'client' as const, language: 'es' as const, email: 'ana@example.com', phone: null, channels: ['email'] as const }
+    const recipients = recipientsOf({
+      event: 'signed_for_you',
+      actorMembershipId: 'ana',
+      people: [signer],
+      addresses: [],
+      locationId: 'loc',
+      clientSeesChanges: false,
+      businessDefaults: [],
+      preferences: [],
+      allowances: [],
+      available: ['in_app', 'email'],
+    })
+    expect(recipients.map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
+  })
 })

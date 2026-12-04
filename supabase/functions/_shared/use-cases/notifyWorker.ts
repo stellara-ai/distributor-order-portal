@@ -151,6 +151,8 @@ const variantOf = (event: NotificationEvent, details: Record<string, unknown>): 
   if (event === 'cancel_answered') return details.action === 'keep_order' ? 'kept' : 'canceled'
   if (event === 'delivery_signed' && details.outcome === 'exceptions') return 'exceptions'
   if (event === 'invoice_corrected') return details.action === 'revise_invoice' ? 'revised' : 'replaced'
+  // Signed on their own device: "You signed".
+  if (event === 'signed_for_you') return typeof details.signed_for === 'object' && details.signed_for !== null && 'self' in details.signed_for && details.signed_for.self === true ? 'self' : undefined
   return undefined
 }
 

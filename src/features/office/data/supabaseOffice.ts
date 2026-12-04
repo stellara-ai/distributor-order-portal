@@ -89,9 +89,9 @@ const priceListSummaries = z.array(
 )
 const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean(), invoice_corrected: z.boolean().default(true) })
 const clientSettings = z.object({
-  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), allowances: flags }),
+  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), tellSigner: z.boolean().default(true), allowances: flags }),
   client: z.object({ clientSigns: z.boolean().nullable() }),
-  locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), everyone: z.boolean().nullable(), allowances: flags.partial() })),
+  locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), everyone: z.boolean().nullable(), tellSigner: z.boolean().nullable().default(null), allowances: flags.partial() })),
 })
 const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), prices: z.record(z.string(), z.number()) })
 const photoRequestRows = z.array(

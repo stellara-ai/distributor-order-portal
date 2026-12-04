@@ -116,6 +116,8 @@ const specs = {
   'history.clientSeesChanges': { section: 'clientsSee', schema: z.boolean(), default: true, levels: ['business', 'location'], editors: office },
   // Every person at a location is told of its orders, not only the one who placed each.
   'notices.everyoneAtLocation': { section: 'clientsSee', schema: z.boolean(), default: false, levels: ['business', 'location'], editors: office },
+  // Whoever is named as the signer is told each time an invoice is signed in their name, their own device included.
+  'notices.tellSigner': { section: 'notices', schema: z.boolean(), default: true, levels: ['business', 'location'], editors: office },
   'drivers.mayInvoice': { section: 'drivers', schema: z.boolean(), default: true, levels: business, editors: office },
 
   // Which channels the business sends on at all: it pays for texts and WhatsApp. In-app is always on; each person's own are set on them.

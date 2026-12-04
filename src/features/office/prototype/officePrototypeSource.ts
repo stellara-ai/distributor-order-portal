@@ -261,7 +261,7 @@ export function createOfficePrototypeSource(
     return undefined
   }
   // A demo client's and its locations' own settings, kept in this tab.
-  const ownSettings = { clients: new Map<string, boolean>(), seesChanges: new Map<string, boolean>(), everyone: new Map<string, boolean>(), allowances: new Map<string, Partial<Record<ChefEvent, boolean>>>() }
+  const ownSettings = { clients: new Map<string, boolean>(), seesChanges: new Map<string, boolean>(), everyone: new Map<string, boolean>(), tellSigner: new Map<string, boolean>(), allowances: new Map<string, Partial<Record<ChefEvent, boolean>>>() }
   const clientNamesOf = () => [...new Set(kitchens.map((location) => location.clientName))]
   // The demo's price lists: one, priced from the first client's catalog, used by every client.
   const firstCatalog = clientNamesOf().length > 0 ? book.catalogFor(clientNamesOf()[0] ?? '').products : []
@@ -605,19 +605,21 @@ export function createOfficePrototypeSource(
         const found = clientBook.find((entry) => entry.client.id === clientId)
         if (!found) throw new RefusedError('not_allowed')
         return {
-          defaults: { clientSigns: true, seesChanges: true, everyone: false, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true } },
+          defaults: { clientSigns: true, seesChanges: true, everyone: false, tellSigner: true, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true } },
           client: { clientSigns: ownSettings.clients.get(clientId) ?? null },
-          locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) } })),
+          locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, tellSigner: ownSettings.tellSigner.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) } })),
         }
       }),
     saveClientSettings: (clientId, clientSigns) =>
       call(() => void (clientSigns === null ? ownSettings.clients.delete(clientId) : ownSettings.clients.set(clientId, clientSigns)), 300),
-    saveLocationSettings: (locationId, { seesChanges, everyone, allowances }) =>
+    saveLocationSettings: (locationId, { seesChanges, everyone, tellSigner, allowances }) =>
       call(() => {
         if (seesChanges === null) ownSettings.seesChanges.delete(locationId)
         else ownSettings.seesChanges.set(locationId, seesChanges)
         if (everyone === null) ownSettings.everyone.delete(locationId)
         else ownSettings.everyone.set(locationId, everyone)
+        if (tellSigner === null) ownSettings.tellSigner.delete(locationId)
+        else ownSettings.tellSigner.set(locationId, tellSigner)
         ownSettings.allowances.set(locationId, Object.fromEntries(Object.entries(allowances).filter(([, allowed]) => allowed !== null)) as Partial<Record<ChefEvent, boolean>>)
       }, 300),
     listPriceLists: () => call(() => prices.summaries()),

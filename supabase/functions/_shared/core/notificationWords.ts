@@ -15,8 +15,8 @@
 
 import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
 
-/** A case the event's words depend on: how a cancel request was answered, a delivery signed with problems. */
-export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised'
+/** A case the event's words depend on: how a cancel request was answered, a delivery signed with problems, an invoice signed on the signer's own device. */
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self'
 
 export interface MessageFacts {
   business: string
@@ -84,7 +84,8 @@ const wording: Record<Language, Wording> = {
     driver_delivery_moved: { subject: 'Order {reference} moved to {date}', body: 'Order {reference} for {location} moved from {previousDate} to {date}.' },
     order_reminder: { subject: 'Time to order · {location}', body: 'No order yet today from {location}. Your usual is a tap away.' },
     favorite_ready: { subject: '{favorite} is ready to send', body: '{favorite} for {location} is ready. Check it and send it.' },
-    signed_for_you: { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. If it was not you, tell {business}.' },
+    signed_for_you: { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. Open it to see the signature. If it was not you, tell {business}.' },
+    'signed_for_you.self': { subject: 'You signed invoice {invoice} · order {reference}', body: 'You signed invoice {invoice} for order {reference} ({location}). Open it to see your signature. If it was not you, tell {business}.' },
   },
   es: {
     order_confirmed: { subject: 'Pedido {reference} confirmado', body: '{business} confirmó el pedido {reference} para el {date}.{invoiceLine}' },
@@ -110,7 +111,8 @@ const wording: Record<Language, Wording> = {
     driver_delivery_moved: { subject: 'Pedido {reference} pasa al {date}', body: 'El pedido {reference} de {location} pasó del {previousDate} al {date}.' },
     order_reminder: { subject: 'Hora de pedir · {location}', body: '{location} aún no ha pedido hoy. Su pedido habitual está a un toque.' },
     favorite_ready: { subject: '{favorite} listo para enviar', body: '{favorite} para {location} está listo. Revíselo y envíelo.' },
-    signed_for_you: { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Si no fue usted, avise a {business}.' },
+    signed_for_you: { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Ábrala para ver la firma. Si no fue usted, avise a {business}.' },
+    'signed_for_you.self': { subject: 'Usted firmó la factura {invoice} · pedido {reference}', body: 'Usted firmó la factura {invoice} del pedido {reference} ({location}). Ábrala para ver su firma. Si no fue usted, avise a {business}.' },
   },
 }
 

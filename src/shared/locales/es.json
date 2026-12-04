@@ -1353,6 +1353,8 @@
       "seesChangesHint": "En su historial de pedidos. Por defecto: Negocio → Lo que ven los clientes.",
       "everyone": "Avisar a todos en este local",
       "everyoneHint": "De cada pedido, no solo a quien lo hizo.",
+      "tellSigner": "Avisar a quien firma",
+      "tellSignerHint": "Cada factura firmada a su nombre. Por defecto: Negocio → Avisos.",
       "notifications": "Avisos que pueden recibir los clientes",
       "notificationsHint": "Cada persona elige los suyos."
     },
@@ -1361,6 +1363,8 @@
       "push": "Alertas de la app",
       "sms": "Textos",
       "whatsapp": "WhatsApp",
+      "tellSigner": "Avisar a quien firma",
+      "tellSignerHint": "Cada factura firmada a su nombre, aun en su propio teléfono, para que nadie firme por ellos sin saberlo. Un local puede ser distinto.",
       "soon": "Aún no envía",
       "paid": "Se paga por mensaje",
       "paidSoon": "Se paga por mensaje · aún no envía",

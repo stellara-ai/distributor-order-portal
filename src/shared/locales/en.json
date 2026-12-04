@@ -1353,6 +1353,8 @@
       "seesChangesHint": "In their order history. Default: Business → What clients see.",
       "everyone": "Tell everyone at this location",
       "everyoneHint": "Of each order, not only the person who placed it.",
+      "tellSigner": "Tell the person who signs",
+      "tellSignerHint": "Each invoice signed in their name. Default: Business → Notices.",
       "notifications": "Notifications customers may get",
       "notificationsHint": "Each person still picks their own."
     },
@@ -1361,6 +1363,8 @@
       "push": "App alerts",
       "sms": "Texts",
       "whatsapp": "WhatsApp",
+      "tellSigner": "Tell the person who signs",
+      "tellSignerHint": "Each invoice signed in their name, even on their own phone, so nobody signs for them unseen. A location may differ.",
       "soon": "Not sending yet",
       "paid": "Paid per message",
       "paidSoon": "Paid per message · not sending yet",

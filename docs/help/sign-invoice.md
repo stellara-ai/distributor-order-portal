@@ -29,7 +29,7 @@ Records a signature on an issued invoice, and whether the order was delivered. D
 - A signed copy of the invoice is kept, with the signature and what was said (for example, "Received with problems").
 - The order's history shows **Signed**, or **Signed, all received**, **Signed, with problems**, or **Signed, not checked**.
 - The office is told of every signature. The customer is told the order was delivered, unless the answer was **Not delivered yet**.
-- **Signed in someone's name.** When the person named as the signer is not the one holding the device (chosen from the list, or on the office's or driver's device), that person is told: "Invoice 83 signed in your name · order 1081", naming whose device it was. It is sent in the app, by email and by push; a contact without an account gets it by email. It cannot be turned off.
+- **The person named is always told.** Whoever is named as the signer hears of it every time, even when they signed themselves on their own device, so nobody signs in their name without them knowing. Signed by someone else (chosen from the list, or on the office's or driver's device): "Invoice 83 signed in your name · order 1081", naming whose device it was. Signed themselves: "You signed invoice 83 · order 1081… If it was not you, tell the business." Either opens the order, with the invoice and the signature. It is sent in the app, by email and by push; a contact without an account gets it by email. On for every business; the office turns it off in Settings → Notices ("Tell the person who signs"), and a location may differ, on its client's page. A name typed in for the first time is not told, as it has no way to be reached yet.
 - Signing as yourself on your own device tells you nothing.
 
 ## Steps on screen

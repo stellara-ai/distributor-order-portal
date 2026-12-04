@@ -30,6 +30,7 @@ const locationInput = z.object({
   locationId: id,
   seesChanges: choice,
   everyone: choice.default(null),
+  tellSigner: choice.default(null),
   allowances: z.strictObject(Object.fromEntries(chefEvents.map((event) => [event, choice])) as Record<ChefEvent, typeof choice>),
 })
 
@@ -47,10 +48,10 @@ export async function saveClientSettings(store: ClientSettingsStore, raw: unknow
   return { clientId: input.clientId }
 }
 
-/** Whether a location's people see the office's changes, whether all of them are told of its orders, and which customer notifications they may get; null: as the business says. */
+/** Whether a location's people see the office's changes, whether all of them are told of its orders, whether the person signed for is told, and which customer notifications they may get; null: as the business says. */
 export async function saveLocationSettings(store: ClientSettingsStore, raw: unknown): Promise<{ locationId: string }> {
   const input = parsed(locationInput, raw)
-  await store.saveLocation(input.locationId, { seesChanges: input.seesChanges, everyone: input.everyone, allowances: input.allowances })
+  await store.saveLocation(input.locationId, { seesChanges: input.seesChanges, everyone: input.everyone, tellSigner: input.tellSigner, allowances: input.allowances })
   return { locationId: input.locationId }
 }
 

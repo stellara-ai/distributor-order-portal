@@ -29,9 +29,9 @@ describe('a client’s own settings', () => {
   it('sets a location’s answers, every customer notification named, each yes, no or the business’s', async () => {
     const settings = store()
     await saveLocationSettings(settings, { locationId: location, seesChanges: false, allowances: { ...none, order_delivered: false } })
-    expect(settings.saveLocation).toHaveBeenCalledWith(location, { seesChanges: false, everyone: null, allowances: { ...none, order_delivered: false } })
-    await saveLocationSettings(settings, { locationId: location, seesChanges: null, everyone: true, allowances: none })
-    expect(settings.saveLocation).toHaveBeenLastCalledWith(location, { seesChanges: null, everyone: true, allowances: none })
+    expect(settings.saveLocation).toHaveBeenCalledWith(location, { seesChanges: false, everyone: null, tellSigner: null, allowances: { ...none, order_delivered: false } })
+    await saveLocationSettings(settings, { locationId: location, seesChanges: null, everyone: true, tellSigner: false, allowances: none })
+    expect(settings.saveLocation).toHaveBeenLastCalledWith(location, { seesChanges: null, everyone: true, tellSigner: false, allowances: none })
     expect(await saveLocationSettings(settings, { locationId: location, seesChanges: null, allowances: { ...none, order_new: true } }).catch(refusal)).toBe('invalid')
     expect(await saveLocationSettings(settings, { locationId: location, seesChanges: null, allowances: { order_delivered: true } }).catch(refusal)).toBe('invalid')
   })

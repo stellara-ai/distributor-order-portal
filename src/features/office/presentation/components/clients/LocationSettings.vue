@@ -8,7 +8,7 @@ import InheritedChoice from '../settings/InheritedChoice.vue'
 /**
  * A location's own answers, each saved on tap: whether its people see the office's changes to
  * their orders, whether all of them are told of its orders or only the person who placed each,
- * and which customer notifications they may get. Each is the business's until
+ * whether whoever is named as the signer is told, and which customer notifications they may get. Each is the business's until
  * changed, and can go back to it.
  */
 const props = defineProps<{ defaults: ClientSettings['defaults']; own: ClientSettings['locations'][number]; saving: boolean; error?: string }>()
@@ -17,7 +17,7 @@ const { t } = useI18n()
 
 const allowances = () => Object.fromEntries(chefEvents.map((event) => [event, props.own.allowances[event] ?? null])) as Record<ChefEvent, boolean | null>
 /** The answers as they stand, with one changed. */
-const answers = (change: Partial<LocationAnswers>): LocationAnswers => ({ seesChanges: props.own.seesChanges, everyone: props.own.everyone, allowances: allowances(), ...change })
+const answers = (change: Partial<LocationAnswers>): LocationAnswers => ({ seesChanges: props.own.seesChanges, everyone: props.own.everyone, tellSigner: props.own.tellSigner, allowances: allowances(), ...change })
 const eventWords: Record<ChefEvent, () => string> = {
   order_confirmed: () => t('notifications.choices.events.order_confirmed'),
   order_changed_by_office: () => t('notifications.choices.events.order_changed_by_office'),
@@ -46,6 +46,14 @@ const eventWords: Record<ChefEvent, () => string> = {
       :value="own.everyone"
       :disabled="saving"
       @choose="emit('change', answers({ everyone: $event }))"
+    />
+    <InheritedChoice
+      :label="t('businessSettings.own.tellSigner')"
+      :hint="t('businessSettings.own.tellSignerHint')"
+      :business="defaults.tellSigner"
+      :value="own.tellSigner"
+      :disabled="saving"
+      @choose="emit('change', answers({ tellSigner: $event }))"
     />
     <p class="pt-2 font-semibold">{{ t('businessSettings.own.notifications') }}</p>
     <p class="text-sm text-muted">{{ t('businessSettings.own.notificationsHint') }}</p>

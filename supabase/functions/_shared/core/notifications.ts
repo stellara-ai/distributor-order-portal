@@ -18,8 +18,9 @@ export const chefAlwaysEvents = ['order_canceled_by_office'] as const
  */
 export const customerAskedEvents = ['order_reminder', 'favorite_ready'] as const
 /**
- * What only the person named as the signer hears, whoever held the device: an invoice signed in
- * their name by someone else's hand or on someone else's device (owner, 2026-12-04). Never turned off.
+ * What only the person named as the signer hears: every invoice signed in their name, on any
+ * device, their own included, as a guard against signing in someone's name (owner, 2026-12-04).
+ * The business, or a location, may turn it off (`notices.tellSigner`); a person may not.
  */
 export const signerEvents = ['signed_for_you'] as const
 /** Every event a customer hears of. */
@@ -115,7 +116,7 @@ export interface LocationAddress {
 
 export interface Audience {
   event: NotificationEvent
-  /** Who did the step: never told of their own step. */
+  /** Who did the step: never told of their own step, but for an invoice signed in their name. */
   actorMembershipId: string | null
   /** For an office event, the office; for a chef event, the person who placed the order, or everyone at the location where it says so (each while they may open it). */
   people: readonly Person[]
@@ -239,7 +240,8 @@ export function recipientsOf(audience: Audience): Recipient[] {
   }
 
   for (const person of audience.people) {
-    if (person.role !== role || person.membershipId === audience.actorMembershipId) continue
+    // Never told of their own step, but for signing: the signer is told, whoever saved it.
+    if (person.role !== role || (person.membershipId === audience.actorMembershipId && event !== 'signed_for_you')) continue
     for (const channel of audience.available) {
       if (channel !== 'in_app' && !person.channels.includes(channel)) continue
       if (!channelOn(person, event, channel, audience.businessDefaults, audience.preferences)) continue

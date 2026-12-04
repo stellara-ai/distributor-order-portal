@@ -55,6 +55,7 @@ export function useSettingWords() {
     'channels.push': () => t('businessSettings.notices.push'),
     'channels.sms': () => t('businessSettings.notices.sms'),
     'channels.whatsapp': () => t('businessSettings.notices.whatsapp'),
+    'notices.tellSigner': () => t('businessSettings.notices.tellSigner'),
   }
   const choices: Record<string, () => string> = {
     shared: () => t('businessSettings.invoices.shared'),

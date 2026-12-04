@@ -19,7 +19,7 @@ export function useSaveClientSettings(clientId: Ref<string>) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (change: { clientSigns: boolean | null } | ({ locationId: string } & LocationAnswers)) =>
-      'clientSigns' in change ? source.saveClientSettings(clientId.value, change.clientSigns) : source.saveLocationSettings(change.locationId, { seesChanges: change.seesChanges, everyone: change.everyone, allowances: change.allowances }),
+      'clientSigns' in change ? source.saveClientSettings(clientId.value, change.clientSigns) : source.saveLocationSettings(change.locationId, { seesChanges: change.seesChanges, everyone: change.everyone, tellSigner: change.tellSigner, allowances: change.allowances }),
     retry: 0,
     onError: (error) => console.error('Saving the client’s settings failed', error),
     onSettled: () => queryClient.invalidateQueries({ queryKey: settingsKey(source.key, clientId.value) }),
