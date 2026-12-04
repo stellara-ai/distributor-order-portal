@@ -67,6 +67,6 @@ A signature has to be drawn by the person signing, on a screen. An agent never s
 - **Input:** `{ reference: string, to?: contactId }`.
 - **Permission:** `deliveries.record`; only where the business lets customers sign.
 - **Confirmation:** a person confirms before it is sent (task 1.41).
-- **Status:** an idea for the Parked list, not part of this release.
+- **Status:** on the Parked list in `docs/roadmap.md` ("Send an invoice to sign"), not built.
 
 The use case behind signing is `recordDelivery`, input `deliveryInput` in `supabase/functions/_shared/core/orderInput.ts`, permission checked again in `public.record_delivery`.
