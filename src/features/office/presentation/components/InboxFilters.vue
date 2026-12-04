@@ -12,8 +12,8 @@ import { builtInLabel, filterOrders, type InboxFilter, isLate } from './inbox'
 /**
  * Which orders the list shows, each choice with its count. Needs a look also says,
  * in red, how many of its orders are late, so they are seen without opening it.
- * One row: on a phone it scrolls sideways when the four do not fit (the chosen one always in
- * view); where there is room, the chosen choice is a pill that slides to the one clicked.
+ * One row, the chosen choice a pill that slides to the one clicked. On a phone the row scrolls
+ * sideways when the choices do not fit, easing along with the pill so the chosen one stays in view.
  * The row is the person's bar: up to 5 views in their order, built in (with counts) or saved (by
  * name), then All, then Views, which opens every view. A view opened that is not on the bar shows
  * after it, chosen, until left. With Review off the row, its late count shows on Views, so late
@@ -47,7 +47,7 @@ const shown = computed(() => {
 const offBar = computed(() => builtInViews.length + props.saved.length - props.bar.length)
 const lateOnViews = computed(() => (shown.value.includes('needsLook') ? 0 : lateCount()))
 
-const on = 'text-ink @max-[36rem]/app:bg-thumb @max-[36rem]/app:shadow-chosen'
+const on = 'text-ink'
 const off = 'text-muted hover:text-ink active:bg-tap'
 
 const track = useTemplateRef<HTMLElement>('track')
@@ -78,7 +78,9 @@ function showChosen() {
     const row = track.value
     const chosen = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
     if (!row || !chosen || row.scrollWidth <= row.clientWidth) return
-    row.scrollLeft = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2))
+    const left = Math.max(0, Math.min(row.scrollWidth - row.clientWidth, chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2))
+    const eases = slides.value && !matchMedia('(prefers-reduced-motion: reduce)').matches
+    row.scrollTo({ left, behavior: eases ? 'smooth' : 'instant' })
   })
 }
 
@@ -122,7 +124,7 @@ onBeforeUnmount(() => observer?.disconnect())
     <div ref="track" class="scroll-fade-x relative flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       <span
         aria-hidden="true"
-        class="absolute inset-y-0 left-0 hidden rounded-lg bg-thumb shadow-chosen @min-[36rem]/app:block"
+        class="absolute inset-y-0 left-0 rounded-lg bg-thumb shadow-chosen"
         :class="slides ? '[transition:translate_200ms_ease-out,width_200ms_ease-out]' : ''"
         :style="{ width: `${pill.width}px`, translate: `${pill.left}px 0` }"
       />
