@@ -72,6 +72,7 @@ function go(notification: AppNotification) {
     type="button"
     class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
     :aria-label="count > 0 ? t('notifications.openUnread', { count }) : t('notifications.title')"
+    :data-word="t('barWords.alerts')"
     aria-haspopup="dialog"
     :aria-expanded="isOpen"
     @click="open"

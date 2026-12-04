@@ -1,7 +1,6 @@
 {
   "common": {
     "tools": "Tools",
-    "more": "More",
     "loading": "Loading…",
     "retry": "Try again",
     "loadFailed": "This didn’t load.",
@@ -10,6 +9,25 @@
     "saved": "Saved",
     "saving": "Saving…",
     "notAllowed": "You don't have permission for this. Ask your office to give it to you."
+  },
+  "barWords": {
+    "back": "Back",
+    "invoice": "Invoice",
+    "sign": "Sign",
+    "print": "Print",
+    "call": "Call",
+    "email": "Email",
+    "day": "Day",
+    "unsigned": "No signature",
+    "more": "More",
+    "search": "Search",
+    "filters": "Filters",
+    "export": "Export",
+    "alerts": "Alerts",
+    "account": "Account",
+    "all": "All",
+    "void": "Void",
+    "cancel": "Cancel"
   },
   "app": {
     "name": "Order Portal"
@@ -375,7 +393,6 @@
     "loading": "Loading orders…",
     "openOrder": "Open order",
     "notFound": "This order is not in the list.",
-    "allShort": "All",
     "confirmWithChanges": "Invoice with changes",
     "notInCatalog": "Not in the catalog",
     "changeLine": "Change {product}",

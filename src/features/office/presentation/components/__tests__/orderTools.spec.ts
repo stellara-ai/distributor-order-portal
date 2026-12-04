@@ -58,20 +58,24 @@ describe('the tools of an open order in its bottom toolbar', () => {
     expect(bar(order({ status: 'confirmed', invoiced: true }), { invoiceReady: false })).toEqual({ shown: [], more: [] })
   })
 
-  it('an invoiced order waiting to be signed: print; delivered without a signature, then Void, under More', () => {
-    expect(bar(invoiced, { invoiceReady: true })).toEqual({ shown: ['print', 'unsigned'], more: ['void'] })
+  it('an invoiced order waiting to be signed: view and sign it; print, delivered without a signature, then Void, under More', () => {
+    expect(bar(invoiced, { invoiceReady: true })).toEqual({ shown: ['invoice', 'sign'], more: ['print', 'unsigned', 'void'] })
   })
 
-  it('an invoiced order someone may not void: print and delivered without a signature, no More', () => {
-    expect(bar(invoiced, { invoiceReady: true, mayVoid: false })).toEqual({ shown: ['print', 'unsigned'], more: [] })
+  it('an invoiced order someone may not void: still the same, as print and delivered without a signature do not fit', () => {
+    expect(bar(invoiced, { invoiceReady: true, mayVoid: false })).toEqual({ shown: ['invoice', 'sign'], more: ['print', 'unsigned'] })
+  })
+
+  it('an invoiced order not to be signed here: view and print it, Void under More', () => {
+    expect(bar({ ...invoiced, signable: false }, { invoiceReady: true })).toEqual({ shown: ['invoice', 'print'], more: ['void'] })
   })
 
   it('an invoice being corrected: no Void while it is', () => {
-    expect(bar({ ...invoiced, correcting: { invoiceId: 'i1', number: '2045', method: 'void_and_replace', reason: 'Wrong price' } }, { invoiceReady: true }).more).toEqual([])
+    expect(bar({ ...invoiced, correcting: { invoiceId: 'i1', number: '2045', method: 'void_and_replace', reason: 'Wrong price' } }, { invoiceReady: true }).more).not.toContain('void')
   })
 
-  it('a delivered order: print only, as a delivered order is final', () => {
-    expect(bar(order({ status: 'delivered', invoiced: true, invoiceNumber: '2045' }), { invoiceReady: true })).toEqual({ shown: ['print'], more: [] })
+  it('a delivered order: view and print its invoice, nothing more, as a delivered order is final', () => {
+    expect(bar(order({ status: 'delivered', invoiced: true, invoiceNumber: '2045' }), { invoiceReady: true })).toEqual({ shown: ['invoice', 'print'], more: [] })
   })
 
   it('a canceled order: nothing', () => {

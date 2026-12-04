@@ -36,25 +36,31 @@ export function useOrderBar(
     const item = order.value
     if (!item) return []
     const invoice = tools.invoice.state.value
-    const number = invoice?.kind === 'ready' ? invoice.number : ''
+    const ready = invoice?.kind === 'ready' ? invoice : undefined
+    const number = ready?.number ?? ''
+    const kept = view.value ? { view: view.value } : {}
     const reach = howToReach(item.placedBy, item.location)
-    const keys = orderTools(item, { today: office.today.value, invoiceReady: invoice?.kind === 'ready', mayVoid: tools.voidLabel.value !== undefined, mayEdit: editing.value.allowed })
+    const keys = orderTools(item, { today: office.today.value, invoiceReady: ready !== undefined, mayVoid: tools.voidLabel.value !== undefined, mayEdit: editing.value.allowed })
     return keys.map((key) => {
       switch (key) {
-        case 'print':
-          return tool(key, { icon: 'printer', label: t('office.invoice.printNumber', { number }) })
+        case 'invoice':
+          return tool(key, { icon: 'receipt', word: t('barWords.invoice'), label: t('office.invoice.open', { number }), href: ready?.open ?? '' })
+        case 'sign':
+          return tool(key, { icon: 'signature', word: t('barWords.sign'), label: t('signing.sign'), to: { name: 'office-sign', params: { reference: item.reference }, query: kept } })
         case 'contact':
           return reach.phone
-            ? tool(key, { icon: 'phone', label: t('office.contact.call'), href: `tel:${reach.phone.value}` })
-            : tool(key, { icon: 'mail', label: t('office.contact.email'), href: `mailto:${reach.email?.value ?? ''}` })
+            ? tool(key, { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), href: `tel:${reach.phone.value}` })
+            : tool(key, { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), href: `mailto:${reach.email?.value ?? ''}` })
         case 'day':
-          return tool(key, { icon: 'calendar', label: t('office.day.change') })
+          return tool(key, { icon: 'calendar', word: t('barWords.day'), label: t('office.day.change') })
+        case 'print':
+          return tool(key, { icon: 'printer', word: t('barWords.print'), label: t('office.invoice.printNumber', { number }) })
         case 'unsigned':
-          return tool(key, { icon: 'check', label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: view.value ? { view: view.value } : {} } })
+          return tool(key, { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } })
         case 'void':
-          return tool(key, { icon: 'close', label: tools.voidLabel.value ?? '' })
+          return tool(key, { icon: 'close', word: t('barWords.void'), label: tools.voidLabel.value ?? '' })
         case 'cancel':
-          return tool(key, { icon: 'close', label: t('office.businessCancel.confirm') })
+          return tool(key, { icon: 'close', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') })
       }
     })
   })

@@ -15,7 +15,7 @@ defineProps<{
   sign?: string
   /** The office's view the order was opened from: signing returns to it. */
   view?: string
-  /** Delivered without a signature is under More in the phone's bottom toolbar. */
+  /** On a phone the invoice, Sign and the rest are in the bottom toolbar: here only while the invoice is being made, or failed. */
   toolsInBar?: boolean
 }>()
 const emit = defineEmits<{ print: [url: string]; retry: [] }>()
@@ -26,7 +26,7 @@ const line = 'flex min-h-13 min-w-0 flex-1 items-center justify-center px-3.5 py
 </script>
 
 <template>
-  <div>
+  <div v-if="!toolsInBar || invoice.kind !== 'ready'">
   <div class="flex min-h-13 items-center gap-2">
     <p v-if="invoice.kind === 'loading'" :class="line" class="rounded-lg border border-transparent bg-well text-muted">
       <span role="status">{{ t('office.invoice.loading') }}</span>
@@ -58,14 +58,14 @@ const line = 'flex min-h-13 min-w-0 flex-1 items-center justify-center px-3.5 py
       the device handed over. Marking it delivered without a signature is the exception, so it is
       quieter, under it.
     -->
-    <div v-if="sign" class="mt-2 flex flex-col gap-1">
+    <div v-if="sign && !toolsInBar" class="mt-2 flex flex-col gap-1">
       <RouterLink
         :to="{ name: 'office-sign', params: { reference: sign }, query: view ? { view } : {} }"
         class="raised pressable flex min-h-13 items-center justify-center rounded-lg bg-brand px-3.5 text-center font-normal text-on-brand hc:font-semibold active:bg-brand-press"
       >
         {{ t('signing.sign') }}
       </RouterLink>
-      <RouterLink v-if="!toolsInBar" :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" class="pressable flex min-h-11 items-center justify-center rounded-lg font-semibold text-brand-text active:bg-tap">
+      <RouterLink :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" class="pressable flex min-h-11 items-center justify-center rounded-lg font-semibold text-brand-text active:bg-tap">
         {{ t('signing.deliveredUnsigned') }}
       </RouterLink>
     </div>

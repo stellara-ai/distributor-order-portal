@@ -18,7 +18,7 @@ const backLink = 'pressable flex size-11 shrink-0 items-center justify-center ro
 
 <template>
   <BottomToolbar :embedded="embedded">
-    <RouterLink v-if="back" :to="back" :class="backLink" :aria-label="t('office.back')">
+    <RouterLink v-if="back" :to="back" :class="backLink" :aria-label="t('office.back')" :data-word="t('barWords.back')">
       <AppIcon name="chevron-left" />
     </RouterLink>
     <slot />

@@ -71,6 +71,7 @@ async function install() {
     type="button"
     class="pressable flex size-11 shrink-0 items-center justify-center rounded-full ui-bar-button"
     :aria-label="t('profile.open', { name: shown.name || shown.email })"
+    :data-word="t('barWords.account')"
     aria-haspopup="dialog"
     :aria-expanded="isOpen"
     @click="open"

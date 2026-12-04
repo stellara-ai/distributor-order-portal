@@ -136,9 +136,9 @@ const title = computed(() =>
 )
 /** Search, filters (with how many are on) and export, through the one bar's tools, as every screen's. */
 const listTools = computed<BarTool[]>(() => [
-  { key: 'search', priority: 1, icon: 'search', label: t('find.search') },
-  { key: 'filters', priority: 2, icon: 'filter', label: finder.filterCount.value > 0 ? t('find.filtersOn', { n: finder.filterCount.value }) : t('find.filters'), ...(searching.value && finder.filterCount.value > 0 ? { badge: finder.filterCount.value } : {}) },
-  { key: 'export', priority: 3, icon: 'download', label: t('find.export') },
+  { key: 'search', priority: 1, icon: 'search', word: t('barWords.search'), label: t('find.search') },
+  { key: 'filters', priority: 2, icon: 'filter', word: t('barWords.filters'), label: finder.filterCount.value > 0 ? t('find.filtersOn', { n: finder.filterCount.value }) : t('find.filters'), ...(searching.value && finder.filterCount.value > 0 ? { badge: finder.filterCount.value } : {}) },
+  { key: 'export', priority: 3, icon: 'download', word: t('barWords.export'), label: t('find.export') },
 ])
 function pickTool(key: string) {
   if (key === 'search') findDrawer.value?.open()

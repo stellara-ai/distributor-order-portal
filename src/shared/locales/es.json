@@ -1,7 +1,6 @@
 {
   "common": {
     "tools": "Herramientas",
-    "more": "Más",
     "loading": "Cargando…",
     "retry": "Reintentar",
     "loadFailed": "No se pudo cargar.",
@@ -10,6 +9,25 @@
     "saved": "Guardado",
     "saving": "Guardando…",
     "notAllowed": "No tiene permiso para esto. Pídalo a su oficina."
+  },
+  "barWords": {
+    "back": "Atrás",
+    "invoice": "Factura",
+    "sign": "Firmar",
+    "print": "Imprimir",
+    "call": "Llamar",
+    "email": "Correo",
+    "day": "Día",
+    "unsigned": "Sin firma",
+    "more": "Más",
+    "search": "Buscar",
+    "filters": "Filtros",
+    "export": "Exportar",
+    "alerts": "Avisos",
+    "account": "Cuenta",
+    "all": "Todos",
+    "void": "Anular",
+    "cancel": "Cancelar"
   },
   "app": {
     "name": "Portal de Pedidos"
@@ -375,7 +393,6 @@
     "loading": "Cargando pedidos…",
     "openOrder": "Pedido abierto",
     "notFound": "Este pedido no está en la lista.",
-    "allShort": "Todos",
     "confirmWithChanges": "Facturar con cambios",
     "notInCatalog": "Fuera del catálogo",
     "changeLine": "Cambiar {product}",

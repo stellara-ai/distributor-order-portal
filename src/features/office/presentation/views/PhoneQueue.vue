@@ -86,10 +86,11 @@ const photos = useLinePhotos()
     <template #actions>
       <RouterLink
         :to="allOrders"
-        class="pressable flex min-h-11 shrink-0 items-center rounded-lg px-3 text-sm font-semibold ui-bar-button"
+        class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
         :aria-label="t('office.allOrders')"
+        :data-word="t('barWords.all')"
       >
-        {{ t('office.allShort') }}
+        <AppIcon name="inbox" :size="22" />
       </RouterLink>
       <OrderToolbar v-if="current" :order="current" :office="office" :tools="tools" :editing="editing" @move="moveDay(current, $event)" />
     </template>

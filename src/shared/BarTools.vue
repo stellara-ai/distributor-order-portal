@@ -12,6 +12,8 @@ export interface BarTool extends FitTool {
   key: string
   icon: IconName
   label: string
+  /** Its short word under the icon in the bottom toolbar ("Print"); `label` says it in full. */
+  word: string
   /** A screen of the app it leads to. */
   to?: RouteLocationRaw
   /** An address outside the app: a phone number, an email, a file in a new tab. */
@@ -49,13 +51,13 @@ function choose(tool: BarTool) {
 
 <template>
   <template v-for="tool in fit.shown" :key="tool.key">
-    <RouterLink v-if="tool.to" :to="tool.to" :class="icon" :aria-label="tool.label">
+    <RouterLink v-if="tool.to" :to="tool.to" :class="icon" :aria-label="tool.label" :data-word="tool.word">
       <AppIcon :name="tool.icon" :size="22" />
     </RouterLink>
-    <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="icon" :aria-label="tool.label">
+    <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="icon" :aria-label="tool.label" :data-word="tool.word">
       <AppIcon :name="tool.icon" :size="22" />
     </a>
-    <button v-else type="button" :class="icon" :aria-label="tool.label" aria-haspopup="dialog" @click="emit('use', tool.key)">
+    <button v-else type="button" :class="icon" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
       <AppIcon :name="tool.icon" :size="22" />
       <span
         v-if="tool.badge"
@@ -64,7 +66,7 @@ function choose(tool: BarTool) {
       >{{ tool.badge }}</span>
     </button>
   </template>
-  <button v-if="fit.more.length > 0" type="button" :class="icon" :aria-label="t('common.more')" aria-haspopup="dialog" @click="sheet?.open()">
+  <button v-if="fit.more.length > 0" type="button" :class="icon" :aria-label="t('barWords.more')" :data-word="t('barWords.more')" aria-haspopup="dialog" @click="sheet?.open()">
     <AppIcon name="more" :size="22" />
   </button>
   <SheetDialog v-if="fit.more.length > 0" ref="sheet" :title="title">
