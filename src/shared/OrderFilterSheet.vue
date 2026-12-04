@@ -120,8 +120,13 @@ function setPick(key: 'clientId' | 'locationId' | 'routeId', value: string) {
   if (key === 'clientId') delete next.locationId
   draft.value = next
 }
+/**
+ * Clears every filter and shows the orders at once, as the button says. Words typed here go too; the
+ * office's words, typed in its search bar and not here, stay.
+ */
 function clear() {
-  draft.value = { ...(draft.value.words ? { words: draft.value.words } : {}), statuses: [], sort: 'delivery', descending: true }
+  draft.value = { ...(!props.withWords && draft.value.words ? { words: draft.value.words } : {}), statuses: [], sort: 'delivery', descending: true }
+  apply()
 }
 function apply() {
   const words = draft.value.words?.trim()
