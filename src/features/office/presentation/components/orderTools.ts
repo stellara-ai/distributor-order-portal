@@ -11,8 +11,9 @@ import { isLate } from './inbox'
 export type OrderToolKey = 'invoice' | 'sign' | 'contact' | 'print' | 'unsigned' | 'void' | 'cancel'
 
 /**
- * Their order in a bar: the most used first. Viewing the invoice and signing it come before printing,
- * which is mostly done in batches; Void and Cancel cannot be undone, so they are always under More.
+ * Their order in the Actions sheet: the most used first. Signing comes before printing, which is
+ * mostly done in batches; Void and Cancel cannot be undone, so they come last, apart. Viewing the
+ * invoice is the bar's lead, in its own place.
  */
 export const orderToolPriority: Record<OrderToolKey, number> = { invoice: 1, sign: 2, contact: 3, print: 4, unsigned: 5, void: 6, cancel: 7 }
 

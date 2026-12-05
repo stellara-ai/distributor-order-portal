@@ -7,7 +7,6 @@ import { signatureAhead } from '@core/signing'
 
 import type { BarTool } from '@/shared/BarTools.vue'
 import { useFormat } from '@/shared/format'
-import { slotsTaken, toolbarSlots } from '@/shared/toolbarFit'
 import type { OfficeOrder } from '../../model'
 import type { LineEditing } from '../../model/lines'
 import { orderToolPriority, orderTools, type OrderToolKey } from '../components/orderTools'
@@ -16,7 +15,8 @@ import type { useOrderTools } from './useOrderTools'
 
 /**
  * The open order's tools for the phone's bottom toolbar (`orderTools`), with their words and icons:
- * those that lead somewhere carry where, the rest are opened by the screen. Also the line its
+ * View invoice as the bar's lead, every other tool in the Actions sheet. Those that lead somewhere
+ * carry where, the rest are opened by the screen. Also the line its
  * Cancel and Void sheets lead with, so the person sees what they act on.
  */
 export function useOrderBar(
@@ -34,6 +34,19 @@ export function useOrderBar(
     ...fields,
   })
 
+  /**
+   * View invoice, the bar's lead, always in its place so the bar keeps its shape: greyed until the
+   * order has one, a spinner while it is made or read, then the invoice.
+   */
+  const lead = computed<BarTool>(() => {
+    const invoice = tools.invoice.state.value
+    const base = tool('invoice', { icon: 'receipt', word: t('barWords.invoice'), label: t('office.invoice.none') })
+    if (invoice?.kind === 'ready') return { ...base, label: t('office.invoice.open', { number: invoice.number }), href: invoice.open }
+    if (invoice?.kind === 'making' || invoice?.kind === 'loading') return { ...base, label: t('office.invoice.loading'), state: 'busy' }
+    return { ...base, state: 'off' }
+  })
+
+  /** Every other tool the order has now, for the Actions sheet. */
   const barTools = computed<BarTool[]>(() => {
     const item = order.value
     if (!item) return []
@@ -43,46 +56,37 @@ export function useOrderBar(
     const kept = view.value ? { view: view.value } : {}
     const reach = howToReach(item.placedBy, item.location)
     const keys = orderTools(item, { today: office.today.value, invoiceReady: ready !== undefined, mayVoid: tools.voidLabel.value !== undefined, mayEdit: editing.value.allowed })
-    return keys.map((key) => {
+    return keys.flatMap((key): BarTool[] => {
       switch (key) {
         case 'invoice':
-          return tool(key, { icon: 'receipt', word: t('barWords.invoice'), label: t('office.invoice.open', { number }), href: ready?.open ?? '' })
+          return []
         case 'sign':
-          return tool(key, { icon: 'signature', word: t('barWords.sign'), label: t('signing.sign'), to: { name: 'office-sign', params: { reference: item.reference }, query: kept } })
+          return [tool(key, { icon: 'signature', word: t('barWords.sign'), label: t('signing.sign'), to: { name: 'office-sign', params: { reference: item.reference }, query: kept } })]
         case 'contact':
-          return reach.phone
-            ? tool(key, { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), href: `tel:${reach.phone.value}` })
-            : tool(key, { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), href: `mailto:${reach.email?.value ?? ''}` })
+          return [
+            reach.phone
+              ? tool(key, { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), href: `tel:${reach.phone.value}` })
+              : tool(key, { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), href: `mailto:${reach.email?.value ?? ''}` }),
+          ]
         case 'print':
-          return tool(key, { icon: 'printer', word: t('barWords.print'), label: t('office.invoice.printNumber', { number }) })
+          return [tool(key, { icon: 'printer', word: t('barWords.print'), label: t('office.invoice.printNumber', { number }) })]
         case 'unsigned':
           // Signed already: it is only marked delivered, under that signature, in Sign's place.
-          return signatureAhead(item)
-            ? { ...tool(key, { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } }), priority: orderToolPriority.sign }
-            : tool(key, { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } })
+          return [
+            signatureAhead(item)
+              ? { ...tool(key, { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } }), priority: orderToolPriority.sign }
+              : tool(key, { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } }),
+          ]
         case 'void':
-          return tool(key, { icon: 'circle-x', word: t('barWords.void'), label: tools.voidLabel.value ?? '' })
+          return [tool(key, { icon: 'circle-x', word: t('barWords.void'), label: tools.voidLabel.value ?? '' })]
         case 'cancel':
-          return tool(key, { icon: 'circle-x', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') })
+          return [tool(key, { icon: 'circle-x', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') })]
       }
     })
-  })
-
-  /**
-   * The slots of tools still on their way: while its invoice loads, those it will have once the
-   * invoice is ready (view, print, sign, Void), so the bar holds their places instead of jumping.
-   */
-  const waiting = computed(() => {
-    const item = order.value
-    const kind = tools.invoice.state.value?.kind
-    if (!item || (kind !== 'loading' && kind !== 'making')) return 0
-    const slots = (keys: OrderToolKey[]) => slotsTaken(keys.map((key) => ({ priority: orderToolPriority[key], final: key === 'void' || key === 'cancel' })), toolbarSlots)
-    const expected = orderTools(item, { today: office.today.value, invoiceReady: true, mayVoid: office.may.value.invoice, mayEdit: editing.value.allowed })
-    return Math.max(0, slots(expected) - slotsTaken(barTools.value, toolbarSlots))
   })
 
   /** "Main kitchen · $698.66": what Cancel and Void act on. */
   const about = computed(() => (order.value ? `${order.value.location.name}${t('order.summary.separator')}${format.money(summarizeSentOrder(order.value).total)}` : undefined))
 
-  return { barTools, waiting, about }
+  return { lead, barTools, about }
 }

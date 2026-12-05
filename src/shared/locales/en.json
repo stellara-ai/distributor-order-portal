@@ -19,7 +19,6 @@
     "email": "Email",
     "deliver": "Deliver",
     "unsigned": "No signature",
-    "more": "More",
     "search": "Search",
     "filters": "Filters",
     "export": "Export",
@@ -27,7 +26,8 @@
     "account": "Account",
     "all": "All",
     "void": "Void",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "actions": "Actions"
   },
   "app": {
     "name": "Order Portal"
@@ -521,6 +521,7 @@
       "open": "View invoice {number}",
       "print": "Print",
       "printNumber": "Print invoice {number}",
+      "none": "No invoice yet",
       "loading": "Preparing…",
       "making": "Making invoice…",
       "failed": "Invoice not ready."

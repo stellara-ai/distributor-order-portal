@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
+import { hubOrder, type HubTool } from './barHub'
+import LoadingSpinner from './LoadingSpinner.vue'
 import SheetDialog from './SheetDialog.vue'
-import { fitTools, toolbarSlots, type FitTool } from './toolbarFit'
+import { useDesk } from './useDesk'
 import { useShownAfter } from './useShownAfter'
 
 /** A tool of a screen, for its bar: what it is called, its icon, and where it leads or what it opens. */
-export interface BarTool extends FitTool {
+export interface BarTool extends HubTool {
   key: string
   icon: IconName
   label: string
@@ -21,52 +23,38 @@ export interface BarTool extends FitTool {
   href?: string
   /** A count beside its icon, such as the filters on. */
   badge?: number
+  /** The lead only: not usable for this one (greyed, in its place), or on its way (a spinner). */
+  state?: 'off' | 'busy'
 }
 
 /**
- * A screen's tools in the middle of its bottom toolbar, between back and the bell: as many as
- * its slots hold, by priority, and the rest under More (⋯), in a sheet with their words; never More
- * for one tool. What cannot be undone is there, last, in red; in red in the bar too when alone. A tool without `to` or `href` is announced
- * with `use`, after the sheet has closed, so the sheet it opens comes up alone. While some of its
- * tools are still on their way (an order's invoice loading), `waiting` says how many more slots they
- * take: the bar holds all of its tools' places, so nothing around them moves, and shows one faint
- * block across them only after 250 ms; then every tool fades in together (owner, 2026-12-04).
+ * A screen's tools in its bottom toolbar, between back and the bell, in one shape on every screen
+ * (owner, 2026-12-04): the screen's lead tool, always in its place (greyed while it cannot be used,
+ * a spinner while it is on its way), then the raised Actions button in the middle, which opens
+ * every other tool in a sheet, what cannot be undone last and in red. Nothing in the bar moves from
+ * one order to the next. On a desk the top bar has room: every tool stands in it. A tool without
+ * `to` or `href` is announced with `use`, after the sheet has closed, so the sheet it opens comes
+ * up alone.
  */
-const props = withDefaults(defineProps<{ tools: readonly BarTool[]; slots?: number; title: string; waiting?: number }>(), { slots: toolbarSlots, waiting: 0 })
+const props = defineProps<{ lead?: BarTool; tools: readonly BarTool[]; title: string }>()
 const emit = defineEmits<{ use: [key: string] }>()
 
 const { t } = useI18n()
+const desk = useDesk()
 const sheet = useTemplateRef('sheet')
-const fit = computed(() => fitTools(props.tools, props.slots))
-/** A line sets what cannot be undone apart from the rest. */
-const firstFinal = computed(() => fit.value.more.findIndex((tool) => tool.final))
-
-/** Its tools' places, held while some are on their way: those it has, and those coming. */
-const held = computed(() => (props.waiting > 0 ? keys.value.length + props.waiting : 0))
-const keys = computed(() => [...fit.value.shown.map((tool) => tool.key), ...(fit.value.more.length > 0 ? ['more'] : [])])
-/** The block is drawn only when the wait is long enough to notice. */
-const shapes = useShownAfter(() => held.value > 0, { atLeast: 0 })
-/** The block spans the places held, which keep the bar's spacing. */
-const places = useTemplateRef<HTMLElement[]>('places')
-const block = ref<Record<string, string>>()
-watch(
-  [shapes, held],
-  () => {
-    const first = places.value?.[0]
-    const last = places.value?.at(-1)
-    block.value =
-      shapes.value && first && last
-        ? { left: `${first.offsetLeft}px`, top: `${first.offsetTop}px`, width: `${last.offsetLeft + last.offsetWidth - first.offsetLeft}px`, height: `${first.offsetHeight}px` }
-        : undefined
-  },
-  { flush: 'post' },
-)
-/** Once the places are let go, the tools come in together. */
-const arriving = ref(false)
-watch(held, (now, before) => (arriving.value = before > 0 && now === 0))
+const hub = computed(() => hubOrder(props.tools))
+/** On a desk: every tool, the lead first, what cannot be undone last. */
+const inline = computed(() => [...(props.lead ? [props.lead] : []), ...hub.value.open, ...hub.value.final])
+/** A count on a tool in the sheet shows on the Actions button. */
+const hubBadge = computed(() => props.tools.reduce((sum, tool) => sum + (tool.badge ?? 0), 0))
+/** A spinner only once the wait is long enough to notice. */
+const spinning = useShownAfter(() => props.lead?.state === 'busy', { atLeast: 0 })
 
 const icon = 'pressable relative flex size-11 shrink-0 items-center justify-center rounded-full ui-bar-button'
-const row = 'pressable flex min-h-13 w-full items-center gap-3 rounded-lg px-3 text-left text-base active:bg-tap'
+const badge = 'tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center ui-bar-badge rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand'
+const tile = 'pressable flex w-full min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center text-sm font-semibold active:bg-tap'
+const disc = 'raised relative flex size-14 items-center justify-center rounded-full border border-key-edge bg-key'
+const row = 'pressable flex min-h-13 w-full items-center gap-3 rounded-lg px-3 text-left text-base font-semibold text-problem active:bg-problem-tint'
 
 /** A file or page opens beside the app; a phone number or email opens the phone's own app. */
 const newTab = (href: string) => /^(https?|blob):/.test(href)
@@ -78,47 +66,100 @@ function choose(tool: BarTool) {
 </script>
 
 <template>
-  <template v-if="held > 0">
-    <span v-for="slot in held" ref="places" :key="`place-${slot}`" class="flex size-11 shrink-0 items-center justify-center" data-word="&nbsp;" aria-hidden="true">
-      <i />
-    </span>
-    <span v-if="block" class="ui-bar-arrive pointer-events-none absolute rounded-xl bg-current/10" :style="block" aria-hidden="true" />
+  <template v-if="desk">
+    <template v-for="tool in inline" :key="tool.key">
+      <RouterLink v-if="tool.to && !tool.state" :to="tool.to" :class="icon" :aria-label="tool.label" :title="tool.label">
+        <AppIcon :name="tool.icon" :size="22" />
+      </RouterLink>
+      <a v-else-if="tool.href && !tool.state" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="icon" :aria-label="tool.label" :title="tool.label">
+        <AppIcon :name="tool.icon" :size="22" />
+      </a>
+      <button
+        v-else
+        type="button"
+        :class="[icon, tool.final ? 'text-(--brand-red-on-bar)' : '', tool.state ? 'opacity-40' : '']"
+        :aria-label="tool.label"
+        :title="tool.label"
+        :aria-disabled="Boolean(tool.state)"
+        :aria-busy="tool.state === 'busy'"
+        @click="!tool.state && emit('use', tool.key)"
+      >
+        <AppIcon :name="tool.icon" :size="22" />
+        <span v-if="tool.badge" :class="badge" aria-hidden="true">{{ tool.badge }}</span>
+      </button>
+    </template>
   </template>
-  <template v-for="tool in held > 0 ? [] : fit.shown" :key="tool.key">
-    <RouterLink v-if="tool.to" :to="tool.to" :class="[icon, { 'ui-bar-arrive': arriving }]" :aria-label="tool.label" :data-word="tool.word">
-      <AppIcon :name="tool.icon" :size="22" />
-    </RouterLink>
-    <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="[icon, { 'ui-bar-arrive': arriving }]" :aria-label="tool.label" :data-word="tool.word">
-      <AppIcon :name="tool.icon" :size="22" />
-    </a>
-    <button v-else type="button" :class="[icon, { 'text-(--brand-red-on-bar)': tool.final, 'ui-bar-arrive': arriving }]" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
-      <AppIcon :name="tool.icon" :size="22" />
-      <span
-        v-if="tool.badge"
-        class="tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center ui-bar-badge rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand"
-        aria-hidden="true"
-      >{{ tool.badge }}</span>
+
+  <template v-else>
+    <!-- The lead: always in its place, so the bar keeps its shape. -->
+    <template v-if="lead">
+      <RouterLink v-if="lead.to && !lead.state" :to="lead.to" :class="icon" :aria-label="lead.label" :data-word="lead.word">
+        <AppIcon :name="lead.icon" :size="22" />
+      </RouterLink>
+      <a v-else-if="lead.href && !lead.state" :href="lead.href" :target="newTab(lead.href) ? '_blank' : undefined" rel="noopener" :class="icon" :aria-label="lead.label" :data-word="lead.word">
+        <AppIcon :name="lead.icon" :size="22" />
+      </a>
+      <button
+        v-else
+        type="button"
+        :class="[icon, lead.state === 'off' ? 'opacity-40' : '']"
+        :aria-label="lead.label"
+        :data-word="lead.word"
+        :aria-disabled="Boolean(lead.state)"
+        :aria-busy="lead.state === 'busy'"
+        @click="!lead.state && emit('use', lead.key)"
+      >
+        <span v-if="spinning" class="flex size-[1.375rem] items-center justify-center"><LoadingSpinner :size="20" /></span>
+        <AppIcon v-else :name="lead.icon" :size="22" />
+        <span v-if="lead.badge" :class="badge" aria-hidden="true">{{ lead.badge }}</span>
+      </button>
+    </template>
+
+    <!-- Actions: raised in the middle, in the business's color, every other tool behind it. -->
+    <button
+      type="button"
+      class="ui-bar-hub pressable relative flex shrink-0 items-center justify-center"
+      :class="tools.length === 0 ? 'opacity-40' : ''"
+      :aria-label="t('barWords.actions')"
+      :data-word="t('barWords.actions')"
+      :aria-disabled="tools.length === 0"
+      aria-haspopup="dialog"
+      @click="tools.length > 0 && sheet?.open()"
+    >
+      <span class="ui-bar-hub-disc flex items-center justify-center rounded-full"><AppIcon name="grid" :size="22" /></span>
+      <span v-if="hubBadge" :class="badge" aria-hidden="true">{{ hubBadge }}</span>
     </button>
+
+    <SheetDialog ref="sheet" :title="title">
+      <div class="px-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+        <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-1">
+          <li v-for="tool in hub.open" :key="tool.key">
+            <RouterLink v-if="tool.to" :to="tool.to" :class="tile" :aria-label="tool.label" @click="choose(tool)">
+              <span :class="disc"><AppIcon :name="tool.icon" :size="24" /></span>
+              <span class="max-w-full [overflow-wrap:anywhere]">{{ tool.word }}</span>
+            </RouterLink>
+            <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="tile" :aria-label="tool.label" @click="choose(tool)">
+              <span :class="disc"><AppIcon :name="tool.icon" :size="24" /></span>
+              <span class="max-w-full [overflow-wrap:anywhere]">{{ tool.word }}</span>
+            </a>
+            <button v-else type="button" :class="tile" :aria-label="tool.label" @click="choose(tool)">
+              <span :class="disc">
+                <AppIcon :name="tool.icon" :size="24" />
+                <span v-if="tool.badge" class="tabular absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs leading-5 font-bold text-on-brand" aria-hidden="true">{{ tool.badge }}</span>
+              </span>
+              <span class="max-w-full [overflow-wrap:anywhere]">{{ tool.word }}</span>
+            </button>
+          </li>
+        </ul>
+        <ul v-if="hub.final.length > 0" :class="hub.open.length > 0 ? 'mt-2 border-t border-line pt-2' : ''">
+          <li v-for="tool in hub.final" :key="tool.key">
+            <button type="button" :class="row" @click="choose(tool)">
+              <AppIcon :name="tool.icon" :size="22" class="shrink-0" />
+              <span class="min-w-0 [overflow-wrap:anywhere]">{{ tool.label }}</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </SheetDialog>
   </template>
-  <button v-if="held === 0 && fit.more.length > 0" type="button" :class="[icon, { 'ui-bar-arrive': arriving }]" :aria-label="t('barWords.more')" :data-word="t('barWords.more')" aria-haspopup="dialog" @click="sheet?.open()">
-    <AppIcon name="more" :size="22" />
-  </button>
-  <SheetDialog v-if="fit.more.length > 0" ref="sheet" :title="title">
-    <ul class="px-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-      <li v-for="(tool, index) in fit.more" :key="tool.key" :class="index > 0 && index === firstFinal ? 'mt-1 border-t border-line pt-1' : ''">
-        <RouterLink v-if="tool.to" :to="tool.to" :class="row" @click="choose(tool)">
-          <AppIcon :name="tool.icon" :size="22" class="shrink-0 text-muted" />
-          <span class="min-w-0 [overflow-wrap:anywhere]">{{ tool.label }}</span>
-        </RouterLink>
-        <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="row" @click="choose(tool)">
-          <AppIcon :name="tool.icon" :size="22" class="shrink-0 text-muted" />
-          <span class="min-w-0 [overflow-wrap:anywhere]">{{ tool.label }}</span>
-        </a>
-        <button v-else type="button" :class="[row, tool.final ? 'font-semibold text-problem active:bg-problem-tint' : '']" @click="choose(tool)">
-          <AppIcon :name="tool.icon" :size="22" class="shrink-0" :class="tool.final ? '' : 'text-muted'" />
-          <span class="min-w-0 [overflow-wrap:anywhere]">{{ tool.label }}</span>
-        </button>
-      </li>
-    </ul>
-  </SheetDialog>
 </template>

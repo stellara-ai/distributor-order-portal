@@ -17,6 +17,7 @@ export type IconName =
   | 'alert'
   | 'close'
   | 'circle-x'
+  | 'grid'
   | 'note'
   | 'repeat'
   | 'settings'
@@ -70,6 +71,8 @@ const paths: Record<IconName, string[]> = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   // Cancel or void: a circle round the X, so it never reads as closing a screen.
   'circle-x': ['M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0', 'M15 9l-6 6', 'M9 9l6 6'],
+  // Actions: the order's tools, as the tiles of the sheet it opens.
+  grid: ['M4 4h6v6H4z', 'M14 4h6v6h-6z', 'M4 14h6v6H4z', 'M14 14h6v6h-6z'],
   note: ['M5 4h14v12l-4 4H5z', 'M15 20v-4h4', 'M8 9h8', 'M8 13h5'],
   'arrow-up': ['M12 19V5', 'M6 11l6-6 6 6'],
   'arrow-down': ['M12 5v14', 'M6 13l6 6 6-6'],

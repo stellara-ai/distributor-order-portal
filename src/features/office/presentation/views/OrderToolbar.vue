@@ -17,8 +17,9 @@ import type { useOrderTools } from './useOrderTools'
 
 /**
  * The open order's tools in a phone's bottom toolbar, the same on its own page and in the queue:
- * print its invoice, call whoever sent it while it is late, mark it delivered without a signature,
- * and, always under More, Void invoice or Cancel order. Holds the sheets they open. Its day is
+ * View invoice in its place, and the rest under Actions: print it, sign it, call whoever sent it
+ * while it is late, mark it delivered without a signature, and, last and apart, Void invoice or
+ * Cancel order. Holds the sheets they open. Its day is
  * changed on the order's delivery line.
  */
 const props = defineProps<{
@@ -31,7 +32,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { barTools, waiting, about } = useOrderBar(
+const { lead, barTools, about } = useOrderBar(
   computed(() => props.order),
   { office: props.office, tools: props.tools, editing: computed(() => props.editing), view: computed(() => props.view) },
 )
@@ -56,7 +57,7 @@ async function cancelIt(reason: string) {
 </script>
 
 <template>
-  <BarTools :tools="barTools" :waiting="waiting" :title="t('office.orderRef', { reference: order.reference })" @use="pick" />
+  <BarTools :lead="lead" :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" @use="pick" />
   <InvoicePrinting v-if="invoice" :key="order.reference" ref="printer" :reference="order.reference" :number="invoice.number" :url="invoice.url" />
   <CancelOrderSheet
     ref="cancelSheet"

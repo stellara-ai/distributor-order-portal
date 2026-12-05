@@ -196,7 +196,7 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 
 **Placement, sheets and motion**
 - The main action sits in the one sticky bottom action bar. Confirms are bottom sheets on a phone, safe choice nearest the thumb. Targets at least 44 by 44 points.
-- More (⋯) holds two or more tools, never one (owner, 2026-12-04): a single tool left for it shows in the bar as itself, its icon and word; one that cannot be undone shows in red and asks in its own sheet. One rule for every bar, in `toolbarFit.ts`.
+- A phone's bottom toolbar has five buttons and one shape on every screen (owner, 2026-12-04): back (or All), the screen's one lead tool, the raised Actions button in the middle (the business's color), the bell, the person. The lead stays in its place, greyed while it cannot be used and a spinner while it is on its way; every other tool is in the Actions sheet as tiles, what cannot be undone last, apart, in red, asking in its own sheet. Nothing in the bar moves from one item to the next, so no placeholders and no moving icons. One component, `BarTools.vue`, with `barHub.ts`.
 - Every sheet and drawer goes through the one sheet component, with Vaul's motion (0.5 s, `cubic-bezier(0.32, 0.72, 0, 1)`, drag to dismiss, the screen behind scaled back). Motion follows Emil Kowalski's skills and is off under reduced motion.
 
 ### Framework skills: house rules win

@@ -119,9 +119,9 @@ const readyRows = computed(() => swipe.rows.value.get('ready') ?? [])
 const title = computed(() =>
   ({ ready: t('office.filters.ready'), needsLook: t('office.filters.needsLook'), confirmed: t('office.filters.confirmed'), all: t('office.allOrders') })[filter.value],
 )
-/** Search, filters (with how many are on) and export, through the one bar's tools, as every screen's. */
+/** Search leads, in its place; filters (with how many are on) and export are under Actions, as every screen's bar. */
+const searchTool = computed<BarTool>(() => ({ key: 'search', priority: 1, icon: 'search', word: t('barWords.search'), label: t('find.search') }))
 const listTools = computed<BarTool[]>(() => [
-  { key: 'search', priority: 1, icon: 'search', word: t('barWords.search'), label: t('find.search') },
   { key: 'filters', priority: 2, icon: 'filter', word: t('barWords.filters'), label: finder.filterCount.value > 0 ? t('find.filtersOn', { n: finder.filterCount.value }) : t('find.filters'), ...(searching.value && finder.filterCount.value > 0 ? { badge: finder.filterCount.value } : {}) },
   { key: 'export', priority: 3, icon: 'download', word: t('barWords.export'), label: t('find.export') },
 ])
@@ -135,7 +135,7 @@ function pickTool(key: string) {
 <template>
   <OfficeLayout :title="title" title-hidden toolbar :back="{ name: 'office-inbox' }">
     <template #actions>
-      <BarTools :tools="listTools" :title="title" @use="pickTool" />
+      <BarTools :lead="searchTool" :tools="listTools" :title="title" @use="pickTool" />
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.leave" @views="viewsMenu?.open()" :drag="swipe.drag.value" />

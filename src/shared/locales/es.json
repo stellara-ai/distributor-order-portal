@@ -19,7 +19,6 @@
     "email": "Correo",
     "deliver": "Entregar",
     "unsigned": "Sin firma",
-    "more": "Más",
     "search": "Buscar",
     "filters": "Filtros",
     "export": "Exportar",
@@ -27,7 +26,8 @@
     "account": "Cuenta",
     "all": "Todos",
     "void": "Anular",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "actions": "Acciones"
   },
   "app": {
     "name": "Portal de Pedidos"
@@ -521,6 +521,7 @@
       "open": "Ver factura {number}",
       "print": "Imprimir",
       "printNumber": "Imprimir la factura {number}",
+      "none": "Aún sin factura",
       "loading": "Preparando…",
       "making": "Creando factura…",
       "failed": "Factura no disponible."
