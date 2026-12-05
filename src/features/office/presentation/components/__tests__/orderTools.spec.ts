@@ -60,12 +60,12 @@ describe('the tools of an open order in its bottom toolbar', () => {
     expect(bar(order({ status: 'confirmed', invoiced: true }), { invoiceReady: false })).toEqual({ open: [], final: [] })
   })
 
-  it('an invoiced order waiting to be signed: sign, print, delivered without a signature, then Void apart', () => {
-    expect(bar(invoiced, { invoiceReady: true })).toEqual({ open: ['sign', 'print', 'unsigned'], final: ['void'] })
+  it('an invoiced order waiting to be signed: print, sign, delivered without a signature, then Void apart', () => {
+    expect(bar(invoiced, { invoiceReady: true })).toEqual({ open: ['print', 'sign', 'unsigned'], final: ['void'] })
   })
 
   it('an invoiced order someone may not void: the same, without Void', () => {
-    expect(bar(invoiced, { invoiceReady: true, mayVoid: false })).toEqual({ open: ['sign', 'print', 'unsigned'], final: [] })
+    expect(bar(invoiced, { invoiceReady: true, mayVoid: false })).toEqual({ open: ['print', 'sign', 'unsigned'], final: [] })
   })
 
   it('an invoice the customer signed before delivery: no Sign; marking it delivered, then Void', () => {

@@ -27,7 +27,14 @@
     "all": "Todos",
     "void": "Anular",
     "cancel": "Cancelar",
-    "actions": "Acciones"
+    "actions": "Acciones",
+    "why": {
+      "canceled": "Pedido cancelado",
+      "delivered": "Ya entregado",
+      "signed": "Ya firmada",
+      "notLate": "Para pedidos atrasados",
+      "none": "No para este pedido"
+    }
   },
   "app": {
     "name": "Portal de Pedidos"

@@ -97,12 +97,12 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
       variables['--business-on-bottom-bar'] = onTop
       if (variables['--business-red-on-bar']) variables['--business-red-on-bottom-bar'] = onTop
       // The Actions button: the business's color, unless it would not show on its own bar.
-      if (contrast(primary ?? BASE_PRIMARY, bottom) < RED_SHOWS) Object.assign(variables, { '--business-hub': onTop, '--business-on-hub': bottom })
+      if (contrast(primary ?? BASE_PRIMARY, bottom) < RED_SHOWS) variables['--business-hub'] = onTop
       if (dark) {
         variables['--business-bottom-bar-dark'] = dark
         variables['--business-on-bottom-bar-dark'] = variables['--business-on-bar-dark'] ?? textOn(dark)
         if (variables['--business-red-on-bar-dark']) variables['--business-red-on-bottom-bar-dark'] = variables['--business-on-bottom-bar-dark']
-        if (contrast(primary ?? BASE_PRIMARY, dark) < RED_SHOWS) Object.assign(variables, { '--business-hub-dark': variables['--business-on-bottom-bar-dark'], '--business-on-hub-dark': dark })
+        if (contrast(primary ?? BASE_PRIMARY, dark) < RED_SHOWS) variables['--business-hub-dark'] = variables['--business-on-bottom-bar-dark']
       }
     }
     if ([PROBLEM, primary ?? BASE_PRIMARY].some((fill) => contrast(fill, top) < BADGE_SHOWS)) variables['--business-bar-badge-ring'] = onTop
@@ -135,9 +135,7 @@ const allVariables = [
   '--business-red-on-bottom-bar',
   '--business-red-on-bottom-bar-dark',
   '--business-hub',
-  '--business-on-hub',
   '--business-hub-dark',
-  '--business-on-hub-dark',
   '--business-secondary',
   '--business-on-secondary',
   '--business-secondary-text',

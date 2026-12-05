@@ -46,7 +46,11 @@ export function useOrderBar(
     return { ...base, state: 'off' }
   })
 
-  /** Every other tool the order has now, for the Actions sheet. */
+  /**
+   * The Actions sheet: the same tiles on every order, in the same places (owner, 2026-12-04): Print,
+   * Sign, Delivered, Call, then Void invoice or Cancel order apart. One that does not apply to this
+   * order is greyed, saying why when tapped.
+   */
   const barTools = computed<BarTool[]>(() => {
     const item = order.value
     if (!item) return []
@@ -55,34 +59,36 @@ export function useOrderBar(
     const number = ready?.number ?? ''
     const kept = view.value ? { view: view.value } : {}
     const reach = howToReach(item.placedBy, item.location)
-    const keys = orderTools(item, { today: office.today.value, invoiceReady: ready !== undefined, mayVoid: tools.voidLabel.value !== undefined, mayEdit: editing.value.allowed })
-    return keys.flatMap((key): BarTool[] => {
-      switch (key) {
-        case 'invoice':
-          return []
-        case 'sign':
-          return [tool(key, { icon: 'signature', word: t('barWords.sign'), label: t('signing.sign'), to: { name: 'office-sign', params: { reference: item.reference }, query: kept } })]
-        case 'contact':
-          return [
-            reach.phone
-              ? tool(key, { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), href: `tel:${reach.phone.value}` })
-              : tool(key, { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), href: `mailto:${reach.email?.value ?? ''}` }),
-          ]
-        case 'print':
-          return [tool(key, { icon: 'printer', word: t('barWords.print'), label: t('office.invoice.printNumber', { number }) })]
-        case 'unsigned':
-          // Signed already: it is only marked delivered, under that signature, in Sign's place.
-          return [
-            signatureAhead(item)
-              ? { ...tool(key, { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } }), priority: orderToolPriority.sign }
-              : tool(key, { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } }),
-          ]
-        case 'void':
-          return [tool(key, { icon: 'circle-x', word: t('barWords.void'), label: tools.voidLabel.value ?? '' })]
-        case 'cancel':
-          return [tool(key, { icon: 'circle-x', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') })]
-      }
-    })
+    const now = new Set(orderTools(item, { today: office.today.value, invoiceReady: ready !== undefined, mayVoid: tools.voidLabel.value !== undefined, mayEdit: editing.value.allowed }))
+
+    /** Why a tool does not apply to this order now. */
+    const why = (key: OrderToolKey): string => {
+      if (item.status === 'canceled') return t('barWords.why.canceled')
+      if (item.status === 'delivered' && key !== 'print') return t('barWords.why.delivered')
+      if (key === 'sign' && signatureAhead(item)) return t('barWords.why.signed')
+      if (key !== 'contact' && key !== 'cancel' && !ready) return t('office.invoice.none')
+      if (key === 'contact' && (reach.phone || reach.email)) return t('barWords.why.notLate')
+      return t('barWords.why.none')
+    }
+    const slot = (key: OrderToolKey, fields: Omit<BarTool, 'key' | 'priority' | 'final'>): BarTool => (now.has(key) ? tool(key, fields) : { ...tool(key, fields), state: 'off', why: why(key) })
+    const deliver = { name: 'office-deliver', params: { reference: item.reference }, query: kept }
+    // Void once invoiced, Cancel before: one place, as they never both apply.
+    const ending = now.has('void') || (!now.has('cancel') && item.invoiced) ? 'void' : 'cancel'
+
+    return [
+      slot('print', { icon: 'printer', word: t('barWords.print'), label: number ? t('office.invoice.printNumber', { number }) : t('office.invoice.print') }),
+      slot('sign', { icon: 'signature', word: t('barWords.sign'), label: t('signing.sign'), to: { name: 'office-sign', params: { reference: item.reference }, query: kept } }),
+      // Signed already: it is only marked delivered, under that signature.
+      signatureAhead(item)
+        ? slot('unsigned', { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: deliver })
+        : slot('unsigned', { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: deliver }),
+      reach.phone || !reach.email
+        ? slot('contact', { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), ...(reach.phone ? { href: `tel:${reach.phone.value}` } : {}) })
+        : slot('contact', { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), href: `mailto:${reach.email.value}` }),
+      ending === 'void'
+        ? slot('void', { icon: 'circle-x', word: t('barWords.void'), label: tools.voidLabel.value ?? t('office.correction.startVoid') })
+        : slot('cancel', { icon: 'circle-x', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') }),
+    ]
   })
 
   /** "Main kitchen · $698.66": what Cancel and Void act on. */

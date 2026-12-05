@@ -27,7 +27,14 @@
     "all": "All",
     "void": "Void",
     "cancel": "Cancel",
-    "actions": "Actions"
+    "actions": "Actions",
+    "why": {
+      "canceled": "Order canceled",
+      "delivered": "Delivered already",
+      "signed": "Signed already",
+      "notLate": "For late orders",
+      "none": "Not for this order"
+    }
   },
   "app": {
     "name": "Order Portal"
