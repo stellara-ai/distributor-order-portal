@@ -1,6 +1,6 @@
 /**
  * A phone's bottom toolbar keeps one shape on every screen (owner, 2026-12-04): back, the screen's
- * one lead tool, the raised Actions button in the middle, the bell, the person. Five, never more.
+ * one lead tool, the Actions button in the middle, the bell, the person. Five, never more.
  * The lead stays in its place, greyed while it cannot be used, so nothing moves from one order to
  * the next; every other tool is in the Actions sheet. There they come by priority (lowest number
  * first), and what cannot be undone (`final`) comes last, set apart.

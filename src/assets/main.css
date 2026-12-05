@@ -26,8 +26,6 @@
   /* What cannot be undone (Cancel, Void) on a bar: red, unless red would not show on the business's bar. */
   --brand-red-on-bar: var(--business-red-on-bar, var(--color-problem));
   --brand-red-on-bottom-bar: var(--business-red-on-bottom-bar, var(--color-problem));
-  /* The Actions button in the bottom toolbar: the business's color, or the bar's text color where that would not show on its bar. */
-  --brand-hub: var(--business-hub, var(--brand-text));
   /* The second color: a chosen tab and links. The main color until the business sets one that shows on a light page. */
   --brand-secondary: var(--business-secondary, var(--brand-action));
   --brand-on-secondary: var(--business-on-secondary, var(--brand-contrast));
@@ -197,7 +195,6 @@
   --brand-on-bottom-bar: var(--business-on-bottom-bar-dark, var(--color-ink));
   --brand-red-on-bar: var(--business-red-on-bar-dark, var(--color-problem));
   --brand-red-on-bottom-bar: var(--business-red-on-bottom-bar-dark, var(--color-problem));
-  --brand-hub: var(--business-hub-dark, var(--brand-text));
 }
 
 :root[data-theme="contrast"] {
@@ -1103,23 +1100,6 @@ dialog[open].ui-menu-dropdown {
 }
 
 /*
- * Actions, in the middle: a circle washed in the business's color, its icon in that color, in the
- * row at the others' height (owner, 2026-12-04). Quieter than the action bar's button above it.
- */
-.ui-bottom-toolbar .ui-bar-hub > .ui-bar-hub-disc {
-  width: 2.25rem;
-  height: 2.25rem;
-  margin-block: -0.25rem;
-  background: color-mix(in oklab, var(--brand-hub) 14%, transparent);
-  color: var(--brand-hub);
-  transition: transform 160ms var(--ease-out-quick);
-}
-
-.ui-bottom-toolbar .ui-bar-hub:active > .ui-bar-hub-disc {
-  transform: scale(0.95);
-}
-
-/*
  * Too many for their words (a small phone with large text): icons alone, each still 44 points, in
  * points rather than rem so a larger text size does not push them off the screen again.
  */
@@ -1133,37 +1113,4 @@ dialog[open].ui-menu-dropdown {
 
 .ui-bottom-toolbar [data-crowded] [data-word]::after {
   content: none;
-}
-
-/*
- * Frosted glass, for the Actions sheet: the screen behind shows through, blurred, as a phone's own
- * action sheets do. Solid where the device cannot blur, or asks for less transparency.
- */
-.ui-glass {
-  background: color-mix(in oklab, var(--color-ground) 72%, transparent);
-  -webkit-backdrop-filter: blur(24px) saturate(1.6);
-  backdrop-filter: blur(24px) saturate(1.6);
-}
-
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .ui-glass {
-    background: var(--color-ground);
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .ui-glass {
-    background: var(--color-ground);
-  }
-}
-
-/* A tool's circle in the glass sheet: a soft, half-clear disc with a light rim. */
-.ui-glass-disc {
-  background: color-mix(in oklab, var(--color-ink) 7%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, white 45%, transparent);
-}
-
-:root[data-theme="dark"] .ui-glass-disc {
-  background: color-mix(in oklab, white 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, white 14%, transparent);
 }

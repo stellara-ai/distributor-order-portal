@@ -33,7 +33,7 @@ export interface BarTool extends HubTool {
  * A screen's tools in its bottom toolbar, between back and the bell, in one shape on every screen
  * (owner, 2026-12-04): the screen's lead tool, always in its place (greyed while it cannot be used,
  * a spinner while it is on its way), then the Actions button in the middle, which opens every other
- * tool in a frosted sheet: circles with their words, always the same ones in the same places, greyed
+ * tool in a sheet: circles with their words, always the same ones in the same places, greyed
  * (saying why when tapped) where they do not apply; what cannot be undone last and in red. Nothing
  * moves from one order to the next. On a desk the top bar has room: every tool stands in it. A tool without
  * `to` or `href` is announced with `use`, after the sheet has closed, so the sheet it opens comes
@@ -62,7 +62,7 @@ const spinning = useShownAfter(() => props.lead?.state === 'busy', { atLeast: 0 
 const icon = 'pressable relative flex size-11 shrink-0 items-center justify-center rounded-full ui-bar-button'
 const badge = 'tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center ui-bar-badge rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand'
 const tile = 'pressable flex w-full min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center text-sm font-semibold active:bg-tap'
-const disc = 'ui-glass-disc relative flex size-14 items-center justify-center rounded-full'
+const disc = 'relative flex size-14 items-center justify-center rounded-full bg-well'
 const row = 'pressable flex min-h-13 w-full items-center gap-3 rounded-lg px-3 text-left text-base font-semibold'
 
 /** A file or page opens beside the app; a phone number or email opens the phone's own app. */
@@ -128,22 +128,21 @@ function choose(tool: BarTool) {
       </button>
     </template>
 
-    <!-- Actions: in the middle, washed in the business's color, every other tool behind it. -->
+    <!-- Actions: in the middle, an icon like the others, every other tool behind it. -->
     <button
       type="button"
-      class="ui-bar-hub pressable relative flex shrink-0 items-center justify-center"
-      :class="tools.length === 0 ? 'opacity-40' : ''"
+      :class="[icon, tools.length === 0 ? 'opacity-40' : '']"
       :aria-label="t('barWords.actions')"
       :data-word="t('barWords.actions')"
       :aria-disabled="tools.length === 0"
       aria-haspopup="dialog"
       @click="tools.length > 0 && openSheet()"
     >
-      <span class="ui-bar-hub-disc flex items-center justify-center rounded-full"><AppIcon name="grid" :size="20" /></span>
+      <AppIcon name="grid" :size="22" />
       <span v-if="hubBadge" :class="badge" aria-hidden="true">{{ hubBadge }}</span>
     </button>
 
-    <SheetDialog ref="sheet" :title="title" glass>
+    <SheetDialog ref="sheet" :title="title">
       <div class="px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
         <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-1">
           <li v-for="tool in hub.open" :key="tool.key">

@@ -17,12 +17,7 @@ import AppIcon from '@/shared/AppIcon.vue'
  *
  * `vaul-vue` is used nowhere else, so it can be swapped here alone.
  */
-const props = defineProps<{
-  title: string
-  search?: boolean
-  /** Frosted glass: the screen behind shows through, blurred, as a phone's own action sheets do. */
-  glass?: boolean
-}>()
+const props = defineProps<{ title: string; search?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
@@ -55,10 +50,10 @@ defineExpose({
   <DrawerRoot v-if="phone" v-model:open="isOpen" should-scale-background :handle-only="fills">
     <DrawerPortal>
       <!-- Above the side drawers (z-50): a sheet can open from one, never the other way round. -->
-      <DrawerOverlay class="fixed inset-0 z-[60]" :class="glass ? 'bg-black/25' : 'bg-black/45'" />
+      <DrawerOverlay class="fixed inset-0 z-[60] bg-black/45" />
       <DrawerContent
-        class="fixed inset-x-0 bottom-0 z-[60] flex flex-col text-ink shadow-float outline-none"
-        :class="[glass ? 'ui-glass' : 'bg-ground', fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[10px]']"
+        class="fixed inset-x-0 bottom-0 z-[60] flex flex-col bg-ground text-ink shadow-float outline-none"
+        :class="fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[10px]'"
         :data-keyboard="search ? 'own' : undefined"
         :aria-describedby="undefined"
       >
@@ -86,14 +81,14 @@ defineExpose({
   <dialog
     v-else
     ref="dialog"
-    class="w-full overflow-y-auto overscroll-contain p-0 text-ink shadow-float backdrop:bg-black/45"
-    :class="[glass ? 'ui-glass' : 'bg-ground', fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : 'm-auto max-h-[90dvh] max-w-md rounded-lg']"
+    class="w-full overflow-y-auto overscroll-contain bg-ground p-0 text-ink shadow-float backdrop:bg-black/45"
+    :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : 'm-auto max-h-[90dvh] max-w-md rounded-lg'"
     :data-keyboard="search ? 'own' : undefined"
     :aria-labelledby="id"
     @click.self="dialog?.close()"
     @close="emit('close')"
   >
-    <div class="sticky top-0 z-10 border-b border-line" :class="glass ? '' : 'bg-ground'">
+    <div class="sticky top-0 z-10 border-b border-line bg-ground">
       <template v-if="$slots.header">
         <h2 :id="id" class="sr-only">{{ title }}</h2>
         <slot name="header" :close="() => dialog?.close()" />
