@@ -34,7 +34,7 @@ watchEffect(() => {
   <!-- Stops iPhone's blur over the top of the installed app (assets/main.css, .ui-edge-strip). -->
   <div class="ui-edge-strip" aria-hidden="true" />
   <!-- The app as a whole: scaled back behind an open sheet, as on a phone (shared/SheetDialog.vue). -->
-  <div data-vaul-drawer-wrapper class="min-h-dvh bg-ground">
+  <div data-vaul-drawer-wrapper class="ui-page min-h-dvh">
     <!-- Screens move as a phone's own apps do: see shared/routeMotion.ts. -->
     <RouteStage />
     <NoticeHost />

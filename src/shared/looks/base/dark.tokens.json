@@ -112,5 +112,37 @@
       "$type": "color",
       "$value": "#ffffff"
     }
+  },
+  "shadow": {
+    "raised": {
+      "$type": "shadow",
+      "$value": [
+        {
+          "color": "#ffffff14",
+          "offsetX": 0,
+          "offsetY": 1,
+          "blur": 0,
+          "spread": 0,
+          "inset": true
+        },
+        {
+          "color": "#00000099",
+          "offsetX": 0,
+          "offsetY": 1,
+          "blur": 2,
+          "spread": 0
+        }
+      ]
+    },
+    "cap": {
+      "$type": "shadow",
+      "$value": {
+        "color": "#000000b3",
+        "offsetX": -6,
+        "offsetY": 0,
+        "blur": 8,
+        "spread": -4
+      }
+    }
   }
 }

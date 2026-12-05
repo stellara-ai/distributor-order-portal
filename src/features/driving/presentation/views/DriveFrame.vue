@@ -37,7 +37,7 @@ const bell = useNotificationBell()
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-ground text-ink">
+  <div class="ui-page flex min-h-dvh flex-col text-ink">
     <!-- Paints the brand color under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <header class="sticky top-0 z-20 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar hc:border-b hc:border-bar-edge">

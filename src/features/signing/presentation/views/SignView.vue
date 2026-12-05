@@ -87,7 +87,7 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
 </script>
 
 <template>
-  <div class="flex min-h-dvh flex-col bg-ground text-ink">
+  <div class="ui-page flex min-h-dvh flex-col text-ink">
     <header class="flex items-center gap-1 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar hc:border-b hc:border-bar-edge">
       <button type="button" class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button" :aria-label="t('order.back')" :disabled="signing.saving.value" @click="back">
         <AppIcon name="chevron-left" />

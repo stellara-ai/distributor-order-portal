@@ -1,5 +1,5 @@
 /**
- * A look: the app's colors, corner sizes and type, made as design tokens (owner, 2026-12-05). A look
+ * A look: the app's colors, corner sizes, type, shadows, frosted panels and page background, made as design tokens (owner, 2026-12-05). A look
  * is designed in Figma as Variables, with a mode for each appearance (light, dark, high contrast),
  * and exported in the W3C design-token format (DTCG) into `src/shared/looks/<look>/<appearance>.tokens.json`.
  * Here those files become the CSS variables the stylesheet reads (`--look-color-well`,
@@ -52,20 +52,65 @@ function fontOf(value: Json): string | undefined {
   return (families as string[]).map((family) => (generic.has(family) ? family : `"${family}"`)).join(', ')
 }
 
+function opacityOf(value: Json): string | undefined {
+  return typeof value === 'number' && value >= 0 && value <= 1 ? String(value) : undefined
+}
+
+function lengthOf(value: Json): string | undefined {
+  if (typeof value === 'number' && Number.isFinite(value)) return `${value}px`
+  return dimensionOf(value) ?? (typeof value === 'string' && /^-?\d+(?:\.\d+)?px$/.test(value) ? value : undefined)
+}
+
+/** One DTCG shadow, `{ color, offsetX, offsetY, blur, spread, inset }`, or a list of them; "none" for no shadow. */
+function shadowOf(value: Json): string | undefined {
+  if (value === 'none') return 'none'
+  const one = (part: Json): string | undefined => {
+    if (!part || typeof part !== 'object' || Array.isArray(part)) return undefined
+    const color = hexOf(part.color ?? null)
+    const lengths = [part.offsetX, part.offsetY, part.blur, part.spread ?? 0].map((length) => lengthOf(length ?? null))
+    if (!color || lengths.some((length) => !length)) return undefined
+    return `${part.inset === true ? 'inset ' : ''}${lengths.join(' ')} ${color}`
+  }
+  const parts = (Array.isArray(value) ? value : [value]).map(one)
+  return parts.length > 0 && parts.every(Boolean) ? parts.join(', ') : undefined
+}
+
+/**
+ * What lies behind the page: a DTCG gradient (a list of `{ color, position }`, top to bottom, across
+ * the whole page), or an image in the look's folder under `public/looks/<look>/`, tiled, by its
+ * file name; "none" for the plain page color.
+ */
+function backgroundOf(look: string) {
+  return (value: Json): string | undefined => {
+    if (value === 'none') return 'none'
+    if (typeof value === 'string' && /^[\w-]+\.(?:webp|avif|png|jpe?g|svg)$/.test(value)) return `url("/looks/${look}/${value}")`
+    if (!Array.isArray(value) || value.length < 2) return undefined
+    const stops = value.map((stop) => {
+      if (!stop || typeof stop !== 'object' || Array.isArray(stop) || typeof stop.position !== 'number' || stop.position < 0 || stop.position > 1) return undefined
+      const color = hexOf(stop.color ?? null)
+      return color && `${color} ${Math.round(stop.position * 1000) / 10}%`
+    })
+    return stops.every(Boolean) ? `linear-gradient(180deg, ${stops.join(', ')})` : undefined
+  }
+}
+
 /** What each group holds, and how its value is read. A token of another group, or that does not read, is refused. */
-const readers: Record<string, (value: Json) => string | undefined> = { color: hexOf, radius: dimensionOf, font: fontOf }
+function readersFor(look: string): Record<string, (value: Json) => string | undefined> {
+  return { color: hexOf, radius: dimensionOf, font: fontOf, shadow: shadowOf, blur: dimensionOf, opacity: opacityOf, background: backgroundOf(look) }
+}
 
 /**
  * The tokens of one appearance of a look. Throws, naming the token, for anything the app would not
  * know what to do with, so a look exported wrongly fails the build, not the screen.
  */
-export function readTokens(file: Json, where: string): Token[] {
+export function readTokens(file: Json, where: string, look = 'base'): Token[] {
+  const readers = readersFor(look)
   if (!file || typeof file !== 'object' || Array.isArray(file)) throw new Error(`${where}: not a token file`)
   const tokens: Token[] = []
   for (const [group, entries] of Object.entries(file)) {
     if (group.startsWith('$')) continue
     const read = readers[group]
-    if (!read) throw new Error(`${where}: unknown group "${group}" (colors go in "color", corners in "radius", type in "font")`)
+    if (!read) throw new Error(`${where}: unknown group "${group}" (the app reads color, radius, font, shadow, blur, opacity and background)`)
     if (!entries || typeof entries !== 'object' || Array.isArray(entries)) throw new Error(`${where}: "${group}" is not a group`)
     for (const [name, token] of Object.entries(entries)) {
       if (name.startsWith('$')) continue

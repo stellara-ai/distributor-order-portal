@@ -70,7 +70,7 @@ function looksStylesheet(): Plugin {
         const appearance = file.replace(/\.tokens\.json$/, '') as Appearance
         if (!file.endsWith('.tokens.json') || !appearances.includes(appearance)) continue
         const where = `src/shared/looks/${look}/${file}`
-        looks[look] = { ...looks[look], [appearance]: readTokens(JSON.parse(readFileSync(new URL(`${look}/${file}`, folder), 'utf8')), where) }
+        looks[look] = { ...looks[look], [appearance]: readTokens(JSON.parse(readFileSync(new URL(`${look}/${file}`, folder), 'utf8')), where, look) }
       }
     }
     return looksCss(looks)

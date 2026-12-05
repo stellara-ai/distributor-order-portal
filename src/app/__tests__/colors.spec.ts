@@ -3,8 +3,9 @@ import { join, relative } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { looks } from '@/shared/looks'
+import { lookColors, looks } from '@/shared/looks'
 import { appearances, looksCss, readTokens } from '@/shared/looks/tokens'
+import { contrast } from '@core/contrast'
 import { neutralRoles } from '@core/neutrals'
 
 /*
@@ -87,4 +88,66 @@ describe('a look', () => {
       ':root {\n  --look-color-well: #eeeef1;\n}\n\n:root[data-theme="dark"] {\n  --look-color-well: #eeeef1;\n}\n\n:root[data-look="cream"] {\n  --look-color-well: #eeeef1;\n}\n',
     )
   })
+
+  it('reads shadows, frosted panels and a page background as the DTCG format writes them', () => {
+    const tokens = readTokens(
+      {
+        shadow: {
+          raised: { $type: 'shadow', $value: [{ color: '#ffffff14', offsetX: 0, offsetY: 1, blur: 0, spread: 0, inset: true }, { color: '#00000099', offsetX: 0, offsetY: 1, blur: 2, spread: 0 }] },
+          glow: { $type: 'shadow', $value: { color: { colorSpace: 'srgb', components: [0, 0.7, 1], alpha: 0.5, hex: '#00b3ff' }, offsetX: '0px', offsetY: '0px', blur: { value: 24, unit: 'px' }, spread: 0 } },
+          bar: { $type: 'shadow', $value: 'none' },
+        },
+        blur: { panel: { $type: 'dimension', $value: 24 } },
+        opacity: { panel: { $type: 'number', $value: 0.8 } },
+        background: { page: { $type: 'gradient', $value: [{ color: '#05060f', position: 0 }, { color: '#1b1f3a', position: 1 }] } },
+      },
+      'test',
+      'space',
+    )
+    expect(Object.fromEntries(tokens.map((token) => [`${token.group}.${token.name}`, token.css]))).toEqual({
+      'shadow.raised': 'inset 0px 1px 0px 0px #ffffff14, 0px 1px 2px 0px #00000099',
+      'shadow.glow': '0px 0px 24px 0px #00b3ff80',
+      'shadow.bar': 'none',
+      'blur.panel': '24px',
+      'opacity.panel': '0.8',
+      'background.page': 'linear-gradient(180deg, #05060f 0%, #1b1f3a 100%)',
+    })
+    expect(readTokens({ background: { page: { $value: 'stars.webp' } } }, 'test', 'space')[0]?.css).toBe('url("/looks/space/stars.webp")')
+    expect(() => readTokens({ background: { page: { $value: '../secret.png' } } }, 'test')).toThrow(/background.page/)
+    expect(() => readTokens({ opacity: { panel: { $value: 1.5 } } }, 'test')).toThrow(/opacity.panel/)
+    expect(() => readTokens({ shadow: { bar: { $value: '0 1px red' } } }, 'test')).toThrow(/shadow.bar/)
+  })
 })
+
+describe('a frosted panel', () => {
+  /** A color laid over another at a share of its own (sRGB, near enough to the stylesheet's mix). */
+  function over(top: string, under: string, share: number): string {
+    const channel = (hex: string, at: number) => Number.parseInt(hex.slice(at, at + 2), 16)
+    return `#${[1, 3, 5].map((at) => Math.round(channel(top, at) * share + channel(under, at) * (1 - share)).toString(16).padStart(2, '0')).join('')}`
+  }
+
+  const panels = [
+    ['panel', 'ground'],
+    ['header', 'chosen'],
+    ['toolbar', 'ground'],
+    ['sheet', 'ground'],
+  ] as const
+
+  it.each(Object.keys(looks).flatMap((look) => (['light', 'dark'] as const).map((appearance) => [look, appearance] as const)))(
+    'keeps its text readable over whatever scrolls under it, in the %s look, %s',
+    (look, appearance) => {
+      const resolved = Object.fromEntries((looks[look]?.light ?? []).concat(looks[look]?.[appearance] ?? []).map((token) => [`${token.group}.${token.name}`, token.css]))
+      const colors = lookColors(look, appearance)
+      for (const [panel, fill] of panels) {
+        const share = Number(resolved[`opacity.${panel}`])
+        // Mostly the panel's own color, so text on it never rests on what lies under it.
+        expect(share).toBeGreaterThanOrEqual(0.6)
+        for (const under of [colors.ground, colors.chosen, colors.ink] as string[]) {
+          const seen = over(colors[fill] as string, under.slice(0, 7), share)
+          expect(contrast(colors.ink as string, seen)).toBeGreaterThanOrEqual(4.5)
+        }
+      }
+    },
+  )
+})
+

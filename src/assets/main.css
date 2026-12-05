@@ -19,7 +19,8 @@
  * business's brand (`src/shared/brand.ts`) arrives as --business-* variables: its colors, and every
  * grey leaning a little toward its hue (`@core/neutrals`), each falling back to the default here.
  * The states never take the brand's color, so "problem" stays red in every business. A new look for
- * the whole app is a new set of values here; no screen changes.
+ * the whole app is a new set of token files in `src/shared/looks` (colors, corners, font, shadows,
+ * frosted panels, page background), designed in Figma; no screen changes.
  */
 
 /*
@@ -56,6 +57,37 @@
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
   /* The page's background: the business's own in light appearance, when it has set one. Dark and high contrast set their own below. */
   --color-ground: var(--business-ground, var(--business-grey-ground, var(--look-color-ground)));
+  /*
+   * Frosted panels, as the look sets them: how much of the panel's own color shows (the rest lets
+   * through what lies under it) and how much what lies under it is blurred. Only what floats over
+   * the page frosts: the bars at the bottom, an order's header on the desk, sheets. Never the top
+   * bar, which iPhone blurs on its own (.ui-edge-strip). High contrast and a phone set to reduce
+   * transparency get solid panels (below).
+   */
+  --material-panel: calc(var(--look-opacity-panel) * 100%);
+  --material-panel-blur: var(--look-blur-panel);
+  --material-header: calc(var(--look-opacity-header) * 100%);
+  --material-header-blur: var(--look-blur-header);
+  --material-toolbar: calc(var(--look-opacity-toolbar) * 100%);
+  --material-toolbar-blur: var(--look-blur-toolbar);
+  --material-sheet: calc(var(--look-opacity-sheet) * 100%);
+  --material-sheet-blur: var(--look-blur-sheet);
+  /* What lies behind the page: the look's gradient or tiled image over the page color, if it has one. */
+  --page-image: var(--look-background-page);
+}
+
+/* A phone set to reduce transparency: every panel solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --material-panel: 100%;
+    --material-panel-blur: 0px;
+    --material-header: 100%;
+    --material-header-blur: 0px;
+    --material-toolbar: 100%;
+    --material-toolbar-blur: 0px;
+    --material-sheet: 100%;
+    --material-sheet-blur: 0px;
+  }
 }
 
 @theme inline {
@@ -181,14 +213,14 @@
   --font-weight-strong: 600;
 
   /* Depth: a soft shadow under a card, a deeper one under what floats over the page. */
-  --shadow-chosen: 0 1px 2px rgb(0 0 0 / 0.12);
+  --shadow-chosen: var(--look-shadow-chosen);
   /* A button that sits up off the page; flat again while pressed. */
-  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.14), 0 1px 1px rgb(0 0 0 / 0.06);
-  --shadow-bar: 0 -1px 0 rgb(0 0 0 / 0.08);
+  --shadow-raised: var(--look-shadow-raised);
+  --shadow-bar: var(--look-shadow-bar);
   /* What sits over a row that scrolls under it: a soft shadow cast to its left. */
-  --shadow-cap: -6px 0 8px -4px rgb(0 0 0 / 0.2);
-  --shadow-card: 2px 4px 12px rgb(0 0 0 / 0.08);
-  --shadow-float: 3px 5px 30px rgb(0 0 0 / 0.22);
+  --shadow-cap: var(--look-shadow-cap);
+  --shadow-card: var(--look-shadow-card);
+  --shadow-float: var(--look-shadow-float);
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
@@ -204,9 +236,6 @@
  */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* A shadow barely shows on black: a faint light edge on top carries the lift. */
-  --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.6);
-  --shadow-cap: -6px 0 8px -4px rgb(0 0 0 / 0.7);
   --color-ink: var(--business-grey-ink-dark, var(--look-color-ink));
   --color-muted: var(--business-grey-muted-dark, var(--look-color-muted));
   --color-faint: var(--business-grey-faint-dark, var(--look-color-faint));
@@ -249,8 +278,17 @@
 }
 
 :root[data-theme="contrast"] {
-  /* High contrast draws outlines, not shadows. */
+  /* High contrast draws outlines, not shadows, on a plain page with solid panels. */
   --shadow-raised: none;
+  --page-image: none;
+  --material-panel: 100%;
+  --material-panel-blur: 0px;
+  --material-header: 100%;
+  --material-header-blur: 0px;
+  --material-toolbar: 100%;
+  --material-toolbar-blur: 0px;
+  --material-sheet: 100%;
+  --material-sheet-blur: 0px;
   --color-ink: var(--look-color-ink);
   --color-muted: var(--look-color-muted);
   --color-faint: var(--look-color-faint);
@@ -874,7 +912,7 @@ dialog[open].ui-menu-dropdown {
 .ui-phone-push-forward-enter-active:not(.office-desk) {
   position: relative;
   z-index: 21;
-  box-shadow: -12px 0 30px -24px rgb(0 0 0 / 0.32);
+  box-shadow: var(--look-shadow-push);
 }
 
 .ui-phone-push-forward-enter-from:not(.office-desk) {
@@ -888,7 +926,7 @@ dialog[open].ui-menu-dropdown {
 
 .ui-phone-push-back-leave-active:not(.office-desk) {
   z-index: 21;
-  box-shadow: -12px 0 30px -24px rgb(0 0 0 / 0.32);
+  box-shadow: var(--look-shadow-push);
 }
 
 .ui-phone-push-back-leave-to:not(.office-desk) {
@@ -968,7 +1006,9 @@ dialog[open].ui-menu-dropdown {
     --brand-bar: var(--brand-bottom-bar);
     --brand-on-bar: var(--brand-on-bottom-bar);
     --brand-red-on-bar: var(--brand-red-on-bottom-bar);
-    background: var(--brand-bar);
+    background: color-mix(in oklab, var(--brand-bar) var(--material-toolbar), transparent);
+    backdrop-filter: blur(var(--material-toolbar-blur));
+    -webkit-backdrop-filter: blur(var(--material-toolbar-blur));
     color: var(--brand-on-bar);
   }
 
@@ -992,15 +1032,28 @@ dialog[open].ui-menu-dropdown {
   }
 
   .ui-bottom-bar {
-    background: color-mix(in oklab, var(--color-ground) 92%, transparent);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: color-mix(in oklab, var(--color-ground) var(--material-panel), transparent);
+    backdrop-filter: blur(var(--material-panel-blur));
+    -webkit-backdrop-filter: blur(var(--material-panel-blur));
   }
 
   .ui-detail-header {
-    background: color-mix(in oklab, var(--color-chosen) 95%, transparent);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: color-mix(in oklab, var(--color-chosen) var(--material-header), transparent);
+    backdrop-filter: blur(var(--material-header-blur));
+    -webkit-backdrop-filter: blur(var(--material-header-blur));
+  }
+
+  /* A sheet or dialog: the page color, frosted as the look says. */
+  .ui-sheet {
+    background: color-mix(in oklab, var(--color-ground) var(--material-sheet), transparent);
+    backdrop-filter: blur(var(--material-sheet-blur));
+    -webkit-backdrop-filter: blur(var(--material-sheet-blur));
+  }
+
+  /* The page itself, under every screen: the page color, with the look's gradient or tiled image over it. */
+  .ui-page {
+    background-color: var(--color-ground);
+    background-image: var(--page-image);
   }
 
   .ui-line-list {

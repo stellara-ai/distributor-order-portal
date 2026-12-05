@@ -51,7 +51,7 @@ const backLink = 'pressable flex size-11 shrink-0 items-center justify-center ro
 </script>
 
 <template>
-  <div :class="{ 'office-desk': desk }" class="flex min-h-dvh flex-col bg-ground text-ink desk:h-[calc(100dvh-var(--prototype-strip,0px))] desk:min-h-0">
+  <div :class="{ 'office-desk': desk }" class="ui-page flex min-h-dvh flex-col text-ink desk:h-[calc(100dvh-var(--prototype-strip,0px))] desk:min-h-0">
     <!-- Paints the brand color under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <header v-if="!atBottom" class="bg-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">

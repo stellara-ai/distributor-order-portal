@@ -11,7 +11,7 @@ export const looks: Record<string, Look> = {}
 for (const [path, file] of Object.entries(files)) {
   const [, look, appearance] = /^\.\/([^/]+)\/([^/.]+)\.tokens\.json$/.exec(path) ?? []
   if (!look || !appearances.includes(appearance as Appearance)) continue
-  looks[look] = { ...looks[look], [appearance as Appearance]: readTokens(file as never, path) }
+  looks[look] = { ...looks[look], [appearance as Appearance]: readTokens(file as never, path, look) }
 }
 
 /** The colors of a look in an appearance, by role (`well`, `ink`), as the screen shows them. */
