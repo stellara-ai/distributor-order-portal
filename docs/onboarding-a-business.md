@@ -77,7 +77,7 @@ LAMO: done; account `7d0a8255…` (shown as Olga Martinez). Wallet: **needs fund
 4. **Links in email go through Votel's tracking host** (`app.stellarasystems.com/e/c/…`), whatever the
    business does. A click-tracking domain (`click.<domain>`, CNAME to `iclickgo.com`) was tried for
    LAMO on 2026-12-04 and changes only Votel's campaign short links, not email links: skip it for
-   this. Open with Votel support (2026-12-04): turning tracking off for transactional email.
+   this. On screen it is in the sub-account, left menu Acquisition → Tracking → Domains tab. Open with Votel support (2026-12-04): turning tracking off for transactional email.
 
 **The portal's address**
 
