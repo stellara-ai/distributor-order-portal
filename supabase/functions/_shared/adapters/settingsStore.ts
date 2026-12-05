@@ -114,6 +114,14 @@ export function createSettingsStore({ asPerson, asServer, userId, via }: { asPer
       const officeUsers = rowsOf('the office', staffRows, staff).filter((person) => person.roles.permissions.includes('office.open')).length
       return { values: valuesOf(row), facts: { officeUsers }, onboarded: row.onboarded_at !== null }
     },
+    async may(permission) {
+      const id = await business()
+      const mine = await asPerson.from('memberships').select('id, roles!memberships_role_id_business_id_fkey (permissions)').eq('business_id', id).eq('user_id', userId).is('client_id', null).is('removed_at', null).limit(1)
+      if (rowsOf('your role', staffRows, mine).some((person) => person.roles.permissions.includes(permission))) return true
+      // Stellara, setting a business up.
+      const owner = await asServer.from('platform_owners').select('user_id').eq('user_id', userId).limit(1)
+      return rowsOf('the platform owners', z.array(z.object({ user_id: z.string() })), owner).length > 0
+    },
     async keepBrandImage(kind, image) {
       const path = `${await business()}/${kind}-${crypto.randomUUID()}.${image.type}`
       const { error } = await asServer.storage.from('brand').upload(path, image.bytes, { contentType: image.type === 'png' ? 'image/png' : 'image/jpeg', upsert: false })

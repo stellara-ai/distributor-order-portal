@@ -991,6 +991,26 @@
       "tooLarge": "That file is over 1 MB.",
       "iconRule": "The app icon must be a square PNG of at least 512 × 512.",
       "notImage": "That file is not a PNG or JPG image.",
+      "fromSite": {
+        "label": "From your website",
+        "hint": "Takes your colors, logo and app icon from your site. Change any of them after.",
+        "placeholder": "yourbusiness.com",
+        "take": "Get brand",
+        "taking": "Reading site…",
+        "set": "From {site}: {list}.",
+        "nothingNew": "{site} has nothing new to set.",
+        "missing": "Not found: {list}.",
+        "undo": "Undo",
+        "parts": {
+          "colors": "colors",
+          "logo": "logo",
+          "icon": "app icon"
+        },
+        "badAddress": "Enter a website, like lamodistributor.com.",
+        "unreachable": "Couldn't open that website. Check the address.",
+        "nothingFound": "No colors or logo found on that site.",
+        "failed": "Couldn't read that website. Try again."
+      },
       "sampleQuantity": "12",
       "appName": "App name on the home screen",
       "appNameHint": "Up to 12 letters, under the icon. Until set: {name}.",

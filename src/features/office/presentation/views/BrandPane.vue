@@ -9,6 +9,7 @@ import { RefusedError } from '@core/orderInput'
 import type { BrandImage, SettingKey } from '@core/settings'
 import { useBrandImage, useBrandImageUrl } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
+import BrandFromSiteRow from '../components/settings/BrandFromSiteRow.vue'
 import BrandPreview from '../components/settings/BrandPreview.vue'
 import { hasSolidBackground } from '@/shared/imageTransparency'
 import { isNotAllowed } from '@/shared/notAllowed'
@@ -17,11 +18,13 @@ import SettingChoice from '../components/settings/SettingChoice.vue'
 import SettingRow from '../components/settings/SettingRow.vue'
 import SettingText from '../components/settings/SettingText.vue'
 import UseDefault from '../components/settings/UseDefault.vue'
+import { useBrandFromSite } from './useBrandFromSite'
 
 /**
  * The business's look: its main and secondary colors (the secondary marks the chosen tab and links),
  * its bars' color (plain, the main color or its own; the bottom bar on a phone plain or the same) and the page's background, previewed as its people will see
- * them, and its logo and wordmark (each for light and for dark screens) and app icon. A background
+ * them, and its logo and wordmark (each for light and for dark screens) and app icon. All of it can be taken from the business's
+ * website in one step, set at once with Undo. A background
  * too dark for the page's text is refused here and again on the server. The app never shows a logo in the top bar; the logo is for invoices and
  * the sign-in page, the icon for the phone's home screen.
  */
@@ -91,6 +94,7 @@ function clear(key: SettingKey) {
   solid.value = solid.value.filter((kind) => `brand.${kind}` !== key)
   emit('save', [{ key, value: null }])
 }
+const site = useBrandFromSite(props.get, (changes) => emit('save', changes))
 const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes(imageError.value.kind as BrandImage) ? imageError.value.message : undefined)
 </script>
 
@@ -99,6 +103,7 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
     <div class="p-4">
       <BrandPreview :name="text('business.name') ?? ''" :primary="primary" :bar="bar" :top="bars.top" :bottom="bars.bottom" :background="background" />
     </div>
+    <BrandFromSiteRow :busy="site.busy.value" :outcome="site.outcome.value" :problem="site.problem.value" @take="site.take($event)" @undo="site.undo()" />
     <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
       <div class="flex flex-wrap items-center gap-3">
         <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="color('brand.primary', ($event.target as HTMLInputElement).value)" />

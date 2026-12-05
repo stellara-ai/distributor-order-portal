@@ -17,3 +17,4 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 |---|---|---|
 | Sign an invoice | [sign-invoice.md](sign-invoice.md) | `recordDelivery` (function `signing`) |
 | Mark an order delivered | [mark-delivered.md](mark-delivered.md) | `recordDelivery` (function `signing`) |
+| Take the brand from the website | [brand-from-website.md](brand-from-website.md) | `readBrandFromWebsite` (function `settings`) |

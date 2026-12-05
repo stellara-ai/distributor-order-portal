@@ -1,3 +1,4 @@
+import { siteAddress, type SiteBrand } from '@core/brandFromSite'
 import { exportName, invoiceCsv, orderCsv, viewExportName } from '@core/invoiceExport'
 import { daysOf, type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import { summarizeSentOrder } from '@core/ordering'
@@ -638,6 +639,13 @@ export function createOfficePrototypeSource(
       await keepBrandImage(kind, file)
     },
     brandImageUrl: (path) => brandImages.get(path) ?? '',
+    async brandFromWebsite(website) {
+      await pause(900)
+      if (options.isOffline()) throw new PrototypeNetworkError()
+      const address = siteAddress(website)
+      if (!address) throw new RefusedError('invalid', 'website')
+      return demoSiteBrand(address)
+    },
     saveDeliveryTimes: (setting) =>
       call(() => {
         // What the use case will do: the same rule as the screen, on the server's side.
@@ -646,5 +654,19 @@ export function createOfficePrototypeSource(
         options.onSaved?.()
         return book.deliveryTimes()
       }, 400),
+  }
+}
+
+/** A made-up site's look, for the demo: a wordmark for light and dark screens, and no app icon, so it is made from the logo. */
+function demoSiteBrand(address: URL): SiteBrand {
+  const name = address.hostname.replace(/^www\./, '').split('.')[0] ?? 'demo'
+  const wordmark = (fill: string) =>
+    btoa(`<svg xmlns="http://www.w3.org/2000/svg" width="480" height="120" viewBox="0 0 480 120"><circle cx="60" cy="60" r="44" fill="#f59e0b"/><text x="122" y="80" font-family="Helvetica, Arial, sans-serif" font-size="56" font-weight="700" fill="${fill}">${name.slice(0, 10)}</text></svg>`)
+  return {
+    website: address.href,
+    name,
+    colors: { primary: '#0f7b3f', secondary: '#f59e0b', background: '#fbf7ee' },
+    logo: { data: wordmark('#0f7b3f'), type: 'svg' },
+    logoDark: { data: wordmark('#ffffff'), type: 'svg' },
   }
 }

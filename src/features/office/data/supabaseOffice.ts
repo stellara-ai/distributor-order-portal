@@ -1,4 +1,5 @@
 import { checkedAddress } from '@core/address'
+import type { SiteBrand } from '@core/brandFromSite'
 import { StaleOrderError } from '@core/chefChanges'
 import { deliverySetting } from '@core/deliverySetting'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
@@ -388,5 +389,17 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('settings', 'setBrandImage', { kind, data: await base64Of(file) })
     },
     brandImageUrl: (path) => api().storage.from('brand').getPublicUrl(path).data.publicUrl,
+    brandFromWebsite: async (website) => siteBrand.parse(await callUseCase('settings', 'readBrandFromWebsite', { website })),
   }
 }
+
+const hexColor = z.string().regex(/^#[0-9a-f]{6}$/)
+const siteImage = z.object({ data: z.string().min(1), type: z.enum(['png', 'jpeg', 'webp', 'gif', 'svg', 'ico']) })
+const siteBrand: z.ZodType<SiteBrand> = z.object({
+  website: z.string(),
+  name: z.string().optional(),
+  colors: z.object({ primary: hexColor.optional(), secondary: hexColor.optional(), background: hexColor.optional() }),
+  logo: siteImage.optional(),
+  logoDark: siteImage.optional(),
+  icon: siteImage.optional(),
+})

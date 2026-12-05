@@ -42,6 +42,14 @@ export interface SettingEdit {
   value: unknown
 }
 
+/** What a business's website gave its brand, said on the screen: the site, what was set and what it did not have; and how to put back what was there before. */
+export interface SiteOutcome {
+  website: string
+  set: string[]
+  missing: string[]
+  undo: SettingEdit[]
+}
+
 /** One of the business's own people: the office, or a driver. */
 export interface Member {
   id: string

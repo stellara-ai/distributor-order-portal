@@ -991,6 +991,26 @@
       "tooLarge": "Ese archivo pasa de 1 MB.",
       "iconRule": "El ícono debe ser un PNG cuadrado de al menos 512 × 512.",
       "notImage": "Ese archivo no es una imagen PNG o JPG.",
+      "fromSite": {
+        "label": "Desde su sitio web",
+        "hint": "Toma sus colores, logo e ícono de la app de su sitio. Luego puede cambiarlos.",
+        "placeholder": "sunegocio.com",
+        "take": "Tomar marca",
+        "taking": "Leyendo sitio…",
+        "set": "De {site}: {list}.",
+        "nothingNew": "{site} no tiene nada nuevo.",
+        "missing": "No encontrado: {list}.",
+        "undo": "Deshacer",
+        "parts": {
+          "colors": "colores",
+          "logo": "logo",
+          "icon": "ícono de la app"
+        },
+        "badAddress": "Escriba un sitio, como lamodistributor.com.",
+        "unreachable": "No se pudo abrir ese sitio. Revise la dirección.",
+        "nothingFound": "No hay colores ni logo en ese sitio.",
+        "failed": "No se pudo leer ese sitio. Intente de nuevo."
+      },
       "sampleQuantity": "12",
       "appName": "Nombre de la app en el inicio",
       "appNameHint": "Hasta 12 letras, debajo del ícono. Mientras tanto: {name}.",

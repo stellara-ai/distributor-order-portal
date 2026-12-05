@@ -8,6 +8,7 @@
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
+import type { Permission } from '../core/permissions.ts'
 import { type BrandImage, brandImages, type Editor, planChange, sectionStates, type SettingFacts, type SettingKey, type SettingValues, setupProgress } from '../core/settings.ts'
 import { parsed } from './chefOrders.ts'
 import { type Image, imageFrom } from './recordDelivery.ts'
@@ -22,6 +23,8 @@ export interface SettingsStore {
   save(values: BusinessValues, before: BusinessValues, onboarded: boolean): Promise<void>
   /** Keeps a logo, wordmark (each for light or dark screens) or icon in the business's public folder. Gives its path. */
   keepBrandImage(kind: BrandImage, image: Image): Promise<string>
+  /** Whether the person's role gives them this, or they are Stellara setting the business up. */
+  may(permission: Permission): Promise<boolean>
 }
 
 export type { BrandImage }

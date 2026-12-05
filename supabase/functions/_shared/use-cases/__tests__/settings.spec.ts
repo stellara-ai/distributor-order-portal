@@ -17,6 +17,7 @@ function storeWith(values: Record<string, unknown>, overrides: Partial<SettingsS
     read: vi.fn(async () => ({ values, facts: { officeUsers: 1 }, onboarded: false })),
     save: vi.fn(async () => undefined),
     keepBrandImage: vi.fn(async (kind: string) => `biz/${kind}-1.png`),
+    may: vi.fn(async () => true),
     ...overrides,
   }
 }

@@ -1,6 +1,7 @@
 /** The business's settings, printers, own people, routes, clients, products, price lists and address lookups: read them, and change them through the shared rules. */
 import { businessPlacesKey, createGoogleAddressLookup, createLookupAllowance } from '../_shared/adapters/addressLookup.ts'
 import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
+import { createSiteReader } from '../_shared/adapters/siteReader.ts'
 import { createClientSettingsStore } from '../_shared/adapters/clientSettingsStore.ts'
 import { createClientStore } from '../_shared/adapters/clientStore.ts'
 import { createPhotoGeneration } from '../_shared/adapters/photoStore.ts'
@@ -11,6 +12,7 @@ import { createRoleStore } from '../_shared/adapters/roleStore.ts'
 import { createRouteStore } from '../_shared/adapters/routeStore.ts'
 import { createTeamStore } from '../_shared/adapters/teamStore.ts'
 import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
+import { readBrandFromWebsite } from '../_shared/use-cases/brandFromSite.ts'
 import { type AddressLookup, checkAddress, type LookupAllowance, pickAddress, suggestAddresses } from '../_shared/use-cases/addresses.ts'
 import { clientSettings, type ClientSettingsStore, saveClientSettings, saveLocationSettings } from '../_shared/use-cases/clientSettings.ts'
 import { changeCustomer, clientDetail, type ClientStore, inviteCustomer, listClients, saveClient, saveLocation } from '../_shared/use-cases/clients.ts'
@@ -40,6 +42,7 @@ serveUseCases('settings', {
   readSettings: settings((store) => readSettings(store)),
   changeSettings: settings(changeSettings),
   setBrandImage: settings(setBrandImage),
+  readBrandFromWebsite: settings((store, input) => readBrandFromWebsite(store, createSiteReader(), input)),
   listMembers: team((store) => listMembers(store)),
   inviteMember: team(inviteMember),
   changeMember: team(changeMember),

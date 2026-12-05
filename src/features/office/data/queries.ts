@@ -446,6 +446,16 @@ export function useBrandImage() {
   })
 }
 
+/** Reading the business's look from its website; it changes nothing, so nothing is read again. */
+export function useBrandFromWebsite() {
+  const source = useOfficeSource()
+  return useMutation({
+    mutationFn: (website: string) => source.brandFromWebsite(website),
+    retry: 0,
+    onError: (error) => console.error('Reading the website failed', error),
+  })
+}
+
 /** Where a kept brand image is shown from. */
 export function useBrandImageUrl(): (path: string) => string {
   const source = useOfficeSource()

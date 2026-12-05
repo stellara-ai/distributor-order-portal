@@ -10,6 +10,7 @@ import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
 import type { ClientSettings, LocationAnswers } from '@core/clientSettings'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
+import type { SiteBrand } from '@core/brandFromSite'
 import type { BrandImage } from '@core/settings'
 
 import type { Catalog } from '@/shared/catalogTypes'
@@ -168,6 +169,8 @@ export interface OfficeSource {
   setBrandImage(kind: BrandImage, file: File): Promise<void>
   /** Where a kept brand image can be shown from. */
   brandImageUrl(path: string): string
+  /** The colors, logos and app icon found on the business's website; changes nothing. Throws a `RefusedError` (`website`, `unreachable` or `nothing_found`). */
+  brandFromWebsite(website: string): Promise<SiteBrand>
 }
 
 export const officeSourceKey: InjectionKey<OfficeSource> = Symbol('office-source')
