@@ -78,8 +78,8 @@ LAMO: done; account `7d0a8255…` (shown as Olga Martinez). Wallet: **needs fund
    its tracking address; without this the links show Stellara's host. In the sub-account:
    `add_tracking_domain` `click.<domain>` (Click Tracking > Domains), then at the registrar a CNAME,
    Name `click`, value `iclickgo.com`, and `verify_tracking_domain` until it reads verified. Then
-   check a notice's button: it should start with `click.<domain>`. LAMO: added 2026-12-04, waiting on
-   the CNAME.
+   check a notice's button: it should start with `click.<domain>`. LAMO: added 2026-12-04, CNAME
+   entered at GoDaddy the same night (Domain → DNS → Add New Record, CNAME, `click`, `iclickgo.com`).
 
 **The portal's address**
 
