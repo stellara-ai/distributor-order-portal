@@ -105,6 +105,8 @@ export interface BusinessEmailSettings {
   route?: EmailRoute | null
   /** Its sending address's channel in Votel, which Votel's send needs; without it that way is not used. */
   channelId?: string | null
+  /** Whether Votel's send carries its documents too; otherwise they go another way. */
+  channelAttaches?: boolean | null
   /** Its email workflow's webhook address (a key: it sends email as the business). */
   workflowUrl?: string | null
 }
@@ -146,7 +148,7 @@ export function businessEmailSender(
     if (!own?.workflowUrl) throw error
   }
   const ways: Partial<Record<EmailRoute, Way>> = {
-    messaging: config && own?.channelId ? messagingWay(config, own.channelId) : undefined,
+    messaging: config && own?.channelId ? messagingWay(config, own.channelId, own.channelAttaches === true) : undefined,
     workflow: own?.workflowUrl ? workflowWay(own.workflowUrl) : undefined,
     api: config ? testWay(config) : undefined,
   }

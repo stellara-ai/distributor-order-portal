@@ -19,6 +19,7 @@ const row = z
       .object({
         email_route: z.enum(['messaging', 'workflow', 'api']).optional().catch(undefined),
         email_channel_id: z.uuid().optional().catch(undefined),
+        email_channel_attaches: z.boolean().optional().catch(undefined),
       })
       .catch({}),
   })
@@ -47,6 +48,7 @@ export async function loadBusinessEmail(asServer: SupabaseClient, businessId: st
     replyTo: own?.reply_to,
     route: own?.provider_settings.email_route,
     channelId: own?.provider_settings.email_channel_id,
+    channelAttaches: own?.provider_settings.email_channel_attaches,
     workflowUrl,
   }
 }

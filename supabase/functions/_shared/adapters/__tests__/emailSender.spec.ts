@@ -161,6 +161,14 @@ describe('the ways each business sends by, and the fallback', () => {
     expect(heard).not.toHaveBeenCalled()
   })
 
+  it('sends a document by Votel\'s send for a business marked so, the document by its link', async () => {
+    const send = answers({})
+    await businessEmailSender({ ...everyWay, channelAttaches: true }, env).sendDocument('printer@example.com', { subject: '42', fileName: 'invoice-42.pdf', url: 'https://files/42.pdf' })
+    expect(routes(send)).toEqual(['messaging'])
+    const body = JSON.parse(String(send.mock.calls[0]?.[1]?.body))
+    expect(body.message_data.attachments).toEqual([{ url: 'https://files/42.pdf', filename: 'invoice-42.pdf', name: 'invoice-42.pdf', content_type: 'application/pdf' }])
+  })
+
   it('sends by the workflow when chosen, the email built whole, at the top level and under payload', async () => {
     const send = answers({})
     await businessEmailSender({ ...everyWay, route: 'workflow' }, env).sendDocument('printer@example.com', { subject: '42', fileName: 'invoice-42.pdf', url: 'https://files/42.pdf' })

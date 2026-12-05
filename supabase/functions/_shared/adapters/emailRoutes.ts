@@ -80,14 +80,14 @@ function judge(response: Response, what: string): void {
 
 /**
  * Votel's production send. `sender_identifier` is the business's email channel (its sending
- * address in Votel). Its reference names no attachments, so this way does not take documents
- * until a test shows it delivers them.
+ * address in Votel). Its reference names no attachments, so it takes documents only for a business
+ * marked so (`attaches`), sent as on the test send, once a test there shows they arrive.
  */
-export function messagingWay(config: VotelConfig, channelId: string): Way {
+export function messagingWay(config: VotelConfig, channelId: string, attaches = false): Way {
   return {
     route: 'messaging',
-    attaches: false,
-    async send(to, { subject, content, kind }, timeout) {
+    attaches,
+    async send(to, { subject, content, kind, attachment }, timeout) {
       const html = markedVia(content, 'messaging')
       const response = await post(new URL('/api/messaging/send', config.apiHost), {
         method: 'POST',
@@ -98,7 +98,15 @@ export function messagingWay(config: VotelConfig, channelId: string): Way {
           message_type: kind,
           // Votel sends `content` as the email and ignores `html_content` beside it (2026-12-04), so the
           // built HTML goes in both.
-          message_data: { recipient: to, subject, content: html, html_content: html, sender: config.fromEmail, sender_name: config.fromName },
+          message_data: {
+            recipient: to,
+            subject,
+            content: html,
+            html_content: html,
+            sender: config.fromEmail,
+            sender_name: config.fromName,
+            ...(attachment && { attachments: [{ url: attachment.url, filename: attachment.fileName, name: attachment.fileName, content_type: 'application/pdf' }] }),
+          },
         }),
       }, timeout)
       judge(response, 'Votel\'s send')
