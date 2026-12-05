@@ -1024,6 +1024,27 @@
       "solidBackground": "This image has a solid background, so it shows as a box on colored screens. A PNG with a transparent background looks better.",
       "likeStatus": "Reds and ambers can look like a problem or a wait on links and tabs. Saved, but a different color reads more clearly.",
       "tooLightForLinks": "Too light to mark tabs and links, which keep the main color. The top bar uses it.",
+      "clash": "These two colors compete. Use default to mark tabs and links in your main color.",
+      "neutral": "Greys",
+      "neutralHint": "Lines, fields and quiet buttons. Auto matches your colors.",
+      "neutrals": {
+        "auto": "Auto",
+        "plain": "Plain",
+        "warm": "Warm",
+        "cool": "Cool"
+      },
+      "shape": "Corners",
+      "shapeHint": "Buttons, cards and fields.",
+      "shapes": {
+        "square": "Square",
+        "rounded": "Rounded",
+        "round": "Round"
+      },
+      "font": "Font",
+      "fontHint": "Every screen, for everyone.",
+      "fonts": {
+        "system": "Phone's own"
+      },
       "sampleTab": "Your usual",
       "sampleOtherTab": "All",
       "sampleLink": "View invoice",

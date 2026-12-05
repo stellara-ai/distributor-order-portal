@@ -1024,6 +1024,27 @@
       "solidBackground": "Esta imagen tiene fondo sólido y se ve como un recuadro sobre pantallas de color. Un PNG con fondo transparente se ve mejor.",
       "likeStatus": "Los rojos y ámbar pueden parecer un problema o una espera en enlaces y pestañas. Guardado, pero otro color se lee mejor.",
       "tooLightForLinks": "Muy claro para marcar pestañas y enlaces, que siguen con el color principal. La barra de arriba lo usa.",
+      "clash": "Estos dos colores compiten. Usa el predeterminado para marcar pestañas y enlaces con tu color principal.",
+      "neutral": "Grises",
+      "neutralHint": "Líneas, campos y botones discretos. Auto combina con tus colores.",
+      "neutrals": {
+        "auto": "Auto",
+        "plain": "Neutros",
+        "warm": "Cálidos",
+        "cool": "Fríos"
+      },
+      "shape": "Esquinas",
+      "shapeHint": "Botones, tarjetas y campos.",
+      "shapes": {
+        "square": "Rectas",
+        "rounded": "Redondeadas",
+        "round": "Redondas"
+      },
+      "font": "Letra",
+      "fontHint": "Todas las pantallas, para todos.",
+      "fonts": {
+        "system": "La del teléfono"
+      },
       "sampleTab": "Usual",
       "sampleOtherTab": "Todo",
       "sampleLink": "Ver factura",

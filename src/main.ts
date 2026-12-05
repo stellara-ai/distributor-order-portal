@@ -1,4 +1,5 @@
 import './assets/main.css'
+import 'virtual:looks.css'
 
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { createPinia } from 'pinia'

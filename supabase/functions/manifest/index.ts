@@ -9,6 +9,8 @@
 import { createClient } from '@supabase/supabase-js'
 
 import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
+import { fonts, shapes } from '../_shared/core/brandStyle.ts'
+import { neutralTones } from '../_shared/core/neutrals.ts'
 import { appShortName } from '../_shared/core/installName.ts'
 import { projectKey } from '../_shared/server.ts'
 
@@ -44,6 +46,9 @@ Deno.serve(async (request) => {
       const styles = {
         ...((barStyles as readonly unknown[]).includes(branding.barStyle) ? { barStyle: branding.barStyle } : {}),
         ...((bottomBars as readonly unknown[]).includes(branding.bottomBar) ? { bottomBar: branding.bottomBar } : {}),
+        ...((neutralTones as readonly unknown[]).includes(branding.neutral) ? { neutral: branding.neutral } : {}),
+        ...((shapes as readonly unknown[]).includes(branding.shape) ? { shape: branding.shape } : {}),
+        ...((fonts as readonly unknown[]).includes(branding.font) ? { font: branding.font } : {}),
       }
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),

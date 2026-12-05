@@ -30,7 +30,7 @@
  * var(--brand-*) directly, so the values follow the appearance and the business.
  */
 :root {
-  --brand-primary: var(--business-primary, #7c3aed);
+  --brand-primary: var(--business-primary, var(--look-color-brand));
   --brand-contrast: var(--business-on-primary, #ffffff);
   /* The color of main buttons. */
   --brand-action: var(--brand-primary);
@@ -55,7 +55,7 @@
   --brand-secondary-tint: color-mix(in oklab, var(--brand-secondary) 7%, var(--color-ground));
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
   /* The page's background: the business's own in light appearance, when it has set one. Dark and high contrast set their own below. */
-  --color-ground: var(--business-ground, var(--business-grey-ground, #f5f5f7));
+  --color-ground: var(--business-ground, var(--business-grey-ground, var(--look-color-ground)));
 }
 
 @theme inline {
@@ -65,7 +65,10 @@
   --color-brand-tint: var(--brand-tint);
   --color-brand-edge: var(--brand-edge);
   --color-waiting-edge: var(--waiting-edge);
-  --color-brand-press: color-mix(in oklab, var(--brand-action) 82%, black);
+  /* Hover and press come from the main color, as Material and Radix work them out, never set by hand:
+     darker, or lighter for a main color so dark that darker would not show (`--business-press-toward`). */
+  --color-brand-hover: color-mix(in oklab, var(--brand-action) 90%, var(--business-press-toward, black));
+  --color-brand-press: color-mix(in oklab, var(--brand-action) 82%, var(--business-press-toward, black));
   --color-secondary: var(--brand-secondary);
   --color-on-secondary: var(--brand-on-secondary);
   --color-secondary-text: var(--brand-secondary-text);
@@ -83,51 +86,56 @@
  * fixed colors carry states only.
  */
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--business-font, var(--look-font-sans));
+  /* Corners: the look's, unless the business chose a shape. */
+  --radius-sm: var(--business-radius-sm, var(--look-radius-sm));
+  --radius-md: var(--business-radius-md, var(--look-radius-md));
+  --radius-lg: var(--business-radius-lg, var(--look-radius-lg));
+  --radius-xl: var(--business-radius-xl, var(--look-radius-xl));
 
-  --color-ink: var(--business-grey-ink, #1d1d1f);
-  --color-muted: var(--business-grey-muted, #68686d);
-  --color-faint: var(--business-grey-faint, #68686d);
-  --color-line: var(--business-grey-line, #e8e8ed);
+  --color-ink: var(--business-grey-ink, var(--look-color-ink));
+  --color-muted: var(--business-grey-muted, var(--look-color-muted));
+  --color-faint: var(--business-grey-faint, var(--look-color-faint));
+  --color-line: var(--business-grey-line, var(--look-color-line));
   /* The border of a field that is typed in: seen in glare, where a rule between rows stays faint. */
-  --color-edge: var(--business-grey-edge, #86868b);
+  --color-edge: var(--business-grey-edge, var(--look-color-edge));
   /* A switched-off plus or minus, pale so it reads as off. */
-  --color-off: var(--business-grey-off, #d2d2d7);
+  --color-off: var(--business-grey-off, var(--look-color-off));
   /* The rule under column headings and between the facts of an order. */
-  --color-line-strong: var(--business-grey-line-strong, #d2d2d7);
-  --color-ground: #f5f5f7;
-  --color-well: var(--business-grey-well, #eeeef1);
+  --color-line-strong: var(--business-grey-line-strong, var(--look-color-line-strong));
+  --color-ground: var(--look-color-ground);
+  --color-well: var(--business-grey-well, var(--look-color-well));
   /* The fill of a small control in a row, such as the usual quantity: a step past `well`, so it shows on a hovered row. */
-  --color-tap: var(--business-grey-tap, #d2d2d7);
+  --color-tap: var(--business-grey-tap, var(--look-color-tap));
 
   /* A card, and the raised half of a switch. */
-  --color-chosen: #ffffff;
-  --color-card-line: var(--business-grey-card-line, #e4e4e9);
+  --color-chosen: var(--look-color-chosen);
+  --color-card-line: var(--business-grey-card-line, var(--look-color-card-line));
   /* The track of a switch, and the half of it that is chosen. */
-  --color-track: var(--business-grey-track, #e8e8ed);
-  --color-thumb: #ffffff;
+  --color-track: var(--business-grey-track, var(--look-color-track));
+  --color-thumb: var(--look-color-thumb);
   /* A plus or minus: a soft fill without a line, its sign in ink. High contrast draws the line too. */
-  --color-key: var(--business-grey-key, #e8e8ed);
+  --color-key: var(--business-grey-key, var(--look-color-key));
   /* The usual quantity on a phone, which a tap orders. */
-  --color-pill: var(--business-grey-pill, #e8e8ed);
-  --color-key-edge: transparent;
+  --color-pill: var(--business-grey-pill, var(--look-color-pill));
+  --color-key-edge: var(--look-color-key-edge);
   /* What to do in an office row: the words alone, until the row is pointed at or open. High contrast always draws the line. */
   --color-quiet-brand: transparent;
   --color-quiet-waiting: transparent;
 
-  --color-waiting: #8a4b00;
-  --color-waiting-tint: #fff3d6;
-  --color-ok: #17663a;
-  --color-ok-tint: #dff5e6;
-  --color-problem: #b42318;
-  --color-problem-tint: #fde8e6;
+  --color-waiting: var(--look-color-waiting);
+  --color-waiting-tint: var(--look-color-waiting-tint);
+  --color-ok: var(--look-color-ok);
+  --color-ok-tint: var(--look-color-ok-tint);
+  --color-problem: var(--look-color-problem);
+  --color-problem-tint: var(--look-color-problem-tint);
   /* A count or a word on the problem red. */
-  --color-on-problem: #ffffff;
+  --color-on-problem: var(--look-color-on-problem);
   /* New, and changed by the office. */
-  --color-new: #0b4f9e;
-  --color-new-tint: #e0edfb;
-  --color-by-office: #0f5f66;
-  --color-by-office-tint: #d9f2f2;
+  --color-new: var(--look-color-new);
+  --color-new-tint: var(--look-color-new-tint);
+  --color-by-office: var(--look-color-by-office);
+  --color-by-office-tint: var(--look-color-by-office-tint);
 
   /*
    * Fixed colors: the same for every business and in every appearance, because what they stand for
@@ -135,16 +143,16 @@
    * dimmed page behind a sheet, the knob of a switch, the white initials on a person's own color,
    * the dark sample a business's dark-mode logo is shown on, and Google's own credit grey.
    */
-  --color-paper: #ffffff;
-  --color-paper-line: #a1a1a1;
-  --color-paper-muted: #525252;
-  --color-scrim: rgb(0 0 0 / 0.45);
-  --color-knob: #ffffff;
-  --color-on-person: #ffffff;
-  --color-sample-dark: #1d1d1f;
-  --color-sample-dark-line: #333336;
-  --color-sample-dark-text: #a1a1a6;
-  --color-google-credit: #5e5e5e;
+  --color-paper: var(--look-color-paper);
+  --color-paper-line: var(--look-color-paper-line);
+  --color-paper-muted: var(--look-color-paper-muted);
+  --color-scrim: var(--look-color-scrim);
+  --color-knob: var(--look-color-knob);
+  --color-on-person: var(--look-color-on-person);
+  --color-sample-dark: var(--look-color-sample-dark);
+  --color-sample-dark-line: var(--look-color-sample-dark-line);
+  --color-sample-dark-text: var(--look-color-sample-dark-text);
+  --color-google-credit: var(--look-color-google-credit);
 
   /* Printed labels breathe a little more, and big figures and names sit tighter. */
   --tracking-wide: 0.06em;
@@ -199,34 +207,34 @@
   /* A shadow barely shows on black: a faint light edge on top carries the lift. */
   --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.6);
   --shadow-cap: -6px 0 8px -4px rgb(0 0 0 / 0.7);
-  --color-ink: var(--business-grey-ink-dark, #f5f5f7);
-  --color-muted: var(--business-grey-muted-dark, #a1a1a6);
-  --color-faint: var(--business-grey-faint-dark, #a1a1a6);
-  --color-line: var(--business-grey-line-dark, #333336);
-  --color-edge: var(--business-grey-edge-dark, #86868b);
-  --color-off: var(--business-grey-off-dark, #424245);
-  --color-line-strong: var(--business-grey-line-strong-dark, #424245);
-  --color-ground: #000000;
-  --color-well: var(--business-grey-well-dark, #161617);
-  --color-tap: var(--business-grey-tap-dark, #424245);
-  --color-chosen: var(--business-grey-chosen-dark, #1d1d1f);
-  --color-card-line: var(--business-grey-card-line-dark, #333336);
-  --color-track: var(--business-grey-track-dark, #161617);
-  --color-thumb: var(--business-grey-thumb-dark, #333336);
-  --color-key: var(--business-grey-key-dark, #333336);
-  --color-pill: var(--business-grey-pill-dark, #333336);
-  --color-waiting: #f6c46e;
-  --color-waiting-tint: #33270f;
-  --color-ok: #7fdc9d;
-  --color-ok-tint: #11301e;
-  --color-problem: #ff9b91;
-  --color-problem-tint: #3a1613;
-  --color-on-problem: #1d1d1f;
-  --color-new: #8ec5ff;
-  --color-new-tint: #10294a;
-  --color-by-office: #7fdbe0;
-  --color-by-office-tint: #0d3134;
-  --color-google-credit: #ffffff;
+  --color-ink: var(--business-grey-ink-dark, var(--look-color-ink));
+  --color-muted: var(--business-grey-muted-dark, var(--look-color-muted));
+  --color-faint: var(--business-grey-faint-dark, var(--look-color-faint));
+  --color-line: var(--business-grey-line-dark, var(--look-color-line));
+  --color-edge: var(--business-grey-edge-dark, var(--look-color-edge));
+  --color-off: var(--business-grey-off-dark, var(--look-color-off));
+  --color-line-strong: var(--business-grey-line-strong-dark, var(--look-color-line-strong));
+  --color-ground: var(--look-color-ground);
+  --color-well: var(--business-grey-well-dark, var(--look-color-well));
+  --color-tap: var(--business-grey-tap-dark, var(--look-color-tap));
+  --color-chosen: var(--business-grey-chosen-dark, var(--look-color-chosen));
+  --color-card-line: var(--business-grey-card-line-dark, var(--look-color-card-line));
+  --color-track: var(--business-grey-track-dark, var(--look-color-track));
+  --color-thumb: var(--business-grey-thumb-dark, var(--look-color-thumb));
+  --color-key: var(--business-grey-key-dark, var(--look-color-key));
+  --color-pill: var(--business-grey-pill-dark, var(--look-color-pill));
+  --color-waiting: var(--look-color-waiting);
+  --color-waiting-tint: var(--look-color-waiting-tint);
+  --color-ok: var(--look-color-ok);
+  --color-ok-tint: var(--look-color-ok-tint);
+  --color-problem: var(--look-color-problem);
+  --color-problem-tint: var(--look-color-problem-tint);
+  --color-on-problem: var(--look-color-on-problem);
+  --color-new: var(--look-color-new);
+  --color-new-tint: var(--look-color-new-tint);
+  --color-by-office: var(--look-color-by-office);
+  --color-by-office-tint: var(--look-color-by-office-tint);
+  --color-google-credit: var(--look-color-google-credit);
 
   --brand-text: color-mix(in oklab, var(--brand-primary) 55%, white);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 24%, var(--color-chosen));
@@ -243,28 +251,28 @@
 :root[data-theme="contrast"] {
   /* High contrast draws outlines, not shadows. */
   --shadow-raised: none;
-  --color-ink: #000000;
-  --color-muted: #1a1d21;
-  --color-faint: #1a1d21;
-  --color-line: #62625d;
-  --color-edge: #5f5f5a;
-  --color-off: #c9c7c1;
-  --color-track: #edece8;
-  --color-thumb: #ffffff;
-  --color-line-strong: #000000;
-  --color-ground: #ffffff;
-  --color-well: #edece8;
-  --color-tap: #d1cfc9;
-  --color-key: #ffffff;
-  --color-pill: #d1cfc9;
-  --color-key-edge: #5f5f5a;
+  --color-ink: var(--look-color-ink);
+  --color-muted: var(--look-color-muted);
+  --color-faint: var(--look-color-faint);
+  --color-line: var(--look-color-line);
+  --color-edge: var(--look-color-edge);
+  --color-off: var(--look-color-off);
+  --color-track: var(--look-color-track);
+  --color-thumb: var(--look-color-thumb);
+  --color-line-strong: var(--look-color-line-strong);
+  --color-ground: var(--look-color-ground);
+  --color-well: var(--look-color-well);
+  --color-tap: var(--look-color-tap);
+  --color-key: var(--look-color-key);
+  --color-pill: var(--look-color-pill);
+  --color-key-edge: var(--look-color-key-edge);
   --color-quiet-brand: var(--brand-text);
   --color-quiet-waiting: var(--color-waiting);
-  --color-waiting: #5c3200;
-  --color-ok: #0b4424;
-  --color-problem: #8a130b;
-  --color-new: #073570;
-  --color-by-office: #0a4146;
+  --color-waiting: var(--look-color-waiting);
+  --color-ok: var(--look-color-ok);
+  --color-problem: var(--look-color-problem);
+  --color-new: var(--look-color-new);
+  --color-by-office: var(--look-color-by-office);
 
   --brand-action: color-mix(in oklab, var(--brand-primary) 62%, black);
   --brand-text: color-mix(in oklab, var(--brand-primary) 62%, black);
@@ -1156,4 +1164,51 @@ dialog[open].ui-menu-dropdown {
 
 .ui-bottom-toolbar [data-crowded] [data-word]::after {
   content: none;
+}
+
+/*
+ * Hover, where there is a pointer that hovers (a desk; never a phone, where it would stick): a button
+ * filled with the main color darkens a step, a grey one deepens a step. Outside any layer so it is
+ * applied over the fill, and never while pressed, where the press color shows.
+ */
+@media (hover: hover) {
+  .bg-brand:is(button, a):not(:disabled, [aria-disabled="true"], :active):hover {
+    background-color: var(--color-brand-hover);
+  }
+  .bg-well:is(button, a):not(:disabled, [aria-disabled="true"], :active):hover {
+    background-color: color-mix(in oklab, var(--color-well) 45%, var(--color-tap));
+  }
+}
+
+/*
+ * The fonts a business may choose (`brand.font`), carried by the app under the SIL Open Font License
+ * (`public/fonts`). A phone downloads one only when its business uses it.
+ */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("/fonts/nunito-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Figtree";
+  src: url("/fonts/figtree.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-4.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }

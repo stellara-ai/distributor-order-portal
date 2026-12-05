@@ -3,7 +3,9 @@ import { join, relative } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { DARK_GREYS, LIGHT_GREYS } from '@core/neutrals'
+import { looks } from '@/shared/looks'
+import { appearances, looksCss, readTokens } from '@/shared/looks/tokens'
+import { neutralRoles } from '@core/neutrals'
 
 /*
  * One place for colors (owner, 2026-12-05): every color on screen is a role named in
@@ -40,14 +42,49 @@ describe('colors on screen', () => {
     expect(named).toEqual([])
   })
 
-  it('give the stylesheet the same default greys the brand tints', () => {
-    const block = (start: string) => css.slice(css.indexOf(start), css.indexOf('\n}', css.indexOf(start)))
-    const fallbacks = (text: string, suffix: string) =>
-      Object.fromEntries([...text.matchAll(new RegExp(`--color-([\\w-]+):\\s*var\\(--business-grey-[\\w-]+${suffix},\\s*(#[0-9a-f]{6})\\)`, 'g'))].map((m) => [m[1], m[2]]))
-    const light = { ...fallbacks(block('@theme {'), ''), ground: /--color-ground: var\(--business-ground, var\(--business-grey-ground, (#[0-9a-f]{6})\)\)/.exec(css)?.[1] }
-    const dark = fallbacks(block(':root[data-theme="dark"]'), '-dark')
-    const expected = (greys: typeof LIGHT_GREYS) => Object.fromEntries(Object.entries(greys).filter(([, base]) => !['#ffffff', '#000000'].includes(base.hex)).map(([role, base]) => [role, base.hex]))
-    expect(light).toEqual(expected(LIGHT_GREYS))
-    expect(dark).toEqual(expected(DARK_GREYS))
+})
+
+describe('a look', () => {
+  const named = (pattern: RegExp) => new Set([...css.matchAll(pattern)].map((match) => match[1] as string))
+
+  it('gives every color, corner and font the stylesheet reads from it, in light', () => {
+    const light = new Set((looks.base?.light ?? []).map((token) => `${token.group}-${token.name}`))
+    expect([...named(/var\(--look-([\w-]+)\)/g)].filter((name) => !light.has(name))).toEqual([])
+  })
+
+  it('gives dark and high contrast only colors light also has', () => {
+    const light = new Set((looks.base?.light ?? []).map((token) => `${token.group}.${token.name}`))
+    for (const appearance of appearances) expect((looks.base?.[appearance] ?? []).filter((token) => !light.has(`${token.group}.${token.name}`))).toEqual([])
+  })
+
+  it('lets a business tint every grey the stylesheet reads, and no other', () => {
+    expect([...named(/var\(--business-grey-([\w-]+?)(?:-dark)?,/g)].filter((role) => !(neutralRoles as readonly string[]).includes(role))).toEqual([])
+  })
+
+  it('reads a color as Figma exports it, and refuses what the app cannot use', () => {
+    const tokens = readTokens(
+      {
+        color: { well: { $type: 'color', $value: { colorSpace: 'srgb', components: [0.93, 0.93, 0.95], alpha: 0.5, hex: '#EEEEF1' } } },
+        radius: { lg: { $type: 'dimension', $value: 8 }, xl: { $type: 'dimension', $value: { value: 0.75, unit: 'rem' } } },
+        font: { sans: { $type: 'fontFamily', $value: ['Inter', 'sans-serif'] } },
+      },
+      'test',
+    )
+    expect(tokens).toEqual([
+      { group: 'color', name: 'well', css: '#eeeef180' },
+      { group: 'radius', name: 'lg', css: '8px' },
+      { group: 'radius', name: 'xl', css: '0.75rem' },
+      { group: 'font', name: 'sans', css: '"Inter", sans-serif' },
+    ])
+    expect(() => readTokens({ spacing: { sm: { $value: 4 } } }, 'test')).toThrow(/unknown group "spacing"/)
+    expect(() => readTokens({ color: { Well: { $value: '#ffffff' } } }, 'test')).toThrow(/color.Well/)
+    expect(() => readTokens({ color: { well: { $value: 'red' } } }, 'test')).toThrow(/color.well/)
+  })
+
+  it('puts the base look on the page and any other under its name, each appearance in its own block', () => {
+    const one = [{ group: 'color', name: 'well', css: '#eeeef1' }]
+    expect(looksCss({ base: { light: one, dark: one }, cream: { light: one } })).toBe(
+      ':root {\n  --look-color-well: #eeeef1;\n}\n\n:root[data-theme="dark"] {\n  --look-color-well: #eeeef1;\n}\n\n:root[data-look="cream"] {\n  --look-color-well: #eeeef1;\n}\n',
+    )
   })
 })

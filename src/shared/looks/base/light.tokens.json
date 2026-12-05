@@ -1,0 +1,192 @@
+{
+  "color": {
+    "ink": {
+      "$type": "color",
+      "$value": "#1d1d1f"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#68686d"
+    },
+    "faint": {
+      "$type": "color",
+      "$value": "#68686d"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#e8e8ed"
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "#86868b"
+    },
+    "off": {
+      "$type": "color",
+      "$value": "#d2d2d7"
+    },
+    "line-strong": {
+      "$type": "color",
+      "$value": "#d2d2d7"
+    },
+    "ground": {
+      "$type": "color",
+      "$value": "#f5f5f7"
+    },
+    "well": {
+      "$type": "color",
+      "$value": "#eeeef1"
+    },
+    "tap": {
+      "$type": "color",
+      "$value": "#d2d2d7"
+    },
+    "chosen": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "card-line": {
+      "$type": "color",
+      "$value": "#e4e4e9"
+    },
+    "track": {
+      "$type": "color",
+      "$value": "#e8e8ed"
+    },
+    "thumb": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "key": {
+      "$type": "color",
+      "$value": "#e8e8ed"
+    },
+    "key-edge": {
+      "$type": "color",
+      "$value": "#00000000"
+    },
+    "pill": {
+      "$type": "color",
+      "$value": "#e8e8ed"
+    },
+    "brand": {
+      "$type": "color",
+      "$value": "#7c3aed"
+    },
+    "waiting": {
+      "$type": "color",
+      "$value": "#8a4b00"
+    },
+    "waiting-tint": {
+      "$type": "color",
+      "$value": "#fff3d6"
+    },
+    "ok": {
+      "$type": "color",
+      "$value": "#17663a"
+    },
+    "ok-tint": {
+      "$type": "color",
+      "$value": "#dff5e6"
+    },
+    "problem": {
+      "$type": "color",
+      "$value": "#b42318"
+    },
+    "problem-tint": {
+      "$type": "color",
+      "$value": "#fde8e6"
+    },
+    "on-problem": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "new": {
+      "$type": "color",
+      "$value": "#0b4f9e"
+    },
+    "new-tint": {
+      "$type": "color",
+      "$value": "#e0edfb"
+    },
+    "by-office": {
+      "$type": "color",
+      "$value": "#0f5f66"
+    },
+    "by-office-tint": {
+      "$type": "color",
+      "$value": "#d9f2f2"
+    },
+    "paper": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "paper-line": {
+      "$type": "color",
+      "$value": "#a1a1a1"
+    },
+    "paper-muted": {
+      "$type": "color",
+      "$value": "#525252"
+    },
+    "scrim": {
+      "$type": "color",
+      "$value": "#00000073"
+    },
+    "knob": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "on-person": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "sample-dark": {
+      "$type": "color",
+      "$value": "#1d1d1f"
+    },
+    "sample-dark-line": {
+      "$type": "color",
+      "$value": "#333336"
+    },
+    "sample-dark-text": {
+      "$type": "color",
+      "$value": "#a1a1a6"
+    },
+    "google-credit": {
+      "$type": "color",
+      "$value": "#5e5e5e"
+    }
+  },
+  "radius": {
+    "sm": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "12px"
+    }
+  },
+  "font": {
+    "sans": {
+      "$type": "fontFamily",
+      "$value": [
+        "-apple-system",
+        "BlinkMacSystemFont",
+        "Segoe UI",
+        "Roboto",
+        "Helvetica Neue",
+        "Arial",
+        "sans-serif"
+      ]
+    }
+  }
+}

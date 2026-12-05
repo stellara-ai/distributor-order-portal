@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { toOklch } from '@core/neutrals'
 
-import { barMark, brandVariables, businessBadge, neutralVariables, pageWordmark } from '../brand'
+import { barMark, brandClashes, brandVariables, businessBadge, neutralVariables, pageWordmark, styleVariables } from '../brand'
 
 describe("a business's brand on screen", () => {
   it('passes every color the business saved to the stylesheet, which adapts them to each appearance', () => {
@@ -143,13 +143,64 @@ describe("a business's greys", () => {
     expect(toOklch(greys['--business-grey-well'] as string).h).toBeCloseTo(toOklch('#f6f1e5').h, -1)
   })
 
-  it('lean toward the main color when the page is plain', () => {
-    const greys = neutralVariables({ primary: '#7c3aed', background: '#f5f5f5' })
-    expect(toOklch(greys['--business-grey-well'] as string).h).toBeCloseTo(toOklch('#7c3aed').h, -1)
+  it('lean toward the grey family the main color calls for when the page is plain, as Radix pairs them', () => {
+    const violet = neutralVariables({ primary: '#7c3aed', background: '#f5f5f5' })
+    expect(toOklch(violet['--business-grey-well'] as string).h).toBeCloseTo(305, -1)
+    const cyan = neutralVariables({ primary: '#00bbff', background: '#ffffff' })
+    // Near white, a grey this faint lands within a few degrees of its family's hue.
+    expect(Math.abs(toOklch(cyan['--business-grey-well'] as string).h - 255)).toBeLessThan(10)
+  })
+
+  it('follow the tone the business chose, or stay plain', () => {
+    expect(toOklch(neutralVariables({ primary: '#00bbff', neutral: 'warm' })['--business-grey-well'] as string).h).toBeCloseTo(80, -1)
+    expect(neutralVariables({ primary: '#00bbff', neutral: 'plain' })).toEqual({})
+    // An unknown tone is read as auto.
+    expect(neutralVariables({ primary: '#00bbff', neutral: 'loud' })).toEqual(neutralVariables({ primary: '#00bbff' }))
+  })
+
+  it('give cards the stronger line on a white page, so they still show', () => {
+    const white = neutralVariables({ primary: '#00bbff', background: '#ffffff', neutral: 'plain' })
+    expect(white['--business-grey-card-line']).toBeDefined()
+    expect(neutralVariables({ primary: '#521f12', background: '#f6f1e5' })['--business-grey-card-line']).not.toBe(white['--business-grey-card-line'])
   })
 
   it('stay the defaults without a brand color', () => {
     expect(neutralVariables(undefined)).toEqual({})
     expect(neutralVariables({ name: 'Mercado' })).toEqual({})
+  })
+})
+
+describe("a business's corners, font and press", () => {
+  it('keep the look’s own unless the business chose otherwise', () => {
+    expect(styleVariables(undefined)).toEqual({})
+    expect(styleVariables({ primary: '#7c3aed', shape: 'rounded', font: 'system' })).toEqual({})
+    expect(styleVariables({ shape: 'blobby', font: 'comic' })).toEqual({})
+  })
+
+  it('set every corner size for a shape, and the chosen font before the look’s', () => {
+    const style = styleVariables({ shape: 'round', font: 'nunito' })
+    expect(style['--business-radius-lg']).toBe('14px')
+    expect(style['--business-radius-sm']).toBe('6px')
+    expect(style['--business-font']).toBe('"Nunito Sans", var(--look-font-sans)')
+  })
+
+  it('lighten a very dark main color when pressed, where darker would not show', () => {
+    expect(styleVariables({ primary: '#0b1320' })['--business-press-toward']).toBe('white')
+    expect(styleVariables({ primary: '#7c3aed' })['--business-press-toward']).toBeUndefined()
+  })
+})
+
+describe('two colors that clash', () => {
+  it('are loud, about as light, and far apart in hue', () => {
+    expect(brandClashes({ primary: '#00bbff', bar: '#ff00d9' })).toBe(true)
+    expect(brandClashes({ primary: '#dc2626', bar: '#16a34a' })).toBe(true)
+  })
+
+  it('do not include a soft second color, a dark main color with a light one, near hues, or one alone', () => {
+    expect(brandClashes({ primary: '#00bbff', bar: '#f6f1e5' })).toBe(false)
+    expect(brandClashes({ primary: '#521f12', bar: '#f59e0b' })).toBe(false)
+    expect(brandClashes({ primary: '#2563eb', bar: '#0ea5e9' })).toBe(false)
+    expect(brandClashes({ primary: '#2563eb', bar: '#f97316' })).toBe(false)
+    expect(brandClashes({ primary: '#2563eb' })).toBe(false)
   })
 })

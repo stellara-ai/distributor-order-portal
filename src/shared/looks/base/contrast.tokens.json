@@ -1,0 +1,84 @@
+{
+  "color": {
+    "ink": {
+      "$type": "color",
+      "$value": "#000000"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#1a1d21"
+    },
+    "faint": {
+      "$type": "color",
+      "$value": "#1a1d21"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#62625d"
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "#5f5f5a"
+    },
+    "off": {
+      "$type": "color",
+      "$value": "#c9c7c1"
+    },
+    "track": {
+      "$type": "color",
+      "$value": "#edece8"
+    },
+    "thumb": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "line-strong": {
+      "$type": "color",
+      "$value": "#000000"
+    },
+    "ground": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "well": {
+      "$type": "color",
+      "$value": "#edece8"
+    },
+    "tap": {
+      "$type": "color",
+      "$value": "#d1cfc9"
+    },
+    "key": {
+      "$type": "color",
+      "$value": "#ffffff"
+    },
+    "key-edge": {
+      "$type": "color",
+      "$value": "#5f5f5a"
+    },
+    "pill": {
+      "$type": "color",
+      "$value": "#d1cfc9"
+    },
+    "waiting": {
+      "$type": "color",
+      "$value": "#5c3200"
+    },
+    "ok": {
+      "$type": "color",
+      "$value": "#0b4424"
+    },
+    "problem": {
+      "$type": "color",
+      "$value": "#8a130b"
+    },
+    "new": {
+      "$type": "color",
+      "$value": "#073570"
+    },
+    "by-office": {
+      "$type": "color",
+      "$value": "#0a4146"
+    }
+  }
+}

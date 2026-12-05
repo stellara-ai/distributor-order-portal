@@ -12,7 +12,9 @@ import * as z from 'zod'
 import { checkedAddress } from './address.ts'
 import { barStyles, bottomBars } from './barColors.ts'
 import { readableGround } from './contrast.ts'
+import { fonts, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
+import { neutralTones } from './neutrals.ts'
 import { type Channel } from './notifications.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
@@ -73,6 +75,12 @@ const specs = {
   'brand.bottomBar': { section: 'brand', schema: z.enum(bottomBars), default: 'neutral', levels: business, editors: office },
   /** The page's background in light appearance; dark and high contrast keep their own. Light enough for the page's text to read. */
   'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), levels: business, editors: office, clearable: true },
+  /** How the greys lean: toward the business's colors (auto), not at all, warm, or cool. */
+  'brand.neutral': { section: 'brand', schema: z.enum(neutralTones), default: 'auto', levels: business, editors: office },
+  /** The corners of buttons, cards and fields. */
+  'brand.shape': { section: 'brand', schema: z.enum(shapes), default: 'rounded', levels: business, editors: office },
+  /** The font: the phone's own, or one the app carries. */
+  'brand.font': { section: 'brand', schema: z.enum(fonts), default: 'system', levels: business, editors: office },
   'brand.logo': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
   'brand.logoDark': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
   'brand.wordmark': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },

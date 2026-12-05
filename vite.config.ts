@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 
 import { defineConfig, loadEnv, type Plugin } from 'vite'
@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 import { parseAppEnv } from './src/app/env.ts'
+import { appearances, type Appearance, type Look, looksCss, readTokens } from './src/shared/looks/tokens.ts'
 
 // Refuses to start the dev server or build when a setting is missing or wrong,
 // so a broken copy of the app is never served or deployed. Tests do not need the settings.
@@ -55,6 +56,41 @@ function legalSettings(mode: string): { business: string; email: string } {
   }
   return { business, email }
 }
+/**
+ * The looks (themes designed in Figma, `src/shared/looks/<look>/<appearance>.tokens.json`) as one style sheet,
+ * `virtual:looks.css`, rebuilt when a token file changes. A token the app cannot use fails the build.
+ */
+function looksStylesheet(): Plugin {
+  const id = 'virtual:looks.css'
+  const folder = new URL('./src/shared/looks/', import.meta.url)
+  const build = () => {
+    const looks: Record<string, Look> = {}
+    for (const look of readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)) {
+      for (const file of readdirSync(new URL(`${look}/`, folder))) {
+        const appearance = file.replace(/\.tokens\.json$/, '') as Appearance
+        if (!file.endsWith('.tokens.json') || !appearances.includes(appearance)) continue
+        const where = `src/shared/looks/${look}/${file}`
+        looks[look] = { ...looks[look], [appearance]: readTokens(JSON.parse(readFileSync(new URL(`${look}/${file}`, folder), 'utf8')), where) }
+      }
+    }
+    return looksCss(looks)
+  }
+  return {
+    name: 'looks-stylesheet',
+    resolveId: (source) => (source === id ? `\0${id}` : undefined),
+    load(resolvedId) {
+      if (resolvedId !== `\0${id}`) return undefined
+      for (const look of readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory())) this.addWatchFile(fileURLToPath(new URL(`${look.name}/`, folder)))
+      return build()
+    },
+    handleHotUpdate({ file, server }) {
+      if (!file.endsWith('.tokens.json')) return
+      const module = server.moduleGraph.getModuleById(`\0${id}`)
+      if (module) server.reloadModule(module)
+    },
+  }
+}
+
 function publishLegalPages(): Plugin {
   let settings: { business: string; email: string } | undefined
   return {
@@ -94,6 +130,15 @@ const installable = VitePWA({
   manifest: false,
   workbox: {
     globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
+    // A business's font comes when its brand asks for it, then stays for offline use; nobody downloads the others.
+    globIgnores: ['fonts/**'],
+    runtimeCaching: [
+      {
+        urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/fonts/'),
+        handler: 'CacheFirst',
+        options: { cacheName: 'brand-fonts', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [0, 200] } },
+      },
+    ],
     // Every screen is the one page; Bunny's own error page is not one of them.
     navigateFallback: '/index.html',
     // Public pages outside the app (the Terms and Privacy pages) open as themselves.
@@ -107,7 +152,7 @@ const installable = VitePWA({
 // https://vite.dev/config/
 export default defineConfig({
   define: { __APP_RELEASE__: JSON.stringify(release) },
-  plugins: [checkEnv(), vue(), tailwindcss(), installable, publishRelease(), publishLegalPages()],
+  plugins: [checkEnv(), looksStylesheet(), vue(), tailwindcss(), installable, publishRelease(), publishLegalPages()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

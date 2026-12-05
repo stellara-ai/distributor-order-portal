@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
+import { lookColors } from '@/shared/looks'
+
 // Class names the stylesheet defines itself must not start like a Tailwind utility.
 // `order-last` once did: Tailwind's own `order-last` moved the Last column to the end of every row.
 const tailwindPrefixes = [
@@ -24,13 +26,9 @@ describe('the stylesheet', () => {
 })
 
 describe('the colors of a control', () => {
-  const css = readFileSync(new URL('../../assets/main.css', import.meta.url), 'utf8')
-
-  /** A theme's colors: the light ones, with the theme's own over them. */
+  /** An appearance's colors: the base look's, light under the appearance's own (`src/shared/looks/base`). */
   function theme(name: 'light' | 'dark' | 'contrast') {
-    const block = (start: string) => css.slice(css.indexOf(start), css.indexOf('\n}', css.indexOf(start)))
-    const read = (text: string) => Object.fromEntries([...text.matchAll(/--color-([\w-]+):\s*(?:var\(--[\w-]+,\s*)?(#[0-9a-f]{6})/g)].map((m) => [m[1], m[2]]))
-    return { ...read(block('@theme {')), ...(name === 'light' ? {} : read(block(`:root[data-theme="${name}"]`))) }
+    return lookColors('base', name)
   }
 
   function luminance(hex: string) {

@@ -1,0 +1,116 @@
+{
+  "color": {
+    "ink": {
+      "$type": "color",
+      "$value": "#f5f5f7"
+    },
+    "muted": {
+      "$type": "color",
+      "$value": "#a1a1a6"
+    },
+    "faint": {
+      "$type": "color",
+      "$value": "#a1a1a6"
+    },
+    "line": {
+      "$type": "color",
+      "$value": "#333336"
+    },
+    "edge": {
+      "$type": "color",
+      "$value": "#86868b"
+    },
+    "off": {
+      "$type": "color",
+      "$value": "#424245"
+    },
+    "line-strong": {
+      "$type": "color",
+      "$value": "#424245"
+    },
+    "ground": {
+      "$type": "color",
+      "$value": "#000000"
+    },
+    "well": {
+      "$type": "color",
+      "$value": "#161617"
+    },
+    "tap": {
+      "$type": "color",
+      "$value": "#424245"
+    },
+    "chosen": {
+      "$type": "color",
+      "$value": "#1d1d1f"
+    },
+    "card-line": {
+      "$type": "color",
+      "$value": "#333336"
+    },
+    "track": {
+      "$type": "color",
+      "$value": "#161617"
+    },
+    "thumb": {
+      "$type": "color",
+      "$value": "#333336"
+    },
+    "key": {
+      "$type": "color",
+      "$value": "#333336"
+    },
+    "pill": {
+      "$type": "color",
+      "$value": "#333336"
+    },
+    "waiting": {
+      "$type": "color",
+      "$value": "#f6c46e"
+    },
+    "waiting-tint": {
+      "$type": "color",
+      "$value": "#33270f"
+    },
+    "ok": {
+      "$type": "color",
+      "$value": "#7fdc9d"
+    },
+    "ok-tint": {
+      "$type": "color",
+      "$value": "#11301e"
+    },
+    "problem": {
+      "$type": "color",
+      "$value": "#ff9b91"
+    },
+    "problem-tint": {
+      "$type": "color",
+      "$value": "#3a1613"
+    },
+    "on-problem": {
+      "$type": "color",
+      "$value": "#1d1d1f"
+    },
+    "new": {
+      "$type": "color",
+      "$value": "#8ec5ff"
+    },
+    "new-tint": {
+      "$type": "color",
+      "$value": "#10294a"
+    },
+    "by-office": {
+      "$type": "color",
+      "$value": "#7fdbe0"
+    },
+    "by-office-tint": {
+      "$type": "color",
+      "$value": "#0d3134"
+    },
+    "google-credit": {
+      "$type": "color",
+      "$value": "#ffffff"
+    }
+  }
+}

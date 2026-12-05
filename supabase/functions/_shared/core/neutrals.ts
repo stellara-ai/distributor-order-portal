@@ -1,9 +1,14 @@
 /**
- * The app's greys, leaning a little toward the business's own color (owner, 2026-12-05). A white
- * label never keeps fixed greys: on a cream page with brown bars, cool Apple greys look borrowed.
- * Each grey keeps the lightness the default theme gives it, so every step reads as before; it only
- * takes a faint share of the business's hue, at most a little chroma, as Material's dynamic color
- * and Radix's tinted scales do. Pure: worked out once per brand, handed to the stylesheet.
+ * The app's greys for a business (owner, 2026-12-05). A white label never keeps fixed greys: on a
+ * cream page with brown bars, cool greys look borrowed. As Radix pairs each accent with a grey
+ * family (slate with blue, sage with green, sand with orange and brown, mauve with purple and red,
+ * olive with lime), the business's greys lean, subtly, toward a family: the one its main color calls
+ * for ("auto"), or the one it chose (warm, cool), or none (plain). A business whose page has a color
+ * of its own takes that color's hue, so its greys match its page.
+ *
+ * Each grey keeps the lightness the look gives it, so every step reads as designed; it only takes a
+ * little chroma. Text stays readable on the page and a field's border visible, darkening a little
+ * where the tint would cost either. Pure: worked out once per brand, handed to the stylesheet.
  *
  * Measured in OKLCH, where equal steps of lightness look equal and a hue can be added without
  * changing how light a color looks.
@@ -12,80 +17,31 @@
 import { contrast, READABLE } from './contrast.ts'
 
 /** A grey's job on screen, as `src/assets/main.css` names it (`--color-<role>`). */
-export type NeutralRole =
-  | 'ink'
-  | 'muted'
-  | 'faint'
-  | 'line'
-  | 'edge'
-  | 'off'
-  | 'line-strong'
-  | 'ground'
-  | 'well'
-  | 'tap'
-  | 'chosen'
-  | 'card-line'
-  | 'track'
-  | 'thumb'
-  | 'key'
-  | 'pill'
+export const neutralRoles = ['ink', 'muted', 'faint', 'line', 'edge', 'off', 'line-strong', 'ground', 'well', 'tap', 'chosen', 'card-line', 'track', 'thumb', 'key', 'pill'] as const
+export type NeutralRole = (typeof neutralRoles)[number]
 
-/** What a role is: text (kept readable on the page), or a surface or line (kept a step from the page). */
-type Kind = 'text' | 'surface'
+/** Text, kept readable on the page; everything else is a surface or a line, kept a step from the page. */
+const TEXT = new Set<NeutralRole>(['ink', 'muted', 'faint', 'edge'])
 
-interface Base {
-  hex: string
-  kind: Kind
-}
+/** How a business's greys lean (`brand.neutral`): toward its colors, not at all, warm, or cool. */
+export const neutralTones = ['auto', 'plain', 'warm', 'cool'] as const
+export type NeutralTone = (typeof neutralTones)[number]
 
-/** The default greys in light appearance. Keep in step with `@theme` in `main.css`. */
-export const LIGHT_GREYS: Readonly<Record<NeutralRole, Base>> = {
-  ink: { hex: '#1d1d1f', kind: 'text' },
-  muted: { hex: '#68686d', kind: 'text' },
-  faint: { hex: '#68686d', kind: 'text' },
-  line: { hex: '#e8e8ed', kind: 'surface' },
-  edge: { hex: '#86868b', kind: 'text' },
-  off: { hex: '#d2d2d7', kind: 'surface' },
-  'line-strong': { hex: '#d2d2d7', kind: 'surface' },
-  ground: { hex: '#f5f5f7', kind: 'surface' },
-  well: { hex: '#eeeef1', kind: 'surface' },
-  tap: { hex: '#d2d2d7', kind: 'surface' },
-  chosen: { hex: '#ffffff', kind: 'surface' },
-  'card-line': { hex: '#e4e4e9', kind: 'surface' },
-  track: { hex: '#e8e8ed', kind: 'surface' },
-  thumb: { hex: '#ffffff', kind: 'surface' },
-  key: { hex: '#e8e8ed', kind: 'surface' },
-  pill: { hex: '#e8e8ed', kind: 'surface' },
-}
-
-/** The default greys in dark appearance. Keep in step with `:root[data-theme="dark"]` in `main.css`. */
-export const DARK_GREYS: Readonly<Record<NeutralRole, Base>> = {
-  ink: { hex: '#f5f5f7', kind: 'text' },
-  muted: { hex: '#a1a1a6', kind: 'text' },
-  faint: { hex: '#a1a1a6', kind: 'text' },
-  line: { hex: '#333336', kind: 'surface' },
-  edge: { hex: '#86868b', kind: 'text' },
-  off: { hex: '#424245', kind: 'surface' },
-  'line-strong': { hex: '#424245', kind: 'surface' },
-  ground: { hex: '#000000', kind: 'surface' },
-  well: { hex: '#161617', kind: 'surface' },
-  tap: { hex: '#424245', kind: 'surface' },
-  chosen: { hex: '#1d1d1f', kind: 'surface' },
-  'card-line': { hex: '#333336', kind: 'surface' },
-  track: { hex: '#161617', kind: 'surface' },
-  thumb: { hex: '#333336', kind: 'surface' },
-  key: { hex: '#333336', kind: 'surface' },
-  pill: { hex: '#333336', kind: 'surface' },
-}
+/** The grey families, by hue in OKLCH degrees, after Radix's: sand, olive, sage, slate, mauve. */
+const FAMILY = { sand: 80, olive: 120, sage: 160, slate: 255, mauve: 305 } as const
 
 /**
- * How much of the business's hue a grey may carry: subtle (owner, 2026-12-05). Text carries less,
- * so it stays plainly dark; the dark appearance's greys carry less again, as a little color shows
- * more on a near-black.
+ * How much of a hue a grey may carry: subtle (owner, 2026-12-05). Text carries less, so it stays
+ * plainly dark; the dark appearance's greys carry less again, as a little color shows more on a
+ * near-black.
  */
 const CHROMA = { light: { surface: 0.011, text: 0.006 }, dark: { surface: 0.007, text: 0.004 } } as const
-/** A grey never carries more than this share of the color it leans toward, so a nearly grey brand gives nearly plain greys. */
+/** A page color carries its hue into the greys only up to this share of its own chroma, so a nearly grey page gives nearly plain greys. */
 const SHARE = 0.6
+/** A page color with at least this much chroma sets the greys' hue in "auto". */
+const COLORED_PAGE = 0.01
+/** A main color with less chroma than this is a grey itself: "auto" leaves the greys plain. */
+const COLORED_BRAND = 0.04
 /** White cards and the black page of dark appearance stay pure: they are the paper, not a grey. */
 const PURE = new Set(['#ffffff', '#000000'])
 
@@ -137,33 +93,69 @@ export function fromOklch({ l: L, c, h }: Oklch): string {
   return `#${rgb.map((part) => part.toString(16).padStart(2, '0')).join('')}`
 }
 
+/** The grey family a color calls for, by its hue: as Radix pairs its accents with its greys. */
+export function familyHue(hue: number): number {
+  if (hue >= 35 && hue < 105) return FAMILY.sand
+  if (hue >= 105 && hue < 135) return FAMILY.olive
+  if (hue >= 135 && hue < 200) return FAMILY.sage
+  if (hue >= 200 && hue < 285) return FAMILY.slate
+  return FAMILY.mauve
+}
+
+/** Which way the greys lean: a hue, and the most chroma they may take from it. */
+export interface Lean {
+  hue: number
+  /** At most this much chroma; the appearance's own limit applies under it. */
+  most: number
+}
+
+/**
+ * Where a business's greys lean. Plain: nowhere. Warm and cool: sand and slate. Auto: the hue of the
+ * page the business colored, if it carries color; else the family its main color calls for; nowhere
+ * for a grey main color.
+ */
+export function leanOf(tone: NeutralTone, primary: string | undefined, page: string | undefined): Lean | undefined {
+  if (tone === 'plain') return undefined
+  if (tone === 'warm') return { hue: FAMILY.sand, most: 1 }
+  if (tone === 'cool') return { hue: FAMILY.slate, most: 1 }
+  if (page && HEX.test(page)) {
+    const { c, h } = toOklch(page)
+    if (c >= COLORED_PAGE) return { hue: h, most: c * SHARE }
+  }
+  if (primary && HEX.test(primary)) {
+    const { c, h } = toOklch(primary)
+    if (c >= COLORED_BRAND) return { hue: familyHue(h), most: 1 }
+  }
+  return undefined
+}
+
 /** One set of greys, in light or dark appearance. */
 export type Neutrals = Partial<Record<NeutralRole, string>>
 
 /**
- * The greys of one appearance leaning toward `seed`, the business's color. On a page the business
- * colored itself (`ground`, light appearance only), the surfaces and lines move with it, keeping the
- * step between them and the page the default theme has; text keeps its own lightness. Quiet text
- * stays readable on the page (4.5 to 1) and a field's border visible (3 to 1), darkening a little
- * where the tint would cost either. Without a seed nothing changes.
+ * The greys of one appearance, from the look's own (`base`), leaning as `lean` says. On a page the
+ * business colored itself (`page`, light appearance only), the surfaces and lines move with it,
+ * keeping the step between them and the page that the look has; text keeps its own lightness.
+ * Without a lean only those moves are made, and only where there is a page of the business's own.
  */
-export function tintedNeutrals(seed: string | undefined, appearance: 'light' | 'dark', ground?: string): Neutrals {
-  if (!seed || !HEX.test(seed)) return {}
-  const { c: seedChroma, h } = toOklch(seed)
-  const greys = appearance === 'light' ? LIGHT_GREYS : DARK_GREYS
-  const page = appearance === 'light' && ground && HEX.test(ground) ? ground.toLowerCase() : undefined
-  const shift = page ? toOklch(page).l - toOklch(greys.ground.hex).l : 0
+export function tintedNeutrals(lean: Lean | undefined, appearance: 'light' | 'dark', base: Partial<Record<string, string>>, page?: string): Neutrals {
+  const ground = appearance === 'light' && page && HEX.test(page) ? page.toLowerCase() : undefined
+  if (!lean && !ground) return {}
+  const lookGround = base.ground && HEX.test(base.ground) ? base.ground : undefined
+  const shift = ground && lookGround ? toOklch(ground).l - toOklch(lookGround).l : 0
 
   const tinted: Neutrals = {}
-  for (const [role, base] of Object.entries(greys) as [NeutralRole, Base][]) {
-    if (role === 'ground' && page) continue
-    if (PURE.has(base.hex)) continue
-    const { l } = toOklch(base.hex)
-    const c = Math.min(CHROMA[appearance][base.kind], seedChroma * SHARE)
-    tinted[role] = fromOklch({ l: base.kind === 'surface' ? l + shift : l, c, h })
+  for (const role of neutralRoles) {
+    const hex = base[role]
+    if (!hex || !HEX.test(hex) || PURE.has(hex.toLowerCase())) continue
+    if (role === 'ground' && ground) continue
+    const text = TEXT.has(role)
+    const own = toOklch(hex)
+    const c = lean ? Math.min(CHROMA[appearance][text ? 'text' : 'surface'], lean.most) : own.c
+    tinted[role] = fromOklch({ l: text ? own.l : own.l + shift, c, h: lean ? lean.hue : own.h })
   }
 
-  const on = page ?? tinted.ground ?? greys.ground.hex
+  const on = ground ?? tinted.ground ?? lookGround ?? '#ffffff'
   const readable = (role: NeutralRole, ratio: number) => {
     const hex = tinted[role]
     if (!hex) return
@@ -175,5 +167,14 @@ export function tintedNeutrals(seed: string | undefined, appearance: 'light' | '
   readable('muted', READABLE)
   readable('faint', READABLE)
   readable('edge', 3)
+  // On a page the business colored, each surface darker than the page keeps the step from it the
+  // look designed: near white, the same step in lightness shows less.
+  if (ground && lookGround) {
+    for (const role of neutralRoles) {
+      const own = base[role]
+      if (TEXT.has(role) || !own || !HEX.test(own) || toOklch(own).l >= toOklch(lookGround).l) continue
+      readable(role, contrast(own, lookGround))
+    }
+  }
   return tinted
 }

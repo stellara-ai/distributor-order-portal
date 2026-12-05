@@ -14,7 +14,7 @@ import { rowsOf, savedBy } from './orderTables.ts'
 
 const staffRows = z.array(z.object({ id: z.string(), roles: z.object({ permissions: z.array(z.string()) }) }))
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), barStyle: z.string().optional(), barColor: z.string().optional(), bottomBar: z.string().optional(), background: z.string().optional(), logoPath: z.string().optional(), logoDarkPath: z.string().optional(), wordmarkPath: z.string().optional(), wordmarkDarkPath: z.string().optional(), iconPath: z.string().optional(), appName: z.string().optional(), productPhotos: z.boolean().optional() }).catch({})
+const branding = z.object({ primary: z.string().optional(), bar: z.string().optional(), barStyle: z.string().optional(), barColor: z.string().optional(), bottomBar: z.string().optional(), neutral: z.string().optional(), shape: z.string().optional(), font: z.string().optional(), background: z.string().optional(), logoPath: z.string().optional(), logoDarkPath: z.string().optional(), wordmarkPath: z.string().optional(), wordmarkDarkPath: z.string().optional(), iconPath: z.string().optional(), appName: z.string().optional(), productPhotos: z.boolean().optional() }).catch({})
 const businessRow = z.object({
   name: z.string(),
   address: z.array(z.string()),
@@ -62,6 +62,9 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'brand.barStyle': row.branding.barStyle,
     'brand.barColor': row.branding.barColor,
     'brand.bottomBar': row.branding.bottomBar,
+    'brand.neutral': row.branding.neutral,
+    'brand.shape': row.branding.shape,
+    'brand.font': row.branding.font,
     'brand.background': row.branding.background,
     'brand.logo': row.branding.logoPath,
     'brand.logoDark': row.branding.logoDarkPath,

@@ -26,6 +26,12 @@ export interface BusinessBrand {
   onBarDark?: string
   /** The page's background in light appearance. */
   background?: string
+  /** How the greys lean: toward the business's colors (auto, the default), not at all, warm or cool. */
+  neutral?: string
+  /** Corners: square, rounded (the look's own, the default) or round. */
+  shape?: string
+  /** The font: the phone's own (the default) or one the app carries. */
+  font?: string
   /** A small photo beside each product; off only when the business turns it off. */
   productPhotos?: boolean
   /** Addresses of the business's images for the top bar: the app icon on phones, the wordmark (for light and for dark bars) on a desk. */
@@ -40,7 +46,10 @@ export interface BarMark {
 
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
-import { toOklch, tintedNeutrals } from '@core/neutrals'
+import { colorsClash, fontFamilies, fonts, pressToward, shapeRadii, shapes } from '@core/brandStyle'
+import { leanOf, neutralRoles, type NeutralTone, neutralTones, tintedNeutrals, toOklch } from '@core/neutrals'
+
+import { lookColors } from '@/shared/looks'
 
 import type { Theme } from './appearance'
 
@@ -115,30 +124,59 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
   return variables
 }
 
-/** A page color with at least this much chroma sets the greys' hue; a near-grey page leaves it to the main color. */
-const COLORED_PAGE = 0.01
+/** A page at least this light is white to the eye: cards on it need an edge to show. */
+const WHITE_PAGE = 0.985
 
 /**
- * The greys a brand sets (owner, 2026-12-05): the default greys, leaning a little toward the
- * business's page color when it has a colored one, else toward its main color, in light and in
- * dark appearance. High contrast keeps its plain greys. Nothing without a brand color.
+ * The greys a brand sets (owner, 2026-12-05): the look's greys, leaning as the business's neutral
+ * tone says (`@core/neutrals`), in light and in dark appearance. On a page the business colored, the
+ * surfaces move with it; on a white page, cards take the stronger line so they still show. High
+ * contrast keeps its plain greys.
  */
 export function neutralVariables(brand: BusinessBrand | undefined): Record<string, string> {
   const background = valid(brand?.background)
-  const ground = background && readableGround(background) ? background : undefined
-  const seed = ground && toOklch(ground).c >= COLORED_PAGE ? ground : valid(brand?.primary)
+  const page = background && readableGround(background) ? background : undefined
+  const tone: NeutralTone = (neutralTones as readonly string[]).includes(brand?.neutral ?? '') ? (brand?.neutral as NeutralTone) : 'auto'
+  const lean = leanOf(tone, valid(brand?.primary), page)
+  const light = lookColors('base', 'light')
   const variables: Record<string, string> = {}
-  for (const [role, hex] of Object.entries(tintedNeutrals(seed, 'light', ground))) variables[`--business-grey-${role}`] = hex
-  for (const [role, hex] of Object.entries(tintedNeutrals(seed, 'dark'))) variables[`--business-grey-${role}-dark`] = hex
+  const greys = tintedNeutrals(lean, 'light', light, page)
+  for (const [role, hex] of Object.entries(greys)) variables[`--business-grey-${role}`] = hex
+  for (const [role, hex] of Object.entries(tintedNeutrals(lean, 'dark', lookColors('base', 'dark')))) variables[`--business-grey-${role}-dark`] = hex
+  const ground = page ?? greys.ground ?? light.ground
+  const strong = greys['line-strong'] ?? light['line-strong']
+  if (ground && strong && toOklch(ground).l >= WHITE_PAGE) variables['--business-grey-card-line'] = strong
   return variables
 }
 
+/**
+ * The rest of the look a brand sets: its corners, its font, and which way its main color goes when
+ * hovered or pressed (darker, or lighter for a very dark color). Each is left out for the look's own.
+ */
+export function styleVariables(brand: BusinessBrand | undefined): Record<string, string> {
+  const variables: Record<string, string> = {}
+  const shape = (shapes as readonly string[]).includes(brand?.shape ?? '') ? (brand?.shape as (typeof shapes)[number]) : 'rounded'
+  if (shape !== 'rounded') for (const [size, value] of Object.entries(shapeRadii[shape])) variables[`--business-radius-${size}`] = value
+  const font = (fonts as readonly string[]).includes(brand?.font ?? '') ? (brand?.font as (typeof fonts)[number]) : 'system'
+  if (font !== 'system') variables['--business-font'] = `"${fontFamilies[font]}", var(--look-font-sans)`
+  const primary = valid(brand?.primary)
+  if (primary && pressToward(primary) === 'white') variables['--business-press-toward'] = 'white'
+  return variables
+}
+
+/** Whether a brand's main and second colors fight for attention: said on the brand screen, with a way out. */
+export function brandClashes(brand: Pick<BusinessBrand, 'primary' | 'bar'> | undefined): boolean {
+  return colorsClash(valid(brand?.primary), valid(brand?.bar))
+}
+
 /** Every grey a brand may set, light and dark. */
-const greyVariables = (['ink', 'muted', 'faint', 'line', 'edge', 'off', 'line-strong', 'ground', 'well', 'tap', 'chosen', 'card-line', 'track', 'thumb', 'key', 'pill'] as const).flatMap((role) => [`--business-grey-${role}`, `--business-grey-${role}-dark`])
+const greyVariables = neutralRoles.flatMap((role) => [`--business-grey-${role}`, `--business-grey-${role}-dark`])
+const styleNames = ['--business-radius-sm', '--business-radius-md', '--business-radius-lg', '--business-radius-xl', '--business-font', '--business-press-toward']
 
 /** Every variable a brand may set, so a new brand replaces all of an earlier one's. */
 const allVariables = [
   ...greyVariables,
+  ...styleNames,
   ...fields.map(([, name]) => name),
   '--business-text',
   '--business-bar',
@@ -163,7 +201,7 @@ const allVariables = [
 export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
   for (const name of allVariables) root.style.removeProperty(name)
-  for (const [name, value] of Object.entries({ ...brandVariables(brand), ...neutralVariables(brand) })) root.style.setProperty(name, value)
+  for (const [name, value] of Object.entries({ ...brandVariables(brand), ...neutralVariables(brand), ...styleVariables(brand) })) root.style.setProperty(name, value)
   matchStatusBar()
 }
 

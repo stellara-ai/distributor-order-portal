@@ -13,3 +13,6 @@ interface ImportMeta {
 
 /** This build's release number, from app-release.json (vite.config.ts). */
 declare const __APP_RELEASE__: number
+
+// The looks (themes designed in Figma) as CSS variables, built from `src/shared/looks/*/*.tokens.json`.
+declare module 'virtual:looks.css'
