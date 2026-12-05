@@ -91,7 +91,7 @@ function choose(tool: BarTool) {
     <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="[icon, { 'ui-bar-arrive': arriving }]" :aria-label="tool.label" :data-word="tool.word">
       <AppIcon :name="tool.icon" :size="22" />
     </a>
-    <button v-else type="button" :class="[icon, { 'text-problem': tool.final, 'ui-bar-arrive': arriving }]" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
+    <button v-else type="button" :class="[icon, { 'text-(--brand-red-on-bar)': tool.final, 'ui-bar-arrive': arriving }]" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
       <AppIcon :name="tool.icon" :size="22" />
       <span
         v-if="tool.badge"

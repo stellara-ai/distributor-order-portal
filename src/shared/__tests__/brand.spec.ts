@@ -59,6 +59,13 @@ describe("a business's brand on screen", () => {
     expect(brandVariables({ barStyle: 'custom', barColor: '#2563eb', bottomBar: 'same' })).toMatchObject({ '--business-bottom-bar': '#2563eb', '--business-on-bottom-bar': '#ffffff' })
   })
 
+  it('shows Cancel and Void in red on a bar red shows on, and in the bar’s own text color on one it does not', () => {
+    const red = brandVariables({ barStyle: 'custom', barColor: '#c0262d', bottomBar: 'same' })
+    expect(red).toMatchObject({ '--business-red-on-bar': '#ffffff', '--business-red-on-bottom-bar': '#ffffff' })
+    const light = brandVariables({ barStyle: 'custom', barColor: '#f4f4f5', bottomBar: 'same' })
+    expect([light['--business-red-on-bar'], light['--business-red-on-bottom-bar']]).toEqual([undefined, undefined])
+  })
+
   it('makes the bar’s color the second color, for tabs and links, where it shows on a light page', () => {
     expect(brandVariables({ bar: '#0b6e4f' })).toMatchObject({ '--business-secondary': '#0b6e4f', '--business-on-secondary': '#ffffff', '--business-secondary-text': '#0b6e4f' })
     expect(brandVariables({ bar: '#ffffff' })['--business-secondary']).toBeUndefined()

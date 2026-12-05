@@ -48,6 +48,10 @@ const HEX = /^#[0-9a-f]{6}$/i
 const PROBLEM = '#b42318'
 /** A count's fill shows against the bar from 3 to 1; below that it is ringed in the bar's text color. */
 const BADGE_SHOWS = 3
+/** The problem red in dark appearance. Keep in step with `main.css`. */
+const PROBLEM_DARK = '#ff9b91'
+/** A red icon (Cancel, Void) shows against the bar from 3 to 1; below that it takes the bar's text color. */
+const RED_SHOWS = 3
 
 const fields: [keyof BusinessBrand, string][] = [
   ['primary', '--business-primary'],
@@ -81,17 +85,21 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
     const onTop = valid(brand?.onBar) ?? textOn(top)
     variables['--business-bar'] = top
     variables['--business-on-bar'] = onTop
+    if (contrast(PROBLEM, top) < RED_SHOWS) variables['--business-red-on-bar'] = onTop
     const dark = valid(brand?.barDark)
     if (dark) {
       variables['--business-bar-dark'] = dark
       variables['--business-on-bar-dark'] = valid(brand?.onBarDark) ?? textOn(dark)
+      if (contrast(PROBLEM_DARK, dark) < RED_SHOWS) variables['--business-red-on-bar-dark'] = variables['--business-on-bar-dark']
     }
     if (bottom) {
       variables['--business-bottom-bar'] = bottom
       variables['--business-on-bottom-bar'] = onTop
+      if (variables['--business-red-on-bar']) variables['--business-red-on-bottom-bar'] = onTop
       if (dark) {
         variables['--business-bottom-bar-dark'] = dark
         variables['--business-on-bottom-bar-dark'] = variables['--business-on-bar-dark'] ?? textOn(dark)
+        if (variables['--business-red-on-bar-dark']) variables['--business-red-on-bottom-bar-dark'] = variables['--business-on-bottom-bar-dark']
       }
     }
     if ([PROBLEM, primary ?? BASE_PRIMARY].some((fill) => contrast(fill, top) < BADGE_SHOWS)) variables['--business-bar-badge-ring'] = onTop
@@ -119,6 +127,10 @@ const allVariables = [
   '--business-bottom-bar-dark',
   '--business-on-bottom-bar-dark',
   '--business-bar-badge-ring',
+  '--business-red-on-bar',
+  '--business-red-on-bar-dark',
+  '--business-red-on-bottom-bar',
+  '--business-red-on-bottom-bar-dark',
   '--business-secondary',
   '--business-on-secondary',
   '--business-secondary-text',

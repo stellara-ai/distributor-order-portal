@@ -23,6 +23,9 @@
   /* The bottom toolbar on a phone: the page's own ground unless the business makes it the same as the top bar. */
   --brand-bottom-bar: var(--business-bottom-bar, var(--color-ground));
   --brand-on-bottom-bar: var(--business-on-bottom-bar, var(--color-ink));
+  /* What cannot be undone (Cancel, Void) on a bar: red, unless red would not show on the business's bar. */
+  --brand-red-on-bar: var(--business-red-on-bar, var(--color-problem));
+  --brand-red-on-bottom-bar: var(--business-red-on-bottom-bar, var(--color-problem));
   /* The second color: a chosen tab and links. The main color until the business sets one that shows on a light page. */
   --brand-secondary: var(--business-secondary, var(--brand-action));
   --brand-on-secondary: var(--business-on-secondary, var(--brand-contrast));
@@ -190,6 +193,8 @@
   --brand-on-bar: var(--business-on-bar-dark, var(--color-ink));
   --brand-bottom-bar: var(--business-bottom-bar-dark, var(--color-ground));
   --brand-on-bottom-bar: var(--business-on-bottom-bar-dark, var(--color-ink));
+  --brand-red-on-bar: var(--business-red-on-bar-dark, var(--color-problem));
+  --brand-red-on-bottom-bar: var(--business-red-on-bottom-bar-dark, var(--color-problem));
 }
 
 :root[data-theme="contrast"] {
@@ -916,6 +921,7 @@ dialog[open].ui-menu-dropdown {
   .ui-bottom-toolbar {
     --brand-bar: var(--brand-bottom-bar);
     --brand-on-bar: var(--brand-on-bottom-bar);
+    --brand-red-on-bar: var(--brand-red-on-bottom-bar);
     background: var(--brand-bar);
     color: var(--brand-on-bar);
   }
