@@ -13,8 +13,14 @@ const row = z
     email_from_address: z.string().nullable(),
     email_from_name: z.string().nullable(),
     reply_to: z.string().nullable(),
-    // Votel's settings; only the email route is read here, and anything but 'workflow' is the API.
-    provider_settings: z.object({ email_route: z.enum(['api', 'workflow']).catch('api') }).catch({ email_route: 'api' }),
+    // Votel's settings; only the email's are read here: the way tried first (unknown: the usual
+    // order) and the sending address's channel, which Votel's send needs.
+    provider_settings: z
+      .object({
+        email_route: z.enum(['messaging', 'workflow', 'api']).optional().catch(undefined),
+        email_channel_id: z.uuid().optional().catch(undefined),
+      })
+      .catch({}),
   })
   .nullable()
 
@@ -40,6 +46,7 @@ export async function loadBusinessEmail(asServer: SupabaseClient, businessId: st
     fromName: own?.email_from_name,
     replyTo: own?.reply_to,
     route: own?.provider_settings.email_route,
+    channelId: own?.provider_settings.email_channel_id,
     workflowUrl,
   }
 }

@@ -118,87 +118,118 @@ describe('each business sends with its own settings', () => {
   })
 })
 
-describe('the route each business chooses, and the fallback', () => {
+describe('the ways each business sends by, and the fallback', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   const hook = 'https://hooks.example.com/w/1'
+  const channelId = '0b6c7a52-3d1e-4f6a-9c1b-2a7e5d8f9a10'
   const env = (name: string) => secrets[name]
-  /** Answers by address: the API and the workflow each with its own status. */
-  function answers(api: number, workflow: number) {
-    const send = vi.fn<typeof fetch>().mockImplementation(async (url) => new Response(null, { status: String(url) === hook ? workflow : api }))
+  const routeOf = (url: unknown) => (String(url) === hook ? 'workflow' : String(url).endsWith('/api/messaging/send') ? 'messaging' : 'api')
+  /** Answers by way: each with its own status. */
+  function answers(status: Partial<Record<'messaging' | 'workflow' | 'api', number>>) {
+    const send = vi.fn<typeof fetch>().mockImplementation(async (url) => new Response(null, { status: status[routeOf(url)] ?? 200 }))
     vi.stubGlobal('fetch', send)
     return send
   }
-  const urls = (send: ReturnType<typeof answers>) => send.mock.calls.map(([url]) => (String(url) === hook ? 'workflow' : 'api'))
+  const routes = (send: ReturnType<typeof answers>) => send.mock.calls.map(([url]) => routeOf(url))
+  const everyWay = { channelId, workflowUrl: hook }
 
-  it('sends through the API when the business has not chosen', async () => {
-    const send = answers(200, 200)
-    await businessEmailSender({ workflowUrl: hook }, env).sendSignInCode('ana@example.com', '1')
-    expect(urls(send)).toEqual(['api'])
+  it('sends by Votel\'s send first when the business has not chosen, then the workflow, then the test send', async () => {
+    const send = answers({ messaging: 422, workflow: 404 })
+    await businessEmailSender(everyWay, env).sendSignInCode('ana@example.com', '1')
+    expect(routes(send)).toEqual(['messaging', 'workflow', 'api'])
   })
 
-  it('sends through the workflow when chosen, the email built whole, at the top level and under payload', async () => {
-    const send = answers(200, 200)
-    await businessEmailSender({ route: 'workflow', workflowUrl: hook }, env).sendDocument('printer@example.com', { subject: '42', fileName: 'invoice-42.pdf', url: 'https://files/42.pdf' })
-    expect(urls(send)).toEqual(['workflow'])
+  it('marks a sign-in code as one, anything else as transactional, with the business\'s channel and sender', async () => {
+    const send = answers({})
+    const sender = businessEmailSender(everyWay, env)
+    await sender.sendSignInCode('ana@example.com', '123456')
+    await sender.sendNotification('ana@example.com', { title: 'Delivered', body: 'Order 1001', open: 'Open', why: 'You ordered it' })
+    const [code, notice] = send.mock.calls.map(([, request]) => JSON.parse(String(request?.body)))
+    expect(code).toMatchObject({ sender_type: 'email', sender_identifier: channelId, message_type: 'otp', message_data: { recipient: 'ana@example.com', sender: 'orders@example.com', sender_name: 'Orders' } })
+    expect(code.message_data.html_content).toContain('123456')
+    expect(code.message_data.content).toContain('123456')
+    expect(code.message_data.content).not.toMatch(/<|via:/)
+    expect(notice.message_type).toBe('transactional')
+    expect(send.mock.calls[0]?.[1]?.headers).toMatchObject({ 'X-API-Key': 'the-key' })
+  })
+
+  it('passes over Votel\'s send, without a word, for an email with a document', async () => {
+    const send = answers({})
+    const heard = vi.fn()
+    await businessEmailSender(everyWay, env, heard).sendDocument('printer@example.com', { subject: '42', fileName: 'invoice-42.pdf', url: 'https://files/42.pdf' })
+    expect(routes(send)).toEqual(['workflow'])
+    expect(heard).not.toHaveBeenCalled()
+  })
+
+  it('sends by the workflow when chosen, the email built whole, at the top level and under payload', async () => {
+    const send = answers({})
+    await businessEmailSender({ ...everyWay, route: 'workflow' }, env).sendDocument('printer@example.com', { subject: '42', fileName: 'invoice-42.pdf', url: 'https://files/42.pdf' })
+    expect(routes(send)).toEqual(['workflow'])
     const body = JSON.parse(String(send.mock.calls[0]?.[1]?.body))
     const fields = { email: 'printer@example.com', subject: '42', attachment_url: 'https://files/42.pdf', attachment_name: 'invoice-42.pdf' }
     expect(body).toMatchObject({ ...fields, payload: fields })
     expect(send.mock.calls[0]?.[1]?.headers).not.toHaveProperty('X-API-Key')
   })
 
-  it.each([404, 405, 410])('turns to the other way when the chosen one is gone (%i), and says so', async (status) => {
-    const send = answers(status, 200)
-    const heard = vi.fn()
-    await businessEmailSender({ workflowUrl: hook }, env, heard).sendSignInCode('ana@example.com', '1')
-    expect(urls(send)).toEqual(['api', 'workflow'])
-    expect(heard).toHaveBeenCalledWith(expect.stringContaining(String(status)))
-
-    const back = answers(200, status)
-    await businessEmailSender({ route: 'workflow', workflowUrl: hook }, env).sendSignInCode('ana@example.com', '1')
-    expect(urls(back)).toEqual(['workflow', 'api'])
+  it('keeps the test send first for a business that chose it, the others after', async () => {
+    const send = answers({ api: 410, messaging: 410 })
+    await businessEmailSender({ ...everyWay, route: 'api' }, env).sendSignInCode('ana@example.com', '1')
+    expect(routes(send)).toEqual(['api', 'messaging', 'workflow'])
   })
 
-  it.each([500, 502, 429, 401])('never sends twice when the chosen way may have sent (%i)', async (status) => {
-    const send = answers(status, 200)
-    await expect(businessEmailSender({ workflowUrl: hook }, env).sendSignInCode('ana@example.com', '1')).rejects.toBeInstanceOf(EmailSendError)
-    expect(urls(send)).toEqual(['api'])
+  it.each([400, 401, 403, 404, 405, 410, 422, 429])('turns to the next way when one refused the email (%i), and says so', async (status) => {
+    const send = answers({ messaging: status })
+    const heard = vi.fn()
+    await businessEmailSender(everyWay, env, heard).sendSignInCode('ana@example.com', '1')
+    expect(routes(send)).toEqual(['messaging', 'workflow'])
+    expect(heard).toHaveBeenCalledWith(expect.stringContaining(String(status)))
+  })
+
+  it.each([500, 502, 503, 504])('never sends twice when a way may have sent (%i)', async (status) => {
+    const send = answers({ messaging: status })
+    await expect(businessEmailSender(everyWay, env).sendSignInCode('ana@example.com', '1')).rejects.toBeInstanceOf(EmailSendError)
+    expect(routes(send)).toEqual(['messaging'])
   })
 
   it('never sends twice after a timeout or a lost connection', async () => {
     const send = vi.fn<typeof fetch>().mockRejectedValue(new Error('timeout'))
     vi.stubGlobal('fetch', send)
-    await expect(businessEmailSender({ workflowUrl: hook }, env).sendSignInCode('ana@example.com', '1')).rejects.toBeInstanceOf(EmailSendError)
+    await expect(businessEmailSender(everyWay, env).sendSignInCode('ana@example.com', '1')).rejects.toBeInstanceOf(EmailSendError)
     expect(send).toHaveBeenCalledTimes(1)
   })
 
-  it('fails as before when the chosen way is gone and there is no other', async () => {
-    const send = answers(404, 200)
-    await expect(businessEmailSender({}, env).sendSignInCode('ana@example.com', '1')).rejects.toMatchObject({ routeGone: true })
-    expect(urls(send)).toEqual(['api'])
+  it('fails, saying nothing was sent, when the last way refused too', async () => {
+    const send = answers({ api: 404 })
+    await expect(businessEmailSender({}, env).sendSignInCode('ana@example.com', '1')).rejects.toMatchObject({ notSent: true })
+    expect(routes(send)).toEqual(['api'])
   })
 
-  it('uses the API, and says so, when the workflow is chosen but its address is missing', async () => {
-    const send = answers(200, 200)
+  it('leaves out a way not set up, and says so when it was the one chosen', async () => {
+    const send = answers({})
     const heard = vi.fn()
-    await businessEmailSender({ route: 'workflow' }, env, heard).sendSignInCode('ana@example.com', '1')
-    expect(urls(send)).toEqual(['api'])
+    await businessEmailSender({ route: 'messaging' }, env, heard).sendSignInCode('ana@example.com', '1')
+    expect(routes(send)).toEqual(['api'])
     expect(heard).toHaveBeenCalledOnce()
+    const quiet = vi.fn()
+    businessEmailSender({}, env, quiet)
+    expect(quiet).not.toHaveBeenCalled()
   })
 
   it('marks each email, out of sight, with the way it actually went', async () => {
-    const send = answers(404, 200)
-    await businessEmailSender({ workflowUrl: hook }, env).sendSignInCode('ana@example.com', '1')
-    const [tried, sent] = send.mock.calls.map(([, request]) => JSON.parse(String(request?.body)))
-    expect(tried.content).toMatch(/<!-- via: api -->$/)
-    expect(sent.html).toMatch(/<!-- via: workflow -->$/)
-    expect(sent.html).not.toContain('via: api')
+    const send = answers({ messaging: 404, workflow: 404 })
+    await businessEmailSender(everyWay, env).sendSignInCode('ana@example.com', '1')
+    const [first, second, sent] = send.mock.calls.map(([, request]) => JSON.parse(String(request?.body)))
+    expect(first.message_data.html_content).toMatch(/<!-- via: messaging -->$/)
+    expect(second.html).toMatch(/<!-- via: workflow -->$/)
+    expect(sent.content).toMatch(/<!-- via: api -->$/)
+    expect(sent.content).not.toContain('via: messaging')
   })
 
-  it('tells which business went the other way', async () => {
-    answers(410, 200)
+  it('tells which business went another way', async () => {
+    answers({ messaging: 410 })
     const heard = vi.fn()
-    const senders = createBusinessEmailSenders(async () => ({ workflowUrl: hook }), env, Date.now, heard)
+    const senders = createBusinessEmailSenders(async () => everyWay, env, Date.now, heard)
     await (await senders.forBusiness('a')).sendSignInCode('ana@example.com', '1')
     expect(heard).toHaveBeenCalledWith('a', expect.stringContaining('410'))
   })
