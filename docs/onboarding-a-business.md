@@ -74,12 +74,10 @@ LAMO: done; account `7d0a8255…` (shown as Olga Martinez). Wallet: **needs fund
    sends by Votel's `/api/messaging/send` first, with the workflow and the test send behind it. Check
    with one sign-in code to a test address: it arrives formatted and shows in Votel's message log.
    LAMO: done 2026-12-04, attachments checked with a print to the Test Printer.
-4. **A click-tracking domain of the business's own.** Votel rewrites every link in an email through
-   its tracking address; without this the links show Stellara's host. In the sub-account:
-   `add_tracking_domain` `click.<domain>` (Click Tracking > Domains), then at the registrar a CNAME,
-   Name `click`, value `iclickgo.com`, and `verify_tracking_domain` until it reads verified. Then
-   check a notice's button: it should start with `click.<domain>`. LAMO: added 2026-12-04, CNAME
-   entered at GoDaddy the same night (Domain → DNS → Add New Record, CNAME, `click`, `iclickgo.com`).
+4. **Links in email go through Votel's tracking host** (`app.stellarasystems.com/e/c/…`), whatever the
+   business does. A click-tracking domain (`click.<domain>`, CNAME to `iclickgo.com`) was tried for
+   LAMO on 2026-12-04 and changes only Votel's campaign short links, not email links: skip it for
+   this. Open with Votel support (2026-12-04): turning tracking off for transactional email.
 
 **The portal's address**
 
