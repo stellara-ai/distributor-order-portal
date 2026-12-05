@@ -78,9 +78,6 @@ function judge(response: Response, what: string): void {
   throw new EmailSendError(`${what} did not take the email (status ${response.status}).${keyHint}`, { notSent: refused })
 }
 
-/** The words of an email without its markup, for a provider that wants a plain version too. */
-const plainOf = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
-
 /**
  * Votel's production send. `sender_identifier` is the business's email channel (its sending
  * address in Votel). Its reference names no attachments, so this way does not take documents
@@ -99,7 +96,9 @@ export function messagingWay(config: VotelConfig, channelId: string): Way {
           sender_type: 'email',
           sender_identifier: channelId,
           message_type: kind,
-          message_data: { recipient: to, subject, content: plainOf(content), html_content: html, sender: config.fromEmail, sender_name: config.fromName },
+          // Votel sends `content` as the email and ignores `html_content` beside it (2026-12-04), so the
+          // built HTML goes in both.
+          message_data: { recipient: to, subject, content: html, html_content: html, sender: config.fromEmail, sender_name: config.fromName },
         }),
       }, timeout)
       judge(response, 'Votel\'s send')

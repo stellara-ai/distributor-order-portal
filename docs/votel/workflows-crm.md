@@ -65,6 +65,14 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 - `POST /api/emails/test` takes `attachments`: an array of objects, each with a link Votel fetches. The format is not in the API reference. Objects with `url`, `filename`, `name` and `content_type` arrived attached under their file name; which keys it reads was not separated.
 - The link was a signed one, good for 15 minutes, to a private file.
 
+**Votel's production send for transactional email (verified 2026-12-04)**
+
+- Votel support named `POST /api/messaging/send` (or the template send) as the production route for transactional email; `/api/emails/test` is for testing. Each transactional email is billed at $0.002 (Settings > Billing > Usage); the log showed $0.00 for the first.
+- Body: `sender_type` `email`; `sender_identifier` the sending address's channel id (`list_channels`); `message_type` one of `transactional`, `marketing`, `notification`, `alert`, `otp`; `message_data` with `recipient`, `subject`, `content`, `html_content`, `sender`, `sender_name`. `priority` is an integer 1 to 5 in the schema; which is high is not stated.
+- Votel sends `content` as the email and ignores `html_content` beside it: the first test arrived as bare text. With the built HTML in `content` it arrived formatted.
+- Sent with `message_type` `otp` to a contact opted out of marketing email (`marketing_email`): delivered, from the business's own sender, in the same minute, and listed in the message log (provider Mailgun).
+- The reference names no attachments and no reply-to. UNVERIFIED: whether `attachments`, as on the test send, works here.
+
 **Email routes compared (verified 2026-12-03)**
 
 - `POST /api/emails/send` fills `variables` only in an unchanged built-in (system) template, and only when nested as the template expects (`{"auth": {"verification_code": "…"}}`). A custom template, or a built-in one whose subject or body was edited, comes out with every variable blank. `POST /api/email-templates/{template_key}/reset` restores an edited built-in template. These sends appear in the message log.
@@ -83,9 +91,9 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 
 - How the send endpoint chooses the sender when the template does not set one.
 - Whether the recipient must already exist as a contact.
-- Whether a contact who unsubscribed from marketing still receives API-sent email. If not, Votel cannot be used for sign-in codes.
+- Whether a contact who unsubscribed from marketing still receives email sent by the workflow route. (The production send delivers to one, 2026-12-04.)
 - Time from API call to delivery (about 7 seconds once for `/api/emails/test`; under a minute for the webhook workflow, 2026-12-03).
 
 Checks for these are in the stage-two test prompt (see `docs/hosting-test.md`).
 
-Last checked: 2026-12-03
+Last checked: 2026-12-04
