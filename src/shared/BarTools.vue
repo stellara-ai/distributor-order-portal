@@ -24,8 +24,8 @@ export interface BarTool extends FitTool {
 
 /**
  * A screen's tools in the middle of its bottom toolbar, between back and the bell: as many as
- * its slots hold, by priority, and the rest under More (⋯), in a sheet with their words. What
- * cannot be undone is always there, last, in red. A tool without `to` or `href` is announced
+ * its slots hold, by priority, and the rest under More (⋯), in a sheet with their words; never More
+ * for one tool. What cannot be undone is there, last, in red; in red in the bar too when alone. A tool without `to` or `href` is announced
  * with `use`, after the sheet has closed, so the sheet it opens comes up alone.
  */
 const props = withDefaults(defineProps<{ tools: readonly BarTool[]; slots?: number; title: string }>(), { slots: 3 })
@@ -57,7 +57,7 @@ function choose(tool: BarTool) {
     <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="icon" :aria-label="tool.label" :data-word="tool.word">
       <AppIcon :name="tool.icon" :size="22" />
     </a>
-    <button v-else type="button" :class="icon" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
+    <button v-else type="button" :class="[icon, tool.final ? 'text-problem' : '']" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
       <AppIcon :name="tool.icon" :size="22" />
       <span
         v-if="tool.badge"

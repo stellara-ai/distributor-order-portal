@@ -34,16 +34,16 @@ function bar(item: OfficeOrder, context: Partial<OrderToolContext> = {}) {
 }
 
 describe('the tools of an open order in its bottom toolbar', () => {
-  it('a new order: Cancel order under More; its day is changed on its delivery line', () => {
-    expect(bar(order())).toEqual({ shown: [], more: ['cancel'] })
+  it('a new order: Cancel order in the bar as itself, More being for two or more; its day is changed on its delivery line', () => {
+    expect(bar(order())).toEqual({ shown: ['cancel'], more: [] })
   })
 
-  it('a late new order: call, with Cancel order under More', () => {
-    expect(bar(order(), { today: '2026-11-23' })).toEqual({ shown: ['contact'], more: ['cancel'] })
+  it('a late new order: call, and Cancel order beside it', () => {
+    expect(bar(order(), { today: '2026-11-23' })).toEqual({ shown: ['contact', 'cancel'], more: [] })
   })
 
   it('a late order with no phone or email to reach: no call', () => {
-    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: '' } }), { today: '2026-11-23' }).shown).toEqual([])
+    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: '' } }), { today: '2026-11-23' }).shown).not.toContain('contact')
   })
 
   it('a new order the customer asked to cancel: nothing, as the answer is in the action bar', () => {
@@ -76,11 +76,12 @@ describe('the tools of an open order in its bottom toolbar', () => {
     expect(orderTools(resigned, { ...office, invoiceReady: true })).toContain('sign')
   })
 
-  it('an invoiced order not to be signed here: view and print it, Void under More', () => {
-    expect(bar({ ...invoiced, signable: false }, { invoiceReady: true })).toEqual({ shown: ['invoice', 'print'], more: ['void'] })
+  it('an invoiced order not to be signed here: view and print it, and Void beside them', () => {
+    expect(bar({ ...invoiced, signable: false }, { invoiceReady: true })).toEqual({ shown: ['invoice', 'print', 'void'], more: [] })
   })
 
   it('an invoice being corrected: no Void while it is', () => {
+    expect(bar({ ...invoiced, correcting: { invoiceId: 'i1', number: '2045', method: 'void_and_replace', reason: 'Wrong price' } }, { invoiceReady: true })).not.toMatchObject({ shown: expect.arrayContaining(['void']) })
     expect(bar({ ...invoiced, correcting: { invoiceId: 'i1', number: '2045', method: 'void_and_replace', reason: 'Wrong price' } }, { invoiceReady: true }).more).not.toContain('void')
   })
 

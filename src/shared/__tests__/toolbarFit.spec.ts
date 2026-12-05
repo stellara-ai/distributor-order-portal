@@ -24,10 +24,17 @@ describe('the tools in a bottom toolbar', () => {
     expect(keys(fit.more)).toEqual(['c', 'd'])
   })
 
-  it('puts what cannot be undone in More always, last, even with room to spare', () => {
-    const fit = fitTools([tool('void', 9, true), tool('print', 1), tool('unsigned', 4)], 3)
+  it('puts what cannot be undone in More, last, even with room to spare', () => {
+    const fit = fitTools([tool('void', 9, true), tool('print', 1), tool('unsigned', 4), tool('day', 5)], 3)
     expect(keys(fit.shown)).toEqual(['print', 'unsigned'])
-    expect(keys(fit.more)).toEqual(['void'])
+    expect(keys(fit.more)).toEqual(['day', 'void'])
+  })
+
+  it('never makes More for one tool: that tool stands in the bar as itself', () => {
+    const fit = fitTools([tool('void', 9, true), tool('print', 1), tool('unsigned', 4)], 3)
+    expect(keys(fit.shown)).toEqual(['print', 'unsigned', 'void'])
+    expect(fit.more).toEqual([])
+    expect(keys(fitTools([tool('a', 1), tool('b', 2), tool('c', 3), tool('d', 4)], 3).more)).toEqual(['c', 'd'])
   })
 
   it('lists the overflow before what cannot be undone', () => {
@@ -36,10 +43,10 @@ describe('the tools in a bottom toolbar', () => {
     expect(keys(fit.more)).toEqual(['c', 'cancel'])
   })
 
-  it('shows More alone when only what cannot be undone is left', () => {
+  it('shows what cannot be undone as itself when it is the only tool', () => {
     const fit = fitTools([tool('cancel', 9, true)], 3)
-    expect(fit.shown).toEqual([])
-    expect(keys(fit.more)).toEqual(['cancel'])
+    expect(keys(fit.shown)).toEqual(['cancel'])
+    expect(fit.more).toEqual([])
   })
 
   it('shows nothing when there are no tools', () => {
