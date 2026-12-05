@@ -50,8 +50,6 @@ const hub = computed(() => hubOrder(props.tools))
 const inline = computed(() => [...(props.lead ? [props.lead] : []), ...hub.value.open, ...hub.value.final])
 /** A count on a tool in the sheet shows on the Actions button. */
 const hubBadge = computed(() => props.tools.reduce((sum, tool) => sum + (tool.badge ?? 0), 0))
-/** One row of tiles: four places, five when there are five. */
-const columns = computed(() => Math.max(4, Math.min(hub.value.open.length, 5)))
 /** Why the greyed tool last tapped does not apply. */
 const told = ref('')
 function openSheet() {
@@ -146,7 +144,7 @@ function choose(tool: BarTool) {
 
     <SheetDialog ref="sheet" :title="title">
       <div class="px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-        <ul v-if="hub.open.length > 0" class="grid gap-1" :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }">
+        <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-x-1 gap-y-3">
           <li v-for="tool in hub.open" :key="tool.key">
             <RouterLink v-if="tool.to && !tool.state" :to="tool.to" :class="tile" :aria-label="tool.label" @click="choose(tool)">
               <span :class="disc"><AppIcon :name="tool.icon" :size="24" /></span>
