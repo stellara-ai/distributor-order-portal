@@ -30,7 +30,16 @@ const fills = props.search && Boolean(globalThis.matchMedia?.('(pointer: coarse)
 const isOpen = ref(false)
 watch(isOpen, (open, was) => {
   if (was && !open) emit('close')
+  if (open) scrolled.value = false
 })
+
+/**
+ * The line under the heading shows only once something has scrolled under it, as a phone's own
+ * sheets do (owner, 2026-12-05): a sheet that fits has none, one that scrolls gains it.
+ */
+const scrolled = ref(false)
+const onScroll = (event: Event) => (scrolled.value = (event.target as HTMLElement).scrollTop > 0)
+const edge = 'border-b transition-colors duration-150 motion-reduce:transition-none'
 
 /**
  * Opens a frame later on a phone: when one sheet closes and the next opens at once (a product picked,
@@ -41,7 +50,14 @@ function openSheet() {
 }
 
 defineExpose({
-  open: () => (phone ? openSheet() : dialog.value?.showModal()),
+  open: () => {
+    scrolled.value = false
+    if (phone) openSheet()
+    else {
+      dialog.value?.showModal()
+      dialog.value?.scrollTo({ top: 0 })
+    }
+  },
   close: () => (phone ? (isOpen.value = false) : dialog.value?.close()),
 })
 </script>
@@ -58,7 +74,7 @@ defineExpose({
         :aria-describedby="undefined"
       >
         <DrawerHandle class="mx-auto mt-2 mb-1 h-1.5 w-10 shrink-0 rounded-full bg-tap" />
-        <div class="shrink-0 border-b border-line">
+        <div class="shrink-0" :class="[edge, scrolled ? 'border-line' : 'border-transparent']">
           <template v-if="$slots.header">
             <DrawerTitle as="h2" class="sr-only">{{ title }}</DrawerTitle>
             <slot name="header" :close="() => (isOpen = false)" />
@@ -72,7 +88,7 @@ defineExpose({
           <slot name="pinned" />
         </div>
         <!-- What a search finds keeps its height, so the sheet does not jump as the list grows or empties. -->
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain" :class="search ? 'min-h-[50dvh]' : undefined">
+        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain" :class="search ? 'min-h-[50dvh]' : undefined" @scroll.passive="onScroll">
           <slot />
         </div>
       </DrawerContent>
@@ -87,8 +103,9 @@ defineExpose({
     :aria-labelledby="id"
     @click.self="dialog?.close()"
     @close="emit('close')"
+    @scroll.passive="onScroll"
   >
-    <div class="sticky top-0 z-10 border-b border-line bg-ground">
+    <div class="sticky top-0 z-10 bg-ground" :class="[edge, scrolled ? 'border-line' : 'border-transparent']">
       <template v-if="$slots.header">
         <h2 :id="id" class="sr-only">{{ title }}</h2>
         <slot name="header" :close="() => dialog?.close()" />
