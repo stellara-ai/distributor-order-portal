@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { fitTools } from '../toolbarFit'
+import { fitTools, slotsTaken } from '../toolbarFit'
 
 const tool = (key: string, priority: number, final = false) => ({ key, priority, final })
 const keys = (tools: { key: string }[]) => tools.map((item) => item.key)
@@ -51,5 +51,14 @@ describe('the tools in a bottom toolbar', () => {
 
   it('shows nothing when there are no tools', () => {
     expect(fitTools([], 3)).toEqual({ shown: [], more: [] })
+  })
+})
+
+describe('the slots a bar\'s tools take', () => {
+  it('counts the tools shown, and More once when it holds any', () => {
+    expect(slotsTaken([], 3)).toBe(0)
+    expect(slotsTaken([tool('a', 1), tool('b', 2)], 3)).toBe(2)
+    expect(slotsTaken([tool('a', 1), tool('b', 2), tool('c', 3), tool('d', 4)], 3)).toBe(3)
+    expect(slotsTaken([tool('a', 1), tool('void', 9, true)], 3)).toBe(2)
   })
 })

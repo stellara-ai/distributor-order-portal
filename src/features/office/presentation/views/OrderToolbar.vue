@@ -31,7 +31,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useI18n()
-const { barTools, about } = useOrderBar(
+const { barTools, waiting, about } = useOrderBar(
   computed(() => props.order),
   { office: props.office, tools: props.tools, editing: computed(() => props.editing), view: computed(() => props.view) },
 )
@@ -56,7 +56,7 @@ async function cancelIt(reason: string) {
 </script>
 
 <template>
-  <BarTools :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" @use="pick" />
+  <BarTools :tools="barTools" :waiting="waiting" :title="t('office.orderRef', { reference: order.reference })" @use="pick" />
   <InvoicePrinting v-if="invoice" :key="order.reference" ref="printer" :reference="order.reference" :number="invoice.number" :url="invoice.url" />
   <CancelOrderSheet
     ref="cancelSheet"

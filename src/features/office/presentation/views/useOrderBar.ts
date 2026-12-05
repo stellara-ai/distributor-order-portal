@@ -7,6 +7,7 @@ import { signatureAhead } from '@core/signing'
 
 import type { BarTool } from '@/shared/BarTools.vue'
 import { useFormat } from '@/shared/format'
+import { slotsTaken, toolbarSlots } from '@/shared/toolbarFit'
 import type { OfficeOrder } from '../../model'
 import type { LineEditing } from '../../model/lines'
 import { orderToolPriority, orderTools, type OrderToolKey } from '../components/orderTools'
@@ -67,8 +68,20 @@ export function useOrderBar(
     })
   })
 
+  /**
+   * The slots of tools still on their way: while its invoice loads, those it will have once the
+   * invoice is ready (view, print, sign, Void), so the bar holds their places instead of jumping.
+   */
+  const waiting = computed(() => {
+    const item = order.value
+    if (!item || tools.invoice.state.value?.kind !== 'loading') return 0
+    const slots = (keys: OrderToolKey[]) => slotsTaken(keys.map((key) => ({ priority: orderToolPriority[key], final: key === 'void' || key === 'cancel' })), toolbarSlots)
+    const expected = orderTools(item, { today: office.today.value, invoiceReady: true, mayVoid: office.may.value.invoice, mayEdit: editing.value.allowed })
+    return Math.max(0, slots(expected) - slotsTaken(barTools.value, toolbarSlots))
+  })
+
   /** "Main kitchen · $698.66": what Cancel and Void act on. */
   const about = computed(() => (order.value ? `${order.value.location.name}${t('order.summary.separator')}${format.money(summarizeSentOrder(order.value).total)}` : undefined))
 
-  return { barTools, about }
+  return { barTools, waiting, about }
 }

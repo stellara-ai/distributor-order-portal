@@ -21,3 +21,12 @@ export function fitTools<T extends FitTool>(tools: readonly T[], slots: number):
   if (more.length === 1) return { shown: [...open.slice(0, room), ...more], more: [] }
   return { shown: open.slice(0, room), more }
 }
+
+/** How many of the bar's slots these tools take: those shown, and More when it holds any. */
+export function slotsTaken(tools: readonly FitTool[], slots: number): number {
+  const fit = fitTools(tools, slots)
+  return fit.shown.length + (fit.more.length > 0 ? 1 : 0)
+}
+
+/** The slots in a bottom toolbar between back and the bell, unless a screen says otherwise. */
+export const toolbarSlots = 3

@@ -5,7 +5,7 @@ import type { RouteLocationRaw } from 'vue-router'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
 import SheetDialog from './SheetDialog.vue'
-import { fitTools, type FitTool } from './toolbarFit'
+import { fitTools, toolbarSlots, type FitTool } from './toolbarFit'
 
 /** A tool of a screen, for its bar: what it is called, its icon, and where it leads or what it opens. */
 export interface BarTool extends FitTool {
@@ -26,9 +26,11 @@ export interface BarTool extends FitTool {
  * A screen's tools in the middle of its bottom toolbar, between back and the bell: as many as
  * its slots hold, by priority, and the rest under More (⋯), in a sheet with their words; never More
  * for one tool. What cannot be undone is there, last, in red; in red in the bar too when alone. A tool without `to` or `href` is announced
- * with `use`, after the sheet has closed, so the sheet it opens comes up alone.
+ * with `use`, after the sheet has closed, so the sheet it opens comes up alone. While some of its
+ * tools are still on their way (an order's invoice loading), `waiting` holds their slots with faint
+ * shapes, so the bar keeps its shape instead of jumping when they arrive (owner, 2026-12-04).
  */
-const props = withDefaults(defineProps<{ tools: readonly BarTool[]; slots?: number; title: string }>(), { slots: 3 })
+const props = withDefaults(defineProps<{ tools: readonly BarTool[]; slots?: number; title: string; waiting?: number }>(), { slots: toolbarSlots, waiting: 0 })
 const emit = defineEmits<{ use: [key: string] }>()
 
 const { t } = useI18n()
@@ -66,6 +68,9 @@ function choose(tool: BarTool) {
       >{{ tool.badge }}</span>
     </button>
   </template>
+  <span v-for="slot in waiting" :key="`waiting-${slot}`" class="flex size-11 shrink-0 items-center justify-center" data-word="&nbsp;" aria-hidden="true">
+    <i class="flex items-center"><span class="size-[1.375rem] rounded-md bg-current opacity-15" /></i>
+  </span>
   <button v-if="fit.more.length > 0" type="button" :class="icon" :aria-label="t('barWords.more')" :data-word="t('barWords.more')" aria-haspopup="dialog" @click="sheet?.open()">
     <AppIcon name="more" :size="22" />
   </button>
