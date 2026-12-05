@@ -68,6 +68,18 @@ LAMO: done; account `7d0a8255…` (shown as Olga Martinez). Wallet: **needs fund
    `VOTEL_REPLY_TO`; LAMO's is `support@lamodistributor.com` since 2026-12-01, so replies land in the
    Votel inbox (step 8). That secret serves every business in the project: before a second business,
    the reply-to has to become each business's own setting.
+3. **Turn on the production send** (since 2026-12-04). Find the sender's channel id (the MCP
+   `list_channels`, email) and put it in the business's `business_messaging.provider_settings` as
+   `email_channel_id`, with `email_route` `messaging` and `email_channel_attaches` `true`. The app then
+   sends by Votel's `/api/messaging/send` first, with the workflow and the test send behind it. Check
+   with one sign-in code to a test address: it arrives formatted and shows in Votel's message log.
+   LAMO: done 2026-12-04, attachments checked with a print to the Test Printer.
+4. **A click-tracking domain of the business's own.** Votel rewrites every link in an email through
+   its tracking address; without this the links show Stellara's host. In the sub-account:
+   `add_tracking_domain` `click.<domain>` (Click Tracking > Domains), then at the registrar a CNAME,
+   Name `click`, value `iclickgo.com`, and `verify_tracking_domain` until it reads verified. Then
+   check a notice's button: it should start with `click.<domain>`. LAMO: added 2026-12-04, waiting on
+   the CNAME.
 
 **The portal's address**
 
