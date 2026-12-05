@@ -16,6 +16,7 @@ export type IconName =
   | 'offline'
   | 'alert'
   | 'close'
+  | 'circle-x'
   | 'note'
   | 'repeat'
   | 'settings'
@@ -67,6 +68,8 @@ const paths: Record<IconName, string[]> = {
   offline: ['M3 3l18 18', 'M8.5 16.5a5 5 0 0 1 7 0', 'M5 12.9a10 10 0 0 1 4.2-2.4', 'M19 12.9a10 10 0 0 0-2.5-1.7', 'M2 9a15 15 0 0 1 4.4-2.8', 'M12 20h.01'],
   alert: ['M12 4l9 16H3z', 'M12 10v4', 'M12 17h.01'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
+  // Cancel or void: a circle round the X, so it never reads as closing a screen.
+  'circle-x': ['M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0', 'M15 9l-6 6', 'M9 9l6 6'],
   note: ['M5 4h14v12l-4 4H5z', 'M15 20v-4h4', 'M8 9h8', 'M8 13h5'],
   'arrow-up': ['M12 19V5', 'M6 11l6-6 6 6'],
   'arrow-down': ['M12 5v14', 'M6 13l6 6 6-6'],

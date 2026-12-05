@@ -60,9 +60,9 @@ export function useOrderBar(
             ? { ...tool(key, { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } }), priority: orderToolPriority.sign }
             : tool(key, { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: { name: 'office-deliver', params: { reference: item.reference }, query: kept } })
         case 'void':
-          return tool(key, { icon: 'close', word: t('barWords.void'), label: tools.voidLabel.value ?? '' })
+          return tool(key, { icon: 'circle-x', word: t('barWords.void'), label: tools.voidLabel.value ?? '' })
         case 'cancel':
-          return tool(key, { icon: 'close', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') })
+          return tool(key, { icon: 'circle-x', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') })
       }
     })
   })
