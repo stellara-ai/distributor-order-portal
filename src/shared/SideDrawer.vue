@@ -29,7 +29,7 @@ defineExpose({
 <template>
   <DrawerRoot v-model:open="isOpen" direction="right">
     <DrawerPortal>
-      <DrawerOverlay class="fixed inset-0 z-50 bg-black/45" />
+      <DrawerOverlay class="fixed inset-0 z-50 bg-scrim" />
       <DrawerContent v-bind="$attrs" class="fixed inset-y-0 right-0 z-50 flex h-dvh w-full flex-col overflow-hidden text-ink shadow-float outline-none sm:w-[26rem]" :aria-describedby="undefined">
         <DrawerTitle class="sr-only">{{ title }}</DrawerTitle>
         <slot :close="() => (isOpen = false)" />

@@ -24,7 +24,7 @@ function picked(event: Event) {
     <figure class="shrink-0">
       <div
         class="flex items-center justify-center overflow-hidden rounded-lg border p-1.5"
-        :class="[square ? 'size-16' : 'h-16 w-32', dark ? 'border-[#333336] bg-[#1d1d1f] text-[#a1a1a6]' : 'border-line bg-well text-muted']"
+        :class="[square ? 'size-16' : 'h-16 w-32', dark ? 'border-sample-dark-line bg-sample-dark text-sample-dark-text' : 'border-line bg-well text-muted']"
       >
         <img v-if="url" :src="url" alt="" class="max-h-full max-w-full object-contain" />
         <AppIcon v-else name="plus" />

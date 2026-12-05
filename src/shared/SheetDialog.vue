@@ -50,7 +50,7 @@ defineExpose({
   <DrawerRoot v-if="phone" v-model:open="isOpen" should-scale-background :handle-only="fills">
     <DrawerPortal>
       <!-- Above the side drawers (z-50): a sheet can open from one, never the other way round. -->
-      <DrawerOverlay class="fixed inset-0 z-[60] bg-black/45" />
+      <DrawerOverlay class="fixed inset-0 z-[60] bg-scrim" />
       <DrawerContent
         class="fixed inset-x-0 bottom-0 z-[60] flex flex-col bg-ground text-ink shadow-float outline-none"
         :class="fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[10px]'"
@@ -81,7 +81,7 @@ defineExpose({
   <dialog
     v-else
     ref="dialog"
-    class="w-full overflow-y-auto overscroll-contain bg-ground p-0 text-ink shadow-float backdrop:bg-black/45"
+    class="w-full overflow-y-auto overscroll-contain bg-ground p-0 text-ink shadow-float backdrop:bg-scrim"
     :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : 'm-auto max-h-[90dvh] max-w-md rounded-lg'"
     :data-keyboard="search ? 'own' : undefined"
     :aria-labelledby="id"

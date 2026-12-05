@@ -108,6 +108,7 @@ const brandLabels = computed<Record<TestBrandId, string>>(() => ({
   yellow: t('prototype.brand.yellow'),
   red: t('prototype.brand.red'),
   blue: t('prototype.brand.blue'),
+  warm: t('prototype.brand.warm'),
 }))
 
 function reset() {

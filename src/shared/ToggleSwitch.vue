@@ -17,7 +17,7 @@ const emit = defineEmits<{ flip: [] }>()
       <span v-if="hint" class="block text-sm text-muted [overflow-wrap:anywhere]">{{ hint }}</span>
     </span>
     <span class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-150 motion-reduce:transition-none" :class="on ? 'bg-brand' : 'bg-track'" aria-hidden="true">
-      <span class="size-5.5 rounded-full bg-white shadow transition-transform duration-150 motion-reduce:transition-none" :class="on ? 'translate-x-6' : 'translate-x-0.5'" />
+      <span class="size-5.5 rounded-full bg-knob shadow transition-transform duration-150 motion-reduce:transition-none" :class="on ? 'translate-x-6' : 'translate-x-0.5'" />
     </span>
   </button>
 </template>

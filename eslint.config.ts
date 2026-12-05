@@ -62,6 +62,22 @@ export default defineConfigWithVueTs(
   // The folder and import rules. Warnings while the app is migrated: see docs/frontend-migration.md.
   ...architecture({ framework: 'vue', tsconfig: './tsconfig.app.json', severity: 'warn' }),
 
+  // One place for colors (owner, 2026-12-05): a screen uses the theme's roles (`bg-well`, `text-muted`),
+  // never a Tailwind palette color or a color in brackets, so a business's brand and a new look reach it.
+  // `src/app/__tests__/colors.spec.ts` checks scripts and styles too.
+  {
+    name: 'app/colors-from-the-theme',
+    files: ['src/**/*.vue'],
+    ignores: ['src/prototype/**', 'src/features/*/prototype/**'],
+    rules: {
+      'vue/no-restricted-class': [
+        'error',
+        '/^(?:[\\w-]+:)*(?:bg|text|border|ring|fill|stroke|outline|divide|from|via|to|decoration|caret|accent|placeholder)-(?:white|black|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\\d{2,3})(?:\\/\\d+)?$/',
+        '/-\\[(?:#|rgba?\\(|hsla?\\(|oklch\\()/',
+      ],
+    },
+  },
+
   // FA-EX-003: the prototype folders stay outside the layout, approved 2026-11-22. See docs/frontend-migration.md
   {
     files: ['src/prototype/**', 'src/features/*/prototype/**'],

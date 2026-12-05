@@ -51,6 +51,16 @@ Changes made by an AI app, the chat or voice take two steps: prepare returns a p
 
 **The assistant is its own feature,** `src/features/assistant`: the conversation, typed, spoken or as the admin chat. It returns structured results, such as a proposed draft order, a report with its filters, or a prepared change waiting for confirmation. `src/app` decides which office or ordering screen shows each one and hands it to that feature through its `index.ts`, so features still never import each other. A proposed order, for example, reaches the ordering feature's draft through `app`; the assistant never writes to another feature's store.
 
+## Theming and white label
+
+Every color, shadow, type size and motion is named once, in `src/assets/main.css`; screens use the names (`bg-well`, `text-muted`), never a color of their own. Lint and `src/app/__tests__/colors.spec.ts` enforce it (the prototype's own panel is the one exception).
+
+- **Roles**, by job: `ground`, `chosen` (a card), `well`, `line`, `line-strong`, `card-line`, `ink`, `muted`, `faint`, `edge`, the business's `brand`, `secondary` and `bar`, and the states `waiting`, `ok`, `problem`, `new`, `by-office` with their tints.
+- **Control colors**, one job each: `track`, `thumb`, `key`, `pill`, `tap`, `off`.
+- **Fixed colors** that never follow a brand: `paper`, `scrim`, `knob`, `on-person`, the dark logo sample, Google's credit.
+
+A theme fills the roles in. The appearances (light, dark, high contrast) are blocks in `main.css`. A business's brand reaches the page as `--business-*` variables from `src/shared/brand.ts`: its colors, and every grey tinted subtly toward its hue by `@core/neutrals` (light and dark; high contrast stays plain). The state colors never take a brand. A new look for the whole app is a new set of values in `main.css`, with no change to any screen.
+
 ## External services, and what happens when each is down
 
 | Service | Used for | When it is down |

@@ -40,6 +40,7 @@ export interface BarMark {
 
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
+import { toOklch, tintedNeutrals } from '@core/neutrals'
 
 import type { Theme } from './appearance'
 
@@ -114,8 +115,30 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
   return variables
 }
 
+/** A page color with at least this much chroma sets the greys' hue; a near-grey page leaves it to the main color. */
+const COLORED_PAGE = 0.01
+
+/**
+ * The greys a brand sets (owner, 2026-12-05): the default greys, leaning a little toward the
+ * business's page color when it has a colored one, else toward its main color, in light and in
+ * dark appearance. High contrast keeps its plain greys. Nothing without a brand color.
+ */
+export function neutralVariables(brand: BusinessBrand | undefined): Record<string, string> {
+  const background = valid(brand?.background)
+  const ground = background && readableGround(background) ? background : undefined
+  const seed = ground && toOklch(ground).c >= COLORED_PAGE ? ground : valid(brand?.primary)
+  const variables: Record<string, string> = {}
+  for (const [role, hex] of Object.entries(tintedNeutrals(seed, 'light', ground))) variables[`--business-grey-${role}`] = hex
+  for (const [role, hex] of Object.entries(tintedNeutrals(seed, 'dark'))) variables[`--business-grey-${role}-dark`] = hex
+  return variables
+}
+
+/** Every grey a brand may set, light and dark. */
+const greyVariables = (['ink', 'muted', 'faint', 'line', 'edge', 'off', 'line-strong', 'ground', 'well', 'tap', 'chosen', 'card-line', 'track', 'thumb', 'key', 'pill'] as const).flatMap((role) => [`--business-grey-${role}`, `--business-grey-${role}-dark`])
+
 /** Every variable a brand may set, so a new brand replaces all of an earlier one's. */
 const allVariables = [
+  ...greyVariables,
   ...fields.map(([, name]) => name),
   '--business-text',
   '--business-bar',
@@ -140,7 +163,7 @@ const allVariables = [
 export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
   for (const name of allVariables) root.style.removeProperty(name)
-  for (const [name, value] of Object.entries(brandVariables(brand))) root.style.setProperty(name, value)
+  for (const [name, value] of Object.entries({ ...brandVariables(brand), ...neutralVariables(brand) })) root.style.setProperty(name, value)
   matchStatusBar()
 }
 

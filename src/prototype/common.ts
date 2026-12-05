@@ -12,7 +12,8 @@ import { dayIn } from '@/shared/dates'
 
 /**
  * Hard colors to try every screen under (break-ui for brands): a black, a white, a yellow and a red
- * bar (both bars colored), and bars in a blue main color, as a business may well choose.
+ * bar (both bars colored), bars in a blue main color, and a warm cream page with brown bars (the greys
+ * lean toward the page), as a business may well choose.
  */
 export const testBrands = {
   base: {},
@@ -21,6 +22,7 @@ export const testBrands = {
   yellow: { primary: '#facc15', bar: '#fde047', barStyle: 'custom', barColor: '#fde047', bottomBar: 'same' },
   red: { primary: '#dc2626', bar: '#b91c1c', barStyle: 'custom', barColor: '#b91c1c', bottomBar: 'same' },
   blue: { primary: '#2563eb', bar: '#2563eb', barStyle: 'main', bottomBar: 'same' },
+  warm: { primary: '#521f12', bar: '#e8b54a', background: '#f6f1e5', barStyle: 'main', bottomBar: 'same' },
 } as const satisfies Record<string, BusinessBrand>
 export type TestBrandId = keyof typeof testBrands
 export const testBrandIds = Object.keys(testBrands) as TestBrandId[]

@@ -1,6 +1,28 @@
 @import "tailwindcss";
 
 /*
+ * THE THEME. Every color, shadow, type size and motion on screen is named here and only here
+ * (owner, 2026-12-05); a screen uses the names (`bg-well`, `text-muted`, `border-line`), never a
+ * color of its own. Lint and `src/app/__tests__/colors.spec.ts` refuse a Tailwind palette class
+ * (`bg-white`, `text-neutral-500`) or a color in brackets anywhere else.
+ *
+ * Three layers:
+ *   1. Roles, by job not by color: the page (`ground`), a card (`chosen`), a sunken area (`well`),
+ *      lines (`line`, `line-strong`, `card-line`), text (`ink`, `muted`, `faint`), a field's border
+ *      (`edge`), the business's colors (`brand`, `secondary`, `bar`) and the states (`waiting`, `ok`,
+ *      `problem`, `new`, `by-office`, each with its `-tint`).
+ *   2. Control colors, each one job: `track` and `thumb` (a segmented choice, a switch), `key` (a
+ *      plus or minus), `pill` (the usual quantity), `tap` (a small control in a row), `off`.
+ *   3. Fixed colors that never follow a brand: paper, the scrim, a switch's knob and the like.
+ *
+ * Themes fill the roles in. The appearances (light, dark, high contrast) are the blocks below. A
+ * business's brand (`src/shared/brand.ts`) arrives as --business-* variables: its colors, and every
+ * grey leaning a little toward its hue (`@core/neutrals`), each falling back to the default here.
+ * The states never take the brand's color, so "problem" stays red in every business. A new look for
+ * the whole app is a new set of values here; no screen changes.
+ */
+
+/*
  * Brand colors. A business's own colors arrive as --business-* variables
  * (`src/shared/brand.ts`, from the database); anything it has not set falls back to
  * Stellara's brand, the platform default. The --brand-* values the screens use are
@@ -33,7 +55,7 @@
   --brand-secondary-tint: color-mix(in oklab, var(--brand-secondary) 7%, var(--color-ground));
   --waiting-edge: color-mix(in oklab, var(--color-waiting) 55%, var(--color-ground));
   /* The page's background: the business's own in light appearance, when it has set one. Dark and high contrast set their own below. */
-  --color-ground: var(--business-ground, #f5f5f7);
+  --color-ground: var(--business-ground, var(--business-grey-ground, #f5f5f7));
 }
 
 @theme inline {
@@ -63,31 +85,31 @@
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 
-  --color-ink: #1d1d1f;
-  --color-muted: #68686d;
-  --color-faint: #68686d;
-  --color-line: #e8e8ed;
+  --color-ink: var(--business-grey-ink, #1d1d1f);
+  --color-muted: var(--business-grey-muted, #68686d);
+  --color-faint: var(--business-grey-faint, #68686d);
+  --color-line: var(--business-grey-line, #e8e8ed);
   /* The border of a field that is typed in: seen in glare, where a rule between rows stays faint. */
-  --color-edge: #86868b;
+  --color-edge: var(--business-grey-edge, #86868b);
   /* A switched-off plus or minus, pale so it reads as off. */
-  --color-off: #d2d2d7;
+  --color-off: var(--business-grey-off, #d2d2d7);
   /* The rule under column headings and between the facts of an order. */
-  --color-line-strong: #d2d2d7;
+  --color-line-strong: var(--business-grey-line-strong, #d2d2d7);
   --color-ground: #f5f5f7;
-  --color-well: #eeeef1;
+  --color-well: var(--business-grey-well, #eeeef1);
   /* The fill of a small control in a row, such as the usual quantity: a step past `well`, so it shows on a hovered row. */
-  --color-tap: #d2d2d7;
+  --color-tap: var(--business-grey-tap, #d2d2d7);
 
   /* A card, and the raised half of a switch. */
   --color-chosen: #ffffff;
-  --color-card-line: #e4e4e9;
+  --color-card-line: var(--business-grey-card-line, #e4e4e9);
   /* The track of a switch, and the half of it that is chosen. */
-  --color-track: #e8e8ed;
+  --color-track: var(--business-grey-track, #e8e8ed);
   --color-thumb: #ffffff;
   /* A plus or minus: a soft fill without a line, its sign in ink. High contrast draws the line too. */
-  --color-key: #e8e8ed;
+  --color-key: var(--business-grey-key, #e8e8ed);
   /* The usual quantity on a phone, which a tap orders. */
-  --color-pill: #e8e8ed;
+  --color-pill: var(--business-grey-pill, #e8e8ed);
   --color-key-edge: transparent;
   /* What to do in an office row: the words alone, until the row is pointed at or open. High contrast always draws the line. */
   --color-quiet-brand: transparent;
@@ -99,11 +121,30 @@
   --color-ok-tint: #dff5e6;
   --color-problem: #b42318;
   --color-problem-tint: #fde8e6;
+  /* A count or a word on the problem red. */
+  --color-on-problem: #ffffff;
   /* New, and changed by the office. */
   --color-new: #0b4f9e;
   --color-new-tint: #e0edfb;
   --color-by-office: #0f5f66;
   --color-by-office-tint: #d9f2f2;
+
+  /*
+   * Fixed colors: the same for every business and in every appearance, because what they stand for
+   * does not change. Paper where a signature is written and shown (its ink is dark on white), the
+   * dimmed page behind a sheet, the knob of a switch, the white initials on a person's own color,
+   * the dark sample a business's dark-mode logo is shown on, and Google's own credit grey.
+   */
+  --color-paper: #ffffff;
+  --color-paper-line: #a1a1a1;
+  --color-paper-muted: #525252;
+  --color-scrim: rgb(0 0 0 / 0.45);
+  --color-knob: #ffffff;
+  --color-on-person: #ffffff;
+  --color-sample-dark: #1d1d1f;
+  --color-sample-dark-line: #333336;
+  --color-sample-dark-text: #a1a1a6;
+  --color-google-credit: #5e5e5e;
 
   /* Printed labels breathe a little more, and big figures and names sit tighter. */
   --tracking-wide: 0.06em;
@@ -158,32 +199,34 @@
   /* A shadow barely shows on black: a faint light edge on top carries the lift. */
   --shadow-raised: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 1px 2px rgb(0 0 0 / 0.6);
   --shadow-cap: -6px 0 8px -4px rgb(0 0 0 / 0.7);
-  --color-ink: #f5f5f7;
-  --color-muted: #a1a1a6;
-  --color-faint: #a1a1a6;
-  --color-line: #333336;
-  --color-edge: #86868b;
-  --color-off: #424245;
-  --color-line-strong: #424245;
+  --color-ink: var(--business-grey-ink-dark, #f5f5f7);
+  --color-muted: var(--business-grey-muted-dark, #a1a1a6);
+  --color-faint: var(--business-grey-faint-dark, #a1a1a6);
+  --color-line: var(--business-grey-line-dark, #333336);
+  --color-edge: var(--business-grey-edge-dark, #86868b);
+  --color-off: var(--business-grey-off-dark, #424245);
+  --color-line-strong: var(--business-grey-line-strong-dark, #424245);
   --color-ground: #000000;
-  --color-well: #161617;
-  --color-tap: #424245;
-  --color-chosen: #1d1d1f;
-  --color-card-line: #333336;
-  --color-track: #161617;
-  --color-thumb: #333336;
-  --color-key: #333336;
-  --color-pill: #333336;
+  --color-well: var(--business-grey-well-dark, #161617);
+  --color-tap: var(--business-grey-tap-dark, #424245);
+  --color-chosen: var(--business-grey-chosen-dark, #1d1d1f);
+  --color-card-line: var(--business-grey-card-line-dark, #333336);
+  --color-track: var(--business-grey-track-dark, #161617);
+  --color-thumb: var(--business-grey-thumb-dark, #333336);
+  --color-key: var(--business-grey-key-dark, #333336);
+  --color-pill: var(--business-grey-pill-dark, #333336);
   --color-waiting: #f6c46e;
   --color-waiting-tint: #33270f;
   --color-ok: #7fdc9d;
   --color-ok-tint: #11301e;
   --color-problem: #ff9b91;
   --color-problem-tint: #3a1613;
+  --color-on-problem: #1d1d1f;
   --color-new: #8ec5ff;
   --color-new-tint: #10294a;
   --color-by-office: #7fdbe0;
   --color-by-office-tint: #0d3134;
+  --color-google-credit: #ffffff;
 
   --brand-text: color-mix(in oklab, var(--brand-primary) 55%, white);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 24%, var(--color-chosen));

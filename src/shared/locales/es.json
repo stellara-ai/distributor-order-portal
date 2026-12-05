@@ -613,7 +613,8 @@
       "white": "Blanco",
       "yellow": "Amarillo",
       "red": "Rojo",
-      "blue": "Azul"
+      "blue": "Azul",
+      "warm": "Cálida"
     },
     "connectionLabel": "Conexión",
     "connection": {

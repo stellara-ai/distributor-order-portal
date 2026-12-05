@@ -56,7 +56,7 @@ function problemText(problem: Problem): string {
       </ul>
     </div>
     <!-- On white in every appearance, as it was drawn. -->
-    <img v-if="signature" :src="signature" :alt="t('signing.sign')" :class="shown.length > 0 ? 'mt-2' : ''" class="h-20 max-w-full rounded-lg bg-white object-contain px-2" />
-    <span v-else-if="signed" :class="shown.length > 0 ? 'mt-2' : ''" class="block h-20 w-48 max-w-full animate-pulse rounded-lg bg-white motion-reduce:animate-none" aria-hidden="true" />
+    <img v-if="signature" :src="signature" :alt="t('signing.sign')" :class="shown.length > 0 ? 'mt-2' : ''" class="h-20 max-w-full rounded-lg bg-paper object-contain px-2" />
+    <span v-else-if="signed" :class="shown.length > 0 ? 'mt-2' : ''" class="block h-20 w-48 max-w-full animate-pulse rounded-lg bg-paper motion-reduce:animate-none" aria-hidden="true" />
   </section>
 </template>

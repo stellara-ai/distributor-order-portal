@@ -120,7 +120,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div>
-    <div class="relative rounded-lg border-2 border-line-strong bg-white">
+    <div class="relative rounded-lg border-2 border-line-strong bg-paper">
       <canvas
         ref="canvas"
         class="block h-56 w-full cursor-crosshair touch-none select-none sm:h-72"
@@ -131,8 +131,8 @@ onBeforeUnmount(() => observer?.disconnect())
         @pointerup="end"
         @pointercancel="end"
       />
-      <div class="pointer-events-none absolute inset-x-4 bottom-10 border-b border-neutral-400" />
-      <p class="pointer-events-none absolute bottom-3 left-4 text-xs text-neutral-600">{{ t('signing.above') }}</p>
+      <div class="pointer-events-none absolute inset-x-4 bottom-10 border-b border-paper-line" />
+      <p class="pointer-events-none absolute bottom-3 left-4 text-xs text-paper-muted">{{ t('signing.above') }}</p>
     </div>
     <button type="button" class="pressable mt-1 min-h-11 rounded-lg px-3 font-semibold active:bg-tap disabled:opacity-60" :disabled="disabled" @click="clear">{{ t('signing.clear') }}</button>
   </div>

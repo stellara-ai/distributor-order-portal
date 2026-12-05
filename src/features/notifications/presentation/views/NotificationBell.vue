@@ -80,7 +80,7 @@ function go(notification: AppNotification) {
     <AppIcon name="bell" :size="22" />
     <span
       v-if="count > 0"
-      class="tabular absolute top-1 right-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center ui-bar-badge rounded-full bg-problem px-1 text-[0.6875rem] leading-none font-bold text-white"
+      class="tabular absolute top-1 right-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center ui-bar-badge rounded-full bg-problem px-1 text-[0.6875rem] leading-none font-bold text-on-problem"
       aria-hidden="true"
     >
       {{ count > 9 ? t('notifications.many') : count }}

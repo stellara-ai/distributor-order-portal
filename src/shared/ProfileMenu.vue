@@ -77,7 +77,7 @@ async function install() {
     @click="open"
   >
     <span
-      class="flex size-[30px] items-center justify-center rounded-full border border-on-bar/30 text-[11px] leading-none font-semibold text-white hc:border-2 hc:border-on-bar"
+      class="flex size-[30px] items-center justify-center rounded-full border border-on-bar/30 text-[11px] leading-none font-semibold text-on-person hc:border-2 hc:border-on-bar"
       :style="{ backgroundColor: personColor(shown) }"
       aria-hidden="true"
     >

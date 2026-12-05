@@ -9,5 +9,5 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <span translate="no" class="text-[0.8125rem] font-normal tracking-normal whitespace-nowrap text-[#5e5e5e] dark:text-white">{{ t('address.googleMaps') }}</span>
+  <span translate="no" class="text-[0.8125rem] font-normal tracking-normal whitespace-nowrap text-google-credit">{{ t('address.googleMaps') }}</span>
 </template>

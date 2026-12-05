@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
-import { barMark, brandVariables, businessBadge, pageWordmark } from '../brand'
+import { toOklch } from '@core/neutrals'
+
+import { barMark, brandVariables, businessBadge, neutralVariables, pageWordmark } from '../brand'
 
 describe("a business's brand on screen", () => {
   it('passes every color the business saved to the stylesheet, which adapts them to each appearance', () => {
@@ -130,3 +132,24 @@ describe('the business on the sign-in page', () => {
   })
 })
 
+
+describe("a business's greys", () => {
+  it('lean toward the page color the business set, when it has a color, in light and dark appearance', () => {
+    const greys = neutralVariables({ primary: '#521f12', background: '#f6f1e5' })
+    expect(greys['--business-grey-well']).toMatch(/^#[0-9a-f]{6}$/)
+    expect(greys['--business-grey-well-dark']).toMatch(/^#[0-9a-f]{6}$/)
+    // The business's page is the page; the greys do not set another.
+    expect(greys['--business-grey-ground']).toBeUndefined()
+    expect(toOklch(greys['--business-grey-well'] as string).h).toBeCloseTo(toOklch('#f6f1e5').h, -1)
+  })
+
+  it('lean toward the main color when the page is plain', () => {
+    const greys = neutralVariables({ primary: '#7c3aed', background: '#f5f5f5' })
+    expect(toOklch(greys['--business-grey-well'] as string).h).toBeCloseTo(toOklch('#7c3aed').h, -1)
+  })
+
+  it('stay the defaults without a brand color', () => {
+    expect(neutralVariables(undefined)).toEqual({})
+    expect(neutralVariables({ name: 'Mercado' })).toEqual({})
+  })
+})
