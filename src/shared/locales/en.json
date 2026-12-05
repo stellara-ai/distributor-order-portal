@@ -32,7 +32,8 @@
       "canceled": "Order canceled",
       "delivered": "Delivered already",
       "signed": "Signed already",
-      "notLate": "For late orders",
+      "noPhone": "No phone on file",
+      "noEmail": "No email on file",
       "none": "Not for this order"
     }
   },

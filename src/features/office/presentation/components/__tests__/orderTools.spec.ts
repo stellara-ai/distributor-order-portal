@@ -9,7 +9,8 @@ function order(fields: Partial<OfficeOrder> = {}): OfficeOrder {
     reference: '1049',
     invoiced: false,
     locationId: 'loc-1',
-    placedBy: { name: 'Ana Ruiz', email: '', phone: '+13055550142' },
+    // Nobody to reach unless a test says so: Call and Email are tested on their own.
+    placedBy: { name: 'Ana Ruiz', email: '' },
     location: { id: 'loc-1', name: 'Main kitchen', clientName: 'Client' },
     sentAt: '2026-11-20T13:00:00Z',
     deliveryDate: '2026-11-21',
@@ -40,12 +41,13 @@ describe('the tools of an open order in its bottom toolbar', () => {
     expect(bar(order())).toEqual({ open: [], final: ['cancel'] })
   })
 
-  it('a late new order: call, and Cancel order beside it', () => {
-    expect(bar(order(), { today: '2026-11-23' })).toEqual({ open: ['contact'], final: ['cancel'] })
+  it('calls or emails whoever sent it on any order, late or not, with what there is to reach them', () => {
+    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: 'ana@example.com', phone: '+13055550142' } }))).toEqual({ open: ['call', 'email'], final: ['cancel'] })
+    expect(bar(order({ status: 'delivered', invoiced: true, placedBy: { name: 'Ana Ruiz', email: '', phone: '+13055550142' } }), { invoiceReady: true }).open).toEqual(['print', 'call'])
   })
 
-  it('a late order with no phone or email to reach: no call', () => {
-    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: '' } }), { today: '2026-11-23' }).open).not.toContain('contact')
+  it('no phone or email to reach: neither', () => {
+    expect(bar(order({ placedBy: { name: 'Ana Ruiz', email: '' } })).open).toEqual([])
   })
 
   it('a new order the customer asked to cancel: nothing, as the answer is in the action bar', () => {

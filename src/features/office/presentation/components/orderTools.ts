@@ -1,21 +1,19 @@
 import { cancelAsked } from '@core/cancelRequest'
 import { howToReach } from '@core/contacts'
-import { canMoveDelivery } from '@core/deliveryMove'
 import type { IsoDate } from '@core/ordering'
 import { signatureAhead } from '@core/signing'
 
 import type { OfficeOrder } from '../../model'
-import { isLate } from './inbox'
 
 /** The tools of an open order, besides its next step (that is the action bar's). */
-export type OrderToolKey = 'invoice' | 'sign' | 'contact' | 'print' | 'unsigned' | 'void' | 'cancel'
+export type OrderToolKey = 'invoice' | 'sign' | 'call' | 'email' | 'print' | 'unsigned' | 'void' | 'cancel'
 
 /**
  * Their places in the Actions sheet, the same on every order (owner, 2026-12-04): Print, Sign,
- * Delivered, Call; then Void or Cancel, which cannot be undone, last and apart. Viewing the invoice
+ * Delivered, Call, Email; then Void or Cancel, which cannot be undone, last and apart. Viewing the invoice
  * is the bar's lead, in its own place.
  */
-export const orderToolPriority: Record<OrderToolKey, number> = { invoice: 1, print: 2, sign: 3, unsigned: 4, contact: 5, void: 6, cancel: 7 }
+export const orderToolPriority: Record<OrderToolKey, number> = { invoice: 1, print: 2, sign: 3, unsigned: 4, call: 5, email: 6, void: 7, cancel: 8 }
 
 export interface OrderToolContext {
   today: IsoDate | undefined
@@ -41,7 +39,7 @@ export function endActionOf(order: OfficeOrder, context: Pick<OrderToolContext, 
 
 /**
  * Every tool the open order has now: view and print its invoice once issued, and sign it while nobody has; call or email whoever sent it
- * while it is late; mark it delivered while it waits, under the signature given or without one; and its last action.
+ * (or its location) whenever there is a number or an address to reach, on any order (owner, 2026-12-04); mark it delivered while it waits, under the signature given or without one; and its last action.
  */
 export function orderTools(order: OfficeOrder, context: OrderToolContext): OrderToolKey[] {
   const tools: OrderToolKey[] = []
@@ -49,7 +47,8 @@ export function orderTools(order: OfficeOrder, context: OrderToolContext): Order
   if (context.invoiceReady && order.signable && !signatureAhead(order)) tools.push('sign')
   if (context.invoiceReady) tools.push('print')
   const reach = howToReach(order.placedBy, order.location)
-  if (isLate(order, context.today) && canMoveDelivery(order) && (reach.phone || reach.email)) tools.push('contact')
+  if (reach.phone) tools.push('call')
+  if (reach.email) tools.push('email')
   if (context.invoiceReady && order.signable) tools.push('unsigned')
   // Its invoice is voided only once it can be read.
   const end = endActionOf(order, { mayEdit: context.mayEdit, mayVoid: context.mayVoid && context.invoiceReady })

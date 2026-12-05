@@ -48,7 +48,7 @@ export function useOrderBar(
 
   /**
    * The Actions sheet: the same tiles on every order, in the same places (owner, 2026-12-04): Print,
-   * Sign, Delivered, Call, then Void invoice or Cancel order apart. One that does not apply to this
+   * Sign, Delivered, Call, Email, then Void invoice or Cancel order apart. One that does not apply to this
    * order is greyed, saying why when tapped.
    */
   const barTools = computed<BarTool[]>(() => {
@@ -63,11 +63,12 @@ export function useOrderBar(
 
     /** Why a tool does not apply to this order now. */
     const why = (key: OrderToolKey): string => {
+      if (key === 'call') return t('barWords.why.noPhone')
+      if (key === 'email') return t('barWords.why.noEmail')
       if (item.status === 'canceled') return t('barWords.why.canceled')
       if (item.status === 'delivered' && key !== 'print') return t('barWords.why.delivered')
       if (key === 'sign' && signatureAhead(item)) return t('barWords.why.signed')
-      if (key !== 'contact' && key !== 'cancel' && !ready) return t('office.invoice.none')
-      if (key === 'contact' && (reach.phone || reach.email)) return t('barWords.why.notLate')
+      if (key !== 'cancel' && !ready) return t('office.invoice.none')
       return t('barWords.why.none')
     }
     const slot = (key: OrderToolKey, fields: Omit<BarTool, 'key' | 'priority' | 'final'>): BarTool => (now.has(key) ? tool(key, fields) : { ...tool(key, fields), state: 'off', why: why(key) })
@@ -82,9 +83,9 @@ export function useOrderBar(
       signatureAhead(item)
         ? slot('unsigned', { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: deliver })
         : slot('unsigned', { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: deliver }),
-      reach.phone || !reach.email
-        ? slot('contact', { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), ...(reach.phone ? { href: `tel:${reach.phone.value}` } : {}) })
-        : slot('contact', { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), href: `mailto:${reach.email.value}` }),
+      // Whoever sent it, on any order, while there is a way to reach them (owner, 2026-12-04).
+      slot('call', { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), ...(reach.phone ? { href: `tel:${reach.phone.value}` } : {}) }),
+      slot('email', { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), ...(reach.email ? { href: `mailto:${reach.email.value}` } : {}) }),
       ending === 'void'
         ? slot('void', { icon: 'circle-x', word: t('barWords.void'), label: tools.voidLabel.value ?? t('office.correction.startVoid') })
         : slot('cancel', { icon: 'circle-x', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') }),

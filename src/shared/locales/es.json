@@ -32,7 +32,8 @@
       "canceled": "Pedido cancelado",
       "delivered": "Ya entregado",
       "signed": "Ya firmada",
-      "notLate": "Para pedidos atrasados",
+      "noPhone": "Sin teléfono",
+      "noEmail": "Sin correo",
       "none": "No para este pedido"
     }
   },
