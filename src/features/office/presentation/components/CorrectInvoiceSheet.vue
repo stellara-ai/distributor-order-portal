@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { CorrectionMethod } from '@core/order'
@@ -12,6 +12,8 @@ import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
  * "Void invoice" (or "Revise invoice"): why, then what happens, said before anything is saved. The
  * business's correction method decides; a business that asks each time chooses here, voiding first.
  * Voiding may cancel the order in the same step; then the reason is the cancel's, told to the customer.
+ * A reason is needed: one of the usual ones, or Other with its own words (owner, 2026-12-04), as
+ * Cancel order offers. Tapping the chosen one again lets it go.
  */
 const props = defineProps<{
   number: string
@@ -27,7 +29,12 @@ const props = defineProps<{
 const emit = defineEmits<{ correct: [reason: string, method: CorrectionMethod, cancel: boolean] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
-const reason = ref('')
+const field = useTemplateRef('field')
+/** The usual reason chosen, in its words, or Other. */
+const picked = ref('')
+const typed = ref('')
+const OTHER = 'other'
+const reason = computed(() => (picked.value === OTHER ? typed.value.trim() : picked.value))
 const missing = ref(false)
 const chosen = ref<CorrectionMethod>('void_and_replace')
 const slides = ref(false)
@@ -43,7 +50,8 @@ const usual = computed(() =>
 )
 
 function open() {
-  reason.value = ''
+  picked.value = ''
+  typed.value = ''
   missing.value = false
   chosen.value = 'void_and_replace'
   slides.value = false
@@ -57,8 +65,17 @@ function choose(next: CorrectionMethod, event: MouseEvent) {
   chosen.value = next
 }
 
+async function pick(said: string) {
+  picked.value = picked.value === said ? '' : said
+  missing.value = false
+  if (picked.value === OTHER) {
+    await nextTick()
+    field.value?.focus()
+  }
+}
+
 function confirm() {
-  const said = reason.value.trim()
+  const said = reason.value
   if (!said) {
     missing.value = true
     return
@@ -101,23 +118,32 @@ const action = computed(() => (using.value === 'revise' ? t('office.correction.s
         {{ t('office.correction.revise') }}
       </button>
     </PillTrack>
-    <ToggleSwitch v-if="using === 'void_and_replace'" class="mt-2" :label="t('office.correction.alsoCancel')" :hint="t('office.correction.alsoCancelHint')" :on="cancel" flush data-vaul-no-drag @flip="(cancel = !cancel), (reason = '')" />
+    <ToggleSwitch v-if="using === 'void_and_replace'" class="mt-2" :label="t('office.correction.alsoCancel')" :hint="t('office.correction.alsoCancelHint')" :on="cancel" flush data-vaul-no-drag @flip="(cancel = !cancel), (picked = ''), (typed = '')" />
     <div class="mt-3 flex flex-wrap gap-2" data-vaul-no-drag>
       <button
         v-for="said in usual"
         :key="said"
         type="button"
         class="pressable min-h-11 rounded-lg px-3 font-semibold"
-        :class="reason === said ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap'"
-        :aria-pressed="reason === said"
-        @click="(reason = said), (missing = false)"
+        :class="picked === said ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap'"
+        :aria-pressed="picked === said"
+        @click="pick(said)"
       >
         {{ said }}
       </button>
+      <button
+        type="button"
+        class="pressable min-h-11 rounded-lg px-3 font-semibold"
+        :class="picked === OTHER ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap'"
+        :aria-pressed="picked === OTHER"
+        @click="pick(OTHER)"
+      >
+        {{ t('office.businessCancel.reasons.other') }}
+      </button>
     </div>
-    <label class="mt-3 block" data-vaul-no-drag>
-      <span class="quiet-label">{{ canceling ? t('office.businessCancel.reason') : t('office.correction.reason') }}</span>
-      <input v-model="reason" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" :maxlength="canceling ? 200 : 500" autocomplete="off" @input="missing = false" />
+    <label v-if="picked === OTHER" class="mt-3 block" data-vaul-no-drag>
+      <span class="sr-only">{{ canceling ? t('office.businessCancel.reason') : t('office.correction.reason') }}</span>
+      <input ref="field" v-model="typed" :placeholder="t('office.businessCancel.otherPlaceholder')" class="h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" :maxlength="canceling ? 200 : 500" autocomplete="off" @input="missing = false" />
     </label>
   </ConfirmSheet>
 </template>
