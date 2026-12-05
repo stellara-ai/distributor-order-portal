@@ -694,6 +694,11 @@ dialog[open].ui-menu-dropdown {
   animation: ui-menu-in 150ms var(--ease-out-quick) both;
 }
 
+/* A bar's tool arriving where a faint shape held its place: it fades in there, nothing moves. */
+.ui-bar-arrive {
+  animation: ui-backdrop-in 150ms var(--ease-out-quick) both;
+}
+
 .ui-motion-enter {
   animation: ui-notice-in var(--motion-enter) var(--ease-out-premium) both;
 }

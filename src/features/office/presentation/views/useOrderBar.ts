@@ -74,7 +74,8 @@ export function useOrderBar(
    */
   const waiting = computed(() => {
     const item = order.value
-    if (!item || tools.invoice.state.value?.kind !== 'loading') return 0
+    const kind = tools.invoice.state.value?.kind
+    if (!item || (kind !== 'loading' && kind !== 'making')) return 0
     const slots = (keys: OrderToolKey[]) => slotsTaken(keys.map((key) => ({ priority: orderToolPriority[key], final: key === 'void' || key === 'cancel' })), toolbarSlots)
     const expected = orderTools(item, { today: office.today.value, invoiceReady: true, mayVoid: office.may.value.invoice, mayEdit: editing.value.allowed })
     return Math.max(0, slots(expected) - slotsTaken(barTools.value, toolbarSlots))

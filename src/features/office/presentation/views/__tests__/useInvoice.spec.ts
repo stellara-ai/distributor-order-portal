@@ -15,7 +15,7 @@ const now = '2026-11-25T15:00:00.000Z'
 const line = (unitPrice: number | null) => ({ productId: 'milk', quantity: 1000, unitPrice })
 
 function order(more: Partial<Record<keyof OfficeOrder, unknown>> = {}): OfficeOrder {
-  return { reference: '1042', revision: 1, status: 'confirmed', confirmedAt: '2026-11-25T14:00:00.000Z', lines: [line(250)], requests: [], ...more } as OfficeOrder
+  return { reference: '1042', revision: 1, status: 'confirmed', confirmedAt: '2026-11-25T14:00:00.000Z', lines: [line(250)], requests: [], invoiced: true, ...more } as OfficeOrder
 }
 
 function open(first: OfficeOrder | undefined) {
@@ -80,8 +80,13 @@ describe('the open order’s invoice', () => {
     expect(getInvoice).not.toHaveBeenCalled()
   })
 
+  it('is said to be made while one just invoiced is read, and to be read when it was made already', async () => {
+    expect(open(order({ invoiced: false })).state()).toEqual({ kind: 'making' })
+    expect(open(order()).state()).toEqual({ kind: 'loading' })
+  })
+
   it('appears by itself when the time to undo passes', async () => {
-    const { state, getInvoice } = open(order({ confirmedAt: now }))
+    const { state, getInvoice } = open(order({ confirmedAt: now, invoiced: false }))
     await settle()
     expect([state(), getInvoice.mock.calls.length]).toEqual([undefined, 0])
     await vi.advanceTimersByTimeAsync(120_000)

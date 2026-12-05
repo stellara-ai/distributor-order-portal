@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
 import SheetDialog from './SheetDialog.vue'
 import { fitTools, toolbarSlots, type FitTool } from './toolbarFit'
+import { useShownAfter } from './useShownAfter'
 
 /** A tool of a screen, for its bar: what it is called, its icon, and where it leads or what it opens. */
 export interface BarTool extends FitTool {
@@ -27,8 +28,9 @@ export interface BarTool extends FitTool {
  * its slots hold, by priority, and the rest under More (⋯), in a sheet with their words; never More
  * for one tool. What cannot be undone is there, last, in red; in red in the bar too when alone. A tool without `to` or `href` is announced
  * with `use`, after the sheet has closed, so the sheet it opens comes up alone. While some of its
- * tools are still on their way (an order's invoice loading), `waiting` holds their slots with faint
- * shapes, so the bar keeps its shape instead of jumping when they arrive (owner, 2026-12-04).
+ * tools are still on their way (an order's invoice loading), `waiting` holds their slots, so the bar
+ * keeps its shape instead of jumping (owner, 2026-12-04): empty at first, faint shapes of an icon and
+ * its word only after 250 ms, and the tools fade in where they were.
  */
 const props = withDefaults(defineProps<{ tools: readonly BarTool[]; slots?: number; title: string; waiting?: number }>(), { slots: toolbarSlots, waiting: 0 })
 const emit = defineEmits<{ use: [key: string] }>()
@@ -38,6 +40,18 @@ const sheet = useTemplateRef('sheet')
 const fit = computed(() => fitTools(props.tools, props.slots))
 /** A line sets what cannot be undone apart from the rest. */
 const firstFinal = computed(() => fit.value.more.findIndex((tool) => tool.final))
+
+/** The places held are drawn only when the wait is long enough to notice. */
+const shapes = useShownAfter(() => props.waiting > 0, { atLeast: 0 })
+/** The tools that came in where places were held: they fade in. */
+const arrived = ref(new Set<string>())
+const keys = computed(() => [...fit.value.shown.map((tool) => tool.key), ...(fit.value.more.length > 0 ? ['more'] : [])])
+watch(
+  () => [keys.value, props.waiting] as const,
+  ([now], [before, held]) => {
+    arrived.value = held > 0 ? new Set(now.filter((key) => !before.includes(key))) : new Set()
+  },
+)
 
 const icon = 'pressable relative flex size-11 shrink-0 items-center justify-center rounded-full ui-bar-button'
 const row = 'pressable flex min-h-13 w-full items-center gap-3 rounded-lg px-3 text-left text-base active:bg-tap'
@@ -53,13 +67,13 @@ function choose(tool: BarTool) {
 
 <template>
   <template v-for="tool in fit.shown" :key="tool.key">
-    <RouterLink v-if="tool.to" :to="tool.to" :class="icon" :aria-label="tool.label" :data-word="tool.word">
+    <RouterLink v-if="tool.to" :to="tool.to" :class="[icon, { 'ui-bar-arrive': arrived.has(tool.key) }]" :aria-label="tool.label" :data-word="tool.word">
       <AppIcon :name="tool.icon" :size="22" />
     </RouterLink>
-    <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="icon" :aria-label="tool.label" :data-word="tool.word">
+    <a v-else-if="tool.href" :href="tool.href" :target="newTab(tool.href) ? '_blank' : undefined" rel="noopener" :class="[icon, { 'ui-bar-arrive': arrived.has(tool.key) }]" :aria-label="tool.label" :data-word="tool.word">
       <AppIcon :name="tool.icon" :size="22" />
     </a>
-    <button v-else type="button" :class="[icon, tool.final ? 'text-problem' : '']" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
+    <button v-else type="button" :class="[icon, { 'text-problem': tool.final, 'ui-bar-arrive': arrived.has(tool.key) }]" :aria-label="tool.label" :data-word="tool.word" aria-haspopup="dialog" @click="emit('use', tool.key)">
       <AppIcon :name="tool.icon" :size="22" />
       <span
         v-if="tool.badge"
@@ -68,10 +82,17 @@ function choose(tool: BarTool) {
       >{{ tool.badge }}</span>
     </button>
   </template>
-  <span v-for="slot in waiting" :key="`waiting-${slot}`" class="flex size-11 shrink-0 items-center justify-center" data-word="&nbsp;" aria-hidden="true">
-    <i class="flex items-center"><span class="size-[1.375rem] rounded-md bg-current opacity-15" /></i>
+  <span
+    v-for="slot in waiting"
+    :key="`waiting-${slot}`"
+    class="flex size-11 shrink-0 items-center justify-center text-current/10 transition-opacity duration-150 after:block after:w-7 after:rounded-full after:bg-current"
+    :class="shapes ? 'opacity-100' : 'opacity-0'"
+    data-word="&nbsp;"
+    aria-hidden="true"
+  >
+    <i class="flex items-center"><span class="size-[1.375rem] rounded-md bg-current" /></i>
   </span>
-  <button v-if="fit.more.length > 0" type="button" :class="icon" :aria-label="t('barWords.more')" :data-word="t('barWords.more')" aria-haspopup="dialog" @click="sheet?.open()">
+  <button v-if="fit.more.length > 0" type="button" :class="[icon, { 'ui-bar-arrive': arrived.has('more') }]" :aria-label="t('barWords.more')" :data-word="t('barWords.more')" aria-haspopup="dialog" @click="sheet?.open()">
     <AppIcon name="more" :size="22" />
   </button>
   <SheetDialog v-if="fit.more.length > 0" ref="sheet" :title="title">

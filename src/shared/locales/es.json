@@ -522,6 +522,7 @@
       "print": "Imprimir",
       "printNumber": "Imprimir la factura {number}",
       "loading": "Preparando…",
+      "making": "Creando factura…",
       "failed": "Factura no disponible."
     },
     "driverScreen": "Pantalla del chofer",

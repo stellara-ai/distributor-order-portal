@@ -33,7 +33,9 @@ export function useInvoice(order: Ref<OfficeOrder | undefined>) {
     if (query.data.value && url.value) return { kind: 'ready', number: query.data.value.number, url: url.value, open: link.data.value ?? url.value }
     if (query.isError.value) return { kind: 'failed' }
     // Still not issued: late is the server's to settle, and the inbox says so.
-    return query.data.value === null && isOverdue(issued.value, query.dataUpdatedAt.value) ? { kind: 'failed' } : { kind: 'loading' }
+    if (query.data.value === null) return isOverdue(issued.value, query.dataUpdatedAt.value) ? { kind: 'failed' } : { kind: 'making' }
+    // Issued already: only its PDF is on its way. Otherwise it is being made now.
+    return issued.value.invoiced ? { kind: 'loading' } : { kind: 'making' }
   })
 
   return { state, retry: () => void query.refetch() }

@@ -522,6 +522,7 @@
       "print": "Print",
       "printNumber": "Print invoice {number}",
       "loading": "Preparing…",
+      "making": "Making invoice…",
       "failed": "Invoice not ready."
     },
     "driverScreen": "Driver screen",

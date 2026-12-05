@@ -17,7 +17,11 @@ defineProps<{
   signed?: boolean
   /** The office's view the order was opened from: signing returns to it. */
   view?: string
-  /** On a phone the invoice, Sign and the rest are in the bottom toolbar: here only while the invoice is being made, or failed. */
+  /**
+   * On a phone the invoice, Sign and the rest are in the bottom toolbar: here only while the invoice
+   * is being made, or failed. One made already that is only being read shows nothing here; the
+   * toolbar holds its tools' places (owner, 2026-12-04).
+   */
   toolsInBar?: boolean
 }>()
 const emit = defineEmits<{ print: [url: string]; retry: [] }>()
@@ -28,10 +32,10 @@ const line = 'flex min-h-13 min-w-0 flex-1 items-center justify-center px-3.5 py
 </script>
 
 <template>
-  <div v-if="!toolsInBar || invoice.kind !== 'ready'">
+  <div v-if="!toolsInBar || invoice.kind === 'making' || invoice.kind === 'failed'">
   <div class="flex min-h-13 items-center gap-2">
-    <p v-if="invoice.kind === 'loading'" :class="line" class="rounded-lg border border-transparent bg-well text-muted">
-      <span role="status">{{ t('office.invoice.loading') }}</span>
+    <p v-if="invoice.kind === 'making' || invoice.kind === 'loading'" :class="line" class="rounded-lg border border-transparent bg-well text-muted">
+      <span role="status">{{ invoice.kind === 'making' ? t('office.invoice.making') : t('office.invoice.loading') }}</span>
     </p>
     <template v-else-if="invoice.kind === 'failed'">
       <p :class="line" class="justify-start pl-0 text-left">
