@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 
 /**
- * The business cancels an order itself: why, picked from the usual reasons or written, then
- * "Cancel order" above "Keep order". The customer is told the reason as it reads here.
+ * The business cancels an order itself, saying why if it wants (owner, 2026-12-04): one of the
+ * usual reasons, or Other with its own words, or none. Tapping the chosen one again lets it go.
+ * Then "Cancel order" above "Keep order". The customer is told the reason when there is one.
  */
-const props = defineProps<{
+defineProps<{
   reference: string
   /** What it cancels: where it goes and its total. */
   about?: string
@@ -18,27 +19,36 @@ const props = defineProps<{
 const emit = defineEmits<{ cancel: [reason: string] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
-const reason = ref('')
-const missing = ref(false)
+const field = useTemplateRef('field')
 
-const usual = computed(() => [t('office.businessCancel.reasons.stock'), t('office.businessCancel.reasons.called'), t('office.businessCancel.reasons.duplicate')])
+type Choice = 'stock' | 'called' | 'duplicate' | 'other'
+const choices: Choice[] = ['stock', 'called', 'duplicate', 'other']
+const chosen = ref<Choice>()
+const typed = ref('')
+
+const words = (choice: Choice) =>
+  ({
+    stock: () => t('office.businessCancel.reasons.stock'),
+    called: () => t('office.businessCancel.reasons.called'),
+    duplicate: () => t('office.businessCancel.reasons.duplicate'),
+    other: () => t('office.businessCancel.reasons.other'),
+  })[choice]()
+const reason = computed(() => (chosen.value === 'other' ? typed.value.trim() : chosen.value ? words(chosen.value) : ''))
 
 function open() {
-  reason.value = ''
-  missing.value = false
+  chosen.value = undefined
+  typed.value = ''
   sheet.value?.open()
 }
 defineExpose({ open, close: () => sheet.value?.close() })
 
-function confirm() {
-  const said = reason.value.trim()
-  if (!said) {
-    missing.value = true
-    return
+async function choose(choice: Choice) {
+  chosen.value = chosen.value === choice ? undefined : choice
+  if (chosen.value === 'other') {
+    await nextTick()
+    field.value?.focus()
   }
-  emit('cancel', said)
 }
-const shownError = computed(() => (missing.value ? t('office.businessCancel.needReason') : props.error))
 </script>
 
 <template>
@@ -51,26 +61,27 @@ const shownError = computed(() => (missing.value ? t('office.businessCancel.need
     :safe-label="t('office.businessCancel.keep')"
     :busy="busy"
     :busy-label="t('common.saving')"
-    :error="shownError"
+    :error="error"
     :closes-on-confirm="false"
-    @confirm="confirm"
+    @confirm="emit('cancel', reason)"
   >
-    <div class="mt-3 flex flex-wrap gap-2" data-vaul-no-drag>
+    <p class="quiet-label mt-3">{{ t('office.businessCancel.reasonOptional') }}</p>
+    <div class="mt-1 flex flex-wrap gap-2" data-vaul-no-drag>
       <button
-        v-for="said in usual"
-        :key="said"
+        v-for="choice in choices"
+        :key="choice"
         type="button"
         class="pressable min-h-11 rounded-lg px-3 font-semibold"
-        :class="reason === said ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap'"
-        :aria-pressed="reason === said"
-        @click="(reason = said), (missing = false)"
+        :class="chosen === choice ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap'"
+        :aria-pressed="chosen === choice"
+        @click="choose(choice)"
       >
-        {{ said }}
+        {{ words(choice) }}
       </button>
     </div>
-    <label class="mt-3 block" data-vaul-no-drag>
-      <span class="quiet-label">{{ t('office.businessCancel.reason') }}</span>
-      <input v-model="reason" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="200" autocomplete="off" @input="missing = false" />
+    <label v-if="chosen === 'other'" class="mt-3 block" data-vaul-no-drag>
+      <span class="sr-only">{{ t('office.businessCancel.reasons.other') }}</span>
+      <input ref="field" v-model="typed" class="h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="200" autocomplete="off" :placeholder="t('office.businessCancel.otherPlaceholder')" />
     </label>
   </ConfirmSheet>
 </template>

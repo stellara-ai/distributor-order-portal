@@ -69,7 +69,8 @@ export const addLineInput = z.object({
 })
 export const answerCancelInput = z.object({ ...seen, cancel: z.boolean() })
 /** The business cancels an order itself, with the reason the customer is told. */
-export const cancelByBusinessInput = z.object({ ...seen, reason: z.string().trim().min(1).max(200) })
+/** The business cancels; the reason is optional (owner, 2026-12-04), an empty one is none. */
+export const cancelByBusinessInput = z.object({ ...seen, reason: z.string().trim().max(200).optional().transform((said) => said || undefined) })
 export const moveDeliveryInput = z.object({ ...seen, day })
 export const confirmInput = z.object(seen)
 /** Correct an issued invoice, saying why; the method only when the business asks each time. */

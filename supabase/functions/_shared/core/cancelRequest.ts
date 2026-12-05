@@ -63,12 +63,15 @@ export function keepOrder<O extends Order>(order: O, at: string): O {
 }
 
 /**
- * The business cancels an order itself (out of stock, the customer called), saying why, at any point
- * before it is canceled: an invoice issued for it is voided with the same reason, one waiting out its
+ * The business cancels an order itself (out of stock, the customer called), saying why if it wants,
+ * at any point before it is canceled: an invoice issued for it is voided with the same reason, one waiting out its
  * time to undo is never issued (the database does both). A cancel the customer asked for is answered
  * with `cancelOrder`. Done again, it changes nothing.
  */
-export function cancelByBusiness<O extends Order>(order: O, reason: string): O {
+export function cancelByBusiness<O extends Order>(order: O, reason?: string): O {
   if (order.status === 'canceled') return order
-  return { ...order, status: 'canceled', cancelReason: reason, revision: order.revision + 1 }
+  const canceled: O = { ...order, status: 'canceled', revision: order.revision + 1 }
+  if (reason) canceled.cancelReason = reason
+  else delete canceled.cancelReason
+  return canceled
 }

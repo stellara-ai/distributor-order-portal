@@ -65,7 +65,7 @@ export interface OfficeSource {
   /** Answers the kitchen's cancel request: cancels the order or keeps it. Refused when the order changed since the office saw it. */
   answerCancel(reference: string, revision: number, cancel: boolean): Promise<OfficeOrder>
   /** The business cancels a sent order itself, saying why: the customer and the drivers are told. Refused when the order changed since the office saw it, or is invoiced. */
-  cancelOrder(reference: string, revision: number, reason: string): Promise<OfficeOrder>
+  cancelOrder(reference: string, revision: number, reason?: string): Promise<OfficeOrder>
   /** Sends an invoiced order back to be invoiced, saying why: its invoice voided now, or revised when invoiced again. The method only when the business asks each time. */
   correctInvoice(reference: string, revision: number, reason: string, method?: CorrectionMethod, cancel?: boolean): Promise<OfficeOrder>
   /** Moves an order not yet invoiced to another delivery day. Refused when the order changed since the office saw it, or while the kitchen asks to cancel it. */

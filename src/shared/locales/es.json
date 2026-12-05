@@ -534,12 +534,15 @@
     },
     "businessCancel": {
       "title": "¿Cancelar el pedido {reference}?",
-      "body": "Se le avisa al cliente y al chofer, con el motivo.",
+      "body": "Se le avisa al cliente y al chofer.",
       "reason": "Motivo",
+      "reasonOptional": "Motivo (opcional)",
+      "otherPlaceholder": "Diga por qué",
       "reasons": {
         "stock": "Sin existencias",
         "called": "El cliente llamó",
-        "duplicate": "Pedido duplicado"
+        "duplicate": "Pedido duplicado",
+        "other": "Otro"
       },
       "needReason": "Diga por qué: se le avisa al cliente.",
       "confirm": "Cancelar pedido",

@@ -127,11 +127,17 @@ describe('the rest', () => {
     expect(await refusal(answerCancel(store, { ...seen, cancel: true }, now))).toBe('closed')
   })
 
-  it('cancels a sent order itself, saying why, and refuses one with no reason', async () => {
+  it('cancels a sent order itself, saying why or not, and refuses a reason too long', async () => {
     stored = sent
     await cancelOrderByBusiness(store, { ...seen, reason: ' Out of stock ' })
-    expect(saves.map(({ action, order }) => [action, order.status, order.cancelReason])).toEqual([['office_cancel', 'canceled', 'Out of stock']])
-    expect(await refusal(cancelOrderByBusiness(store, { ...seen, reason: '  ' }))).toBe('invalid')
+    await cancelOrderByBusiness(store, { ...seen, reason: '  ' })
+    await cancelOrderByBusiness(store, seen)
+    expect(saves.map(({ action, order }) => [action, order.status, order.cancelReason])).toEqual([
+      ['office_cancel', 'canceled', 'Out of stock'],
+      ['office_cancel', 'canceled', undefined],
+      ['office_cancel', 'canceled', undefined],
+    ])
+    expect(await refusal(cancelOrderByBusiness(store, { ...seen, reason: 'x'.repeat(201) }))).toBe('invalid')
   })
 
   it('moves the day, keeping the one asked for, and to the same day does nothing', async () => {

@@ -65,6 +65,7 @@ describe('the business canceling an order itself', () => {
   const sent = { status: 'sent' as const, revision: 3 }
   it('cancels a sent order, keeping why', () => {
     expect(cancelByBusiness(sent, 'Out of stock')).toEqual({ status: 'canceled', revision: 4, cancelReason: 'Out of stock' })
+    expect(cancelByBusiness(sent)).toEqual({ status: 'canceled', revision: 4 })
   })
   it('changes nothing done again', () => {
     expect(cancelByBusiness({ status: 'canceled' as const, revision: 4 }, 'x')).toEqual({ status: 'canceled', revision: 4 })

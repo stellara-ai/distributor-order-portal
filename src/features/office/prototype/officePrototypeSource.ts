@@ -166,7 +166,7 @@ export function createOfficePrototypeSource(
     return saved(cancel ? cancelOrder(order) : keepOrder(order, new Date().toISOString()))
   }
 
-  function cancelItself(reference: string, revision: number, reason: string): OfficeOrder {
+  function cancelItself(reference: string, revision: number, reason?: string): OfficeOrder {
     const order = book.allOrders().find((item) => item.reference === reference)
     if (!order) throw new Error(`No order ${reference} in the prototype.`)
     assertSeen(order, revision)

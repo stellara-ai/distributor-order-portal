@@ -534,12 +534,15 @@
     },
     "businessCancel": {
       "title": "Cancel order {reference}?",
-      "body": "The customer and the driver are told, with the reason.",
+      "body": "The customer and the driver are told.",
       "reason": "Reason",
+      "reasonOptional": "Reason (optional)",
+      "otherPlaceholder": "Say why",
       "reasons": {
         "stock": "Out of stock",
         "called": "Customer called",
-        "duplicate": "Duplicate order"
+        "duplicate": "Duplicate order",
+        "other": "Other"
       },
       "needReason": "Say why: the customer is told.",
       "confirm": "Cancel order",
