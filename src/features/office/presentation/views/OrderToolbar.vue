@@ -36,6 +36,12 @@ const { lead, barTools, about } = useOrderBar(
   computed(() => props.order),
   { office: props.office, tools: props.tools, editing: computed(() => props.editing), view: computed(() => props.view) },
 )
+/** Under the Actions sheet's title: the location the order is for, and where it stands. */
+const detail = computed(() => {
+  const { status } = props.order
+  const stage = status === 'sent' ? t('office.status.sent') : status === 'confirmed' ? t('office.status.confirmed') : status === 'delivered' ? t('office.status.delivered') : t('office.status.canceled')
+  return `${props.order.location.name} · ${stage}`
+})
 const invoice = computed(() => (props.tools.invoice.state.value?.kind === 'ready' ? props.tools.invoice.state.value : undefined))
 
 const printer = useTemplateRef('printer')
@@ -57,7 +63,7 @@ async function cancelIt(reason: string) {
 </script>
 
 <template>
-  <BarTools :lead="lead" :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" @use="pick" />
+  <BarTools :lead="lead" :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" :detail="detail" @use="pick" />
   <InvoicePrinting v-if="invoice" :key="order.reference" ref="printer" :reference="order.reference" :number="invoice.number" :url="invoice.url" />
   <CancelOrderSheet
     ref="cancelSheet"
