@@ -71,7 +71,8 @@ How this app uses Votel for sending email and, later, for contacts, events and c
 - Body: `sender_type` `email`; `sender_identifier` the sending address's channel id (`list_channels`); `message_type` one of `transactional`, `marketing`, `notification`, `alert`, `otp`; `message_data` with `recipient`, `subject`, `content`, `html_content`, `sender`, `sender_name`. `priority` is an integer 1 to 5 in the schema; which is high is not stated.
 - Votel sends `content` as the email and ignores `html_content` beside it: the first test arrived as bare text. With the built HTML in `content` it arrived formatted.
 - Sent with `message_type` `otp` to a contact opted out of marketing email (`marketing_email`): delivered, from the business's own sender, in the same minute, and listed in the message log (provider Mailgun).
-- The reference names no attachments and no reply-to. UNVERIFIED: whether `attachments`, as on the test send, works here.
+- `message_data.attachments`, as on the test send (objects with `url`, `filename`, `name`, `content_type`): Votel fetched the PDF from its signed link and it arrived attached and opened, 2026-12-04. The reference names neither attachments nor reply-to.
+- Links are rewritten through the account's click-tracking address (`{app host}/e/c/…`), as in the workflow; the log counts clicks. No request field to turn this off is documented. Votel's FAQ: a click-tracking domain of the business's own (Click Tracking > Domains, usually a subdomain such as `click.` on its domain) replaces the white-label host in these links.
 
 **Email routes compared (verified 2026-12-03)**
 
