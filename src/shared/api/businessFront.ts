@@ -13,6 +13,8 @@ const front = z.object({
       barColor: z.string().optional(),
       bottomBar: z.string().optional(),
       neutral: z.string().optional(),
+      primaryText: z.string().optional(),
+      secondaryText: z.string().optional(),
       shape: z.string().optional(),
       font: z.string().optional(),
       barDark: z.string().optional(),

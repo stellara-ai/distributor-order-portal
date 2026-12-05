@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { onBrandColor } from '../core/contrast.ts'
 import { invoiceFileName } from '../core/invoiceFileName.ts'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '../core/invoiceRows.ts'
 import type { WorkerStore } from '../use-cases/invoiceWorker.ts'
@@ -17,7 +18,7 @@ const businessRow = z.object({
   address: z.array(z.string()),
   email: z.string(),
   phone: z.string(),
-  branding: z.object({ primary: color, onPrimary: color }),
+  branding: z.object({ primary: color, onPrimary: color, primaryText: color }),
   business_settings: z.object({ invoice_options: z.unknown() }),
 })
 const placed = z.object({
@@ -58,7 +59,7 @@ export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
         email,
         phone,
         ...(branding.primary ? { primaryColor: branding.primary } : {}),
-        ...(branding.onPrimary ? { onPrimaryColor: branding.onPrimary } : {}),
+        ...withValue('onPrimaryColor', branding.onPrimary ?? onBrandColor(branding.primary, branding.primaryText)),
       }
       const replaced = row.replaces
         ? rowsOf('the replaced invoice', z.object({ number: z.string() }), await asServer.from('invoices').select('number').eq('id', row.replaces).single()).number
@@ -104,4 +105,9 @@ export function createWorkerStore(asServer: SupabaseClient): WorkerStore {
       if (error) throw new Error(`Recording the print failed: ${error.code}`)
     },
   }
+}
+
+/** A field only when it has a value. */
+function withValue<K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> {
+  return value ? ({ [key]: value } as Record<K, string>) : {}
 }

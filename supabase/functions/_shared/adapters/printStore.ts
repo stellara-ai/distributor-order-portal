@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { onBrandColor } from '../core/contrast.ts'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '../core/invoiceRows.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { PrintStore } from '../use-cases/printInvoice.ts'
@@ -22,7 +23,7 @@ const officeRows = z.array(
       address: z.array(z.string()),
       email: z.string(),
       phone: z.string(),
-      branding: z.object({ primary: color, onPrimary: color }),
+      branding: z.object({ primary: color, onPrimary: color, primaryText: color }),
     }),
   }),
 )
@@ -61,7 +62,7 @@ export function createPrintStore({ asPerson, asServer, userId, via }: { asPerson
         email,
         phone,
         ...(branding.primary ? { primaryColor: branding.primary } : {}),
-        ...(branding.onPrimary ? { onPrimaryColor: branding.onPrimary } : {}),
+        ...withValue('onPrimaryColor', branding.onPrimary ?? onBrandColor(branding.primary, branding.primaryText)),
       }
       return { id: row.id, businessId: business.id, locationId: row.location_id, revision: row.revision, document: invoiceDocument(row, issuer, options) }
     },
@@ -126,4 +127,9 @@ export function createPrintStore({ asPerson, asServer, userId, via }: { asPerson
       return data.signedUrl
     },
   }
+}
+
+/** A field only when it has a value. */
+function withValue<K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> {
+  return value ? ({ [key]: value } as Record<K, string>) : {}
 }

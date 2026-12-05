@@ -15,6 +15,9 @@ export interface BusinessBrand {
   onPrimary?: string
   /** The business's second (secondary) color: the chosen tab and links. */
   bar?: string
+  /** Words and icons on the main color, and on the second: auto (the default), white or black. */
+  primaryText?: string
+  secondaryText?: string
   /** How the bars are colored: the page's own color (neutral, the default), the main color, or `barColor`. */
   barStyle?: string
   barColor?: string
@@ -45,7 +48,7 @@ export interface BarMark {
 }
 
 import { BASE_PRIMARY, barFills } from '@core/barColors'
-import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn } from '@core/contrast'
+import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '@core/contrast'
 import { colorsClash, fontFamilies, fonts, pressToward, shapeRadii, shapes } from '@core/brandStyle'
 import { leanOf, neutralRoles, type NeutralTone, neutralTones, tintedNeutrals, toOklch } from '@core/neutrals'
 
@@ -86,13 +89,14 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
   }
   const primary = variables['--business-primary']
   if (primary) {
-    variables['--business-on-primary'] ??= textOn(primary)
+    variables['--business-on-primary'] ??= textOnChosen(primary, brand?.primaryText)
     const text = readableOnWhite(primary)
     if (text !== primary) variables['--business-text'] = text
   }
   const { top, bottom } = barFills(brand)
   if (top) {
-    const onTop = valid(brand?.onBar) ?? textOn(top)
+    // A bar in the main color carries the text the business chose for it.
+    const onTop = valid(brand?.onBar) ?? (top === primary ? textOnChosen(top, brand?.primaryText) : textOn(top))
     variables['--business-bar'] = top
     variables['--business-on-bar'] = onTop
     if (contrast(PROBLEM, top) < RED_SHOWS) variables['--business-red-on-bar'] = onTop
@@ -118,7 +122,7 @@ export function brandVariables(brand: BusinessBrand | undefined): Record<string,
   const secondary = valid(brand?.bar)
   if (secondary && showsOnWhite(secondary)) {
     variables['--business-secondary'] = secondary
-    variables['--business-on-secondary'] = textOn(secondary)
+    variables['--business-on-secondary'] = textOnChosen(secondary, brand?.secondaryText)
     variables['--business-secondary-text'] = readableOnWhite(secondary)
   }
   return variables

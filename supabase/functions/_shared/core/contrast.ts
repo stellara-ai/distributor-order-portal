@@ -43,9 +43,50 @@ export function readableGround(hex: string): boolean {
   return HEX.test(hex) && contrast(hex, MUTED) >= READABLE && contrast(hex, FIELD_EDGE) >= 3
 }
 
-/** The text color that reads best on a filled color: white, or near-black. */
+/**
+ * How well text reads on a fill, as APCA measures it (the method WCAG 3 is drafting, version
+ * 0.0.98G): 0 for not at all, about 45 for large bold text such as a button's, 60 for ordinary
+ * text, 90 and up for the strongest. Unlike the ratio above, it weighs light text on a color and
+ * dark text on it as people see them: white on a mid blue or orange reads better than the ratio says.
+ */
+export function readability(text: string, fill: string): number {
+  const seen = (hex: string) => {
+    const [r, g, b] = channels(hex).map((part) => (part / 255) ** 2.4) as [number, number, number]
+    const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b
+    return y > 0.022 ? y : y + (0.022 - y) ** 1.414
+  }
+  const [txt, bg] = [seen(text), seen(fill)]
+  const lc = bg > txt ? (bg ** 0.56 - txt ** 0.57) * 1.14 : (bg ** 0.65 - txt ** 0.62) * 1.14
+  return Math.abs(lc) < 0.1 ? 0 : (Math.abs(lc) - 0.027) * 100
+}
+
+/** Text a business may put on its own colors: worked out, or always white or near-black. */
+export const textChoices = ['auto', 'white', 'black'] as const
+export type TextChoice = (typeof textChoices)[number]
+
+/** Below this, words and icons on a button are hard to read (APCA, about 3 to 1 for bold text). */
+const BUTTON_TEXT = 45
+
+/** The text color that reads best on a filled color, white or near-black, as people see it (`readability`). */
 export function textOn(fill: string): string {
-  return contrast(fill, WHITE) >= contrast(fill, INK) ? WHITE : INK
+  return readability(WHITE, fill) >= readability(INK, fill) ? WHITE : INK
+}
+
+/** The text on a business's color: the one it chose, else the one that reads best. */
+export function textOnChosen(fill: string, choice: unknown): string {
+  if (choice === 'white') return WHITE
+  if (choice === 'black') return INK
+  return textOn(fill)
+}
+
+/** The text on a business's main color as stored (`branding`), for what is drawn on the server: an invoice's headings. None for a color that is not one. */
+export function onBrandColor(primary: unknown, choice: unknown): string | undefined {
+  return typeof primary === 'string' && HEX.test(primary) ? textOnChosen(primary, choice) : undefined
+}
+
+/** Whether words and icons in this color would be hard to read on the fill. */
+export function hardToRead(text: string, fill: string): boolean {
+  return readability(text, fill) < BUTTON_TEXT
 }
 
 /** A color darkened, a little at a time, until it reads on white; the color itself when it already does. */
@@ -86,12 +127,15 @@ export function nearStateColor(hex: string): boolean {
   return saturation >= 0.5 && lightness >= 0.25 && lightness <= 0.7 && (hue >= 345 || hue <= 50)
 }
 
-/** What a business's two colors become on screen, and whether either needed help to read. The bar's color is the second (secondary) color. */
-export function brandColors(primary: string | undefined, bar: string | undefined) {
+/**
+ * What a business's two colors become on screen, and whether either needed help to read. The bar's
+ * color is the second (secondary) color. Text on each is the business's choice, else worked out.
+ */
+export function brandColors(primary: string | undefined, bar: string | undefined, choices: { primaryText?: unknown; secondaryText?: unknown } = {}) {
   return {
-    ...(primary ? { onPrimary: textOn(primary), text: readableOnWhite(primary), primaryAdjusted: readableOnWhite(primary) !== primary.toLowerCase() } : {}),
+    ...(primary ? { onPrimary: textOnChosen(primary, choices.primaryText), text: readableOnWhite(primary), primaryAdjusted: readableOnWhite(primary) !== primary.toLowerCase() } : {}),
     ...(bar ? { onBar: textOn(bar) } : {}),
     // The second color marks chosen tabs and links only where it shows on a light page; else the main color does.
-    ...(bar && showsOnWhite(bar) ? { onSecondary: textOn(bar), secondaryText: readableOnWhite(bar) } : {}),
+    ...(bar && showsOnWhite(bar) ? { onSecondary: textOnChosen(bar, choices.secondaryText), secondaryText: readableOnWhite(bar) } : {}),
   }
 }

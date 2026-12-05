@@ -11,6 +11,7 @@ import { createClient } from '@supabase/supabase-js'
 import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
 import { fonts, shapes } from '../_shared/core/brandStyle.ts'
 import { neutralTones } from '../_shared/core/neutrals.ts'
+import { textChoices } from '../_shared/core/contrast.ts'
 import { appShortName } from '../_shared/core/installName.ts'
 import { projectKey } from '../_shared/server.ts'
 
@@ -47,6 +48,8 @@ Deno.serve(async (request) => {
         ...((barStyles as readonly unknown[]).includes(branding.barStyle) ? { barStyle: branding.barStyle } : {}),
         ...((bottomBars as readonly unknown[]).includes(branding.bottomBar) ? { bottomBar: branding.bottomBar } : {}),
         ...((neutralTones as readonly unknown[]).includes(branding.neutral) ? { neutral: branding.neutral } : {}),
+        ...((textChoices as readonly unknown[]).includes(branding.primaryText) ? { primaryText: branding.primaryText } : {}),
+        ...((textChoices as readonly unknown[]).includes(branding.secondaryText) ? { secondaryText: branding.secondaryText } : {}),
         ...((shapes as readonly unknown[]).includes(branding.shape) ? { shape: branding.shape } : {}),
         ...((fonts as readonly unknown[]).includes(branding.font) ? { font: branding.font } : {}),
       }

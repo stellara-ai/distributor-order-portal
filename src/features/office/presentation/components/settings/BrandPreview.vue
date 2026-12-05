@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { brandColors, textOn } from '@core/contrast'
+import { brandColors, textOn, textOnChosen } from '@core/contrast'
 
 import AppIcon from '@/shared/AppIcon.vue'
 
@@ -12,14 +12,14 @@ import AppIcon from '@/shared/AppIcon.vue'
  * entered, a chosen row and the main button. Says so when a light color is shown
  * a little darker for text, so it can be read.
  */
-const props = defineProps<{ name: string; primary?: string; bar?: string; background?: string; /** The bars' fills, where colored. */ top?: string; bottom?: string }>()
+const props = defineProps<{ name: string; primary?: string; bar?: string; /** Text on each color: auto, white or black. */ primaryText?: unknown; secondaryText?: unknown; background?: string; /** The bars' fills, where colored. */ top?: string; bottom?: string }>()
 const { t } = useI18n()
 
 const base = '#7c3aed'
-const colors = computed(() => brandColors(props.primary ?? base, props.bar))
+const colors = computed(() => brandColors(props.primary ?? base, props.bar, { primaryText: props.primaryText, secondaryText: props.secondaryText }))
 const fill = computed(() => props.primary ?? base)
 /** The chosen tab and links: the secondary color where it shows on a light page, else the main one. */
-const barLook = (fill: string | undefined) => (fill ? { background: fill, color: textOn(fill) } : { background: props.background ?? 'var(--color-ground)', color: 'var(--color-ink)' })
+const barLook = (bar: string | undefined) => (bar ? { background: bar, color: bar === fill.value ? textOnChosen(bar, props.primaryText) : textOn(bar) } : { background: props.background ?? 'var(--color-ground)', color: 'var(--color-ink)' })
 const accent = computed(() => (colors.value.secondaryText ? { fill: props.bar ?? fill.value, on: colors.value.onSecondary, text: colors.value.secondaryText } : { fill: fill.value, on: colors.value.onPrimary, text: colors.value.text }))
 </script>
 

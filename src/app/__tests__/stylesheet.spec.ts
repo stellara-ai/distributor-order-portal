@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-import { lookColors } from '@/shared/looks'
+import { lookColors, looks } from '@/shared/looks'
 
 // Class names the stylesheet defines itself must not start like a Tailwind utility.
 // `order-last` once did: Tailwind's own `order-last` moved the Last column to the end of every row.
@@ -25,10 +25,10 @@ describe('the stylesheet', () => {
   })
 })
 
-describe('the colors of a control', () => {
-  /** An appearance's colors: the base look's, light under the appearance's own (`src/shared/looks/base`). */
+describe.each(Object.keys(looks))('the colors of a control, in the %s look', (look) => {
+  /** An appearance's colors: the look's, light under the appearance's own (`src/shared/looks/<look>`). */
   function theme(name: 'light' | 'dark' | 'contrast') {
-    return lookColors('base', name)
+    return lookColors(look, name)
   }
 
   function luminance(hex: string) {

@@ -1024,7 +1024,16 @@
       "solidBackground": "Esta imagen tiene fondo sólido y se ve como un recuadro sobre pantallas de color. Un PNG con fondo transparente se ve mejor.",
       "likeStatus": "Los rojos y ámbar pueden parecer un problema o una espera en enlaces y pestañas. Guardado, pero otro color se lee mejor.",
       "tooLightForLinks": "Muy claro para marcar pestañas y enlaces, que siguen con el color principal. La barra de arriba lo usa.",
-      "clash": "Estos dos colores compiten. Usa el predeterminado para marcar pestañas y enlaces con tu color principal.",
+      "clash": "Estos dos colores compiten. Use el predeterminado para marcar pestañas y enlaces con su color principal.",
+      "primaryText": "Texto sobre el color principal",
+      "secondaryText": "Texto sobre el color secundario",
+      "textHint": "Palabras e íconos sobre él.",
+      "texts": {
+        "auto": "Auto",
+        "white": "Blanco",
+        "black": "Negro"
+      },
+      "textHard": "Difícil de leer sobre este color.",
       "neutral": "Grises",
       "neutralHint": "Líneas, campos y botones discretos. Auto combina con tus colores.",
       "neutrals": {

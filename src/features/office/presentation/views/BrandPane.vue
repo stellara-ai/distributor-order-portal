@@ -12,6 +12,7 @@ import type { SettingEdit } from '../../model/settings'
 import BrandFromSiteRow from '../components/settings/BrandFromSiteRow.vue'
 import BrandPreview from '../components/settings/BrandPreview.vue'
 import BrandStyleRows from '../components/settings/BrandStyleRows.vue'
+import BrandTextRow from '../components/settings/BrandTextRow.vue'
 import { brandClashes } from '@/shared/brand'
 import { hasSolidBackground } from '@/shared/imageTransparency'
 import { isNotAllowed } from '@/shared/notAllowed'
@@ -104,7 +105,7 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
 <template>
   <div class="divide-y divide-line">
     <div class="p-4">
-      <BrandPreview :name="text('business.name') ?? ''" :primary="primary" :bar="bar" :top="bars.top" :bottom="bars.bottom" :background="background" />
+      <BrandPreview :name="text('business.name') ?? ''" :primary="primary" :bar="bar" :primary-text="get('brand.primaryText')" :secondary-text="get('brand.secondaryText')" :top="bars.top" :bottom="bars.bottom" :background="background" />
     </div>
     <BrandFromSiteRow :busy="site.busy.value" :outcome="site.outcome.value" :problem="site.problem.value" @take="site.take($event)" @undo="site.undo()" />
     <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
@@ -114,6 +115,7 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
         <UseDefault v-if="primary" @clear="clear('brand.primary')" />
       </div>
     </SettingRow>
+    <BrandTextRow :label="t('businessSettings.brand.primaryText')" :fill="primary ?? '#7c3aed'" :value="get('brand.primaryText')" :saved="saved === 'brand.primaryText'" :error="errors['brand.primaryText']" @choose="emit('save', [{ key: 'brand.primaryText', value: $event }])" />
     <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']" :warning="secondaryWarning">
       <div class="flex flex-wrap items-center gap-3">
         <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="color('brand.bar', ($event.target as HTMLInputElement).value)" />
@@ -121,6 +123,7 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
         <UseDefault v-if="bar" @clear="clear('brand.bar')" />
       </div>
     </SettingRow>
+    <BrandTextRow v-if="bar && showsOnWhite(bar)" :label="t('businessSettings.brand.secondaryText')" :fill="bar" :value="get('brand.secondaryText')" :saved="saved === 'brand.secondaryText'" :error="errors['brand.secondaryText']" @choose="emit('save', [{ key: 'brand.secondaryText', value: $event }])" />
     <SettingRow :label="t('businessSettings.brand.bars')" :hint="t('businessSettings.brand.barsHint')" for-id="brand-bar-color" :saved="saved === 'brand.barStyle' || saved === 'brand.barColor'" :error="errors['brand.barStyle'] ?? errors['brand.barColor']">
       <SettingChoice
         :label="t('businessSettings.brand.bars')"

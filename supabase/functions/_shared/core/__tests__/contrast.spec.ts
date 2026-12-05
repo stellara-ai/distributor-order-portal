@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { brandColors, contrast, nearStateColor, READABLE, readableGround, readableOnWhite, showsOnWhite, textOn } from '../contrast.ts'
+import { brandColors, contrast, hardToRead, nearStateColor, onBrandColor, READABLE, readability, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '../contrast.ts'
 
 describe('readable colors', () => {
   it('measures contrast as WCAG does', () => {
@@ -51,3 +51,36 @@ describe('readable colors', () => {
   })
 })
 
+
+describe('words and icons on a business’s color', () => {
+  it('come out white on mid blues, oranges and greens, as people read them, and black on light colors', () => {
+    expect(textOn('#2997ff')).toBe('#ffffff') // Apple's light blue: the old ratio said black
+    expect(textOn('#0071e3')).toBe('#ffffff')
+    expect(textOn('#ef6c2c')).toBe('#ffffff') // an orange tab
+    expect(textOn('#ffd814')).toBe('#111111') // Amazon's yellow
+    expect(textOn('#ff9900')).toBe('#111111') // Amazon's orange, as Amazon itself does
+    expect(textOn('#481a54')).toBe('#ffffff')
+  })
+
+  it('follow the business’s choice when it made one', () => {
+    expect(textOnChosen('#58cc02', 'white')).toBe('#ffffff')
+    expect(textOnChosen('#0071e3', 'black')).toBe('#111111')
+    expect(textOnChosen('#58cc02', 'auto')).toBe(textOn('#58cc02'))
+    expect(textOnChosen('#58cc02', 'loud')).toBe(textOn('#58cc02'))
+  })
+
+  it('say when the choice is hard to read', () => {
+    expect(hardToRead('#ffffff', '#ffd814')).toBe(true)
+    expect(hardToRead('#ffffff', '#58cc02')).toBe(true) // just under, so choosing white there is saved with a note
+    expect(hardToRead('#ffffff', '#0071e3')).toBe(false)
+    expect(hardToRead('#111111', '#481a54')).toBe(true)
+    expect(readability('#111111', '#ffffff')).toBeGreaterThan(100)
+  })
+
+  it('reach the preview, and an invoice’s headings', () => {
+    expect(brandColors('#58cc02', '#2997ff', { primaryText: 'white', secondaryText: 'black' })).toMatchObject({ onPrimary: '#ffffff', onSecondary: '#111111' })
+    expect(onBrandColor('#58cc02', 'white')).toBe('#ffffff')
+    expect(onBrandColor('#ffd814', undefined)).toBe('#111111')
+    expect(onBrandColor('red', 'white')).toBeUndefined()
+  })
+})

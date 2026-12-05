@@ -313,6 +313,8 @@
   --color-by-office: var(--look-color-by-office);
 
   --brand-action: color-mix(in oklab, var(--brand-primary) 62%, black);
+  /* The brand's colors are darkened here, so words and icons on them are white, whatever the business chose. */
+  --brand-contrast: #ffffff;
   --brand-text: color-mix(in oklab, var(--brand-primary) 62%, black);
   --brand-tint: color-mix(in oklab, var(--brand-primary) 14%, white);
   --brand-edge: var(--brand-text);

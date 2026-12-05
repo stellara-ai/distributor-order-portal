@@ -11,7 +11,7 @@ import * as z from 'zod'
 
 import { checkedAddress } from './address.ts'
 import { barStyles, bottomBars } from './barColors.ts'
-import { readableGround } from './contrast.ts'
+import { readableGround, textChoices } from './contrast.ts'
 import { fonts, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
@@ -68,6 +68,9 @@ const specs = {
   'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
   /** The secondary color: the chosen tab and links (the main color marks those until it shows on a light page). */
   'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  /** Words and icons on the main color, and on the secondary color: worked out (auto), or always white or black. */
+  'brand.primaryText': { section: 'brand', schema: z.enum(textChoices), default: 'auto', levels: business, editors: office },
+  'brand.secondaryText': { section: 'brand', schema: z.enum(textChoices), default: 'auto', levels: business, editors: office },
   /** The bars' color: the page's own (neutral), the main color, or `brand.barColor`. */
   'brand.barStyle': { section: 'brand', schema: z.enum(barStyles), default: 'neutral', levels: business, editors: office },
   'brand.barColor': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },

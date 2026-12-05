@@ -2,6 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { onBrandColor } from '../core/contrast.ts'
 import { invoiceFileName } from '../core/invoiceFileName.ts'
 import type { InvoiceImage } from '../core/invoicePdf.ts'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '../core/invoiceRows.ts'
@@ -19,7 +20,7 @@ const business = z.object({
   email: z.string(),
   phone: z.string(),
   time_zone: z.string(),
-  branding: z.object({ primary: color, onPrimary: color }),
+  branding: z.object({ primary: color, onPrimary: color, primaryText: color }),
   business_settings: z.object({ invoice_options: z.unknown() }),
 })
 const recorded = z.object({
@@ -100,7 +101,7 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
         row.signature_path ? signatureOf(row.signature_path) : undefined,
       ])
       const { name, address, email, phone, time_zone: timeZone, branding, business_settings: settings } = rowsOf('the business', business, owner)
-      const issuer = { name, address, email, phone, ...(branding.primary ? { primaryColor: branding.primary } : {}), ...(branding.onPrimary ? { onPrimaryColor: branding.onPrimary } : {}) }
+      const issuer = { name, address, email, phone, ...(branding.primary ? { primaryColor: branding.primary } : {}), ...withValue('onPrimaryColor', branding.onPrimary ?? onBrandColor(branding.primary, branding.primaryText)) }
       const note = deliveryNote(row.outcome, row.by_client)
       const document = {
         ...invoiceDocument(rowsOf('the invoice', invoiceRow, invoice), issuer, settings.invoice_options),
@@ -123,4 +124,9 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
       if (error) throw new Error(`Recording the signed invoice failed: ${error.code}`)
     },
   }
+}
+
+/** A field only when it has a value. */
+function withValue<K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> {
+  return value ? ({ [key]: value } as Record<K, string>) : {}
 }

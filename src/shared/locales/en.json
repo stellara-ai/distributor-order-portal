@@ -1025,6 +1025,15 @@
       "likeStatus": "Reds and ambers can look like a problem or a wait on links and tabs. Saved, but a different color reads more clearly.",
       "tooLightForLinks": "Too light to mark tabs and links, which keep the main color. The top bar uses it.",
       "clash": "These two colors compete. Use default to mark tabs and links in your main color.",
+      "primaryText": "Text on main color",
+      "secondaryText": "Text on secondary color",
+      "textHint": "Words and icons on it.",
+      "texts": {
+        "auto": "Auto",
+        "white": "White",
+        "black": "Black"
+      },
+      "textHard": "Hard to read on this color.",
       "neutral": "Greys",
       "neutralHint": "Lines, fields and quiet buttons. Auto matches your colors.",
       "neutrals": {

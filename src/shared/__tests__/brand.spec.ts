@@ -204,3 +204,17 @@ describe('two colors that clash', () => {
     expect(brandClashes({ primary: '#2563eb' })).toBe(false)
   })
 })
+
+describe('text on a business’s colors', () => {
+  it('is the one the business chose, on its buttons, its tabs and a bar in its main color', () => {
+    const variables = brandVariables({ primary: '#58cc02', bar: '#2997ff', primaryText: 'white', secondaryText: 'black', barStyle: 'main' })
+    expect(variables['--business-on-primary']).toBe('#ffffff')
+    expect(variables['--business-on-secondary']).toBe('#111111')
+    expect(variables['--business-on-bar']).toBe('#ffffff')
+  })
+
+  it('is worked out otherwise', () => {
+    expect(brandVariables({ primary: '#2997ff' })['--business-on-primary']).toBe('#ffffff')
+  })
+})
+
