@@ -17,7 +17,7 @@ export const shapeRadii: Record<Exclude<Shape, 'rounded'>, Record<'sm' | 'md' | 
 }
 
 /** The font (`brand.font`): the phone's own, or one the app carries (`public/fonts`, each under the SIL Open Font License). */
-export const fonts = ['system', 'inter', 'nunito', 'figtree', 'serif'] as const
+export const fonts = ['system', 'inter', 'nunito', 'figtree', 'poppins', 'serif'] as const
 export type Font = (typeof fonts)[number]
 
 /** Each carried font's family name, as `main.css` declares it, before the phone's own as a fallback. */
@@ -25,6 +25,7 @@ export const fontFamilies: Record<Exclude<Font, 'system'>, string> = {
   inter: 'Inter',
   nunito: 'Nunito Sans',
   figtree: 'Figtree',
+  poppins: 'Poppins',
   serif: 'Source Serif 4',
 }
 

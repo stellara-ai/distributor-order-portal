@@ -56,6 +56,7 @@ const family = (font: Font) => (font === 'system' ? undefined : `"${fontFamilies
         { value: 'inter', label: 'Inter', font: family('inter') },
         { value: 'nunito', label: 'Nunito Sans', font: family('nunito') },
         { value: 'figtree', label: 'Figtree', font: family('figtree') },
+        { value: 'poppins', label: 'Poppins', font: family('poppins') },
         { value: 'serif', label: 'Source Serif', font: family('serif') },
       ]"
       :value="chosen<Font>('brand.font', 'system')"

@@ -62,7 +62,7 @@ A business's Corners setting (Square, Round) replaces these; Rounded keeps the l
 
 ### Font (`font/sans`, a string variable)
 
-The font family, with fallbacks, separated by commas: `Inter, -apple-system, sans-serif`. Only a font the app carries can be used (today Inter, Nunito Sans, Figtree, Source Serif 4, or the phone's own); ask for another to be added first. A business's Font setting replaces it.
+The font family, with fallbacks, separated by commas: `Inter, -apple-system, sans-serif`. Only a font the app carries can be used (today Inter, Nunito Sans, Figtree, Poppins, Source Serif 4, or the phone's own); ask for another to be added first. A business's Font setting replaces it.
 
 ### Frosted panels (`blur/…` number variables in pixels, `opacity/…` number variables from 0 to 1)
 

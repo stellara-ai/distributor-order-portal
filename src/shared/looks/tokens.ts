@@ -49,7 +49,10 @@ function fontOf(value: Json): string | undefined {
   const families = Array.isArray(value) ? value : typeof value === 'string' ? [value] : []
   if (families.length === 0 || !families.every((family) => typeof family === 'string' && /^[\w -]+$/.test(family))) return undefined
   const generic = new Set(['serif', 'sans-serif', 'monospace', 'system-ui', 'ui-sans-serif', 'ui-serif', 'ui-rounded', 'ui-monospace', '-apple-system', 'BlinkMacSystemFont'])
-  return (families as string[]).map((family) => (generic.has(family) ? family : `"${family}"`)).join(', ')
+  const named = (families as string[]).map((family) => (generic.has(family) ? family : `"${family}"`))
+  // A font a phone lacks falls back to the phone's own, never to a browser's default serif.
+  const last = families[families.length - 1] as string
+  return [...named, ...(['serif', 'sans-serif', 'monospace', 'system-ui'].includes(last) ? [] : ['-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'])].join(', ')
 }
 
 function opacityOf(value: Json): string | undefined {

@@ -77,6 +77,9 @@ describe('a look', () => {
       { group: 'radius', name: 'xl', css: '0.75rem' },
       { group: 'font', name: 'sans', css: '"Inter", sans-serif' },
     ])
+    expect(readTokens({ font: { sans: { $type: 'string', $value: 'Poppins' } } }, 'test')).toEqual([
+      { group: 'font', name: 'sans', css: '"Poppins", -apple-system, BlinkMacSystemFont, system-ui, sans-serif' },
+    ])
     expect(() => readTokens({ spacing: { sm: { $value: 4 } } }, 'test')).toThrow(/unknown group "spacing"/)
     expect(() => readTokens({ color: { Well: { $value: '#ffffff' } } }, 'test')).toThrow(/color.Well/)
     expect(() => readTokens({ color: { well: { $value: 'red' } } }, 'test')).toThrow(/color.well/)

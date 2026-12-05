@@ -136,7 +136,7 @@ const installable = VitePWA({
       {
         urlPattern: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/fonts/'),
         handler: 'CacheFirst',
-        options: { cacheName: 'brand-fonts', expiration: { maxEntries: 8 }, cacheableResponse: { statuses: [0, 200] } },
+        options: { cacheName: 'brand-fonts', expiration: { maxEntries: 12 }, cacheableResponse: { statuses: [0, 200] } },
       },
     ],
     // Every screen is the one page; Bunny's own error page is not one of them.
