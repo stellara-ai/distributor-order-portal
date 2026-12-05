@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { moreFiltersOn, type OrderSearch, type SearchHas, searchHas } from '@core/orderSearch'
 import AppIcon from '@/shared/AppIcon.vue'
+import { revealOpened } from '@/shared/revealOpened'
 
 /**
  * More filters, inside the filter sheet and closed until asked for (open when one is on): invoice
@@ -18,6 +19,13 @@ const { t } = useI18n()
 const on = computed(() => moreFiltersOn(props.search))
 const expanded = ref(on.value > 0)
 const panelId = useId()
+const heading = useTemplateRef('heading')
+const panel = useTemplateRef('panel')
+
+function toggle() {
+  expanded.value = !expanded.value
+  if (expanded.value) void revealOpened(heading.value, () => panel.value)
+}
 
 // What is typed stays as typed ("12." on the way to "12.50"); the search keeps only what reads as a number.
 const typed = ref({
@@ -68,16 +76,17 @@ const chip = (picked: boolean) => (picked ? 'bg-brand text-on-brand' : 'raised b
 <template>
   <section>
     <button
+      ref="heading"
       type="button"
       class="pressable flex min-h-12 w-full items-center justify-between gap-3 rounded-lg border border-edge px-3 text-left active:bg-tap"
       :aria-expanded="expanded"
       :aria-controls="panelId"
-      @click="expanded = !expanded"
+      @click="toggle"
     >
       <span class="font-semibold">{{ t('find.more.title') }}<template v-if="on > 0">{{ t('order.summary.separator') }}<span class="tabular">{{ on }}</span></template></span>
       <AppIcon name="chevron-down" :size="20" class="text-muted" :class="expanded ? 'rotate-180' : ''" />
     </button>
-    <div v-if="expanded" :id="panelId" class="mt-4 space-y-5">
+    <div v-if="expanded" :id="panelId" ref="panel" class="mt-4 space-y-5">
       <fieldset>
         <legend class="quiet-label">{{ t('find.more.invoices') }}</legend>
         <div class="grid grid-cols-2 gap-3">

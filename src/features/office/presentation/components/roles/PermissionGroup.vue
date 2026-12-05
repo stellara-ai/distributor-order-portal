@@ -1,24 +1,32 @@
 <script setup lang="ts">
-import { ref, useId } from 'vue'
+import { ref, useId, useTemplateRef } from 'vue'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import { revealOpened } from '@/shared/revealOpened'
 
 /** One group of a role's permissions: its name and how many are on, folding away when tapped. */
 defineProps<{ title: string; count: string }>()
 const open = ref(true)
 const id = useId()
+const heading = useTemplateRef('heading')
+const list = useTemplateRef('list')
+
+function toggle() {
+  open.value = !open.value
+  if (open.value) void revealOpened(heading.value, () => list.value)
+}
 </script>
 
 <template>
   <section class="mt-6">
     <h2>
-      <button type="button" class="pressable -mx-1 mb-1 flex min-h-11 w-[calc(100%+0.5rem)] items-center gap-2 rounded-lg px-1 text-left active:bg-tap" :aria-expanded="open" :aria-controls="id" @click="open = !open">
+      <button ref="heading" type="button" class="pressable -mx-1 mb-1 flex min-h-11 w-[calc(100%+0.5rem)] items-center gap-2 rounded-lg px-1 text-left active:bg-tap" :aria-expanded="open" :aria-controls="id" @click="toggle">
         <span class="quiet-label flex-1">{{ title }}</span>
         <span class="text-sm text-muted tabular-nums">{{ count }}</span>
         <AppIcon name="chevron-down" :size="18" class="shrink-0 text-muted transition-transform duration-150 motion-reduce:transition-none" :class="open ? '' : '-rotate-90'" />
       </button>
     </h2>
-    <ul v-show="open" :id="id" class="ui-card divide-y divide-line overflow-hidden rounded-lg">
+    <ul v-show="open" :id="id" ref="list" class="ui-card divide-y divide-line overflow-hidden rounded-lg">
       <slot />
     </ul>
   </section>
