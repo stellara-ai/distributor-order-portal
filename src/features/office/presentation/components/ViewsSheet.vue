@@ -3,7 +3,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { addToBar, BAR_SIZE, builtInViews, isBuiltInView, removeFromBar, swapOnBar } from '@core/viewBar'
-import AppIcon from '@/shared/AppIcon.vue'
+import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import ReorderList from '@/shared/ReorderList.vue'
 import SearchField from '@/shared/SearchField.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
@@ -39,14 +39,18 @@ interface Entry {
   name: string
   detail?: string
   mine: boolean
+  icon: IconName
 }
 
+/** Each view's mark, so the list scans by shape: the built-in ones their own, a saved one a filter, one shared with you people. */
+const BUILT_IN_ICON: Record<(typeof builtInViews)[number], IconName> = { ready: 'inbox', needsLook: 'alert', confirmed: 'receipt' }
+
 function entryOf(key: string): Entry | undefined {
-  if (isBuiltInView(key)) return { key, name: builtInLabel(key, t), mine: false }
+  if (isBuiltInView(key)) return { key, name: builtInLabel(key, t), mine: false, icon: BUILT_IN_ICON[key] }
   const view = props.views.find((item) => item.id === key)
   if (!view) return undefined
   const detail = view.mine ? (view.shared ? t('views.sharedByYou') : undefined) : view.maker ? t('views.madeBy', { name: view.maker }) : undefined
-  return { key, name: view.name, mine: view.mine, ...(detail ? { detail } : {}) }
+  return { key, name: view.name, mine: view.mine, icon: view.mine ? 'filter' : 'people', ...(detail ? { detail } : {}) }
 }
 const present = (entry: Entry | undefined): entry is Entry => entry !== undefined
 
@@ -93,8 +97,9 @@ const say = {
 }
 const barItems = computed(() => onBar.value.map((entry) => ({ id: entry.key, name: entry.name, detail: entry.detail ?? '' })))
 
-const row = 'pressable flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left active:bg-tap'
+const row = 'pressable flex min-h-13 w-full items-center gap-3 rounded-xl px-3 py-2 text-left active:bg-tap'
 const key = 'raised pressable flex min-h-11 shrink-0 items-center justify-center gap-1 rounded-lg border border-key-edge bg-key px-3 font-semibold active:bg-tap'
+const link = 'pressable flex min-h-11 shrink-0 items-center rounded-lg px-2 font-semibold text-brand-text active:bg-tap'
 </script>
 
 <template>
@@ -103,7 +108,7 @@ const key = 'raised pressable flex min-h-11 shrink-0 items-center justify-center
       <div class="flex items-center gap-2 px-4 pt-1 pb-3">
         <SearchField v-if="!editing" v-model="query" class="min-w-0 flex-1" :label="t('views.find')" :placeholder="t('views.find')" />
         <p v-else class="min-w-0 flex-1 font-semibold" aria-live="polite">{{ t('views.onBarCount', { n: onBar.length, max: BAR_SIZE }) }}</p>
-        <button type="button" data-vaul-no-drag :class="key" :aria-pressed="editing" @click="(editing = !editing), (swapping = undefined), (query = '')">
+        <button type="button" data-vaul-no-drag :class="link" :aria-pressed="editing" @click="(editing = !editing), (swapping = undefined), (query = '')">
           {{ editing ? t('views.done') : t('views.edit') }}
         </button>
       </div>
@@ -140,21 +145,23 @@ const key = 'raised pressable flex min-h-11 shrink-0 items-center justify-center
 
     <!-- Every view, to open one. -->
     <p v-else-if="typed && found.length === 0" class="px-4 py-8 text-center text-muted [overflow-wrap:anywhere]" role="status">{{ t('order.noMatches', { query: typed }) }}</p>
-    <div v-else class="pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
-      <template v-for="group in groups" :key="group.key">
-        <h3 v-if="group.title" class="bg-well px-4 py-1.5 text-sm font-bold">{{ group.title }}</h3>
-        <ul v-list-keys class="divide-y divide-line">
-          <li v-for="entry in group.entries" :key="entry.key" class="flex items-center" :class="entry.key === chosen ? 'ui-chosen' : undefined">
+    <div v-else class="px-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+      <section v-for="(group, index) in groups" :key="group.key" :class="index > 0 ? 'mt-2 border-t border-line pt-2' : 'pt-1'">
+        <h3 v-if="group.title" class="quiet-label px-3 pt-2 pb-1">{{ group.title }}</h3>
+        <ul v-list-keys class="space-y-0.5">
+          <li v-for="entry in group.entries" :key="entry.key" class="flex items-center rounded-xl" :class="entry.key === chosen ? 'ui-chosen-card' : undefined">
             <button type="button" :class="row" class="min-w-0 flex-1" :aria-current="entry.key === chosen ? 'true' : undefined" @click="choose(entry.key)">
+              <AppIcon :name="entry.icon" :size="20" class="shrink-0" :class="entry.key === chosen ? 'text-brand-text' : 'text-muted'" />
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold [overflow-wrap:anywhere]">{{ entry.name }}</span>
                 <span v-if="entry.detail" class="block text-sm text-muted [overflow-wrap:anywhere]">{{ entry.detail }}</span>
               </span>
+              <AppIcon v-if="entry.key === chosen" name="check" :size="20" class="shrink-0 text-brand-text" />
             </button>
             <button
               v-if="entry.mine"
               type="button"
-              class="pressable mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted active:bg-tap"
+              class="pressable mr-1 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted active:bg-tap"
               :aria-label="t('views.editNamed', { name: entry.name })"
               @click="emit('edit', entry.key)"
             >
@@ -162,7 +169,7 @@ const key = 'raised pressable flex min-h-11 shrink-0 items-center justify-center
             </button>
           </li>
         </ul>
-      </template>
+      </section>
     </div>
   </SheetDialog>
 </template>
