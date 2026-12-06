@@ -52,8 +52,11 @@ const inline = computed(() => [...(props.lead ? [props.lead] : []), ...hub.value
 const hubBadge = computed(() => props.tools.reduce((sum, tool) => sum + (tool.badge ?? 0), 0))
 /** Why the greyed tool last tapped does not apply. */
 const told = ref('')
+/** The Action Center is open: its button turns solid. */
+const hubOpen = ref(false)
 function openSheet() {
   told.value = ''
+  hubOpen.value = true
   sheet.value?.open()
 }
 /** A spinner only once the wait is long enough to notice. */
@@ -62,17 +65,17 @@ const spinning = useShownAfter(() => props.lead?.state === 'busy', { atLeast: 0 
 const icon = 'pressable relative flex size-11 shrink-0 items-center justify-center rounded-full ui-bar-button'
 const badge = 'tabular absolute top-1 right-1 flex min-w-4.5 items-center justify-center ui-bar-badge rounded-full bg-brand px-1 text-[0.6875rem] leading-4.5 font-bold text-on-brand'
 /*
- * A tool that can be used stands up off the sheet: a raised card-colored circle, its icon and word in
- * ink, and it gives under the finger. One that does not apply here lies flat and quiet: a sunken
- * circle, its icon and word faint, still sharp (owner, 2026-12-05: not faded, which dimmed the whole sheet).
+ * The Action Center (owner, 2026-12-06): every tool that can be used is a circle softly tinted with
+ * the main color, its icon in the main color, its word under it; pressed, the circle deepens and
+ * gives a little. One that does not apply is a grey circle, icon and word faint, still, and says why
+ * when tapped. No shadows, and no tool takes a color of its own. The tokens are main.css's `--action-*`.
  */
-const tile = 'flex w-full min-w-0 flex-col items-center gap-2 rounded-xl px-1 py-2 text-center text-sm'
-const usable = 'pressable font-semibold text-ink'
-const resting = 'font-medium text-faint'
+const tile = 'group flex w-full min-w-0 flex-col items-center gap-2 rounded-xl px-1 text-center text-[0.8125rem] leading-tight font-medium'
+const usable = 'text-ink'
+const resting = 'text-(--action-off-ink)'
 const disc = 'relative flex size-15 items-center justify-center rounded-full'
-/** On black a shadow does not show: a dark appearance lifts the circle by a lighter fill instead. */
-const raised = 'bg-chosen shadow-raised dark:bg-key hc:border-2 hc:border-ink'
-const flat = 'bg-well hc:border hc:border-edge'
+const raised = 'ui-action-disc hc:border-2 hc:border-ink'
+const flat = 'bg-(--action-off-fill) text-(--action-off-ink) hc:border hc:border-edge'
 const row = 'flex min-h-13 w-full items-center gap-3 px-4 text-left text-base font-semibold'
 
 /** A file or page opens beside the app; a phone number or email opens the phone's own app. */
@@ -139,33 +142,38 @@ function choose(tool: BarTool) {
     </template>
 
     <!-- Actions: in the middle, an icon like the others, every other tool behind it. -->
+    <!-- Actions: the Action Center's own button, a circle tinted with the main color, solid while open. -->
     <button
       type="button"
       :class="[icon, tools.length === 0 ? 'opacity-40' : '']"
       :aria-label="t('barWords.actions')"
       :data-word="t('barWords.actions')"
+      data-actions
+      :data-open="hubOpen || undefined"
       :aria-disabled="tools.length === 0"
+      :aria-expanded="hubOpen"
       aria-haspopup="dialog"
       @click="tools.length > 0 && openSheet()"
     >
-      <AppIcon name="grid" :size="22" />
+      <span class="ui-actions-disc"><AppIcon name="grid" :size="22" /></span>
       <span v-if="hubBadge" :class="badge" aria-hidden="true">{{ hubBadge }}</span>
     </button>
 
-    <SheetDialog ref="sheet" :title="title">
+    <SheetDialog ref="sheet" :title="title" surface="actions" @close="hubOpen = false">
       <template #header="{ close }">
         <div class="flex items-start justify-between gap-3 px-4 pb-3">
           <div class="min-w-0">
-            <p class="text-lg font-bold" aria-hidden="true">{{ title }}</p>
-            <p v-if="detail" class="truncate text-sm text-muted">{{ detail }}</p>
+            <p class="text-lg leading-snug font-semibold" aria-hidden="true">{{ title }}</p>
+            <p v-if="detail" class="mt-0.5 truncate text-sm text-muted">{{ detail }}</p>
           </div>
-          <button type="button" data-vaul-no-drag class="pressable -mt-1 -mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg active:bg-well" :aria-label="t('order.close')" @click="close">
-            <AppIcon name="close" />
+          <!-- A neutral circle round the close, inside a 44-point target. -->
+          <button type="button" data-vaul-no-drag class="pressable group -mt-1.5 -mr-1.5 flex size-11 shrink-0 items-center justify-center rounded-full" :aria-label="t('order.close')" @click="close">
+            <span class="flex size-8 items-center justify-center rounded-full bg-well text-muted transition-colors duration-150 group-active:bg-tap"><AppIcon name="close" :size="18" /></span>
           </button>
         </div>
       </template>
       <div class="px-3 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
-        <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-x-1 gap-y-3">
+        <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-x-1 gap-y-6">
           <li v-for="tool in hub.open" :key="tool.key">
             <RouterLink v-if="tool.to && !tool.state" :to="tool.to" :class="[tile, usable]" :aria-label="tool.label" @click="choose(tool)">
               <span :class="[disc, raised]"><AppIcon :name="tool.icon" :size="26" /></span>
@@ -186,11 +194,11 @@ function choose(tool: BarTool) {
         </ul>
         <p class="min-h-6 px-1 pt-2 pb-1 text-center text-sm text-muted" role="status">{{ told }}</p>
         <!-- What cannot be undone: apart, in a card of its own, as a phone sets a destructive action apart. -->
-        <ul v-if="hub.final.length > 0" class="divide-y divide-line overflow-hidden rounded-xl bg-chosen shadow-raised hc:border-2 hc:border-ink">
+        <ul v-if="hub.final.length > 0" class="divide-y divide-(--danger-ink)/15 overflow-hidden rounded-2xl bg-(--danger-fill) hc:border-2 hc:border-ink">
           <li v-for="tool in hub.final" :key="tool.key">
             <button
               type="button"
-              :class="[row, tool.state ? 'text-faint' : 'pressable text-problem active:bg-problem-tint']"
+              :class="[row, tool.state ? 'text-(--action-off-ink)' : 'pressable text-(--danger-ink) active:bg-(--danger-ink)/10']"
               :aria-disabled="Boolean(tool.state)"
               @click="choose(tool)"
             >

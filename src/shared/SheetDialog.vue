@@ -17,7 +17,12 @@ import AppIcon from '@/shared/AppIcon.vue'
  *
  * `vaul-vue` is used nowhere else, so it can be swapped here alone.
  */
-const props = defineProps<{ title: string; search?: boolean }>()
+const props = defineProps<{
+  title: string
+  search?: boolean
+  /** The Action Center's own near-white surface, a breath of the main color, instead of the page's. */
+  surface?: 'actions'
+}>()
 const emit = defineEmits<{ close: [] }>()
 
 const { t } = useI18n()
@@ -69,7 +74,8 @@ defineExpose({
       <DrawerOverlay class="fixed inset-0 z-[60] bg-scrim" />
       <DrawerContent
         class="fixed inset-x-0 bottom-0 z-[60] flex flex-col ui-sheet text-ink shadow-float outline-none"
-        :class="fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[10px]'"
+        :class="fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[28px]'"
+        :data-surface="surface"
         :data-keyboard="search ? 'own' : undefined"
         :aria-describedby="undefined"
       >
@@ -98,6 +104,7 @@ defineExpose({
     v-else
     ref="dialog"
     class="w-full overflow-y-auto overscroll-contain ui-dialog p-0 text-ink shadow-float backdrop:bg-scrim"
+    :data-surface="surface"
     :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : 'm-auto max-h-[90dvh] max-w-md rounded-lg'"
     :data-keyboard="search ? 'own' : undefined"
     :aria-labelledby="id"

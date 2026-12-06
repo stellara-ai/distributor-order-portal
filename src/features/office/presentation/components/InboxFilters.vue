@@ -12,7 +12,8 @@ import { builtInLabel, filterOrders, type InboxFilter, isLate } from './inbox'
 /**
  * Which orders the list shows, each choice with its count. Needs a look also says,
  * in red, how many of its orders are late, so they are seen without opening it.
- * One row, the chosen choice a pill that slides to the one clicked. On a phone the row scrolls
+ * One row, the chosen choice a pill in the main color that slides to the one clicked, its name and
+ * count white (owner, 2026-12-06); the others muted on the tinted track. On a phone the row scrolls
  * sideways when the choices do not fit, easing along with the pill so the chosen one stays in view.
  * The row is the person's bar: up to 5 views in their order, built in (with counts) or saved (by
  * name), then All, then Views, which opens every view. A view opened that is not on the bar shows
@@ -46,8 +47,10 @@ const shown = computed(() => rowViews(props.bar.filter((key) => isBuiltInView(ke
 const offBar = computed(() => builtInViews.length + props.saved.length - props.bar.length)
 const lateOnViews = computed(() => (shown.value.includes('needsLook') ? 0 : lateCount()))
 
-const on = 'text-ink'
-const off = 'text-muted hover:text-ink active:bg-tap'
+const on = 'font-semibold text-on-brand'
+const off = 'font-medium text-muted hover:text-ink active:bg-tap'
+/** A count beside its name: a little smaller, in the tab's own color, white on the chosen one. */
+const count = 'tabular text-[0.8125rem] leading-5 hc:min-w-5 hc:rounded-lg hc:bg-tap hc:px-1.5 hc:text-ink'
 
 const track = useTemplateRef<HTMLElement>('track')
 const pill = ref({ left: 0, width: 0 })
@@ -155,11 +158,11 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <!-- Views stays at the end, outside the part that scrolls, so it is always in sight on a phone. -->
-  <div class="ui-segmented flex items-stretch gap-1 rounded-lg p-1" role="group" :aria-label="t('office.filters.label')">
+  <div class="ui-segmented flex items-stretch gap-1 p-1" role="group" :aria-label="t('office.filters.label')">
     <div ref="track" class="scroll-fade-x relative flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" @scroll.passive="measureCover">
       <span
         aria-hidden="true"
-        class="absolute inset-y-0 left-0 rounded-lg bg-thumb shadow-chosen"
+        class="absolute inset-y-0 left-0 rounded-lg bg-brand"
         :class="slides ? '[transition:translate_200ms_ease-out,width_200ms_ease-out]' : ''"
         :style="{ width: `${pill.width}px`, translate: `${pill.left}px 0` }"
       />
@@ -167,21 +170,21 @@ onBeforeUnmount(() => observer?.disconnect())
         <button
           v-if="isBuiltInView(key)"
           type="button"
-          class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
+          class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
           :class="filter === key && !savedChosen ? on : off"
           :aria-pressed="filter === key && !savedChosen"
           @click="choose(key, $event)"
         >
           <span>{{ builtInLabel(key, t) }}</span>
-          <span class="tabular rounded-lg text-center text-xs leading-5 font-semibold text-muted hc:min-w-5 hc:bg-tap hc:px-1.5 hc:text-ink">{{ filterOrders(orders, key, today).length }}</span>
-          <span v-if="key === 'needsLook' && lateCount() > 0" class="tabular rounded-lg text-xs leading-5 font-semibold text-problem hc:bg-problem-tint hc:px-1.5">
+          <span :class="count">{{ filterOrders(orders, key, today).length }}</span>
+          <span v-if="key === 'needsLook' && lateCount() > 0" class="tabular rounded-lg text-[0.8125rem] leading-5 font-semibold hc:bg-problem-tint hc:px-1.5" :class="filter === key && !savedChosen ? 'text-on-brand' : 'text-problem'">
             {{ t('office.filters.late', lateCount()) }}
           </span>
         </button>
         <button
           v-else
           type="button"
-          class="pressable relative flex min-h-11 max-w-[12rem] shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
+          class="pressable relative flex min-h-11 max-w-[12rem] shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
           :class="savedChosen === key ? on : off"
           :aria-pressed="savedChosen === key"
           :title="savedName(key)"
@@ -192,29 +195,28 @@ onBeforeUnmount(() => observer?.disconnect())
       </template>
       <button
         type="button"
-        class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
+        class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
         :class="filter === 'all' && !savedChosen ? on : off"
         :aria-pressed="filter === 'all' && !savedChosen"
         @click="choose('all', $event)"
       >
         <span>{{ builtInLabel('all', t) }}</span>
-        <span class="tabular rounded-lg text-center text-xs leading-5 font-semibold text-muted hc:min-w-5 hc:bg-tap hc:px-1.5 hc:text-ink">{{ filterOrders(orders, 'all', today).length }}</span>
+        <span :class="count">{{ filterOrders(orders, 'all', today).length }}</span>
       </button>
     </div>
     <button
       type="button"
-      class="ui-segmented-cap pressable relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-2.5 py-1 text-[0.9375rem] font-semibold whitespace-nowrap"
-      :class="off"
+      class="ui-segmented-cap pressable relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-2.5 py-1 text-[0.9375rem] font-medium whitespace-nowrap"
       :data-covering="covering"
       aria-haspopup="dialog"
       @click="emit('views')"
     >
       <span class="sr-only">{{ t('views.menu') }}</span>
-      <span v-if="offBar > 0" class="tabular rounded-lg text-center text-xs leading-5 font-semibold text-muted hc:min-w-5 hc:bg-tap hc:px-1.5 hc:text-ink">{{ offBar }}</span>
-      <span v-if="lateOnViews > 0" class="tabular rounded-lg text-xs leading-5 font-semibold text-problem hc:bg-problem-tint hc:px-1.5">
+      <span v-if="offBar > 0" :class="count">{{ offBar }}</span>
+      <span v-if="lateOnViews > 0" class="tabular rounded-lg text-[0.8125rem] leading-5 font-semibold text-problem hc:bg-problem-tint hc:px-1.5">
         {{ t('office.filters.late', lateOnViews) }}
       </span>
-      <AppIcon name="chevron-down" :size="20" class="text-muted" />
+      <AppIcon name="chevron-down" :size="20" />
     </button>
   </div>
 </template>

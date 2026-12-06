@@ -2,8 +2,8 @@
 import { computed, useTemplateRef } from 'vue'
 
 /**
- * A switch of equal parts (two unless told more) with one pill that slides to the chosen one. The
- * parts are the caller's own, links or buttons, in the classes of `pillTrack.ts`.
+ * A switch of equal parts (two unless told more) with one pill, solid in the main color, that slides
+ * to the chosen one. The parts are the caller's own, links or buttons, in the classes of `pillTrack.ts`.
  */
 const { slides = true, count = 2, at, second = false } = defineProps<{
   /** Names the parts as a group; left out where what is round it already does. */
@@ -31,11 +31,11 @@ const pillStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="ui-segmented relative grid gap-1 rounded-lg p-1" :style="{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }" :role="label ? 'group' : undefined" :aria-label="label">
+  <div class="ui-segmented relative grid gap-1 p-1" :style="{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }" :role="label ? 'group' : undefined" :aria-label="label">
     <span
       ref="pill"
       aria-hidden="true"
-      class="absolute inset-y-1 left-1 rounded-lg bg-secondary shadow-chosen"
+      class="absolute inset-y-1 left-1 rounded-lg bg-brand"
       :class="slides ? '[transition:translate_320ms_ease-out]' : ''"
       :style="pillStyle"
     />

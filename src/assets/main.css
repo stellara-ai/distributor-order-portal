@@ -91,6 +91,21 @@
   --field-radius: var(--business-field-radius, var(--look-radius-lg));
   /* What lies behind the page: the look's gradient or tiled image over the page color, if it has one. */
   --page-image: var(--look-background-page);
+  /*
+   * The Action Center and the segmented tabs (owner, 2026-12-06), from the main color, never set per
+   * action: a soft tint behind a tool's circle and its ink, a deeper tint while pressed, grey and faint
+   * for one that does not apply, a faint red for what cannot be undone; the track a tab row sits in.
+   */
+  --action-fill: color-mix(in oklab, var(--brand-primary) 11%, var(--color-chosen));
+  --action-fill-press: color-mix(in oklab, var(--brand-primary) 19%, var(--color-chosen));
+  --action-ink: var(--brand-text);
+  --action-off-fill: var(--color-well);
+  --action-off-ink: var(--color-faint);
+  --danger-fill: var(--color-problem-tint);
+  --danger-ink: var(--color-problem);
+  --segment-track: color-mix(in oklab, var(--brand-primary) 6%, var(--color-ground));
+  /* The Action Center's own surface: near white, a breath of the main color. */
+  --action-sheet: color-mix(in oklab, var(--brand-primary) 2%, var(--color-chosen));
 }
 
 /* A phone set to reduce transparency: every panel solid. */
@@ -264,6 +279,10 @@
  * brand colors darkened to at least 7:1 against white.
  */
 :root[data-theme="dark"] {
+  --action-fill: color-mix(in oklab, var(--brand-primary) 30%, var(--color-chosen));
+  --action-fill-press: color-mix(in oklab, var(--brand-primary) 40%, var(--color-chosen));
+  --segment-track: color-mix(in oklab, var(--brand-primary) 16%, var(--color-ground));
+  --action-sheet: var(--color-chosen);
   /* Sheets, drawers and dialogs rise off the black page in the card grey, as iPhone's do; glass then has something to tint. */
   --sheet-fill: var(--color-chosen);
   /* A business's depth in dark: only Flat, as a shadow hardly shows on black. */
@@ -319,6 +338,9 @@
 }
 
 :root[data-theme="contrast"] {
+  --action-fill: var(--color-chosen);
+  --action-fill-press: var(--color-tap);
+  --segment-track: var(--color-ground);
   /* High contrast draws outlines, not shadows, on a plain page with solid panels. */
   --shadow-raised: none;
   --shadow-card: var(--look-shadow-card);
@@ -1045,8 +1067,13 @@ dialog[open].ui-menu-dropdown {
     box-shadow: var(--shadow-card);
   }
 
+  /*
+   * A row of tabs (owner, 2026-12-06): a track tinted with the main color, 4px inside it, corners 4px
+   * rounder than the chosen tab's so the two nest; the chosen tab solid in the main color (its pill).
+   */
   .ui-segmented {
-    background: var(--color-track);
+    background: var(--segment-track);
+    border-radius: calc(var(--look-radius-lg) + 4px);
   }
 
   /*
@@ -1079,8 +1106,14 @@ dialog[open].ui-menu-dropdown {
 
   /* The end of a segmented row that the rest scrolls under: its shadow only while something is under it. */
   .ui-segmented-cap {
-    background: var(--color-track);
-    transition: box-shadow 150ms ease-out;
+    background: var(--action-fill);
+    color: var(--action-ink);
+    transition:
+      box-shadow 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+  .ui-segmented-cap:active {
+    background: var(--action-fill-press);
   }
 
   .ui-segmented-cap[data-covering="true"] {
@@ -1118,6 +1151,9 @@ dialog[open].ui-menu-dropdown {
   }
 
   /* A sheet or dialog: the page color, frosted as the look says; in dark, the raised card grey (`--sheet-fill`). */
+  :is(.ui-sheet, .ui-dialog)[data-surface="actions"] {
+    --sheet-fill: var(--action-sheet);
+  }
   .ui-sheet {
     background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) var(--material-sheet), transparent);
     backdrop-filter: blur(var(--material-sheet-blur));
@@ -1402,6 +1438,79 @@ dialog[open].ui-menu-dropdown {
 
 .ui-bottom-toolbar [data-word] > span:first-child {
   width: 1.75rem;
+}
+
+/*
+ * The Actions button (owner, 2026-12-06): its icon in a circle tinted with the main color, icon and
+ * word in the main color; solid, the icon white, while the Action Center is open; pressed, the circle
+ * gives to 94%. On a bottom bar in the business's own color, the bar's text color stands in for the
+ * main color. The circle is taller than the other icons, so it reaches past their line equally above
+ * and below, keeping every word on one line.
+ */
+.ui-bottom-toolbar [data-actions] {
+  color: var(--business-on-bottom-bar, var(--action-ink));
+}
+.ui-bottom-toolbar [data-actions]::after {
+  font-weight: 600;
+}
+.ui-actions-disc {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--business-on-bottom-bar, var(--brand-primary)) 12%, transparent);
+  transition:
+    background-color var(--motion-enter) var(--ease-out-quick),
+    color var(--motion-enter) var(--ease-out-quick),
+    scale var(--motion-fast) var(--ease-out-quick);
+}
+.ui-bottom-toolbar [data-word] > .ui-actions-disc:first-child {
+  width: 2.5rem;
+  height: 2.5rem;
+  margin-block: -0.375rem;
+}
+:root[data-theme="dark"] .ui-actions-disc {
+  background: color-mix(in oklab, var(--business-on-bottom-bar, var(--brand-primary)) 32%, transparent);
+}
+[data-actions][data-open] .ui-actions-disc {
+  background: var(--business-on-bottom-bar, var(--brand-action));
+  color: var(--business-bottom-bar, var(--brand-contrast));
+}
+[data-actions]:active:not([aria-disabled="true"]) .ui-actions-disc {
+  scale: 0.94;
+}
+/* The bar's own press shade stays off the Actions button: its circle answers instead. */
+.ui-bottom-toolbar [data-actions]:active {
+  background: transparent;
+}
+:root[data-theme="contrast"] .ui-actions-disc {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+/* A tool's circle in the Action Center: tinted, deeper and a little smaller while pressed. */
+.ui-action-disc {
+  background: var(--action-fill);
+  color: var(--action-ink);
+  transition:
+    background-color var(--motion-fast) var(--ease-out-quick),
+    scale var(--motion-fast) var(--ease-out-quick);
+}
+.group:active > .ui-action-disc {
+  background: var(--action-fill-press);
+  scale: 0.94;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-actions-disc,
+  .ui-action-disc {
+    transition: background-color var(--motion-fast) linear;
+  }
+  [data-actions]:active .ui-actions-disc,
+  .group:active > .ui-action-disc {
+    scale: 1;
+  }
 }
 
 /*
