@@ -9,7 +9,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
-import { fonts, shapes } from '../_shared/core/brandStyle.ts'
+import { depths, fonts, shapes } from '../_shared/core/brandStyle.ts'
 import { neutralTones } from '../_shared/core/neutrals.ts'
 import { textChoices } from '../_shared/core/contrast.ts'
 import { appShortName } from '../_shared/core/installName.ts'
@@ -54,6 +54,9 @@ Deno.serve(async (request) => {
         ...((fonts as readonly unknown[]).includes(branding.font) ? { font: branding.font } : {}),
         ...(typeof branding.toolbarGlass === 'number' ? { toolbarGlass: branding.toolbarGlass } : {}),
         ...(typeof branding.sheetGlass === 'number' ? { sheetGlass: branding.sheetGlass } : {}),
+        ...(typeof branding.dialogGlass === 'number' ? { dialogGlass: branding.dialogGlass } : {}),
+        ...((depths as readonly unknown[]).includes(branding.cardDepth) ? { cardDepth: branding.cardDepth } : {}),
+        ...((depths as readonly unknown[]).includes(branding.buttonDepth) ? { buttonDepth: branding.buttonDepth } : {}),
       }
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),

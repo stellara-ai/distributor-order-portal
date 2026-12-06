@@ -205,6 +205,26 @@ describe("a business's glass", () => {
   })
 })
 
+describe("a business's modal glass and depth", () => {
+  it('sets dialogs apart from sheets', () => {
+    const style = styleVariables({ sheetGlass: 0, dialogGlass: 50 })
+    expect(style['--business-glass-sheet']).toBeUndefined()
+    expect(style['--business-glass-dialog']).toBeDefined()
+  })
+
+  it('keeps the look’s shadows at Soft, drops them at Flat in light and dark, and lifts them at Lifted in light only', () => {
+    expect(styleVariables({ cardDepth: 'soft', buttonDepth: 'soft' })).toEqual({})
+    const flat = styleVariables({ cardDepth: 'flat' })
+    expect(flat['--business-shadow-card']).toBe('none')
+    expect(flat['--business-shadow-card-dark']).toBe('none')
+    expect(flat['--business-shadow-button']).toBeUndefined()
+    const lifted = styleVariables({ buttonDepth: 'lifted' })
+    expect(lifted['--business-shadow-button']).toContain('px')
+    expect(lifted['--business-shadow-button-dark']).toBeUndefined()
+    expect(styleVariables({ cardDepth: 'floating' })).toEqual({})
+  })
+})
+
 describe("a business's own grey", () => {
   it('takes the hue of the color it picked, only when it chose Custom', () => {
     const picked = neutralVariables({ primary: '#dc2626', neutral: 'custom', greyColor: '#0d9488' })

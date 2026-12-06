@@ -12,7 +12,7 @@ import * as z from 'zod'
 import { checkedAddress } from './address.ts'
 import { barStyles, bottomBars } from './barColors.ts'
 import { readableGround, textChoices } from './contrast.ts'
-import { fonts, GLASS_STEPS, shapes } from './brandStyle.ts'
+import { depths, fonts, GLASS_STEPS, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
 import { type Channel } from './notifications.ts'
@@ -83,9 +83,13 @@ const specs = {
   'brand.neutral': { section: 'brand', schema: z.enum(neutralTones), default: 'auto', levels: business, editors: office },
   /** The color whose hue the greys take when they lean custom. */
   'brand.greyColor': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
-  /** Glass on the bottom bars, and on sheets, drawers and dialogs: 0 solid to 100 (`glassOf`). */
+  /** Glass on the bottom bars, on sheets and side drawers, and on dialogs: 0 solid to 100 (`glassOf`). */
   'brand.toolbarGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
   'brand.sheetGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
+  'brand.dialogGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
+  /** How far cards, and the buttons that do something, stand off the page. */
+  'brand.cardDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
+  'brand.buttonDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
   /** The corners of buttons, cards and fields. */
   'brand.shape': { section: 'brand', schema: z.enum(shapes), default: 'rounded', levels: business, editors: office },
   /** The font: the phone's own, or one the app carries. */

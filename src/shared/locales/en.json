@@ -1064,11 +1064,22 @@
       "productPhotosHint": "A small photo beside each product on the office, driver and customer screens.",
       "glass": {
         "toolbar": "Bottom bar glass",
-        "toolbarHint": "More lets what scrolls under them show through, blurred.",
+        "toolbarHint": "The toolbar and the button bar above it. More lets what scrolls under them show through, blurred.",
         "sheet": "Sheet glass",
-        "sheetHint": "Sheets, drawers and dialogs. More lets the screen behind show through, blurred.",
+        "sheetHint": "Sheets from the bottom (Actions) and side drawers (cart, menu).",
         "solid": "Solid",
-        "value": "{value}%"
+        "value": "{value}%",
+        "dialog": "Modal glass",
+        "dialogHint": "Windows in the middle of a tablet or computer screen."
+      },
+      "cardDepth": "Card depth",
+      "cardDepthHint": "How far cards stand off the page.",
+      "buttonDepth": "Button depth",
+      "buttonDepthHint": "Main buttons and the chosen choice.",
+      "depths": {
+        "flat": "Flat",
+        "soft": "Soft",
+        "lifted": "Lifted"
       }
     },
     "routes": {

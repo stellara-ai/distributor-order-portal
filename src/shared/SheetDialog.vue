@@ -97,7 +97,7 @@ defineExpose({
   <dialog
     v-else
     ref="dialog"
-    class="w-full overflow-y-auto overscroll-contain ui-sheet p-0 text-ink shadow-float backdrop:bg-scrim"
+    class="w-full overflow-y-auto overscroll-contain ui-dialog p-0 text-ink shadow-float backdrop:bg-scrim"
     :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : 'm-auto max-h-[90dvh] max-w-md rounded-lg'"
     :data-keyboard="search ? 'own' : undefined"
     :aria-labelledby="id"
@@ -105,7 +105,7 @@ defineExpose({
     @close="emit('close')"
     @scroll.passive="onScroll"
   >
-    <div class="sticky top-0 z-10 ui-sheet" :class="[edge, scrolled ? 'border-line' : 'border-transparent']">
+    <div class="sticky top-0 z-10 ui-dialog" :class="[edge, scrolled ? 'border-line' : 'border-transparent']">
       <template v-if="$slots.header">
         <h2 :id="id" class="sr-only">{{ title }}</h2>
         <slot name="header" :close="() => dialog?.close()" />

@@ -35,6 +35,10 @@ export interface BusinessBrand {
   /** Glass on the bottom bars, and on sheets, drawers and dialogs: 0 (solid, the default) to 100. */
   toolbarGlass?: number
   sheetGlass?: number
+  dialogGlass?: number
+  /** How far cards, and buttons that do something, stand off the page: flat, soft (the look's own, the default) or lifted. */
+  cardDepth?: string
+  buttonDepth?: string
   /** Corners: square, rounded (the look's own, the default) or round. */
   shape?: string
   /** The font: the phone's own (the default) or one the app carries. */
@@ -53,7 +57,7 @@ export interface BarMark {
 
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '@core/contrast'
-import { colorsClash, fontFamilies, fonts, glassOf, pressToward, shapeRadii, shapes } from '@core/brandStyle'
+import { colorsClash, depthShadows, depths, fontFamilies, fonts, glassOf, pressToward, shapeRadii, shapes } from '@core/brandStyle'
 import { leanOf, neutralRoles, type NeutralTone, neutralTones, tintedNeutrals, toOklch } from '@core/neutrals'
 
 import { lookColors } from '@/shared/looks'
@@ -170,14 +174,40 @@ export function styleVariables(brand: BusinessBrand | undefined): Record<string,
   const primary = valid(brand?.primary)
   if (primary && pressToward(primary) === 'white') variables['--business-press-toward'] = 'white'
   // Glass only where the business set some: at 0 the look's own panels stay.
-  for (const [setting, panel] of [['toolbarGlass', 'toolbar'], ['sheetGlass', 'sheet']] as const) {
-    const strength = brand?.[setting]
-    if (typeof strength !== 'number' || !(strength > 0)) continue
-    const { opacity, blur } = glassOf(strength)
-    variables[`--business-glass-${panel}`] = `${Math.round(opacity * 1000) / 10}%`
-    variables[`--business-glass-${panel}-blur`] = `${blur}px`
+  Object.assign(variables, glassVariables(brand))
+  // Depth only where the business moved off Soft, the look's own.
+  for (const [setting, part] of [['cardDepth', 'card'], ['buttonDepth', 'button']] as const) {
+    const depth = (depths as readonly string[]).includes(brand?.[setting] ?? '') ? (brand?.[setting] as (typeof depths)[number]) : 'soft'
+    if (depth === 'soft') continue
+    variables[`--business-shadow-${part}`] = depthShadows[part][depth]
+    if (depth === 'flat') variables[`--business-shadow-${part}-dark`] = 'none'
   }
   return variables
+}
+
+/** The panels a glass can be set on, and the setting for each. */
+export const glassPanels = { toolbar: 'toolbarGlass', sheet: 'sheetGlass', dialog: 'dialogGlass' } as const
+export type GlassPanel = keyof typeof glassPanels
+
+/** The variables a panel's glass sets; none at 0, so the look's own panel stays. */
+export function panelGlass(panel: GlassPanel, strength: number | undefined): Record<string, string> {
+  if (typeof strength !== 'number' || !(strength > 0)) return {}
+  const { opacity, blur } = glassOf(strength)
+  return { [`--business-glass-${panel}`]: `${Math.round(opacity * 1000) / 10}%`, [`--business-glass-${panel}-blur`]: `${blur}px` }
+}
+
+function glassVariables(brand: BusinessBrand | undefined): Record<string, string> {
+  return Object.assign({}, ...Object.entries(glassPanels).map(([panel, setting]) => panelGlass(panel as GlassPanel, brand?.[setting])))
+}
+
+/**
+ * Shows a panel's glass at once while its slider moves, before it is saved; with no strength, puts
+ * back what the brand has. The brand on screen replaces it once the save comes back.
+ */
+export function previewGlass(panel: GlassPanel, strength: number | undefined): void {
+  const style = document.documentElement.style
+  for (const name of [`--business-glass-${panel}`, `--business-glass-${panel}-blur`]) style.removeProperty(name)
+  for (const [name, value] of Object.entries(panelGlass(panel, strength))) style.setProperty(name, value)
 }
 
 /** Whether a brand's main and second colors fight for attention: said on the brand screen, with a way out. */
@@ -198,6 +228,12 @@ const styleNames = [
   '--business-glass-toolbar-blur',
   '--business-glass-sheet',
   '--business-glass-sheet-blur',
+  '--business-glass-dialog',
+  '--business-glass-dialog-blur',
+  '--business-shadow-card',
+  '--business-shadow-card-dark',
+  '--business-shadow-button',
+  '--business-shadow-button-dark',
 ]
 
 /** Every variable a brand may set, so a new brand replaces all of an earlier one's. */

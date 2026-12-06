@@ -59,8 +59,9 @@ export function colorsClash(primary: string | undefined, secondary: string | und
 
 /**
  * Glass (owner, 2026-12-05): how much of what lies under a panel shows through it, and blurred, as
- * one strength from 0 (solid) to 100, set apart for the bottom bars and for sheets, drawers and
- * dialogs (`brand.toolbarGlass`, `brand.sheetGlass`). One slider moves both together, as Apple's
+ * one strength from 0 (solid) to 100, set apart for the bottom bars, for sheets and side drawers, and
+ * for dialogs in the middle of a wider screen (`brand.toolbarGlass`, `brand.sheetGlass`,
+ * `brand.dialogGlass`). One slider moves both together, as Apple's
  * materials do, so a business never picks a clear panel without the blur that keeps its words
  * readable. At full strength a panel still shows at least `GLASS_LEAST_SOLID` of its own color, which
  * keeps the frosted-panel readability test; the blur stays within what a phone draws smoothly.
@@ -83,5 +84,19 @@ export interface Glass {
 export function glassOf(strength: number): Glass {
   const share = Math.min(GLASS_STEPS.most, Math.max(GLASS_STEPS.least, Number.isFinite(strength) ? strength : 0)) / GLASS_STEPS.most
   return { opacity: Math.round((1 - (1 - GLASS_LEAST_SOLID) * share) * 1000) / 1000, blur: Math.round(GLASS_MOST_BLUR * share * 10) / 10 }
+}
+
+/**
+ * Depth (owner, 2026-12-05): how far cards and the buttons that do something stand off the page, set
+ * apart (`brand.cardDepth`, `brand.buttonDepth`). Soft is the look's own; Flat drops the shadow (a card
+ * keeps its edge line); Lifted casts a longer, softer one. High contrast always draws lines instead.
+ */
+export const depths = ['flat', 'soft', 'lifted'] as const
+export type Depth = (typeof depths)[number]
+
+/** The shadow each depth gives a card and a button, in light appearance; "soft" keeps the look's. Dark keeps the look's but for Flat, as a shadow hardly shows on black. */
+export const depthShadows: Record<'card' | 'button', Record<Exclude<Depth, 'soft'>, string>> = {
+  card: { flat: 'none', lifted: '0 1px 2px #0000000f, 0 10px 28px -6px #00000029' },
+  button: { flat: 'none', lifted: '0 1px 1px #0000000f, 0 3px 8px -2px #0000002e' },
 }
 

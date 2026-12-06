@@ -73,6 +73,8 @@
   --material-toolbar-blur: var(--business-glass-toolbar-blur, var(--look-blur-toolbar));
   --material-sheet: var(--business-glass-sheet, calc(var(--look-opacity-sheet) * 100%));
   --material-sheet-blur: var(--business-glass-sheet-blur, var(--look-blur-sheet));
+  --material-dialog: var(--business-glass-dialog, calc(var(--look-opacity-sheet) * 100%));
+  --material-dialog-blur: var(--business-glass-dialog-blur, var(--look-blur-sheet));
   /* What lies behind the page: the look's gradient or tiled image over the page color, if it has one. */
   --page-image: var(--look-background-page);
 }
@@ -88,6 +90,8 @@
     --material-toolbar-blur: 0px;
     --material-sheet: 100%;
     --material-sheet-blur: 0px;
+    --material-dialog: 100%;
+    --material-dialog-blur: 0px;
   }
 }
 
@@ -216,11 +220,11 @@
   /* Depth: a soft shadow under a card, a deeper one under what floats over the page. */
   --shadow-chosen: var(--look-shadow-chosen);
   /* A button that sits up off the page; flat again while pressed. */
-  --shadow-raised: var(--look-shadow-raised);
+  --shadow-raised: var(--business-shadow-button, var(--look-shadow-raised));
   --shadow-bar: var(--look-shadow-bar);
   /* What sits over a row that scrolls under it: a soft shadow cast to its left. */
   --shadow-cap: var(--look-shadow-cap);
-  --shadow-card: var(--look-shadow-card);
+  --shadow-card: var(--business-shadow-card, var(--look-shadow-card));
   --shadow-float: var(--look-shadow-float);
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
@@ -236,6 +240,11 @@
  * brand colors darkened to at least 7:1 against white.
  */
 :root[data-theme="dark"] {
+  /* Sheets, drawers and dialogs rise off the black page in the card grey, as iPhone's do; glass then has something to tint. */
+  --sheet-fill: var(--color-chosen);
+  /* A business's depth in dark: only Flat, as a shadow hardly shows on black. */
+  --shadow-raised: var(--business-shadow-button-dark, var(--look-shadow-raised));
+  --shadow-card: var(--business-shadow-card-dark, var(--look-shadow-card));
   color-scheme: dark;
   --color-ink: var(--business-grey-ink-dark, var(--look-color-ink));
   --color-muted: var(--business-grey-muted-dark, var(--look-color-muted));
@@ -290,6 +299,8 @@
   --material-toolbar-blur: 0px;
   --material-sheet: 100%;
   --material-sheet-blur: 0px;
+  --material-dialog: 100%;
+  --material-dialog-blur: 0px;
   --color-ink: var(--look-color-ink);
   --color-muted: var(--look-color-muted);
   --color-faint: var(--look-color-faint);
@@ -1040,17 +1051,74 @@ dialog[open].ui-menu-dropdown {
     -webkit-backdrop-filter: blur(var(--material-panel-blur));
   }
 
+  /* An action bar with the toolbar under it: the bar blurs once, each part lays its own color over it. */
+  .ui-bottom-bar[data-split] {
+    background: none;
+  }
+
+  .ui-bottom-bar[data-split] > .ui-bar-fill {
+    background: color-mix(in oklab, var(--color-ground) var(--material-panel), transparent);
+  }
+
+  .ui-bottom-bar[data-split] .ui-bottom-toolbar {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
   .ui-detail-header {
     background: color-mix(in oklab, var(--color-chosen) var(--material-header), transparent);
     backdrop-filter: blur(var(--material-header-blur));
     -webkit-backdrop-filter: blur(var(--material-header-blur));
   }
 
-  /* A sheet or dialog: the page color, frosted as the look says. */
+  /* A sheet or dialog: the page color, frosted as the look says; in dark, the raised card grey (`--sheet-fill`). */
   .ui-sheet {
-    background: color-mix(in oklab, var(--color-ground) var(--material-sheet), transparent);
+    background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) var(--material-sheet), transparent);
     backdrop-filter: blur(var(--material-sheet-blur));
     -webkit-backdrop-filter: blur(var(--material-sheet-blur));
+  }
+
+  /* A dialog in the middle of a wider screen: its own glass (`brand.dialogGlass`). */
+  .ui-dialog {
+    background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) var(--material-dialog), transparent);
+    backdrop-filter: blur(var(--material-dialog-blur));
+    -webkit-backdrop-filter: blur(var(--material-dialog-blur));
+  }
+
+  /*
+   * The glass previews on the brand screen: a sample of the screen with a bar, a sheet or a dialog
+   * over it, at the strength being chosen (`--preview-glass-set`, `--preview-blur-set`), solid where
+   * the panels themselves would be.
+   */
+  .ui-glass-preview {
+    --preview-glass: var(--preview-glass-set, 100%);
+    --preview-blur: var(--preview-blur-set, 0px);
+  }
+
+  .ui-glass-preview .ui-glass-bar {
+    background: color-mix(in oklab, var(--brand-bottom-bar) var(--preview-glass), transparent);
+    color: var(--brand-on-bottom-bar);
+  }
+
+  .ui-glass-preview .ui-glass-sheet {
+    background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) var(--preview-glass), transparent);
+  }
+
+  .ui-glass-preview :is(.ui-glass-bar, .ui-glass-sheet) {
+    backdrop-filter: blur(var(--preview-blur));
+    -webkit-backdrop-filter: blur(var(--preview-blur));
+  }
+
+  :root[data-theme="contrast"] .ui-glass-preview {
+    --preview-glass: 100%;
+    --preview-blur: 0px;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .ui-glass-preview {
+      --preview-glass: 100%;
+      --preview-blur: 0px;
+    }
   }
 
   /* A sheet that holds a card's content (a past order): the card color, frosted the same way. */

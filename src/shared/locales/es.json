@@ -1064,11 +1064,22 @@
       "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, el chofer y el cliente.",
       "glass": {
         "toolbar": "Cristal en barras de abajo",
-        "toolbarHint": "Más deja ver, difuminado, lo que pasa por debajo.",
-        "sheet": "Cristal en paneles",
-        "sheetHint": "Hojas, paneles laterales y diálogos. Más deja ver, difuminada, la pantalla de atrás.",
+        "toolbarHint": "La barra de herramientas y la de botones encima. Más deja ver, difuminado, lo que pasa debajo.",
+        "sheet": "Cristal en hojas",
+        "sheetHint": "Hojas desde abajo (Acciones) y paneles laterales (carrito, menú).",
         "solid": "Sólido",
-        "value": "{value} %"
+        "value": "{value} %",
+        "dialog": "Cristal en ventanas",
+        "dialogHint": "Ventanas en el centro de una tableta o computadora."
+      },
+      "cardDepth": "Relieve de tarjetas",
+      "cardDepthHint": "Cuánto se separan las tarjetas de la página.",
+      "buttonDepth": "Relieve de botones",
+      "buttonDepthHint": "Botones principales y la opción elegida.",
+      "depths": {
+        "flat": "Plano",
+        "soft": "Suave",
+        "lifted": "Alto"
       }
     },
     "routes": {

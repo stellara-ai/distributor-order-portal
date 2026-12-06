@@ -99,7 +99,7 @@ const backLink = 'pressable flex size-11 shrink-0 items-center justify-center ro
       <slot />
     </main>
 
-    <BottomActionBar v-if="$slots.bar" class="pt-2.5 desk:fixed">
+    <BottomActionBar v-if="$slots.bar" class="desk:fixed" :class="atBottom ? '' : 'pt-2.5'">
       <template #notice><div class="px-4"><div class="mx-auto max-w-[46rem]"><OfficeNotice :floating="false" /></div></div></template>
       <div class="px-4"><div class="mx-auto max-w-[46rem]"><slot name="bar" /></div></div>
       <!-- With an action bar, the toolbar is under it, the two one piece at the bottom. -->

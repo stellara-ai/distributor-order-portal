@@ -10,11 +10,12 @@ import type { BrandImage, SettingKey } from '@core/settings'
 import { useBrandImage, useBrandImageUrl } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
 import BrandFromSiteRow from '../components/settings/BrandFromSiteRow.vue'
+import BrandDepthRows from '../components/settings/BrandDepthRows.vue'
 import BrandGlassRows from '../components/settings/BrandGlassRows.vue'
 import BrandPreview from '../components/settings/BrandPreview.vue'
 import BrandStyleRows from '../components/settings/BrandStyleRows.vue'
 import BrandTextRow from '../components/settings/BrandTextRow.vue'
-import { brandClashes } from '@/shared/brand'
+import { brandClashes, previewGlass } from '@/shared/brand'
 import { hasSolidBackground } from '@/shared/imageTransparency'
 import { isNotAllowed } from '@/shared/notAllowed'
 import ImageSlot from '../components/settings/ImageSlot.vue'
@@ -160,7 +161,8 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
       </div>
     </SettingRow>
     <BrandStyleRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
-    <BrandGlassRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
+    <BrandDepthRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
+    <BrandGlassRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @preview="(panel, strength) => previewGlass(panel, strength)" />
     <SettingRow :label="t('businessSettings.brand.appName')" :hint="t('businessSettings.brand.appNameHint', { name: appShortName(text('business.name') ?? '') })" for-id="brand-app-name" :saved="saved === 'brand.appName'" :error="errors['brand.appName']">
       <div class="flex flex-wrap items-center gap-3">
         <SettingText id="brand-app-name" class="max-w-56" :value="text('brand.appName') ?? ''" :placeholder="appShortName(text('business.name') ?? '')" @save="emit('save', [{ key: 'brand.appName', value: $event }])" />
