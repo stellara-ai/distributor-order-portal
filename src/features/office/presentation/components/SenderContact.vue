@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import FoldPanel from '@/shared/FoldPanel.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { useDesk } from '@/shared/useDesk'
 import type { OfficeOrder } from '../../model'
@@ -105,8 +106,8 @@ const copyClass =
     </p>
 
     <!-- Desk: the number and address written out, to read, copy, or open in the computer's own apps. -->
+    <FoldPanel v-if="desk" :open="cardOpen">
     <div
-      v-if="desk && cardOpen"
       :id="cardId"
       ref="card"
       role="group"
@@ -136,6 +137,7 @@ const copyClass =
       </div>
       <p v-if="problem" class="text-sm font-semibold text-problem" role="alert">{{ problem }}</p>
     </div>
+    </FoldPanel>
 
     <!-- Phone and tablet: Call and Email as large buttons, under the thumb. -->
     <SheetDialog v-if="!desk" ref="sheet" :title="t('office.contact.open', { name: person.name })">

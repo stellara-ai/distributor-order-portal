@@ -66,14 +66,29 @@ export const cardSetting = z
   .strict()
 export type CardSetting = z.infer<typeof cardSetting>
 
+const shadowDrop = (elevation: number) => ({ y: Math.round(elevation * 0.16), blur: Math.round(elevation * 0.4) })
+
+/** How far below its edge a card's shadow reaches: its drop, its blur and its spread. */
+export function cardShadowReach(elevation: number, spread: number): number {
+  if (elevation <= 0) return 2
+  const { y, blur } = shadowDrop(elevation)
+  return y + blur + Math.max(spread, 0)
+}
+
+/**
+ * The most any card's shadow can reach below it, at the highest elevation and spread a business may
+ * set: the room every scroll area leaves after its last card, so its edge and whole shadow show
+ * (owner, 2026-12-06). The stylesheet's `--shadow-room` is this, in pixels.
+ */
+export const SHADOW_ROOM = cardShadowReach(CARD.elevation.most, CARD.spread.most)
+
 /**
  * A card's shadow at an elevation and spread: a short contact shadow and a longer, softer one that
  * grows and darkens with the elevation, as Material's elevation scale does. Flat at 0.
  */
 export function cardShadow(elevation: number, spread: number): string {
   if (elevation <= 0) return 'none'
-  const y = Math.round(elevation * 0.16)
-  const blur = Math.round(elevation * 0.4)
+  const { y, blur } = shadowDrop(elevation)
   const alpha = Math.round((0.04 + elevation * 0.0012) * 255)
   return `0 1px 2px #0000000f, 0 ${y}px ${blur}px ${spread}px #000000${alpha.toString(16).padStart(2, '0')}`
 }

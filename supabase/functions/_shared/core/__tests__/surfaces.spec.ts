@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
 import { describe, expect, it } from 'vitest'
 
-import { cardSetting, cardShadow, glassSetting, hardToRead, surfaceVariableNames, surfaceVariables } from '../surfaces.ts'
+import { CARD, cardSetting, cardShadow, cardShadowReach, glassSetting, LOOK_ELEVATION, SHADOW_ROOM, hardToRead, surfaceVariableNames, surfaceVariables } from '../surfaces.ts'
 
 describe('glass', () => {
   it('leaves every panel to the look until the business sets some glass, and a solid one sets nothing', () => {
@@ -99,5 +102,17 @@ describe('fields and buttons', () => {
       topBarDepth: 'lifted',
     })
     for (const name of Object.keys(everything)) expect(surfaceVariableNames).toContain(name)
+  })
+})
+
+describe('room for the largest card shadow', () => {
+  it('reaches as far as the highest elevation and spread a business may set', () => {
+    expect(SHADOW_ROOM).toBe(cardShadowReach(CARD.elevation.most, CARD.spread.most))
+    expect(SHADOW_ROOM).toBeGreaterThanOrEqual(cardShadowReach(LOOK_ELEVATION, CARD.spread.most))
+  })
+
+  it('is the room the stylesheet leaves after the last card', () => {
+    const css = readFileSync(join(__dirname, '../../../../../src/assets/main.css'), 'utf8')
+    expect(css).toContain(`--shadow-room: ${SHADOW_ROOM}px;`)
   })
 })

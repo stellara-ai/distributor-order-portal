@@ -154,7 +154,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
 <template>
   <OfficeLayout :title="title" :back="back">
     <div class="desk:h-full desk:overflow-y-auto">
-      <div class="mx-auto max-w-6xl px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
+      <div class="mx-auto max-w-6xl px-4 pt-4 pb-[calc(var(--shadow-room)+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
         <AsyncRegion :region="region" shape="form" @retry="retry">
         <div class="desk:grid desk:grid-cols-[20rem_minmax(0,1fr)] desk:items-start desk:gap-6">
           <!-- The list: always on a desk; on a phone, until a section is opened. -->

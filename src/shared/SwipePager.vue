@@ -30,6 +30,8 @@ const props = defineProps<{
   circular?: boolean
   /** The grey shapes of a page not drawn yet: an order's, unless the pages are lists. */
   placeholder?: 'detail' | 'cards'
+  /** No room under each page for a card's shadow: for pages that are not cards, such as a month. */
+  tight?: boolean
 }>()
 /** `turning`: pages are moving; whatever acts on the one on screen waits until it says false. */
 /** `progress`: while pages move, where the finger is, in pages from the first (1.5 is halfway from the second to the third); not when going round. */
@@ -315,7 +317,7 @@ defineExpose({
         v-for="(item, index) in items"
         :key="keyOf(item)"
         class="min-h-px min-w-0 shrink-0 grow-0 basis-full snap-center snap-always px-1"
-        :class="[index === rested ? '' : 'max-h-dvh overflow-hidden', close(index) ? '[transform:translate3d(0,0,0)]' : '']"
+        :class="[tight ? '' : 'pb-(--shadow-room)', index === rested ? '' : 'max-h-dvh overflow-hidden', close(index) ? '[transform:translate3d(0,0,0)]' : '']"
         :style="round ? { order: placeOf(index) } : undefined"
         :inert="index !== currentIndex"
       >

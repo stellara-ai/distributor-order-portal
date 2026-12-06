@@ -2,6 +2,7 @@
 import { useId, useTemplateRef, watch } from 'vue'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import FoldPanel from '@/shared/FoldPanel.vue'
 import { revealOpened } from '@/shared/revealOpened'
 
 /**
@@ -17,7 +18,7 @@ const body = useTemplateRef('body')
 
 watch(
   () => props.open,
-  (open) => open && void revealOpened(heading.value, () => body.value),
+  (open) => open && void revealOpened(heading.value, () => body.value?.content),
 )
 </script>
 
@@ -36,11 +37,13 @@ watch(
           <span class="block font-semibold">{{ title }}</span>
           <span class="block text-sm text-muted">{{ hint }}</span>
         </span>
-        <AppIcon name="chevron-down" :size="20" class="shrink-0 text-muted transition-transform duration-150 motion-reduce:transition-none" :class="open ? '' : '-rotate-90'" />
+        <AppIcon name="chevron-down" :size="20" class="shrink-0 text-muted transition-transform duration-(--motion-fold) ease-(--ease-out-premium) motion-reduce:transition-none" :class="open ? '' : '-rotate-90'" />
       </button>
     </h2>
-    <div v-if="open" :id="id" ref="body" class="divide-y divide-line border-t border-line">
-      <slot />
-    </div>
+    <FoldPanel :id="id" ref="body" :open="open">
+      <div class="divide-y divide-line border-t border-line">
+        <slot />
+      </div>
+    </FoldPanel>
   </section>
 </template>

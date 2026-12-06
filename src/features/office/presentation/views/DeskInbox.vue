@@ -363,7 +363,7 @@ const photos = useLinePhotos()
       </section>
 
       <aside class="flex min-h-0 flex-col overflow-hidden border-l border-line" :aria-label="t('office.openOrder')">
-        <div v-if="selected" class="scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 pr-[calc(1.5rem-var(--scroll-lane))] pl-6 [scrollbar-gutter:stable] wider:py-6 wider:pr-[calc(2rem-var(--scroll-lane))] wider:pl-8">
+        <div v-if="selected" class="scroll-fade min-h-0 flex-1 overflow-y-auto overscroll-contain pt-5 pb-(--shadow-room) pr-[calc(1.5rem-var(--scroll-lane))] pl-6 [scrollbar-gutter:stable] wider:pt-6 wider:pr-[calc(2rem-var(--scroll-lane))] wider:pl-8">
           <OrderDetail
             :photos="photos"
             :order="selected"

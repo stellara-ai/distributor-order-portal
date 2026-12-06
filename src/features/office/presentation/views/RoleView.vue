@@ -139,7 +139,7 @@ const field = 'mt-1 w-full ui-field px-3 text-base'
         <RoleList :roles="listed" :chosen="roleId" />
       </aside>
       <div class="desk:overflow-y-auto">
-        <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6 desk:pb-28">
+        <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(var(--shadow-room)+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6 desk:pb-28">
           <AsyncRegion :region="region" shape="form" @retry="retry">
             <p v-if="!role" class="py-10 text-center text-muted">{{ t('businessSettings.roles.notFound') }}</p>
             <template v-else>

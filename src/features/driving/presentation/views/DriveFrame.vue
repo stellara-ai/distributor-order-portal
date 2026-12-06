@@ -70,7 +70,7 @@ const bell = useNotificationBell()
       <span>{{ t('drive.offline') }}</span>
     </p>
 
-    <main class="mx-auto w-full max-w-2xl flex-1 px-4 pt-4" :class="back ? 'pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))]'">
+    <main class="mx-auto w-full max-w-2xl flex-1 px-4 pt-4" :class="back ? 'pb-[calc(var(--shadow-room)+env(safe-area-inset-bottom,0px))]' : 'pb-[calc(6rem+env(safe-area-inset-bottom,0px))]'">
       <slot />
     </main>
 

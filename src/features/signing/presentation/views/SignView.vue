@@ -95,7 +95,7 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
       <h1 class="min-w-0 flex-1 truncate py-3 text-lg font-bold">{{ title }}</h1>
     </header>
 
-    <main class="mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
+    <main class="mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-[calc(var(--shadow-room)+env(safe-area-inset-bottom,0px))]">
       <p v-if="signing.query.isPending.value" class="py-10 text-center text-muted" role="status">{{ t('session.loading') }}</p>
       <div v-else-if="signing.query.isError.value" class="py-10 text-center" role="alert">
         <p class="font-semibold">{{ t('order.loadFailed') }}</p>

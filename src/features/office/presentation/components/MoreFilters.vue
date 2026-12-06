@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { moreFiltersOn, type OrderSearch, type SearchHas, searchHas } from '@core/orderSearch'
 import AppIcon from '@/shared/AppIcon.vue'
+import FoldPanel from '@/shared/FoldPanel.vue'
 import { revealOpened } from '@/shared/revealOpened'
 
 /**
@@ -24,7 +25,7 @@ const panel = useTemplateRef('panel')
 
 function toggle() {
   expanded.value = !expanded.value
-  if (expanded.value) void revealOpened(heading.value, () => panel.value)
+  if (expanded.value) void revealOpened(heading.value, () => panel.value?.content)
 }
 
 // What is typed stays as typed ("12." on the way to "12.50"); the search keeps only what reads as a number.
@@ -84,9 +85,10 @@ const chip = (picked: boolean) => (picked ? 'bg-brand text-on-brand' : 'raised b
       @click="toggle"
     >
       <span class="font-semibold">{{ t('find.more.title') }}<template v-if="on > 0">{{ t('order.summary.separator') }}<span class="tabular">{{ on }}</span></template></span>
-      <AppIcon name="chevron-down" :size="20" class="text-muted" :class="expanded ? 'rotate-180' : ''" />
+      <AppIcon name="chevron-down" :size="20" class="text-muted transition-transform duration-(--motion-fold) ease-(--ease-out-premium) motion-reduce:transition-none" :class="expanded ? 'rotate-180' : ''" />
     </button>
-    <div v-if="expanded" :id="panelId" ref="panel" class="mt-4 space-y-5">
+    <FoldPanel :id="panelId" ref="panel" :open="expanded">
+    <div class="space-y-5 pt-4">
       <fieldset>
         <legend class="quiet-label">{{ t('find.more.invoices') }}</legend>
         <div class="grid grid-cols-2 gap-3">
@@ -140,5 +142,6 @@ const chip = (picked: boolean) => (picked ? 'bg-brand text-on-brand' : 'raised b
         </div>
       </fieldset>
     </div>
+    </FoldPanel>
   </section>
 </template>

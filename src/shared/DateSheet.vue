@@ -173,7 +173,7 @@ function label(day: IsoDate): string {
         </span>
       </div>
       <div ref="grid" data-vaul-no-drag @keydown="onKeydown">
-        <SwipePager v-if="month" ref="pager" :items="months" :key-of="(item) => item" :current="month" placeholder="cards" @change="showMonth">
+        <SwipePager v-if="month" ref="pager" :items="months" :key-of="(item) => item" :current="month" placeholder="cards" tight @change="showMonth">
           <template #default="{ item }">
             <MonthGrid
               :month="item"

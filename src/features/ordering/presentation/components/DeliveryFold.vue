@@ -3,6 +3,7 @@ import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import FoldPanel from '@/shared/FoldPanel.vue'
 import { revealOpened } from '@/shared/revealOpened'
 
 /**
@@ -33,7 +34,7 @@ const choices = useTemplateRef('choices')
 
 function toggle() {
   opened.value = !opened.value
-  if (opened.value) void revealOpened(heading.value, () => choices.value)
+  if (opened.value) void revealOpened(heading.value, () => choices.value?.content)
 }
 </script>
 
@@ -53,15 +54,10 @@ function toggle() {
       <span class="shrink-0 text-sm font-semibold text-secondary-text">{{ opened ? t('order.delivery.close') : t('order.delivery.change') }}</span>
     </button>
     <!-- Opens to its height rather than snapping, so Send does not jump down under the thumb. -->
-    <div
-      :id="id"
-      class="grid transition-[grid-template-rows,opacity,margin] duration-200 ease-(--ease-out-quick)"
-      :class="[open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0', open && !desk && !needed ? 'mt-3' : '']"
-      :inert="!open"
-    >
-      <div ref="choices" class="-m-1.5 min-h-0 overflow-hidden p-1.5">
+    <FoldPanel :id="id" ref="choices" :open="open">
+      <div :class="!desk && !needed ? 'pt-3' : ''">
         <slot />
       </div>
-    </div>
+    </FoldPanel>
   </div>
 </template>
