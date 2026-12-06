@@ -38,6 +38,19 @@ describe('which way a business’s greys lean', () => {
     expect(leanOf('cool', '#521f12', '#f6f1e5')?.hue).toBe(255)
   })
 
+  it('leans toward the hue of the color the business picked, whatever the main color, until that color is a grey', () => {
+    const teal = leanOf('custom', '#dc2626', '#f6f1e5', '#0d9488')
+    expect(teal?.hue).toBeCloseTo(toOklch('#0d9488').h, 5)
+    expect(leanOf('custom', '#dc2626', undefined, '#777777')).toBeUndefined()
+    expect(leanOf('custom', '#dc2626', undefined)).toBeUndefined()
+  })
+
+  it('keeps a picked hue as subtle as the others, and the text readable', () => {
+    const greys = tintedNeutrals(leanOf('custom', undefined, undefined, '#ff00aa'), 'light', LIGHT)
+    for (const role of ['well', 'line', 'track'] as NeutralRole[]) expect(toOklch(greys[role] ?? '').c).toBeLessThan(0.012)
+    expect(contrast(greys.ink ?? '', LIGHT.ground ?? '')).toBeGreaterThanOrEqual(4.5)
+  })
+
   it('in auto, takes a colored page’s own hue, else the main color’s family, else none', () => {
     const page = leanOf('auto', '#521f12', '#f6f1e5')
     expect(page?.hue).toBeCloseTo(toOklch('#f6f1e5').h, 5)

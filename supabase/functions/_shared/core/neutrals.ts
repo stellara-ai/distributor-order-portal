@@ -23,8 +23,8 @@ export type NeutralRole = (typeof neutralRoles)[number]
 /** Text, kept readable on the page; everything else is a surface or a line, kept a step from the page. */
 const TEXT = new Set<NeutralRole>(['ink', 'muted', 'faint', 'edge'])
 
-/** How a business's greys lean (`brand.neutral`): toward its colors, not at all, warm, or cool. */
-export const neutralTones = ['auto', 'plain', 'warm', 'cool'] as const
+/** How a business's greys lean (`brand.neutral`): toward its colors, not at all, warm, cool, or toward a color it picks (`brand.greyColor`). */
+export const neutralTones = ['auto', 'plain', 'warm', 'cool', 'custom'] as const
 export type NeutralTone = (typeof neutralTones)[number]
 
 /** The grey families, by hue in OKLCH degrees, after Radix's: sand, olive, sage, slate, mauve. */
@@ -110,14 +110,21 @@ export interface Lean {
 }
 
 /**
- * Where a business's greys lean. Plain: nowhere. Warm and cool: sand and slate. Auto: the hue of the
- * page the business colored, if it carries color; else the family its main color calls for; nowhere
- * for a grey main color.
+ * Where a business's greys lean. Plain: nowhere. Warm and cool: sand and slate. Custom: the hue of the
+ * color the business picked, its own hue rather than a family's (owner, 2026-12-05); nowhere until it
+ * picks one that carries color. Auto: the hue of the page the business colored, if it carries color;
+ * else the family its main color calls for; nowhere for a grey main color. Every lean stays as
+ * subtle as the others: only the hue is the business's.
  */
-export function leanOf(tone: NeutralTone, primary: string | undefined, page: string | undefined): Lean | undefined {
+export function leanOf(tone: NeutralTone, primary: string | undefined, page: string | undefined, picked?: string): Lean | undefined {
   if (tone === 'plain') return undefined
   if (tone === 'warm') return { hue: FAMILY.sand, most: 1 }
   if (tone === 'cool') return { hue: FAMILY.slate, most: 1 }
+  if (tone === 'custom') {
+    if (!picked || !HEX.test(picked)) return undefined
+    const { c, h } = toOklch(picked)
+    return c >= COLORED_PAGE ? { hue: h, most: 1 } : undefined
+  }
   if (page && HEX.test(page)) {
     const { c, h } = toOklch(page)
     if (c >= COLORED_PAGE) return { hue: h, most: c * SHARE }

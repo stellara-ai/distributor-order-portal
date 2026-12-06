@@ -29,8 +29,12 @@ export interface BusinessBrand {
   onBarDark?: string
   /** The page's background in light appearance. */
   background?: string
-  /** How the greys lean: toward the business's colors (auto, the default), not at all, warm or cool. */
+  /** How the greys lean: toward the business's colors (auto, the default), not at all, warm, cool, or toward `greyColor` (custom). */
   neutral?: string
+  greyColor?: string
+  /** Glass on the bottom bars, and on sheets, drawers and dialogs: 0 (solid, the default) to 100. */
+  toolbarGlass?: number
+  sheetGlass?: number
   /** Corners: square, rounded (the look's own, the default) or round. */
   shape?: string
   /** The font: the phone's own (the default) or one the app carries. */
@@ -49,7 +53,7 @@ export interface BarMark {
 
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '@core/contrast'
-import { colorsClash, fontFamilies, fonts, pressToward, shapeRadii, shapes } from '@core/brandStyle'
+import { colorsClash, fontFamilies, fonts, glassOf, pressToward, shapeRadii, shapes } from '@core/brandStyle'
 import { leanOf, neutralRoles, type NeutralTone, neutralTones, tintedNeutrals, toOklch } from '@core/neutrals'
 
 import { lookColors } from '@/shared/looks'
@@ -141,7 +145,7 @@ export function neutralVariables(brand: BusinessBrand | undefined): Record<strin
   const background = valid(brand?.background)
   const page = background && readableGround(background) ? background : undefined
   const tone: NeutralTone = (neutralTones as readonly string[]).includes(brand?.neutral ?? '') ? (brand?.neutral as NeutralTone) : 'auto'
-  const lean = leanOf(tone, valid(brand?.primary), page)
+  const lean = leanOf(tone, valid(brand?.primary), page, valid(brand?.greyColor))
   const light = lookColors('base', 'light')
   const variables: Record<string, string> = {}
   const greys = tintedNeutrals(lean, 'light', light, page)
@@ -165,6 +169,14 @@ export function styleVariables(brand: BusinessBrand | undefined): Record<string,
   if (font !== 'system') variables['--business-font'] = `"${fontFamilies[font]}", var(--look-font-sans)`
   const primary = valid(brand?.primary)
   if (primary && pressToward(primary) === 'white') variables['--business-press-toward'] = 'white'
+  // Glass only where the business set some: at 0 the look's own panels stay.
+  for (const [setting, panel] of [['toolbarGlass', 'toolbar'], ['sheetGlass', 'sheet']] as const) {
+    const strength = brand?.[setting]
+    if (typeof strength !== 'number' || !(strength > 0)) continue
+    const { opacity, blur } = glassOf(strength)
+    variables[`--business-glass-${panel}`] = `${Math.round(opacity * 1000) / 10}%`
+    variables[`--business-glass-${panel}-blur`] = `${blur}px`
+  }
   return variables
 }
 
@@ -175,7 +187,18 @@ export function brandClashes(brand: Pick<BusinessBrand, 'primary' | 'bar'> | und
 
 /** Every grey a brand may set, light and dark. */
 const greyVariables = neutralRoles.flatMap((role) => [`--business-grey-${role}`, `--business-grey-${role}-dark`])
-const styleNames = ['--business-radius-sm', '--business-radius-md', '--business-radius-lg', '--business-radius-xl', '--business-font', '--business-press-toward']
+const styleNames = [
+  '--business-radius-sm',
+  '--business-radius-md',
+  '--business-radius-lg',
+  '--business-radius-xl',
+  '--business-font',
+  '--business-press-toward',
+  '--business-glass-toolbar',
+  '--business-glass-toolbar-blur',
+  '--business-glass-sheet',
+  '--business-glass-sheet-blur',
+]
 
 /** Every variable a brand may set, so a new brand replaces all of an earlier one's. */
 const allVariables = [

@@ -12,7 +12,7 @@ import * as z from 'zod'
 import { checkedAddress } from './address.ts'
 import { barStyles, bottomBars } from './barColors.ts'
 import { readableGround, textChoices } from './contrast.ts'
-import { fonts, shapes } from './brandStyle.ts'
+import { fonts, GLASS_STEPS, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
 import { type Channel } from './notifications.ts'
@@ -29,6 +29,7 @@ export type Editor = 'admin' | 'platform'
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const text = (max: number) => z.string().trim().min(1).max(max)
 const path = z.string().min(1).max(300)
+const glass = z.number().int().min(GLASS_STEPS.least).max(GLASS_STEPS.most)
 
 /** The business's images: a logo and a wordmark for light screens and for dark ones, and the app icon. */
 export const brandImages = ['logo', 'logoDark', 'wordmark', 'wordmarkDark', 'icon'] as const
@@ -78,8 +79,13 @@ const specs = {
   'brand.bottomBar': { section: 'brand', schema: z.enum(bottomBars), default: 'neutral', levels: business, editors: office },
   /** The page's background in light appearance; dark and high contrast keep their own. Light enough for the page's text to read. */
   'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), levels: business, editors: office, clearable: true },
-  /** How the greys lean: toward the business's colors (auto), not at all, warm, or cool. */
+  /** How the greys lean: toward the business's colors (auto), not at all, warm, cool, or toward `brand.greyColor` (custom). */
   'brand.neutral': { section: 'brand', schema: z.enum(neutralTones), default: 'auto', levels: business, editors: office },
+  /** The color whose hue the greys take when they lean custom. */
+  'brand.greyColor': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  /** Glass on the bottom bars, and on sheets, drawers and dialogs: 0 solid to 100 (`glassOf`). */
+  'brand.toolbarGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
+  'brand.sheetGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
   /** The corners of buttons, cards and fields. */
   'brand.shape': { section: 'brand', schema: z.enum(shapes), default: 'rounded', levels: business, editors: office },
   /** The font: the phone's own, or one the app carries. */

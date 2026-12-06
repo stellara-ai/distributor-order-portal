@@ -190,6 +190,30 @@ describe("a business's corners, font and press", () => {
   })
 })
 
+describe("a business's glass", () => {
+  it('leaves the look’s panels until the business sets some glass', () => {
+    expect(styleVariables({ toolbarGlass: 0, sheetGlass: 0 })).toEqual({})
+    expect(styleVariables({ toolbarGlass: Number.NaN })).toEqual({})
+  })
+
+  it('sets the bottom bars and the sheets apart, each clearer and more blurred as it grows', () => {
+    const style = styleVariables({ toolbarGlass: 100, sheetGlass: 40 })
+    expect(style['--business-glass-toolbar']).toBe('66%')
+    expect(style['--business-glass-toolbar-blur']).toBe('20px')
+    expect(Number.parseFloat(style['--business-glass-sheet'] ?? '')).toBeGreaterThan(66)
+    expect(Number.parseFloat(style['--business-glass-sheet-blur'] ?? '')).toBeLessThan(20)
+  })
+})
+
+describe("a business's own grey", () => {
+  it('takes the hue of the color it picked, only when it chose Custom', () => {
+    const picked = neutralVariables({ primary: '#dc2626', neutral: 'custom', greyColor: '#0d9488' })
+    expect(toOklch(picked['--business-grey-well'] as string).h).toBeCloseTo(toOklch('#0d9488').h, -1)
+    expect(neutralVariables({ primary: '#dc2626', greyColor: '#0d9488' })).toEqual(neutralVariables({ primary: '#dc2626' }))
+    expect(neutralVariables({ primary: '#dc2626', neutral: 'custom' })).toEqual({})
+  })
+})
+
 describe('two colors that clash', () => {
   it('are loud, about as light, and far apart in hue', () => {
     expect(brandClashes({ primary: '#00bbff', bar: '#ff00d9' })).toBe(true)

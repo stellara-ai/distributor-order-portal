@@ -21,7 +21,7 @@ const HEX = /^#[0-9a-f]{6}$/i
 
 const headers = { 'Content-Type': 'application/manifest+json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=300' }
 const jsonHeaders = { ...headers, 'Content-Type': 'application/json' }
-const COLORS = ['primary', 'bar', 'barColor', 'barDark', 'background'] as const
+const COLORS = ['primary', 'bar', 'barColor', 'barDark', 'background', 'greyColor'] as const
 
 Deno.serve(async (request) => {
   if (request.method === 'OPTIONS') return new Response(null, { headers })
@@ -52,6 +52,8 @@ Deno.serve(async (request) => {
         ...((textChoices as readonly unknown[]).includes(branding.secondaryText) ? { secondaryText: branding.secondaryText } : {}),
         ...((shapes as readonly unknown[]).includes(branding.shape) ? { shape: branding.shape } : {}),
         ...((fonts as readonly unknown[]).includes(branding.font) ? { font: branding.font } : {}),
+        ...(typeof branding.toolbarGlass === 'number' ? { toolbarGlass: branding.toolbarGlass } : {}),
+        ...(typeof branding.sheetGlass === 'number' ? { sheetGlass: branding.sheetGlass } : {}),
       }
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),

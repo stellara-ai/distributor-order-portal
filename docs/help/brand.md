@@ -2,7 +2,7 @@
 
 ## What it does
 
-Makes the app look like the business's own on every screen, for everyone: its main and second colors, the bars, the page background, its greys, the shape of its corners, its font, its logo, wordmark and app icon, and the app's name on a phone. The colors, logo and icon can also be taken from the business's website in one step ([brand-from-website.md](brand-from-website.md)).
+Makes the app look like the business's own on every screen, for everyone: its main and second colors, the bars, the page background, its greys, glass on its bars and sheets, the shape of its corners, its font, its logo, wordmark and app icon, and the app's name on a phone. The colors, logo and icon can also be taken from the business's website in one step ([brand-from-website.md](brand-from-website.md)).
 
 ## Who may
 
@@ -12,7 +12,8 @@ Whoever may change the business's settings (`settings.manage`), and Stellara set
 
 - **Text stays readable whatever the business picks.** The app works out the words and icons on the main color, the second color and the bars: white or near-black, whichever people read better (measured the way the coming accessibility standard does, APCA, which puts white on mid blues, oranges and greens). A business may choose **White** or **Black** for its main and second colors instead; a choice that is hard to read is saved with a note. High contrast always puts white on its darkened brand colors. Text in the main color on the page is shown a little darker when the color is too light to read. A page background too dark for text to read is refused.
 - **The second color** marks the chosen tab and links. One too light to show on a light page is left to the top bar only; tabs and links keep the main color. Reds and ambers are saved with a warning, as they can be taken for a problem or a wait. Two colors that compete (both strong, about as light, far apart in hue) are saved with a warning.
-- **Greys** (lines, fields, quiet buttons) lean a little toward the business's colors. **Auto** picks the grey family that suits the main color, as professional design systems do (cool greys with blue, warm with orange or brown, green-grey with green, plum-grey with purple and red), or follows the page background when it has a color. **Plain**, **Warm** and **Cool** choose for the business. Text stays readable on the page whichever is chosen.
+- **Greys** (lines, fields, quiet buttons) lean a little toward the business's colors. **Auto** picks the grey family that suits the main color, as professional design systems do (cool greys with blue, warm with orange or brown, green-grey with green, plum-grey with purple and red), or follows the page background when it has a color. **Plain**, **Warm** and **Cool** choose for the business. **Custom** takes the hue of any color the business picks, just as subtly. Text stays readable on the page whichever is chosen.
+- **Glass** lets what lies under a panel show through it, blurred: one slider for the bars at the bottom of the screen, one for sheets, drawers and dialogs, each from **Solid** (the default) up. Clearer and blur move together, and even at the most a panel keeps two thirds of its own color, so its words stay readable. The top bar never turns to glass. High contrast, and a phone set to reduce transparency, keep every panel solid.
 - **Hover and press** are worked out from the main color: a shade darker, or lighter for a very dark color. They are not set by hand.
 - **On a white page**, cards take a stronger edge so they still show.
 - **Corners** (Square, Rounded, Round) and **Font** apply to every screen. Fonts other than the phone's own are carried by the app and loaded once, the first time they are used.
@@ -34,11 +35,12 @@ Whoever may change the business's settings (`settings.manage`), and Stellara set
 3. **Secondary color**: the chosen tab and links. **Use default** puts them back in the main color. Under it, once set, **Text on secondary color**: **Auto**, **White** or **Black**.
 4. **Bars**: **Plain** keeps the page's color, or choose **Main color** or **Own color**. **Bottom bar on a phone**: **Same as top** or **Plain**.
 5. **Background color**: behind every screen in light mode. Light colors only.
-6. **Greys**: **Auto**, **Plain**, **Warm** or **Cool**.
-7. **Corners**: **Square**, **Rounded** or **Round**.
-8. **Font**: **Phone's own**, or one of the fonts shown, each written in itself.
-9. **Logo**, **Wordmark** and **App icon**: tap **Upload**, or **Replace** to change one.
-10. **App name on the home screen**: up to 12 letters.
+6. **Greys**: **Auto**, **Plain**, **Warm**, **Cool** or **Custom**. With **Custom**, pick the color or type its code under it.
+7. **Bottom bar glass** and **Sheet glass**: slide from **Solid** to more glass. It is saved when you let go.
+8. **Corners**: **Square**, **Rounded** or **Round**.
+9. **Font**: **Phone's own**, or one of the fonts shown, each written in itself.
+10. **Logo**, **Wordmark** and **App icon**: tap **Upload**, or **Replace** to change one.
+11. **App name on the home screen**: up to 12 letters.
 
 ### Español
 
@@ -47,18 +49,19 @@ Whoever may change the business's settings (`settings.manage`), and Stellara set
 3. **Color secundario**: la pestaña elegida y los enlaces. **Usar el predeterminado** los vuelve al color principal. Debajo, una vez puesto, **Texto sobre el color secundario**: **Auto**, **Blanco** o **Negro**.
 4. **Barras**: **Neutra** mantiene el color de la página, o elija **Color principal** u **Otro color**. **Barra de abajo en el teléfono**: **Igual que arriba** o **Neutra**.
 5. **Color de fondo**: detrás de cada pantalla en modo claro. Solo colores claros.
-6. **Grises**: **Auto**, **Neutros**, **Cálidos** o **Fríos**.
-7. **Esquinas**: **Rectas**, **Redondeadas** o **Redondas**.
-8. **Letra**: **La del teléfono**, o una de las que se muestran, cada una escrita en sí misma.
-9. **Logo**, **Nombre en imagen** e **Ícono de la app**: toque **Subir**, o **Cambiar** para reemplazarlo.
-10. **Nombre de la app en el inicio**: hasta 12 letras.
+6. **Grises**: **Auto**, **Neutros**, **Cálidos**, **Fríos** o **Propio**. Con **Propio**, elija el color o escriba su código debajo.
+7. **Cristal en barras de abajo** y **Cristal en paneles**: deslice desde **Sólido** hacia más cristal. Se guarda al soltar.
+8. **Esquinas**: **Rectas**, **Redondeadas** o **Redondas**.
+9. **Letra**: **La del teléfono**, o una de las que se muestran, cada una escrita en sí misma.
+10. **Logo**, **Nombre en imagen** e **Ícono de la app**: toque **Subir**, o **Cambiar** para reemplazarlo.
+11. **Nombre de la app en el inicio**: hasta 12 letras.
 
 ## Tool for agents
 
 ### `change_settings` (write), for the brand
 
 - **Told to the model:** "Changes the business's brand. Colors are six-digit hex codes. Say back what will change and ask the person to confirm before saving. A background too dark for text is refused; a second color that is red or amber, or that competes with the main color, is saved with a warning that you pass on. Images are set with `set_brand_image`, and a website's brand is read with `read_brand_from_website`."
-- **Input:** `{ changes: [{ key, value }], confirmed }`, one change per setting, with any of these keys: `brand.primary`, `brand.bar` (the second color), `brand.primaryText` and `brand.secondaryText` (`auto`, `white`, `black`), `brand.barStyle` (`neutral`, `main`, `custom`), `brand.barColor`, `brand.bottomBar` (`same`, `neutral`), `brand.background`, `brand.neutral` (`auto`, `plain`, `warm`, `cool`), `brand.shape` (`square`, `rounded`, `round`), `brand.font` (`system`, `inter`, `nunito`, `figtree`, `poppins`, `serif`), `brand.appName` (up to 12 letters), `brand.productPhotos` (true or false). A `null` value clears a color, image or name and puts back the default.
+- **Input:** `{ changes: [{ key, value }], confirmed }`, one change per setting, with any of these keys: `brand.primary`, `brand.bar` (the second color), `brand.primaryText` and `brand.secondaryText` (`auto`, `white`, `black`), `brand.barStyle` (`neutral`, `main`, `custom`), `brand.barColor`, `brand.bottomBar` (`same`, `neutral`), `brand.background`, `brand.neutral` (`auto`, `plain`, `warm`, `cool`, `custom`), `brand.greyColor` (the color Custom takes its hue from), `brand.toolbarGlass` and `brand.sheetGlass` (whole numbers from 0, solid, to 100), `brand.shape` (`square`, `rounded`, `round`), `brand.font` (`system`, `inter`, `nunito`, `figtree`, `poppins`, `serif`), `brand.appName` (up to 12 letters), `brand.productPhotos` (true or false). A `null` value clears a color, image or name and puts back the default.
 - **Permission:** `settings.manage`.
 - **Confirmation:** the person confirms what will change before it is saved.
 - **Use case:** `changeSettings` (function `settings`).

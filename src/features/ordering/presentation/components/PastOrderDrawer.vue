@@ -37,7 +37,7 @@ defineExpose({
 </script>
 
 <template>
-  <SideDrawer ref="drawer" class="bg-chosen" :title="t('order.number', { reference: order.reference })" @close="emit('close')">
+  <SideDrawer ref="drawer" class="ui-sheet-card" :title="t('order.number', { reference: order.reference })" @close="emit('close')">
     <PastOrderContent
       class="h-full pt-[env(safe-area-inset-top,0px)]"
       v-bind="$props"

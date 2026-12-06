@@ -1040,8 +1040,11 @@
         "auto": "Auto",
         "plain": "Neutros",
         "warm": "Cálidos",
-        "cool": "Fríos"
+        "cool": "Fríos",
+        "custom": "Propio"
       },
+      "greyColor": "Color de los grises",
+      "greyColorHint": "Elige cualquier color: los grises toman un toque de él.",
       "shape": "Esquinas",
       "shapeHint": "Botones, tarjetas y campos.",
       "shapes": {
@@ -1058,7 +1061,15 @@
       "sampleOtherTab": "Todo",
       "sampleLink": "Ver factura",
       "productPhotos": "Fotos de productos",
-      "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, el chofer y el cliente."
+      "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, el chofer y el cliente.",
+      "glass": {
+        "toolbar": "Cristal en barras de abajo",
+        "toolbarHint": "Más deja ver, difuminado, lo que pasa por debajo.",
+        "sheet": "Cristal en paneles",
+        "sheetHint": "Hojas, paneles laterales y diálogos. Más deja ver, difuminada, la pantalla de atrás.",
+        "solid": "Sólido",
+        "value": "{value} %"
+      }
     },
     "routes": {
       "add": "Agregar ruta",

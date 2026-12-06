@@ -62,16 +62,17 @@
    * through what lies under it) and how much what lies under it is blurred. Only what floats over
    * the page frosts: the bars at the bottom, an order's header on the desk, sheets. Never the top
    * bar, which iPhone blurs on its own (.ui-edge-strip). High contrast and a phone set to reduce
-   * transparency get solid panels (below).
+   * transparency get solid panels (below). A business's glass (`brand.toolbarGlass` for both bars
+   * at the bottom, `brand.sheetGlass` for sheets, drawers and dialogs) replaces the look's.
    */
-  --material-panel: calc(var(--look-opacity-panel) * 100%);
-  --material-panel-blur: var(--look-blur-panel);
+  --material-panel: var(--business-glass-toolbar, calc(var(--look-opacity-panel) * 100%));
+  --material-panel-blur: var(--business-glass-toolbar-blur, var(--look-blur-panel));
   --material-header: calc(var(--look-opacity-header) * 100%);
   --material-header-blur: var(--look-blur-header);
-  --material-toolbar: calc(var(--look-opacity-toolbar) * 100%);
-  --material-toolbar-blur: var(--look-blur-toolbar);
-  --material-sheet: calc(var(--look-opacity-sheet) * 100%);
-  --material-sheet-blur: var(--look-blur-sheet);
+  --material-toolbar: var(--business-glass-toolbar, calc(var(--look-opacity-toolbar) * 100%));
+  --material-toolbar-blur: var(--business-glass-toolbar-blur, var(--look-blur-toolbar));
+  --material-sheet: var(--business-glass-sheet, calc(var(--look-opacity-sheet) * 100%));
+  --material-sheet-blur: var(--business-glass-sheet-blur, var(--look-blur-sheet));
   /* What lies behind the page: the look's gradient or tiled image over the page color, if it has one. */
   --page-image: var(--look-background-page);
 }
@@ -1048,6 +1049,13 @@ dialog[open].ui-menu-dropdown {
   /* A sheet or dialog: the page color, frosted as the look says. */
   .ui-sheet {
     background: color-mix(in oklab, var(--color-ground) var(--material-sheet), transparent);
+    backdrop-filter: blur(var(--material-sheet-blur));
+    -webkit-backdrop-filter: blur(var(--material-sheet-blur));
+  }
+
+  /* A sheet that holds a card's content (a past order): the card color, frosted the same way. */
+  .ui-sheet-card {
+    background: color-mix(in oklab, var(--color-chosen) var(--material-sheet), transparent);
     backdrop-filter: blur(var(--material-sheet-blur));
     -webkit-backdrop-filter: blur(var(--material-sheet-blur));
   }

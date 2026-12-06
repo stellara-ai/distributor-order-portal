@@ -1040,8 +1040,11 @@
         "auto": "Auto",
         "plain": "Plain",
         "warm": "Warm",
-        "cool": "Cool"
+        "cool": "Cool",
+        "custom": "Custom"
       },
+      "greyColor": "Grey color",
+      "greyColorHint": "Pick any color: the greys take a touch of it.",
       "shape": "Corners",
       "shapeHint": "Buttons, cards and fields.",
       "shapes": {
@@ -1058,7 +1061,15 @@
       "sampleOtherTab": "All",
       "sampleLink": "View invoice",
       "productPhotos": "Product photos",
-      "productPhotosHint": "A small photo beside each product on the office, driver and customer screens."
+      "productPhotosHint": "A small photo beside each product on the office, driver and customer screens.",
+      "glass": {
+        "toolbar": "Bottom bar glass",
+        "toolbarHint": "More lets what scrolls under them show through, blurred.",
+        "sheet": "Sheet glass",
+        "sheetHint": "Sheets, drawers and dialogs. More lets the screen behind show through, blurred.",
+        "solid": "Solid",
+        "value": "{value}%"
+      }
     },
     "routes": {
       "add": "Add route",

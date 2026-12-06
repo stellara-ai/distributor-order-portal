@@ -56,3 +56,32 @@ export function colorsClash(primary: string | undefined, secondary: string | und
   const apart = Math.abs(one.h - two.h) % 360
   return Math.min(apart, 360 - apart) >= FAR
 }
+
+/**
+ * Glass (owner, 2026-12-05): how much of what lies under a panel shows through it, and blurred, as
+ * one strength from 0 (solid) to 100, set apart for the bottom bars and for sheets, drawers and
+ * dialogs (`brand.toolbarGlass`, `brand.sheetGlass`). One slider moves both together, as Apple's
+ * materials do, so a business never picks a clear panel without the blur that keeps its words
+ * readable. At full strength a panel still shows at least `GLASS_LEAST_SOLID` of its own color, which
+ * keeps the frosted-panel readability test; the blur stays within what a phone draws smoothly.
+ * High contrast and a phone set to reduce transparency keep solid panels whatever is chosen.
+ */
+export const GLASS_STEPS = { least: 0, most: 100, step: 5 } as const
+/** At full glass, how much of a panel's own color still shows. */
+const GLASS_LEAST_SOLID = 0.66
+/** At full glass, how far what lies under a panel is blurred. */
+const GLASS_MOST_BLUR = 20
+
+export interface Glass {
+  /** How much of the panel's own color shows, 0 to 1. */
+  opacity: number
+  /** How far what lies under it is blurred, in CSS pixels. */
+  blur: number
+}
+
+/** The panel a glass strength gives; a strength out of range is held to it. */
+export function glassOf(strength: number): Glass {
+  const share = Math.min(GLASS_STEPS.most, Math.max(GLASS_STEPS.least, Number.isFinite(strength) ? strength : 0)) / GLASS_STEPS.most
+  return { opacity: Math.round((1 - (1 - GLASS_LEAST_SOLID) * share) * 1000) / 1000, blur: Math.round(GLASS_MOST_BLUR * share * 10) / 10 }
+}
+
