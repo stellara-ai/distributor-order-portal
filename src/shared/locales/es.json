@@ -1144,6 +1144,9 @@
       "topBarDepthHint": "Cómo descansa la barra de arriba sobre la pantalla.",
       "topBarFlatAtRest": "Plana hasta desplazar",
       "topBarFlatAtRestHint": "Sin sombra mientras nada pasa por debajo.",
+      "actionsTint": "Centro de acciones",
+      "actionsTintHint": "La hoja de Acciones. Auto sigue la apariencia de la app.",
+      "actionsTints": { "auto": "Auto", "light": "Claro", "dark": "Vidrio oscuro" },
       "typeSampleTitle": "Pedido de hoy",
       "typeSampleText": "Entrega mañana antes de las 10 a. m."
     },

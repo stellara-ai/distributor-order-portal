@@ -39,6 +39,8 @@ export interface BusinessBrand {
   buttonDepth?: string
   topBarDepth?: string
   topBarFlatAtRest?: boolean
+  /** The Action Center's tint: auto (the default), light or dark. */
+  actionsTint?: string
   /** Corners: square, rounded (the look's own, the default) or round. */
   shape?: string
   /** The font: the phone's own (the default) or one the app carries. */
@@ -58,7 +60,7 @@ export interface BarMark {
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '@core/contrast'
 import { colorsClash, fontFamilies, fonts, pressToward, shapeRadii, shapes } from '@core/brandStyle'
-import { type Surfaces, surfaceVariableNames, surfaceVariables } from '@core/surfaces'
+import { actionTintOf, type Surfaces, surfaceVariableNames, surfaceVariables } from '@core/surfaces'
 import { leanOf, neutralRoles, type NeutralTone, neutralTones, tintedNeutrals, toOklch } from '@core/neutrals'
 
 import { lookColors } from '@/shared/looks'
@@ -186,6 +188,14 @@ export function previewSurfaces(brand: Surfaces, trying: Surfaces = {}): void {
   const style = document.documentElement.style
   for (const name of surfaceVariableNames) style.removeProperty(name)
   for (const [name, value] of Object.entries(surfaceVariables({ ...brand, ...trying }))) style.setProperty(name, value)
+  markActionsTint({ ...brand, ...trying })
+}
+
+/** The Action Center's tint, on the page as `data-actions-tint` (light or dark; none for Auto), which main.css reads. */
+function markActionsTint(choices: Surfaces | undefined): void {
+  const tint = actionTintOf(choices)
+  if (tint === 'auto') delete document.documentElement.dataset.actionsTint
+  else document.documentElement.dataset.actionsTint = tint
 }
 
 /** Whether a brand's main and second colors fight for attention: said on the brand screen, with a way out. */
@@ -234,6 +244,7 @@ export function applyBrand(brand: BusinessBrand | undefined): void {
   const root = document.documentElement
   for (const name of allVariables) root.style.removeProperty(name)
   for (const [name, value] of Object.entries({ ...brandVariables(brand), ...neutralVariables(brand), ...styleVariables(brand) })) root.style.setProperty(name, value)
+  markActionsTint(brand)
   matchStatusBar()
 }
 

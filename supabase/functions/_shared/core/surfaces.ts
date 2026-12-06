@@ -112,6 +112,21 @@ const BUTTON_SHADOW: Record<Exclude<Depth, 'soft'>, string> = { flat: 'none', li
 /** The top bar's shadow on what lies under it, so it rests on top of the screen: none, the app's own, or a longer one. */
 const TOP_BAR_SHADOW: Record<Exclude<Depth, 'soft'>, string> = { flat: 'none', lifted: '0 1px 2px #00000014, 0 6px 16px -4px #0000002e' }
 
+// ---------------------------------------------------------------------------------------------- the Action Center
+
+/**
+ * The Action Center's tint (owner, 2026-12-06): Auto follows the app's appearance (near white in light,
+ * the card grey in dark), Light keeps it near white even in dark, Dark makes it dark glass, white
+ * icons and words, even in light. Three choices, not a slider: a middle grey reads with neither black
+ * nor white words. High contrast overrides it.
+ */
+export const actionTints = ['auto', 'light', 'dark'] as const
+export type ActionTint = (typeof actionTints)[number]
+/** A business's tint, Auto for anything unknown. */
+export function actionTintOf(choices: Pick<Surfaces, 'actionsTint'> | undefined): ActionTint {
+  return actionTints.find((tint) => tint === choices?.actionsTint) ?? 'auto'
+}
+
 // ---------------------------------------------------------------------------------------------- variables
 
 /** A business's surface choices, as its brand carries them; anything unknown is ignored. */
@@ -123,6 +138,8 @@ export interface Surfaces {
   topBarDepth?: unknown
   /** The top bar flat, no shadow, until something scrolls under it (owner, 2026-12-06). */
   topBarFlatAtRest?: unknown
+  /** The Action Center's tint: `actionTints`. Set on the page as an attribute, not a variable. */
+  actionsTint?: unknown
 }
 
 /** Every variable `surfaceVariables` may set, so a new set replaces all of an earlier one's. */

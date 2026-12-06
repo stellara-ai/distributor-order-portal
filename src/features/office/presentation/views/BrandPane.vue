@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import type { SettingKey } from '@core/settings'
 import type { SettingEdit } from '../../model/settings'
 import BrandBarRows from '../components/settings/BrandBarRows.vue'
+import BrandActionsTintRow from '../components/settings/BrandActionsTintRow.vue'
 import BrandButtonRows from '../components/settings/BrandButtonRows.vue'
 import BrandCardRows from '../components/settings/BrandCardRows.vue'
 import BrandFieldRows from '../components/settings/BrandFieldRows.vue'
@@ -57,7 +58,10 @@ const words = computed<Record<Part, { title: string; hint: string }>>(() => ({
       <BrandButtonRows v-else-if="part === 'buttons'" :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
       <BrandCardRows v-else-if="part === 'cards'" :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
       <BrandFieldRows v-else-if="part === 'fields'" :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
-      <BrandGlassRows v-else-if="part === 'panels'" :get="get" :saved="saved" :errors="errors" :surfaces="['sheets', 'panels', 'modals']" @save="emit('save', $event)" @try="tryOn" />
+      <template v-else-if="part === 'panels'">
+        <BrandActionsTintRow :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
+        <BrandGlassRows :get="get" :saved="saved" :errors="errors" :surfaces="['sheets', 'panels', 'modals']" @save="emit('save', $event)" @try="tryOn" />
+      </template>
       <BrandImagesPart v-else :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
     </BrandPart>
   </div>

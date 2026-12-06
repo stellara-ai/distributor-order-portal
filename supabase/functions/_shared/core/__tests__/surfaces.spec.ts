@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { CARD, cardSetting, cardShadow, cardShadowReach, glassSetting, LOOK_ELEVATION, SHADOW_ROOM, hardToRead, surfaceVariableNames, surfaceVariables } from '../surfaces.ts'
+import { actionTintOf, CARD, cardSetting, cardShadow, cardShadowReach, glassSetting, LOOK_ELEVATION, SHADOW_ROOM, hardToRead, surfaceVariableNames, surfaceVariables } from '../surfaces.ts'
 
 describe('glass', () => {
   it('leaves every panel to the look until the business sets some glass, and a solid one sets nothing', () => {
@@ -127,5 +127,18 @@ describe('the top bar', () => {
     expect(surfaceVariables({ topBarFlatAtRest: true })).toEqual({ '--business-top-bar-rest-shadow': 'none' })
     expect(surfaceVariables({ topBarFlatAtRest: false })).toEqual({})
     expect(surfaceVariables({ topBarFlatAtRest: 'yes' })).toEqual({})
+  })
+})
+
+describe('the Action Center tint', () => {
+  it('is Auto until a business picks Light or Dark, and Auto for anything unknown', () => {
+    expect(actionTintOf(undefined)).toBe('auto')
+    expect(actionTintOf({ actionsTint: 'dark' })).toBe('dark')
+    expect(actionTintOf({ actionsTint: 'light' })).toBe('light')
+    expect(actionTintOf({ actionsTint: 'grey' })).toBe('auto')
+  })
+
+  it('sets no stylesheet variable: the page carries it as an attribute', () => {
+    expect(surfaceVariables({ actionsTint: 'dark' })).toEqual({})
   })
 })

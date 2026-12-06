@@ -15,7 +15,7 @@ import { readableGround, textChoices } from './contrast.ts'
 import { fonts, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
-import { cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
+import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
 import { type Channel } from './notifications.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
@@ -92,6 +92,8 @@ const specs = {
   'brand.topBarDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
   /** The top bar flat, without its shadow, until something scrolls under it. */
   'brand.topBarFlatAtRest': { section: 'brand', schema: z.boolean(), default: false, levels: business, editors: office },
+  /** The Action Center's tint: Auto (the app's appearance), Light or Dark glass. */
+  'brand.actionsTint': { section: 'brand', schema: z.enum(actionTints), default: 'auto', levels: business, editors: office },
   /** The corners of buttons, cards and fields. */
   'brand.shape': { section: 'brand', schema: z.enum(shapes), default: 'rounded', levels: business, editors: office },
   /** The font: the phone's own, or one the app carries. */

@@ -1144,6 +1144,9 @@
       "topBarDepthHint": "How the top bar rests on the screen under it.",
       "topBarFlatAtRest": "Flat until scrolled",
       "topBarFlatAtRestHint": "No shadow while nothing is under the top bar.",
+      "actionsTint": "Action Center",
+      "actionsTintHint": "The Actions sheet. Auto follows the app's appearance.",
+      "actionsTints": { "auto": "Auto", "light": "Light", "dark": "Dark glass" },
       "typeSampleTitle": "Today’s order",
       "typeSampleText": "Delivered tomorrow before 10 a.m."
     },
