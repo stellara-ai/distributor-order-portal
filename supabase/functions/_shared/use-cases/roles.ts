@@ -27,6 +27,7 @@ export interface RoleEntry {
 }
 
 export interface RoleStore {
+  /** Only for someone who may open the office (`not_allowed` otherwise). */
   roles(): Promise<RoleEntry[]>
   /** Gives the role's id. Refuses a name another role has, or a change leaving no one who may manage people. No description clears it. Administrador keeps every permission. */
   saveRole(role: { id?: string; name?: string; description?: string; permissions: Permission[] }): Promise<string>

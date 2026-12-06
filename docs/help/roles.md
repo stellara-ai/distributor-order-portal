@@ -51,7 +51,7 @@ A role is what a person may do. The business makes its own roles, changes what e
 
 - **Told to the model:** "Lists the business's roles, each with its permissions, whether it is ready-made, and how many people hold it. Use it before changing or giving a role, to find its id."
 - **Input:** none.
-- **Permission:** none checked today: anyone in the business may list roles. The screen shows them only under **Business**.
+- **Permission:** `office.open`. A customer's people cannot list the business's roles.
 - **Confirmation:** no.
 - **Use case:** `listRoles` (function `settings`).
 
