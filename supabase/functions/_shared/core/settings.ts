@@ -90,6 +90,8 @@ const specs = {
   'brand.buttonDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
   /** The top bar's shadow on the screen under it. */
   'brand.topBarDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
+  /** The top bar flat, without its shadow, until something scrolls under it. */
+  'brand.topBarFlatAtRest': { section: 'brand', schema: z.boolean(), default: false, levels: business, editors: office },
   /** The corners of buttons, cards and fields. */
   'brand.shape': { section: 'brand', schema: z.enum(shapes), default: 'rounded', levels: business, editors: office },
   /** The font: the phone's own, or one the app carries. */

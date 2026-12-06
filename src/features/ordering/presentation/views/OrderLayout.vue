@@ -117,8 +117,6 @@ const sendNotice = computed(() => ({
 <template>
   <!-- A number pad opened in the list stops short of the bar, which is taller while the notice is open. -->
   <div class="ui-page flex min-h-dvh flex-col text-ink" :style="send.notSent.value ? { '--order-bar-room': '14rem' } : undefined">
-    <!-- Paints the brand color under the status bar of an installed app while the list scrolls. -->
-    <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
     <TopBar
       :title="title"
       :title-hidden="titleHidden"
@@ -176,7 +174,7 @@ const sendNotice = computed(() => ({
           The column then fits the window: that panel scrolls inside, and only a very short window scrolls the column.
         -->
         <div
-          class="sticky top-4 flex flex-col gap-4"
+          class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex flex-col gap-4"
           :class="$slots.aside ? 'max-h-[calc(100dvh-var(--prototype-strip,0px)-8.5rem)] overflow-y-auto overscroll-contain' : ''"
         >
           <slot name="aside" />

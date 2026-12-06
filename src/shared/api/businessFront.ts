@@ -19,6 +19,7 @@ const front = z.object({
       fieldStyle: z.string().optional(),
       buttonDepth: z.string().optional(),
       topBarDepth: z.string().optional(),
+  topBarFlatAtRest: z.boolean().optional(),
       primaryText: z.string().optional(),
       secondaryText: z.string().optional(),
       shape: z.string().optional(),

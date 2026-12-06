@@ -24,7 +24,7 @@ const rows = [
 
 <template>
   <div class="ui-glass-preview relative mt-3 h-32 overflow-hidden rounded-lg border border-line bg-ground" :style="style" aria-hidden="true">
-    <div class="space-y-2 p-3">
+    <div class="space-y-2 p-3" :class="surface === 'top' ? 'pt-8' : ''">
       <div v-for="(row, index) in rows" :key="index" class="flex items-center gap-2.5 rounded-md bg-chosen p-1.5">
         <span class="size-6 shrink-0 rounded" :class="row.mark" />
         <span class="h-2 rounded-full bg-ink" :class="row.line" />
@@ -33,6 +33,10 @@ const rows = [
     </div>
     <div v-if="surface === 'bars'" class="ui-glass-bar absolute inset-x-0 bottom-0 flex h-11 items-center justify-around border-t border-line">
       <span v-for="tool in 5" :key="tool" class="size-4 rounded-full bg-current opacity-70" />
+    </div>
+    <div v-else-if="surface === 'top'" class="ui-glass-top absolute inset-x-0 top-0 flex h-11 items-center gap-3 px-3">
+      <span class="size-4 rounded-full bg-current opacity-70" />
+      <span class="h-2 w-24 rounded-full bg-current opacity-70" />
     </div>
     <template v-else>
       <div class="absolute inset-0 bg-scrim" />

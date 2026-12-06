@@ -116,3 +116,16 @@ describe('room for the largest card shadow', () => {
     expect(css).toContain(`--shadow-room: ${SHADOW_ROOM}px;`)
   })
 })
+
+describe('the top bar', () => {
+  it('frosts as the business sets it, and is solid until then', () => {
+    expect(surfaceVariables({ glass: { top: { opacity: 80, blur: 12 } } })).toEqual({ '--business-top-opacity': '80%', '--business-top-blur': '12px' })
+    expect(surfaceVariables({ glass: { top: { opacity: 100, blur: 0 } } })).toEqual({})
+  })
+
+  it('stays flat until something scrolls under it only when the business asks', () => {
+    expect(surfaceVariables({ topBarFlatAtRest: true })).toEqual({ '--business-top-bar-rest-shadow': 'none' })
+    expect(surfaceVariables({ topBarFlatAtRest: false })).toEqual({})
+    expect(surfaceVariables({ topBarFlatAtRest: 'yes' })).toEqual({})
+  })
+})

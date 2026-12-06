@@ -135,10 +135,10 @@ const field = 'mt-1 w-full ui-field px-3 text-base'
 <template>
   <OfficeLayout :title="role ? words.roleName(role) : t('businessSettings.roles.back')" :back="{ name: 'office-settings-section', params: { section: 'roles' } }">
     <div class="desk:grid desk:h-full desk:grid-cols-[minmax(16rem,22rem)_1fr]">
-      <aside class="hidden border-r border-line p-4 desk:block desk:overflow-y-auto" :aria-label="t('businessSettings.roles.title')">
+      <aside class="ui-under-top-bar hidden border-r border-line p-4 desk:block desk:overflow-y-auto" :aria-label="t('businessSettings.roles.title')">
         <RoleList :roles="listed" :chosen="roleId" />
       </aside>
-      <div class="desk:overflow-y-auto">
+      <div class="ui-under-top-bar desk:overflow-y-auto">
         <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(var(--shadow-room)+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6 desk:pb-28">
           <AsyncRegion :region="region" shape="form" @retry="retry">
             <p v-if="!role" class="py-10 text-center text-muted">{{ t('businessSettings.roles.notFound') }}</p>

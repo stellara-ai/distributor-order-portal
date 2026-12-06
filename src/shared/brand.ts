@@ -38,6 +38,7 @@ export interface BusinessBrand {
   fieldStyle?: string
   buttonDepth?: string
   topBarDepth?: string
+  topBarFlatAtRest?: boolean
   /** Corners: square, rounded (the look's own, the default) or round. */
   shape?: string
   /** The font: the phone's own (the default) or one the app carries. */

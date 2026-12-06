@@ -1063,6 +1063,8 @@
       "productPhotos": "Fotos de productos",
       "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, el chofer y el cliente.",
       "glass": {
+        "top": "Barra de arriba",
+        "topHint": "Esmerilada cuando la pantalla pasa por debajo.",
         "bars": "Barras de abajo",
         "barsHint": "En el teléfono: la barra de herramientas y la de botones.",
         "sheets": "Hojas",
@@ -1140,6 +1142,8 @@
       "fieldMistake": "Ya está en uso.",
       "topBarDepth": "Sombra de la barra de arriba",
       "topBarDepthHint": "Cómo descansa la barra de arriba sobre la pantalla.",
+      "topBarFlatAtRest": "Plana hasta desplazar",
+      "topBarFlatAtRestHint": "Sin sombra mientras nada pasa por debajo.",
       "typeSampleTitle": "Pedido de hoy",
       "typeSampleText": "Entrega mañana antes de las 10 a. m."
     },

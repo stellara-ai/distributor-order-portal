@@ -2,7 +2,7 @@
  * How a business's surfaces look (owner, 2026-12-05), in one place: glass on the panels that float
  * over the page, its cards, its text fields, and the lift of its buttons and of its top bar. Each is
  * one setting (`brand.glass`, `brand.card`, `brand.fieldStyle`, `brand.buttonDepth`,
- * `brand.topBarDepth`), checked by the schemas here,
+ * `brand.topBarDepth`, `brand.topBarFlatAtRest`), checked by the schemas here,
  * and turned into the stylesheet's `--business-*` variables by `surfaceVariables`, which the brand on
  * screen and the brand screen's previews both use. `src/assets/main.css` reads the variables in one
  * block, falling back to the look's own. Pure: no screen, no storage.
@@ -15,8 +15,8 @@ import * as z from 'zod'
 
 // ---------------------------------------------------------------------------------------------- glass
 
-/** The panels that may be glass: the bars at the bottom of a phone, sheets from the bottom, side panels from the right, and modals in the middle of a wider screen. */
-export const glassSurfaces = ['bars', 'sheets', 'panels', 'modals'] as const
+/** The panels that may be glass: the top bar, the bars at the bottom of a phone, sheets from the bottom, side panels from the right, and modals in the middle of a wider screen. */
+export const glassSurfaces = ['top', 'bars', 'sheets', 'panels', 'modals'] as const
 export type GlassSurface = (typeof glassSurfaces)[number]
 
 /**
@@ -121,6 +121,8 @@ export interface Surfaces {
   fieldStyle?: unknown
   buttonDepth?: unknown
   topBarDepth?: unknown
+  /** The top bar flat, no shadow, until something scrolls under it (owner, 2026-12-06). */
+  topBarFlatAtRest?: unknown
 }
 
 /** Every variable `surfaceVariables` may set, so a new set replaces all of an earlier one's. */
@@ -138,6 +140,7 @@ export const surfaceVariableNames = [
   '--business-button-shadow-dark',
   '--business-top-bar-shadow',
   '--business-top-bar-shadow-dark',
+  '--business-top-bar-rest-shadow',
 ] as const
 
 /**
@@ -195,5 +198,6 @@ export function surfaceVariables(choices: Surfaces | undefined): Record<string, 
     variables['--business-top-bar-shadow'] = TOP_BAR_SHADOW[topBar]
     if (topBar === 'flat') variables['--business-top-bar-shadow-dark'] = 'none'
   }
+  if (choices?.topBarFlatAtRest === true) variables['--business-top-bar-rest-shadow'] = 'none'
   return variables
 }

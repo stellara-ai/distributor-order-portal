@@ -18,7 +18,7 @@ const save = useSaveDeliveryTimes()
 
 <template>
   <OfficeLayout :title="t('office.deliveryTimes.title')" :back="{ name: 'office-settings-section', params: { section: 'deliveries' } }">
-    <div class="desk:h-full desk:overflow-y-auto">
+    <div class="ui-under-top-bar desk:h-full desk:overflow-y-auto">
       <div class="mx-auto max-w-xl px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))]">
         <AsyncRegion :region="region" shape="form" @retry="retry">
           <DeliveryTimesForm

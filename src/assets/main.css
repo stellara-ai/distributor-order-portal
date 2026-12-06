@@ -59,12 +59,13 @@
   --color-ground: var(--business-ground, var(--business-grey-ground, var(--look-color-ground)));
   /*
    * Frosted panels, as the look sets them: how much of the panel's own color shows (the rest lets
-   * through what lies under it) and how much what lies under it is blurred. Only what floats over
-   * the page frosts: the bars at the bottom, an order's header on the desk, sheets. Never the top
-   * bar, which iPhone blurs on its own (.ui-edge-strip). High contrast and a phone set to reduce
-   * transparency get solid panels (below). A business's glass (`brand.toolbarGlass` for both bars
-   * at the bottom, `brand.sheetGlass` for sheets, drawers and dialogs) replaces the look's.
+   * through what lies under it) and how much what lies under it is blurred. What floats over the
+   * page frosts: the top bar (solid until the business frosts it, owner 2026-12-06), the bars at the
+   * bottom, an order's header on the desk, sheets. High contrast and a phone set to reduce
+   * transparency get solid panels (below). A business's glass (`brand.glass`, by surface) replaces the look's.
    */
+  --material-top: var(--business-top-opacity, 100%);
+  --material-top-blur: var(--business-top-blur, 0px);
   --material-panel: var(--business-bars-opacity, calc(var(--look-opacity-panel) * 100%));
   --material-panel-blur: var(--business-bars-blur, var(--look-blur-panel));
   --material-header: calc(var(--look-opacity-header) * 100%);
@@ -95,6 +96,8 @@
 /* A phone set to reduce transparency: every panel solid. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
+    --material-top: 100%;
+    --material-top-blur: 0px;
     --material-panel: 100%;
     --material-panel-blur: 0px;
     --material-header: 100%;
@@ -325,6 +328,8 @@
   --material-panel-blur: 0px;
   --material-header: 100%;
   --material-header-blur: 0px;
+  --material-top: 100%;
+  --material-top-blur: 0px;
   --material-toolbar: 100%;
   --material-toolbar-blur: 0px;
   --material-sheet: 100%;
@@ -409,6 +414,8 @@
  */
 html {
   scrollbar-gutter: stable;
+  /* What is scrolled into view stops under the pinned top bar, not behind it. */
+  scroll-padding-top: var(--top-bar-height, 0px);
 }
 
 /*
@@ -1158,7 +1165,7 @@ dialog[open].ui-menu-dropdown {
     background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) var(--preview-glass), transparent);
   }
 
-  .ui-glass-preview :is(.ui-glass-bar, .ui-glass-sheet) {
+  .ui-glass-preview :is(.ui-glass-top, .ui-glass-bar, .ui-glass-sheet) {
     backdrop-filter: blur(var(--preview-blur));
     -webkit-backdrop-filter: blur(var(--preview-blur));
   }
@@ -1195,12 +1202,44 @@ dialog[open].ui-menu-dropdown {
    * for a refused value, or a disabled look, is laid on with a utility, which wins.
    */
   /*
-   * The top bar of every screen (the office's, the customer's, the driver's, signing): it rests on
-   * the screen under it with the business's top bar shadow (`brand.topBarDepth`).
+   * The top bar of every screen (the office's, the customer's, the driver's, signing), pinned while
+   * the screen scrolls under it (owner, 2026-12-06): its color, frosted as the business sets it
+   * (`brand.glass.top`), resting on the screen with the business's shadow (`brand.topBarDepth`).
+   * Flat, no shadow, while nothing is under it when the business asks (`brand.topBarFlatAtRest`);
+   * `v-top-bar` marks it `data-under` once something is. On the office's desk the bar lies over its
+   * panes, and a pane that starts at the bar (`ui-under-top-bar`) scrolls under it.
    */
   .ui-top-bar {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 20;
+    background: color-mix(in oklab, var(--brand-bar) var(--material-top), transparent);
+    -webkit-backdrop-filter: blur(var(--material-top-blur));
+    backdrop-filter: blur(var(--material-top-blur));
+    box-shadow: var(--business-top-bar-rest-shadow, var(--shadow-top-bar));
+    transition: box-shadow var(--motion-enter) var(--ease-out-quick);
+  }
+  .ui-top-bar[data-under] {
+    box-shadow: var(--shadow-top-bar);
+  }
+  .office-desk {
+    --top-bar-room: 3.5rem;
+  }
+  .office-desk > .ui-top-bar + main:has(.ui-under-top-bar) {
+    margin-top: calc(-1 * var(--top-bar-room));
+  }
+  .office-desk .ui-under-top-bar {
+    scroll-padding-top: var(--top-bar-room);
+  }
+  .office-desk .ui-under-top-bar::before {
+    content: "";
+    display: block;
+    height: var(--top-bar-room);
+  }
+
+  .ui-glass-preview .ui-glass-top {
+    background: color-mix(in oklab, var(--brand-bar) var(--preview-glass), transparent);
+    color: var(--brand-on-bar);
     box-shadow: var(--shadow-top-bar);
   }
 

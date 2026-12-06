@@ -9,6 +9,7 @@ import BusinessName from '@/shared/BusinessName.vue'
 import type { Person } from '@/shared/person'
 import { useNotificationBell } from '@/shared/notificationBell'
 import ProfileMenu from '@/shared/ProfileMenu.vue'
+import { vTopBar } from '@/shared/topBar'
 import CartLink from './CartLink.vue'
 import LocationDialog from './LocationDialog.vue'
 import LocationSwitch from './LocationSwitch.vue'
@@ -48,7 +49,8 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
 
 <template>
   <header
-    class="ui-top-bar bg-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0"
+    v-top-bar
+    class="ui-top-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0"
     :class="titleHidden ? 'pb-1 desk:pt-1.5 desk:pb-1.5' : 'pb-1 desk:pt-1.5 desk:pb-3.5'"
   >
     <div class="mx-auto flex max-w-[88rem] items-center gap-1 desk:px-8">

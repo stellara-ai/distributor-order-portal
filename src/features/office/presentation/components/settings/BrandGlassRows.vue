@@ -51,6 +51,7 @@ const percent = (value: number) => t('businessSettings.brand.glass.percent', { v
 const pixels = (value: number) => t('businessSettings.brand.glass.pixels', { value })
 const rows = computed(() => {
   const words: Record<GlassSurface, { label: string; hint: string }> = {
+    top: { label: t('businessSettings.brand.glass.top'), hint: t('businessSettings.brand.glass.topHint') },
     bars: { label: t('businessSettings.brand.glass.bars'), hint: t('businessSettings.brand.glass.barsHint') },
     sheets: { label: t('businessSettings.brand.glass.sheets'), hint: t('businessSettings.brand.glass.sheetsHint') },
     panels: { label: t('businessSettings.brand.glass.panels'), hint: t('businessSettings.brand.glass.panelsHint') },

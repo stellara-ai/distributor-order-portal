@@ -58,6 +58,7 @@ Deno.serve(async (request) => {
         ...((fieldStyles as readonly unknown[]).includes(branding.fieldStyle) ? { fieldStyle: branding.fieldStyle } : {}),
         ...((depths as readonly unknown[]).includes(branding.buttonDepth) ? { buttonDepth: branding.buttonDepth } : {}),
         ...((depths as readonly unknown[]).includes(branding.topBarDepth) ? { topBarDepth: branding.topBarDepth } : {}),
+        ...(branding.topBarFlatAtRest === true ? { topBarFlatAtRest: true } : {}),
       }
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),

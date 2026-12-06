@@ -9,7 +9,7 @@ const { t } = useI18n()
 <template>
   <div
     :class="rowGrid"
-    class="sticky top-[env(safe-area-inset-top,0px)] z-10 border-b border-line-strong bg-ground px-4 py-2 quiet-label max-sm:hidden! desk:px-3"
+    class="sticky top-(--top-bar-height) z-10 border-b border-line-strong bg-ground px-4 py-2 quiet-label max-sm:hidden! desk:px-3"
   >
     <!-- From a tablet up: on a phone each row says what its parts are, so there is no heading. -->
     <span>{{ t('order.columns.product') }}</span>

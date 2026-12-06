@@ -1063,6 +1063,8 @@
       "productPhotos": "Product photos",
       "productPhotosHint": "A small photo beside each product on the office, driver and customer screens.",
       "glass": {
+        "top": "Top bar",
+        "topHint": "Frosted while the screen scrolls under it.",
         "bars": "Bottom bars",
         "barsHint": "On a phone: the toolbar and the button bar above it.",
         "sheets": "Sheets",
@@ -1140,6 +1142,8 @@
       "fieldMistake": "Already in use.",
       "topBarDepth": "Top bar shadow",
       "topBarDepthHint": "How the top bar rests on the screen under it.",
+      "topBarFlatAtRest": "Flat until scrolled",
+      "topBarFlatAtRestHint": "No shadow while nothing is under the top bar.",
       "typeSampleTitle": "Today’s order",
       "typeSampleText": "Delivered tomorrow before 10 a.m."
     },
