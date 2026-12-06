@@ -611,6 +611,13 @@ export function createOfficePrototypeSource(
           locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, tellSigner: ownSettings.tellSigner.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) } })),
         }
       }),
+    seeAsCustomer: (locationId) =>
+      call(() => {
+        const client = clientBook.find((entry) => entry.locations.some((place) => place.id === locationId))
+        const place = client?.locations.find((item) => item.id === locationId)
+        if (!client || !place) throw new RefusedError('not_allowed')
+        return { locationId, locationName: place.name, clientId: client.client.id, clientName: client.client.name }
+      }),
     saveClientSettings: (clientId, clientSigns) =>
       call(() => void (clientSigns === null ? ownSettings.clients.delete(clientId) : ownSettings.clients.set(clientId, clientSigns)), 300),
     saveLocationSettings: (locationId, { seesChanges, everyone, tellSigner, allowances }) =>

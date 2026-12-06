@@ -18,6 +18,7 @@ import SendNotice from '../components/SendNotice.vue'
 import type { OrderInHand } from '../../model'
 import { useResolveSends, useSendState } from './sendState'
 import TopBar from '../components/TopBar.vue'
+import CustomerViewBanner from '@/shared/CustomerViewBanner.vue'
 import { useKeepChangeCurrent, useOrder } from './useOrder'
 
 /**
@@ -131,6 +132,7 @@ const sendNotice = computed(() => ({
       :cart="cart"
       @choose-location="order.setLocation"
     />
+    <CustomerViewBanner />
 
     <ChangeStrip
       v-if="order.change.value"

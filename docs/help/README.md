@@ -20,3 +20,4 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Take the brand from the website | [brand-from-website.md](brand-from-website.md) | `readBrandFromWebsite` (function `settings`) |
 | Set the business's brand | [brand.md](brand.md) | `changeSettings` (function `settings`) |
 | Manage roles | [roles.md](roles.md) | `listRoles`, `saveRole`, `removeRole`, `setMemberRole`, `setLocationRole` (function `settings`) |
+| See as customer | [see-as-customer.md](see-as-customer.md) | `seeAsCustomer` (function `settings`) |

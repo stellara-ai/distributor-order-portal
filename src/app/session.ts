@@ -1,9 +1,10 @@
 import { watch } from 'vue'
 import type { RouteLocationNamedRaw, Router } from 'vue-router'
 
-import { mayOpen, type Permission } from '@core/permissions'
+import { type AppPart, mayOpen, type Permission } from '@core/permissions'
 
 import { type SessionSource, useSessionStore } from '@/features/session'
+import { customerView } from '@/shared/customerView'
 
 /**
  * Keeps the store in step with the person signed in, everyone else out of every screen that is
@@ -66,7 +67,9 @@ export function guard(router: Router, source: SessionSource, forget: () => void)
     const wanted = to.matched.map((record) => record.meta.opens).filter((parts) => parts !== undefined)
     if (session.user && wanted.length > 0) {
       const mine = await rolesOf()
-      if (mine && !wanted.every((parts) => parts.some((part) => mayOpen(mine, part)))) return { ...(sameOrderElsewhere(to, mine) ?? { name: 'home' }), replace: true }
+      // The office opens ordering only to see a location as its people do (`customerView`), view only.
+      const opens = (part: AppPart) => mayOpen(mine ?? [], part) || (part === 'ordering' && customerView() !== undefined && mayOpen(mine ?? [], 'orders'))
+      if (mine && !wanted.every((parts) => parts.some(opens))) return { ...(sameOrderElsewhere(to, mine) ?? { name: 'home' }), replace: true }
       const needs = to.matched.map((record) => record.meta.needs).filter((permission) => permission !== undefined)
       if (mine && !needs.every((permission) => mine.includes(permission))) return { name: 'home', replace: true }
     }

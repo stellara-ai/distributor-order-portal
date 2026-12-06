@@ -1842,5 +1842,15 @@
     "offerYes": "Avisarme",
     "offerNo": "No, gracias",
     "offerChange": "Otros días u hora"
+  },
+  "customerView": {
+    "title": "Ver como cliente",
+    "about": "Abre los pedidos como los ve la gente de este local. Solo ver; nada se pide a su nombre. Queda registrado.",
+    "open": "Ver como cliente",
+    "opening": "Abriendo…",
+    "failed": "No se pudo abrir. Intente de nuevo.",
+    "banner": "Viendo como {location} · {client}",
+    "viewOnly": "Solo ver",
+    "exit": "Salir"
   }
 }

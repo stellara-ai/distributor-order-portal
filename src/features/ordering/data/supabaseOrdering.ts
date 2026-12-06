@@ -16,6 +16,7 @@ import { maySign, signatureAhead } from '@core/signing'
 import { dayIn } from '@/shared/dates'
 import type { LocationMay, PastOrder } from '../model'
 import type { OrderingSource } from './source'
+import { customerView } from '@/shared/customerView'
 
 const locationRows = z.array(z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }) }))
 const submissionRow = z.object({ orders: orderRow })
@@ -53,13 +54,20 @@ async function mayAt(clientId: string | null, locationIds: string[]): Promise<Re
   )
 }
 
-/** The chef's screens on the business's own data, read as the signed-in person. */
+/**
+ * The chef's screens on the business's own data, read as the signed-in person. Someone in the office
+ * seeing a location as a customer (`customerView`) reads it through the office's own rights: that
+ * location alone, nothing to place, change or sign there.
+ */
 export function createSupabaseOrdering(): OrderingSource {
   const readCatalog = createCatalogReader()
+  const viewing = customerView()
+  /** The business and the person: the office's while it sees as a customer. */
+  const place = () => placeOf(viewing ? 'staff' : 'client')
 
   async function history(locationId: string): Promise<PastOrder[]> {
     const [{ clientSigning, business }, rows] = await Promise.all([
-      placeOf('client'),
+      place(),
       allRows('the orders', (from, to) =>
       api().from('orders').select(`${orderColumns}, ${signedColumns}`).eq('location_id', locationId).order('sent_at', { ascending: false }).order('id').range(from, to),
       ),
@@ -69,7 +77,7 @@ export function createSupabaseOrdering(): OrderingSource {
       const order = orderFrom(row)
       const signedEarly = signatureAhead(order) !== undefined
       const may = maySign({ status: order.status, issued: isIssuedHere(row), deliveryDate: order.deliveryDate, signedEarly }, { role: 'client', clientSigning, today })
-      return may === 'nothing' ? order : { ...order, maySign: true }
+      return may === 'nothing' || viewing ? order : { ...order, maySign: true }
     })
   }
 
@@ -89,15 +97,16 @@ export function createSupabaseOrdering(): OrderingSource {
   return {
     key: 'supabase',
     async getSession() {
-      const { clientId, business, person } = await placeOf('client')
-      const { data, error } = await api().from('locations').select('id, name, clients (name)').eq('client_id', clientId).eq('active', true).order('name')
+      const { clientId, business, person } = await place()
+      const asked = api().from('locations').select('id, name, clients (name)')
+      const { data, error } = await (viewing ? asked.eq('id', viewing.locationId) : asked.eq('client_id', clientId ?? '').eq('active', true)).order('name')
       if (error) throw new Error(`Reading the locations failed: ${error.code}`)
       const locations = locationRows.parse(data).map(({ id, name, clients }) => ({ id, name, clientName: clients.name }))
       return {
         brand: business.brand,
         person,
         locations,
-        mayAt: await mayAt(clientId, locations.map((place) => place.id)),
+        mayAt: viewing ? Object.fromEntries(locations.map((one) => [one.id, { place: false, change: false }])) : await mayAt(clientId, locations.map((one) => one.id)),
         deliveryWeekdays: business.deliveryWeekdays,
         deliveryTimes: business.deliveryTimes,
         today: dayIn(new Date(), business.timeZone),
@@ -105,7 +114,7 @@ export function createSupabaseOrdering(): OrderingSource {
     },
     getCatalog: readCatalog,
     async getUsual(locationId) {
-      const [{ business }, orders] = await Promise.all([placeOf('client'), history(locationId)])
+      const [{ business }, orders] = await Promise.all([place(), history(locationId)])
       return usualFromHistory(
         // What the chef asked for, never what the office made of it.
         orders

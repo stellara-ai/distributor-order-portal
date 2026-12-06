@@ -533,3 +533,9 @@ export function useRoleChange() {
     onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }
+
+/** See a location as its people see it: recorded by the server, which names the location and its client. */
+export function useSeeAsCustomer() {
+  const source = useOfficeSource()
+  return useMutation({ mutationFn: (locationId: string) => source.seeAsCustomer(locationId) })
+}

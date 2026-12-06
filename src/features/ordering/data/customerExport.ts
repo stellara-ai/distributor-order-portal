@@ -7,6 +7,7 @@ import { type ExportHeadings, invoiceCsv, orderCsv, type OrderHeadings } from '@
 import { summarizeSentOrder } from '@core/ordering'
 import { dayIn } from '@/shared/dates'
 import type { Location, PastOrder } from '../model'
+import { customerView } from '@/shared/customerView'
 
 /**
  * A customer's export of the orders their screen shows at one location (up to 500): the orders as a
@@ -79,7 +80,7 @@ export async function exportForCustomer({ kind, orders, location, name, words }:
   const shown = orders.slice(0, CUSTOMER_EXPORT_LIMIT)
   if (shown.length === 0) return 0
   if (kind === 'orders') {
-    const { business } = await placeOf('client')
+    const { business } = await placeOf(customerView() ? 'staff' : 'client')
     const invoiceNumbers = new Map((await invoicesOf(location.id, shown.map((order) => order.reference))).filter((invoice) => invoice.status === 'issued').map((invoice) => [invoice.reference, invoice.number]))
     const rows = shown.map((order) => {
       const summary = summarizeSentOrder(order)

@@ -337,6 +337,7 @@ export function createSupabaseOffice(): OfficeSource {
     async saveClientSettings(clientId, clientSigns) {
       await callUseCase('settings', 'saveClientSettings', { clientId, clientSigns })
     },
+    seeAsCustomer: async (locationId) => z.object({ locationId: z.string(), locationName: z.string(), clientId: z.string(), clientName: z.string() }).parse(await callUseCase('settings', 'seeAsCustomer', { locationId })),
     async saveLocationSettings(locationId, own) {
       await callUseCase('settings', 'saveLocationSettings', { locationId, ...own })
     },

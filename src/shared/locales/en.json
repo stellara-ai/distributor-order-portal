@@ -1842,5 +1842,15 @@
     "offerYes": "Remind me",
     "offerNo": "No thanks",
     "offerChange": "Other days or time"
+  },
+  "customerView": {
+    "title": "See as customer",
+    "about": "Opens ordering as this location's people see it. View only; nothing is placed in their name. It is recorded.",
+    "open": "See as customer",
+    "opening": "Opening…",
+    "failed": "Could not open. Try again.",
+    "banner": "Viewing as {location} · {client}",
+    "viewOnly": "View only",
+    "exit": "Exit"
   }
 }

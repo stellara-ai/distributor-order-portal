@@ -5,6 +5,7 @@ import { placeOf } from '@/shared/api/business'
 import { api } from '@/shared/api/client'
 import { callUseCase } from '@/shared/api/useCase'
 import type { FavoritesSource } from './favorites'
+import { customerView } from '@/shared/customerView'
 
 const days = z.array(z.number().int().min(0).max(6)).transform((list) => list as Weekday[])
 const favoriteRows = z.array(
@@ -33,7 +34,7 @@ export function createSupabaseFavorites(): FavoritesSource {
       // Set aside today or later only: older days no longer matter.
       const since = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10)
       const [{ business }, favorites, skips, reminders] = await Promise.all([
-        placeOf('client'),
+        placeOf(customerView() ? 'staff' : 'client'),
         api().from('favorite_orders').select('id, location_id, name, lines, days, ready_at, from_order').eq('location_id', locationId).order('created_at'),
         api().from('favorite_skips').select('favorite_id, day').eq('location_id', locationId).gte('day', since),
         api().from('order_reminders').select('location_id, days, remind_at').eq('location_id', locationId),
