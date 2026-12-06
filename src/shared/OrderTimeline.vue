@@ -146,7 +146,7 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
           <div class="min-w-0 pt-0.5">
             <p class="flex items-baseline justify-between gap-3">
               <span class="font-semibold [overflow-wrap:anywhere]">{{ what(entry) }}</span>
-              <time :datetime="entry.at" class="tabular shrink-0 text-xs text-muted">{{ entry.time }}</time>
+              <time :datetime="entry.at" class="tabular shrink-0 text-xs whitespace-nowrap text-muted">{{ entry.time }}</time>
             </p>
             <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ entry.by ?? t('order.timeline.office') }}</p>
             <!-- An invoice step names its invoice, and opens it where the app keeps invoices. -->

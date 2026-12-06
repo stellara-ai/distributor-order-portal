@@ -135,7 +135,7 @@ function rowKey(row: EditorLine): string {
           <h2 :id="`order-${order.reference}`" class="min-w-0 flex-1 text-2xl leading-tight font-strong [overflow-wrap:anywhere] wider:text-[1.75rem]">
             {{ order.location.name }}
           </h2>
-          <p v-if="place" class="tabular mt-1.5 shrink-0 text-sm font-semibold text-muted">
+          <p v-if="place" class="tabular mt-1.5 shrink-0 text-sm font-semibold whitespace-nowrap text-muted">
             <span class="sr-only">{{ t('office.queueSpoken', place) }}</span>
             <span aria-hidden="true">{{ t('office.queueCount', place) }}</span>
           </p>

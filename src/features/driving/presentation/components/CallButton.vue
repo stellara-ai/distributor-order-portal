@@ -39,7 +39,7 @@ const only = () => (props.people.length === 1 ? props.people[0] : undefined)
               <span class="block text-lg font-semibold [overflow-wrap:anywhere]">{{ person.name }}</span>
               <span class="block text-sm text-muted [overflow-wrap:anywhere]">{{ person.detail }}</span>
             </span>
-            <span class="tabular shrink-0 text-muted">{{ formatPhone(person.phone) }}</span>
+            <span class="tabular shrink-0 whitespace-nowrap text-muted">{{ formatPhone(person.phone) }}</span>
           </a>
         </li>
       </ul>
