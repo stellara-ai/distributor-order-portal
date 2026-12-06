@@ -30,6 +30,14 @@ describe('the business’s roles', () => {
     expect(roles.saveRole).toHaveBeenCalledWith({ id: a, description: 'Solo factura', permissions: ['orders.invoice'] })
   })
 
+  it('refuses a role that mixes the team’s permissions with a client’s, or a customer role that cannot open ordering', async () => {
+    const roles = store()
+    await expect(saveRole(roles, { name: 'Todo', permissions: ['settings.manage', 'order.open'] })).rejects.toEqual(new RefusedError('role_kind'))
+    await expect(saveRole(roles, { name: 'Firma', permissions: ['deliveries.sign'] })).rejects.toEqual(new RefusedError('role_kind'))
+    expect(roles.saveRole).not.toHaveBeenCalled()
+    expect(await saveRole(roles, { name: 'Cocina', permissions: ['order.open', 'orders.place'] })).toEqual({ id: a })
+  })
+
   it('changes a role’s permissions and keeps its name when none is given', async () => {
     const roles = store()
     await saveRole(roles, { id: a, permissions: [] })

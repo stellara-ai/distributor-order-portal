@@ -29,7 +29,7 @@ const eventWords: Record<ChefEvent, () => string> = {
 </script>
 
 <template>
-  <section class="space-y-1 border-t border-line pt-3">
+  <section class="space-y-1">
     <h3 class="quiet-label">{{ t('businessSettings.own.locationTitle') }}</h3>
     <InheritedChoice
       :label="t('businessSettings.own.seesChanges')"

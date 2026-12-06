@@ -1491,7 +1491,17 @@
       "unsaved": "Unsaved changes",
       "leaveTitle": "Discard your changes?",
       "leaveKeep": "Keep editing",
-      "otherAt": "A different role at one location"
+      "otherAt": "A different role at one location",
+      "kindLabel": "Who it is for",
+      "kinds": {
+        "team": "Team",
+        "customer": "Customers"
+      },
+      "kindHints": {
+        "team": "Your office and drivers. Cannot order for a customer.",
+        "customer": "A customer’s people. Order only; nothing in your office."
+      },
+      "wrongKind": "A role is for your team or for customers, not both. Someone holding it would end up on the wrong side."
     },
     "own": {
       "clientSigns": "Customers sign on their own device",

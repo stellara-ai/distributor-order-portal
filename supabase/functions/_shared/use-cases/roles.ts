@@ -9,7 +9,8 @@
 
 import * as z from 'zod'
 
-import { isPermission, type Permission, type ReadyRole } from '../core/permissions.ts'
+import { RefusedError } from '../core/orderInput.ts'
+import { isPermission, isWholeRole, type Permission, type ReadyRole } from '../core/permissions.ts'
 import { parsed } from './chefOrders.ts'
 
 export interface RoleEntry {
@@ -41,13 +42,19 @@ const roleInput = z.object({ id: id.optional(), name: z.string().trim().min(1).m
 
 export const listRoles = (store: RoleStore): Promise<RoleEntry[]> => store.roles()
 
-/** A new role needs a name; a role changed keeps its name unless a new one is given, and takes the line given (none clears it). */
+/**
+ * A new role needs a name; a role changed keeps its name unless a new one is given, and takes the line
+ * given (none clears it). A role mixing the team's permissions with a client's is refused
+ * (`role_kind`), as is a change that would put someone's role on the wrong side; the database checks
+ * both again.
+ */
 export async function saveRole(store: RoleStore, raw: unknown): Promise<{ id: string }> {
   const role = parsed(
     roleInput.refine((given) => given.id !== undefined || given.name !== undefined),
     raw,
   )
   const permissions = [...new Set(role.permissions)] as Permission[]
+  if (!isWholeRole(permissions)) throw new RefusedError('role_kind')
   return { id: await store.saveRole({ ...(role.id ? { id: role.id } : {}), ...(role.name ? { name: role.name } : {}), ...(role.description ? { description: role.description } : {}), permissions }) }
 }
 

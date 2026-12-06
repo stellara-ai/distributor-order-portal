@@ -1491,7 +1491,17 @@
       "unsaved": "Cambios sin guardar",
       "leaveTitle": "¿Descartar los cambios?",
       "leaveKeep": "Seguir editando",
-      "otherAt": "Otro rol en un local"
+      "otherAt": "Otro rol en un local",
+      "kindLabel": "Para quién es",
+      "kinds": {
+        "team": "Equipo",
+        "customer": "Clientes"
+      },
+      "kindHints": {
+        "team": "Su oficina y choferes. No piden por un cliente.",
+        "customer": "La gente de un cliente. Solo piden; nada de su oficina."
+      },
+      "wrongKind": "Un rol es para su equipo o para clientes, no ambos. Quien lo tiene quedaría del lado equivocado."
     },
     "own": {
       "clientSigns": "Los clientes firman en su equipo",

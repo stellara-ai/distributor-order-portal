@@ -72,7 +72,7 @@ const title = computed(() => (isNew.value ? t('businessSettings.clients.location
         <template v-else>
           <LocationForm id="location-form" class="ui-card rounded-lg p-4 desk:p-5" :location="location" :lists="lists" :finder="finder" :error="error" @save="save" @checking="checking = $event" />
           <!-- A location already saved has its own settings too, each saved as it is tapped. -->
-          <section v-if="location && own.data.value && ownLocation" class="ui-card mt-4 overflow-hidden rounded-lg">
+          <section v-if="location && own.data.value && ownLocation" class="ui-card mt-4 overflow-hidden rounded-lg p-4 desk:p-5">
             <LocationSettings :defaults="own.data.value.defaults" :own="ownLocation" :saving="saveOwn.isPending.value" :error="ownError" @change="keepOwn" />
           </section>
         </template>

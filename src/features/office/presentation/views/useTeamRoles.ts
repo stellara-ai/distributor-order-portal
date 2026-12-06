@@ -1,5 +1,7 @@
 import { computed } from 'vue'
 
+import { roleKindOf } from '@core/permissions'
+
 import { useRolesQuery } from '../../data/queries'
 import { useRoleWords } from './useRoleWords'
 
@@ -11,7 +13,7 @@ export function useTeamRoles() {
   const words = useRoleWords()
   return computed(() =>
     (roles.data.value ?? [])
-      .filter((role) => !role.permissions.includes('order.open'))
+      .filter((role) => roleKindOf(role.permissions) === 'team')
       .map((role) => ({ id: role.id, name: words.roleName(role), office: role.permissions.some((permission) => office.includes(permission)) })),
   )
 }

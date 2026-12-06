@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, type RouteLocationRaw, useRouter } from 'vue-router'
 
 import { RefusedError } from '@core/orderInput'
-import { type Permission, permissionGroups, type PermissionGroup as Group } from '@core/permissions'
+import { customerBase, kindGroups, type Permission, permissionGroups, type PermissionGroup as Group, roleKindOf } from '@core/permissions'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -24,7 +24,8 @@ import { useRoleWords } from './useRoleWords'
  * how many are on), saved together with Save changes or put back with Discard, so a half-made change
  * never takes anyone's access away. Leaving with changes asks first. On a desk the roles are listed
  * beside it. A ready-made role says so and stays; Administrador always may do everything. A role the
- * business made can be copied, and removed once no one holds it.
+ * business made can be copied, and removed once no one holds it. A role is the team's or customers'
+ * (owner, 2026-12-06): it shows only its kind's permissions, and a customer role always opens ordering.
  */
 const props = defineProps<{ roleId: string }>()
 const { t } = useI18n()
@@ -40,7 +41,11 @@ const removing = ref(false)
 const role = computed(() => roles.data.value?.find((item) => item.id === props.roleId))
 const listed = computed(() => (roles.data.value ?? []).map((item) => ({ id: item.id, name: words.roleName(item), people: item.people, builtIn: item.ready !== undefined })))
 const locked = computed(() => role.value?.ready === 'admin')
-const groups = Object.entries(permissionGroups) as [Group, readonly Permission[]][]
+/** Its kind never changes: by what it held when saved. */
+const kind = computed(() => roleKindOf(role.value?.permissions ?? []))
+const groups = computed(() => kindGroups[kind.value].map((group) => [group, permissionGroups[group]] as [Group, readonly Permission[]]))
+/** What a customer role always holds, shown on and fixed. */
+const fixed = (permission: Permission) => kind.value === 'customer' && customerBase.includes(permission)
 
 /** The changes not saved yet; none while the role is as saved. */
 const draft = ref<{ name: string; description: string; permissions: Permission[] }>()
@@ -75,7 +80,9 @@ function failed(failure: unknown) {
       ? t('businessSettings.roles.lastManager')
       : refusal === 'in_use'
         ? t('businessSettings.roles.inUse')
-        : refusal === 'invalid'
+        : refusal === 'role_kind'
+          ? t('businessSettings.roles.wrongKind')
+          : refusal === 'invalid'
           ? t('businessSettings.roles.nameTaken')
           : t('businessSettings.roles.notSaved')
 }
@@ -139,6 +146,7 @@ const field = 'mt-1 w-full ui-field px-3 text-base'
               <div class="ui-card space-y-4 rounded-lg p-4">
                 <p class="flex flex-wrap items-center gap-2 text-sm text-muted">
                   <span v-if="role.ready" class="inline-flex items-center gap-1 rounded-full bg-well px-2 py-0.5 text-xs font-semibold"><AppIcon name="lock" :size="14" />{{ t('businessSettings.roles.builtIn') }}</span>
+                  <span class="rounded-full bg-well px-2 py-0.5 text-xs font-semibold">{{ kind === 'team' ? t('businessSettings.roles.kinds.team') : t('businessSettings.roles.kinds.customer') }}</span>
                   <span>{{ t('businessSettings.roles.people', { n: role.people }, role.people) }}</span>
                 </p>
                 <label class="block">
@@ -160,7 +168,7 @@ const field = 'mt-1 w-full ui-field px-3 text-base'
                 :count="t('businessSettings.roles.count', { on: permissions.filter((item) => shown?.permissions.includes(item)).length, all: permissions.length })"
               >
                 <li v-for="permission in permissions" :key="permission">
-                  <ToggleSwitch :label="words.label(permission)" :hint="words.hint(permission)" :on="shown?.permissions.includes(permission) ?? false" :disabled="locked || change.isPending.value" @flip="flip(permission)" />
+                  <ToggleSwitch :label="words.label(permission)" :hint="words.hint(permission)" :on="shown?.permissions.includes(permission) ?? false" :disabled="locked || fixed(permission) || change.isPending.value" @flip="flip(permission)" />
                 </li>
               </PermissionGroup>
 

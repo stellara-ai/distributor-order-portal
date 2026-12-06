@@ -1,5 +1,7 @@
 import { computed } from 'vue'
 
+import { roleKindOf } from '@core/permissions'
+
 import { useRoleChange, useRolesQuery } from '../../data/queries'
 import type { ClientPerson, PersonRoleChoice } from '../../model/clients'
 import { useRoleWords } from './useRoleWords'
@@ -16,7 +18,7 @@ export function usePersonRoles() {
 
   const choices = computed(() =>
     (roles.data.value ?? [])
-      .filter((role) => role.permissions.includes('order.open'))
+      .filter((role) => roleKindOf(role.permissions) === 'customer')
       .sort((a, b) => Number(b.ready === 'customer') - Number(a.ready === 'customer'))
       .map((role) => ({ id: role.id, name: words.roleName(role), about: words.about(role) })),
   )

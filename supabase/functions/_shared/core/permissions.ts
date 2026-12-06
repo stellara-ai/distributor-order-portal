@@ -35,6 +35,29 @@ export type ReadyRole = keyof typeof readyRoles
 export const needsClient = (held: readonly Permission[]): boolean => held.some((permission) => (permissionGroups.ordering as readonly string[]).includes(permission))
 
 /**
+ * Who a role is for (owner, 2026-12-06): the business's own team (office, delivery) or a client's
+ * people (ordering). A role is one or the other, never both: a client's person never holds the
+ * office's powers, and the team never holds a client's. A customer role always opens ordering.
+ */
+export const roleKinds = ['team', 'customer'] as const
+export type RoleKind = (typeof roleKinds)[number]
+
+/** The permission groups each kind of role chooses from. */
+export const kindGroups = { team: ['office', 'business', 'delivery'], customer: ['ordering'] } as const satisfies Record<RoleKind, readonly PermissionGroup[]>
+
+/** What a customer role always holds, so its people can open ordering at all. */
+export const customerBase: readonly Permission[] = ['order.open']
+
+/** A role's kind by what it holds: any ordering permission makes it a customer's. */
+export const roleKindOf = (held: readonly string[]): RoleKind => (needsClient(held as Permission[]) ? 'customer' : 'team')
+
+/** Whether a role is wholly one kind: no ordering permission at all, or ordering opened and nothing else. The database holds the same rule. */
+export function isWholeRole(held: readonly string[]): boolean {
+  if (roleKindOf(held) === 'team') return true
+  return held.includes('order.open') && held.every((permission) => (permissionGroups.ordering as readonly string[]).includes(permission))
+}
+
+/**
  * Which permissions open each part of the app: any one of them does. The screens ask this to show
  * only what a person may do; every action and read is checked again on the server.
  */
