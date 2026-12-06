@@ -1086,6 +1086,21 @@ dialog[open].ui-menu-dropdown {
   }
 
   /*
+   * A dialog's heading row is the dialog's own glass, nothing laid over it, so heading and body read
+   * as one pane. Once something scrolls under it, it fills in nearly solid so the title stays
+   * readable, as a phone's bars do: a blur inside the blurred dialog is not drawn reliably, so the
+   * fill alone has to hide what passes under.
+   */
+  .ui-dialog-header {
+    background: transparent;
+    transition: background-color 150ms ease-out;
+  }
+
+  .ui-dialog-header[data-scrolled] {
+    background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) max(var(--material-dialog), 97%), transparent);
+  }
+
+  /*
    * The glass previews on the brand screen: a sample of the screen with a bar, a sheet or a dialog
    * over it, at the strength being chosen (`--preview-glass-set`, `--preview-blur-set`), solid where
    * the panels themselves would be.

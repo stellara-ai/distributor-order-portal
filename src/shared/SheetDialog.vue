@@ -105,7 +105,7 @@ defineExpose({
     @close="emit('close')"
     @scroll.passive="onScroll"
   >
-    <div class="sticky top-0 z-10 ui-dialog" :class="[edge, scrolled ? 'border-line' : 'border-transparent']">
+    <div class="ui-dialog-header sticky top-0 z-10" :class="[edge, scrolled ? 'border-line' : 'border-transparent']" :data-scrolled="scrolled ? 'true' : undefined">
       <template v-if="$slots.header">
         <h2 :id="id" class="sr-only">{{ title }}</h2>
         <slot name="header" :close="() => dialog?.close()" />
