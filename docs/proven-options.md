@@ -95,6 +95,19 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Printing | Print service app on a computer beside the printer | Documented | For printers without email print |
 | Supabase plan for production | Pro | Chosen | Free projects pause after about a week of low activity; Pro adds backups and session controls. Quotas are not the constraint at a small distributor's volume |
 
+## Design and theming
+
+| Area | Option | Status | Evidence or reason |
+|---|---|---|---|
+| Looks (themes) | One W3C DTCG token file per look and appearance (light in full; dark and high contrast only what differs), built into CSS variables at build time; contrast tests loop over every look found | Proven | Seven looks from two sources (written by hand and by Figma Make) restyled every screen in light, dark and high contrast with no screen changes. Each look ran the same contrast tests, 2026-12-05 |
+| Brand on top of a look | Each value as `var(--business-x, var(--look-x))` | Proven | A business's colors, greys, corners and font overrode every look without breaking one, 2026-12-05 |
+| What carries a business's look | Brand settings (colors, greys, corners, font, and the glass and depth to come), not a menu of looks | Chosen | Once a business sets its main color, looks differ mainly in greys, corners, font and shadows, which the settings already cover. A future look can be a saved set of those settings |
+| New color schemes | Re-tint the greys at the same OKLCH lightness | Proven | New schemes passed the contrast tests at the first run, after two small fixes, 2026-12-05 |
+| Fonts | Offer a font only after checking it at 320 px wide, at the largest text size and in Spanish; counters, phone numbers and times never wrap | Chosen | A wider font split "1 / 3" onto two lines, and a serif wrapped Spanish labels on a phone, 2026-12-05 |
+| Picker of looks | A list of look names that a test checks against the look folders | Documented | Figma Make's picker took about 50 lines plus translations. The test stops a look from being listed without its files, or shipped without being listed |
+| Agent edits a Figma file | Figma's MCP server with a View seat | Rejected | Every edit refused, 2026-12-05. Needs an edit seat |
+| Feature built by Figma Make | Figma Make works on its own GitHub branch; the branch is pulled, tested and compared before anything merges | Proven | A theme switcher was pulled, run and shipped to staging for a phone check, then set aside, 2026-12-05 |
+
 ## Process
 
 | Area | Option | Status | Evidence or reason |
@@ -112,4 +125,4 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 3. Read the Rejected rows before proposing an alternative.
 4. Resolve the Open rows that matter to the new app first.
 
-Last updated: 2026-12-03 (evidence from the proof of concept: Proof of concept (`stellara-ai/hosting-test-weather`, tag `poc-complete`))
+Last updated: 2026-12-05 (evidence from the proof of concept: Proof of concept (`stellara-ai/hosting-test-weather`, tag `poc-complete`))

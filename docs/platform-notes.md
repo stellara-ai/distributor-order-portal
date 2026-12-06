@@ -74,3 +74,15 @@ Facts checked against vendor documentation on 2026-11-15. Re-check before relyin
 
 - Verified 2026-11-28 by trying both side by side on a phone, with a page that renders heavy content (a full order) on each page. A JavaScript carousel that moves the pages itself, frame by frame, stutters whenever the app does other work during a turn (drawing the next page, live data arriving): trimming that work helps but does not cure it. The browser's own scrolling with CSS scroll-snap (`scroll-snap-type: x mandatory`, a page per snap, `scroll-snap-stop: always`) stays smooth however busy the page is, because the phone's scrolling engine moves the pages, separately from the app's code, and feels native. Rejected: the carousel library. Kept: native scroll-snap with no library.
 - With scroll-snap, the app learns which page it landed on only once scrolling ends (`scrollend`, with a short quiet-time fallback where a browser lacks it). Anything that acts on "the page on screen" (a money action such as Invoice) must wait while pages move, or it can act on the page just left.
+
+## Designing with Figma
+
+- Verified 2026-12-05. Figma's MCP server edits a file only for an account with an edit seat. With a View seat it refused every edit, even to a file the same connection had just created. Reading files and taking screenshots still worked.
+- Figma's variable import takes DTCG JSON files, one file per mode. A zip of the same files is refused as "unsupported file format".
+- Capturing a running page into Figma ("code to canvas") injects a script. A page whose Content-Security-Policy allows only `script-src 'self'` blocks it, so the policy has to be lifted on the dev server for the capture.
+- Figma Make can build a change on its own branch of a GitHub repository through the Figma GitHub app. It once returned a 403 while the organization's installation of the app was active, had access to every repository and had write access to contents. The fix was on Figma's side, not GitHub's.
+
+## Testing on a phone
+
+- Verified 2026-12-05. Over plain `http` to the computer's local address, a phone's browser treats the page as insecure and has no `crypto.randomUUID()`. An app that calls it fails to start. For a phone check, use an HTTPS deployment (staging) or serve locally over HTTPS.
+
