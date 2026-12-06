@@ -18,6 +18,7 @@ const front = z.object({
       card: z.unknown().optional(),
       fieldStyle: z.string().optional(),
       buttonDepth: z.string().optional(),
+      topBarDepth: z.string().optional(),
       primaryText: z.string().optional(),
       secondaryText: z.string().optional(),
       shape: z.string().optional(),

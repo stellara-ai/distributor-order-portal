@@ -1107,7 +1107,41 @@
         "filled": "Relleno",
         "underlined": "Subrayado"
       },
-      "fieldSample": "Nombre"
+      "fieldSample": "Nombre",
+      "parts": {
+        "colors": "Colores",
+        "colorsHint": "Color principal y secundario, fondo, grises.",
+        "type": "Letra y esquinas",
+        "typeHint": "El texto, y las esquinas de botones y tarjetas.",
+        "bars": "Barras",
+        "barsHint": "Barras de arriba y de abajo: color, sombra, cristal.",
+        "buttons": "Botones",
+        "buttonsHint": "Botones principales y sencillos.",
+        "cards": "Tarjetas",
+        "cardsHint": "Borde y sombra.",
+        "fields": "Campos de texto",
+        "fieldsHint": "Todo campo donde se escribe.",
+        "panels": "Hojas y ventanas",
+        "panelsHint": "Hojas, paneles laterales y ventanas: cristal.",
+        "images": "Logo, ícono y nombre",
+        "imagesHint": "Logo, nombre en imagen, ícono, nombre de la app, fotos."
+      },
+      "states": {
+        "label": "Ver",
+        "rest": "En reposo",
+        "hover": "Encima",
+        "pressed": "Pulsado",
+        "typing": "Escribiendo",
+        "mistake": "Error"
+      },
+      "sampleMain": "Enviar",
+      "samplePlain": "Cancelar",
+      "fieldValue": "Corazones de lechuga",
+      "fieldMistake": "Ya está en uso.",
+      "topBarDepth": "Sombra de la barra de arriba",
+      "topBarDepthHint": "Cómo descansa la barra de arriba sobre la pantalla.",
+      "typeSampleTitle": "Pedido de hoy",
+      "typeSampleText": "Entrega mañana antes de las 10 a. m."
     },
     "routes": {
       "add": "Agregar ruta",

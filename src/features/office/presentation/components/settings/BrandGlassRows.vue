@@ -17,7 +17,13 @@ import SurfacePreview from './SurfacePreview.vue'
  * as one `brand.glass` when the thumb is let go. Clear and sharp together is said to be hard to read,
  * not refused. High contrast and a phone set to reduce transparency keep every panel solid.
  */
-const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
+const props = defineProps<{
+  get: (key: SettingKey) => unknown
+  saved?: SettingKey
+  errors: Partial<Record<SettingKey, string>>
+  /** Which surfaces' rows to show: the bars' sit with the bars, the panels' together. */
+  surfaces: readonly GlassSurface[]
+}>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]]; try: [surfaces: Surfaces] }>()
 const { t } = useI18n()
 
@@ -50,7 +56,7 @@ const rows = computed(() => {
     panels: { label: t('businessSettings.brand.glass.panels'), hint: t('businessSettings.brand.glass.panelsHint') },
     modals: { label: t('businessSettings.brand.glass.modals'), hint: t('businessSettings.brand.glass.modalsHint') },
   }
-  return glassSurfaces.map((surface) => ({
+  return glassSurfaces.filter((surface) => props.surfaces.includes(surface)).map((surface) => ({
     surface,
     ...words[surface],
     opacity: t('businessSettings.brand.glass.named', { surface: words[surface].label, part: t('businessSettings.brand.glass.opacity') }),

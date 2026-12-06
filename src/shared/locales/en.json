@@ -1107,7 +1107,41 @@
         "filled": "Filled",
         "underlined": "Underlined"
       },
-      "fieldSample": "Name"
+      "fieldSample": "Name",
+      "parts": {
+        "colors": "Colors",
+        "colorsHint": "Main and second colors, background, greys.",
+        "type": "Font and corners",
+        "typeHint": "Text, and the corners of buttons and cards.",
+        "bars": "Bars",
+        "barsHint": "Top and bottom bars: color, shadow, glass.",
+        "buttons": "Buttons",
+        "buttonsHint": "Main and plain buttons.",
+        "cards": "Cards",
+        "cardsHint": "Border and shadow.",
+        "fields": "Text fields",
+        "fieldsHint": "Every field you type in.",
+        "panels": "Sheets and windows",
+        "panelsHint": "Sheets, side panels and modals: glass.",
+        "images": "Logo, icon and name",
+        "imagesHint": "Logo, wordmark, app icon, app name, photos."
+      },
+      "states": {
+        "label": "Show",
+        "rest": "At rest",
+        "hover": "Hover",
+        "pressed": "Pressed",
+        "typing": "Typing",
+        "mistake": "Mistake"
+      },
+      "sampleMain": "Send",
+      "samplePlain": "Cancel",
+      "fieldValue": "Romaine hearts",
+      "fieldMistake": "Already in use.",
+      "topBarDepth": "Top bar shadow",
+      "topBarDepthHint": "How the top bar rests on the screen under it.",
+      "typeSampleTitle": "Today’s order",
+      "typeSampleText": "Delivered tomorrow before 10 a.m."
     },
     "routes": {
       "add": "Add route",

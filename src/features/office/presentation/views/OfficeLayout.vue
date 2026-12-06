@@ -54,7 +54,7 @@ const backLink = 'pressable flex size-11 shrink-0 items-center justify-center ro
   <div :class="{ 'office-desk': desk }" class="ui-page flex min-h-dvh flex-col text-ink desk:h-[calc(100dvh-var(--prototype-strip,0px))] desk:min-h-0">
     <!-- Paints the brand color under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <header v-if="!atBottom" class="bg-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
+    <header v-if="!atBottom" class="ui-top-bar bg-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0">
       <div class="mx-auto flex min-h-14 max-w-[112.5rem] items-center gap-2 desk:px-6 wider:px-8">
         <RouterLink v-if="back" :to="back" :class="backLink" :aria-label="t('office.back')">
           <AppIcon name="chevron-left" />

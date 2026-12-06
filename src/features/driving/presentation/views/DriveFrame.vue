@@ -40,7 +40,7 @@ const bell = useNotificationBell()
   <div class="ui-page flex min-h-dvh flex-col text-ink">
     <!-- Paints the brand color under the status bar of an installed app. -->
     <div class="fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top,0px)] bg-bar" aria-hidden="true" />
-    <header class="sticky top-0 z-20 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar hc:border-b hc:border-bar-edge">
+    <header class="ui-top-bar sticky top-0 z-20 bg-bar px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar hc:border-b hc:border-bar-edge">
       <div class="mx-auto flex min-h-14 max-w-2xl items-center gap-2">
         <RouterLink v-if="back" :to="back" class="pressable flex size-12 shrink-0 items-center justify-center rounded-lg ui-bar-button" :aria-label="t('drive.back')">
           <AppIcon name="chevron-left" :size="28" />

@@ -86,7 +86,8 @@
   --field-fill: var(--business-field-fill, var(--color-chosen));
   --field-line: var(--business-field-line, var(--color-edge));
   --field-edges: var(--business-field-edges, 1px);
-  --field-radius: var(--business-field-radius, var(--radius-lg));
+  /* A field's corners are the look's, not the business's (owner, 2026-12-06): Round corners never make a field a pill. */
+  --field-radius: var(--business-field-radius, var(--look-radius-lg));
   /* What lies behind the page: the look's gradient or tiled image over the page color, if it has one. */
   --page-image: var(--look-background-page);
 }
@@ -240,6 +241,8 @@
   --shadow-cap: var(--look-shadow-cap);
   --shadow-card: var(--business-card-shadow, var(--look-shadow-card));
   --shadow-float: var(--look-shadow-float);
+  /* The top bar rests on the screen under it (owner, 2026-12-06). */
+  --shadow-top-bar: var(--business-top-bar-shadow, 0 1px 3px #00000014, 0 1px 1px #0000000a);
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-out-premium: cubic-bezier(0.22, 1, 0.36, 1);
@@ -259,6 +262,8 @@
   /* A business's depth in dark: only Flat, as a shadow hardly shows on black. */
   --shadow-raised: var(--business-button-shadow-dark, var(--look-shadow-raised));
   --shadow-card: var(--business-card-shadow-dark, var(--look-shadow-card));
+  /* On black a shadow hardly shows: a faint line under the bar instead, but for Flat. */
+  --shadow-top-bar: var(--business-top-bar-shadow-dark, 0 1px 0 #ffffff14);
   color-scheme: dark;
   --color-ink: var(--business-grey-ink-dark, var(--look-color-ink));
   --color-muted: var(--business-grey-muted-dark, var(--look-color-muted));
@@ -309,6 +314,8 @@
 :root[data-theme="contrast"] {
   /* High contrast draws outlines, not shadows, on a plain page with solid panels. */
   --shadow-raised: none;
+  --shadow-card: var(--look-shadow-card);
+  --shadow-top-bar: none;
   --page-image: none;
   --material-panel: 100%;
   --material-panel-blur: 0px;
@@ -326,7 +333,7 @@
   --field-fill: var(--color-chosen);
   --field-line: var(--color-edge);
   --field-edges: 1px;
-  --field-radius: var(--radius-lg);
+  --field-radius: var(--look-radius-lg);
   --card-edge-width: 1px;
   --card-edge-style: solid;
   --color-ink: var(--look-color-ink);
@@ -1183,6 +1190,16 @@ dialog[open].ui-menu-dropdown {
    * (`@core/surfaces`) sets its fill, its line and corners; each field sets only its size. A red line
    * for a refused value, or a disabled look, is laid on with a utility, which wins.
    */
+  /*
+   * The top bar of every screen (the office's, the customer's, the driver's, signing): it rests on
+   * the screen under it with the business's top bar shadow (`brand.topBarDepth`).
+   */
+  .ui-top-bar {
+    position: relative;
+    z-index: 20;
+    box-shadow: var(--shadow-top-bar);
+  }
+
   .ui-field {
     border-style: solid;
     border-color: var(--field-line);

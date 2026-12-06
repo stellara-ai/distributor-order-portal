@@ -51,6 +51,16 @@ const spreadText = (value: number) => t('businessSettings.brand.card.pixels', { 
 </script>
 
 <template>
+  <!-- A card as the app draws it, on the page, so the border and shadow being chosen can be seen. -->
+  <div class="p-4" aria-hidden="true">
+    <div class="rounded-lg bg-ground p-6">
+      <div class="ui-card flex items-center gap-3 rounded-xl p-3">
+        <span class="size-8 shrink-0 rounded bg-brand" />
+        <span class="h-2 w-28 rounded-full bg-ink" />
+        <span class="ml-auto h-2 w-10 rounded-full bg-muted" />
+      </div>
+    </div>
+  </div>
   <SettingRow :label="t('businessSettings.brand.card.border')" :saved="saved === key" :error="errors[key]">
     <SettingChoice :label="t('businessSettings.brand.card.border')" :options="borders" :value="border" @choose="save({ border: $event })" />
   </SettingRow>
@@ -82,13 +92,5 @@ const spreadText = (value: number) => t('businessSettings.brand.card.pixels', { 
       @preview="change({ spread: $event })"
       @save="save({ spread: $event })"
     />
-    <!-- A card as the app draws it, on the page, so the border and shadow being chosen can be seen. -->
-    <div class="mt-3 rounded-lg bg-ground p-5" aria-hidden="true">
-      <div class="ui-card flex items-center gap-3 rounded-xl p-3">
-        <span class="size-8 shrink-0 rounded bg-brand" />
-        <span class="h-2 w-28 rounded-full bg-ink" />
-        <span class="ml-auto h-2 w-10 rounded-full bg-muted" />
-      </div>
-    </div>
   </SettingRow>
 </template>

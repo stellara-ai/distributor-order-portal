@@ -1,7 +1,8 @@
 /**
  * How a business's surfaces look (owner, 2026-12-05), in one place: glass on the panels that float
- * over the page, its cards, its text fields and the lift of its buttons. Each is one setting
- * (`brand.glass`, `brand.card`, `brand.fieldStyle`, `brand.buttonDepth`), checked by the schemas here,
+ * over the page, its cards, its text fields, and the lift of its buttons and of its top bar. Each is
+ * one setting (`brand.glass`, `brand.card`, `brand.fieldStyle`, `brand.buttonDepth`,
+ * `brand.topBarDepth`), checked by the schemas here,
  * and turned into the stylesheet's `--business-*` variables by `surfaceVariables`, which the brand on
  * screen and the brand screen's previews both use. `src/assets/main.css` reads the variables in one
  * block, falling back to the look's own. Pure: no screen, no storage.
@@ -79,7 +80,11 @@ export function cardShadow(elevation: number, spread: number): string {
 
 // ---------------------------------------------------------------------------------------------- fields
 
-/** A text field: outlined (a line all round, the look's own), filled (a grey fill with a line under it), or underlined (only the line under it). */
+/**
+ * A text field: outlined (a line all round, the look's own), filled (a grey fill, no line), or
+ * underlined (only the line under it). Its corners are the look's, whatever the business's corners
+ * (owner, 2026-12-06): a field that turned into a pill would read as a button.
+ */
 export const fieldStyles = ['outlined', 'filled', 'underlined'] as const
 export type FieldStyle = (typeof fieldStyles)[number]
 
@@ -89,6 +94,8 @@ export type FieldStyle = (typeof fieldStyles)[number]
 export const depths = ['flat', 'soft', 'lifted'] as const
 export type Depth = (typeof depths)[number]
 const BUTTON_SHADOW: Record<Exclude<Depth, 'soft'>, string> = { flat: 'none', lifted: '0 1px 1px #0000000f, 0 3px 8px -2px #0000002e' }
+/** The top bar's shadow on what lies under it, so it rests on top of the screen: none, the app's own, or a longer one. */
+const TOP_BAR_SHADOW: Record<Exclude<Depth, 'soft'>, string> = { flat: 'none', lifted: '0 1px 2px #00000014, 0 6px 16px -4px #0000002e' }
 
 // ---------------------------------------------------------------------------------------------- variables
 
@@ -98,6 +105,7 @@ export interface Surfaces {
   card?: unknown
   fieldStyle?: unknown
   buttonDepth?: unknown
+  topBarDepth?: unknown
 }
 
 /** Every variable `surfaceVariables` may set, so a new set replaces all of an earlier one's. */
@@ -113,6 +121,8 @@ export const surfaceVariableNames = [
   '--business-field-radius',
   '--business-button-shadow',
   '--business-button-shadow-dark',
+  '--business-top-bar-shadow',
+  '--business-top-bar-shadow-dark',
 ] as const
 
 /**
@@ -150,10 +160,9 @@ export function surfaceVariables(choices: Surfaces | undefined): Record<string, 
 
   const field = fieldStyles.find((style) => style === choices?.fieldStyle)
   if (field === 'filled') {
+    // The line is there but clear, so a refused value still shows its red line.
     variables['--business-field-fill'] = 'var(--color-well)'
-    variables['--business-field-line'] = 'var(--color-edge)'
-    variables['--business-field-edges'] = '0 0 2px 0'
-    variables['--business-field-radius'] = 'var(--radius-lg) var(--radius-lg) 0 0'
+    variables['--business-field-line'] = 'transparent'
   } else if (field === 'underlined') {
     variables['--business-field-fill'] = 'transparent'
     variables['--business-field-edges'] = '0 0 2px 0'
@@ -164,6 +173,12 @@ export function surfaceVariables(choices: Surfaces | undefined): Record<string, 
   if (button && button !== 'soft') {
     variables['--business-button-shadow'] = BUTTON_SHADOW[button]
     if (button === 'flat') variables['--business-button-shadow-dark'] = 'none'
+  }
+
+  const topBar = depths.find((depth) => depth === choices?.topBarDepth)
+  if (topBar && topBar !== 'soft') {
+    variables['--business-top-bar-shadow'] = TOP_BAR_SHADOW[topBar]
+    if (topBar === 'flat') variables['--business-top-bar-shadow-dark'] = 'none'
   }
   return variables
 }

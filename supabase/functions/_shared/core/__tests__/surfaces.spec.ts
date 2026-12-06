@@ -63,7 +63,12 @@ describe('cards', () => {
 describe('fields and buttons', () => {
   it('keeps outlined fields as the look has them, fills or underlines the others', () => {
     expect(surfaceVariables({ fieldStyle: 'outlined' })).toEqual({})
-    expect(surfaceVariables({ fieldStyle: 'filled' })['--business-field-fill']).toBe('var(--color-well)')
+    const filled = surfaceVariables({ fieldStyle: 'filled' })
+    expect(filled['--business-field-fill']).toBe('var(--color-well)')
+    // No line under it, but one there in clear, so a mistake can still turn it red; the look's corners all round.
+    expect(filled['--business-field-line']).toBe('transparent')
+    expect(filled['--business-field-edges']).toBeUndefined()
+    expect(filled['--business-field-radius']).toBeUndefined()
     const underlined = surfaceVariables({ fieldStyle: 'underlined' })
     expect(underlined['--business-field-fill']).toBe('transparent')
     expect(underlined['--business-field-edges']).toBe('0 0 2px 0')
@@ -78,12 +83,20 @@ describe('fields and buttons', () => {
     expect(lifted['--business-button-shadow-dark']).toBeUndefined()
   })
 
+  it('rests the top bar on the screen at Soft, drops its shadow at Flat in light and dark, and lengthens it at Lifted', () => {
+    expect(surfaceVariables({ topBarDepth: 'soft' })).toEqual({})
+    expect(surfaceVariables({ topBarDepth: 'flat' })).toEqual({ '--business-top-bar-shadow': 'none', '--business-top-bar-shadow-dark': 'none' })
+    expect(surfaceVariables({ topBarDepth: 'lifted' })['--business-top-bar-shadow']).toContain('px')
+    expect(surfaceVariables({ topBarDepth: 'floating' })).toEqual({})
+  })
+
   it('names every variable it may set, so a new set clears an old one', () => {
     const everything = surfaceVariables({
       glass: { bars: { opacity: 80, blur: 8 }, sheets: { opacity: 80, blur: 8 }, panels: { opacity: 80, blur: 8 }, modals: { opacity: 80, blur: 8 } },
       card: { border: 'dashed', width: 2, elevation: 0 },
       fieldStyle: 'filled',
       buttonDepth: 'flat',
+      topBarDepth: 'lifted',
     })
     for (const name of Object.keys(everything)) expect(surfaceVariableNames).toContain(name)
   })
