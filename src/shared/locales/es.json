@@ -1063,24 +1063,51 @@
       "productPhotos": "Fotos de productos",
       "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, el chofer y el cliente.",
       "glass": {
-        "toolbar": "Cristal en barras de abajo",
-        "toolbarHint": "La barra de herramientas y la de botones encima. Más deja ver, difuminado, lo que pasa debajo.",
-        "sheet": "Cristal en hojas",
-        "sheetHint": "Hojas desde abajo (Acciones) y paneles laterales (carrito, menú).",
-        "solid": "Sólido",
-        "value": "{value} %",
-        "dialog": "Cristal en ventanas",
-        "dialogHint": "Ventanas en el centro de una tableta o computadora."
+        "bars": "Barras de abajo",
+        "barsHint": "En el teléfono: la barra de herramientas y la de botones.",
+        "sheets": "Hojas",
+        "sheetsHint": "Desde abajo: Acciones, confirmaciones.",
+        "panels": "Paneles laterales",
+        "panelsHint": "Desde la derecha: perfil, avisos, carrito, pedido anterior.",
+        "modals": "Ventanas",
+        "modalsHint": "En el centro de una tableta o computadora.",
+        "opacity": "Opacidad",
+        "blur": "Desenfoque",
+        "named": "{surface}: {part}",
+        "percent": "{value} %",
+        "pixels": "{value} px",
+        "hardToRead": "Difícil de leer: lo de debajo se ve entre las palabras. Suba la opacidad o el desenfoque."
       },
-      "cardDepth": "Relieve de tarjetas",
-      "cardDepthHint": "Cuánto se separan las tarjetas de la página.",
       "buttonDepth": "Relieve de botones",
       "buttonDepthHint": "Botones principales y la opción elegida.",
       "depths": {
         "flat": "Plano",
         "soft": "Suave",
         "lifted": "Alto"
-      }
+      },
+      "card": {
+        "border": "Borde de tarjetas",
+        "borders": {
+          "none": "Ninguno",
+          "solid": "Continuo",
+          "dashed": "Discontinuo"
+        },
+        "width": "Grosor del borde",
+        "pixels": "{value} px",
+        "level": "{value}",
+        "elevation": "Elevación de tarjetas",
+        "elevationHint": "Cuánto se separan de la página.",
+        "spread": "Extensión de la sombra",
+        "spreadHint": "Cuánto sale la sombra de la tarjeta."
+      },
+      "fieldStyle": "Campos de texto",
+      "fieldStyleHint": "Todo campo donde se escribe.",
+      "fieldStyles": {
+        "outlined": "Con borde",
+        "filled": "Relleno",
+        "underlined": "Subrayado"
+      },
+      "fieldSample": "Nombre"
     },
     "routes": {
       "add": "Agregar ruta",

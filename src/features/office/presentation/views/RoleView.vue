@@ -122,7 +122,7 @@ function leave() {
   if (to) void router.push(to)
 }
 const action = 'raised pressable flex min-h-12 flex-1 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key font-semibold active:bg-tap disabled:opacity-60'
-const field = 'mt-1 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
+const field = 'mt-1 w-full ui-field px-3 text-base'
 </script>
 
 <template>

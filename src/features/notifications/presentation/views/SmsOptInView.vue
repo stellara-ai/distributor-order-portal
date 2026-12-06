@@ -75,7 +75,7 @@ const languages: { value: AppLocale; label: string }[] = [
       <p class="mb-4 text-muted">{{ t('notifications.sms.intro', { business }) }}</p>
       <label class="block">
         <span class="text-sm font-semibold">{{ t('notifications.sms.phone') }}</span>
-        <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
+        <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full ui-field px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
       </label>
       <!-- Carriers require a box the person ticks themselves, never ticked in advance. -->
       <label v-for="kind in smsConsentKinds" :key="kind" class="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg py-2 active:bg-tap">

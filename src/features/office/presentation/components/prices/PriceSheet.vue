@@ -47,7 +47,7 @@ function submit() {
         <span class="font-semibold">{{ t('businessSettings.prices.price') }}</span>
         <span class="relative mt-1 block">
           <span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" aria-hidden="true">{{ t('businessSettings.prices.currency') }}</span>
-          <input ref="input" v-model="typed" inputmode="decimal" autocomplete="off" class="tabular h-12 w-full rounded-lg border border-edge bg-chosen pr-3 pl-7 text-base" :aria-invalid="tried && price === undefined" aria-describedby="price-hint" />
+          <input ref="input" v-model="typed" inputmode="decimal" autocomplete="off" class="tabular h-12 w-full ui-field pr-3 pl-7 text-base" :aria-invalid="tried && price === undefined" aria-describedby="price-hint" />
         </span>
         <span v-if="tried && price === undefined" id="price-hint" class="mt-1 block text-sm font-semibold text-problem">{{ t('businessSettings.prices.badPrice') }}</span>
         <span v-else id="price-hint" class="mt-1 block text-sm text-muted">{{ t('businessSettings.prices.newOrdersOnly') }}</span>

@@ -64,7 +64,7 @@ async function submit() {
   const listed = notify.value.split(/[\n,;]+/).map((item) => item.trim()).filter(Boolean)
   emit('save', { ...(editing.value ? { id: editing.value } : {}), name: name.value, address: address.value, addressPlace: place.value, active: active.value, phone: phone.value, email: email.value, notify: listed }, priceListId.value)
 }
-const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
+const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
 </script>
 
 <template>
@@ -88,7 +88,7 @@ const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 tex
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.clients.notify') }}</span>
         <span class="block text-sm text-muted">{{ t('businessSettings.clients.notifyHint') }}</span>
-        <textarea v-model="notify" rows="3" class="mt-1 w-full rounded-lg border border-edge bg-chosen px-3 py-2 text-base" autocomplete="off" inputmode="email" />
+        <textarea v-model="notify" rows="3" class="mt-1 w-full ui-field px-3 py-2 text-base" autocomplete="off" inputmode="email" />
       </label>
       <PriceListChoice v-if="lists && lists.length > 1" :lists="lists" :value="priceListId" for-location @choose="priceListId = $event" />
       <SettingChoice

@@ -52,7 +52,7 @@ function flip(kind: SmsConsentKind) {
     <AsyncRegion :region="region" shape="rows" :count="2" @retry="retry">
       <label class="mt-2 block">
         <span class="text-sm font-semibold">{{ t('notifications.sms.phone') }}</span>
-        <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
+        <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full ui-field px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
       </label>
       <p v-if="problem === 'phone'" class="mt-1 text-sm font-semibold text-problem" role="alert">{{ t('notifications.sms.badPhone') }}</p>
       <ul class="mt-2 divide-y divide-line">

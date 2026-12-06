@@ -86,7 +86,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
       <section class="flex flex-col gap-3 border-t border-line pt-4">
         <label class="flex flex-col gap-1">
           <span class="font-semibold">{{ t('favorites.name') }}</span>
-          <input v-model="name" data-vaul-no-drag class="min-h-12 rounded-lg border border-edge bg-ground px-3 text-base" :maxlength="FAVORITE_NAME_MAX" autocomplete="off" />
+          <input v-model="name" data-vaul-no-drag class="min-h-12 ui-field px-3 text-base" :maxlength="FAVORITE_NAME_MAX" autocomplete="off" />
         </label>
         <div class="flex flex-col gap-1">
           <span :id="`${ids}-days`" class="font-semibold">{{ t('favorites.days') }}</span>
@@ -95,7 +95,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         </div>
         <label v-if="days.length > 0" class="flex flex-col gap-1">
           <span class="font-semibold">{{ t('favorites.time') }}</span>
-          <input v-model="at" type="time" step="1800" data-vaul-no-drag class="min-h-12 max-w-40 rounded-lg border border-edge bg-ground px-3 text-base" />
+          <input v-model="at" type="time" step="1800" data-vaul-no-drag class="min-h-12 max-w-40 ui-field px-3 text-base" />
         </label>
         <AsyncButton
           v-if="changed"

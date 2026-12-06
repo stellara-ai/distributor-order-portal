@@ -10,12 +10,13 @@ import type { BrandImage, SettingKey } from '@core/settings'
 import { useBrandImage, useBrandImageUrl } from '../../data/queries'
 import type { SettingEdit } from '../../model/settings'
 import BrandFromSiteRow from '../components/settings/BrandFromSiteRow.vue'
-import BrandDepthRows from '../components/settings/BrandDepthRows.vue'
+import BrandCardRows from '../components/settings/BrandCardRows.vue'
+import BrandFieldButtonRows from '../components/settings/BrandFieldButtonRows.vue'
 import BrandGlassRows from '../components/settings/BrandGlassRows.vue'
 import BrandPreview from '../components/settings/BrandPreview.vue'
 import BrandStyleRows from '../components/settings/BrandStyleRows.vue'
 import BrandTextRow from '../components/settings/BrandTextRow.vue'
-import { brandClashes, previewGlass } from '@/shared/brand'
+import { brandClashes } from '@/shared/brand'
 import { hasSolidBackground } from '@/shared/imageTransparency'
 import { isNotAllowed } from '@/shared/notAllowed'
 import ImageSlot from '../components/settings/ImageSlot.vue'
@@ -24,6 +25,7 @@ import SettingRow from '../components/settings/SettingRow.vue'
 import SettingText from '../components/settings/SettingText.vue'
 import UseDefault from '../components/settings/UseDefault.vue'
 import { useBrandFromSite } from './useBrandFromSite'
+import { useSurfaceTrial } from './useSurfaceTrial'
 
 /**
  * The business's look: its main and secondary colors (the secondary marks the chosen tab and links),
@@ -40,6 +42,7 @@ const upload = useBrandImage()
 const imageUrl = useBrandImageUrl()
 const uploading = ref<BrandImage>()
 const imageError = ref<{ kind: string; message: string }>()
+const { tryOn } = useSurfaceTrial((key) => props.get(key), () => props.errors)
 
 const text = (key: SettingKey) => (typeof props.get(key) === 'string' ? (props.get(key) as string) : undefined)
 const url = (key: SettingKey) => {
@@ -161,8 +164,9 @@ const errorFor = (...kinds: BrandImage[]) => (imageError.value && kinds.includes
       </div>
     </SettingRow>
     <BrandStyleRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
-    <BrandDepthRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
-    <BrandGlassRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @preview="(panel, strength) => previewGlass(panel, strength)" />
+    <BrandFieldButtonRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
+    <BrandCardRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
+    <BrandGlassRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
     <SettingRow :label="t('businessSettings.brand.appName')" :hint="t('businessSettings.brand.appNameHint', { name: appShortName(text('business.name') ?? '') })" for-id="brand-app-name" :saved="saved === 'brand.appName'" :error="errors['brand.appName']">
       <div class="flex flex-wrap items-center gap-3">
         <SettingText id="brand-app-name" class="max-w-56" :value="text('brand.appName') ?? ''" :placeholder="appShortName(text('business.name') ?? '')" @save="emit('save', [{ key: 'brand.appName', value: $event }])" />

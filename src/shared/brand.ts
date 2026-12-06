@@ -32,12 +32,10 @@ export interface BusinessBrand {
   /** How the greys lean: toward the business's colors (auto, the default), not at all, warm, cool, or toward `greyColor` (custom). */
   neutral?: string
   greyColor?: string
-  /** Glass on the bottom bars, and on sheets, drawers and dialogs: 0 (solid, the default) to 100. */
-  toolbarGlass?: number
-  sheetGlass?: number
-  dialogGlass?: number
-  /** How far cards, and buttons that do something, stand off the page: flat, soft (the look's own, the default) or lifted. */
-  cardDepth?: string
+  /** Its surfaces, as `@core/surfaces` reads them: glass on each floating panel, its cards, its text fields, its buttons' lift. */
+  glass?: unknown
+  card?: unknown
+  fieldStyle?: string
   buttonDepth?: string
   /** Corners: square, rounded (the look's own, the default) or round. */
   shape?: string
@@ -57,7 +55,8 @@ export interface BarMark {
 
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '@core/contrast'
-import { colorsClash, depthShadows, depths, fontFamilies, fonts, glassOf, pressToward, shapeRadii, shapes } from '@core/brandStyle'
+import { colorsClash, fontFamilies, fonts, pressToward, shapeRadii, shapes } from '@core/brandStyle'
+import { type Surfaces, surfaceVariableNames, surfaceVariables } from '@core/surfaces'
 import { leanOf, neutralRoles, type NeutralTone, neutralTones, tintedNeutrals, toOklch } from '@core/neutrals'
 
 import { lookColors } from '@/shared/looks'
@@ -173,41 +172,18 @@ export function styleVariables(brand: BusinessBrand | undefined): Record<string,
   if (font !== 'system') variables['--business-font'] = `"${fontFamilies[font]}", var(--look-font-sans)`
   const primary = valid(brand?.primary)
   if (primary && pressToward(primary) === 'white') variables['--business-press-toward'] = 'white'
-  // Glass only where the business set some: at 0 the look's own panels stay.
-  Object.assign(variables, glassVariables(brand))
-  // Depth only where the business moved off Soft, the look's own.
-  for (const [setting, part] of [['cardDepth', 'card'], ['buttonDepth', 'button']] as const) {
-    const depth = (depths as readonly string[]).includes(brand?.[setting] ?? '') ? (brand?.[setting] as (typeof depths)[number]) : 'soft'
-    if (depth === 'soft') continue
-    variables[`--business-shadow-${part}`] = depthShadows[part][depth]
-    if (depth === 'flat') variables[`--business-shadow-${part}-dark`] = 'none'
-  }
-  return variables
-}
-
-/** The panels a glass can be set on, and the setting for each. */
-export const glassPanels = { toolbar: 'toolbarGlass', sheet: 'sheetGlass', dialog: 'dialogGlass' } as const
-export type GlassPanel = keyof typeof glassPanels
-
-/** The variables a panel's glass sets; none at 0, so the look's own panel stays. */
-export function panelGlass(panel: GlassPanel, strength: number | undefined): Record<string, string> {
-  if (typeof strength !== 'number' || !(strength > 0)) return {}
-  const { opacity, blur } = glassOf(strength)
-  return { [`--business-glass-${panel}`]: `${Math.round(opacity * 1000) / 10}%`, [`--business-glass-${panel}-blur`]: `${blur}px` }
-}
-
-function glassVariables(brand: BusinessBrand | undefined): Record<string, string> {
-  return Object.assign({}, ...Object.entries(glassPanels).map(([panel, setting]) => panelGlass(panel as GlassPanel, brand?.[setting])))
+  return { ...variables, ...surfaceVariables(brand) }
 }
 
 /**
- * Shows a panel's glass at once while its slider moves, before it is saved; with no strength, puts
- * back what the brand has. The brand on screen replaces it once the save comes back.
+ * Shows surface choices at once, before they are saved, while a slider moves or a choice is tried on
+ * the brand screen: the brand's own with `trying` laid over it. The brand on screen replaces it once
+ * the save comes back; called with the brand alone, it puts the saved surfaces back.
  */
-export function previewGlass(panel: GlassPanel, strength: number | undefined): void {
+export function previewSurfaces(brand: Surfaces, trying: Surfaces = {}): void {
   const style = document.documentElement.style
-  for (const name of [`--business-glass-${panel}`, `--business-glass-${panel}-blur`]) style.removeProperty(name)
-  for (const [name, value] of Object.entries(panelGlass(panel, strength))) style.setProperty(name, value)
+  for (const name of surfaceVariableNames) style.removeProperty(name)
+  for (const [name, value] of Object.entries(surfaceVariables({ ...brand, ...trying }))) style.setProperty(name, value)
 }
 
 /** Whether a brand's main and second colors fight for attention: said on the brand screen, with a way out. */
@@ -224,16 +200,7 @@ const styleNames = [
   '--business-radius-xl',
   '--business-font',
   '--business-press-toward',
-  '--business-glass-toolbar',
-  '--business-glass-toolbar-blur',
-  '--business-glass-sheet',
-  '--business-glass-sheet-blur',
-  '--business-glass-dialog',
-  '--business-glass-dialog-blur',
-  '--business-shadow-card',
-  '--business-shadow-card-dark',
-  '--business-shadow-button',
-  '--business-shadow-button-dark',
+  ...surfaceVariableNames,
 ]
 
 /** Every variable a brand may set, so a new brand replaces all of an earlier one's. */

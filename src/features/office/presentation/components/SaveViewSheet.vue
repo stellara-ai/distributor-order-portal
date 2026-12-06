@@ -48,7 +48,7 @@ const shownError = computed(() => (missing.value ? t('views.needName') : props.e
     <form class="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5" novalidate @submit.prevent="save">
       <label class="block" data-vaul-no-drag>
         <span class="quiet-label">{{ t('views.name') }}</span>
-        <input ref="field" v-model="name" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="40" autocomplete="off" enterkeyhint="done" @input="missing = false" />
+        <input ref="field" v-model="name" class="mt-1 h-12 w-full ui-field px-3 text-base" maxlength="40" autocomplete="off" enterkeyhint="done" @input="missing = false" />
       </label>
       <div class="mt-3" data-vaul-no-drag>
         <ToggleSwitch :label="t('views.shared')" :hint="t('views.sharedHint')" :on="shared" flush @flip="shared = !shared" />

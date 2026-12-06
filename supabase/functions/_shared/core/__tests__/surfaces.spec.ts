@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+
+import { cardSetting, cardShadow, glassSetting, hardToRead, surfaceVariableNames, surfaceVariables } from '../surfaces.ts'
+
+describe('glass', () => {
+  it('leaves every panel to the look until the business sets some glass, and a solid one sets nothing', () => {
+    expect(surfaceVariables({})).toEqual({})
+    expect(surfaceVariables({ glass: { bars: { opacity: 100, blur: 0 } } })).toEqual({})
+  })
+
+  it('sets each surface apart, opacity and blur on their own', () => {
+    const style = surfaceVariables({ glass: { bars: { opacity: 80, blur: 12 }, panels: { opacity: 92, blur: 0 } } })
+    expect(style['--business-bars-opacity']).toBe('80%')
+    expect(style['--business-bars-blur']).toBe('12px')
+    expect(style['--business-panels-opacity']).toBe('92%')
+    expect(style['--business-panels-blur']).toBe('0px')
+    expect(style['--business-sheets-opacity']).toBeUndefined()
+    expect(style['--business-modals-opacity']).toBeUndefined()
+  })
+
+  it('refuses glass clearer than two thirds, a blur past 20, or a surface it does not know', () => {
+    expect(glassSetting.safeParse({ sheets: { opacity: 65, blur: 4 } }).success).toBe(false)
+    expect(glassSetting.safeParse({ sheets: { opacity: 90, blur: 21 } }).success).toBe(false)
+    expect(glassSetting.safeParse({ toolbar: { opacity: 90, blur: 4 } }).success).toBe(false)
+    expect(surfaceVariables({ glass: { sheets: { opacity: 10, blur: 4 } } })).toEqual({})
+  })
+
+  it('says clear and sharp glass is hard to read, without refusing it', () => {
+    expect(hardToRead({ opacity: 70, blur: 2 })).toBe(true)
+    expect(hardToRead({ opacity: 70, blur: 12 })).toBe(false)
+    expect(hardToRead({ opacity: 95, blur: 0 })).toBe(false)
+    expect(glassSetting.safeParse({ modals: { opacity: 70, blur: 2 } }).success).toBe(true)
+  })
+})
+
+describe('cards', () => {
+  it('draws no border, a dashed one, or a thicker one', () => {
+    expect(surfaceVariables({ card: { border: 'none', width: 3 } })).toEqual({ '--business-card-edge-width': '0px' })
+    expect(surfaceVariables({ card: { border: 'dashed', width: 2 } })).toEqual({ '--business-card-edge-style': 'dashed', '--business-card-edge-width': '2px' })
+    expect(surfaceVariables({ card: { border: 'solid', width: 1 } })).toEqual({})
+  })
+
+  it('grows its shadow with the elevation, spreads it, and drops it at 0 in light and dark', () => {
+    expect(cardShadow(0, 4)).toBe('none')
+    expect(cardShadow(80, 0)).not.toBe(cardShadow(20, 0))
+    expect(cardShadow(40, -4)).toContain(' -4px #')
+    const flat = surfaceVariables({ card: { elevation: 0 } })
+    expect(flat['--business-card-shadow']).toBe('none')
+    expect(flat['--business-card-shadow-dark']).toBe('none')
+    const spread = surfaceVariables({ card: { spread: 6 } })
+    expect(spread['--business-card-shadow']).toContain(' 6px #')
+    expect(spread['--business-card-shadow-dark']).toBeUndefined()
+  })
+
+  it('refuses values out of range', () => {
+    expect(cardSetting.safeParse({ width: 4 }).success).toBe(false)
+    expect(cardSetting.safeParse({ elevation: 101 }).success).toBe(false)
+    expect(cardSetting.safeParse({ spread: -9 }).success).toBe(false)
+    expect(cardSetting.safeParse({ shadow: 'big' }).success).toBe(false)
+  })
+})
+
+describe('fields and buttons', () => {
+  it('keeps outlined fields as the look has them, fills or underlines the others', () => {
+    expect(surfaceVariables({ fieldStyle: 'outlined' })).toEqual({})
+    expect(surfaceVariables({ fieldStyle: 'filled' })['--business-field-fill']).toBe('var(--color-well)')
+    const underlined = surfaceVariables({ fieldStyle: 'underlined' })
+    expect(underlined['--business-field-fill']).toBe('transparent')
+    expect(underlined['--business-field-edges']).toBe('0 0 2px 0')
+    expect(surfaceVariables({ fieldStyle: 'boxed' })).toEqual({})
+  })
+
+  it('keeps the look’s button shadow at Soft, drops it at Flat in light and dark, and lifts it at Lifted in light only', () => {
+    expect(surfaceVariables({ buttonDepth: 'soft' })).toEqual({})
+    expect(surfaceVariables({ buttonDepth: 'flat' })).toEqual({ '--business-button-shadow': 'none', '--business-button-shadow-dark': 'none' })
+    const lifted = surfaceVariables({ buttonDepth: 'lifted' })
+    expect(lifted['--business-button-shadow']).toContain('px')
+    expect(lifted['--business-button-shadow-dark']).toBeUndefined()
+  })
+
+  it('names every variable it may set, so a new set clears an old one', () => {
+    const everything = surfaceVariables({
+      glass: { bars: { opacity: 80, blur: 8 }, sheets: { opacity: 80, blur: 8 }, panels: { opacity: 80, blur: 8 }, modals: { opacity: 80, blur: 8 } },
+      card: { border: 'dashed', width: 2, elevation: 0 },
+      fieldStyle: 'filled',
+      buttonDepth: 'flat',
+    })
+    for (const name of Object.keys(everything)) expect(surfaceVariableNames).toContain(name)
+  })
+})

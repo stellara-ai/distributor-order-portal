@@ -46,7 +46,7 @@ defineExpose({
 </script>
 
 <template>
-  <SideDrawer ref="drawer" class="ui-sheet" :title="t('order.summary.title')">
+  <SideDrawer ref="drawer" :title="t('order.summary.title')">
     <div class="flex h-full min-h-0 flex-col">
       <header class="flex shrink-0 items-center justify-between border-b border-line px-4 py-2">
         <h2 :id="titleId" class="text-lg font-bold">{{ t('order.summary.title') }}</h2>

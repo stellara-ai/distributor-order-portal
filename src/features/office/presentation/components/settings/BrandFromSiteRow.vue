@@ -28,7 +28,7 @@ const website = ref('')
         autocapitalize="off"
         spellcheck="false"
         :placeholder="t('businessSettings.brand.fromSite.placeholder')"
-        class="min-h-11 w-full max-w-72 rounded-lg border border-edge bg-chosen px-3 text-base"
+        class="min-h-11 w-full max-w-72 ui-field px-3 text-base"
       />
       <AsyncButton
         type="submit"

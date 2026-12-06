@@ -97,7 +97,7 @@ async function install() {
       <template #links="{ close: shut }"><slot name="links" :close="shut" /></template>
     </ProfileMenuBody>
   </dialog>
-  <SideDrawer v-else ref="drawer" class="overflow-y-auto overscroll-contain ui-sheet" :title="t('profile.title')" @close="isOpen = false">
+  <SideDrawer v-else ref="drawer" class="overflow-y-auto overscroll-contain" :title="t('profile.title')" @close="isOpen = false">
     <header class="flex items-center justify-between border-b border-line px-4 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2">
       <h2 class="text-lg font-bold">{{ t('profile.title') }}</h2>
       <button type="button" data-vaul-no-drag class="pressable -mr-2 flex size-11 items-center justify-center rounded-lg active:bg-well" :aria-label="t('order.close')" @click="close">

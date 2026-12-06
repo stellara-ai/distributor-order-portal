@@ -41,7 +41,7 @@ function submit() {
     <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.routes.name') }}</span>
-        <input v-model="name" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="60" required autocomplete="off" autocapitalize="words" />
+        <input v-model="name" class="mt-1 h-12 w-full ui-field px-3 text-base" maxlength="60" required autocomplete="off" autocapitalize="words" />
       </label>
       <div>
         <p class="mb-1 font-semibold">{{ t('businessSettings.routes.driver') }}</p>

@@ -36,8 +36,8 @@ function setEnd(end: 'from' | 'to', event: Event) {
         <span class="text-sm text-muted">{{ endLabel(end) }}</span>
         <select
           :value="range[end]"
-          class="tabular mt-1 block h-12 w-full rounded-lg border bg-ground px-2 text-base"
-          :class="broken ? 'border-problem' : 'border-edge'"
+          class="tabular mt-1 block h-12 w-full ui-field px-2 text-base"
+          :class="{ 'border-problem': broken }"
           :aria-invalid="broken"
           @change="setEnd(end, $event)"
         >

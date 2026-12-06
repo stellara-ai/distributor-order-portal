@@ -98,7 +98,7 @@ function go(notification: AppNotification) {
   >
     <NotificationPanel v-bind="panel" desk @open="go" @mark-all="marking.mutate('all')" @retry="retry" @close="close" />
   </dialog>
-  <SideDrawer v-else ref="drawer" class="ui-sheet" :title="t('notifications.title')" @close="isOpen = false">
+  <SideDrawer v-else ref="drawer" :title="t('notifications.title')" @close="isOpen = false">
     <NotificationPanel v-bind="panel" :desk="false" @open="go" @mark-all="marking.mutate('all')" @retry="retry" @close="close" />
   </SideDrawer>
 </template>

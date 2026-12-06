@@ -38,7 +38,7 @@ defineExpose({
       <DayChips v-model="days" :label="t('favorites.reminderDays')" />
       <label class="flex flex-col gap-1">
         <span class="font-semibold">{{ t('favorites.reminderAt') }}</span>
-        <input v-model="at" type="time" step="1800" data-vaul-no-drag class="min-h-12 max-w-40 rounded-lg border border-edge bg-ground px-3 text-base" />
+        <input v-model="at" type="time" step="1800" data-vaul-no-drag class="min-h-12 max-w-40 ui-field px-3 text-base" />
       </label>
       <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('favorites.failed') }}</p>
       <AsyncButton

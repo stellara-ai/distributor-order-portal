@@ -140,7 +140,7 @@ function apply() {
 }
 
 const chip = (on: boolean) => (on ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap')
-const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
+const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
 </script>
 
 <template>

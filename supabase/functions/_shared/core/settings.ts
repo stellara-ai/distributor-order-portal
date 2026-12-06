@@ -12,9 +12,10 @@ import * as z from 'zod'
 import { checkedAddress } from './address.ts'
 import { barStyles, bottomBars } from './barColors.ts'
 import { readableGround, textChoices } from './contrast.ts'
-import { depths, fonts, GLASS_STEPS, shapes } from './brandStyle.ts'
+import { fonts, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
+import { cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
 import { type Channel } from './notifications.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
@@ -29,7 +30,6 @@ export type Editor = 'admin' | 'platform'
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/)
 const text = (max: number) => z.string().trim().min(1).max(max)
 const path = z.string().min(1).max(300)
-const glass = z.number().int().min(GLASS_STEPS.least).max(GLASS_STEPS.most)
 
 /** The business's images: a logo and a wordmark for light screens and for dark ones, and the app icon. */
 export const brandImages = ['logo', 'logoDark', 'wordmark', 'wordmarkDark', 'icon'] as const
@@ -83,12 +83,10 @@ const specs = {
   'brand.neutral': { section: 'brand', schema: z.enum(neutralTones), default: 'auto', levels: business, editors: office },
   /** The color whose hue the greys take when they lean custom. */
   'brand.greyColor': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
-  /** Glass on the bottom bars, on sheets and side drawers, and on dialogs: 0 solid to 100 (`glassOf`). */
-  'brand.toolbarGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
-  'brand.sheetGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
-  'brand.dialogGlass': { section: 'brand', schema: glass, default: 0, levels: business, editors: office },
-  /** How far cards, and the buttons that do something, stand off the page. */
-  'brand.cardDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
+  /** The surfaces (`./surfaces.ts`): each glass panel's opacity and blur, the cards, the text fields, the buttons' lift. */
+  'brand.glass': { section: 'brand', schema: glassSetting, default: {}, levels: business, editors: office },
+  'brand.card': { section: 'brand', schema: cardSetting, default: {}, levels: business, editors: office },
+  'brand.fieldStyle': { section: 'brand', schema: z.enum(fieldStyles), default: 'outlined', levels: business, editors: office },
   'brand.buttonDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
   /** The corners of buttons, cards and fields. */
   'brand.shape': { section: 'brand', schema: z.enum(shapes), default: 'rounded', levels: business, editors: office },

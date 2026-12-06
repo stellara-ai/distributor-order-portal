@@ -1,0 +1,169 @@
+/**
+ * How a business's surfaces look (owner, 2026-12-05), in one place: glass on the panels that float
+ * over the page, its cards, its text fields and the lift of its buttons. Each is one setting
+ * (`brand.glass`, `brand.card`, `brand.fieldStyle`, `brand.buttonDepth`), checked by the schemas here,
+ * and turned into the stylesheet's `--business-*` variables by `surfaceVariables`, which the brand on
+ * screen and the brand screen's previews both use. `src/assets/main.css` reads the variables in one
+ * block, falling back to the look's own. Pure: no screen, no storage.
+ *
+ * High contrast and a phone set to reduce transparency override all of it in the stylesheet: solid
+ * panels, plain lines, no shadows.
+ */
+
+import * as z from 'zod'
+
+// ---------------------------------------------------------------------------------------------- glass
+
+/** The panels that may be glass: the bars at the bottom of a phone, sheets from the bottom, side panels from the right, and modals in the middle of a wider screen. */
+export const glassSurfaces = ['bars', 'sheets', 'panels', 'modals'] as const
+export type GlassSurface = (typeof glassSurfaces)[number]
+
+/**
+ * Opacity: how much of a panel's own color covers what lies under it, in percent; never under 66, so
+ * its words stay readable. Blur: how far what shows through is smeared, in pixels; within what a
+ * phone draws smoothly.
+ */
+export const GLASS = { opacity: { least: 66, most: 100, step: 1 }, blur: { least: 0, most: 20, step: 1 } } as const
+
+export interface PanelGlass {
+  opacity: number
+  blur: number
+}
+/** A solid panel: what a surface is until the business sets its glass. */
+export const SOLID: PanelGlass = { opacity: GLASS.opacity.most, blur: GLASS.blur.least }
+
+const panelGlass = z.object({
+  opacity: z.number().int().min(GLASS.opacity.least).max(GLASS.opacity.most),
+  blur: z.number().int().min(GLASS.blur.least).max(GLASS.blur.most),
+})
+/** `brand.glass`: each surface's opacity and blur; a surface left out is solid. */
+export const glassSetting = z.object(Object.fromEntries(glassSurfaces.map((surface) => [surface, panelGlass.optional()])) as Record<GlassSurface, z.ZodOptional<typeof panelGlass>>).strict()
+export type GlassSetting = Partial<Record<GlassSurface, PanelGlass>>
+
+/** Clear enough, and sharp enough, that what passes under may fight with the panel's words: said, not refused. */
+export function hardToRead({ opacity, blur }: PanelGlass): boolean {
+  return opacity < 85 && blur < 6
+}
+
+// ---------------------------------------------------------------------------------------------- cards
+
+export const cardBorders = ['none', 'solid', 'dashed'] as const
+export type CardBorder = (typeof cardBorders)[number]
+/** Elevation: how far a card stands off the page, 0 flat; spread: how far its shadow reaches past its edges, in pixels. */
+export const CARD = { width: { least: 1, most: 3, step: 1 }, elevation: { least: 0, most: 100, step: 5 }, spread: { least: -8, most: 8, step: 1 } } as const
+/** The elevation the look's own card shadow is closest to: where the slider starts until the business moves it. */
+export const LOOK_ELEVATION = 30
+
+/** `brand.card`: its border (none, solid, dashed) and that border's width, its elevation and its shadow's spread; anything left out is the look's. */
+export const cardSetting = z
+  .object({
+    border: z.enum(cardBorders).optional(),
+    width: z.number().int().min(CARD.width.least).max(CARD.width.most).optional(),
+    elevation: z.number().int().min(CARD.elevation.least).max(CARD.elevation.most).optional(),
+    spread: z.number().int().min(CARD.spread.least).max(CARD.spread.most).optional(),
+  })
+  .strict()
+export type CardSetting = z.infer<typeof cardSetting>
+
+/**
+ * A card's shadow at an elevation and spread: a short contact shadow and a longer, softer one that
+ * grows and darkens with the elevation, as Material's elevation scale does. Flat at 0.
+ */
+export function cardShadow(elevation: number, spread: number): string {
+  if (elevation <= 0) return 'none'
+  const y = Math.round(elevation * 0.16)
+  const blur = Math.round(elevation * 0.4)
+  const alpha = Math.round((0.04 + elevation * 0.0012) * 255)
+  return `0 1px 2px #0000000f, 0 ${y}px ${blur}px ${spread}px #000000${alpha.toString(16).padStart(2, '0')}`
+}
+
+// ---------------------------------------------------------------------------------------------- fields
+
+/** A text field: outlined (a line all round, the look's own), filled (a grey fill with a line under it), or underlined (only the line under it). */
+export const fieldStyles = ['outlined', 'filled', 'underlined'] as const
+export type FieldStyle = (typeof fieldStyles)[number]
+
+// ---------------------------------------------------------------------------------------------- buttons
+
+/** How far the buttons that do something stand off the page: no shadow, the look's own, or a longer, softer one. */
+export const depths = ['flat', 'soft', 'lifted'] as const
+export type Depth = (typeof depths)[number]
+const BUTTON_SHADOW: Record<Exclude<Depth, 'soft'>, string> = { flat: 'none', lifted: '0 1px 1px #0000000f, 0 3px 8px -2px #0000002e' }
+
+// ---------------------------------------------------------------------------------------------- variables
+
+/** A business's surface choices, as its brand carries them; anything unknown is ignored. */
+export interface Surfaces {
+  glass?: unknown
+  card?: unknown
+  fieldStyle?: unknown
+  buttonDepth?: unknown
+}
+
+/** Every variable `surfaceVariables` may set, so a new set replaces all of an earlier one's. */
+export const surfaceVariableNames = [
+  ...glassSurfaces.flatMap((surface) => [`--business-${surface}-opacity`, `--business-${surface}-blur`]),
+  '--business-card-shadow',
+  '--business-card-shadow-dark',
+  '--business-card-edge-width',
+  '--business-card-edge-style',
+  '--business-field-fill',
+  '--business-field-line',
+  '--business-field-edges',
+  '--business-field-radius',
+  '--business-button-shadow',
+  '--business-button-shadow-dark',
+] as const
+
+/**
+ * The stylesheet variables for a business's surfaces. Only what differs from the look's own is set:
+ * a solid panel, a card or field as the look has it, and Soft buttons set nothing. A value the
+ * schemas refuse is left out, so the look's applies.
+ */
+export function surfaceVariables(choices: Surfaces | undefined): Record<string, string> {
+  const variables: Record<string, string> = {}
+
+  const glass = glassSetting.safeParse(choices?.glass ?? {})
+  if (glass.success) {
+    for (const surface of glassSurfaces) {
+      const panel = glass.data[surface]
+      if (!panel || (panel.opacity === SOLID.opacity && panel.blur === SOLID.blur)) continue
+      variables[`--business-${surface}-opacity`] = `${panel.opacity}%`
+      variables[`--business-${surface}-blur`] = `${panel.blur}px`
+    }
+  }
+
+  const card = cardSetting.safeParse(choices?.card ?? {})
+  if (card.success) {
+    const { border, width, elevation, spread } = card.data
+    if (border === 'none') variables['--business-card-edge-width'] = '0px'
+    else {
+      if (border === 'dashed') variables['--business-card-edge-style'] = 'dashed'
+      if (width !== undefined && width !== CARD.width.least) variables['--business-card-edge-width'] = `${width}px`
+    }
+    if (elevation !== undefined || (spread !== undefined && spread !== 0)) {
+      variables['--business-card-shadow'] = cardShadow(elevation ?? LOOK_ELEVATION, spread ?? 0)
+      // A shadow hardly shows on black: dark keeps the look's, but for a flat card.
+      if (elevation === 0) variables['--business-card-shadow-dark'] = 'none'
+    }
+  }
+
+  const field = fieldStyles.find((style) => style === choices?.fieldStyle)
+  if (field === 'filled') {
+    variables['--business-field-fill'] = 'var(--color-well)'
+    variables['--business-field-line'] = 'var(--color-edge)'
+    variables['--business-field-edges'] = '0 0 2px 0'
+    variables['--business-field-radius'] = 'var(--radius-lg) var(--radius-lg) 0 0'
+  } else if (field === 'underlined') {
+    variables['--business-field-fill'] = 'transparent'
+    variables['--business-field-edges'] = '0 0 2px 0'
+    variables['--business-field-radius'] = '0'
+  }
+
+  const button = depths.find((depth) => depth === choices?.buttonDepth)
+  if (button && button !== 'soft') {
+    variables['--business-button-shadow'] = BUTTON_SHADOW[button]
+    if (button === 'flat') variables['--business-button-shadow-dark'] = 'none'
+  }
+  return variables
+}

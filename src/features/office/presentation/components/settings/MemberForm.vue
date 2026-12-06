@@ -44,7 +44,7 @@ function submit() {
   else emit('invite', { name: name.value, email: email.value, phone: phone.value, roleId: roleId.value, language: language.value, channels: channels.value })
 }
 
-const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
+const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
 </script>
 
 <template>

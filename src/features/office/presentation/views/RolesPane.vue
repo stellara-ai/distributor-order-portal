@@ -56,7 +56,7 @@ function add() {
       <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="add">
         <label class="block">
           <span class="font-semibold">{{ t('businessSettings.roles.name') }}</span>
-          <input v-model="name" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="60" required autocomplete="off" autocapitalize="sentences" />
+          <input v-model="name" class="mt-1 h-12 w-full ui-field px-3 text-base" maxlength="60" required autocomplete="off" autocapitalize="sentences" />
         </label>
         <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
         <AsyncButton type="submit" class="raised pressable min-h-12 w-full rounded-lg bg-brand font-bold text-on-brand active:bg-brand-press disabled:opacity-60" :busy="change.isPending.value" :label="t('businessSettings.roles.add')" :busy-label="t('common.saving')" />

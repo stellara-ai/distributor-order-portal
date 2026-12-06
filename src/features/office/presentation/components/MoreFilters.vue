@@ -69,7 +69,7 @@ function flip(item: SearchHas) {
   emit('change', next)
 }
 
-const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
+const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
 const chip = (picked: boolean) => (picked ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap')
 </script>
 

@@ -65,16 +65,28 @@
    * transparency get solid panels (below). A business's glass (`brand.toolbarGlass` for both bars
    * at the bottom, `brand.sheetGlass` for sheets, drawers and dialogs) replaces the look's.
    */
-  --material-panel: var(--business-glass-toolbar, calc(var(--look-opacity-panel) * 100%));
-  --material-panel-blur: var(--business-glass-toolbar-blur, var(--look-blur-panel));
+  --material-panel: var(--business-bars-opacity, calc(var(--look-opacity-panel) * 100%));
+  --material-panel-blur: var(--business-bars-blur, var(--look-blur-panel));
   --material-header: calc(var(--look-opacity-header) * 100%);
   --material-header-blur: var(--look-blur-header);
-  --material-toolbar: var(--business-glass-toolbar, calc(var(--look-opacity-toolbar) * 100%));
-  --material-toolbar-blur: var(--business-glass-toolbar-blur, var(--look-blur-toolbar));
-  --material-sheet: var(--business-glass-sheet, calc(var(--look-opacity-sheet) * 100%));
-  --material-sheet-blur: var(--business-glass-sheet-blur, var(--look-blur-sheet));
-  --material-dialog: var(--business-glass-dialog, calc(var(--look-opacity-sheet) * 100%));
-  --material-dialog-blur: var(--business-glass-dialog-blur, var(--look-blur-sheet));
+  --material-toolbar: var(--business-bars-opacity, calc(var(--look-opacity-toolbar) * 100%));
+  --material-toolbar-blur: var(--business-bars-blur, var(--look-blur-toolbar));
+  --material-sheet: var(--business-sheets-opacity, calc(var(--look-opacity-sheet) * 100%));
+  --material-sheet-blur: var(--business-sheets-blur, var(--look-blur-sheet));
+  --material-side: var(--business-panels-opacity, calc(var(--look-opacity-sheet) * 100%));
+  --material-side-blur: var(--business-panels-blur, var(--look-blur-sheet));
+  --material-dialog: var(--business-modals-opacity, calc(var(--look-opacity-sheet) * 100%));
+  --material-dialog-blur: var(--business-modals-blur, var(--look-blur-sheet));
+  /*
+   * Cards and text fields as the business sets them (`@core/surfaces`), else the look's: a card's
+   * border width and style; a field's fill, line color, which of its edges carry the line, and corners.
+   */
+  --card-edge-width: var(--business-card-edge-width, 1px);
+  --card-edge-style: var(--business-card-edge-style, solid);
+  --field-fill: var(--business-field-fill, var(--color-chosen));
+  --field-line: var(--business-field-line, var(--color-edge));
+  --field-edges: var(--business-field-edges, 1px);
+  --field-radius: var(--business-field-radius, var(--radius-lg));
   /* What lies behind the page: the look's gradient or tiled image over the page color, if it has one. */
   --page-image: var(--look-background-page);
 }
@@ -90,6 +102,8 @@
     --material-toolbar-blur: 0px;
     --material-sheet: 100%;
     --material-sheet-blur: 0px;
+    --material-side: 100%;
+    --material-side-blur: 0px;
     --material-dialog: 100%;
     --material-dialog-blur: 0px;
   }
@@ -220,11 +234,11 @@
   /* Depth: a soft shadow under a card, a deeper one under what floats over the page. */
   --shadow-chosen: var(--look-shadow-chosen);
   /* A button that sits up off the page; flat again while pressed. */
-  --shadow-raised: var(--business-shadow-button, var(--look-shadow-raised));
+  --shadow-raised: var(--business-button-shadow, var(--look-shadow-raised));
   --shadow-bar: var(--look-shadow-bar);
   /* What sits over a row that scrolls under it: a soft shadow cast to its left. */
   --shadow-cap: var(--look-shadow-cap);
-  --shadow-card: var(--business-shadow-card, var(--look-shadow-card));
+  --shadow-card: var(--business-card-shadow, var(--look-shadow-card));
   --shadow-float: var(--look-shadow-float);
 
   --ease-out-quick: cubic-bezier(0.23, 1, 0.32, 1);
@@ -243,8 +257,8 @@
   /* Sheets, drawers and dialogs rise off the black page in the card grey, as iPhone's do; glass then has something to tint. */
   --sheet-fill: var(--color-chosen);
   /* A business's depth in dark: only Flat, as a shadow hardly shows on black. */
-  --shadow-raised: var(--business-shadow-button-dark, var(--look-shadow-raised));
-  --shadow-card: var(--business-shadow-card-dark, var(--look-shadow-card));
+  --shadow-raised: var(--business-button-shadow-dark, var(--look-shadow-raised));
+  --shadow-card: var(--business-card-shadow-dark, var(--look-shadow-card));
   color-scheme: dark;
   --color-ink: var(--business-grey-ink-dark, var(--look-color-ink));
   --color-muted: var(--business-grey-muted-dark, var(--look-color-muted));
@@ -287,6 +301,11 @@
   --brand-red-on-bottom-bar: var(--business-red-on-bottom-bar-dark, var(--color-problem));
 }
 
+/* In dark, sheets, side panels and windows are the card grey: a plain field on one takes the page color, so it shows. */
+:root[data-theme="dark"] :is(.ui-sheet, .ui-dialog, .ui-side) {
+  --field-fill: var(--business-field-fill, var(--color-ground));
+}
+
 :root[data-theme="contrast"] {
   /* High contrast draws outlines, not shadows, on a plain page with solid panels. */
   --shadow-raised: none;
@@ -299,8 +318,17 @@
   --material-toolbar-blur: 0px;
   --material-sheet: 100%;
   --material-sheet-blur: 0px;
+  --material-side: 100%;
+  --material-side-blur: 0px;
   --material-dialog: 100%;
   --material-dialog-blur: 0px;
+  /* Fields and cards keep a plain line all round. */
+  --field-fill: var(--color-chosen);
+  --field-line: var(--color-edge);
+  --field-edges: 1px;
+  --field-radius: var(--radius-lg);
+  --card-edge-width: 1px;
+  --card-edge-style: solid;
   --color-ink: var(--look-color-ink);
   --color-muted: var(--look-color-muted);
   --color-faint: var(--look-color-faint);
@@ -994,7 +1022,7 @@ dialog[open].ui-menu-dropdown {
  */
 @layer components {
   .ui-card {
-    @apply border border-card-line;
+    border: var(--card-edge-width) var(--card-edge-style) var(--color-card-line);
     background: var(--color-chosen);
     box-shadow: var(--shadow-card);
   }
@@ -1136,11 +1164,31 @@ dialog[open].ui-menu-dropdown {
     }
   }
 
-  /* A sheet that holds a card's content (a past order): the card color, frosted the same way. */
-  .ui-sheet-card {
-    background: color-mix(in oklab, var(--color-chosen) var(--material-sheet), transparent);
-    backdrop-filter: blur(var(--material-sheet-blur));
-    -webkit-backdrop-filter: blur(var(--material-sheet-blur));
+  /*
+   * A side panel from the right (the person's menu, notices, the cart, a past order): its own glass
+   * (`--material-side`), in the page color, or the card color for one that holds a card's content.
+   */
+  .ui-side {
+    background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) var(--material-side), transparent);
+    backdrop-filter: blur(var(--material-side-blur));
+    -webkit-backdrop-filter: blur(var(--material-side-blur));
+  }
+
+  .ui-side[data-fill="card"] {
+    background: color-mix(in oklab, var(--color-chosen) var(--material-side), transparent);
+  }
+
+  /*
+   * The one text field, for every input, text area and list to pick from: the business's field style
+   * (`@core/surfaces`) sets its fill, its line and corners; each field sets only its size. A red line
+   * for a refused value, or a disabled look, is laid on with a utility, which wins.
+   */
+  .ui-field {
+    border-style: solid;
+    border-color: var(--field-line);
+    border-width: var(--field-edges);
+    border-radius: var(--field-radius);
+    background-color: var(--field-fill);
   }
 
   /* The page itself, under every screen: the page color, with the look's gradient or tiled image over it. */

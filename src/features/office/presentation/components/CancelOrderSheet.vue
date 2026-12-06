@@ -81,7 +81,7 @@ async function choose(choice: Choice) {
     </div>
     <label v-if="chosen === 'other'" class="mt-3 block" data-vaul-no-drag>
       <span class="sr-only">{{ t('office.businessCancel.reasons.other') }}</span>
-      <input ref="field" v-model="typed" class="h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="200" autocomplete="off" :placeholder="t('office.businessCancel.otherPlaceholder')" />
+      <input ref="field" v-model="typed" class="h-12 w-full ui-field px-3 text-base" maxlength="200" autocomplete="off" :placeholder="t('office.businessCancel.otherPlaceholder')" />
     </label>
   </ConfirmSheet>
 </template>

@@ -22,7 +22,7 @@ const compare = useTemplateRef('compare')
 const fieldset = useTemplateRef('fieldset')
 const inputs = useTemplateRef('inputs')
 
-const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
+const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
 const count = computed(() => props.maxLines ?? 3)
 const shown = computed(() => Array.from({ length: count.value }, (_, index) => props.lines[index] ?? ''))
 const checked = computed(() => props.place !== null && sameLines(props.lines.filter(Boolean), linesOf(props.place)))

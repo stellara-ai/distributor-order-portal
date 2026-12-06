@@ -9,7 +9,8 @@
 import { createClient } from '@supabase/supabase-js'
 
 import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
-import { depths, fonts, shapes } from '../_shared/core/brandStyle.ts'
+import { fonts, shapes } from '../_shared/core/brandStyle.ts'
+import { cardSetting, depths, fieldStyles, glassSetting } from '../_shared/core/surfaces.ts'
 import { neutralTones } from '../_shared/core/neutrals.ts'
 import { textChoices } from '../_shared/core/contrast.ts'
 import { appShortName } from '../_shared/core/installName.ts'
@@ -52,10 +53,9 @@ Deno.serve(async (request) => {
         ...((textChoices as readonly unknown[]).includes(branding.secondaryText) ? { secondaryText: branding.secondaryText } : {}),
         ...((shapes as readonly unknown[]).includes(branding.shape) ? { shape: branding.shape } : {}),
         ...((fonts as readonly unknown[]).includes(branding.font) ? { font: branding.font } : {}),
-        ...(typeof branding.toolbarGlass === 'number' ? { toolbarGlass: branding.toolbarGlass } : {}),
-        ...(typeof branding.sheetGlass === 'number' ? { sheetGlass: branding.sheetGlass } : {}),
-        ...(typeof branding.dialogGlass === 'number' ? { dialogGlass: branding.dialogGlass } : {}),
-        ...((depths as readonly unknown[]).includes(branding.cardDepth) ? { cardDepth: branding.cardDepth } : {}),
+        ...(glassSetting.safeParse(branding.glass).success ? { glass: branding.glass } : {}),
+        ...(cardSetting.safeParse(branding.card).success ? { card: branding.card } : {}),
+        ...((fieldStyles as readonly unknown[]).includes(branding.fieldStyle) ? { fieldStyle: branding.fieldStyle } : {}),
         ...((depths as readonly unknown[]).includes(branding.buttonDepth) ? { buttonDepth: branding.buttonDepth } : {}),
       }
       const mark = Object.fromEntries(

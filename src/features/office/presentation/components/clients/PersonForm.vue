@@ -86,7 +86,7 @@ function submit() {
   if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, ...where, channels: channels.value, remove: false }, roles)
   else emit('invite', { name: name.value, email: email.value, phone: phone.value, language: language.value, ...where, channels: channels.value }, roles)
 }
-const field = 'mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base'
+const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
 </script>
 
 <template>

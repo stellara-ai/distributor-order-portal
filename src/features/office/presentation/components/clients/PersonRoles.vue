@@ -50,7 +50,7 @@ const shown = computed(() => open.value || props.places.some((place) => props.lo
             <label :for="`role-at-${place.id}`" class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ place.name }}</label>
             <select
               :id="`role-at-${place.id}`"
-              class="h-11 max-w-[55%] shrink-0 rounded-lg border border-edge bg-chosen px-2 text-base"
+              class="h-11 max-w-[55%] shrink-0 ui-field px-2 text-base"
               :value="locationRoles[place.id] ?? ''"
               @change="emit('locationRole', place.id, ($event.target as HTMLSelectElement).value || null)"
             >

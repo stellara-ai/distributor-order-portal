@@ -41,7 +41,7 @@ function agree() {
     <h2 class="text-lg leading-tight font-strong">{{ t('notifications.sms.askTitle') }}</h2>
     <label class="mt-3 block">
       <span class="text-sm font-semibold">{{ t('notifications.sms.phone') }}</span>
-      <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
+      <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full ui-field px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
     </label>
     <p class="mt-2 text-sm text-muted [overflow-wrap:anywhere]">{{ wording }}</p>
     <p v-if="problem" class="mt-2 text-sm font-semibold text-problem" role="alert">{{ problem === 'phone' ? t('notifications.sms.badPhone') : t('notifications.sms.failed') }}</p>

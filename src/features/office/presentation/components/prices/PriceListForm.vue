@@ -44,7 +44,7 @@ function submit() {
     <form class="space-y-4 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]" @submit.prevent="submit">
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.prices.name') }}</span>
-        <input v-model="name" class="mt-1 h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" maxlength="80" required autocomplete="off" autocapitalize="words" />
+        <input v-model="name" class="mt-1 h-12 w-full ui-field px-3 text-base" maxlength="80" required autocomplete="off" autocapitalize="words" />
       </label>
       <div v-if="!editing && lists.length > 0">
         <p class="mb-1 font-semibold">{{ t('businessSettings.prices.startFrom') }}</p>

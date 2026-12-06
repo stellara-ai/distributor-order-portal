@@ -67,7 +67,7 @@ function change(id: string, more: Partial<LineMark>) {
               inputmode="decimal"
               min="0"
               step="any"
-              class="h-12 w-24 rounded-lg border border-edge px-3 text-right text-base"
+              class="h-12 w-24 ui-field px-3 text-right text-base"
               :value="(marks[line.id]?.delivered ?? 0) / 1000"
               @input="change(line.id, { delivered: Math.round(Number(($event.target as HTMLInputElement).value) * 1000) })"
             />
@@ -77,7 +77,7 @@ function change(id: string, more: Partial<LineMark>) {
             <input
               type="text"
               maxlength="200"
-              class="mt-1 h-12 w-full rounded-lg border border-edge px-3 text-base"
+              class="mt-1 h-12 w-full ui-field px-3 text-base"
               :value="marks[line.id]?.reason"
               @input="change(line.id, { reason: ($event.target as HTMLInputElement).value })"
             />

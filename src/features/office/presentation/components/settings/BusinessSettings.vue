@@ -70,7 +70,7 @@ const zones = ['America/New_York', 'America/Chicago', 'America/Denver', 'America
     <SettingRow :label="t('businessSettings.business.timeZone')" for-id="business-zone" :saved="saved === 'business.timeZone'">
       <select
         id="business-zone"
-        class="h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base"
+        class="h-12 w-full ui-field px-3 text-base"
         :value="text('business.timeZone')"
         @change="emit('save', [{ key: 'business.timeZone', value: ($event.target as HTMLSelectElement).value }])"
       >

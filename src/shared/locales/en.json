@@ -1063,24 +1063,51 @@
       "productPhotos": "Product photos",
       "productPhotosHint": "A small photo beside each product on the office, driver and customer screens.",
       "glass": {
-        "toolbar": "Bottom bar glass",
-        "toolbarHint": "The toolbar and the button bar above it. More lets what scrolls under them show through, blurred.",
-        "sheet": "Sheet glass",
-        "sheetHint": "Sheets from the bottom (Actions) and side drawers (cart, menu).",
-        "solid": "Solid",
-        "value": "{value}%",
-        "dialog": "Modal glass",
-        "dialogHint": "Windows in the middle of a tablet or computer screen."
+        "bars": "Bottom bars",
+        "barsHint": "On a phone: the toolbar and the button bar above it.",
+        "sheets": "Sheets",
+        "sheetsHint": "From the bottom: Actions, confirms.",
+        "panels": "Side panels",
+        "panelsHint": "From the right: profile, notices, cart, past order.",
+        "modals": "Modals",
+        "modalsHint": "Windows in the middle of a tablet or computer.",
+        "opacity": "Opacity",
+        "blur": "Blur",
+        "named": "{surface}: {part}",
+        "percent": "{value}%",
+        "pixels": "{value} px",
+        "hardToRead": "Hard to read: what passes under shows through the words. Raise the opacity or the blur."
       },
-      "cardDepth": "Card depth",
-      "cardDepthHint": "How far cards stand off the page.",
       "buttonDepth": "Button depth",
       "buttonDepthHint": "Main buttons and the chosen choice.",
       "depths": {
         "flat": "Flat",
         "soft": "Soft",
         "lifted": "Lifted"
-      }
+      },
+      "card": {
+        "border": "Card border",
+        "borders": {
+          "none": "None",
+          "solid": "Solid",
+          "dashed": "Dashed"
+        },
+        "width": "Border thickness",
+        "pixels": "{value} px",
+        "level": "{value}",
+        "elevation": "Card elevation",
+        "elevationHint": "How far cards stand off the page.",
+        "spread": "Shadow spread",
+        "spreadHint": "How far the shadow reaches past the card."
+      },
+      "fieldStyle": "Text fields",
+      "fieldStyleHint": "Every field you type in.",
+      "fieldStyles": {
+        "outlined": "Outlined",
+        "filled": "Filled",
+        "underlined": "Underlined"
+      },
+      "fieldSample": "Name"
     },
     "routes": {
       "add": "Add route",

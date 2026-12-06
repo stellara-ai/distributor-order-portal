@@ -190,38 +190,12 @@ describe("a business's corners, font and press", () => {
   })
 })
 
-describe("a business's glass", () => {
-  it('leaves the look’s panels until the business sets some glass', () => {
-    expect(styleVariables({ toolbarGlass: 0, sheetGlass: 0 })).toEqual({})
-    expect(styleVariables({ toolbarGlass: Number.NaN })).toEqual({})
-  })
-
-  it('sets the bottom bars and the sheets apart, each clearer and more blurred as it grows', () => {
-    const style = styleVariables({ toolbarGlass: 100, sheetGlass: 40 })
-    expect(style['--business-glass-toolbar']).toBe('66%')
-    expect(style['--business-glass-toolbar-blur']).toBe('20px')
-    expect(Number.parseFloat(style['--business-glass-sheet'] ?? '')).toBeGreaterThan(66)
-    expect(Number.parseFloat(style['--business-glass-sheet-blur'] ?? '')).toBeLessThan(20)
-  })
-})
-
-describe("a business's modal glass and depth", () => {
-  it('sets dialogs apart from sheets', () => {
-    const style = styleVariables({ sheetGlass: 0, dialogGlass: 50 })
-    expect(style['--business-glass-sheet']).toBeUndefined()
-    expect(style['--business-glass-dialog']).toBeDefined()
-  })
-
-  it('keeps the look’s shadows at Soft, drops them at Flat in light and dark, and lifts them at Lifted in light only', () => {
-    expect(styleVariables({ cardDepth: 'soft', buttonDepth: 'soft' })).toEqual({})
-    const flat = styleVariables({ cardDepth: 'flat' })
-    expect(flat['--business-shadow-card']).toBe('none')
-    expect(flat['--business-shadow-card-dark']).toBe('none')
-    expect(flat['--business-shadow-button']).toBeUndefined()
-    const lifted = styleVariables({ buttonDepth: 'lifted' })
-    expect(lifted['--business-shadow-button']).toContain('px')
-    expect(lifted['--business-shadow-button-dark']).toBeUndefined()
-    expect(styleVariables({ cardDepth: 'floating' })).toEqual({})
+describe("a business's surfaces", () => {
+  it('come with the rest of its brand, as `@core/surfaces` sets them', () => {
+    const style = styleVariables({ glass: { sheets: { opacity: 85, blur: 10 } }, buttonDepth: 'lifted' })
+    expect(style['--business-sheets-opacity']).toBe('85%')
+    expect(style['--business-button-shadow']).toContain('px')
+    expect(styleVariables({ glass: 'clear' })).toEqual({})
   })
 })
 

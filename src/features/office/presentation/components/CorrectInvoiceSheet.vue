@@ -143,7 +143,7 @@ const action = computed(() => (using.value === 'revise' ? t('office.correction.s
     </div>
     <label v-if="picked === OTHER" class="mt-3 block" data-vaul-no-drag>
       <span class="sr-only">{{ canceling ? t('office.businessCancel.reason') : t('office.correction.reason') }}</span>
-      <input ref="field" v-model="typed" :placeholder="t('office.businessCancel.otherPlaceholder')" class="h-12 w-full rounded-lg border border-edge bg-chosen px-3 text-base" :maxlength="canceling ? 200 : 500" autocomplete="off" @input="missing = false" />
+      <input ref="field" v-model="typed" :placeholder="t('office.businessCancel.otherPlaceholder')" class="h-12 w-full ui-field px-3 text-base" :maxlength="canceling ? 200 : 500" autocomplete="off" @input="missing = false" />
     </label>
   </ConfirmSheet>
 </template>
