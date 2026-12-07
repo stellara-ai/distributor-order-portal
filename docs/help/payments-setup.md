@@ -28,14 +28,14 @@ Sets how the business is paid: the payment terms (days until an invoice is due) 
 1. Open **Business**, then **Payments**.
 2. Under **Payment terms**, tap the days; check the change and tap **Save**.
 3. Under **Payment methods**, tap each method to offer it or not.
-4. For one client: **Business → Clients**, the client, then under **Payment terms** tap its own days, or **Default**.
+4. For one client: **Business → Clients**, the client, then under **Payment terms** tap its own days, or **Default**; check the change and tap **Save**.
 
 ### Español
 
 1. Abra **Negocio**, luego **Pagos**.
 2. En **Plazo de pago**, toque los días; revise el cambio y toque **Guardar**.
 3. En **Formas de pago**, toque cada forma para ofrecerla o no.
-4. Para un cliente: **Negocio → Clientes**, el cliente, y en **Plazo de pago** toque sus propios días, o **Por defecto**.
+4. Para un cliente: **Negocio → Clientes**, el cliente, y en **Plazo de pago** toque sus propios días, o **Por defecto**; revise el cambio y toque **Guardar**.
 
 ## Tool for agents
 

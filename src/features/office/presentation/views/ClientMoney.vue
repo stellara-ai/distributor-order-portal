@@ -3,7 +3,7 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { RefusedError } from '@core/orderInput'
-import { isTerms } from '@core/payments'
+import { isTerms, type Terms } from '@core/payments'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { isNotAllowed } from '@/shared/notAllowed'
@@ -14,10 +14,13 @@ import type { BillingContact, BillingContactDraft } from '../../model/payments'
 import BillingContactSheet from '../components/clients/BillingContactSheet.vue'
 import ClientBalanceCard from '../components/clients/ClientBalanceCard.vue'
 import ClientTermsChoice from '../components/clients/ClientTermsChoice.vue'
+import ConfirmChange from '../components/settings/ConfirmChange.vue'
+import { useTermsWord } from '../components/settings/termsWord'
 
 /**
  * A client's money on its page (payments-spec.md, section 7): its balance and aging, its own payment
- * terms, and its billing contacts, who get its statements and receipts. Each saves as it is changed.
+ * terms, and its billing contacts, who get its statements and receipts. Terms move due dates, so they
+ * ask first, as the business's do; contacts save as they are changed.
  */
 const props = defineProps<{ clientId: string }>()
 const { t } = useI18n()
@@ -28,6 +31,8 @@ const settings = useClientSettingsQuery(id)
 const saveTerms = useSaveClientPayments(id)
 const saveContacts = useSaveBillingContacts(id)
 const contactSheet = useTemplateRef('contactSheet')
+const confirm = useTemplateRef('confirm')
+const termsWord = useTermsWord()
 const termsError = ref<string>()
 const contactError = ref<string>()
 
@@ -35,10 +40,26 @@ const terms = computed(() => settings.data.value && { business: settings.data.va
 const contacts = computed(() => balance.data.value?.billingContacts ?? [])
 const draftOf = ({ id: kept, name, email, receivesStatements, receivesReceipts }: BillingContact): BillingContactDraft => ({ id: kept, ...(name ? { name } : {}), email, receivesStatements, receivesReceipts })
 
+/** The days chosen and waiting on "Save this change?"; null is the business's terms. */
+const pendingTerms = ref<{ days: Terms | null }>()
+const termsLabel = (days: number | null) => (days === null && terms.value ? t('businessSettings.own.asBusiness', { value: termsWord(terms.value.business) }) : termsWord(days ?? 0))
+const confirmRows = computed(() =>
+  pendingTerms.value && terms.value ? [{ label: t('office.clientMoney.terms'), from: termsLabel(terms.value.own), to: termsLabel(pendingTerms.value.days) }] : [],
+)
+
 function chooseTerms(days: number | null) {
   termsError.value = undefined
-  if (days !== null && !isTerms(days)) return
-  saveTerms.mutate({ terms: days }, { onError: (failure) => (termsError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('office.clientMoney.notSaved')) })
+  if (days === terms.value?.own) return
+  if (days === null || isTerms(days)) {
+    pendingTerms.value = { days }
+    confirm.value?.open()
+  }
+}
+function saveChosenTerms() {
+  const chosen = pendingTerms.value
+  confirm.value?.close()
+  if (!chosen) return
+  saveTerms.mutate({ terms: chosen.days }, { onError: (failure) => (termsError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('office.clientMoney.notSaved')) })
 }
 
 /** Sends the whole list with this one change; the sheet stays open on a failure. */
@@ -103,5 +124,6 @@ const row = 'pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-le
     <AppIcon name="plus" :size="20" />{{ t('office.clientMoney.addContact') }}
   </button>
 
+  <ConfirmChange ref="confirm" :rows="confirmRows" @save="saveChosenTerms" @keep="pendingTerms = undefined" />
   <BillingContactSheet ref="contactSheet" :saving="saveContacts.isPending.value" :error="contactError" @save="saveContact" @remove="removeContact" />
 </template>

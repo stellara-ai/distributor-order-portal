@@ -6,7 +6,7 @@ import { termsChoices } from '@core/payments'
 import SettingChoice from '../settings/SettingChoice.vue'
 import { useTermsWord } from '../settings/termsWord'
 
-/** A client's payment terms: the business's (which it names), or its own. Saves on tap. */
+/** A client's payment terms: the business's (which it names), or its own. Emits the choice; the view asks before saving. */
 defineProps<{ business: number; value: number | null; disabled?: boolean }>()
 const emit = defineEmits<{ choose: [days: number | null] }>()
 const { t } = useI18n()
