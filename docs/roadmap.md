@@ -124,6 +124,25 @@ Texts the business starts need the same in their own form: the driver's consent 
 - A second business is onboarded from its own files without code changes
 - Votel receives contacts and order events for one business and none from another
 
+**Pricing plan (owner, 2026-12-06).** What other distributors pay, set before the second business is onboarded. "Product billing" in this phase's scope charges these plans. The figures are a starting point, to be checked against the first pilots' real costs and hours.
+
+- **Who it is for:** distributors with about $1–10M a year in sales and 10–100 customer accounts, run on QuickBooks, phone and WhatsApp, with Spanish-speaking customers. Not a head-on match for Pepper or Choco, which quote prices and serve larger distributors.
+- **LAMO:** the founding partner the app was built with, never quoted as a customer on a plan. LAMO pays the running costs plus a little extra; a flat monthly figure is set once the production Supabase and Votel bills are known (about $150–200 proposed). No referral commission.
+- **Free pilot** for distributors LAMO refers: 60 to 90 days with a fixed end date, real orders and invoices rather than a demo, two or three measures taken from the first week (time to take an order, invoices sent the same day, days to get paid), a case study and a reference call if it works. The price after the pilot is agreed before it starts, and begins unless they cancel. At most three to five pilots at a time. The setup fee may be waived, but its hours are recorded.
+- **Founding price** (first three to five distributors after their pilot): $199–299 a month, locked for 12 months.
+- **Plans:**
+
+| Plan | Includes | Price |
+|---|---|---|
+| Starter | Up to 25 customer locations: ordering, invoices, signing, email, printing | $299 a month; about $200 for a very small distributor (under about 15 locations) |
+| Growth | Up to 100 locations, plus payments and statements, SMS and WhatsApp, routes and drivers | $499–599 a month |
+| Pro | Unlimited locations, plus QuickBooks sync, the AI order agent, the business's own web address | $899–1,200 a month, once those are built |
+| Setup | Importing the catalog, price lists, customers and history; training | $1,500–2,500 once |
+
+- **A flat price, never a share of orders.** It is easier to trust than Choco's percentage of transactions, until the app can show it brings the distributor new sales.
+- **What raises the price:** QuickBooks sync, AI order intake from WhatsApp, text and email (in Spanish too), and two or three distributors live with measured results. Then $800–1,500 a month can be defended.
+- **Running cost per distributor:** about $50–150 a month (Supabase, Votel, messages, AI calls), an estimate to replace with the console's cost report. The real limit is the owner's time on setup and support.
+
 ## Phase 6: Extended AI and access
 
 **Scope:** MCP tools for client users; lower-friction confirmation for trusted actions; promotions and upsell, passkeys, PIN login for shared tablets, QuickBooks Desktop export.
