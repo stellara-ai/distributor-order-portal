@@ -47,7 +47,7 @@ function confirm() {
   }
   emit('send', to)
 }
-const body = computed(() => (props.again ? t('office.statement.againBody') : t(props.withCopies ? 'office.statement.sendBodyCopies' : 'office.statement.sendBody', { to: props.contacts.join(', ') })))
+const body = computed(() => (props.again ? t('office.statement.againBody') : props.withCopies ? t('office.statement.sendBodyCopies', { to: props.contacts.join(', ') }) : t('office.statement.sendBody', { to: props.contacts.join(', ') })))
 </script>
 
 <template>
