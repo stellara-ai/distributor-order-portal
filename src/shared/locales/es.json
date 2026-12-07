@@ -803,6 +803,7 @@
       "pdf": "PDF del estado de cuenta",
       "sheet": "Hoja de cálculo",
       "ofTotal": "de {amount}",
+      "creditMemo": "Nota de crédito {number}",
       "payments": "Pagos recibidos",
       "noPayments": "Aún sin pagos.",
       "prepareFirst": "Prepárelo de nuevo primero",

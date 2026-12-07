@@ -14,6 +14,7 @@ import { creditReasons } from '../core/creditMemos.ts'
 import { receiptKinds } from '../core/receiptEmail.ts'
 import type { StatementDocument } from '../core/statementPdf.ts'
 import {
+  type StatementCredit,
   type StatementDetail,
   statementFileName,
   type StatementLine,
@@ -62,7 +63,17 @@ const statementRow = z.object({
 type Row = z.infer<typeof statementRow>
 const named = z.array(z.object({ id: z.string(), name: z.string() }))
 const frozenRows = z.array(z.object({ invoice_id: z.string(), location_id: z.string(), owed_cents: z.number(), revision: z.number() }))
-const invoiceRows = z.array(z.object({ id: z.string(), number: z.string(), date: z.string(), due_on: z.string(), total_cents: z.number(), credited_cents: z.number() }))
+const invoiceRows = z.array(z.object({ id: z.string(), number: z.string(), date: z.string(), due_on: z.string(), total_cents: z.number() }))
+const memoRows = z.array(
+  z.object({
+    invoice_id: z.string(),
+    number: z.string(),
+    total_cents: z.number(),
+    created_at: z.string(),
+    voided_at: z.string().nullable(),
+    credit_memo_items: z.array(z.object({ reason: z.enum(creditReasons) })),
+  }),
+)
 const sendRows = z.array(z.object({ id: z.string(), statement_id: z.string(), business_id: z.string(), email: z.string(), round: z.number(), status: z.enum(['waiting', 'sending', 'sent', 'failed']), created_at: z.string(), sent_at: z.string().nullable(), copy: z.boolean() }))
 const receiptFacts = z
   .object({
@@ -112,14 +123,16 @@ async function linesOf(db: SupabaseClient, row: Row): Promise<StatementLine[]> {
   const ids = frozen.map((line) => line.invoice_id)
   const invoices = new Map<string, z.infer<typeof invoiceRows>[number]>()
   for (let from = 0; from < ids.length; from += 200) {
-    const some = rowsOf('the invoices', invoiceRows, await db.from('invoice_balances').select('id, number, date, due_on, total_cents, credited_cents').in('id', ids.slice(from, from + 200)))
+    const some = rowsOf('the invoices', invoiceRows, await db.from('invoice_balances').select('id, number, date, due_on, total_cents').in('id', ids.slice(from, from + 200)))
     for (const invoice of some) invoices.set(invoice.id, invoice)
   }
   const places = new Map(rowsOf('the locations', named, await db.from('locations').select('id, name').eq('client_id', row.client_id)).map((place) => [place.id, place.name]))
+  const credits = await creditsOf(db, row, ids)
   return frozen.flatMap((line) => {
     const invoice = invoices.get(line.invoice_id)
     if (!invoice) return []
-    const billable = invoice.total_cents - invoice.credited_cents
+    const memos = credits.get(line.invoice_id) ?? []
+    const billable = invoice.total_cents - memos.reduce((sum, memo) => sum + memo.cents, 0)
     return [
       {
         invoiceId: line.invoice_id,
@@ -133,9 +146,42 @@ async function linesOf(db: SupabaseClient, row: Row): Promise<StatementLine[]> {
         owedCents: line.owed_cents,
         daysOverdue: Math.max(0, dayNumber(row.as_of) - dayNumber(invoice.due_on)),
         revision: line.revision,
+        ...(memos.length > 0 ? { credits: memos } : {}),
       },
     ]
   })
+}
+
+/**
+ * Each invoice's credit memos as they stood when the statement was prepared, oldest first: issued by
+ * then and not yet voided then, so the rows add up to the owed the statement froze. Dated in the
+ * business's time zone.
+ */
+async function creditsOf(db: SupabaseClient, row: Row, ids: readonly string[]): Promise<Map<string, StatementCredit[]>> {
+  const timeZone = rowsOf('the business', z.object({ time_zone: z.string() }), await db.from('businesses').select('time_zone').eq('id', row.business_id).single()).time_zone
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone })
+  const prepared = Date.parse(row.prepared_at)
+  const credits = new Map<string, StatementCredit[]>()
+  for (let from = 0; from < ids.length; from += 200) {
+    const memos = rowsOf(
+      'the credit memos',
+      memoRows,
+      await db
+        .from('credit_memos')
+        .select('invoice_id, number, total_cents, created_at, voided_at, credit_memo_items (reason)')
+        .in('invoice_id', ids.slice(from, from + 200))
+        .neq('status', 'draft')
+        .lte('created_at', row.prepared_at)
+        .order('created_at'),
+    )
+    for (const memo of memos) {
+      if (memo.voided_at && Date.parse(memo.voided_at) <= prepared) continue
+      const reasons = creditReasons.filter((reason) => memo.credit_memo_items.some((item) => item.reason === reason))
+      const credit: StatementCredit = { number: memo.number, date: day.format(new Date(memo.created_at)), cents: memo.total_cents, reasons }
+      credits.set(memo.invoice_id, [...(credits.get(memo.invoice_id) ?? []), credit])
+    }
+  }
+  return credits
 }
 
 async function clientNames(db: SupabaseClient, row: Row) {

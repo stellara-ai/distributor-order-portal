@@ -1,4 +1,5 @@
-import { type CreditableInvoice, type CreditLineInput, type CreditMemo, lineCredit, planCreditMemo } from '@core/creditMemos'
+import { type CreditableInvoice, type CreditLineInput, type CreditMemo, creditReasons, lineCredit, planCreditMemo } from '@core/creditMemos'
+import type { StatementCredit } from '@core/statements'
 import { lineAmount } from '@core/money'
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
@@ -309,6 +310,13 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
     return { memoId: memo.id, number: memo.number, totalCents: memo.totalCents, returnedCents }
   }
 
+  /** An invoice's memos in force, oldest first, as a statement lists them under it. */
+  function creditsOf(invoiceId: string): StatementCredit[] {
+    return memos
+      .filter((memo) => memo.invoiceId === invoiceId && memo.status === 'issued')
+      .map((memo) => ({ number: memo.number, date: memo.issuedAt.slice(0, 10), cents: memo.totalCents, reasons: creditReasons.filter((reason) => memo.lines.some((item) => item.reason === reason)) }))
+  }
+
   function voidCreditMemo(memoId: string, reason: string) {
     const memo = memos.find((item) => item.id === memoId)
     if (!memo) throw new RefusedError('not_allowed')
@@ -317,5 +325,5 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
     return { memoId, number: memo.number, voided: true }
   }
 
-  return { of, owed, find, recordPayment, reversePayment, reverseApplication, applyCredit, previewOpening, setOpening, openingBalance, creditable, issueCreditMemo, voidCreditMemo }
+  return { of, owed, find, recordPayment, reversePayment, reverseApplication, applyCredit, previewOpening, setOpening, openingBalance, creditable, issueCreditMemo, voidCreditMemo, creditsOf }
 }

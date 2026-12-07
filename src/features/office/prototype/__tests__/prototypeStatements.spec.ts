@@ -50,6 +50,21 @@ describe('the demo statements', () => {
     expect(statements.prepare({ clientId: 'Lemon', clientName: 'Lemon', locationId: 'l9', requestId: 'r4' })).toEqual({ statementId: null })
   })
 
+  it('lists each credit memo in force under its invoice, frozen as it stood when prepared', () => {
+    let memos = [{ number: 'CM-1', date: '2026-12-02', cents: 1500, reasons: ['short' as const] }]
+    const ledger = {
+      owed: () => ({ invoices: [{ ...invoice('1001', 3500), totalCents: 5000 }], creditCents: 0, methods: [] }),
+      find: () => [],
+      openingBalance: () => ({ asOf: '2026-12-01' }),
+      creditsOf: (id: string) => (id === '1001' ? memos : []),
+    }
+    const statements = createPrototypeStatements('2026-12-07', ledger, () => [])
+    const prepared = statements.prepare({ clientId: 'Lemon', clientName: 'Lemon', requestId: 'r1' })
+    memos = []
+    const [line] = statements.get(prepared.statementId as string).sections[0]!.lines
+    expect(line).toMatchObject({ totalCents: 5000, owedCents: 3500, credits: [{ number: 'CM-1', cents: 1500, reasons: ['short'] }] })
+  })
+
   it('prepares none when nothing is owed', () => {
     expect(setUp([]).prepare({ clientId: 'Lemon', clientName: 'Lemon', requestId: 'r1' })).toEqual({ statementId: null })
   })

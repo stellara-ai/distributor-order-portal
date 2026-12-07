@@ -803,6 +803,7 @@
       "pdf": "Statement PDF",
       "sheet": "Spreadsheet",
       "ofTotal": "of {amount}",
+      "creditMemo": "Credit memo {number}",
       "payments": "Payments for it",
       "noPayments": "No payment yet.",
       "prepareFirst": "Prepare it again first",

@@ -20,7 +20,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 
 ## What follows
 
-- The invoice's balance, the customer's balance and the next statement show the memo.
+- The invoice's balance, the customer's balance and the next statement show the memo. A statement lists it as its own row under the invoice, its amount taken off; in the spreadsheet it is a row typed "Credit memo".
 - Two minutes later, the customer's billing contacts who get receipts are emailed the memo with its lines (when the customer gets receipts). Voided within those two minutes, nothing is sent; voided later, a short notice follows.
 - The audit log records it.
 

@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
+import type { CreditReason } from '@core/creditMemos'
 import { statementNumber } from '@core/statements'
 
 import AppIcon from '@/shared/AppIcon.vue'
@@ -25,6 +26,13 @@ const sep = computed(() => t('order.summary.separator'))
 const sends = computed(() => [...props.statement.sends].sort((a, b) => b.round - a.round || a.to.localeCompare(b.to)))
 const sendWord = (status: StatementDetail['sends'][number]['status']) =>
   status === 'sent' ? t('office.statement.stage.sent') : status === 'failed' ? t('office.statement.stage.failed') : t('office.statement.sending')
+const reasonWords: Record<CreditReason, () => string> = {
+  short: () => t('office.credit.reason.short'),
+  damaged: () => t('office.credit.reason.damaged'),
+  refused: () => t('office.credit.reason.refused'),
+  price: () => t('office.credit.reason.price'),
+}
+const reasonsOf = (reasons: readonly CreditReason[]) => reasons.map((reason) => reasonWords[reason]()).join(', ')
 const fileRow = 'pressable flex min-h-12 items-center gap-3 px-3 text-left font-semibold text-brand-text hover:bg-well active:bg-tap'
 </script>
 
@@ -71,17 +79,24 @@ const fileRow = 'pressable flex min-h-12 items-center gap-3 px-3 text-left font-
       <span class="tabular shrink-0 font-semibold">{{ format.money(section.owedCents) }}</span>
     </h2>
     <ul class="ui-card divide-y divide-line overflow-hidden rounded-lg">
-      <li v-for="line in section.lines" :key="line.invoiceId" class="flex min-h-14 items-center gap-3 px-3 py-2">
-        <span class="min-w-0 flex-1">
-          <span class="block font-semibold">{{ t('office.invoiceShort', { number: line.number }) }}</span>
-          <span class="block text-sm text-muted">{{ format.dayOfMonth(line.date) }}{{ sep }}{{ t('office.payment.due', { date: format.dayOfMonth(line.dueOn) }) }}</span>
-        </span>
-        <span class="flex shrink-0 flex-col items-end">
-          <span class="tabular font-semibold">{{ format.money(line.owedCents) }}</span>
-          <span v-if="line.daysOverdue > 0" class="text-sm font-semibold text-problem">{{ t('office.payment.daysOverdue', { n: line.daysOverdue }, line.daysOverdue) }}</span>
-          <span v-else-if="line.paidCents > 0" class="tabular text-sm text-muted">{{ t('office.statement.ofTotal', { amount: format.money(line.totalCents) }) }}</span>
-        </span>
-      </li>
+      <template v-for="line in section.lines" :key="line.invoiceId">
+        <li class="flex min-h-14 items-center gap-3 px-3 py-2">
+          <span class="min-w-0 flex-1">
+            <span class="block font-semibold">{{ t('office.invoiceShort', { number: line.number }) }}</span>
+            <span class="block text-sm text-muted">{{ format.dayOfMonth(line.date) }}{{ sep }}{{ t('office.payment.due', { date: format.dayOfMonth(line.dueOn) }) }}</span>
+          </span>
+          <span class="flex shrink-0 flex-col items-end">
+            <span class="tabular font-semibold">{{ format.money(line.owedCents) }}</span>
+            <span v-if="line.daysOverdue > 0" class="text-sm font-semibold text-problem">{{ t('office.payment.daysOverdue', { n: line.daysOverdue }, line.daysOverdue) }}</span>
+            <span v-else-if="line.paidCents > 0 || line.credits" class="tabular text-sm text-muted">{{ t('office.statement.ofTotal', { amount: format.money(line.totalCents) }) }}</span>
+          </span>
+        </li>
+        <!-- Each credit memo under its invoice, as the PDF lists it: what it took off the total. -->
+        <li v-for="credit in line.credits ?? []" :key="credit.number" class="flex min-h-12 items-center gap-3 py-2 pr-3 pl-6 text-sm text-muted">
+          <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ t('office.statement.creditMemo', { number: credit.number }) }}{{ sep }}{{ format.dayOfMonth(credit.date) }}{{ sep }}{{ reasonsOf(credit.reasons) }}</span>
+          <span class="tabular shrink-0">{{ format.money(-credit.cents) }}</span>
+        </li>
+      </template>
     </ul>
   </section>
 

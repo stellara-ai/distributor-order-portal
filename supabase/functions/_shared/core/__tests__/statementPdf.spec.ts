@@ -72,4 +72,22 @@ describe('the statement PDF', () => {
     const bytes = await drawStatement(statement(lines, { language: 'es', client: 'Grupo de Hospitales del Sur de la Florida, Cuentas por Pagar' }), new Map())
     expect((await PDFDocument.load(bytes)).getTitle()).toBe('Estado de cuenta S-1042')
   })
+
+  it('lists each credit memo under its invoice, in English and Spanish, onto more pages when they run long', async () => {
+    const credited = (n: number): StatementLine => ({
+      ...line(n, 'Hialeah', 81600),
+      totalCents: 120000,
+      credits: [
+        { number: `CM-${n}`, date: '2026-10-03', cents: 38400, reasons: ['short', 'damaged', 'refused', 'price'] },
+        { number: `CM-${n + 1000}`, date: '2026-10-04', cents: 100, reasons: ['price'] },
+      ],
+    })
+    for (const language of ['en', 'es'] as const) {
+      const one = await PDFDocument.load(await drawStatement(statement([credited(1)], { language }), new Map()))
+      expect(one.getPageCount()).toBe(2)
+    }
+    const fewRows = await PDFDocument.load(await drawStatement(statement(Array.from({ length: 40 }, (_, index) => line(index + 1, 'Hialeah', 100))), new Map()))
+    const memoRows = await PDFDocument.load(await drawStatement(statement(Array.from({ length: 40 }, (_, index) => credited(index + 1))), new Map()))
+    expect(memoRows.getPageCount()).toBeGreaterThan(fewRows.getPageCount())
+  })
 })

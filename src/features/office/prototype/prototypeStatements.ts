@@ -1,7 +1,7 @@
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
 import type { OwedInvoiceLine } from '@core/payments'
-import { type StatementLine, statementSections, statementTotals } from '@core/statements'
+import { type StatementCredit, type StatementLine, statementSections, statementTotals } from '@core/statements'
 
 import type { ClientOwed, PaymentRecord, PreparedStatement, StatementDetail, StatementRecord, StatementStatus } from '../model/payments'
 
@@ -32,25 +32,35 @@ interface DemoStatement {
  */
 export function createPrototypeStatements(
   today: IsoDate,
-  ledger: { owed: (clientId: string) => ClientOwed; find: (filter: { statementId: string }) => PaymentRecord[]; openingBalance: () => unknown },
+  ledger: {
+    owed: (clientId: string) => ClientOwed
+    find: (filter: { statementId: string }) => PaymentRecord[]
+    openingBalance: () => unknown
+    /** An invoice's credit memos in force, oldest first. */
+    creditsOf?: (invoiceId: string) => StatementCredit[]
+  },
   recipientsOf: (clientId: string) => string[],
 ) {
   const statements: DemoStatement[] = []
   let number = 1000
 
-  const lineOf = (invoice: OwedInvoiceLine): StatementLine => ({
-    invoiceId: invoice.id,
-    number: invoice.number,
-    date: invoice.date,
-    dueOn: invoice.dueOn,
-    locationId: invoice.locationId,
-    locationName: invoice.locationName,
-    totalCents: invoice.totalCents,
-    paidCents: invoice.paidCents,
-    owedCents: invoice.owedCents,
-    daysOverdue: invoice.daysOverdue,
-    revision: 1,
-  })
+  const lineOf = (invoice: OwedInvoiceLine): StatementLine => {
+    const credits = ledger.creditsOf?.(invoice.id) ?? []
+    return {
+      invoiceId: invoice.id,
+      number: invoice.number,
+      date: invoice.date,
+      dueOn: invoice.dueOn,
+      locationId: invoice.locationId,
+      locationName: invoice.locationName,
+      totalCents: invoice.totalCents,
+      paidCents: invoice.paidCents,
+      owedCents: invoice.owedCents,
+      daysOverdue: invoice.daysOverdue,
+      revision: 1,
+      ...(credits.length > 0 ? { credits } : {}),
+    }
+  }
 
   function recordOf(statement: DemoStatement): StatementRecord {
     const totals = statementTotals(statementSections(statement.lines), statement.creditCents)

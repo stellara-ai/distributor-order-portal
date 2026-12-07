@@ -6,10 +6,23 @@
  */
 import * as z from 'zod'
 
+import type { CreditReason } from './creditMemos.ts'
 import type { Cents } from './money.ts'
 import { oldestFirst, statementAttachments, statementCopies, type StatementCopies, statementGroupings, statementIncludes, statementSendings, usualStatementCopies } from './payments.ts'
 
-/** One invoice on a statement, as it stood when the statement was prepared. */
+/** A credit memo on a statement's invoice, as it stood when the statement was prepared (a memo voided since stays). */
+export interface StatementCredit {
+  number: string
+  date: string
+  cents: Cents
+  /** Each reason its lines give, once, in the memo's order. */
+  reasons: CreditReason[]
+}
+
+/**
+ * One invoice on a statement, as it stood when the statement was prepared. Its total, less its
+ * credit memos, less what was paid, is what it owes.
+ */
 export interface StatementLine {
   invoiceId: string
   number: string
@@ -22,6 +35,8 @@ export interface StatementLine {
   owedCents: Cents
   daysOverdue: number
   revision: number
+  /** Its credit memos, oldest first, each listed under it. */
+  credits?: StatementCredit[]
 }
 
 /** A location's part of a statement. */
@@ -89,16 +104,33 @@ export interface StatementHeadings {
   paid: string
   owed: string
   overdue: string
+  /** The column naming each row's type, and the type of an invoice's row. */
+  type: string
+  invoice: string
+  /** The column giving a credit memo's reasons. */
+  reason: string
+  /** The row type of a credit memo's row: "Credit memo". */
+  creditMemo: string
+  /** Each reason, as the row says it. */
+  reasons: Record<CreditReason, string>
 }
 
-const cell = (value: string): string => (/[",\n\r]/.test(value) || /^[=+\-@]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value)
+/** Quoted where it holds a comma, quote or line break, or would start a formula (a negative amount is a number, left as it is). */
+const cell = (value: string): string => (/[",\n\r]/.test(value) || (/^[=+\-@]/.test(value) && !/^-\d+\.\d{2}$/.test(value)) ? `"${value.replace(/"/g, '""')}"` : value)
 const dollars = (cents: Cents): string => (cents / 100).toFixed(2)
 
-/** The spreadsheet beside the PDF: one row per invoice, in the summary's order, as the office's export writes it. */
+/**
+ * The spreadsheet beside the PDF: one row per invoice, in the summary's order, as the office's export
+ * writes it, each credit memo a row of its own under its invoice, typed "Credit memo", its amount
+ * negative in the Total column, so each invoice's rows add up to what it owes.
+ */
 export function statementCsv(sections: readonly StatementSection[], words: StatementHeadings): string {
-  const head = [words.location, words.number, words.date, words.due, words.total, words.paid, words.owed, words.overdue]
+  const head = [words.location, words.type, words.number, words.date, words.due, words.total, words.paid, words.owed, words.overdue, words.reason]
   const rows = sections.flatMap((section) =>
-    section.lines.map((line) => [section.locationName, line.number, line.date, line.dueOn, dollars(line.totalCents), dollars(line.paidCents), dollars(line.owedCents), String(line.daysOverdue)]),
+    section.lines.flatMap((line) => [
+      [section.locationName, words.invoice, line.number, line.date, line.dueOn, dollars(line.totalCents), dollars(line.paidCents), dollars(line.owedCents), String(line.daysOverdue), ''],
+      ...(line.credits ?? []).map((credit) => [section.locationName, words.creditMemo, credit.number, credit.date, '', dollars(-credit.cents), '', '', '', credit.reasons.map((reason) => words.reasons[reason]).join(', ')]),
+    ]),
   )
   return `﻿${[head, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`
 }
@@ -198,8 +230,36 @@ export interface StatementDetail extends StatementRecord {
 
 /** The spreadsheet's column names, in the statement's language. */
 export const statementHeadings: Record<'en' | 'es', StatementHeadings> = {
-  en: { location: 'Location', number: 'Invoice', date: 'Date', due: 'Due', total: 'Total', paid: 'Paid', owed: 'Owed', overdue: 'Days overdue' },
-  es: { location: 'Local', number: 'Factura', date: 'Fecha', due: 'Vence', total: 'Total', paid: 'Pagado', owed: 'Debe', overdue: 'Días vencida' },
+  en: {
+    location: 'Location',
+    type: 'Type',
+    invoice: 'Invoice',
+    number: 'Number',
+    date: 'Date',
+    due: 'Due',
+    total: 'Total',
+    paid: 'Paid',
+    owed: 'Owed',
+    overdue: 'Days overdue',
+    reason: 'Reason',
+    creditMemo: 'Credit memo',
+    reasons: { short: 'Short', damaged: 'Damaged', refused: 'Refused', price: 'Price corrected' },
+  },
+  es: {
+    location: 'Local',
+    type: 'Tipo',
+    invoice: 'Factura',
+    number: 'Número',
+    date: 'Fecha',
+    due: 'Vence',
+    total: 'Total',
+    paid: 'Pagado',
+    owed: 'Debe',
+    overdue: 'Días vencida',
+    reason: 'Motivo',
+    creditMemo: 'Nota de crédito',
+    reasons: { short: 'Faltante', damaged: 'Dañado', refused: 'Rechazado', price: 'Precio corregido' },
+  },
 }
 
 /** Past this size the PDF goes as a link: Votel's limit is not measured yet (spec section 8). */

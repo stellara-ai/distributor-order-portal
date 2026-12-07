@@ -1,6 +1,7 @@
 /**
  * The statement's PDF (payments-spec.md, section 8): a summary (the business, the client, the
- * statement's number and day, its terms, each location with its invoices and subtotal, what is owed,
+ * statement's number and day, its terms, each location with its invoices (each credit memo a row under
+ * its invoice, taken off its total) and subtotal, what is owed,
  * the credit, what is due, how to pay), then for each location a divider page and each invoice as it
  * was issued, unchanged, in the summary's order. Only the pages the statement adds carry its number
  * and page numbers. Words in the client's document language. Only draws and joins: the caller
@@ -53,6 +54,8 @@ const words = {
     voided: 'Voided since the last statement',
     replacedBy: (number: string) => `replaced by ${number}`,
     notReplaced: 'not replaced',
+    creditMemo: (number: string) => `Credit memo ${number}`,
+    reasons: { short: 'Short', damaged: 'Damaged', refused: 'Refused', price: 'Price corrected' },
     pay: (business: string) => `Please pay by check to ${business}.`,
     invoices: (count: number) => (count === 1 ? '1 invoice' : `${count} invoices`),
     page: (number: number, count: number) => `Page ${number} of ${count}`,
@@ -70,7 +73,7 @@ const words = {
     total: 'Total',
     paid: 'Pagado',
     owed: 'Debe',
-    late: 'Días vencida',
+    late: 'Atraso',
     subtotal: 'Subtotal',
     owedAll: 'Total adeudado',
     overdue: 'Vencido',
@@ -79,6 +82,8 @@ const words = {
     voided: 'Anuladas desde el último estado de cuenta',
     replacedBy: (number: string) => `reemplazada por ${number}`,
     notReplaced: 'sin reemplazo',
+    creditMemo: (number: string) => `Nota de crédito ${number}`,
+    reasons: { short: 'Faltante', damaged: 'Dañado', refused: 'Rechazado', price: 'Precio corregido' },
     pay: (business: string) => `Por favor pague con cheque a nombre de ${business}.`,
     invoices: (count: number) => (count === 1 ? '1 factura' : `${count} facturas`),
     page: (number: number, count: number) => `Página ${number} de ${count}`,
@@ -229,6 +234,19 @@ function drawSummary(pen: Pen, statement: StatementDocument) {
       text(pen, money(line.owedCents), COLUMNS.owed, { right: true, bold: true })
       text(pen, late ? String(line.daysOverdue) : '', COLUMNS.late, { right: true, color: RED })
       pen.y -= ROW
+      // Each credit memo under its invoice, its amount taken off the total, so the row adds up to what is owed.
+      for (const credit of line.credits ?? []) {
+        room(pen, ROW, () => {
+          text(pen, fitted(pen, section.locationName, 9, true, PAGE.width - 2 * MARGIN, 1)[0] ?? '', MARGIN, { bold: true })
+          pen.y -= 14
+          tableHead(pen, said)
+        })
+        text(pen, fitted(pen, said.creditMemo(credit.number), 9, false, COLUMNS.date - COLUMNS.invoice - 2, 1)[0] ?? '', COLUMNS.invoice + 4, { color: GREY })
+        text(pen, day(credit.date, said.locale), COLUMNS.date, { color: GREY })
+        text(pen, fitted(pen, credit.reasons.map((reason) => said.reasons[reason]).join(', '), 9, false, COLUMNS.total - 60 - COLUMNS.due, 1)[0] ?? '', COLUMNS.due, { color: GREY })
+        text(pen, money(-credit.cents), COLUMNS.total, { right: true, color: GREY })
+        pen.y -= ROW
+      }
     }
     pen.page.drawLine({ start: { x: COLUMNS.total - 60, y: pen.y + ROW - 4 }, end: { x: right, y: pen.y + ROW - 4 }, thickness: 0.5, color: RULE })
     text(pen, said.subtotal, COLUMNS.paid, { right: true, bold: true })

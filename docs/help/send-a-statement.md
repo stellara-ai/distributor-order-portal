@@ -2,7 +2,7 @@
 
 ## What it does
 
-Asks a client for what it owes. A statement lists every invoice the client still owes as of a day, grouped by location, oldest first, with what each owes; takes off the client's credit; and says what is due and how to pay. It goes by email to the client's billing contacts as one PDF (the summary, then each location's invoices as issued) and, when the business sends it, a spreadsheet with one row per invoice. Statements are numbered S-1001, S-1002 and so on.
+Asks a client for what it owes. A statement lists every invoice the client still owes as of a day, grouped by location, oldest first, with what each owes; takes off the client's credit; and says what is due and how to pay. It goes by email to the client's billing contacts as one PDF (the summary, then each location's invoices as issued) and, when the business sends it, a spreadsheet with one row per invoice and one per credit memo. Statements are numbered S-1001, S-1002 and so on.
 
 The office prepares one at any time. On the statement day the app prepares one for every client that has a billing contact and owes something, at 6:00 where the business is; it then waits for review, or sends them by itself, as the business chose under **Business → Payments**.
 
@@ -17,6 +17,7 @@ Whoever keeps payments (`payments.manage`): by default **Administrator** and **B
 - A statement is the client's (all its locations) or one location's, never invoices picked one by one. When a client owes at more than one location, **Prepare statement** asks which; **Prepare again** keeps the same choice. The client's credit is not taken off a location's statement.
 - The business may list every invoice still owed (the usual), or only those dated in the month before.
 - Invoices voided since the last statement are listed with what replaced each, so none goes missing unexplained.
+- Each credit memo on a listed invoice is its own row under that invoice, its amount taken off: "Credit memo CM-1 · Nov 22 · Short · −$384.00". The invoice's total, less its memos, less what was paid, is what it owes. A memo voided before the statement was prepared is left out; a memo on an invoice already paid off is not listed, its money is in the client's credit.
 - A draft may be dropped with a reason. A sent statement never changes; it can be **sent again**, to the same contacts or other addresses.
 - Each address is emailed once per send, whatever is retried. If an address fails, the statement stays a draft with the failure shown; **Try again** sends only to the addresses that failed.
 - The PDF is attached when it is under 10 MB; larger, the email carries a link to it that opens for about three months. The spreadsheet is always a link.
@@ -82,7 +83,7 @@ Whoever keeps payments (`payments.manage`): by default **Administrator** and **B
 
 ### `get_statement` (read)
 
-- **Told to the model:** "Gives one statement: its invoices by location with what each owed when prepared, the totals, links to its PDF and spreadsheet that open for an hour, each address it was sent to, and the payments recorded against it. Amounts are in cents; do not compute them yourself."
+- **Told to the model:** "Gives one statement: its invoices by location with what each owed when prepared and the credit memos on each, the totals, links to its PDF and spreadsheet that open for an hour, each address it was sent to, and the payments recorded against it. Amounts are in cents; do not compute them yourself."
 - **Input:** `{ statementId }`.
 - **Permission:** `office.open`.
 - **Use case:** `getStatement` (function `payments`).

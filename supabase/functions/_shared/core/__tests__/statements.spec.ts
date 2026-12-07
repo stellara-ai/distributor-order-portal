@@ -9,6 +9,7 @@ import {
   statementNumber,
   statementSections,
   statementSettingsOf,
+  statementHeadings,
   statementTotals,
   type StatementLine,
 } from '../statements.ts'
@@ -65,16 +66,35 @@ describe('naming a statement', () => {
 })
 
 describe('the spreadsheet', () => {
-  const words = { location: 'Location', number: 'Invoice', date: 'Date', due: 'Due', total: 'Total', paid: 'Paid', owed: 'Owed', overdue: 'Days overdue' }
+  const words = statementHeadings.en
 
   it('has one row per invoice in the summary order, amounts in dollars', () => {
     const csv = statementCsv(statementSections([line(2, 'Palmetto', '2026-10-01', 2500, 40), line(1, 'Hialeah', '2026-10-01', 10000, 0)]), words)
     expect(csv.split('\r\n')).toEqual([
-      '﻿Location,Invoice,Date,Due,Total,Paid,Owed,Days overdue',
-      'Hialeah,1001,2026-10-01,2026-10-01,100.00,0.00,100.00,0',
-      'Palmetto,1002,2026-10-01,2026-10-01,25.00,0.00,25.00,40',
+      '﻿Location,Type,Number,Date,Due,Total,Paid,Owed,Days overdue,Reason',
+      'Hialeah,Invoice,1001,2026-10-01,2026-10-01,100.00,0.00,100.00,0,',
+      'Palmetto,Invoice,1002,2026-10-01,2026-10-01,25.00,0.00,25.00,40,',
       '',
     ])
+  })
+
+  it('puts each credit memo under its invoice, negative, so the rows add up to what it owes', () => {
+    const credited: StatementLine = {
+      ...line(1, 'Hialeah', '2026-10-01', 61400),
+      totalCents: 120000,
+      paidCents: 20000,
+      credits: [
+        { number: 'CM-1', date: '2026-10-03', cents: 38400, reasons: ['short'] },
+        { number: 'CM-2', date: '2026-10-05', cents: 200, reasons: ['damaged', 'price'] },
+      ],
+    }
+    const rows = statementCsv(statementSections([credited]), words).split('\r\n')
+    expect(rows.slice(1, 4)).toEqual([
+      'Hialeah,Invoice,1001,2026-10-01,2026-10-01,1200.00,200.00,614.00,0,',
+      'Hialeah,Credit memo,CM-1,2026-10-03,,-384.00,,,,Short',
+      'Hialeah,Credit memo,CM-2,2026-10-05,,-2.00,,,,"Damaged, Price corrected"',
+    ])
+    expect(statementCsv(statementSections([credited]), statementHeadings.es)).toContain('Hialeah,Nota de crédito,CM-1,2026-10-03,,-384.00,,,,Faltante')
   })
 
   it('never lets a name run as a formula', () => {
