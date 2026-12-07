@@ -21,7 +21,7 @@ import { useTermsWord } from './termsWord'
  * due dates of invoices still owed and so asks first, and the methods offered when a payment is
  * recorded, at least one; whether billing contacts get a receipt; the opening balance, set once on a page of its own. Then the statements' settings.
  */
-const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>>; /** The office's people, who may be sent statement copies. */ people: { id: string; name: string }[]; /** The opening balance once set; null before; absent while read. */ opening?: { asOf: string } | null }>()
+const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>>; /** The office's people, who may be sent statement copies. */ people: { id: string; name: string }[]; /** The opening balance once set; null before; absent while read. */ opening?: { asOf: string } | null; /** Whether this person holds Payments, which the opening balance's page asks. */ mayOpening: boolean }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
 const { t } = useI18n()
 const methodWord = useMethodWords()
@@ -64,10 +64,11 @@ function flip(method: PaymentMethod) {
     </SettingRow>
     <SettingSwitchRow :label="t('businessSettings.payments.receipts')" :hint="t('businessSettings.payments.receiptsHint')" :on="receipts" :saved="saved === 'payments.receipts'" :error="errors['payments.receipts']" @flip="emit('save', [{ key: 'payments.receipts', value: !receipts }])" />
     <SettingRow :label="t('businessSettings.payments.opening')" :hint="t('businessSettings.payments.openingHint')">
-      <RouterLink :to="{ name: 'office-opening-balance' }" class="raised pressable flex min-h-12 items-center justify-between gap-2 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap">
+      <RouterLink v-if="mayOpening" :to="{ name: 'office-opening-balance' }" class="raised pressable flex min-h-12 items-center justify-between gap-2 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap">
         <span>{{ opening ? t('businessSettings.payments.openingSet', { date: format.day(opening.asOf) }) : t('businessSettings.payments.openingGo') }}</span>
         <AppIcon name="chevron-right" :size="20" class="text-muted" />
       </RouterLink>
+      <p v-else class="text-sm text-muted">{{ t('businessSettings.payments.openingNeeds') }}</p>
     </SettingRow>
   </div>
   <StatementSettings :get="get" :saved="saved" :errors="errors" :people="people" @save="emit('save', $event)" />

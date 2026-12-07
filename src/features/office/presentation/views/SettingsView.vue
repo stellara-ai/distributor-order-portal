@@ -99,7 +99,8 @@ const current = computed<SectionId | undefined>(() => {
   return next && built.value.includes(next) ? next : built.value[0]
 })
 /** Under Payments: whether the opening balance is set, and as of when. */
-const opening = useOpeningBalanceQuery(computed(() => current.value === 'payments'))
+const mayOpening = computed(() => (office.data.value?.permissions ?? []).includes('payments.manage'))
+const opening = useOpeningBalanceQuery(computed(() => current.value === 'payments' && mayOpening.value))
 
 const items = computed(() =>
   built.value.map((id) => ({
@@ -185,7 +186,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <BrandPane v-else-if="current === 'brand'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <OrderSettings v-else-if="current === 'orders'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
-              <PaymentSettings v-else-if="current === 'payments'" :get="get" :saved="saved" :errors="errors" :people="officePeople" :opening="opening.data.value" @save="save" />
+              <PaymentSettings v-else-if="current === 'payments'" :get="get" :saved="saved" :errors="errors" :people="officePeople" :opening="opening.data.value" :may-opening="mayOpening" @save="save" />
               <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <UsersPane v-else-if="current === 'users'" />
               <RolesPane v-else-if="current === 'roles'" />

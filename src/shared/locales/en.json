@@ -1855,6 +1855,7 @@
       "openingHint": "Invoices from before the app, marked paid once.",
       "openingSet": "Set as of {date}",
       "openingGo": "Set it",
+      "openingNeeds": "Needs Payments in your role",
       "receipts": "Receipts",
       "receiptsHint": "Email billing contacts a receipt when a payment is recorded."
     },

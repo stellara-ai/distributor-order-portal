@@ -1855,6 +1855,7 @@
       "openingHint": "Facturas de antes de la app, marcadas pagadas una vez.",
       "openingSet": "Fijado al {date}",
       "openingGo": "Fijar",
+      "openingNeeds": "Requiere Pagos en su rol",
       "receipts": "Recibos",
       "receiptsHint": "Enviar un recibo a los contactos de facturación al registrar un pago."
     },
