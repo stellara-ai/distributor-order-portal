@@ -15,6 +15,8 @@ export type CreditReason = (typeof creditReasons)[number]
 /** An invoice line as a memo sees it: what was invoiced, and what memos issued before took off. */
 export interface CreditableLine {
   itemId: string
+  /** The order line it bills: its product, else the order's own line (a request). */
+  lineOf?: string
   description: string
   unit: string
   quantity: Thousandths
@@ -28,6 +30,7 @@ export interface CreditableLine {
 
 export interface CreditMemoLine {
   itemId: string
+  lineOf?: string
   description: string
   unit: string
   quantity: Thousandths

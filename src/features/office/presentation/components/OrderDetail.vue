@@ -57,6 +57,8 @@ const props = defineProps<{
   place?: { at: number; total: number }
   /** Its tools (the day, the call, its last action) are in the phone's bottom toolbar, not on the order. */
   toolsInBar?: boolean
+  /** What credit memos took off each line, by its id ("8 credited · CM-1"). */
+  credits?: Record<string, string>
 }>()
 const emit = defineEmits<{ move: [day: IsoDate]; cancel: []; correct: []; handled: [] }>()
 
@@ -178,6 +180,7 @@ function rowKey(row: EditorLine): string {
       -->
       <li v-for="row in rows" :key="rowKey(row)" class="border-b border-line last:border-b-0">
         <DetailLine :row="row" :columns="columns" :photo="photos ? (row.target.kind === 'product' ? (photos[row.target.productId] ?? '') : '') : undefined" @open="editor?.open(row)" />
+        <p v-if="credits?.[row.id]" class="pb-2 text-right text-sm font-semibold text-brand-text">{{ credits[row.id] }}</p>
       </li>
     </ul>
 

@@ -17,7 +17,7 @@ export interface DemoInvoice {
   locationName: string
   totalCents: number
   /** Its lines as invoiced, for credit memos. */
-  lines?: { itemId: string; description: string; unit: string; quantity: number; unitPriceCents: number }[]
+  lines?: { itemId: string; lineOf?: string; description: string; unit: string; quantity: number; unitPriceCents: number }[]
   /** Its order was delivered: only then may it be credited. */
   delivered?: boolean
 }
@@ -84,7 +84,8 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
       .map((row) => payments.find((payment) => payment.id === row.paymentId)?.receivedOn ?? '')
       .sort()
       .at(-1)
-    return { invoiceId: id, clientId, status, totalCents, paidCents, owedCents, dueOn: due, daysOverdue: late, ...(last ? { lastPaidOn: last } : {}) }
+    const credited = creditedOn(id)
+    return { invoiceId: id, clientId, status, totalCents, ...(credited > 0 ? { creditedCents: credited } : {}), paidCents, owedCents, dueOn: due, daysOverdue: late, ...(last ? { lastPaidOn: last } : {}) }
   }
 
   function owed(clientId: string): ClientOwed {
@@ -283,7 +284,7 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
       ...(note.trim() ? { memo: note.trim() } : {}),
       lines: lines.map((asked) => {
         const line = invoice.lines.find((item) => item.itemId === asked.itemId)!
-        return { itemId: asked.itemId, description: line.description, unit: line.unit, quantity: asked.quantity, reason: asked.reason, amountCents: lineCredit(line, asked) }
+        return { itemId: asked.itemId, ...(line.lineOf ? { lineOf: line.lineOf } : {}), description: line.description, unit: line.unit, quantity: asked.quantity, reason: asked.reason, amountCents: lineCredit(line, asked) }
       }),
     }
     memos.push(memo)

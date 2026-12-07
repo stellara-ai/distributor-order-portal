@@ -56,6 +56,7 @@ const creditableAnswer = z.object({
   lines: z.array(
     z.object({
       itemId: z.string(),
+      lineOf: z.string().optional(),
       description: z.string(),
       unit: z.string(),
       quantity: z.number(),
@@ -76,13 +77,13 @@ const creditableAnswer = z.object({
       memo: z.string().optional(),
       voidReason: z.string().optional(),
       voidedAt: z.string().optional(),
-      lines: z.array(z.object({ itemId: z.string(), description: z.string(), unit: z.string(), quantity: z.number(), reason: z.enum(creditReasons), amountCents: z.number() })),
+      lines: z.array(z.object({ itemId: z.string(), lineOf: z.string().optional(), description: z.string(), unit: z.string(), quantity: z.number(), reason: z.enum(creditReasons), amountCents: z.number() })),
     }),
   ),
 })
 const issuedMemoAnswer = z.object({ memoId: z.string(), number: z.string(), totalCents: z.number(), returnedCents: z.number() })
 const voidedMemoAnswer = z.object({ memoId: z.string(), number: z.string(), voided: z.boolean() })
-const balanceColumns = 'order_id, id, client_id, status, total_cents, paid_cents, owed_cents, due_on, days_overdue, last_paid_on'
+const balanceColumns = 'order_id, id, client_id, status, total_cents, credited_cents, paid_cents, owed_cents, due_on, days_overdue, last_paid_on'
 const balanceRows = z.array(
   z.object({
     order_id: z.string(),
@@ -90,6 +91,7 @@ const balanceRows = z.array(
     client_id: z.string(),
     status: z.enum(['unpaid', 'partly_paid', 'paid']),
     total_cents: z.number(),
+    credited_cents: z.number(),
     paid_cents: z.number(),
     owed_cents: z.number(),
     due_on: z.string(),
@@ -304,6 +306,7 @@ function paymentOf(row: z.infer<typeof balanceRows>[number]): InvoicePayment {
     clientId: row.client_id,
     status: row.status,
     totalCents: row.total_cents,
+    ...(row.credited_cents > 0 ? { creditedCents: row.credited_cents } : {}),
     paidCents: row.paid_cents,
     owedCents: row.owed_cents,
     dueOn: row.due_on,

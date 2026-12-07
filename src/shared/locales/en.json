@@ -894,7 +894,13 @@
         "other": "Other"
       },
       "issued": "{number} issued.",
-      "issuedCredit": "{number} issued. {amount} is now the customer's credit."
+      "issuedCredit": "{number} issued. {amount} is now the customer's credit.",
+      "netOf": "{invoiced} invoiced · {credited} credited",
+      "lineCredited": "{quantity} credited · {number}",
+      "lineCreditedPrice": "{amount} credited · {number}",
+      "memoLine": "{quantity} × {unit}, {name} ({reason})",
+      "memoLineNoUnit": "{quantity} × {name} ({reason})",
+      "noteSaid": "Note: {note}"
     }
   },
   "prototype": {

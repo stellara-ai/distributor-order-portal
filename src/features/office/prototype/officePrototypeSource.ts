@@ -123,7 +123,7 @@ export function createOfficePrototypeSource(
       totalCents: summarizeSentOrder(order).total,
       lines: order.lines
         .filter((line): line is typeof line & { unitPrice: number } => line.unitPrice !== null && line.quantity > 0)
-        .map((line) => ({ itemId: `${order.reference}:${line.productId}`, description: line.name.en, unit: line.unit.en, quantity: line.quantity, unitPriceCents: line.unitPrice })),
+        .map((line) => ({ itemId: `${order.reference}:${line.productId}`, lineOf: line.productId, description: line.name.en, unit: line.unit.en, quantity: line.quantity, unitPriceCents: line.unitPrice })),
       delivered: order.status === 'delivered',
     }
   }

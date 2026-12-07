@@ -894,7 +894,13 @@
         "other": "Otro"
       },
       "issued": "{number} emitida.",
-      "issuedCredit": "{number} emitida. {amount} queda como saldo a favor."
+      "issuedCredit": "{number} emitida. {amount} queda como saldo a favor.",
+      "netOf": "{invoiced} facturado · {credited} acreditado",
+      "lineCredited": "{quantity} acreditado · {number}",
+      "lineCreditedPrice": "{amount} acreditado · {number}",
+      "memoLine": "{quantity} × {unit}, {name} ({reason})",
+      "memoLineNoUnit": "{quantity} × {name} ({reason})",
+      "noteSaid": "Nota: {note}"
     }
   },
   "prototype": {

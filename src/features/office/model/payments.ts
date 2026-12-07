@@ -31,6 +31,8 @@ export interface InvoicePayment {
   clientId: string
   status: InvoicePaymentStatus
   totalCents: Cents
+  /** What credit memos in force took off it; absent when none. */
+  creditedCents?: Cents
   paidCents: Cents
   owedCents: Cents
   dueOn: string

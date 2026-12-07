@@ -15,7 +15,16 @@ import { rowsOf, savedBy } from './orderTables.ts'
 const officeRows = z.array(z.object({ business_id: z.string() }))
 const invoiceRow = z.object({ id: z.string(), number: z.string(), status: z.string(), order_id: z.string().nullable() }).nullable()
 const itemRows = z.array(
-  z.object({ id: z.string(), description: z.string(), unit: z.string(), quantity: z.number(), unit_price_cents: z.number(), amount_cents: z.number() }),
+  z.object({
+    id: z.string(),
+    product_id: z.string().nullable(),
+    order_item_id: z.string().nullable(),
+    description: z.string(),
+    unit: z.string(),
+    quantity: z.number(),
+    unit_price_cents: z.number(),
+    amount_cents: z.number(),
+  }),
 )
 const memoRows = z.array(
   z.object({
@@ -65,7 +74,7 @@ export function createCreditMemoStore({ asPerson, asServer, userId, via }: { asP
         invoice.order_id
           ? asPerson.from('orders').select('status').eq('id', invoice.order_id).maybeSingle()
           : Promise.resolve({ data: null, error: null }),
-        asPerson.from('invoice_items').select('id, description, unit, quantity, unit_price_cents, amount_cents').eq('invoice_id', invoiceId).order('position'),
+        asPerson.from('invoice_items').select('id, product_id, order_item_id, description, unit, quantity, unit_price_cents, amount_cents').eq('invoice_id', invoiceId).order('position'),
         asPerson
           .from('credit_memos')
           .select('id, number, invoice_id, created_at, total_cents, status, memo, void_reason, voided_at, credit_memo_items (invoice_item_id, quantity, unit_price_cents, reason)')
@@ -76,11 +85,17 @@ export function createCreditMemoStore({ asPerson, asServer, userId, via }: { asP
       const itemList = rowsOf('the invoice lines', itemRows, items)
       const memoList = rowsOf('the credit memos', memoRows, memos).filter((memo) => memo.status !== 'draft')
       const named = new Map(itemList.map((item) => [item.id, item]))
+      const lineOf = (itemId: string) => {
+        const item = named.get(itemId)
+        const id = item?.product_id ?? item?.order_item_id
+        return id ? { lineOf: id } : {}
+      }
 
       const lines: CreditableLine[] = itemList.map((item) => {
         const credited = memoList.filter((memo) => memo.status === 'issued').flatMap((memo) => memo.credit_memo_items.filter((line) => line.invoice_item_id === item.id))
         return {
           itemId: item.id,
+          ...lineOf(item.id),
           description: item.description,
           unit: item.unit,
           quantity: item.quantity,
@@ -102,6 +117,7 @@ export function createCreditMemoStore({ asPerson, asServer, userId, via }: { asP
         ...(memo.voided_at ? { voidedAt: memo.voided_at } : {}),
         lines: memo.credit_memo_items.map((line) => ({
           itemId: line.invoice_item_id,
+          ...lineOf(line.invoice_item_id),
           description: named.get(line.invoice_item_id)?.description ?? '',
           unit: named.get(line.invoice_item_id)?.unit ?? '',
           quantity: line.quantity,

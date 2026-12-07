@@ -26,7 +26,7 @@ describe('a credit memo email', () => {
     const email = creditMemoEmail(facts)
     expect(email.title).toBe('Credit memo CM-12: $51.50 · Test Distributor')
     expect(email.body).toBe(
-      'Test Distributor credited $51.50 on invoice 1042 of December 5, 2026 (North campus).\n\n2 case Romaine (damaged): $49.00\n1.5 lb Limes (price corrected): $2.50\nTotal credit: $51.50\n\nInvoice 1042 now owes $200.00.',
+      'Test Distributor credited $51.50 on invoice 1042 of December 5, 2026 (North campus).\n\n2 × case, Romaine (damaged): $49.00\n1.5 × lb, Limes (price corrected): $2.50\nTotal credit: $51.50\n\nInvoice 1042 now owes $200.00.',
     )
     expect(email.why).toBe('You receive this as a billing contact of Test Hospitals.')
   })
@@ -34,7 +34,7 @@ describe('a credit memo email', () => {
   it('says when the invoice is paid and the credit kept, with the office’s note, in Spanish', () => {
     const email = creditMemoEmail({ ...facts, language: 'es', invoiceOwedCents: 0, creditCents: 5150, memo: 'Llegó mojada' })
     expect(email.title).toBe('Nota de crédito CM-12: $51.50 · Test Distributor')
-    expect(email.body).toContain('2 case Romaine (dañado): $49.00')
+    expect(email.body).toContain('2 × case, Romaine (dañado): $49.00')
     expect(email.body).toContain('Nota: Llegó mojada')
     expect(email.body).toContain('La factura 1042 está pagada por completo.\nSu saldo a favor: $51.50.')
   })

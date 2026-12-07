@@ -86,7 +86,7 @@ export function creditMemoEmail(facts: CreditMemoFacts): { title: string; body: 
     }
   }
   const lines = facts.lines.map(
-    (line) => `${counted(line.quantity, said.locale)}${line.unit ? ` ${line.unit}` : ''} ${line.description} (${said.reasons[line.reason]}): ${money(line.amountCents, said.locale)}`,
+    (line) => `${counted(line.quantity, said.locale)} × ${line.unit ? `${line.unit}, ` : ''}${line.description} (${said.reasons[line.reason]}): ${money(line.amountCents, said.locale)}`,
   )
   return {
     title: said.memoSubject(facts.number, amount, facts.business),

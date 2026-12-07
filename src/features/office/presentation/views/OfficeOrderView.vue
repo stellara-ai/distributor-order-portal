@@ -20,6 +20,7 @@ import OrderPayment from './OrderPayment.vue'
 import { useLinePhotos } from '../../data/queries'
 import { useHeldOrders } from './useHeldOrders'
 import { useOrderTools } from './useOrderTools'
+import { useLineCredits } from './useLineCredits'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
@@ -96,6 +97,8 @@ function confirm(reference: string) {
 const barLoading = useShownAfter(() => office.region.value.state === 'loading')
 /** Each product's photo beside its line, unless the business turned them off. */
 const photos = useLinePhotos()
+/** What credit memos took off each of its lines. */
+const credits = useLineCredits(order, computed(() => office.may.value.pay))
 
 </script>
 
@@ -114,6 +117,7 @@ const photos = useLinePhotos()
             :photos="photos"
             class="ui-card rounded-lg p-5 max-sm:p-3 @max-[22rem]/app:p-4"
             :order="item"
+            :credits="active ? credits : undefined"
             :delivery-label="office.deliveryLabel(item.deliveryDate)"
             :today="office.today.value"
             :day-move="office.dayMove.value"

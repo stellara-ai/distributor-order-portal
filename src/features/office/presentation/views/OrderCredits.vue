@@ -58,8 +58,14 @@ const reasonWords: Record<CreditReason, () => string> = {
   refused: () => t('office.credit.reason.refused'),
   price: () => t('office.credit.reason.price'),
 }
+/** "8 × 40 LB CASE, APPLE GRANNY SMITH (Short)": how many of what, and why. */
 const linesOf = (memo: CreditMemo) =>
-  memo.lines.map((line) => `${format.quantity(line.quantity)} ${line.description} (${reasonWords[line.reason]()})`).join(t('order.summary.separator'))
+  memo.lines
+    .map((line) => {
+      const said = { quantity: format.quantity(line.quantity), unit: line.unit, name: line.description, reason: reasonWords[line.reason]() }
+      return line.unit ? t('office.credit.memoLine', said) : t('office.credit.memoLineNoUnit', said)
+    })
+    .join(t('order.summary.separator'))
 defineExpose({ start })
 </script>
 
@@ -75,7 +81,7 @@ defineExpose({ start })
             {{ t('order.summary.separator') }}{{ format.dayOfMonth(memo.issuedAt.slice(0, 10)) }}
           </span>
           <span class="block text-muted [overflow-wrap:anywhere]">{{ linesOf(memo) }}</span>
-          <span v-if="memo.memo" class="block text-muted [overflow-wrap:anywhere]">{{ memo.memo }}</span>
+          <span v-if="memo.memo" class="block text-muted [overflow-wrap:anywhere]">{{ t('office.credit.noteSaid', { note: memo.memo }) }}</span>
           <span v-if="memo.status === 'void'" class="block text-problem">{{ t('office.credit.voided', { reason: memo.voidReason ?? '' }) }}</span>
         </span>
         <button

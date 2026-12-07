@@ -22,6 +22,7 @@ import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
+import { useLineCredits } from './useLineCredits'
 import OrderPayment from './OrderPayment.vue'
 import OrderTable from '../components/OrderTable.vue'
 import DeskFindBar from '../components/DeskFindBar.vue'
@@ -289,6 +290,8 @@ onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 /** Each product's photo beside its line, unless the business turned them off. */
 const photos = useLinePhotos()
+/** What credit memos took off each of the open order's lines. */
+const credits = useLineCredits(selected, computed(() => office.may.value.pay))
 </script>
 
 <template>
@@ -370,6 +373,7 @@ const photos = useLinePhotos()
           <OrderDetail
             :photos="photos"
             :order="selected"
+            :credits="credits"
             :delivery-label="office.deliveryLabel(selected.deliveryDate)"
             :today="office.today.value"
             :day-move="office.dayMove.value"
