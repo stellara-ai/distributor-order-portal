@@ -438,7 +438,8 @@
       "changed": "Cambios",
       "invoiceVoided": "Factura anulada",
       "needsLook": "Por atender",
-      "credited": "Acreditado"
+      "credited": "Acreditado",
+      "overdue": "Vencida"
     },
     "orderRef": "Pedido {reference}",
     "orderWord": "Pedido",

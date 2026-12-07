@@ -438,7 +438,8 @@
       "changed": "Changes",
       "invoiceVoided": "Invoice voided",
       "needsLook": "Needs a look",
-      "credited": "Credited"
+      "credited": "Credited",
+      "overdue": "Overdue"
     },
     "orderRef": "Order {reference}",
     "orderWord": "Order",

@@ -44,6 +44,7 @@ function label(flag: Mark): string {
   if (flag === 'request') return t('office.flags.request')
   if (flag === 'invoiceVoided') return t('office.flags.invoiceVoided')
   if (flag === 'credited') return t('office.flags.credited')
+  if (flag === 'overdue') return t('office.flags.overdue')
   return flag === 'note' ? t('office.flags.note') : t('office.flags.changed')
 }
 
@@ -57,6 +58,7 @@ const style: Record<Mark, string> = {
   changed: 'bg-by-office-tint text-by-office',
   invoiceVoided: 'bg-problem-tint text-problem',
   credited: 'bg-by-office-tint text-by-office',
+  overdue: 'bg-problem-tint text-problem',
 }
 /** History once the order is settled. */
 const past: ReadonlySet<Mark> = new Set(['invoiceVoided', 'credited'])
@@ -72,6 +74,7 @@ const icons: Record<Mark, IconName> = {
   changed: 'edit',
   invoiceVoided: 'close',
   credited: 'receipt-refund',
+  overdue: 'cash',
 }
 </script>
 

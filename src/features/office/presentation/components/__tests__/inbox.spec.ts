@@ -369,6 +369,23 @@ describe('a credited order', () => {
   })
 })
 
+describe('an overdue order', () => {
+  const today = '2026-12-07'
+  const payment = { invoiceId: 'i63', clientId: 'c1', status: 'unpaid' as const, totalCents: 120000, paidCents: 0, owedCents: 120000, dueOn: '2026-12-01', daysOverdue: 6 }
+  const delivered = { status: 'delivered' as const, invoiced: true, confirmedAt: '2026-11-01T15:00:00Z', invoiceNumber: '63' }
+
+  it('says Overdue on the order while it owes past its due day, and not once paid', () => {
+    expect(orderFlags(order('1080', { ...delivered, payment }), today)).toContain('overdue')
+    expect(orderFlags(order('1080', { ...delivered, payment: { ...payment, status: 'paid', owedCents: 0 } }), today)).not.toContain('overdue')
+    expect(orderFlags(order('1081', { ...delivered, payment: { ...payment, daysOverdue: 0 } }), today)).not.toContain('overdue')
+  })
+
+  it('leaves it to the payment under the invoice number in a list', () => {
+    expect(listFlags(order('1080', { ...delivered, payment }), today, true)).not.toContain('overdue')
+    expect(listFlags(order('1080', { ...delivered, payment }), today, false)).toContain('overdue')
+  })
+})
+
 describe('the invoice number in the lists', () => {
   const today = '2026-11-21'
   const invoiced = order('a', { status: 'confirmed', invoiced: true, invoiceNumber: '2041' })
