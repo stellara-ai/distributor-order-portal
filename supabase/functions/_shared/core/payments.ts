@@ -18,6 +18,22 @@ export type Terms = (typeof termsChoices)[number]
 
 export type InvoicePaymentStatus = 'unpaid' | 'partly_paid' | 'paid'
 
+/** Where one order's invoice stands, as the location's people see it: never a payment's reference. */
+export interface InvoiceStanding {
+  reference: string
+  status: InvoicePaymentStatus
+  owedCents: Cents
+  dueOn: string
+  daysOverdue: number
+}
+
+/** A location's money as its people see it, only when the business lets them (payments.customersSee). */
+export interface LocationMoney {
+  owedCents: Cents
+  overdueCents: Cents
+  invoices: InvoiceStanding[]
+}
+
 /** The business's payment settings in force (spec section 7); the statement settings come with statements. */
 export interface PaymentSettings {
   terms: Terms

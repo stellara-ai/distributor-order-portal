@@ -10,7 +10,7 @@ import SettingSwitchRow from './SettingSwitchRow.vue'
 /**
  * What customers see and hear of their orders, for every location until one answers for itself
  * (on its client's page): the office's changes in their history, everyone at a location told of
- * its orders, and which customer notifications they may get. Each person still picks their own.
+ * its orders, whether they see what they owe, and which customer notifications they may get. Each person still picks their own.
  */
 const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
@@ -18,6 +18,7 @@ const { t } = useI18n()
 
 const seesChanges = () => props.get('history.clientSeesChanges') !== false
 const everyone = () => props.get('notices.everyoneAtLocation') === true
+const balances = () => props.get('payments.customersSee') === true
 const allowances = computed(() => {
   const kept = (props.get('notices.allowances') ?? {}) as Partial<Record<ChefEvent, boolean>>
   return Object.fromEntries(chefEvents.map((event) => [event, kept[event] !== false])) as Record<ChefEvent, boolean>
@@ -50,6 +51,14 @@ const flipEvent = (event: ChefEvent) => emit('save', [{ key: 'notices.allowances
       :saved="saved === 'notices.everyoneAtLocation'"
       :error="errors['notices.everyoneAtLocation']"
       @flip="emit('save', [{ key: 'notices.everyoneAtLocation', value: !everyone() }])"
+    />
+    <SettingSwitchRow
+      :label="t('businessSettings.own.balances')"
+      :hint="t('businessSettings.own.balancesHint')"
+      :on="balances()"
+      :saved="saved === 'payments.customersSee'"
+      :error="errors['payments.customersSee']"
+      @flip="emit('save', [{ key: 'payments.customersSee', value: !balances() }])"
     />
     <section>
       <h3 class="px-4 pt-4 font-semibold">{{ t('businessSettings.own.notifications') }}</h3>

@@ -2,6 +2,7 @@ import { askToCancel, withdrawCancel } from '@core/cancelRequest'
 import { applyChefChange, asked } from '@core/chefChanges'
 import { type DeliveryTime, deliveryTimeFor, mayDeliverOn } from '@core/delivery'
 import { usualFromHistory } from '@core/usual'
+import type { LocationMoney } from '@core/payments'
 import { invoiceCsv, orderCsv } from '@core/invoiceExport'
 import { summarizeSentOrder } from '@core/ordering'
 import { saveCsv } from '@/shared/saveFile'
@@ -20,6 +21,8 @@ export interface PrototypeOptions {
   isOffline: () => boolean
   /** After the chef sends or changes an order, so the office's screens in this tab read it. */
   onSaved?: () => void
+  /** A location's money, from the office's ledger in this tab; none when not given. */
+  locationMoney?: (locationId: string) => LocationMoney | null
 }
 
 /** The chef's screens on invented data, through the order book the office prototype shares. */
@@ -92,6 +95,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     signatureLink: async (path) => path,
     orderHistory: async () => null,
     invoiceLink: async (path) => path,
+    locationMoney: (locationId) => call(() => options.locationMoney?.(locationId) ?? null),
     // The demo saves spreadsheets of the orders shown and of the invented invoices of those invoiced; it keeps no PDFs.
     exportForCustomer: ({ kind, orders, location, name, words }) =>
       call(() => {

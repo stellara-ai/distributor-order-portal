@@ -16,6 +16,14 @@ import { maySign, signatureAhead } from '@core/signing'
 import { dayIn } from '@/shared/dates'
 import type { LocationMay, PastOrder } from '../model'
 import type { OrderingSource } from './source'
+
+const locationMoney = z
+  .object({
+    owedCents: z.number(),
+    overdueCents: z.number(),
+    invoices: z.array(z.object({ reference: z.string(), status: z.enum(['unpaid', 'partly_paid', 'paid']), owedCents: z.number(), dueOn: z.string(), daysOverdue: z.number() })),
+  })
+  .nullable()
 import { customerView } from '@/shared/customerView'
 
 const locationRows = z.array(z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }) }))
@@ -136,6 +144,11 @@ export function createSupabaseOrdering(): OrderingSource {
     signatureLink: (path) => fileLink('delivery-proofs', path),
     orderHistory: readOrderHistory,
     invoiceLink: (path) => fileLink('invoices', path),
+    async locationMoney(locationId) {
+      const { data, error } = await api().rpc('location_money', { p_location: locationId })
+      if (error) throw new Error(`Reading the location's balance failed: ${error.code}`)
+      return locationMoney.parse(data)
+    },
     exportForCustomer,
     ...createSupabaseFavorites(),
     async findSubmitted(submitKey) {

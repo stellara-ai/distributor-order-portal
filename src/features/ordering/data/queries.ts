@@ -34,6 +34,16 @@ export function useUsualQuery(locationId: Ref<string | undefined>) {
   })
 }
 
+/** What the location owes and each invoice's standing; null unless its people may see it. Read again with the orders. */
+export function useLocationMoneyQuery(locationId: Ref<string | undefined>) {
+  const source = useOrderingSource()
+  return useQuery({
+    queryKey: [root, source.key, 'money', locationId],
+    queryFn: () => source.locationMoney(locationId.value as string),
+    enabled: computed(() => locationId.value !== undefined),
+  })
+}
+
 export function useHistoryQuery(locationId: Ref<string | undefined>) {
   const source = useOrderingSource()
   return useQuery({

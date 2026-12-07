@@ -1,6 +1,8 @@
 import type { HistoryRecord } from '@/shared/orderHistory'
 import { inject, type InjectionKey } from 'vue'
 
+import type { LocationMoney } from '@core/payments'
+
 import type { CancelAsk, Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
 import type { CustomerExport } from './customerExport'
 import type { FavoritesSource } from './favorites'
@@ -24,6 +26,8 @@ export interface OrderingSource extends FavoritesSource {
   signatureLink(path: string): Promise<string>
   /** The order's recorded steps as this person may read them; null where none are kept (the prototype). */
   orderHistory(locationId: string, reference: string): Promise<HistoryRecord[] | null>
+  /** What the location owes and where each invoice stands; null unless the business lets its people see it. */
+  locationMoney(locationId: string): Promise<LocationMoney | null>
   /** A link to an invoice's PDF, good for a while. */
   invoiceLink(path: string): Promise<string>
   /** Saves the orders shown, their invoices, or the invoices' PDFs as a file. Gives how many it holds (none: nothing saved). */

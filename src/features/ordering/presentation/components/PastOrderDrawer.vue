@@ -3,6 +3,7 @@ import { useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import type { InvoiceStanding } from '@core/payments'
 import type { InvoiceLinkState } from '@/shared/invoiceLink'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import type { PastOrder } from '../../model'
@@ -23,6 +24,7 @@ defineProps<{
   invoice?: InvoiceLinkState
   records?: readonly HistoryRecord[]
   star?: { on: boolean; scheduled: boolean }
+  standing?: InvoiceStanding
 }>()
 const emit = defineEmits<{ close: []; change: []; withdraw: []; orderAgain: []; readInvoice: []; star: [] }>()
 

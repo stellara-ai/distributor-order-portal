@@ -13,6 +13,7 @@ Whoever may change the business's settings (`settings.manage`). By default, **Ad
 - **What customers see** (a location may differ):
   - **Customers see the office's changes**: their order history shows what the office changed. Yes until changed.
   - **Tell everyone at a location**: everyone at a location hears of each of its orders, not only the person who placed it. No until changed.
+  - **Balances**: each location's people see what it owes and how much is overdue at the top of **Your orders**, and each invoice shows **Paid**, **Due** with its date, or **Overdue since** its date, with what is still owed when part was paid. Only their own location's, never another location's or client's, and never a payment's check number. No until changed. A client may differ (its own setting `customersSee`, set by an agent for now).
   - **Notifications customers may get**: order confirmed, changed by the office, delivery day changed, delivered, answer to a cancel, corrected invoice. Each is allowed until turned off. Each person still picks their own among those allowed.
 - **Signing** (see [sign-invoice.md](sign-invoice.md) for what each answer does):
   - **Customers sign on their own device**, on their own phone or computer. Yes until changed. A client may differ.
@@ -49,7 +50,7 @@ Whoever may change the business's settings (`settings.manage`). By default, **Ad
 ### `change_settings` (write), for what customers see, signing and drivers
 
 - **Told to the model:** "Changes what the business's customers see and hear of their orders, how and where invoices are signed, and whether drivers may invoice. A client or location may answer for itself; this sets the business's answer, which every other follows. Say back what will change and ask the person to confirm before saving."
-- **Input:** `{ changes: [{ key, value }], confirmed }` with any of these keys: `history.clientSeesChanges`, `notices.everyoneAtLocation`, `signing.clientSigns`, `signing.checkItems`, `signing.problemTypes`, `drivers.mayInvoice` (true or false), `signing.arrival` (`presets`, `reasons` or `none`), `signing.reasons` (a list of up to 12 reasons, each `{ name, needsLook }`), and `notices.allowances` (`{ order_confirmed, order_changed_by_office, delivery_moved, order_delivered, cancel_answered, invoice_corrected }`, each true or false; send all six).
+- **Input:** `{ changes: [{ key, value }], confirmed }` with any of these keys: `history.clientSeesChanges`, `notices.everyoneAtLocation`, `payments.customersSee`, `signing.clientSigns`, `signing.checkItems`, `signing.problemTypes`, `drivers.mayInvoice` (true or false), `signing.arrival` (`presets`, `reasons` or `none`), `signing.reasons` (a list of up to 12 reasons, each `{ name, needsLook }`), and `notices.allowances` (`{ order_confirmed, order_changed_by_office, delivery_moved, order_delivered, cancel_answered, invoice_corrected }`, each true or false; send all six).
 - **Permission:** `settings.manage`.
 - **Confirmation:** the person confirms what will change before it is saved.
 - **Use case:** `changeSettings` (function `settings`).

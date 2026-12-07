@@ -36,6 +36,7 @@ import type { BillingContact, ClientPaymentsChange } from '../model/payments'
 import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
 import { prototypeInvoice } from './prototypeInvoice'
 import { createPrototypePayments, type DemoInvoice } from './prototypePayments'
+import type { LocationMoney } from '@core/payments'
 import { createPrototypeStatements } from './prototypeStatements'
 import { createPrototypePrices } from './prototypePrices'
 import { createPrototypeProducts } from './prototypeProducts'
@@ -97,7 +98,7 @@ export function createOfficePrototypeSource(
   datasetId: DatasetId,
   options: OfficePrototypeOptions,
   storage?: Pick<Storage, 'getItem' | 'setItem'>,
-): OfficeSource {
+): OfficeSource & { locationMoney(locationId: string): LocationMoney | null } {
   const today = todayInMiami()
   const book = createOrderBook(datasetId, today, storage ?? globalThis.localStorage)
   const products = createPrototypeProducts(book.dataset.catalog)
@@ -540,6 +541,23 @@ export function createOfficePrototypeSource(
   }
 
   return {
+    /** The customer's screens read a location's money here, as the database answers them: only when its people may see it. */
+    locationMoney(locationId: string): LocationMoney | null {
+      const location = locations.get(locationId)
+      const clientId = clientBook.find((entry) => entry.client.name === location?.clientName)?.client.id
+      const own = clientId ? ownPayments.get(clientId)?.customersSee : undefined
+      if (!location || !(typeof own === 'boolean' ? own : settings['payments.customersSee'] === true)) return null
+      const invoices = book.allOrders().flatMap((order) => (order.locationId === locationId ? (demoInvoiceOf(order) ?? []) : []))
+      const standing = invoices.map((invoice) => {
+        const { status, owedCents, dueOn, daysOverdue } = payments.of(invoice)
+        return { reference: invoice.id.replace('invoice-', ''), status, owedCents, dueOn, daysOverdue }
+      })
+      return {
+        owedCents: standing.reduce((sum, invoice) => sum + invoice.owedCents, 0),
+        overdueCents: standing.filter((invoice) => invoice.daysOverdue > 0).reduce((sum, invoice) => sum + invoice.owedCents, 0),
+        invoices: standing,
+      }
+    },
     key: `office-prototype-${datasetId}`,
     getSession: () => call(() => ({ brand: prototypeBrand(), person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin], correctionMethod: 'ask', actionReasons: {} })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),

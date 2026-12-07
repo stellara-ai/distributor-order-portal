@@ -325,7 +325,16 @@
     },
     "viewOnly": "Aquí solo puede ver. Pida a su oficina que le deje pedir.",
     "sentDay": "Para el {day}",
-    "unavailable": "El pedido {reference} no está disponible."
+    "unavailable": "El pedido {reference} no está disponible.",
+    "money": {
+      "paid": "Pagada",
+      "due": "Vence el {date}",
+      "overdue": "Vencida desde el {date}",
+      "partOwed": "Aún adeuda {amount}",
+      "owed": "Adeuda {amount}",
+      "overdueAmount": "{amount} vencido",
+      "nothingOwed": "Nada pendiente"
+    }
   },
   "deliveryTime": {
     "label": "Hora",
@@ -1800,7 +1809,9 @@
       "tellSigner": "Avisar a quien firma",
       "tellSignerHint": "Cada factura firmada a su nombre. Por defecto: Negocio → Avisos.",
       "notifications": "Avisos que pueden recibir los clientes",
-      "notificationsHint": "Cada persona elige los suyos."
+      "notificationsHint": "Cada persona elige los suyos.",
+      "balances": "Saldos",
+      "balancesHint": "Cada local ve lo que adeuda y si cada factura está pagada, por vencer o vencida."
     },
     "notices": {
       "email": "Correo",

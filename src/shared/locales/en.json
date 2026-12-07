@@ -325,7 +325,16 @@
     },
     "viewOnly": "View only here. Ask your office to let you order.",
     "sentDay": "For {day}",
-    "unavailable": "Order {reference} isn't available."
+    "unavailable": "Order {reference} isn't available.",
+    "money": {
+      "paid": "Paid",
+      "due": "Due {date}",
+      "overdue": "Overdue since {date}",
+      "partOwed": "{amount} still owed",
+      "owed": "Owed {amount}",
+      "overdueAmount": "{amount} overdue",
+      "nothingOwed": "Nothing owed"
+    }
   },
   "deliveryTime": {
     "label": "Delivery time",
@@ -1800,7 +1809,9 @@
       "tellSigner": "Tell the person who signs",
       "tellSignerHint": "Each invoice signed in their name. Default: Business → Notices.",
       "notifications": "Notifications customers may get",
-      "notificationsHint": "Each person still picks their own."
+      "notificationsHint": "Each person still picks their own.",
+      "balances": "Balances",
+      "balancesHint": "Each location sees what it owes, and whether each invoice is paid, due or overdue."
     },
     "notices": {
       "email": "Email",

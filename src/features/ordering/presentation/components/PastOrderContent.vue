@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { InvoiceStanding } from '@core/payments'
 import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -17,6 +18,7 @@ import type { InvoiceLinkState } from '@/shared/invoiceLink'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import InvoiceLink from '@/shared/InvoiceLink.vue'
 import type { PastOrder } from '../../model'
+import InvoiceStandingLine from './InvoiceStandingLine.vue'
 import OrderStatusChips from './OrderStatusChips.vue'
 import PastOrderLines from './PastOrderLines.vue'
 import ProblemTags from './ProblemTags.vue'
@@ -43,6 +45,8 @@ const props = defineProps<{
   records?: readonly HistoryRecord[]
   /** Its star, where the person may order: on when it is a favorite of the location; scheduled when it has days. */
   star?: { on: boolean; scheduled: boolean }
+  /** Where its invoice stands with money, when the business lets the location's people see it. */
+  standing?: InvoiceStanding
 }>()
 const emit = defineEmits<{ change: []; withdraw: []; orderAgain: []; readInvoice: []; star: [] }>()
 const unstarSheet = useTemplateRef('unstarSheet')
@@ -97,6 +101,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
         <span class="text-sm text-muted">{{ t('order.summary.products', summary.productCount) }}</span>
         <span class="tabular text-xl" :class="order.status === 'canceled' ? 'text-muted line-through' : 'font-strong'">{{ format.money(summary.total) }}</span>
       </p>
+      <InvoiceStandingLine v-if="standing" :standing="standing" />
       <!-- Side by side, as below. -->
       <div v-if="invoice || order.maySign" class="grid gap-2" :class="invoice && order.maySign ? 'grid-cols-2 @max-[17rem]/app:grid-cols-1' : ''">
         <InvoiceLink v-if="invoice" :invoice="invoice" @retry="emit('readInvoice')" />

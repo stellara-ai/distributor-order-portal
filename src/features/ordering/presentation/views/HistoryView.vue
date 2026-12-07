@@ -6,7 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/shared/AppIcon.vue'
 import { invoiceLinkState } from '@/shared/invoiceLink'
 import { useDesk } from '@/shared/useDesk'
-import { useHistoryQuery, useInvoiceLinkQuery, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
+import { useHistoryQuery, useInvoiceLinkQuery, useLocationMoneyQuery, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import type { PastOrder } from '../../model'
 import { splitHistory } from './history'
 import HistoryRow from '../components/HistoryRow.vue'
@@ -17,6 +17,7 @@ import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import PastOrderContent from '../components/PastOrderContent.vue'
+import LocationBalance from '../components/LocationBalance.vue'
 import PastOrderDrawer from '../components/PastOrderDrawer.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import { useSendState } from './sendState'
@@ -111,6 +112,8 @@ useHistoryKeys({ listed, selected, desk, select: openOrder })
 const opened = computed(() => (desk.value ? selected.value : drawerOrder.value))
 const signature = useSignatureQuery(computed(() => opened.value?.signed?.filter((record) => record.signaturePath).at(-1)?.signaturePath))
 const steps = useOrderHistoryQuery(opened)
+/** Shown only when the business lets the location's people see their balance. */
+const money = useLocationMoneyQuery(order.locationId)
 const invoiceLink = useInvoiceLinkQuery(computed(() => (typeof opened.value?.invoice === 'object' ? opened.value.invoice.path : undefined)))
 
 /** What the chef may do with an order, wherever it is open. */
@@ -127,6 +130,7 @@ function offers(past: PastOrder) {
     records: past.reference === opened.value?.reference ? (steps.data.value ?? undefined) : undefined,
     invoice: invoiceLinkState(past.invoice, invoiceLink.data.value, invoiceLink.isError.value),
     star: favorites.starOf(past),
+    standing: money.data.value?.invoices.find((invoice) => invoice.reference === past.reference),
   }
 }
 
@@ -145,6 +149,7 @@ const { pending, orderAgain, apply } = useOrderAgain(order, sendState.locked, ba
     :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
   >
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
+    <LocationBalance v-if="money.data.value" class="mx-4 mt-3 desk:mx-0" :money="money.data.value" />
     <p v-if="missing" role="status" class="mx-4 mt-3 rounded-lg bg-well px-4 py-3 desk:mx-0">{{ t('order.unavailable', { reference: missing }) }}</p>
     <ListStatus v-if="region.state === 'loading' || failed || !split" :failed="failed" @retry="retry" />
     <p v-else-if="orders.length === 0" class="px-4 py-12 text-center text-muted">{{ t('order.historyEmpty') }}</p>

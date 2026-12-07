@@ -23,21 +23,20 @@ import type { DatasetId } from './fixtures'
 const props = defineProps<{ dataset: DatasetId; failFirstSend: boolean; isOffline: () => boolean }>()
 
 const queryClient = useQueryClient()
+const office = createOfficePrototypeSource(props.dataset, {
+  isOffline: props.isOffline,
+  onSaved: () => queryClient.invalidateQueries({ queryKey: ['ordering'] }),
+})
 provide(
   orderingSourceKey,
   createPrototypeSource(props.dataset, {
     failFirstSend: props.failFirstSend,
     isOffline: props.isOffline,
     onSaved: () => queryClient.invalidateQueries({ queryKey: ['office'] }),
+    locationMoney: (locationId) => office.locationMoney(locationId),
   }),
 )
-provide(
-  officeSourceKey,
-  createOfficePrototypeSource(props.dataset, {
-    isOffline: props.isOffline,
-    onSaved: () => queryClient.invalidateQueries({ queryKey: ['ordering'] }),
-  }),
-)
+provide(officeSourceKey, office)
 provide(notificationsSourceKey, createNotificationsPrototypeSource())
 provide(notificationBellKey, NotificationBell)
 provide(notificationChoicesKey, NotificationChoices)
