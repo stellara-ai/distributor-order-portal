@@ -751,8 +751,8 @@ export function createOfficePrototypeSource(
       }),
     listStatements: (filter) => call(() => statements.list(filter)),
     getStatement: (statementId) => call(() => statements.get(statementId)),
-    prepareStatement: ({ clientId, replaces, requestId }) =>
-      call(() => statements.prepare({ clientId, clientName: ledgerKey(clientId), requestId, ...(replaces ? { replaces } : {}) }), 700),
+    prepareStatement: ({ clientId, locationId, replaces, requestId }) =>
+      call(() => statements.prepare({ clientId, clientName: ledgerKey(clientId), requestId, ...(locationId ? { locationId } : {}), ...(replaces ? { replaces } : {}) }), 700),
     sendStatement: ({ statementId, to }) => call(() => statements.send(statementId, to), 700),
     cancelStatement: (statementId, reason) => call(() => statements.cancel(statementId, reason), 400),
     recordPayment: (payment) => call(() => payments.recordPayment({ ...payment, clientId: ledgerKey(payment.clientId) }), 500),

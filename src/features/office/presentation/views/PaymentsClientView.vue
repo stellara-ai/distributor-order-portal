@@ -5,9 +5,10 @@ import { useI18n } from 'vue-i18n'
 import BarTools, { type BarTool } from '@/shared/BarTools.vue'
 import { useClientBalanceQuery, useOfficeSessionQuery } from '../../data/queries'
 import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
+import StatementForSheet from '../components/statements/StatementForSheet.vue'
 import ClientAccount from './ClientAccount.vue'
 import OfficeLayout from './OfficeLayout.vue'
-import { usePrepareStatement } from './usePrepareStatement'
+import { usePrepareFor } from './usePrepareFor'
 import { useRecordPayment } from './useRecordPayment'
 
 /**
@@ -19,7 +20,8 @@ const props = defineProps<{ clientId: string }>()
 const { t } = useI18n()
 const balance = useClientBalanceQuery(computed(() => props.clientId))
 const session = useOfficeSessionQuery()
-const preparing = usePrepareStatement()
+const forSheet = useTemplateRef('forSheet')
+const preparing = usePrepareFor(() => forSheet.value)
 const recording = useRecordPayment()
 const paySheet = useTemplateRef('paySheet')
 
@@ -31,7 +33,7 @@ function use(key: string) {
   if (key === 'pay' && balance.data.value) {
     recording.start(props.clientId, balance.data.value.clientName, undefined, true)
     paySheet.value?.open('all')
-  } else if (key === 'prepare' && !preparing.busy.value) void preparing.prepare(props.clientId)
+  } else if (key === 'prepare' && balance.data.value && !preparing.working.value) void preparing.start(props.clientId, balance.data.value.clientName)
 }
 async function savePayment(payment: Parameters<typeof recording.save>[0]) {
   if (await recording.save(payment)) paySheet.value?.close()
@@ -44,10 +46,11 @@ async function savePayment(payment: Parameters<typeof recording.save>[0]) {
       <BarTools :lead="lead" :tools="tools" :title="title" @use="use" />
     </template>
     <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
-      <p v-if="preparing.busy.value" class="mb-3 text-sm text-muted" role="status">{{ t('office.statement.preparing') }}</p>
-      <p v-else-if="preparing.said.value" class="mb-3 text-sm font-semibold text-problem" role="alert">{{ preparing.said.value }}</p>
+      <p v-if="preparing.working.value && !preparing.target.value" class="mb-3 text-sm text-muted" role="status">{{ t('office.statement.preparing') }}</p>
+      <p v-else-if="!preparing.target.value && preparing.said.value" class="mb-3 text-sm font-semibold text-problem" role="alert">{{ preparing.said.value }}</p>
       <ClientAccount :client-id="clientId" />
     </div>
+    <StatementForSheet ref="forSheet" :target="preparing.target.value" :busy="preparing.busy.value" :error="preparing.said.value" @pick="preparing.choose" @close="preparing.closed" />
     <RecordPaymentSheet
       v-if="session.data.value"
       ref="paySheet"

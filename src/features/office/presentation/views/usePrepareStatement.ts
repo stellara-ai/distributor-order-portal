@@ -18,11 +18,11 @@ export function usePrepareStatement() {
   const change = usePrepareChange()
   const said = ref<string>()
 
-  /** Gives whether a statement was prepared and opened. `replaces` prepares a draft again. */
-  async function prepare(clientId: string, replaces?: string): Promise<boolean> {
+  /** Gives whether a statement was prepared and opened: the client's, or one location's. `replaces` prepares a draft again, for the same location. */
+  async function prepare(clientId: string, { replaces, locationId }: { replaces?: string; locationId?: string } = {}): Promise<boolean> {
     said.value = undefined
     try {
-      const prepared = await change.mutateAsync({ clientId, requestId: crypto.randomUUID(), ...(replaces ? { replaces } : {}) })
+      const prepared = await change.mutateAsync({ clientId, requestId: crypto.randomUUID(), ...(replaces ? { replaces } : {}), ...(locationId ? { locationId } : {}) })
       if (prepared.statementId === null) {
         said.value = t('office.statement.nothingOwed')
         return false

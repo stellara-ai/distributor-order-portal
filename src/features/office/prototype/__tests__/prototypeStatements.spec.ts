@@ -37,6 +37,19 @@ describe('the demo statements', () => {
     expect(detail.totals).toMatchObject({ owedCents: 7500, creditCents: 1000, dueCents: 6500 })
   })
 
+  it("prepares one location's statement: its invoices only, no credit (the client's), one a day beside the client's own", () => {
+    const statements = setUp()
+    const whole = statements.prepare({ clientId: 'Lemon', clientName: 'Lemon', requestId: 'r1' })
+    const north = statements.prepare({ clientId: 'Lemon', clientName: 'Lemon', locationId: 'l2', requestId: 'r2' })
+    expect(north.statementId).not.toBe(whole.statementId)
+    expect(statements.prepare({ clientId: 'Lemon', clientName: 'Lemon', locationId: 'l2', requestId: 'r3' })).toEqual(north)
+    const detail = statements.get(north.statementId as string)
+    expect(detail).toMatchObject({ locationId: 'l2', locationName: 'l2' })
+    expect(detail.sections.map((section) => section.locationId)).toEqual(['l2'])
+    expect(detail.totals).toMatchObject({ owedCents: 2500, creditCents: 0, dueCents: 2500 })
+    expect(statements.prepare({ clientId: 'Lemon', clientName: 'Lemon', locationId: 'l9', requestId: 'r4' })).toEqual({ statementId: null })
+  })
+
   it('prepares none when nothing is owed', () => {
     expect(setUp([]).prepare({ clientId: 'Lemon', clientName: 'Lemon', requestId: 'r1' })).toEqual({ statementId: null })
   })

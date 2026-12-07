@@ -14,7 +14,7 @@ Whoever keeps payments (`payments.manage`): by default **Administrator** and **B
 
 - What a statement lists is frozen when it is prepared. A payment received later does not change it: **Prepare again** replaces a draft (the old one is dropped), and the next statement lists only what is still owed.
 - One statement per client (or location) per day: asking again the same day opens the one already prepared. Nothing owed, no statement.
-- When the business (or the client) chooses one statement per location, each location gets its own; the client's credit is not taken off a location's statement.
+- A statement is the client's (all its locations) or one location's, never invoices picked one by one. When a client owes at more than one location, **Prepare statement** asks which; **Prepare again** keeps the same choice. The client's credit is not taken off a location's statement.
 - The business may list every invoice still owed (the usual), or only those dated in the month before.
 - Invoices voided since the last statement are listed with what replaced each, so none goes missing unexplained.
 - A draft may be dropped with a reason. A sent statement never changes; it can be **sent again**, to the same contacts or other addresses.
@@ -34,7 +34,7 @@ Whoever keeps payments (`payments.manage`): by default **Administrator** and **B
 ### English
 
 1. Open your menu (your initials) and tap **Payments**, then **Statements**. Or, under **Owed**, tap the client to see its own.
-2. To prepare one, tap **Actions**, then **Prepare statement**: for the client open, or pick one.
+2. To prepare one, tap **Actions**, then **Prepare statement**: for the client open, or pick one. When it owes at more than one location, choose **All locations** or one of them.
 3. Open the statement: check its invoices by location, and under **Actions** open the **Statement PDF** if you wish.
 4. Tap **Send**, then **Send** again to confirm. To replace a draft after a late payment, tap **Actions**, then **Prepare again**; to drop it, **Cancel statement**, and say why.
 5. On a sent statement, **Send again** sends it once more, to the contacts you choose or an address you type.
@@ -42,7 +42,7 @@ Whoever keeps payments (`payments.manage`): by default **Administrator** and **B
 ### Español
 
 1. Abra su menú (sus iniciales) y toque **Pagos**, luego **Estados**. O, en **Por cobrar**, toque el cliente para ver los suyos.
-2. Para prepararlo, toque **Acciones**, luego **Preparar estado de cuenta**: para el cliente abierto, o elija uno.
+2. Para prepararlo, toque **Acciones**, luego **Preparar estado de cuenta**: para el cliente abierto, o elija uno. Si debe en más de un local, elija **Todos los locales** o uno de ellos.
 3. Abra el estado de cuenta: revise sus facturas por local y, en **Acciones**, abra el **PDF del estado de cuenta** si quiere.
 4. Toque **Enviar**, y **Enviar** otra vez para confirmar. Para reemplazar un borrador tras un pago tardío, toque **Acciones**, luego **Preparar de nuevo**; para descartarlo, **Anular estado de cuenta**, y diga por qué.
 5. En uno ya enviado, **Enviar de nuevo** lo envía otra vez, a los contactos que elija o a un correo que escriba.

@@ -560,6 +560,13 @@ export function useClientBalanceQuery(clientId: Ref<string>) {
   return useQuery({ queryKey: computed(() => [root, source.key, 'client-balance', clientId.value]), queryFn: () => source.clientBalance(clientId.value), enabled: computed(() => clientId.value !== '') })
 }
 
+/** One client's balance when an action needs it now (its locations owing), from the same cache as the query. */
+export function useFetchClientBalance() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return (clientId: string) => queryClient.fetchQuery({ queryKey: [root, source.key, 'client-balance', clientId], queryFn: () => source.clientBalance(clientId), staleTime: 30_000 })
+}
+
 /** A client's billing contacts, the whole list; never retried on its own. */
 export function useSaveBillingContacts(clientId: Ref<string>) {
   const source = useOfficeSource()

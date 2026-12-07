@@ -160,7 +160,7 @@ const tools = computed<BarTool[]>(() => {
 function pick(key: string) {
   if (key === 'send') openSend()
   else if (key === 'pay') recordPayment()
-  else if (key === 'again' && statement.value) void preparing.prepare(statement.value.clientId, statement.value.id)
+  else if (key === 'again' && statement.value) void preparing.prepare(statement.value.clientId, { replaces: statement.value.id, ...(statement.value.locationId ? { locationId: statement.value.locationId } : {}) })
   else if (key === 'cancel') {
     cancelFailed.value = undefined
     cancelSheet.value?.open()

@@ -16,10 +16,11 @@ import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
 import AgingRows from '../components/statements/AgingRows.vue'
 import PaymentRows from '../components/statements/PaymentRows.vue'
 import PaymentsFindDrawer from '../components/statements/PaymentsFindDrawer.vue'
+import StatementForSheet from '../components/statements/StatementForSheet.vue'
 import StatementRows from '../components/statements/StatementRows.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import PaymentsDeskPane from './PaymentsDeskPane.vue'
-import { usePrepareStatement } from './usePrepareStatement'
+import { usePrepareFor } from './usePrepareFor'
 import { usePaymentsFind } from './usePaymentsFind'
 import { useRecordPayment } from './useRecordPayment'
 
@@ -86,7 +87,8 @@ const pickable = computed<PickableClient[]>(() =>
 )
 const picking = ref<'pay' | 'prepare'>('pay')
 const picker = useTemplateRef('picker')
-const preparing = usePrepareStatement()
+const forSheet = useTemplateRef('forSheet')
+const preparing = usePrepareFor(() => forSheet.value)
 const recording = useRecordPayment()
 const paySheet = useTemplateRef('paySheet')
 const session = useOfficeSessionQuery()
@@ -100,7 +102,8 @@ function startPicking(kind: 'pay' | 'prepare') {
 }
 async function picked(client: PickableClient) {
   if (picking.value === 'prepare') {
-    if (await preparing.prepare(client.id)) picker.value?.close()
+    const went = await preparing.start(client.id, client.name)
+    if (went !== false) picker.value?.close()
     return
   }
   picker.value?.close()
@@ -124,7 +127,7 @@ function pick(key: string) {
   const client = shownClient.value
   if (key === 'search') findDrawer.value?.open()
   else if (!client) startPicking(key === 'prepare' ? 'prepare' : 'pay')
-  else if (key === 'prepare') void preparing.prepare(client.clientId)
+  else if (key === 'prepare') void preparing.start(client.clientId, client.clientName)
   else {
     recording.start(client.clientId, client.clientName, undefined, true)
     paySheet.value?.open('all')
@@ -143,7 +146,7 @@ function pick(key: string) {
         <span class="min-w-0 flex-1 font-semibold">{{ t('office.opening.notice') }}</span>
         <RouterLink :to="{ name: 'office-opening-balance' }" class="pressable flex min-h-11 items-center rounded-lg px-3 font-semibold text-brand-text active:bg-tap">{{ t('office.opening.go') }}</RouterLink>
       </p>
-      <p v-if="shownClient && preparing.said.value" class="mb-3 text-sm font-semibold text-problem" role="alert">{{ preparing.said.value }}</p>
+      <p v-if="shownClient && !preparing.target.value && preparing.said.value" class="mb-3 text-sm font-semibold text-problem" role="alert">{{ preparing.said.value }}</p>
       <PillTrack :label="title" :count="3" :at="views.indexOf(view)" :slides="slides">
         <button v-for="each in views" :key="each" type="button" :class="[pillSegment, view === each ? pillActive : pillIdle]" :aria-pressed="view === each" @click="choose(each, $event)">
           {{ viewWord[each]() }}
@@ -178,9 +181,10 @@ function pick(key: string) {
       :title="picking === 'pay' ? t('office.payment.record') : t('office.statement.prepare')"
       :clients="pickable"
       :loading="clients.isPending.value"
-      :error="preparing.said.value"
+      :error="preparing.target.value ? undefined : preparing.said.value"
       @pick="picked"
     />
+    <StatementForSheet ref="forSheet" :target="preparing.target.value" :busy="preparing.busy.value" :error="preparing.said.value" @pick="preparing.choose" @close="preparing.closed" />
     <RecordPaymentSheet
       v-if="session.data.value"
       ref="paySheet"

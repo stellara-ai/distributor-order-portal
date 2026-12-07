@@ -11,6 +11,9 @@ interface DemoStatement {
   requestId: string
   clientId: string
   clientName: string
+  /** One location's statement; the client's when absent. */
+  locationId?: string
+  locationName?: string
   asOf: IsoDate
   status: StatementStatus
   lines: StatementLine[]
@@ -56,6 +59,7 @@ export function createPrototypeStatements(
       number: statement.number,
       clientId: statement.clientId,
       clientName: statement.clientName,
+      ...(statement.locationId ? { locationId: statement.locationId, locationName: statement.locationName } : {}),
       asOf: statement.asOf,
       status: statement.status,
       totals,
@@ -69,16 +73,18 @@ export function createPrototypeStatements(
     }
   }
 
-  function prepare({ clientId, clientName, replaces, requestId }: { clientId: string; clientName: string; replaces?: string; requestId: string }): PreparedStatement {
+  function prepare({ clientId, clientName, locationId, replaces, requestId }: { clientId: string; clientName: string; locationId?: string; replaces?: string; requestId: string }): PreparedStatement {
     const earlier = statements.find((statement) => statement.requestId === requestId)
     if (earlier) return { statementId: earlier.id, number: earlier.number, ready: true }
     const draft = replaces ? statements.find((statement) => statement.id === replaces) : undefined
     if (replaces && draft?.status !== 'draft') throw new RefusedError('stale')
     if (draft) draft.status = 'canceled'
-    const sameDay = statements.find((statement) => statement.clientId === clientId && statement.asOf === today && statement.status !== 'canceled')
+    const sameDay = statements.find((statement) => statement.clientId === clientId && statement.locationId === locationId && statement.asOf === today && statement.status !== 'canceled')
     if (sameDay) return { statementId: sameDay.id, number: sameDay.number, ready: true }
-    // The demo's ledger knows a client by its name.
-    const { invoices, creditCents } = ledger.owed(clientName)
+    // The demo's ledger knows a client by its name. A location's statement lists its invoices only, and no credit: credit is the client's.
+    const owed = ledger.owed(clientName)
+    const invoices = locationId ? owed.invoices.filter((invoice) => invoice.locationId === locationId) : owed.invoices
+    const creditCents = locationId ? 0 : owed.creditCents
     if (invoices.length === 0) return { statementId: null }
     number += 1
     const statement: DemoStatement = {
@@ -87,6 +93,7 @@ export function createPrototypeStatements(
       requestId,
       clientId,
       clientName,
+      ...(locationId ? { locationId, locationName: invoices[0]!.locationName } : {}),
       asOf: today,
       status: 'draft',
       lines: invoices.map(lineOf),
