@@ -45,9 +45,10 @@ const owingLocations = computed(() => (props.balance.locations.length > 1 ? prop
       <h3 class="quiet-label mt-4 mb-1">{{ t('office.clientMoney.byLocation') }}</h3>
       <ul>
         <li v-for="place in owingLocations" :key="place.locationId" class="flex items-baseline justify-between gap-3 py-0.5">
-          <span class="min-w-0 [overflow-wrap:anywhere]">{{ place.locationName }}</span>
-          <span class="tabular shrink-0 font-semibold">
-            {{ format.money(place.owedCents) }}<span v-if="place.overdueCents > 0" class="ml-2 text-sm text-problem">{{ t('office.clientMoney.overdue', { amount: format.money(place.overdueCents) }) }}</span>
+          <span class="min-w-0 flex-1 break-words">{{ place.locationName }}</span>
+          <span class="tabular flex shrink-0 flex-col items-end font-semibold sm:flex-row sm:items-baseline sm:gap-2">
+            <span>{{ format.money(place.owedCents) }}</span>
+            <span v-if="place.overdueCents > 0" class="text-sm text-problem">{{ t('office.clientMoney.overdue', { amount: format.money(place.overdueCents) }) }}</span>
           </span>
         </li>
       </ul>
