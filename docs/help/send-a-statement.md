@@ -33,16 +33,16 @@ Whoever keeps payments (`payments.manage`): by default **Administrator** and **B
 
 ### English
 
-1. Open your menu (your initials) and tap **Payments**, then **Statements**. Or open **Business**, then **Clients**, and tap the client.
-2. To prepare one, tap **Prepare statement** on the client's page, or **Actions**, then **Prepare statement** on **Payments**, and pick the client.
+1. Open your menu (your initials) and tap **Payments**, then **Statements**. Or, under **Owed**, tap the client to see its own.
+2. To prepare one, tap **Actions**, then **Prepare statement**: for the client open, or pick one.
 3. Open the statement: check its invoices by location, and under **Actions** open the **Statement PDF** if you wish.
 4. Tap **Send**, then **Send** again to confirm. To replace a draft after a late payment, tap **Actions**, then **Prepare again**; to drop it, **Cancel statement**, and say why.
 5. On a sent statement, **Send again** sends it once more, to the contacts you choose or an address you type.
 
 ### Español
 
-1. Abra su menú (sus iniciales) y toque **Pagos**, luego **Estados**. O abra **Negocio**, luego **Clientes**, y toque el cliente.
-2. Para prepararlo, toque **Preparar estado de cuenta** en la página del cliente, o **Acciones**, luego **Preparar estado de cuenta** en **Pagos**, y elija el cliente.
+1. Abra su menú (sus iniciales) y toque **Pagos**, luego **Estados**. O, en **Por cobrar**, toque el cliente para ver los suyos.
+2. Para prepararlo, toque **Acciones**, luego **Preparar estado de cuenta**: para el cliente abierto, o elija uno.
 3. Abra el estado de cuenta: revise sus facturas por local y, en **Acciones**, abra el **PDF del estado de cuenta** si quiere.
 4. Toque **Enviar**, y **Enviar** otra vez para confirmar. Para reemplazar un borrador tras un pago tardío, toque **Acciones**, luego **Preparar de nuevo**; para descartarlo, **Anular estado de cuenta**, y diga por qué.
 5. En uno ya enviado, **Enviar de nuevo** lo envía otra vez, a los contactos que elija o a un correo que escriba.

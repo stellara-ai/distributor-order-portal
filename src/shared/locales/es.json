@@ -737,7 +737,15 @@
       "emailTwice": "Ese correo ya es un contacto.",
       "stale": "Alguien cambió estos contactos. Revise de nuevo.",
       "notSaved": "No se guardó. Intente de nuevo.",
-      "noStatements": "Aún no hay estados de cuenta."
+      "noStatements": "Aún no hay estados de cuenta.",
+      "invoice": "Fact {number}",
+      "daysLate": "1 día de atraso | {n} días de atraso",
+      "history": "Historial",
+      "noPayments": "Aún no hay pagos.",
+      "setup": "Cobro",
+      "noContactsShort": "Sin contactos de cobro",
+      "contactCount": "1 contacto de cobro | {n} contactos de cobro",
+      "change": "Cambiar"
     },
     "statement": {
       "title": "Estado de cuenta",

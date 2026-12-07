@@ -737,7 +737,15 @@
       "emailTwice": "That email is already a contact.",
       "stale": "Someone changed these contacts. Look again.",
       "notSaved": "Not saved. Try again.",
-      "noStatements": "No statements yet."
+      "noStatements": "No statements yet.",
+      "invoice": "Inv {number}",
+      "daysLate": "1 day late | {n} days late",
+      "history": "History",
+      "noPayments": "No payments yet.",
+      "setup": "Billing setup",
+      "noContactsShort": "No billing contacts",
+      "contactCount": "1 billing contact | {n} billing contacts",
+      "change": "Change"
     },
     "statement": {
       "title": "Statement",

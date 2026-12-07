@@ -24,14 +24,14 @@ Whoever keeps clients (`clients.manage`) or payments (`payments.manage`). By def
 
 ### English
 
-1. Open **Business**, then **Clients**, and tap the client.
+1. Open **Payments** and tap the client under **Owed**, then **Billing setup**. Or open **Business**, then **Clients**, and tap the client.
 2. Under **Billing contacts**, tap **Add contact**, or a contact to change it.
 3. Type the **Email** and, if wanted, the **Name**; turn **Statements** and **Receipts** on or off.
 4. Tap **Save contact**. To take one off, open it and tap **Remove contact**.
 
 ### Español
 
-1. Abra **Negocio**, luego **Clientes**, y toque el cliente.
+1. Abra **Pagos** y toque el cliente en **Por cobrar**, luego **Cobro**. O abra **Negocio**, luego **Clientes**, y toque el cliente.
 2. En **Contactos de cobro**, toque **Agregar contacto**, o un contacto para cambiarlo.
 3. Escriba el **Correo** y, si quiere, el **Nombre**; active o desactive **Estados de cuenta** y **Recibos**.
 4. Toque **Guardar contacto**. Para quitar uno, ábralo y toque **Quitar contacto**.

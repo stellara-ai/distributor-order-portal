@@ -6,7 +6,7 @@ Shows what a client owes, how much of it is overdue, its credit, and what is owe
 
 ## Who may
 
-Whoever may open the office (`office.open`). The client's page is under **Business → Clients**, for whoever keeps clients (`clients.manage`).
+Whoever may open the office (`office.open`). On screen, a client's money is under **Payments**, for whoever keeps payments (`payments.manage`); its page under **Business → Clients**, for whoever keeps clients (`clients.manage`), shows what it owes in one line.
 
 ## Rules
 
@@ -23,13 +23,15 @@ Nothing changes: it only reads.
 
 ### English
 
-1. Open **Business**, then **Clients**, and tap the client.
-2. Under **Payments**: what it owes, what is overdue and its credit; **By age**; and **By location** when more than one of its locations owes.
+1. Open your menu (your initials) and tap **Payments**. Under **Owed**, tap the client (on a computer it opens beside the list).
+2. At the top: what it owes, what is overdue and its credit; **By age**; and **By location** when more than one of its locations owes. Tap a location to see its invoices still owed, oldest first.
+3. Below: its **Statements** and **Payments**, one or the other; then **Billing setup**, its terms and contacts in one line. Tap it to change them.
 
 ### Español
 
-1. Abra **Negocio**, luego **Clientes**, y toque el cliente.
-2. En **Pagos**: lo que debe, lo vencido y su saldo a favor; **Por antigüedad**; y **Por local** cuando debe más de uno de sus locales.
+1. Abra su menú (sus iniciales) y toque **Pagos**. En **Por cobrar**, toque el cliente (en una computadora se abre junto a la lista).
+2. Arriba: lo que debe, lo vencido y su saldo a favor; **Por antigüedad**; y **Por local** cuando debe más de uno de sus locales. Toque un local para ver sus facturas pendientes, la más antigua primero.
+3. Debajo: sus **Estados de cuenta** y **Pagos**, uno u otro; luego **Cobro**, su plazo y sus contactos en una línea. Tóquela para cambiarlos.
 
 ## Tool for agents
 

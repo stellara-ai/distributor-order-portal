@@ -60,7 +60,7 @@ const regions = { owed: useRegion(aging), statements: useRegion(statements), pay
 const region = computed(() => regions[view.value].region.value)
 const retry = () => regions[view.value].retry()
 
-const clientLink = (clientId: string) => ({ name: 'office-client', params: { clientId } })
+const clientLink = (clientId: string) => ({ name: 'office-payments-client', params: { clientId } })
 const statementLink = (statementId: string) => ({ name: 'office-statement', params: { statementId } })
 const paymentLink = (paymentId: string) => ({ name: 'office-payment', params: { paymentId }, query: { from: 'payments' } })
 
@@ -117,17 +117,25 @@ const tools = computed<BarTool[]>(() => [
   { key: 'search', priority: 1, icon: 'search', word: t('barWords.search'), label: t('office.payments.search') },
   { key: 'prepare', priority: 2, icon: 'receipt', word: t('barWords.statement'), label: t('office.statement.prepare') },
 ])
+/** On a desk, the client open beside Owed is the one Record payment and Prepare statement act on; otherwise they pick one first. */
+const shownClient = computed(() => (view.value === 'owed' && shown.value ? aging.data.value?.clients.find((row) => row.clientId === shown.value) : undefined))
+const barTitle = computed(() => shownClient.value?.clientName ?? title.value)
 function pick(key: string) {
-  if (key === 'pay') startPicking('pay')
-  else if (key === 'prepare') startPicking('prepare')
-  else findDrawer.value?.open()
+  const client = shownClient.value
+  if (key === 'search') findDrawer.value?.open()
+  else if (!client) startPicking(key === 'prepare' ? 'prepare' : 'pay')
+  else if (key === 'prepare') void preparing.prepare(client.clientId)
+  else {
+    recording.start(client.clientId, client.clientName, undefined, true)
+    paySheet.value?.open('all')
+  }
 }
 </script>
 
 <template>
   <OfficeLayout :title="title" toolbar :back="{ name: 'office-inbox' }">
     <template #actions>
-      <BarTools :lead="lead" :tools="tools" :title="title" @use="pick" />
+      <BarTools :lead="lead" :tools="tools" :title="barTitle" @use="pick" />
     </template>
     <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:grid desk:max-w-6xl desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:items-start desk:gap-6 desk:px-6 desk:pt-6">
       <div class="min-w-0">
@@ -135,6 +143,7 @@ function pick(key: string) {
         <span class="min-w-0 flex-1 font-semibold">{{ t('office.opening.notice') }}</span>
         <RouterLink :to="{ name: 'office-opening-balance' }" class="pressable flex min-h-11 items-center rounded-lg px-3 font-semibold text-brand-text active:bg-tap">{{ t('office.opening.go') }}</RouterLink>
       </p>
+      <p v-if="shownClient && preparing.said.value" class="mb-3 text-sm font-semibold text-problem" role="alert">{{ preparing.said.value }}</p>
       <PillTrack :label="title" :count="3" :at="views.indexOf(view)" :slides="slides">
         <button v-for="each in views" :key="each" type="button" :class="[pillSegment, view === each ? pillActive : pillIdle]" :aria-pressed="view === each" @click="choose(each, $event)">
           {{ viewWord[each]() }}

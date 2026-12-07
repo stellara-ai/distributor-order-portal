@@ -7,6 +7,7 @@ import { RefusedError } from '@core/orderInput'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
+import { useFormat } from '@/shared/format'
 import { isNotAllowed } from '@/shared/notAllowed'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { useAssignPriceList, usePriceListsQuery } from '../../data/priceQueries'
@@ -14,11 +15,11 @@ import { useAddressFinder } from '../../data/addressFinder'
 import { useClientSettingsQuery, useSaveClientSettings, useSaveSigningChoices } from '../../data/clientSettingsQueries'
 import InheritedChoice from '../components/settings/InheritedChoice.vue'
 import SigningChoices from '../components/settings/SigningChoices.vue'
-import { useClientChange, useClientQuery } from '../../data/queries'
+import { useClientBalanceQuery, useClientChange, useClientQuery, useOfficeSessionQuery } from '../../data/queries'
 import type { ClientChange } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
 import PriceListChoice from '../components/clients/PriceListChoice.vue'
-import ClientMoney from './ClientMoney.vue'
+import ClientBillingSetup from './ClientBillingSetup.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import { usePersonRoles } from './usePersonRoles'
 
@@ -94,6 +95,11 @@ async function copyLink() {
   await navigator.clipboard.writeText(`${location.origin}/sign-in`)
   copied.value = true
 }
+// Its money is kept in Payments; here, what it owes in one line, for whoever keeps payments, and its billing setup.
+const session = useOfficeSessionQuery()
+const keepsPayments = computed(() => session.data.value?.permissions.includes('payments.manage') ?? false)
+const balance = useClientBalanceQuery(computed(() => (keepsPayments.value ? props.clientId : '')))
+const format = useFormat()
 const row = 'pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap'
 const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-key-edge bg-key font-semibold active:bg-tap'
 </script>
@@ -124,7 +130,15 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
             <p v-if="ownError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
           </section>
 
-          <ClientMoney :client-id="clientId" />
+          <h2 class="quiet-label mt-6 mb-2">{{ t('office.clientMoney.title') }}</h2>
+          <RouterLink v-if="balance.data.value" :to="{ name: 'office-payments-client', params: { clientId } }" class="ui-card pressable mb-3 flex min-h-14 w-full items-center gap-3 rounded-lg px-4 py-2 text-left active:bg-tap">
+            <span class="tabular min-w-0 flex-1">
+              <span class="block font-semibold">{{ balance.data.value.owedCents > 0 ? t('office.clientMoney.owes', { amount: format.money(balance.data.value.owedCents) }) : t('office.clientMoney.nothingOwed') }}</span>
+              <span v-if="balance.data.value.overdueCents > 0" class="block text-sm font-semibold text-problem">{{ t('office.clientMoney.overdue', { amount: format.money(balance.data.value.overdueCents) }) }}</span>
+            </span>
+            <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
+          </RouterLink>
+          <ClientBillingSetup :client-id="clientId" />
 
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.locations') }}</h2>
           <p v-if="data.locations.length === 0" class="text-muted">{{ t('businessSettings.clients.noLocations') }}</p>

@@ -5,29 +5,25 @@ import { useI18n } from 'vue-i18n'
 import { RefusedError } from '@core/orderInput'
 import { isTerms, type Terms } from '@core/payments'
 import AppIcon from '@/shared/AppIcon.vue'
-import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { isNotAllowed } from '@/shared/notAllowed'
-import { useRegion } from '@/shared/region'
 import { useClientSettingsQuery } from '../../data/clientSettingsQueries'
 import { useClientBalanceQuery, useSaveBillingContacts, useSaveClientPayments } from '../../data/queries'
 import type { BillingContact, BillingContactDraft } from '../../model/payments'
 import BillingContactSheet from '../components/clients/BillingContactSheet.vue'
-import ClientBalanceCard from '../components/clients/ClientBalanceCard.vue'
 import ClientTermsChoice from '../components/clients/ClientTermsChoice.vue'
 import ConfirmChange from '../components/settings/ConfirmChange.vue'
-import ClientStatements from './ClientStatements.vue'
 import { useTermsWord } from '../components/settings/termsWord'
 
 /**
- * A client's money on its page (payments-spec.md, section 7): its balance and aging, its own payment
- * terms, its statements, and its billing contacts, who get its statements and receipts. Terms move due dates, so they
- * ask first, as the business's do; contacts save as they are changed.
+ * A client's billing setup (payments-spec.md, section 7): its own payment terms, and its billing
+ * contacts, who get its statements and receipts. The same on the client's page under Business and
+ * folded under its money in Payments. Terms move due dates, so they ask first, as the business's do;
+ * contacts save as they are changed.
  */
 const props = defineProps<{ clientId: string }>()
 const { t } = useI18n()
 const id = computed(() => props.clientId)
 const balance = useClientBalanceQuery(id)
-const { region, retry } = useRegion(balance)
 const settings = useClientSettingsQuery(id)
 const saveTerms = useSaveClientPayments(id)
 const saveContacts = useSaveBillingContacts(id)
@@ -90,20 +86,12 @@ const row = 'pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-le
 </script>
 
 <template>
-  <h2 class="quiet-label mt-6 mb-2">{{ t('office.clientMoney.title') }}</h2>
-  <section class="ui-card @container/money rounded-lg px-4 py-1">
-    <AsyncRegion :region="region" shape="form" @retry="retry">
-      <ClientBalanceCard v-if="balance.data.value" :balance="balance.data.value" />
-    </AsyncRegion>
-    <div v-if="terms" class="border-t border-line">
-      <ClientTermsChoice :business="terms.business" :value="terms.own" :disabled="saveTerms.isPending.value" @choose="chooseTerms" />
-      <p v-if="termsError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ termsError }}</p>
-    </div>
+  <section v-if="terms" class="ui-card rounded-lg px-4 py-1">
+    <ClientTermsChoice :business="terms.business" :value="terms.own" :disabled="saveTerms.isPending.value" @choose="chooseTerms" />
+    <p v-if="termsError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ termsError }}</p>
   </section>
 
-  <ClientStatements :client-id="clientId" />
-
-  <h2 class="quiet-label mt-6 mb-0.5">{{ t('office.clientMoney.contacts') }}</h2>
+  <h3 class="quiet-label mt-5 mb-0.5">{{ t('office.clientMoney.contacts') }}</h3>
   <p class="mb-2 text-sm text-muted">{{ t('office.clientMoney.contactsHint') }}</p>
   <p v-if="balance.data.value && contacts.length === 0" class="text-muted">{{ t('office.clientMoney.noContacts') }}</p>
   <ul v-else-if="contacts.length > 0" class="ui-card divide-y divide-line overflow-hidden rounded-lg">

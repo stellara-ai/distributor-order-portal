@@ -22,6 +22,7 @@ export const officeScreens: RouteRecordRaw[] = [
   { path: 'settings/:section', name: 'office-settings-section', component: () => import('./presentation/views/SettingsView.vue'), props: true, meta: { depth: 2, opens: ['settings'] } },
   { path: 'payments', name: 'office-payments', component: () => import('./presentation/views/PaymentsView.vue'), meta: { depth: 1, opens: ['orders'], needs: 'payments.manage' } },
   { path: 'statements/:statementId', name: 'office-statement', component: () => import('./presentation/views/StatementView.vue'), props: true, meta: { depth: 2, opens: ['orders'], needs: 'payments.manage' } },
+  { path: 'payments/clients/:clientId', name: 'office-payments-client', component: () => import('./presentation/views/PaymentsClientView.vue'), props: true, meta: { depth: 2, opens: ['orders'], needs: 'payments.manage' } },
   { path: 'payments/:paymentId', name: 'office-payment', component: () => import('./presentation/views/PaymentView.vue'), props: true, meta: { depth: 2, opens: ['orders'], needs: 'payments.manage' } },
   {
     path: 'orders/:reference',

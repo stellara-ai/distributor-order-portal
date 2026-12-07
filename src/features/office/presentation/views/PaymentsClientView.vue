@@ -1,0 +1,67 @@
+<script setup lang="ts">
+import { computed, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import BarTools, { type BarTool } from '@/shared/BarTools.vue'
+import { useClientBalanceQuery, useOfficeSessionQuery } from '../../data/queries'
+import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
+import ClientAccount from './ClientAccount.vue'
+import OfficeLayout from './OfficeLayout.vue'
+import { usePrepareStatement } from './usePrepareStatement'
+import { useRecordPayment } from './useRecordPayment'
+
+/**
+ * One client's money, a page of its own under Payments (owner, 2026-12-07): what a client row of Owed
+ * opens on a phone, and Open on a desk. For whoever keeps payments, whether or not they keep clients.
+ * Record payment leads; Prepare statement is under Actions, both for this client.
+ */
+const props = defineProps<{ clientId: string }>()
+const { t } = useI18n()
+const balance = useClientBalanceQuery(computed(() => props.clientId))
+const session = useOfficeSessionQuery()
+const preparing = usePrepareStatement()
+const recording = useRecordPayment()
+const paySheet = useTemplateRef('paySheet')
+
+const title = computed(() => balance.data.value?.clientName ?? t('office.payments.title'))
+const lead = computed<BarTool>(() => ({ key: 'pay', priority: 0, icon: 'cash', word: t('barWords.pay'), label: t('office.payment.record'), ...(balance.data.value ? {} : { state: 'off' as const, why: t('common.loading') }) }))
+const tools = computed<BarTool[]>(() => [{ key: 'prepare', priority: 1, icon: 'receipt', word: t('barWords.statement'), label: t('office.statement.prepare') }])
+
+function use(key: string) {
+  if (key === 'pay' && balance.data.value) {
+    recording.start(props.clientId, balance.data.value.clientName, undefined, true)
+    paySheet.value?.open('all')
+  } else if (key === 'prepare' && !preparing.busy.value) void preparing.prepare(props.clientId)
+}
+async function savePayment(payment: Parameters<typeof recording.save>[0]) {
+  if (await recording.save(payment)) paySheet.value?.close()
+}
+</script>
+
+<template>
+  <OfficeLayout :title="title" toolbar :back="{ name: 'office-payments', query: { view: 'owed', open: clientId } }">
+    <template #actions>
+      <BarTools :lead="lead" :tools="tools" :title="title" @use="use" />
+    </template>
+    <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
+      <p v-if="preparing.busy.value" class="mb-3 text-sm text-muted" role="status">{{ t('office.statement.preparing') }}</p>
+      <p v-else-if="preparing.said.value" class="mb-3 text-sm font-semibold text-problem" role="alert">{{ preparing.said.value }}</p>
+      <ClientAccount :client-id="clientId" />
+    </div>
+    <RecordPaymentSheet
+      v-if="session.data.value"
+      ref="paySheet"
+      :client-name="recording.client.value?.name ?? ''"
+      :owed="recording.owed.value"
+      :statements="recording.statements.value"
+      :statement-id="recording.statementId.value"
+      :statement-invoices="recording.statementInvoices.value"
+      @statement="recording.choose"
+      :loading="recording.loading.value"
+      :today="session.data.value.today"
+      :busy="recording.busy.value"
+      :error="recording.failed.value"
+      @save="savePayment"
+    />
+  </OfficeLayout>
+</template>
