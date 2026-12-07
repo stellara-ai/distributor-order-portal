@@ -5,14 +5,17 @@ import PillTrack from '@/shared/PillTrack.vue'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 
 /**
- * One choice among a few, all in view, saved on tap. Up to five plain words sit in the app's sliding
- * pill (owner, 2026-12-06), one row that never wraps; more, or choices shown in their own font, stay
- * chips, the chosen one solid.
+ * One choice among a few, all in view, saved on tap. Up to five short words sit in the app's sliding
+ * pill (owner, 2026-12-06), one row that never wraps; more, longer names (a list's, a person's), or
+ * choices shown in their own font, stay chips, the chosen one solid. A choice among the business's
+ * own records that can grow, its roles, is a select list instead.
  */
 const props = defineProps<{ options: { value: T; label: string; /** Shows the label in this font: a font to choose. */ font?: string }[]; value: T | undefined; label: string }>()
 const emit = defineEmits<{ choose: [value: T] }>()
 const MOST_IN_TRACK = 5
-const inTrack = computed(() => props.options.length <= MOST_IN_TRACK && props.options.every((option) => !option.font))
+/** The longest word a part of the track holds on a phone without breaking: "Underlined", "Neutros". */
+const LONGEST_IN_TRACK = 11
+const inTrack = computed(() => props.options.length <= MOST_IN_TRACK && props.options.every((option) => !option.font && [...option.label].length <= LONGEST_IN_TRACK))
 const at = computed(() => Math.max(0, props.options.findIndex((option) => option.value === props.value)))
 </script>
 

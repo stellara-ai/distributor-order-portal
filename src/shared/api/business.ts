@@ -24,7 +24,6 @@ const branding = z.object({
   topBarDepth: z.string().optional(),
   topBarFlatAtRest: z.boolean().optional(),
   actionsTint: z.string().optional(),
-  actionsShape: z.string().optional(),
   primaryText: z.string().optional(),
   secondaryText: z.string().optional(),
   shape: z.string().optional(),

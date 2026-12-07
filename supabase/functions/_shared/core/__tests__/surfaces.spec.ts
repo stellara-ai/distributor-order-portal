@@ -3,7 +3,7 @@ import { join } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { actionShapeOf, actionTintOf, CARD, cardSetting, cardShadow, cardShadowReach, glassSetting, LOOK_ELEVATION, SHADOW_ROOM, hardToRead, surfaceVariableNames, surfaceVariables } from '../surfaces.ts'
+import { actionTintOf, CARD, cardSetting, cardShadow, cardShadowReach, glassSetting, LOOK_ELEVATION, SHADOW_ROOM, hardToRead, surfaceVariableNames, surfaceVariables } from '../surfaces.ts'
 
 describe('glass', () => {
   it('leaves every panel to the look until the business sets some glass, and a solid one sets nothing', () => {
@@ -143,13 +143,7 @@ describe('the Action Center tint', () => {
   })
 })
 
-describe('the Action Center shape and glass', () => {
-  it('is a sheet until a business makes it float', () => {
-    expect(actionShapeOf(undefined)).toBe('sheet')
-    expect(actionShapeOf({ actionsShape: 'floating' })).toBe('floating')
-    expect(actionShapeOf({ actionsShape: 'round' })).toBe('sheet')
-  })
-
+describe('the Action Center glass', () => {
   it('has glass of its own, apart from the sheets', () => {
     const style = surfaceVariables({ glass: { actions: { opacity: 80, blur: 16 } } })
     expect(style['--business-actions-opacity']).toBe('80%')

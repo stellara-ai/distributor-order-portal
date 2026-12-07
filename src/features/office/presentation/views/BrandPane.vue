@@ -77,7 +77,7 @@ const pageKeys: Record<Exclude<Part, 'images'>, SettingKey[]> = {
   depth: ['brand.topBarDepth', 'brand.topBarFlatAtRest', 'brand.buttonDepth', 'brand.card'],
   glass: [],
   fields: ['brand.fieldStyle'],
-  actions: ['brand.actionsTint', 'brand.actionsShape'],
+  actions: ['brand.actionsTint'],
 }
 function resetEdits(part: Exclude<Part, 'images'>): SettingEdit[] {
   const edits: SettingEdit[] = pageKeys[part].flatMap((key) => {

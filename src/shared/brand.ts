@@ -41,8 +41,6 @@ export interface BusinessBrand {
   topBarFlatAtRest?: boolean
   /** The Action Center's tint: auto (the default), light or dark. */
   actionsTint?: string
-  /** The Action Center's shape: sheet (the default) or floating. */
-  actionsShape?: string
   /** Corners: square, rounded (the look's own, the default) or round. */
   shape?: string
   /** The font: the phone's own (the default) or one the app carries. */
@@ -62,7 +60,7 @@ export interface BarMark {
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '@core/contrast'
 import { colorsClash, fontFamilies, fonts, pressToward, shapeRadii, shapes } from '@core/brandStyle'
-import { actionShapeOf, actionTintOf, type Surfaces, surfaceVariableNames, surfaceVariables } from '@core/surfaces'
+import { actionTintOf, type Surfaces, surfaceVariableNames, surfaceVariables } from '@core/surfaces'
 import { leanOf, neutralRoles, type NeutralTone, neutralTones, tintedNeutrals, toOklch } from '@core/neutrals'
 
 import { lookColors } from '@/shared/looks'
@@ -193,18 +191,11 @@ export function previewSurfaces(brand: Surfaces, trying: Surfaces = {}): void {
   markActionsTint({ ...brand, ...trying })
 }
 
-/**
- * The Action Center's tint and shape, on the page as `data-actions-tint` (light or dark; none for
- * Auto) and `data-actions-shape` (floating; none for a sheet), which main.css reads.
- */
+/** The Action Center's tint, on the page as `data-actions-tint` (light or dark; none for Auto), which main.css reads. */
 function markActionsTint(choices: Surfaces | undefined): void {
-  const root = document.documentElement
   const tint = actionTintOf(choices)
-  if (tint === 'auto') delete root.dataset.actionsTint
-  else root.dataset.actionsTint = tint
-  const shape = actionShapeOf(choices)
-  if (shape === 'sheet') delete root.dataset.actionsShape
-  else root.dataset.actionsShape = shape
+  if (tint === 'auto') delete document.documentElement.dataset.actionsTint
+  else document.documentElement.dataset.actionsTint = tint
 }
 
 /** Whether a brand's main and second colors fight for attention: said on the brand screen, with a way out. */

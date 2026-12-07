@@ -1132,7 +1132,7 @@
         "fields": "Text fields",
         "fieldsHint": "Every field you type in.",
         "actions": "Action Center",
-        "actionsHint": "Its tint, shape and glass."
+        "actionsHint": "Its tint and glass."
       },
       "states": {
         "label": "Show",
@@ -1158,10 +1158,7 @@
       "reset": "Back to the look's own",
       "resetTitle": "Put this part back as the look has it?",
       "resetKeep": "Keep it",
-      "actionsShape": "Shape",
-      "actionsShapeHint": "Floating sits in from the edges, every corner round.",
       "actionsSample": "Order 1042",
-      "actionsShapes": {"sheet": "Sheet", "floating": "Floating"},
       "depthParts": {"top": "Top bar", "buttons": "Buttons", "cards": "Cards"},
       "typeSampleTitle": "Today’s order",
       "typeSampleText": "Delivered tomorrow before 10 a.m."

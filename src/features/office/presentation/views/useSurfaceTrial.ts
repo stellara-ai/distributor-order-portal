@@ -4,7 +4,7 @@ import type { SettingKey } from '@core/settings'
 import type { Surfaces } from '@core/surfaces'
 import { previewSurfaces } from '@/shared/brand'
 
-const keys = ['brand.glass', 'brand.card', 'brand.fieldStyle', 'brand.buttonDepth', 'brand.topBarDepth', 'brand.topBarFlatAtRest', 'brand.actionsTint', 'brand.actionsShape'] as const satisfies readonly SettingKey[]
+const keys = ['brand.glass', 'brand.card', 'brand.fieldStyle', 'brand.buttonDepth', 'brand.topBarDepth', 'brand.topBarFlatAtRest', 'brand.actionsTint'] as const satisfies readonly SettingKey[]
 
 /**
  * The brand screen's surfaces tried on before they are saved: a slider moving or a choice tapped shows
@@ -12,7 +12,7 @@ const keys = ['brand.glass', 'brand.card', 'brand.fieldStyle', 'brand.buttonDept
  * a refused save, or leaving the screen with something only tried, puts the saved look back.
  */
 export function useSurfaceTrial(get: (key: SettingKey) => unknown, errors: () => Partial<Record<SettingKey, string>>) {
-  const saved = computed<Surfaces>(() => ({ glass: get('brand.glass'), card: get('brand.card'), fieldStyle: get('brand.fieldStyle'), buttonDepth: get('brand.buttonDepth'), topBarDepth: get('brand.topBarDepth'), topBarFlatAtRest: get('brand.topBarFlatAtRest'), actionsTint: get('brand.actionsTint'), actionsShape: get('brand.actionsShape') }))
+  const saved = computed<Surfaces>(() => ({ glass: get('brand.glass'), card: get('brand.card'), fieldStyle: get('brand.fieldStyle'), buttonDepth: get('brand.buttonDepth'), topBarDepth: get('brand.topBarDepth'), topBarFlatAtRest: get('brand.topBarFlatAtRest'), actionsTint: get('brand.actionsTint') }))
   const trying = shallowRef<Surfaces>({})
 
   const show = () => previewSurfaces(saved.value, trying.value)

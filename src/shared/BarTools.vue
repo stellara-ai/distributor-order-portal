@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { RouteLocationRaw } from 'vue-router'
 
 import AppIcon, { type IconName } from './AppIcon.vue'
+import FoldPanel from './FoldPanel.vue'
 import { hubOrder, type HubTool } from './barHub'
 import LoadingSpinner from './LoadingSpinner.vue'
 import SheetDialog from './SheetDialog.vue'
@@ -161,7 +162,7 @@ function choose(tool: BarTool) {
 
     <SheetDialog ref="sheet" :title="title" surface="actions" @close="hubOpen = false">
       <template #header="{ close }">
-        <div class="flex items-start justify-between gap-3 px-4 pb-3">
+        <div class="flex items-start justify-between gap-3 px-4 pb-1">
           <div class="min-w-0">
             <p class="text-lg leading-snug font-semibold" aria-hidden="true">{{ title }}</p>
             <p v-if="detail" class="mt-0.5 truncate text-sm text-muted">{{ detail }}</p>
@@ -172,7 +173,7 @@ function choose(tool: BarTool) {
           </button>
         </div>
       </template>
-      <div class="px-3 pt-4 pb-[calc(0.75rem+var(--actions-end,env(safe-area-inset-bottom,0px)))]">
+      <div class="px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
         <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-x-1 gap-y-6">
           <li v-for="tool in hub.open" :key="tool.key">
             <RouterLink v-if="tool.to && !tool.state" :to="tool.to" :class="[tile, usable]" :aria-label="tool.label" @click="choose(tool)">
@@ -192,9 +193,13 @@ function choose(tool: BarTool) {
             </button>
           </li>
         </ul>
-        <p class="min-h-6 px-1 pt-2 pb-1 text-center text-sm text-muted" role="status">{{ told }}</p>
+        <!-- Why a tool is off, only once one is tapped: it slides in, and is read out. -->
+        <p class="sr-only" role="status">{{ told }}</p>
+        <FoldPanel :open="told !== ''">
+          <p class="px-1 pt-3 text-center text-sm text-muted" aria-hidden="true">{{ told }}</p>
+        </FoldPanel>
         <!-- What cannot be undone: apart, in a card of its own, as a phone sets a destructive action apart. -->
-        <ul v-if="hub.final.length > 0" class="divide-y divide-(--danger-ink)/15 overflow-hidden rounded-2xl bg-(--danger-fill) hc:border-2 hc:border-ink">
+        <ul v-if="hub.final.length > 0" class="mt-5 divide-y divide-(--danger-ink)/15 overflow-hidden rounded-2xl bg-(--danger-fill) hc:border-2 hc:border-ink">
           <li v-for="tool in hub.final" :key="tool.key">
             <button
               type="button"

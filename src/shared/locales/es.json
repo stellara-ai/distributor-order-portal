@@ -1132,7 +1132,7 @@
         "fields": "Campos de texto",
         "fieldsHint": "Todo campo donde se escribe.",
         "actions": "Centro de acciones",
-        "actionsHint": "Su tono, forma y cristal."
+        "actionsHint": "Su tono y cristal."
       },
       "states": {
         "label": "Ver",
@@ -1158,10 +1158,7 @@
       "reset": "Volver al estilo base",
       "resetTitle": "¿Dejar esta parte como el estilo base?",
       "resetKeep": "Dejarla así",
-      "actionsShape": "Forma",
-      "actionsShapeHint": "Flotante se separa de los bordes, con todas las esquinas redondas.",
       "actionsSample": "Pedido 1042",
-      "actionsShapes": {"sheet": "Hoja", "floating": "Flotante"},
       "depthParts": {"top": "Barra de arriba", "buttons": "Botones", "cards": "Tarjetas"},
       "typeSampleTitle": "Pedido de hoy",
       "typeSampleText": "Entrega mañana antes de las 10 a. m."

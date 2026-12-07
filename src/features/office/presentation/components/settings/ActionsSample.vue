@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-import type { ActionShape } from '@core/surfaces'
 import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 
 /**
- * The Action Center as the business has it, over a piece of a screen: its tint, glass and shape, from
+ * The Action Center as the business has it, over a piece of a screen: its tint and glass, from
  * the same styles as the real one, so a choice tried shows here at once.
  */
-defineProps<{ shape: ActionShape }>()
 const { t } = useI18n()
 const tools: { icon: IconName; off?: boolean }[] = [{ icon: 'printer' }, { icon: 'signature', off: true }, { icon: 'phone' }, { icon: 'mail' }]
 </script>
@@ -23,7 +21,7 @@ const tools: { icon: IconName; off?: boolean }[] = [{ icon: 'printer' }, { icon:
       </div>
     </div>
     <div class="absolute inset-0 bg-scrim" />
-    <div class="ui-actions-sample absolute text-ink shadow-float" data-surface="actions" :class="shape === 'floating' ? 'inset-x-1.5 bottom-1.5 rounded-[28px]' : 'inset-x-0 bottom-0 rounded-t-[22px]'">
+    <div class="ui-actions-sample absolute inset-x-0 bottom-0 rounded-t-[22px] text-ink shadow-float" data-surface="actions">
       <div class="mx-auto mt-1.5 h-1 w-8 rounded-full bg-tap" />
       <p class="px-4 pt-2 text-sm font-bold">{{ t('businessSettings.brand.actionsSample') }}</p>
       <div class="grid grid-cols-4 gap-2 px-3 pt-3">

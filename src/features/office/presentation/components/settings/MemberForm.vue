@@ -63,10 +63,12 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
         <span class="font-semibold">{{ t('businessSettings.users.phone') }}</span>
         <input v-model="phone" type="tel" inputmode="tel" :class="field" maxlength="40" autocomplete="off" />
       </label>
-      <div>
-        <p class="mb-1 font-semibold">{{ t('businessSettings.roles.role') }}</p>
-        <SettingChoice :label="t('businessSettings.roles.role')" :options="roles.map((item) => ({ value: item.id, label: item.name }))" :value="roleId" @choose="roleId = $event" />
-      </div>
+      <label class="block">
+        <span class="font-semibold">{{ t('businessSettings.roles.role') }}</span>
+        <select v-model="roleId" :class="field" required>
+          <option v-for="item in roles" :key="item.id" :value="item.id">{{ item.name }}</option>
+        </select>
+      </label>
       <ChannelPicker :value="channels" @change="channels = $event" />
       <div v-if="!editing">
         <p class="mb-1 font-semibold">{{ t('businessSettings.users.language') }}</p>
