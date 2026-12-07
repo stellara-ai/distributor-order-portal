@@ -39,18 +39,31 @@ export const COMMENT_MAX = 280
 /** How invoices are signed at one location, every level settled. */
 export interface SigningRules {
   arrival: Arrival
-  reasons: string[]
+  reasons: Reason[]
   /** The items may be checked one by one. */
   checkItems: boolean
   /** A line not ticked says short, damaged or refused, and why. The business's only. */
   problemTypes: boolean
 }
 
-/** A list of reasons: each said once, whatever its capitals. */
+/**
+ * A reason, and what it means for the office (owner, 2026-12-06): All good, or Needs a look, which
+ * flags the order until the office marks it handled. Either way it counts as delivered in full.
+ */
+export const reason = z.strictObject({ name: z.string().trim().min(1).max(REASON_MAX), needsLook: z.boolean() })
+export type Reason = z.infer<typeof reason>
+
+/** A list of reasons: each named once, whatever its capitals. */
 export const reasonList = z
-  .array(z.string().trim().min(1).max(REASON_MAX))
+  .array(reason)
   .max(REASONS_MAX)
-  .refine((reasons) => new Set(reasons.map((reason) => reason.toLowerCase())).size === reasons.length)
+  .refine((reasons) => new Set(reasons.map(({ name }) => name.toLowerCase())).size === reasons.length)
+
+/** Reasons as kept, read leniently: a malformed one is left out rather than losing the rest. */
+export const keptReasons = z.array(z.unknown()).transform((items) => items.flatMap((item) => {
+  const read = reason.safeParse(item)
+  return read.success ? [read.data] : []
+}))
 
 /** A business's, a client's or a location's own answers; one left out is the level above's. */
 export type SigningChoices = Partial<Omit<SigningRules, 'problemTypes'>>

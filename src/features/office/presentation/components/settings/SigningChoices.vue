@@ -44,7 +44,7 @@ const chooseArrival = (value: Arrival | 'above') => emit('change', changed('arri
     <div v-if="inForce.arrival === 'reasons'" class="py-2">
       <ToggleSwitch flush :label="t('signingSettings.ownList')" :hint="t('signingSettings.ownListHint')" :on="own.reasons !== undefined" @flip="emit('change', changed('reasons', own.reasons === undefined ? [...above.reasons] : undefined))" />
       <ReasonsEditor v-if="own.reasons !== undefined" class="mt-2" :reasons="own.reasons" :label="t('signingSettings.reasons')" :disabled="disabled" @save="emit('change', changed('reasons', $event))" />
-      <p v-else class="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{{ above.reasons.length > 0 ? above.reasons.join(t('order.summary.separator')) : t('signingSettings.noReasons') }}</p>
+      <p v-else class="mt-1 text-sm text-muted [overflow-wrap:anywhere]">{{ above.reasons.length > 0 ? above.reasons.map(({ name }) => name).join(t('order.summary.separator')) : t('signingSettings.noReasons') }}</p>
     </div>
     <InheritedChoice
       v-if="inForce.arrival !== 'none'"

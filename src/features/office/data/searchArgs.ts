@@ -1,7 +1,7 @@
 import { daysOf, literal, type OrderSearch, type SearchHas } from '@core/orderSearch'
 import type { IsoDate } from '@core/ordering'
 
-const hasNames: Record<SearchHas, string> = { noPrice: 'no_price', request: 'request', note: 'note', changed: 'changed' }
+const hasNames: Record<SearchHas, string> = { noPrice: 'no_price', request: 'request', note: 'note', changed: 'changed', needsLook: 'needs_look' }
 
 /** What `search_orders` is asked for a search: every filter, the typed text matched literally, one page of it. */
 export function searchArgs(business: string, search: OrderSearch, today: IsoDate, limit: number, offset: number) {

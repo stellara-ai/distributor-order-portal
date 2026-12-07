@@ -76,6 +76,7 @@ export function useOrderFinder(today: () => string | undefined, base: () => Orde
     request: () => t('office.flags.request'),
     note: () => t('office.flags.note'),
     changed: () => t('office.flags.changed'),
+    needsLook: () => t('office.flags.needsLook'),
   }
 
   /** Each filter on in a search, said in words, with the search it leaves when taken off. */

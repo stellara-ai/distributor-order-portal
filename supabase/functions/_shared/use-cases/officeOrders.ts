@@ -14,7 +14,7 @@ import type { Cents } from '../core/money.ts'
 import { addOfficeLine, type LineTarget } from '../core/officeLines.ts'
 import type { CorrectionMethod, OfficeRequest, PastOrder, PastOrderLine } from '../core/order.ts'
 import { editLine as edited, LineEditError } from '../core/orderChanges.ts'
-import { addLineInput, answerCancelInput, cancelByBusinessInput, confirmInput, deliveryTimesInput, editLineInput, moveDeliveryInput, RefusedError, undoInput } from '../core/orderInput.ts'
+import { addLineInput, answerCancelInput, cancelByBusinessInput, confirmInput, deliveryTimesInput, editLineInput, handleLookInput, moveDeliveryInput, RefusedError, undoInput } from '../core/orderInput.ts'
 import type { IsoDate, Weekday } from '../core/ordering.ts'
 import { OrderStatusError } from '../core/orderStatus.ts'
 import { parsed, type PricedProduct } from './chefOrders.ts'
@@ -43,6 +43,8 @@ export interface OfficeOrderStore {
   /** Sends the invoiced order back to be invoiced under the business's correction method, or the one given when it asks. */
   correct(reference: string, revision: number, reason: string, method?: CorrectionMethod, cancel?: boolean): Promise<void>
   saveDeliveryTimes(setting: DeliveryTimeSetting): Promise<void>
+  /** Marks what the order needed looked at handled; again changes nothing. */
+  handleLook(reference: string): Promise<void>
 }
 
 /** A line the office added and took back to zero leaves the order. */
@@ -165,6 +167,18 @@ export async function confirmOrder(store: OfficeOrderStore, input: unknown) {
 export async function undoConfirm(store: OfficeOrderStore, input: unknown) {
   const { reference, confirmedAt } = parsed(undoInput, input)
   await store.undo(reference, confirmedAt)
+  return { reference }
+}
+
+/**
+ * The office marks what an order signed with a reason that needs a look has had its look
+ * (owner, 2026-12-06). Its lines and status stay; who did it and when are kept. Again, or with
+ * nothing to look at, changes nothing.
+ */
+export async function handleLook(store: OfficeOrderStore, input: unknown) {
+  const { reference } = parsed(handleLookInput, input)
+  await found(store, reference)
+  await store.handleLook(reference)
   return { reference }
 }
 

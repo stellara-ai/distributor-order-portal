@@ -255,6 +255,18 @@ export function useCorrectInvoice() {
   })
 }
 
+/** Never retried on its own, though marking it handled again changes nothing. */
+export function useHandleLook() {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (reference: string) => source.handleLook(reference),
+    retry: 0,
+    onError: (error) => console.error('Marking it handled failed', error),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: [root, source.key, 'orders'] }),
+  })
+}
+
 /** Never retried on its own; moving an order to the day it is already on changes nothing. */
 export function useMoveDelivery() {
   const source = useOfficeSource()

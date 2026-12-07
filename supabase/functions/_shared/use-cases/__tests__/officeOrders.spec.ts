@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { noDeliveryTimes } from '../../core/delivery.ts'
 import type { PastOrder } from '../../core/order.ts'
 import { RefusedError } from '../../core/orderInput.ts'
-import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, type OfficeSave, saveDeliveryTimes, undoConfirm } from '../officeOrders.ts'
+import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, handleLook, moveDelivery, type OfficeOrderStore, type OfficeSave, saveDeliveryTimes, undoConfirm } from '../officeOrders.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const milk = id(11)
@@ -47,6 +47,7 @@ beforeEach(() => {
     undo: async (...call) => void calls.push(['undo', ...call]),
     correct: async (...call) => void calls.push(['correct', ...call]),
     saveDeliveryTimes: async (...call) => void calls.push(['times', ...call]),
+    handleLook: async (...call) => void calls.push(['look', ...call]),
   }
 })
 
@@ -179,5 +180,19 @@ describe('the rest', () => {
     expect(await refusal(editLine(store, { ...seen, edit: { target: product, quantity: 1000 } }, now))).toBe('not_allowed')
     expect(await refusal(confirmOrder(store, seen))).toBe('not_allowed')
     expect(await refusal(moveDelivery(store, { ...seen, day: '2026-11-28' }, now))).toBe('not_allowed')
+  })
+})
+
+describe('marking what needed a look handled', () => {
+  it('marks the order the office can read, and changes nothing on it', async () => {
+    expect(await handleLook(store, { reference: '1001' })).toEqual({ reference: '1001' })
+    expect(calls).toEqual([['look', '1001']])
+    expect(saves).toEqual([])
+  })
+
+  it('refuses an order the office cannot read, and anything but a reference', async () => {
+    expect(await refusal(handleLook(store, { reference: '9999' }))).toBe('not_allowed')
+    expect(await refusal(handleLook(store, { reference: '' }))).toBe('invalid')
+    expect(calls).toEqual([])
   })
 })

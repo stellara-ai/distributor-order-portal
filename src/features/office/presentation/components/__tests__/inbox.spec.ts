@@ -213,6 +213,13 @@ describe("an order's flags", () => {
     expect(orderFlags(busy, today)).toEqual(['sent', 'late', 'unpriced', 'request', 'note'])
   })
 
+  it('say it needs a look until the office marks it handled', () => {
+    const signed = { status: 'delivered' as const, invoiced: true }
+    expect(orderFlags(order('a', { ...signed, look: {} }), today)).toContain('needsLook')
+    expect(orderFlags(order('a', { ...signed, look: { handledBy: 'Ana', handledAt: '2026-11-21T15:00:00Z' } }), today)).not.toContain('needsLook')
+    expect(orderFlags(order('a', signed), today)).not.toContain('needsLook')
+  })
+
   it('say once that it was changed: by the client until it is invoiced, by the office until it is delivered', () => {
     const base = order('a')
     const before = { deliveryDate: base.deliveryDate, note: '', lines: base.lines, requests: [] }

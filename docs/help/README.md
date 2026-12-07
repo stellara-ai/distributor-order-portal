@@ -22,3 +22,4 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Manage roles | [roles.md](roles.md) | `listRoles`, `saveRole`, `removeRole`, `setMemberRole`, `setLocationRole` (function `settings`) |
 | See as customer | [see-as-customer.md](see-as-customer.md) | `seeAsCustomer` (function `settings`) |
 | Set what customers see, signing and drivers | [customers-see.md](customers-see.md) | `changeSettings`, `saveSigningChoices` (function `settings`) |
+| Handle an order that needs a look | [needs-a-look.md](needs-a-look.md) | `handleLook` (function `orders`) |

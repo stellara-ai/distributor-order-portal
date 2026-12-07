@@ -10,7 +10,7 @@ import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setRemin
 import { correctInvoice } from '../_shared/use-cases/invoiceCorrections.ts'
 import { removeView, saveView, type SavedViewStore, setViewBar } from '../_shared/use-cases/savedViews.ts'
 import { askToCancel, changeOrder, type ChefOrderStore, submitOrder } from '../_shared/use-cases/chefOrders.ts'
-import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
+import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, handleLook, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
 
 type UseCase<Store> = (store: Store, input: unknown, now: string) => Promise<unknown>
 
@@ -29,6 +29,7 @@ serveUseCases('orders', {
   answerCancel: office(answerCancel),
   cancelOrderByBusiness: office(cancelOrderByBusiness),
   moveDelivery: office(moveDelivery),
+  handleLook: office(handleLook),
   confirmOrder: office(confirmOrder),
   undoConfirm: office(undoConfirm),
   correctInvoice: office(correctInvoice),

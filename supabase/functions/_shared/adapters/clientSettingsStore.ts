@@ -7,12 +7,12 @@ import * as z from 'zod'
 
 import { type ChefEvent, chefEvents } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
-import { arrivals, signingRules } from '../core/signing.ts'
+import { arrivals, keptReasons, signingRules } from '../core/signing.ts'
 import type { ClientSettingsStore } from '../use-cases/clientSettings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const placeRows = z.array(z.object({ business_id: z.string() }))
-const signing = z.object({ arrival: z.enum(arrivals).optional(), reasons: z.array(z.string()).optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({})
+const signing = z.object({ arrival: z.enum(arrivals).optional(), reasons: keptReasons.optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({})
 const choices = signing.transform(({ arrival, reasons, checkItems }) => ({ ...(arrival ? { arrival } : {}), ...(reasons ? { reasons } : {}), ...(checkItems === undefined ? {} : { checkItems }) }))
 const businessRow = z.object({ client_signing: z.boolean(), client_sees_changes: z.boolean(), client_notify_everyone: z.boolean(), tell_signer: z.boolean(), signing })
 const clientRow = z.object({ client_signing: z.boolean().nullable(), signing: choices }).nullable()

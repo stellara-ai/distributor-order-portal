@@ -72,6 +72,8 @@ export const answerCancelInput = z.object({ ...seen, cancel: z.boolean() })
 /** The business cancels; the reason is optional (owner, 2026-12-04), an empty one is none. */
 export const cancelByBusinessInput = z.object({ ...seen, reason: z.string().trim().max(200).optional().transform((said) => said || undefined) })
 export const moveDeliveryInput = z.object({ ...seen, day })
+/** Marks what an order needed looked at handled; no revision, as nothing on the order changes. */
+export const handleLookInput = z.object({ reference })
 export const confirmInput = z.object(seen)
 /** Correct an issued invoice, saying why; the method only when the business asks each time. */
 /** `cancel`: void the invoice and cancel the order in one step; only with voiding, and the reason is the cancel's (at most 200). */

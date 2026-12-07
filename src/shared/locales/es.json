@@ -374,7 +374,8 @@
       "request": "Solicitud",
       "note": "Nota",
       "changed": "Cambios",
-      "invoiceVoided": "Factura anulada"
+      "invoiceVoided": "Factura anulada",
+      "needsLook": "Por atender"
     },
     "orderRef": "Pedido {reference}",
     "orderWord": "Pedido",
@@ -590,7 +591,14 @@
     },
     "invoiceShort": "Fact {number}",
     "noInvoice": "Sin factura",
-    "noInvoiceMark": "—"
+    "noInvoiceMark": "—",
+    "look": {
+      "handled": "Atendido",
+      "handling": "Guardando…",
+      "handledBy": "Atendido por {name} · {time}",
+      "failed": "No se guardó. Inténtelo de nuevo.",
+      "handledAt": "Atendido {time}"
+    }
   },
   "prototype": {
     "title": "Prototipo",
@@ -1910,7 +1918,7 @@
     "ownReasons": "Propia",
     "none": "Ninguna",
     "reasons": "Motivos",
-    "reasonsHint": "Cada uno cuenta como entregado completo, y la copia firmada lo dice.",
+    "reasonsHint": "Cada uno cuenta como entregado completo; la copia firmada lo dice. Por atender marca el pedido para la oficina.",
     "noReasons": "Sin motivos: pasa directo a la firma.",
     "reasonPlaceholder": "Motivo nuevo",
     "addReason": "Agregar",
@@ -1922,6 +1930,11 @@
     "problemTypes": "Faltó, dañado o rechazado",
     "problemTypesHint": "Con un motivo, para lo no marcado. Apagado: queda como no marcado.",
     "ownList": "Lista propia de motivos",
-    "ownListHint": "Apagado: la lista por defecto."
+    "ownListHint": "Apagado: la lista por defecto.",
+    "allGood": "Todo bien",
+    "needsLook": "Por atender",
+    "kindOf": "Qué significa {reason}",
+    "newKind": "Qué significa el motivo nuevo",
+    "chooseKind": "Elija Todo bien o Por atender."
   }
 }

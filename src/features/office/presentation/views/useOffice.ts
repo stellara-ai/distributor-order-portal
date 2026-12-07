@@ -9,11 +9,12 @@ import { useConnection } from '@/shared/connection'
 import { ConnectionError } from '@/shared/connectionError'
 import { useRegion } from '@/shared/region'
 import { isNotAllowed } from '@/shared/notAllowed'
-import { isStale, isUndoExpired, useAnswerCancel, useCancelOrder, useConfirmOrder, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
+import { isStale, isUndoExpired, useAnswerCancel, useCancelOrder, useConfirmOrder, useHandleLook, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
 import type { Undoable } from '../../model/notice'
 import { useNoticeStore } from '../../state/notice'
 import type { DayMove } from '../components/dayMove'
+import type { LookHandling } from '../components/lookHandling'
 import { movedOn, tooSoon } from './pressGuard'
 
 /**
@@ -204,5 +205,34 @@ export function useOffice() {
     }
   }
 
-  return { session, may, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, cancelOrder, cancelling: businessCancel.isPending, cancelFailed: businessCancel.isError, answerFailed: answer.isError, answerRefused: computed(() => isNotAllowed(answer.error.value)), undo, undoing: undoConfirm.isPending, dayMove, moveDay, retry }
+  const handle = useHandleLook()
+  const handling = ref<string>()
+  const handleFailed = ref<string>()
+  const handleRefused = ref(false)
+  const look = computed<LookHandling>(() => ({
+    saving: handling.value,
+    failed: handleFailed.value,
+    notAllowed: handleRefused.value,
+    disabled: !online.value,
+    allowed: may.value.edit,
+  }))
+
+  /** Marks what the order needed looked at handled; a failure is said beside the button. */
+  async function handleLook({ reference }: OfficeOrder): Promise<void> {
+    if (handling.value) return
+    handling.value = reference
+    handleFailed.value = undefined
+    handleRefused.value = false
+    try {
+      await handle.mutateAsync(reference)
+    } catch (error) {
+      // Its cause is logged where it is sent.
+      handleFailed.value = reference
+      handleRefused.value = isNotAllowed(error)
+    } finally {
+      handling.value = undefined
+    }
+  }
+
+  return { session, may, orders, all, today, region, loading, failed, online, deliveryLabel, orderLabel, confirming, confirmOne, confirmingMany, confirmMany, answerCancel, answering: answer.isPending, cancelOrder, cancelling: businessCancel.isPending, cancelFailed: businessCancel.isError, answerFailed: answer.isError, answerRefused: computed(() => isNotAllowed(answer.error.value)), undo, undoing: undoConfirm.isPending, dayMove, moveDay, look, handleLook, retry }
 }

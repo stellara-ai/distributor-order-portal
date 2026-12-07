@@ -10,7 +10,7 @@ import { checkedAddress } from '../core/address.ts'
 import { chefEvents } from '../core/notifications.ts'
 import { channelValuesFrom } from '../core/settings.ts'
 import { RefusedError } from '../core/orderInput.ts'
-import { arrivals } from '../core/signing.ts'
+import { arrivals, keptReasons } from '../core/signing.ts'
 import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
@@ -30,7 +30,7 @@ const businessRow = z.object({
   delivery_times: z.unknown(),
   order_cutoff: z.string().nullable(),
   client_signing: z.boolean(),
-  signing: z.object({ arrival: z.enum(arrivals).optional(), reasons: z.array(z.string()).optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({}),
+  signing: z.object({ arrival: z.enum(arrivals).optional(), reasons: keptReasons.optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({}),
   client_sees_changes: z.boolean(),
   client_notify_everyone: z.boolean(),
   tell_signer: z.boolean(),

@@ -90,7 +90,9 @@ export function useSettingWords() {
     if (given === undefined || given === '' || (Array.isArray(given) && given.length === 0)) return t('businessSettings.notSet')
     if (typeof given === 'string' && choices[given]) return choices[given]()
     if (key === 'invoices.pacaNotice' && typeof given === 'string') return given.length > 60 ? `${given.slice(0, 60)}…` : given
-    return Array.isArray(given) ? given.join(', ') : String(given)
+    // A reason is said by its name.
+    if (Array.isArray(given)) return given.map((item: unknown) => (typeof item === 'object' && item !== null && 'name' in item ? String(item.name) : String(item))).join(', ')
+    return String(given)
   }
 
   function summary(id: SectionId, get: (key: SettingKey) => unknown, lists: { people?: number; printer?: string; routes?: { count: number; unrouted: number }; clients?: number; roles?: number; products?: readonly { itemCode: string | null }[]; priceLists?: number } = {}): string {

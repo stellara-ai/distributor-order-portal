@@ -374,7 +374,8 @@
       "request": "Request",
       "note": "Note",
       "changed": "Changes",
-      "invoiceVoided": "Invoice voided"
+      "invoiceVoided": "Invoice voided",
+      "needsLook": "Needs a look"
     },
     "orderRef": "Order {reference}",
     "orderWord": "Order",
@@ -590,7 +591,14 @@
     },
     "invoiceShort": "Inv {number}",
     "noInvoice": "Not invoiced",
-    "noInvoiceMark": "—"
+    "noInvoiceMark": "—",
+    "look": {
+      "handled": "Handled",
+      "handling": "Saving…",
+      "handledBy": "Handled by {name} · {time}",
+      "failed": "Not saved. Try again.",
+      "handledAt": "Handled {time}"
+    }
   },
   "prototype": {
     "title": "Prototype",
@@ -1910,7 +1918,7 @@
     "ownReasons": "Own list",
     "none": "None",
     "reasons": "Reasons",
-    "reasonsHint": "Each counts as delivered in full, and the signed copy names it.",
+    "reasonsHint": "Each counts as delivered in full; the signed copy names it. Needs a look flags the order for the office.",
     "noReasons": "No reasons: it goes straight to the signature.",
     "reasonPlaceholder": "New reason",
     "addReason": "Add",
@@ -1922,6 +1930,11 @@
     "problemTypes": "Short, damaged or refused",
     "problemTypesHint": "With a reason, for a line not ticked. Off: kept as not ticked.",
     "ownList": "Own list of reasons",
-    "ownListHint": "Off: the default list."
+    "ownListHint": "Off: the default list.",
+    "allGood": "All good",
+    "needsLook": "Needs a look",
+    "kindOf": "What {reason} means",
+    "newKind": "What the new reason means",
+    "chooseKind": "Choose All good or Needs a look."
   }
 }

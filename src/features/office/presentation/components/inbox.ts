@@ -158,7 +158,7 @@ export function batchTotals(orders: readonly OfficeOrder[]): { total: Cents; cli
 }
 
 /** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, whether it was changed. */
-export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'unpriced' | 'request' | 'note' | 'changed' | 'invoiceVoided'
+export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'needsLook' | 'unpriced' | 'request' | 'note' | 'changed' | 'invoiceVoided'
 
 export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
   const notes = orderNotes(order)
@@ -170,6 +170,8 @@ export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): Orde
     ['canceled', order.status === 'canceled'],
     ['cancelAsked', cancelAsked(order)],
     ['late', isLate(order, today)],
+    // Signed with a reason the business said needs a look, until the office marks it handled.
+    ['needsLook', order.look !== undefined && order.look.handledAt === undefined],
     ['unpriced', notes.unpriced > 0 && order.status !== 'canceled'],
     ['request', notes.requests > 0 && order.status !== 'canceled'],
     ['note', hasChefNote(order)],

@@ -68,6 +68,7 @@ function meetsMoreFilters(order: OfficeOrder, search: OrderSearch): boolean {
     request: order.requests.some((request) => request.quantity > 0),
     note: order.note.trim() !== '',
     changed: order.moved !== undefined || orderHasChanges(order),
+    needsLook: order.look !== undefined && order.look.handledAt === undefined,
   }
   return (search.has ?? []).every((item) => holds[item])
 }
@@ -541,6 +542,13 @@ export function createOfficePrototypeSource(
     cancelOrder: (reference, revision, reason) => call(() => cancelItself(reference, revision, reason), 400),
     correctInvoice: (reference, revision, reason, method, cancel) => call(() => correctIt(reference, revision, reason, method, cancel), 400),
     moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
+    // The demo's deliveries leave nothing to look at: marking it handled changes nothing.
+    handleLook: (reference) =>
+      call(() => {
+        const order = book.allOrders().find((item) => item.reference === reference)
+        if (!order) throw new Error(`No order ${reference} in the prototype.`)
+        return withLocation(order)
+      }, 400),
     getInvoice: async (reference) => {
       await pause()
       if (options.isOffline()) throw new PrototypeNetworkError()

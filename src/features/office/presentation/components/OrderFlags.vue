@@ -32,6 +32,7 @@ function statusLabel(status: OrderStatus): string {
 function label(flag: Mark): string {
   if (flag === 'cancelAsked') return t('office.flags.cancelAsked')
   if (flag === 'late') return t('office.flags.late')
+  if (flag === 'needsLook') return t('office.flags.needsLook')
   if (flag === 'unpriced') return t('office.flags.unpriced')
   if (flag === 'request') return t('office.flags.request')
   if (flag === 'invoiceVoided') return t('office.flags.invoiceVoided')
@@ -41,6 +42,7 @@ function label(flag: Mark): string {
 const style: Record<Mark, string> = {
   cancelAsked: 'bg-problem text-ground',
   late: 'bg-problem-tint text-problem',
+  needsLook: 'bg-waiting-tint text-waiting',
   unpriced: 'bg-waiting-tint text-waiting',
   request: 'bg-waiting-tint text-waiting',
   note: 'bg-key text-muted hc:bg-well',
@@ -51,6 +53,7 @@ const style: Record<Mark, string> = {
 const icons: Record<Mark, IconName> = {
   cancelAsked: 'close',
   late: 'clock',
+  needsLook: 'eye',
   unpriced: 'tag',
   request: 'chat',
   note: 'note',

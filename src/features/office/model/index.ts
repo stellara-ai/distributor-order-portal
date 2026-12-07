@@ -23,6 +23,11 @@ export interface OfficeOrder extends PastOrder {
   newSigner?: boolean
   /** That new name gave no email, so they cannot be told it was signed in their name. */
   newSignerUntold?: boolean
+  /**
+   * It was signed with a reason the business said needs a look: open until someone in the office
+   * marks it handled, then who did and when.
+   */
+  look?: { handledBy?: string; handledAt?: string }
 }
 
 /** What the office screens need about the signed-in business. */

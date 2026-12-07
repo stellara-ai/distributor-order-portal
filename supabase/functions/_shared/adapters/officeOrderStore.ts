@@ -77,5 +77,8 @@ export function createOfficeOrderStore({ asPerson, asServer, userId, via }: { as
     async saveDeliveryTimes(setting) {
       savedBy('Saving the delivery times', await asServer.rpc('save_delivery_times', { ...(await person()), p_setting: setting }))
     },
+    async handleLook(reference) {
+      savedBy('Marking it handled', await asServer.rpc('handle_look', { ...(await person()), p_reference: reference }))
+    },
   }
 }

@@ -19,8 +19,11 @@ export type DateKind = (typeof dateKinds)[number]
 export const dayRanges = ['today', 'tomorrow', 'thisWeek', 'lastWeek', 'thisMonth', 'lastMonth', 'custom'] as const
 export type DayRange = (typeof dayRanges)[number]
 
-/** What an order may be asked to have, in More filters: a line without a price, a request, a note, a change by the office. */
-export const searchHas = ['noPrice', 'request', 'note', 'changed'] as const
+/**
+ * What an order may be asked to have, in More filters: a line without a price, a request, a note, a
+ * change by the office, something still to look at after it was signed.
+ */
+export const searchHas = ['noPrice', 'request', 'note', 'changed', 'needsLook'] as const
 export type SearchHas = (typeof searchHas)[number]
 
 /** One page holds this many orders; the next loads as the list is scrolled. */

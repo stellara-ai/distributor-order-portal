@@ -16,7 +16,8 @@ const MOST_IN_TRACK = 5
 /** The longest word a part of the track holds on a phone without breaking: "Underlined", "Neutros". */
 const LONGEST_IN_TRACK = 11
 const inTrack = computed(() => props.options.length <= MOST_IN_TRACK && props.options.every((option) => !option.font && [...option.label].length <= LONGEST_IN_TRACK))
-const at = computed(() => Math.max(0, props.options.findIndex((option) => option.value === props.value)))
+/** None chosen yet, none looks chosen. */
+const at = computed(() => props.options.findIndex((option) => option.value === props.value))
 </script>
 
 <template>

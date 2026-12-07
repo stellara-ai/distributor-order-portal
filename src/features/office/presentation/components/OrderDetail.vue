@@ -15,6 +15,7 @@ import type { LineEditing } from '../../model/lines'
 import { orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import type { DayMove } from './dayMove'
+import type { LookHandling } from './lookHandling'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import DeliveryDayLine from './DeliveryDayLine.vue'
 import DeliveryNotice from './DeliveryNotice.vue'
@@ -39,6 +40,8 @@ const props = defineProps<{
   /** Today in the business's time zone, to tell an order whose delivery day passed while it waited to be confirmed. */
   today: IsoDate | undefined
   dayMove: DayMove
+  /** Marking what it needed looked at handled. */
+  look: LookHandling
   /** A link to the signature on its invoice. */
   signature?: string
   editing: LineEditing
@@ -55,7 +58,7 @@ const props = defineProps<{
   /** Its tools (the day, the call, its last action) are in the phone's bottom toolbar, not on the order. */
   toolsInBar?: boolean
 }>()
-const emit = defineEmits<{ move: [day: IsoDate]; cancel: []; correct: [] }>()
+const emit = defineEmits<{ move: [day: IsoDate]; cancel: []; correct: []; handled: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -190,7 +193,7 @@ function rowKey(row: EditorLine): string {
 
     <OrderEndActions v-if="!toolsInBar" :action="endAction" @void="emit('correct')" @cancel="emit('cancel')" />
 
-    <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" />
+    <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" :look="look" @handled="emit('handled')" />
 
     <LineEditor ref="editor" :order="order" :editing="editing" :show-photos="photos !== undefined" />
   </article>

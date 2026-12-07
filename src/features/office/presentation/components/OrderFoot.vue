@@ -4,6 +4,8 @@ import type { HistoryRecord } from '@/shared/orderHistory'
 import OrderTimeline from '@/shared/OrderTimeline.vue'
 import { useShownAfter } from '@/shared/useShownAfter'
 import type { OfficeOrder } from '../../model'
+import LookNotice from './LookNotice.vue'
+import type { LookHandling } from './lookHandling'
 
 /**
  * The foot of an order, after its lines: what happened to it, then the signature. The history shows
@@ -18,7 +20,10 @@ const props = defineProps<{
   historyLoading?: boolean
   /** A link to the signature on its invoice. */
   signature?: string
+  /** Marking what it needed looked at handled. */
+  look: LookHandling
 }>()
+const emit = defineEmits<{ handled: [] }>()
 
 /** Grey rows only once the wait lasts, as everywhere. */
 const waiting = useShownAfter(() => props.historyLoading === true)
@@ -37,5 +42,6 @@ const pulse = 'animate-pulse rounded-lg bg-well motion-reduce:animate-none'
     </div>
     <OrderTimeline v-else :order="order" :records="records" />
     <DeliveryRecords v-if="order.signed" :records="order.signed" :signature="signature" :new-name="order.newSigner" :new-name-untold="order.newSignerUntold" details />
+    <LookNotice :order="order" :look="look" @handled="emit('handled')" />
   </div>
 </template>

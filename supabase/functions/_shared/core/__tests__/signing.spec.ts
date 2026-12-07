@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { checkDone, lineProblems, questionOf, signatureAhead, signingRules } from '../signing'
+import { checkDone, keptReasons, lineProblems, questionOf, reasonList, signatureAhead, signingRules } from '../signing'
 
 const early = { outcome: 'signed_early' as const, signedAt: '2026-12-04T19:20:00Z' }
 
@@ -28,14 +28,28 @@ describe('how a location signs', () => {
   })
 
   it('takes the location’s answer, else its client’s, else the business’s', () => {
-    const business = { arrival: 'reasons' as const, reasons: ['Left at the door'], checkItems: false, problemTypes: false }
-    expect(signingRules(business, { reasons: ['Received by security'] }, { checkItems: true })).toEqual({ arrival: 'reasons', reasons: ['Received by security'], checkItems: true, problemTypes: false })
+    const business = { arrival: 'reasons' as const, reasons: [{ name: 'Left at the door', needsLook: false }], checkItems: false, problemTypes: false }
+    const security = [{ name: 'Received by security', needsLook: true }]
+    expect(signingRules(business, { reasons: security }, { checkItems: true })).toEqual({ arrival: 'reasons', reasons: security, checkItems: true, problemTypes: false })
     expect(signingRules(business, { arrival: 'none' }, { arrival: 'presets' }).arrival).toBe('presets')
   })
 
   it('asks nothing where its list of reasons is empty', () => {
     expect(questionOf(signingRules({ arrival: 'reasons' }))).toBe('none')
-    expect(questionOf(signingRules({ arrival: 'reasons', reasons: ['A'] }))).toBe('reasons')
+    expect(questionOf(signingRules({ arrival: 'reasons', reasons: [{ name: 'A', needsLook: false }] }))).toBe('reasons')
+  })
+})
+
+describe('a list of reasons', () => {
+  it('says of each whether it needs a look, and names each once', () => {
+    expect(reasonList.safeParse([{ name: ' Box dented ', needsLook: true }]).data).toEqual([{ name: 'Box dented', needsLook: true }])
+    expect(reasonList.safeParse([{ name: 'Box dented' }]).success).toBe(false)
+    expect(reasonList.safeParse(['Box dented']).success).toBe(false)
+    expect(reasonList.safeParse([{ name: 'Late', needsLook: true }, { name: 'late', needsLook: false }]).success).toBe(false)
+  })
+
+  it('reads a kept list leniently: one malformed reason is left out, not the rest', () => {
+    expect(keptReasons.parse([{ name: 'Late', needsLook: true }, 'Old', { name: '' }])).toEqual([{ name: 'Late', needsLook: true }])
   })
 })
 

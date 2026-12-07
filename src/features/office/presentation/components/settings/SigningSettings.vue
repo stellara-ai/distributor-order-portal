@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { SettingKey } from '@core/settings'
-import { type Arrival, signingRules } from '@core/signing'
+import { type Arrival, type Reason, signingRules } from '@core/signing'
 import type { SettingEdit } from '../../../model/settings'
 import ReasonsEditor from './ReasonsEditor.vue'
 import SettingChoice from './SettingChoice.vue'
@@ -25,7 +25,7 @@ const arrivalOptions = useArrivalOptions()
 const rules = computed(() =>
   signingRules({
     ...(typeof props.get('signing.arrival') === 'string' ? { arrival: props.get('signing.arrival') as Arrival } : {}),
-    ...(Array.isArray(props.get('signing.reasons')) ? { reasons: props.get('signing.reasons') as string[] } : {}),
+    ...(Array.isArray(props.get('signing.reasons')) ? { reasons: props.get('signing.reasons') as Reason[] } : {}),
     ...(typeof props.get('signing.checkItems') === 'boolean' ? { checkItems: props.get('signing.checkItems') as boolean } : {}),
     ...(typeof props.get('signing.problemTypes') === 'boolean' ? { problemTypes: props.get('signing.problemTypes') as boolean } : {}),
   }),

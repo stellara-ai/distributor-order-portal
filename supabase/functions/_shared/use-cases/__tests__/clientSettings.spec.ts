@@ -39,12 +39,14 @@ describe('a client’s own settings', () => {
 
   it('sets how a client or one location signs, leaving out what follows the level above', async () => {
     const settings = store()
-    await saveSigningChoices(settings, { clientId: client, signing: { arrival: 'reasons', reasons: [' Left with security '] } })
-    expect(settings.saveSigning).toHaveBeenLastCalledWith(client, null, { arrival: 'reasons', reasons: ['Left with security'] })
+    await saveSigningChoices(settings, { clientId: client, signing: { arrival: 'reasons', reasons: [{ name: ' Left with security ', needsLook: true }] } })
+    expect(settings.saveSigning).toHaveBeenLastCalledWith(client, null, { arrival: 'reasons', reasons: [{ name: 'Left with security', needsLook: true }] })
     await saveSigningChoices(settings, { clientId: client, locationId: location, signing: {} })
     expect(settings.saveSigning).toHaveBeenLastCalledWith(client, location, {})
     expect(await saveSigningChoices(settings, { clientId: client, signing: { problemTypes: false } }).catch(refusal)).toBe('invalid')
-    expect(await saveSigningChoices(settings, { clientId: client, signing: { reasons: ['A', 'a'] } }).catch(refusal)).toBe('invalid')
+    expect(await saveSigningChoices(settings, { clientId: client, signing: { reasons: [{ name: 'A', needsLook: false }, { name: 'a', needsLook: true }] } }).catch(refusal)).toBe('invalid')
+    // Every reason says whether it needs a look.
+    expect(await saveSigningChoices(settings, { clientId: client, signing: { reasons: ['A'] } }).catch(refusal)).toBe('invalid')
   })
 
   it('refuses a client not the business’s', async () => {

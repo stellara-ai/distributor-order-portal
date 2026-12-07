@@ -72,6 +72,8 @@ export interface OfficeSource {
   correctInvoice(reference: string, revision: number, reason: string, method?: CorrectionMethod, cancel?: boolean): Promise<OfficeOrder>
   /** Moves an order not yet invoiced to another delivery day. Refused when the order changed since the office saw it, or while the kitchen asks to cancel it. */
   moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
+  /** Marks what the order needed looked at handled. Again changes nothing. */
+  handleLook(reference: string): Promise<OfficeOrder>
   /** The invoice of a confirmed order, once it can no longer be taken back and everything sent has a price. Null while the server has not issued it yet. */
   getInvoice(reference: string): Promise<OfficeInvoice | null>
   /** A link to a signature, good for a while. */

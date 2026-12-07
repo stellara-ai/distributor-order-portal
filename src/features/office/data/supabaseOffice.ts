@@ -1,4 +1,4 @@
-import { arrivals, usualSigning } from '@core/signing'
+import { arrivals, keptReasons, usualSigning } from '@core/signing'
 import { checkedAddress } from '@core/address'
 import type { SiteBrand } from '@core/brandFromSite'
 import { StaleOrderError } from '@core/chefChanges'
@@ -31,9 +31,16 @@ import { searchArgs } from './searchArgs'
 import type { SavedView } from '../model/savedViews'
 
 const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
+const alertColumns = 'office_alerts (kind, details, resolved_at, resolver:memberships!office_alerts_resolved_by_business_id_fkey (name))'
+const alert = z.object({
+  kind: z.string(),
+  details: z.object({ told: z.boolean().optional() }).catch({}),
+  resolved_at: z.string().nullable().default(null),
+  resolver: z.object({ name: z.string() }).nullable().default(null),
+})
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
 const officeRows = z.array(
-  orderRow.extend({ office_alerts: z.array(z.object({ kind: z.string(), details: z.object({ told: z.boolean().optional() }).catch({}) })), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
+  orderRow.extend({ office_alerts: z.array(alert), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
 )
 
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), is_default: z.boolean() }))
@@ -90,9 +97,9 @@ const priceListSummaries = z.array(
   z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), priced: z.number(), clients: z.array(z.object({ id: z.string(), name: z.string() })), locations: z.array(z.object({ id: z.string(), name: z.string(), clientName: z.string() })) }),
 )
 const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean(), invoice_corrected: z.boolean().default(true) })
-const signingChoices = z.object({ arrival: z.enum(arrivals).optional(), reasons: z.array(z.string()).optional(), checkItems: z.boolean().optional() }).default({})
+const signingChoices = z.object({ arrival: z.enum(arrivals).optional(), reasons: keptReasons.optional(), checkItems: z.boolean().optional() }).default({})
 const clientSettings = z.object({
-  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), tellSigner: z.boolean().default(true), allowances: flags, signing: z.object({ arrival: z.enum(arrivals), reasons: z.array(z.string()), checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning) }),
+  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), tellSigner: z.boolean().default(true), allowances: flags, signing: z.object({ arrival: z.enum(arrivals), reasons: keptReasons, checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning) }),
   client: z.object({ clientSigns: z.boolean().nullable(), signing: signingChoices }),
   locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), everyone: z.boolean().nullable(), tellSigner: z.boolean().nullable().default(null), allowances: flags.partial(), signing: signingChoices })),
 })
@@ -118,6 +125,15 @@ function asTheScreensKnow(error: unknown): unknown {
   return error.refusal === 'undo_expired' ? new UndoExpiredError() : error
 }
 
+/** Something to look at: open while any is, else the last one handled, by whom and when. */
+function lookOf(alerts: readonly z.infer<typeof alert>[]): Pick<OfficeOrder, 'look'> {
+  const looks = alerts.filter(({ kind }) => kind === 'needs_look')
+  if (looks.length === 0) return {}
+  if (looks.some(({ resolved_at }) => resolved_at === null)) return { look: {} }
+  const last = looks.reduce((latest, item) => ((item.resolved_at ?? '') > (latest.resolved_at ?? '') ? item : latest))
+  return { look: { ...(last.resolver ? { handledBy: last.resolver.name } : {}), ...(last.resolved_at ? { handledAt: last.resolved_at } : {}) } }
+}
+
 function officeOrder({ locations, office_alerts: alerts, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
   const reach = locations.location_contacts.find(({ role, active }) => active && role === 'orders')
   const issued = row.invoices?.find(({ status }) => status === 'issued')
@@ -127,6 +143,7 @@ function officeOrder({ locations, office_alerts: alerts, ...row }: z.infer<typeo
     ...(issued ? { invoiceNumber: issued.number } : {}),
     newSigner: alerts.some(({ kind }) => kind === 'new_signer'),
     newSignerUntold: alerts.some(({ kind, details }) => kind === 'new_signer' && details.told === false),
+    ...lookOf(alerts),
     signable: row.status === 'confirmed' && isIssuedHere(row),
     location: {
       id: locations.id,
@@ -143,7 +160,7 @@ export function createSupabaseOffice(): OfficeSource {
   async function orders(reference?: string): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
     const rows = await allRows('the orders', (from, to) => {
-      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind, details)`).eq('business_id', business.id)
+      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, ${alertColumns}`).eq('business_id', business.id)
       return (reference === undefined ? wanted : wanted.eq('reference', reference)).order('sent_at', { ascending: false }).order('id').range(from, to)
     })
     return officeRows.parse(rows).map(officeOrder)
@@ -164,7 +181,7 @@ export function createSupabaseOffice(): OfficeSource {
   /** Whole orders by reference, as the screens read them: through the person's own rights. */
   async function ordersByReference(references: string[]): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
-    const { data: rows, error } = await api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, office_alerts (kind, details)`).eq('business_id', business.id).in('reference', references)
+    const { data: rows, error } = await api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, ${alertColumns}`).eq('business_id', business.id).in('reference', references)
     if (error) throw new Error(`Reading the orders found failed: ${error.code}`)
     return officeRows.parse(rows).map(officeOrder)
   }
@@ -275,6 +292,7 @@ export function createSupabaseOffice(): OfficeSource {
     cancelOrder: (reference, revision, reason) => saved('cancelOrderByBusiness', { reference, revision, reason }),
     correctInvoice: (reference, revision, reason, method, cancel) => saved('correctInvoice', { reference, revision, reason, method, cancel }),
     moveDelivery: (reference, revision, day) => saved('moveDelivery', { reference, revision, day }),
+    handleLook: (reference) => saved('handleLook', { reference }),
     saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),
     getSettings: async () => settingsAnswer.parse(await callUseCase('settings', 'readSettings', {})),
     async changeSettings(changes, confirmed) {

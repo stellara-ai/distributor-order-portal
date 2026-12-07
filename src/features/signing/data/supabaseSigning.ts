@@ -1,7 +1,7 @@
 import { RefusedError } from '@core/orderInput'
 import { latestCopy } from '@core/orderRows'
 import { orderStatuses } from '@core/orderStatus'
-import { arrivals, maySign, outcomes, signatureAhead, signingRules } from '@core/signing'
+import { arrivals, keptReasons, maySign, outcomes, signatureAhead, signingRules } from '@core/signing'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
@@ -14,7 +14,7 @@ import { SigningError } from '../model'
 import type { SigningSource } from './source'
 
 // A level's own answers on signing; anything unreadable is the level above's.
-const signing = z.object({ arrival: z.enum(arrivals).optional(), reasons: z.array(z.string()).optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({})
+const signing = z.object({ arrival: z.enum(arrivals).optional(), reasons: keptReasons.optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({})
 const row = z.object({
   reference: z.string(),
   location_id: z.string(),

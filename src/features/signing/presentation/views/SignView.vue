@@ -133,7 +133,7 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
         <!-- The location's own reasons: each counts as delivered in full, and names itself on the signed copy. -->
         <section v-else-if="step === 'ask'" class="mt-6 flex flex-col gap-3">
           <h2 class="text-2xl font-semibold">{{ t('signing.reasonQuestion') }}</h2>
-          <button v-for="(said, index) in signing.rules.value.reasons" :key="said" type="button" :class="[big, index === 0 ? lead : key, '[overflow-wrap:anywhere]']" @click="signing.answer('signed', said)">{{ said }}</button>
+          <button v-for="({ name }, index) in signing.rules.value.reasons" :key="name" type="button" :class="[big, index === 0 ? lead : key, '[overflow-wrap:anywhere]']" @click="signing.answer('signed', name)">{{ name }}</button>
           <button v-if="signing.rules.value.checkItems" type="button" :class="[big, key]" @click="step = 'check'">{{ t('signing.check') }}</button>
         </section>
 

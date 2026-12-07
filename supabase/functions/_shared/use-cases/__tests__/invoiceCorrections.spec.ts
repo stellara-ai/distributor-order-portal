@@ -37,6 +37,7 @@ beforeEach(() => {
     undo: async () => undefined,
     correct: async (...call) => void calls.push(['correct', ...call]),
     saveDeliveryTimes: async () => undefined,
+    handleLook: async () => undefined,
   }
 })
 
