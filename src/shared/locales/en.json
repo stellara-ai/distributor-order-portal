@@ -829,7 +829,7 @@
       "printers": "Printers",
       "notices": "Notices",
       "signing": "Signing",
-      "clientsSee": "What clients see",
+      "clientsSee": "What customers see",
       "drivers": "Drivers",
       "routes": "Routes",
       "products": "Products",
@@ -849,7 +849,10 @@
       "prices": "What each client pays, by price list.",
       "clients": "Each client, its locations, and the people who order for them.",
       "roles": "Each role is what people may do. Give each person one.",
-      "notices": "How the app tells people of orders. Texts and WhatsApp cost you per message."
+      "notices": "How the app tells people of orders. Texts and WhatsApp cost you per message.",
+      "signing": "Where customers sign for deliveries. A client may differ.",
+      "clientsSee": "What customers see and hear of their orders. A location may differ.",
+      "drivers": "What drivers may do on the road."
     },
     "summary": {
       "next": "Next {number}",
@@ -1083,7 +1086,14 @@
         "actions": "Glass",
         "actionsHint": "Apart from the other sheets.",
         "which": "Which panel",
-        "short": {"top": "Top", "bars": "Bottom", "sheets": "Sheets", "panels": "Panels", "modals": "Windows", "actions": "Actions"}
+        "short": {
+          "top": "Top",
+          "bars": "Bottom",
+          "sheets": "Sheets",
+          "panels": "Panels",
+          "modals": "Windows",
+          "actions": "Actions"
+        }
       },
       "buttonDepth": "Button depth",
       "buttonDepthHint": "Main buttons and the chosen choice.",
@@ -1153,14 +1163,22 @@
       "topBarFlatAtRestHint": "No shadow while nothing is under the top bar.",
       "actionsTint": "Tint",
       "actionsTintHint": "The Actions sheet. Auto follows the app's appearance.",
-      "actionsTints": { "auto": "Auto", "light": "Light", "dark": "Dark" },
+      "actionsTints": {
+        "auto": "Auto",
+        "light": "Light",
+        "dark": "Dark"
+      },
       "fineTune": "Fine-tune",
       "backToBrand": "Brand",
       "reset": "Back to the look's own",
       "resetTitle": "Put this part back as the look has it?",
       "resetKeep": "Keep it",
       "actionsSample": "Order 1042",
-      "depthParts": {"top": "Top bar", "buttons": "Buttons", "cards": "Cards"},
+      "depthParts": {
+        "top": "Top bar",
+        "buttons": "Buttons",
+        "cards": "Cards"
+      },
       "typeSampleTitle": "Today’s order",
       "typeSampleText": "Delivered tomorrow before 10 a.m."
     },
@@ -1532,7 +1550,7 @@
       "no": "No",
       "locationTitle": "This location",
       "seesChanges": "Customers see the office's changes",
-      "seesChangesHint": "In their order history. Default: Business → What clients see.",
+      "seesChangesHint": "In their order history. Default: Business → What customers see.",
       "everyone": "Tell everyone at this location",
       "everyoneHint": "Of each order, not only the person who placed it.",
       "tellSigner": "Tell the person who signs",
@@ -1552,6 +1570,13 @@
       "paidSoon": "Paid per message · not sending yet",
       "inApp": "In the app, always on. Each person gets the channels set on them, and may silence any.",
       "off": "Off"
+    },
+    "switches": {
+      "clientSignsHint": "On their own phone or computer.",
+      "seesChangesHint": "In their order history.",
+      "everyone": "Tell everyone at a location",
+      "mayInvoice": "Drivers may invoice",
+      "mayInvoiceHint": "Changes the Driver role."
     }
   },
   "install": {

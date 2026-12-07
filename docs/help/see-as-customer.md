@@ -17,22 +17,22 @@ Whoever may open the office (`office.open`). By default, **Administrator** and *
 
 ## What follows
 
-- **Exit** returns to the location's page in the office. Closing the tab ends the view as well.
+- **Exit** returns to the screen it was opened from. Closing the tab ends the view as well.
 - The customer is not told.
 
 ## Steps on screen
 
 ### English
 
-1. Open **Clients**, open the client, then open the location.
-2. Under **See as customer**, tap **See as customer**. The ordering screen opens as that location sees it.
-3. Tap **Exit** in the banner to go back.
+1. From any office screen, open your profile menu and tap **See as customer**. Find the location by its name or its client's, and tap it.
+2. Or open **Clients**, the client, then the location, and under **See as customer** tap **See as customer**.
+3. The ordering screen opens as that location sees it. Tap **Exit** in the banner to go back.
 
 ### Español
 
-1. Abra **Clientes**, abra el cliente y luego el local.
-2. En **Ver como cliente**, toque **Ver como cliente**. Se abre la pantalla de pedidos como la ve ese local.
-3. Toque **Salir** en el aviso para volver.
+1. Desde cualquier pantalla de la oficina, abra su menú de perfil y toque **Ver como cliente**. Busque el local por su nombre o el de su cliente, y tóquelo.
+2. O abra **Clientes**, el cliente y luego el local, y en **Ver como cliente** toque **Ver como cliente**.
+3. Se abre la pantalla de pedidos como la ve ese local. Toque **Salir** en el aviso para volver.
 
 ## Tool for agents
 

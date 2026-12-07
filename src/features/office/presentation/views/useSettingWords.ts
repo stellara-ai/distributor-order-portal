@@ -39,6 +39,9 @@ export function useSettingWords() {
     prices: () => t('businessSettings.about.prices'),
     printers: () => t('businessSettings.about.printers'),
     notices: () => t('businessSettings.about.notices'),
+    signing: () => t('businessSettings.about.signing'),
+    clientsSee: () => t('businessSettings.about.clientsSee'),
+    drivers: () => t('businessSettings.about.drivers'),
   }
   const settings: Partial<Record<SettingKey, () => string>> = {
     'business.name': () => t('businessSettings.business.name'),
@@ -56,6 +59,11 @@ export function useSettingWords() {
     'channels.sms': () => t('businessSettings.notices.sms'),
     'channels.whatsapp': () => t('businessSettings.notices.whatsapp'),
     'notices.tellSigner': () => t('businessSettings.notices.tellSigner'),
+    'signing.clientSigns': () => t('businessSettings.own.clientSigns'),
+    'history.clientSeesChanges': () => t('businessSettings.own.seesChanges'),
+    'notices.everyoneAtLocation': () => t('businessSettings.switches.everyone'),
+    'notices.allowances': () => t('businessSettings.own.notifications'),
+    'drivers.mayInvoice': () => t('businessSettings.switches.mayInvoice'),
   }
   const choices: Record<string, () => string> = {
     shared: () => t('businessSettings.invoices.shared'),
@@ -106,6 +114,8 @@ export function useSettingWords() {
       const on = switchableChannels.filter((channel) => get(`channels.${channel}`) === true).map((channel) => settings[`channels.${channel}`]?.() ?? channel)
       return on.length === 0 ? t('businessSettings.notices.off') : on.join(', ')
     }
+    if (id === 'signing') return get('signing.clientSigns') === false ? t('businessSettings.off') : t('businessSettings.on')
+    if (id === 'drivers') return get('drivers.mayInvoice') === false ? t('businessSettings.off') : t('businessSettings.on')
     if (id === 'printers') {
       const auto = get('printers.automatic') ? t('businessSettings.summary.autoOn') : t('businessSettings.summary.autoOff')
       return lists.printer ? `${lists.printer} · ${auto}` : t('businessSettings.summary.noPrinter')

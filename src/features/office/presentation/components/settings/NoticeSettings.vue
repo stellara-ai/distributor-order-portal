@@ -3,9 +3,8 @@ import { useI18n } from 'vue-i18n'
 
 import { offeredChannels } from '@core/notifications'
 import { type SettingKey, type SwitchableChannel, switchableChannels } from '@core/settings'
-import AppIcon from '@/shared/AppIcon.vue'
-import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import type { SettingEdit } from '../../../model/settings'
+import SettingSwitchRow from './SettingSwitchRow.vue'
 
 /**
  * Whether whoever is named as the signer is told each time an invoice is signed in their name
@@ -43,24 +42,15 @@ const savedHere = (channel: SwitchableChannel) => props.saved === `channels.${ch
 
 <template>
   <div class="divide-y divide-line">
-    <div class="px-1 py-1">
-      <ToggleSwitch :label="t('businessSettings.notices.tellSigner')" :hint="t('businessSettings.notices.tellSignerHint')" :on="tellSigner()" @flip="emit('save', [{ key: 'notices.tellSigner', value: !tellSigner() }])" />
-      <p v-if="errors['notices.tellSigner']" class="flex items-center gap-1.5 px-3 pb-3 text-sm font-semibold text-problem" role="alert">
-        <AppIcon name="alert" :size="16" />{{ errors['notices.tellSigner'] }}
-      </p>
-      <p v-else-if="saved === 'notices.tellSigner'" class="ui-motion-enter flex items-center gap-1.5 px-3 pb-3 text-sm text-ok" role="status">
-        <AppIcon name="check" :size="16" />{{ t('businessSettings.saved') }}
-      </p>
-    </div>
+    <SettingSwitchRow
+      :label="t('businessSettings.notices.tellSigner')"
+      :hint="t('businessSettings.notices.tellSignerHint')"
+      :on="tellSigner()"
+      :saved="saved === 'notices.tellSigner'"
+      :error="errors['notices.tellSigner']"
+      @flip="emit('save', [{ key: 'notices.tellSigner', value: !tellSigner() }])"
+    />
     <p class="px-4 py-3 text-sm text-muted">{{ t('businessSettings.notices.inApp') }}</p>
-    <div v-for="channel in switchableChannels" :key="channel" class="px-1 py-1">
-      <ToggleSwitch :label="names[channel]()" :hint="hint(channel)" :on="isOn(channel)" @flip="flip(channel)" />
-      <p v-if="errorOf(channel)" class="flex items-center gap-1.5 px-3 pb-3 text-sm font-semibold text-problem" role="alert">
-        <AppIcon name="alert" :size="16" />{{ errorOf(channel) }}
-      </p>
-      <p v-else-if="savedHere(channel)" class="ui-motion-enter flex items-center gap-1.5 px-3 pb-3 text-sm text-ok" role="status">
-        <AppIcon name="check" :size="16" />{{ t('businessSettings.saved') }}
-      </p>
-    </div>
+    <SettingSwitchRow v-for="channel in switchableChannels" :key="channel" :label="names[channel]()" :hint="hint(channel)" :on="isOn(channel)" :saved="savedHere(channel)" :error="errorOf(channel)" @flip="flip(channel)" />
   </div>
 </template>

@@ -14,7 +14,7 @@ import { useRouteChange, useRoutesQuery } from '../../data/queries'
 import type { RouteChange } from '../../model/routes'
 import DayChangeSheet from '../components/routes/DayChangeSheet.vue'
 import DayChanges from '../components/routes/DayChanges.vue'
-import KitchenPicker from '../components/routes/KitchenPicker.vue'
+import LocationPicker from '../components/LocationPicker.vue'
 import RouteForm from '../components/routes/RouteForm.vue'
 import OfficeLayout from './OfficeLayout.vue'
 
@@ -49,7 +49,7 @@ const others = computed(() =>
     .filter((location) => !route.value?.stops.includes(location.id))
     .map((location) => {
       const on = book.value?.routes.find((item) => item.stops.includes(location.id))
-      return { ...location, ...(on ? { onRoute: on.name } : {}) }
+      return { ...location, note: on ? t('businessSettings.routes.onRoute', { route: on.name }) : t('businessSettings.routes.unroutedTitle'), flagged: !on }
     }),
 )
 const changes = computed(() => [
@@ -122,7 +122,7 @@ const otherRoutes = computed(() => (book.value?.routes ?? []).filter((item) => i
     <RouteForm ref="form" :drivers="book?.drivers ?? []" :saving="change.isPending.value" :error="error"
       @save="run({ kind: 'save', ...$event }, () => form?.close())"
       @remove="run({ kind: 'remove', id: $event }, () => router.replace({ name: 'office-settings-section', params: { section: 'routes' } }))" />
-    <KitchenPicker ref="picker" :kitchens="others" @pick="setStops([...(route?.stops ?? []), $event], () => picker?.close())" />
+    <LocationPicker ref="picker" :title="t('businessSettings.routes.pickKitchen')" :none="t('businessSettings.routes.allOnRoute')" :locations="others" @pick="setStops([...(route?.stops ?? []), $event], () => picker?.close())" />
     <SheetDialog ref="stopSheet" :title="(chosen && kitchen(chosen)?.name) || ''">
       <div class="space-y-2 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <button v-if="otherRoutes.length > 0" type="button" class="raised pressable min-h-12 w-full rounded-lg border border-key-edge bg-key font-semibold active:bg-tap" @click="stopSheet?.close(), dayStop?.open()">

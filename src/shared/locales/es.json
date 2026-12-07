@@ -849,7 +849,10 @@
       "prices": "Lo que paga cada cliente, por lista.",
       "clients": "Cada cliente, sus locales y las personas que piden por ellos.",
       "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
-      "notices": "Cómo la app avisa de los pedidos. Textos y WhatsApp se pagan por mensaje."
+      "notices": "Cómo la app avisa de los pedidos. Textos y WhatsApp se pagan por mensaje.",
+      "signing": "Dónde firman los clientes las entregas. Un cliente puede ser distinto.",
+      "clientsSee": "Lo que ven y reciben los clientes de sus pedidos. Un local puede ser distinto.",
+      "drivers": "Lo que pueden hacer los choferes en la ruta."
     },
     "summary": {
       "next": "Siguiente {number}",
@@ -1083,7 +1086,14 @@
         "actions": "Cristal",
         "actionsHint": "Aparte de las demás hojas.",
         "which": "Qué panel",
-        "short": {"top": "Arriba", "bars": "Abajo", "sheets": "Hojas", "panels": "Paneles", "modals": "Ventanas", "actions": "Acciones"}
+        "short": {
+          "top": "Arriba",
+          "bars": "Abajo",
+          "sheets": "Hojas",
+          "panels": "Paneles",
+          "modals": "Ventanas",
+          "actions": "Acciones"
+        }
       },
       "buttonDepth": "Relieve de botones",
       "buttonDepthHint": "Botones principales y la opción elegida.",
@@ -1153,14 +1163,22 @@
       "topBarFlatAtRestHint": "Sin sombra mientras nada pasa por debajo.",
       "actionsTint": "Tono",
       "actionsTintHint": "La hoja de Acciones. Auto sigue la apariencia de la app.",
-      "actionsTints": { "auto": "Auto", "light": "Claro", "dark": "Oscuro" },
+      "actionsTints": {
+        "auto": "Auto",
+        "light": "Claro",
+        "dark": "Oscuro"
+      },
       "fineTune": "Ajustes finos",
       "backToBrand": "Marca",
       "reset": "Volver al estilo base",
       "resetTitle": "¿Dejar esta parte como el estilo base?",
       "resetKeep": "Dejarla así",
       "actionsSample": "Pedido 1042",
-      "depthParts": {"top": "Barra de arriba", "buttons": "Botones", "cards": "Tarjetas"},
+      "depthParts": {
+        "top": "Barra de arriba",
+        "buttons": "Botones",
+        "cards": "Tarjetas"
+      },
       "typeSampleTitle": "Pedido de hoy",
       "typeSampleText": "Entrega mañana antes de las 10 a. m."
     },
@@ -1552,6 +1570,13 @@
       "paidSoon": "Se paga por mensaje · aún no envía",
       "inApp": "En la app, siempre activos. Cada persona recibe los canales que le asignan y puede silenciar cualquiera.",
       "off": "Apagados"
+    },
+    "switches": {
+      "clientSignsHint": "En su propio teléfono o computadora.",
+      "seesChangesHint": "En su historial de pedidos.",
+      "everyone": "Avisar a todos en el local",
+      "mayInvoice": "Los choferes pueden facturar",
+      "mayInvoiceHint": "Cambia el rol Chofer."
     }
   },
   "install": {

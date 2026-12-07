@@ -7,6 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { checkedAddress } from '../core/address.ts'
+import { chefEvents } from '../core/notifications.ts'
 import { channelValuesFrom } from '../core/settings.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
@@ -46,6 +47,8 @@ const businessRow = z.object({
 
 /** An empty text is a setting not yet made, so the setup card can see it missing. */
 const given = (text: string) => (text.trim() === '' ? undefined : text)
+
+const allowanceRows = z.array(z.object({ event: z.string(), allowed: z.boolean() }))
 
 function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
   const settings = row.business_settings
@@ -125,7 +128,10 @@ export function createSettingsStore({ asPerson, asServer, userId, via }: { asPer
       // The office: the business's own people whose role opens the office's orders.
       const staff = await asPerson.from('memberships').select('id, roles!memberships_role_id_business_id_fkey (permissions)').eq('business_id', id).is('client_id', null).is('removed_at', null)
       const officeUsers = rowsOf('the office', staffRows, staff).filter((person) => person.roles.permissions.includes('office.open')).length
-      return { values: valuesOf(row), facts: { officeUsers }, onboarded: row.onboarded_at !== null }
+      // The business's answer for each customer notification: the allowances with no location, yes where none is kept.
+      const kept = rowsOf('the allowances', allowanceRows, await asServer.from('notification_allowances').select('event, allowed').eq('business_id', id).is('location_id', null))
+      const allowances = Object.fromEntries(chefEvents.map((event) => [event, kept.find((answer) => answer.event === event)?.allowed ?? true]))
+      return { values: { ...valuesOf(row), 'notices.allowances': allowances }, facts: { officeUsers }, onboarded: row.onboarded_at !== null }
     },
     async may(permission) {
       const id = await business()

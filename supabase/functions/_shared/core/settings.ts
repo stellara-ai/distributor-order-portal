@@ -17,7 +17,7 @@ import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
 import { requiredPhone } from './phone.ts'
 import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
-import { type Channel } from './notifications.ts'
+import { type Channel, chefEvents } from './notifications.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
 export const sectionIds = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'signing', 'clientsSee', 'drivers'] as const
@@ -144,6 +144,8 @@ const specs = {
   'notices.everyoneAtLocation': { section: 'clientsSee', schema: z.boolean(), default: false, levels: ['business', 'location'], editors: office },
   // Whoever is named as the signer is told each time an invoice is signed in their name, their own device included.
   'notices.tellSigner': { section: 'notices', schema: z.boolean(), default: true, levels: ['business', 'location'], editors: office },
+  // Which customer notifications a location's people may get, until the location answers for itself.
+  'notices.allowances': { section: 'clientsSee', schema: z.strictObject(Object.fromEntries(chefEvents.map((event) => [event, z.boolean()])) as Record<(typeof chefEvents)[number], z.ZodBoolean>), default: Object.fromEntries(chefEvents.map((event) => [event, true])), levels: business, editors: office },
   'drivers.mayInvoice': { section: 'drivers', schema: z.boolean(), default: true, levels: business, editors: office },
 
   // Which channels the business sends on at all: it pays for texts and WhatsApp. In-app is always on; each person's own are set on them.

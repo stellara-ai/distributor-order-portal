@@ -16,10 +16,13 @@ import { useProductsQuery } from '../../data/productQueries'
 import { sectionsFor, type SettingEdit } from '../../model/settings'
 import BusinessSettings from '../components/settings/BusinessSettings.vue'
 import ConfirmChange from '../components/settings/ConfirmChange.vue'
+import CustomersSeeSettings from '../components/settings/CustomersSeeSettings.vue'
 import DeliverySettings from '../components/settings/DeliverySettings.vue'
+import DriverSettings from '../components/settings/DriverSettings.vue'
 import InvoiceSettings from '../components/settings/InvoiceSettings.vue'
 import NoticeSettings from '../components/settings/NoticeSettings.vue'
 import SettingsNav from '../components/settings/SettingsNav.vue'
+import SigningSettings from '../components/settings/SigningSettings.vue'
 import SetupCard from '../components/settings/SetupCard.vue'
 import BrandPane from './BrandPane.vue'
 import OfficeLayout from './OfficeLayout.vue'
@@ -51,7 +54,7 @@ const words = useSettingWords()
 /** The sections built so far, in the order they are listed. */
 const office = useOfficeSessionQuery()
 /** Those the person may open: each asks its own permission. */
-const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices'], office.data.value?.permissions ?? []))
+const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'clientsSee', 'signing', 'drivers'], office.data.value?.permissions ?? []))
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
@@ -181,6 +184,9 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <PricesPane v-else-if="current === 'prices'" />
               <PrintersPane v-else-if="current === 'printers'" :get="get" :saved="saved" @save="save" />
               <NoticeSettings v-else-if="current === 'notices'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <CustomersSeeSettings v-else-if="current === 'clientsSee'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <SigningSettings v-else-if="current === 'signing'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <DriverSettings v-else-if="current === 'drivers'" :get="get" :saved="saved" :errors="errors" @save="save" />
             </div>
           </section>
         </div>

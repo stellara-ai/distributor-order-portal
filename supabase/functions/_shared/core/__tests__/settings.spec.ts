@@ -115,3 +115,17 @@ describe('offering channels', () => {
     expect(offeredChannelsFor({}, ['email'], ['in_app', 'email'])).toEqual(['in_app'])
   })
 })
+
+describe('the customer notifications the business allows', () => {
+  const all = { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true }
+
+  it('allows every one until the business says otherwise', () => {
+    expect(resolve({ business: {} }, 'notices.allowances')).toEqual(all)
+  })
+
+  it('takes an answer for every notification, and nothing else', () => {
+    expect(planChange({ business: {} }, { key: 'notices.allowances', value: { ...all, invoice_corrected: false } }, 'admin')).toMatchObject({ ok: true, to: { ...all, invoice_corrected: false } })
+    expect(planChange({ business: {} }, { key: 'notices.allowances', value: { ...all, invoice_paid: true } }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
+    expect(planChange({ business: {} }, { key: 'notices.allowances', value: { order_confirmed: false } }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
+  })
+})

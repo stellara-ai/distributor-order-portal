@@ -21,3 +21,4 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Set the business's brand | [brand.md](brand.md) | `changeSettings` (function `settings`) |
 | Manage roles | [roles.md](roles.md) | `listRoles`, `saveRole`, `removeRole`, `setMemberRole`, `setLocationRole` (function `settings`) |
 | See as customer | [see-as-customer.md](see-as-customer.md) | `seeAsCustomer` (function `settings`) |
+| Set what customers see, signing and drivers | [customers-see.md](customers-see.md) | `changeSettings` (function `settings`) |
