@@ -583,7 +583,7 @@ function useMoneyChange<Input, Answer>(change: (source: ReturnType<typeof useOff
   return useMutation({
     mutationFn: (input: Input) => change(source, input),
     retry: 0,
-    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: [root, source.key] }),
   })
 }
 

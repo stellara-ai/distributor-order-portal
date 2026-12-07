@@ -626,6 +626,7 @@
       "nothingOwed": "No debe nada. Todo queda a favor.",
       "paysAll": "Pagada completa",
       "paysPart": "Paga {amount}",
+      "paysNone": "No alcanza",
       "becomesCredit": "{amount} queda a favor",
       "staysPartly": "La factura {number} queda con pago parcial",
       "amountNeeded": "Escriba un monto, como 120.50, y un día que no sea después de hoy.",

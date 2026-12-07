@@ -626,6 +626,7 @@
       "nothingOwed": "Nothing owed. It all becomes credit.",
       "paysAll": "Paid in full",
       "paysPart": "Pays {amount}",
+      "paysNone": "Not reached",
       "becomesCredit": "{amount} becomes credit",
       "staysPartly": "Invoice {number} stays partly paid",
       "amountNeeded": "Enter an amount, such as 120.50, and a day not after today.",

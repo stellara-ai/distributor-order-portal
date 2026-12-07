@@ -81,7 +81,12 @@ const cents = computed(() => {
 /** What the payment does, as the server will do it. */
 const plan = computed(() => (cents.value === undefined ? undefined : allocate(cents.value, invoices.value.filter((invoice) => ticked.value.includes(invoice.id)))))
 const paysOf = (id: string) => plan.value?.applications.find((application) => application.invoiceId === id)?.amountCents ?? 0
-const short = computed(() => invoices.value.find((invoice) => ticked.value.includes(invoice.id) && paysOf(invoice.id) < invoice.owedCents))
+const short = computed(() => invoices.value.find((invoice) => ticked.value.includes(invoice.id) && paysOf(invoice.id) > 0 && paysOf(invoice.id) < invoice.owedCents))
+const paysWords = (invoice: { id: string; owedCents: number }) => {
+  const pays = paysOf(invoice.id)
+  if (pays >= invoice.owedCents) return t('office.payment.paysAll')
+  return pays > 0 ? t('office.payment.paysPart', { amount: format.money(pays) }) : t('office.payment.paysNone')
+}
 
 function toggle(id: string) {
   ticked.value = ticked.value.includes(id) ? ticked.value.filter((item) => item !== id) : [...ticked.value, id]
@@ -151,7 +156,7 @@ const shownError = computed(() => (missing.value ? t('office.payment.amountNeede
             <span class="tabular shrink-0 text-right">
               <span class="block">{{ format.money(invoice.owedCents) }}</span>
               <span v-if="ticked.includes(invoice.id) && plan" class="block text-sm" :class="paysOf(invoice.id) < invoice.owedCents ? 'text-problem' : 'text-muted'">
-                {{ paysOf(invoice.id) >= invoice.owedCents ? t('office.payment.paysAll') : t('office.payment.paysPart', { amount: format.money(paysOf(invoice.id)) }) }}
+                {{ paysWords(invoice) }}
               </span>
             </span>
           </button>

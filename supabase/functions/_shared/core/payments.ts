@@ -234,7 +234,7 @@ export interface PaymentRecord {
   recordedAt: string
   reversed?: { kind: string; reason: string; at: string }
   creditCents: Cents
-  /** Each invoice it was put against: what was applied, and what still counts after any reversal. */
+  /** Each invoice it was put against: appliedCents still counts after any reversal; amountCents was first put against it. */
   applications: { id: string; invoiceId: string; invoiceNumber: string; appliedCents: Cents; amountCents: Cents }[]
 }
 

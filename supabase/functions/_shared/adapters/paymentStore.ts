@@ -252,8 +252,9 @@ export function createPaymentStore({ asPerson, asServer, userId, via }: { asPers
               id: application.id,
               invoiceId: application.invoice_id,
               invoiceNumber: numberOf.get(application.invoice_id) ?? '',
-              appliedCents: application.applied_cents,
-              amountCents: application.amount_cents,
+              // The view names the first amount applied_cents and what still counts amount_cents.
+              appliedCents: application.amount_cents,
+              amountCents: application.applied_cents,
             })),
         }
       })
