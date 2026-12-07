@@ -2,7 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { consentWording, type SmsConsentKind, smsConsentKinds, usPhone } from '@core/smsConsent'
+import { usPhone } from '@core/phone'
+import { consentWording, type SmsConsentKind, smsConsentKinds } from '@core/smsConsent'
+import PhoneField from '@/shared/PhoneField.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { useRegion } from '@/shared/region'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
@@ -20,12 +22,10 @@ const consent = useSmsConsentQuery()
 const setConsent = useSetSmsConsent()
 const { region, retry } = useRegion(consent)
 
-/** As a person reads it: (786) 555-0142. */
-const shown = (phone: string | undefined) => (phone ? phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3') : '')
 const typed = ref('')
 watch(
   () => consent.data.value?.phone,
-  (phone) => (typed.value = shown(phone)),
+  (phone) => (typed.value = phone ?? ''),
   { immediate: true },
 )
 const phone = computed(() => usPhone(typed.value))
@@ -52,9 +52,8 @@ function flip(kind: SmsConsentKind) {
     <AsyncRegion :region="region" shape="rows" :count="2" @retry="retry">
       <label class="mt-2 block">
         <span class="text-sm font-semibold">{{ t('notifications.sms.phone') }}</span>
-        <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full ui-field px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
+        <PhoneField v-model="typed" class="mt-1" autocomplete="tel-national" :invalid="problem === 'phone'" />
       </label>
-      <p v-if="problem === 'phone'" class="mt-1 text-sm font-semibold text-problem" role="alert">{{ t('notifications.sms.badPhone') }}</p>
       <ul class="mt-2 divide-y divide-line">
         <li v-for="kind in smsConsentKinds" :key="kind">
           <ToggleSwitch :label="labels[kind]()" :hint="wording(kind)" :on="isOn(kind)" :disabled="setConsent.isPending.value" flush @flip="flip(kind)" />

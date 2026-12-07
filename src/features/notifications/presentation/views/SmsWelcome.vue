@@ -2,7 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { consentWording, usPhone } from '@core/smsConsent'
+import { usPhone } from '@core/phone'
+import { consentWording } from '@core/smsConsent'
+import PhoneField from '@/shared/PhoneField.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import { usePreferencesStore } from '@/shared/preferences'
 import { useSetSmsConsent, useSmsConsentQuery } from '../../data/queries'
@@ -22,7 +24,7 @@ const shows = computed(() => consent.data.value !== undefined && !consent.data.v
 const typed = ref('')
 watch(
   () => consent.data.value?.phone,
-  (phone) => (typed.value = phone ? phone.replace(/^\+1(\d{3})(\d{3})(\d{4})$/, '($1) $2-$3') : ''),
+  (phone) => (typed.value = phone ?? ''),
   { immediate: true },
 )
 const problem = ref<'phone' | 'failed'>()
@@ -41,10 +43,10 @@ function agree() {
     <h2 class="text-lg leading-tight font-strong">{{ t('notifications.sms.askTitle') }}</h2>
     <label class="mt-3 block">
       <span class="text-sm font-semibold">{{ t('notifications.sms.phone') }}</span>
-      <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full ui-field px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
+      <PhoneField v-model="typed" class="mt-1" autocomplete="tel-national" :invalid="problem === 'phone'" />
     </label>
     <p class="mt-2 text-sm text-muted [overflow-wrap:anywhere]">{{ wording }}</p>
-    <p v-if="problem" class="mt-2 text-sm font-semibold text-problem" role="alert">{{ problem === 'phone' ? t('notifications.sms.badPhone') : t('notifications.sms.failed') }}</p>
+    <p v-if="problem === 'failed'" class="mt-2 text-sm font-semibold text-problem" role="alert">{{ t('notifications.sms.failed') }}</p>
     <div class="mt-3 flex gap-2">
       <button type="button" class="pressable min-h-12 flex-1 rounded-lg border border-key-edge bg-key px-3 font-semibold active:bg-tap" @click="preferences.smsAskClosed = true">
         {{ t('notifications.sms.notNow') }}

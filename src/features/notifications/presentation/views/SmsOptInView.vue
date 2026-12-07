@@ -3,7 +3,9 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { RefusedError } from '@core/orderInput'
-import { consentWording, type SmsConsentKind, smsConsentKinds, usPhone } from '@core/smsConsent'
+import { usPhone } from '@core/phone'
+import { consentWording, type SmsConsentKind, smsConsentKinds } from '@core/smsConsent'
+import PhoneField from '@/shared/PhoneField.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import { useBusinessBrand } from '@/shared/barMark'
 import { pageWordmark } from '@/shared/brand'
@@ -48,7 +50,7 @@ function submit() {
   )
 }
 
-const problems = computed(() => ({ phone: t('notifications.sms.badPhone'), none: t('notifications.sms.tickOne'), tooMany: t('notifications.sms.tooMany'), failed: t('notifications.sms.failed') }))
+const problems = computed(() => ({ phone: t('common.badPhone'), none: t('notifications.sms.tickOne'), tooMany: t('notifications.sms.tooMany'), failed: t('notifications.sms.failed') }))
 const languages: { value: AppLocale; label: string }[] = [
   { value: 'en', label: 'English' },
   { value: 'es', label: 'Español' },
@@ -75,14 +77,14 @@ const languages: { value: AppLocale; label: string }[] = [
       <p class="mb-4 text-muted">{{ t('notifications.sms.intro', { business }) }}</p>
       <label class="block">
         <span class="text-sm font-semibold">{{ t('notifications.sms.phone') }}</span>
-        <input v-model="typed" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="40" class="mt-1 h-12 w-full ui-field px-3 text-base" :aria-invalid="problem === 'phone' || undefined" />
+        <PhoneField v-model="typed" class="mt-1" autocomplete="tel-national" :invalid="problem === 'phone'" />
       </label>
       <!-- Carriers require a box the person ticks themselves, never ticked in advance. -->
       <label v-for="kind in smsConsentKinds" :key="kind" class="mt-3 flex min-h-11 cursor-pointer items-start gap-3 rounded-lg py-2 active:bg-tap">
         <input v-model="ticked[kind]" type="checkbox" class="mt-0.5 size-6 shrink-0 accent-brand" />
         <span class="text-sm [overflow-wrap:anywhere]">{{ wording(kind) }}</span>
       </label>
-      <p v-if="problem" class="mt-3 text-sm font-semibold text-problem" role="alert">{{ problems[problem] }}</p>
+      <p v-if="problem && problem !== 'phone'" class="mt-3 text-sm font-semibold text-problem" role="alert">{{ problems[problem] }}</p>
       <AsyncButton type="submit" class="raised pressable mt-4 flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-4 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint" :busy="send.isPending.value" :disabled="!front.data.value" :label="t('notifications.sms.send')" :busy-label="t('common.saving')" />
       <p class="mt-4 text-sm text-muted">
         {{ t('notifications.sms.readMore') }}

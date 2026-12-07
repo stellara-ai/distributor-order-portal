@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { newPersonChannels, type PersonChannel } from '@core/notifications'
+import PhoneField from '@/shared/PhoneField.vue'
 import type { Member, MemberChange, NewMember } from '../../../model/settings'
 import ChannelPicker from '../ChannelPicker.vue'
 import SettingChoice from './SettingChoice.vue'
@@ -61,7 +62,7 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
       <p v-else class="text-muted">{{ editing.email }}</p>
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.users.phone') }}</span>
-        <input v-model="phone" type="tel" inputmode="tel" :class="field" maxlength="40" autocomplete="off" />
+        <PhoneField v-model="phone" class="mt-1" />
       </label>
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.roles.role') }}</span>

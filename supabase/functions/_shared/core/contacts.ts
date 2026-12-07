@@ -33,9 +33,3 @@ export function howToReach(person: ContactDetails, location: ContactDetails): Re
   const email = pick(person.email, location.email)
   return { ...(phone ? { phone } : {}), ...(email ? { email } : {}) }
 }
-
-/** A US number as it is said, (305) 555-0142; any other number as it was stored. */
-export function formatPhone(international: string): string {
-  const us = /^\+1(\d{3})(\d{3})(\d{4})$/.exec(international)
-  return us ? `(${us[1]}) ${us[2]}-${us[3]}` : international
-}

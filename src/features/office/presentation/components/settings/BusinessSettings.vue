@@ -62,7 +62,7 @@ const zones = ['America/New_York', 'America/Chicago', 'America/Denver', 'America
       />
     </SettingRow>
     <SettingRow :label="t('businessSettings.business.phone')" for-id="business-phone" :saved="saved === 'business.phone'" :error="errors['business.phone']">
-      <SettingText id="business-phone" type="tel" inputmode="tel" :value="text('business.phone')" @save="emit('save', [{ key: 'business.phone', value: $event }])" />
+      <SettingText id="business-phone" type="tel" :value="text('business.phone')" @save="emit('save', [{ key: 'business.phone', value: $event }])" />
     </SettingRow>
     <SettingRow :label="t('businessSettings.business.email')" for-id="business-email" :saved="saved === 'business.email'" :error="errors['business.email']">
       <SettingText id="business-email" type="email" inputmode="email" :value="text('business.email')" @save="emit('save', [{ key: 'business.email', value: $event }])" />

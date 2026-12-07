@@ -3,6 +3,7 @@ import { ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { CheckedAddress } from '@core/address'
+import PhoneField from '@/shared/PhoneField.vue'
 import type { AddressFinder } from '../../../model/addressFinder'
 import type { ClientLocation } from '../../../model/clients'
 import AddressField from '../address/AddressField.vue'
@@ -78,7 +79,7 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
         <p class="text-sm text-muted">{{ t('businessSettings.clients.contactHint') }}</p>
         <label class="mt-2 block">
           <span class="font-semibold">{{ t('businessSettings.clients.phone') }}</span>
-          <input v-model="phone" type="tel" inputmode="tel" :class="field" maxlength="40" autocomplete="off" />
+          <PhoneField v-model="phone" class="mt-1" />
         </label>
         <label class="mt-3 block">
           <span class="font-semibold">{{ t('businessSettings.clients.email') }}</span>

@@ -1,5 +1,6 @@
 {
   "common": {
+    "badPhone": "Escriba 10 dígitos, como (305) 555-0142.",
     "tools": "Herramientas",
     "loading": "Cargando…",
     "retry": "Reintentar",
@@ -1617,7 +1618,6 @@
       "phone": "Número de celular",
       "orders": "Sobre mis pedidos",
       "marketing": "Novedades y ofertas",
-      "badPhone": "Escriba un celular de EE. UU., como (786) 555-0142.",
       "pageTitle": "Recibir mensajes de texto",
       "intro": "Elija los mensajes que quiere de {business}. Puede detenerlos cuando quiera respondiendo STOP.",
       "tickOne": "Marque al menos una casilla.",

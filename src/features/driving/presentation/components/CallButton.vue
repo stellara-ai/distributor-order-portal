@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { formatPhone } from '@core/contacts'
+import { formatPhone } from '@core/phone'
 import AppIcon from '@/shared/AppIcon.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 

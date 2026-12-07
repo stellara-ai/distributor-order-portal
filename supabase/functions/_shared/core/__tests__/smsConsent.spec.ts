@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { consentWording, usPhone } from '../smsConsent.ts'
+import { consentWording } from '../smsConsent.ts'
+import { usPhone } from '../phone.ts'
 
 describe('a US mobile number', () => {
   it('reads it however it is typed', () => {

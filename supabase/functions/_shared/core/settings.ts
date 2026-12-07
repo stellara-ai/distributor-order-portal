@@ -15,6 +15,7 @@ import { readableGround, textChoices } from './contrast.ts'
 import { fonts, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
+import { requiredPhone } from './phone.ts'
 import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
 import { type Channel } from './notifications.ts'
 
@@ -61,7 +62,7 @@ const specs = {
   'business.address': { section: 'business', schema: z.array(text(120)).min(1).max(4), levels: business, editors: office, required: true },
   /** The address checked against Google, saved with the lines; cleared when the address is typed by hand. */
   'business.addressPlace': { section: 'business', schema: checkedAddress, levels: business, editors: office, clearable: true },
-  'business.phone': { section: 'business', schema: text(40), levels: business, editors: office, required: true },
+  'business.phone': { section: 'business', schema: requiredPhone, levels: business, editors: office, required: true },
   'business.email': { section: 'business', schema: z.email().max(254), levels: business, editors: office, required: true },
   'business.timeZone': { section: 'business', schema: text(64), default: 'America/New_York', levels: business, editors: office },
   'business.documentLanguage': { section: 'business', schema: z.enum(['en', 'es']), default: 'en', levels: ['business', 'client'], editors: office },

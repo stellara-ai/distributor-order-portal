@@ -7,6 +7,7 @@
 
 import * as z from 'zod'
 
+import { optionalPhone } from '../core/phone.ts'
 import type { PersonChannel } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
@@ -45,7 +46,7 @@ export interface TeamStore {
 
 const name = z.string().trim().min(1).max(80)
 const roleId = z.uuid()
-const phone = z.string().trim().max(40).default('')
+const phone = optionalPhone
 
 export const listMembers = (store: TeamStore) => store.members()
 export const listPrinters = (store: TeamStore) => store.printers()

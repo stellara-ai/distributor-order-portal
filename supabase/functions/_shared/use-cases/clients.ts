@@ -8,6 +8,7 @@
 
 import * as z from 'zod'
 
+import { optionalPhone } from '../core/phone.ts'
 import { type CheckedAddress, checkedAddress } from '../core/address.ts'
 import type { PersonChannel } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
@@ -48,7 +49,7 @@ const id = z.uuid()
 const line = z.string().trim().max(120)
 const lines = z.array(line).max(3).transform((given) => given.filter((text) => text.length > 0))
 const name = z.string().trim().min(1).max(120)
-const phone = z.string().trim().max(40).default('')
+const phone = optionalPhone
 const email = z.email().max(254)
 
 const place = checkedAddress.nullable().default(null)

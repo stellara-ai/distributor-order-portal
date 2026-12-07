@@ -27,6 +27,7 @@ import {
 import { invoiceFileName } from './invoiceFileName.ts'
 import type { ColumnId, InvoiceOptions } from './invoiceOptions.ts'
 import { type Cents, formatCents, lineAmount, sumCents, type Thousandths } from './money.ts'
+import { formatPhone } from './phone.ts'
 import type { IsoDate } from './ordering.ts'
 
 type Color = ReturnType<typeof rgb>
@@ -274,7 +275,7 @@ function drawBusiness(page: PDFPage, { invoice: { options, business }, fonts, lo
     ...(options.showName ? [business.name] : []),
     ...(options.showAddress ? business.address.slice(0, 2) : []),
     ...(options.showEmail ? [business.email] : []),
-    ...(options.showPhone ? [business.phone] : []),
+    ...(options.showPhone ? [formatPhone(business.phone)] : []),
   ].filter((line) => line.trim() !== '')
   contact.forEach((line, index) => {
     const bold = index === 0 && options.showName

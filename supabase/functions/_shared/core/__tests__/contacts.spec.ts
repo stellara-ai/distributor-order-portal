@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { formatPhone, howToReach } from '../contacts.ts'
+import { howToReach } from '../contacts.ts'
+import { formatPhone } from '../phone.ts'
 
 describe('how the office reaches the person who sent an order', () => {
   const location = { phone: '+13055550100', email: 'kitchen@example.com' }

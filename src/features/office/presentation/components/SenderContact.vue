@@ -2,7 +2,8 @@
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { formatPhone, howToReach, type ReachBy } from '@core/contacts'
+import { howToReach, type ReachBy } from '@core/contacts'
+import { formatPhone } from '@core/phone'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import FoldPanel from '@/shared/FoldPanel.vue'

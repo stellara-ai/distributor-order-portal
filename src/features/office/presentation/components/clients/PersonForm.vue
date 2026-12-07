@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { newPersonChannels, type PersonChannel } from '@core/notifications'
 import AppIcon from '@/shared/AppIcon.vue'
+import PhoneField from '@/shared/PhoneField.vue'
 import type { ClientPerson, PersonRoleChoice } from '../../../model/clients'
 import ChannelPicker from '../ChannelPicker.vue'
 import SettingChoice from '../settings/SettingChoice.vue'
@@ -103,7 +104,7 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
       <p v-else class="text-muted [overflow-wrap:anywhere]">{{ editing.email }}</p>
       <label class="block">
         <span class="font-semibold">{{ t('businessSettings.clients.phone') }}</span>
-        <input v-model="phone" type="tel" inputmode="tel" :class="field" maxlength="40" autocomplete="off" />
+        <PhoneField v-model="phone" class="mt-1" />
       </label>
       <div v-if="!editing">
         <p class="mb-1 font-semibold">{{ t('businessSettings.clients.personLanguage') }}</p>

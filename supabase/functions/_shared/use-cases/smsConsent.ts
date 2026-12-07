@@ -10,7 +10,8 @@
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
-import { type ConsentLanguage, consentWording, type SmsConsentKind, smsConsentKinds, usPhone } from '../core/smsConsent.ts'
+import { type ConsentLanguage, consentWording, type SmsConsentKind, smsConsentKinds } from '../core/smsConsent.ts'
+import { usPhone } from '../core/phone.ts'
 import { parsed } from './chefOrders.ts'
 
 export interface ConsentAnswer {
