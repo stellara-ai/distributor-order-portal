@@ -30,6 +30,7 @@ as $$
   select exists (select 1 from public.business_settings s where s.business_id = p_business and s.opening_balance is not null)
 $$;
 revoke execute on function private.opening_balance_set(uuid) from public, anon, authenticated;
+grant execute on function private.opening_balance_set(uuid) to service_role;
 
 select private.rewrite_function('private', 'request_statement_rows',
   $old$  if kept.id is null or kept.status = 'canceled' or kept.pdf_path is null then raise exception 'stale' using errcode = 'P0001'; end if;$old$,

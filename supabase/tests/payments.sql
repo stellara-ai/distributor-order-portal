@@ -1,6 +1,6 @@
 -- Payments, the ledger (payments-spec.md, sections 4 and 5): recording, applying, credit, reversing,
--- a void and a smaller revision returning money to credit, the opening balance, who reads what, and
--- that nothing about money is ever changed. Invented data, undone at the end.
+-- a void and a smaller revision returning money to credit, the opening balance (set once), receipts,
+-- what customers see of their balance, who reads what, and that nothing about money is ever changed. Invented data, undone at the end.
 --   npx supabase db query --remote -f supabase/tests/payments.sql
 -- Two people applying at the same instant cannot be run from one session: the row locks in
 -- private.apply_rows are what keep them apart; here the second of two applications is refused.
@@ -385,6 +385,67 @@ select pg_temp.expect('one per location still owing, when the clock''s hour has 
       then (select count(distinct location_id) from public.invoice_balances where client_id = '00000000-0000-4000-c000-0000000000a1' and owed_cents > 0) else 0 end,
   true);
 select pg_temp.expect('the clock prepares a day once', private.prepare_due_statements(), 0);
+
+-- The opening balance is set once: another request is refused, and statements wait for it (P.5)
+select pg_temp.refused('setting the opening balance again', 'stale', '1', pg_temp.opening('2026-10-07', array[]::uuid[], '8'));
+
+-- Receipts (P.6): one per contact who receives them, after Undo; undone in time, none; reversed once sent, a correction
+update public.client_billing_contacts set receives_receipts = true where email = 'ar@test.invalid';
+update public.client_settings set payments = payments - 'receipts' where client_id = '00000000-0000-4000-c000-0000000000a1';
+create function pg_temp.credit_payment(amount int, request text) returns text language sql as $$
+  select format('select public.record_payment($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', ''00000000-0000-4000-c000-0000000000a1'', ''2026-11-30'', %s, ''zelle'', null, null, null, ''[]'', %L)',
+    amount, ('00000000-0000-4000-9000-0000000001' || request)::uuid)
+$$;
+create function pg_temp.receipts(request text) returns text language sql as $$
+  select string_agg(r.kind || ' ' || r.email || ' ' || r.status, ', ' order by r.kind, r.email) from public.payment_receipts r
+  join public.payments p on p.id = r.payment_id where p.request_id = ('00000000-0000-4000-9000-0000000001' || request)::uuid
+$$;
+select pg_temp.run('1', pg_temp.credit_payment(700, 'a1'));
+select pg_temp.expect('a receipt to the one contact who receives them', pg_temp.receipts('a1'), 'receipt ar@test.invalid waiting');
+select pg_temp.expect('due once Undo has passed', (select bool_and(due_at > now() + interval '2 minutes') from public.payment_receipts), true);
+select pg_temp.expect('none for the opening balance', (select count(*) from public.payment_receipts r join public.payments p on p.id = r.payment_id where p.method = 'opening_balance'), 0::bigint);
+set local role service_role;
+select pg_temp.expect('none is taken before it is due', (select count(*) from public.claim_payment_receipts(50)), 0::bigint);
+reset role;
+select pg_temp.run('1', format('select public.reverse_payment($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''mistake'', ''Undone right after recording'')',
+  (select id from public.payments where request_id = '00000000-0000-4000-9000-0000000001a1')));
+select pg_temp.expect('undone in time: not sent, and no correction', pg_temp.receipts('a1'), 'receipt ar@test.invalid skipped');
+select pg_temp.run('1', pg_temp.credit_payment(800, 'a2'));
+update public.payment_receipts set due_at = now() - interval '1 second' where status = 'waiting';
+set local role service_role;
+create temp table taken as select * from public.claim_payment_receipts(50);
+select pg_temp.expect('the receipt due is taken once', (select count(*) || ' ' || (select count(*) from public.claim_payment_receipts(50)) from taken), '1 0');
+select pg_temp.expect('it says what was paid', (select public.payment_receipt_facts(id) ->> 'amountCents' || ' ' || (public.payment_receipt_facts(id) ->> 'method') from taken), '800 zelle');
+select public.finish_payment_receipt(id, false, 'bounced') from taken;
+reset role;
+select pg_temp.expect('a failure is tried again later', pg_temp.receipts('a2'), 'receipt ar@test.invalid waiting');
+update public.payment_receipts set due_at = now() - interval '1 second' where status = 'waiting';
+set local role service_role;
+select public.finish_payment_receipt(c.id, true, null) from public.claim_payment_receipts(50) c;
+reset role;
+select pg_temp.run('1', format('select public.reverse_payment($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''bounced'', ''Returned by the bank'')',
+  (select id from public.payments where request_id = '00000000-0000-4000-9000-0000000001a2')));
+select pg_temp.expect('reversed once sent: a correction', pg_temp.receipts('a2'), 'correction ar@test.invalid waiting, receipt ar@test.invalid sent');
+update public.business_settings set payments = payments || '{"receipts": false}' where business_id = '00000000-0000-4000-b000-00000000000a';
+select pg_temp.run('1', pg_temp.credit_payment(900, 'a3'));
+select pg_temp.expect('receipts off: none', pg_temp.receipts('a3'), null::text);
+select pg_temp.expect('a customer reads no receipts', pg_temp.as_person('2', 'select count(*)::text from public.payment_receipts'), '0');
+select pg_temp.expect('another business''s office reads none', pg_temp.as_person('5', 'select count(*)::text from public.payment_receipts'), '0');
+
+-- What customers see (P.6): off unless set; only their own location; never another business's
+create function pg_temp.money(person text, location text) returns text language sql as $$
+  select pg_temp.as_person(person, format('select coalesce(public.location_money(%L)::text, ''none'')', '00000000-0000-4000-d000-0000000000' || location))
+$$;
+select pg_temp.expect('off: a customer sees none', pg_temp.money('2', 'a1'), 'none');
+update public.business_settings set payments = payments || '{"customersSee": true}' where business_id = '00000000-0000-4000-b000-00000000000a';
+select pg_temp.expect('on: the location''s owed matches its balance',
+  (pg_temp.money('2', 'a1')::jsonb ->> 'owedCents')::bigint,
+  (select owed_cents from public.client_balances where location_id = '00000000-0000-4000-d000-0000000000a1'));
+select pg_temp.expect('each invoice by its order, never a check number', (select bool_and(not (e ? 'reference' and e ->> 'reference' = '1234')) and bool_and(e ? 'status') from jsonb_array_elements(pg_temp.money('2', 'a1')::jsonb -> 'invoices') e), true);
+select pg_temp.expect('the office is not a location''s person', pg_temp.money('1', 'a1'), 'none');
+select pg_temp.expect('another business sees none', pg_temp.money('5', 'a1'), 'none');
+update public.client_settings set payments = payments || '{"customersSee": false}' where client_id = '00000000-0000-4000-c000-0000000000a1';
+select pg_temp.expect('the client''s own setting wins', pg_temp.money('2', 'a1'), 'none');
 
 select 'payments: all passed';
 rollback;
