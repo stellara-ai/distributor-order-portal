@@ -598,6 +598,9 @@
       "handledBy": "Handled by {name} · {time}",
       "failed": "Not saved. Try again.",
       "handledAt": "Handled {time}"
+    },
+    "reasons": {
+      "otherNeedsWords": "Write why, for Other."
     }
   },
   "prototype": {
@@ -913,7 +916,13 @@
       "correctionHint": "How a wrong invoice is put right.",
       "voidReplace": "Void and replace",
       "revise": "Revise, same number",
-      "ask": "Ask each time"
+      "ask": "Ask each time",
+      "cancelReasons": "Reasons to cancel",
+      "correctionReasons": "Reasons to void or revise",
+      "reasonsHint": "Offered in this order, Other last.",
+      "onlyOther": "Only Other.",
+      "otherWords": "Other must say why",
+      "otherWordsHint": "Off: Other alone is enough."
     },
     "deliveries": {
       "days": "Delivery days",

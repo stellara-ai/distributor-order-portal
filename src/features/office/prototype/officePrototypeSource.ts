@@ -1,3 +1,4 @@
+import { cancelReason, correctionReason, usualOtherRules } from '@core/actionReasons'
 import { type SigningChoices, usualSigning } from '@core/signing'
 import { siteAddress, type SiteBrand } from '@core/brandFromSite'
 import { exportName, invoiceCsv, orderCsv, viewExportName } from '@core/invoiceExport'
@@ -495,7 +496,7 @@ export function createOfficePrototypeSource(
 
   return {
     key: `office-prototype-${datasetId}`,
-    getSession: () => call(() => ({ brand: prototypeBrand(), person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin], correctionMethod: 'ask' })),
+    getSession: () => call(() => ({ brand: prototypeBrand(), person: prototypeOfficePerson, today, timeZone: prototypeTimeZone, deliveryWeekdays: book.dataset.deliveryWeekdays, permissions: [...readyRoles.admin], correctionMethod: 'ask', actionReasons: {} })),
     listOrders: () => call(() => book.allOrders().map(withLocation)),
     // The demo saves spreadsheets of its invented orders and their invoices; it keeps no PDFs to put in a ZIP.
     exportInvoices: (kind, target, today, words) =>
@@ -539,8 +540,8 @@ export function createOfficePrototypeSource(
     editLine: (reference, revision, edit) => call(() => changeLine(reference, revision, edit), 400),
     addLine: (reference, revision, line) => call(() => add(reference, revision, line), 400),
     answerCancel: (reference, revision, cancel) => call(() => answer(reference, revision, cancel), 400),
-    cancelOrder: (reference, revision, reason) => call(() => cancelItself(reference, revision, reason), 400),
-    correctInvoice: (reference, revision, reason, method, cancel) => call(() => correctIt(reference, revision, reason, method, cancel), 400),
+    cancelOrder: (reference, revision, pick) => call(() => cancelItself(reference, revision, cancelReason(pick, usualOtherRules)), 400),
+    correctInvoice: (reference, revision, pick, method, cancel) => call(() => correctIt(reference, revision, correctionReason(pick, usualOtherRules, 'en'), method, cancel), 400),
     moveDelivery: (reference, revision, day) => call(() => move(reference, revision, day), 400),
     // The demo's deliveries leave nothing to look at: marking it handled changes nothing.
     handleLook: (reference) =>

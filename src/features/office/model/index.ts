@@ -1,3 +1,4 @@
+import type { KeptActionReasons } from '@core/actionReasons'
 import type { CorrectionMethod } from '@core/order'
 import type { Permission } from '@core/permissions'
 import type { ContactDetails } from '@core/contacts'
@@ -44,4 +45,12 @@ export interface OfficeSession {
   permissions: Permission[]
   /** How the business corrects an issued invoice: one way, or asked each time. */
   correctionMethod: CorrectionMethod | 'ask'
+  /** Its own reasons to cancel and to void or revise, and whether Other needs words; what it has not set is the app's. */
+  actionReasons: KeptActionReasons
+}
+
+/** A reason chosen in a sheet: one of the list, or Other with its own words, which may be none. */
+export interface ReasonPick {
+  reason: string
+  other: boolean
 }

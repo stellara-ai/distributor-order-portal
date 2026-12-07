@@ -6,6 +6,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { keptActionReasons } from '../core/actionReasons.ts'
 import { checkedAddress } from '../core/address.ts'
 import { chefEvents } from '../core/notifications.ts'
 import { channelValuesFrom } from '../core/settings.ts'
@@ -44,6 +45,7 @@ const businessRow = z.object({
     print_automatically: z.boolean(),
     drivers_may_invoice: z.boolean(),
     notification_options: z.object({ channels: z.unknown().optional() }).catch({}),
+    reasons: keptActionReasons,
   }),
 })
 
@@ -93,6 +95,10 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'invoices.waitMinutes': settings.invoice_wait_minutes,
     'invoices.pacaNotice': settings.invoice_options.pacaNotice ?? '',
     'invoices.correctionMethod': settings.correction_method,
+    'reasons.cancel': settings.reasons.cancel,
+    'reasons.cancelOtherWords': settings.reasons.cancelOtherWords,
+    'reasons.correction': settings.reasons.correction,
+    'reasons.correctionOtherWords': settings.reasons.correctionOtherWords,
     'deliveries.weekdays': row.delivery_weekdays,
     'deliveries.times': row.delivery_times,
     'deliveries.cutoff': row.order_cutoff?.slice(0, 5),
@@ -112,7 +118,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
 
 const columns =
   'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, client_sees_changes, client_notify_everyone, tell_signer, onboarded_at, ' +
-  'business_settings (numbering, next_invoice_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options)'
+  'business_settings (numbering, next_invoice_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options, reasons)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
   /** The person's first business where they work in the office, as the screens open it. */

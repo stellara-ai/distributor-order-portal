@@ -47,7 +47,7 @@ const clientSigns = () => props.get('signing.clientSigns') !== false
       <SettingChoice :label="t('signingSettings.question')" :options="arrivalOptions" :value="rules.arrival" @choose="emit('save', [{ key: 'signing.arrival', value: $event }])" />
     </SettingRow>
     <SettingRow v-if="rules.arrival === 'reasons'" follow-up :label="t('signingSettings.reasons')" :hint="t('signingSettings.reasonsHint')" :saved="saved === 'signing.reasons'" :error="errors['signing.reasons']">
-      <ReasonsEditor :reasons="rules.reasons" :label="t('signingSettings.reasons')" @save="emit('save', [{ key: 'signing.reasons', value: $event }])" />
+      <ReasonsEditor kinds :empty="t('signingSettings.noReasons')" :reasons="rules.reasons" :label="t('signingSettings.reasons')" @save="emit('save', [{ key: 'signing.reasons', value: $event }])" />
     </SettingRow>
     <SettingSwitchRow
       v-if="rules.arrival !== 'none'"

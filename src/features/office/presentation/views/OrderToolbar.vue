@@ -6,11 +6,12 @@ import type { CorrectionMethod } from '@core/order'
 import { signatureAhead } from '@core/signing'
 
 import BarTools from '@/shared/BarTools.vue'
-import type { OfficeOrder } from '../../model'
+import type { OfficeOrder, ReasonPick } from '../../model'
 import type { LineEditing } from '../../model/lines'
 import CancelOrderSheet from '../components/CancelOrderSheet.vue'
 import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import InvoicePrinting from './InvoicePrinting.vue'
+import { useActionReasons } from './useActionReasons'
 import type { useOffice } from './useOffice'
 import { useOrderBar } from './useOrderBar'
 import type { useOrderTools } from './useOrderTools'
@@ -47,6 +48,7 @@ const invoice = computed(() => (props.tools.invoice.state.value?.kind === 'ready
 const printer = useTemplateRef('printer')
 const cancelSheet = useTemplateRef('cancelSheet')
 const correctSheet = useTemplateRef('correctSheet')
+const reasons = useActionReasons()
 
 function pick(key: string) {
   if (key === 'print') printer.value?.press()
@@ -54,11 +56,11 @@ function pick(key: string) {
   else if (key === 'void') correctSheet.value?.open()
 }
 
-async function correctIt(reason: string, method: CorrectionMethod, cancel: boolean) {
-  if (await props.tools.voidIt(reason, method, cancel)) correctSheet.value?.close()
+async function correctIt(pick: ReasonPick, method: CorrectionMethod, cancel: boolean) {
+  if (await props.tools.voidIt(pick, method, cancel)) correctSheet.value?.close()
 }
-async function cancelIt(reason: string) {
-  if (await props.tools.cancelIt(reason)) cancelSheet.value?.close()
+async function cancelIt(pick: ReasonPick) {
+  if (await props.tools.cancelIt(pick)) cancelSheet.value?.close()
 }
 </script>
 
@@ -71,6 +73,7 @@ async function cancelIt(reason: string) {
     :about="about"
     :busy="office.cancelling.value"
     :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined"
+    :reasons="reasons"
     @cancel="cancelIt"
   />
   <CorrectInvoiceSheet
@@ -80,6 +83,7 @@ async function cancelIt(reason: string) {
     :about="about"
     :signed-by="signatureAhead(order)?.signerName"
     :method="tools.correction.method.value"
+    :reasons="reasons"
     :busy="tools.correction.correctingBusy.value"
     :error="tools.correction.correctFailed.value ? t('office.correction.failed') : undefined"
     @correct="correctIt"

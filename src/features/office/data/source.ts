@@ -16,7 +16,7 @@ import type { BrandImage } from '@core/settings'
 
 import type { Catalog } from '@/shared/catalogTypes'
 import type { Member, MemberChange, NewMember, OfficeSettings, PrinterEdit, PrinterEntry, SettingEdit } from '../model/settings'
-import type { OfficeOrder, OfficeSession } from '../model'
+import type { OfficeOrder, OfficeSession, ReasonPick } from '../model'
 import type { OfficeInvoice } from '../model/invoice'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { Printer, PrintProblem } from '../model/printing'
@@ -67,9 +67,10 @@ export interface OfficeSource {
   /** Answers the kitchen's cancel request: cancels the order or keeps it. Refused when the order changed since the office saw it. */
   answerCancel(reference: string, revision: number, cancel: boolean): Promise<OfficeOrder>
   /** The business cancels a sent order itself, saying why: the customer and the drivers are told. Refused when the order changed since the office saw it, or is invoiced. */
-  cancelOrder(reference: string, revision: number, reason?: string): Promise<OfficeOrder>
+  /** With the reason chosen; Other may need words, and the server checks again. */
+  cancelOrder(reference: string, revision: number, pick: ReasonPick): Promise<OfficeOrder>
   /** Sends an invoiced order back to be invoiced, saying why: its invoice voided now, or revised when invoiced again. The method only when the business asks each time. */
-  correctInvoice(reference: string, revision: number, reason: string, method?: CorrectionMethod, cancel?: boolean): Promise<OfficeOrder>
+  correctInvoice(reference: string, revision: number, pick: ReasonPick, method?: CorrectionMethod, cancel?: boolean): Promise<OfficeOrder>
   /** Moves an order not yet invoiced to another delivery day. Refused when the order changed since the office saw it, or while the kitchen asks to cancel it. */
   moveDelivery(reference: string, revision: number, day: IsoDate): Promise<OfficeOrder>
   /** Marks what the order needed looked at handled. Again changes nothing. */

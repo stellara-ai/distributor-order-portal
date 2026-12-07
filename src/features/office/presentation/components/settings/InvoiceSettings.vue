@@ -4,13 +4,18 @@ import { useI18n } from 'vue-i18n'
 
 import type { SettingKey } from '@core/settings'
 import type { SettingEdit } from '../../../model/settings'
+import { useUsualActionReasons } from '../usualActionReasons'
+import ReasonsEditor from './ReasonsEditor.vue'
 import SettingChoice from './SettingChoice.vue'
 import SettingRow from './SettingRow.vue'
+import SettingSwitchRow from './SettingSwitchRow.vue'
 import SettingText from './SettingText.vue'
 
 /**
  * How invoices are numbered, how long Invoice can be taken back, the wording the law may ask for,
  * and how a wrong one is put right. Anything about numbering or money asks before it is saved.
+ * Then the business's reasons to cancel an order and to void or revise an invoice, Other always last,
+ * and whether Other must say why (owner, 2026-12-06). A list not yet set shows the app's usual one.
  */
 const props = defineProps<{ get: (key: SettingKey) => unknown; shown: (key: SettingKey) => boolean; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
@@ -22,6 +27,13 @@ const firstNumber = computed(() => (typeof props.get('invoices.firstNumber') ===
 const wait = computed(() => props.get('invoices.waitMinutes') as number)
 const paca = computed(() => (typeof props.get('invoices.pacaNotice') === 'string' ? (props.get('invoices.pacaNotice') as string) : ''))
 const correction = computed(() => props.get('invoices.correctionMethod') as 'void_and_replace' | 'revise' | 'ask')
+const usual = useUsualActionReasons(t)
+/** A list of reasons as the editor shows it: the business's, else the usual ones. */
+const listOf = (key: 'reasons.cancel' | 'reasons.correction', fallback: () => string[]) =>
+  computed(() => (Array.isArray(props.get(key)) ? (props.get(key) as string[]) : fallback()).map((name) => ({ name, needsLook: false })))
+const cancelReasons = listOf('reasons.cancel', usual.cancel)
+const correctionReasons = listOf('reasons.correction', usual.correction)
+const saveList = (key: SettingKey, reasons: readonly { name: string }[]) => save(key, reasons.map((reason) => reason.name))
 const waitOptions = computed(() => [0, 1, 2, 3, 4, 5].map((minutes) => ({ value: minutes, label: minutes === 0 ? t('businessSettings.invoices.noWait') : t('businessSettings.invoices.minutes', { n: minutes }) })))
 </script>
 
@@ -81,5 +93,27 @@ const waitOptions = computed(() => [0, 1, 2, 3, 4, 5].map((minutes) => ({ value:
         @choose="save('invoices.correctionMethod', $event)"
       />
     </SettingRow>
+    <SettingRow :label="t('businessSettings.invoices.cancelReasons')" :hint="t('businessSettings.invoices.reasonsHint')" :saved="saved === 'reasons.cancel'" :error="errors['reasons.cancel']">
+      <ReasonsEditor :reasons="cancelReasons" :label="t('businessSettings.invoices.cancelReasons')" :empty="t('businessSettings.invoices.onlyOther')" @save="saveList('reasons.cancel', $event)" />
+    </SettingRow>
+    <SettingSwitchRow
+      :label="t('businessSettings.invoices.otherWords')"
+      :hint="t('businessSettings.invoices.otherWordsHint')"
+      :on="get('reasons.cancelOtherWords') === true"
+      :saved="saved === 'reasons.cancelOtherWords'"
+      :error="errors['reasons.cancelOtherWords']"
+      @flip="save('reasons.cancelOtherWords', get('reasons.cancelOtherWords') !== true)"
+    />
+    <SettingRow :label="t('businessSettings.invoices.correctionReasons')" :hint="t('businessSettings.invoices.reasonsHint')" :saved="saved === 'reasons.correction'" :error="errors['reasons.correction']">
+      <ReasonsEditor :reasons="correctionReasons" :label="t('businessSettings.invoices.correctionReasons')" :empty="t('businessSettings.invoices.onlyOther')" @save="saveList('reasons.correction', $event)" />
+    </SettingRow>
+    <SettingSwitchRow
+      :label="t('businessSettings.invoices.otherWords')"
+      :hint="t('businessSettings.invoices.otherWordsHint')"
+      :on="get('reasons.correctionOtherWords') === true"
+      :saved="saved === 'reasons.correctionOtherWords'"
+      :error="errors['reasons.correctionOtherWords']"
+      @flip="save('reasons.correctionOtherWords', get('reasons.correctionOtherWords') !== true)"
+    />
   </div>
 </template>

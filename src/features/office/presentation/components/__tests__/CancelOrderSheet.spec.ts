@@ -17,25 +17,28 @@ const ConfirmSheet = defineComponent({
   },
 })
 
-function sheet() {
-  return mount(CancelOrderSheet, { props: { reference: '1093', busy: false }, global: { plugins: [i18n], stubs: { ConfirmSheet } } })
+const reasons = { cancel: ['Out of stock', 'Customer called'], correction: [], cancelOtherWords: false, correctionOtherWords: true }
+
+function sheet(cancelOtherWords = false) {
+  return mount(CancelOrderSheet, { props: { reference: '1093', busy: false, reasons: { ...reasons, cancelOtherWords } }, global: { plugins: [i18n], stubs: { ConfirmSheet } } })
 }
+const none = { reason: '', other: false }
 const chip = (wrapper: ReturnType<typeof sheet>, words: string) => wrapper.findAll('button').find((button) => button.text() === words)
 
 describe('the business cancels an order', () => {
   it('cancels with no reason when none is chosen', async () => {
     const wrapper = sheet()
     await wrapper.find('[data-confirm]').trigger('click')
-    expect(wrapper.emitted('cancel')).toEqual([['']])
+    expect(wrapper.emitted('cancel')).toEqual([[none]])
   })
 
-  it('gives a usual reason in its words, and lets it go when tapped again', async () => {
+  it('gives one of the business’s reasons, and lets it go when tapped again', async () => {
     const wrapper = sheet()
     await chip(wrapper, 'Out of stock')?.trigger('click')
     await wrapper.find('[data-confirm]').trigger('click')
     await chip(wrapper, 'Out of stock')?.trigger('click')
     await wrapper.find('[data-confirm]').trigger('click')
-    expect(wrapper.emitted('cancel')).toEqual([['Out of stock'], ['']])
+    expect(wrapper.emitted('cancel')).toEqual([[{ reason: 'Out of stock', other: false }], [none]])
   })
 
   it('opens a field for Other only, and gives what is typed there, or none', async () => {
@@ -45,6 +48,16 @@ describe('the business cancels an order', () => {
     await wrapper.find('[data-confirm]').trigger('click')
     await wrapper.find('input').setValue('  Truck broke down ')
     await wrapper.find('[data-confirm]').trigger('click')
-    expect(wrapper.emitted('cancel')).toEqual([[''], ['Truck broke down']])
+    expect(wrapper.emitted('cancel')).toEqual([[{ reason: '', other: true }], [{ reason: 'Truck broke down', other: true }]])
+  })
+
+  it('asks Other to say why when the business wants it', async () => {
+    const wrapper = sheet(true)
+    await chip(wrapper, 'Other')?.trigger('click')
+    await wrapper.find('[data-confirm]').trigger('click')
+    expect(wrapper.emitted('cancel')).toBeUndefined()
+    await wrapper.find('input').setValue('Truck broke down')
+    await wrapper.find('[data-confirm]').trigger('click')
+    expect(wrapper.emitted('cancel')).toEqual([[{ reason: 'Truck broke down', other: true }]])
   })
 })

@@ -5,6 +5,7 @@
  * business's, read here; the office may set only one that is missing.
  */
 
+import { cancelReason, OtherNeedsWordsError, type OtherRules, ReasonNeededError } from '../core/actionReasons.ts'
 import { cancelByBusiness, cancelOrder, keepOrder } from '../core/cancelRequest.ts'
 import { assertSeen, StaleOrderError } from '../core/chefChanges.ts'
 import { type DeliveryTimeSetting, rangesToFix } from '../core/delivery.ts'
@@ -18,6 +19,9 @@ import { addLineInput, answerCancelInput, cancelByBusinessInput, confirmInput, d
 import type { IsoDate, Weekday } from '../core/ordering.ts'
 import { OrderStatusError } from '../core/orderStatus.ts'
 import { parsed, type PricedProduct } from './chefOrders.ts'
+
+/** The business's document language: what Other alone is called on a voided invoice. */
+export type DocumentLanguage = 'en' | 'es'
 
 export type OfficeAction = 'edit_line' | 'add_line' | 'cancel_order' | 'keep_order' | 'move_delivery' | 'office_cancel'
 
@@ -33,7 +37,7 @@ export interface OfficeSave {
 /** The database as these use cases need it. It answers only for the person it was made for, and only to the office. */
 export interface OfficeOrderStore {
   /** Throws a refusal when the person is in no office. */
-  business(): Promise<{ today: IsoDate; deliveryWeekdays: Weekday[] }>
+  business(): Promise<{ today: IsoDate; deliveryWeekdays: Weekday[]; otherRules: OtherRules; language: DocumentLanguage }>
   order(reference: string): Promise<PastOrder | undefined>
   /** The business's product at the location's price; undefined when it is not listed. */
   product(locationId: string, productId: string): Promise<PricedProduct | undefined>
@@ -65,7 +69,7 @@ export function refusing<T>(work: () => T): T {
     if (error instanceof StaleOrderError) throw new RefusedError('stale')
     if (error instanceof OrderStatusError) throw new RefusedError('closed')
     if (error instanceof NotInvoiceableError) throw new RefusedError('not_invoiceable')
-    if (error instanceof LineEditError || error instanceof DeliveryMoveError) throw new RefusedError('invalid', error.message)
+    if (error instanceof LineEditError || error instanceof DeliveryMoveError || error instanceof OtherNeedsWordsError || error instanceof ReasonNeededError) throw new RefusedError('invalid', error.message)
     throw error
   }
 }
@@ -139,8 +143,10 @@ export async function answerCancel(store: OfficeOrderStore, input: unknown, now:
  * reason included. Within the time to undo an invoice, undo it first; an invoiced order is voided.
  */
 export async function cancelOrderByBusiness(store: OfficeOrderStore, input: unknown) {
-  const { reference, revision, reason } = parsed(cancelByBusinessInput, input)
-  return changed(store, reference, revision, 'office_cancel', (order) => cancelByBusiness(order, reason))
+  const { reference, revision, reason, other } = parsed(cancelByBusinessInput, input)
+  const { otherRules } = await store.business()
+  const kept = refusing(() => cancelReason({ ...(reason ? { reason } : {}), ...(other ? { other } : {}) }, otherRules))
+  return changed(store, reference, revision, 'office_cancel', (order) => cancelByBusiness(order, kept))
 }
 
 export async function moveDelivery(store: OfficeOrderStore, input: unknown, now: string) {

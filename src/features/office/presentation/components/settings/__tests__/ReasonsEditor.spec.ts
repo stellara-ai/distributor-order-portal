@@ -7,7 +7,7 @@ import ReasonsEditor from '../ReasonsEditor.vue'
 
 enableAutoUnmount(afterEach)
 
-const editor = (reasons = [{ name: 'Left with security', needsLook: false }]) => mount(ReasonsEditor, { props: { reasons, label: 'Reasons' }, global: { plugins: [i18n] } })
+const editor = (reasons = [{ name: 'Left with security', needsLook: false }]) => mount(ReasonsEditor, { props: { reasons, label: 'Reasons', kinds: true, empty: 'None' }, global: { plugins: [i18n] } })
 /** The two choices of the reason being added: the last pair on the page. */
 const newKind = (wrapper: ReturnType<typeof editor>) => wrapper.findAll('[role="radiogroup"]').at(-1)
 

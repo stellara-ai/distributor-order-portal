@@ -10,7 +10,7 @@ import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import type { BrandImage } from '@core/settings'
 import { UndoExpiredError } from '@core/orderStatus'
 
-import type { OfficeOrder } from '../model'
+import type { OfficeOrder, ReasonPick } from '../model'
 import type { OfficeLineEdit, OfficeNewLine } from '../model/lines'
 import type { ClientChange } from '../model/clients'
 import type { RoleChange } from '../model/roles'
@@ -229,7 +229,7 @@ export function useCancelOrder() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ reference, revision, reason }: { reference: string; revision: number; reason: string }) => source.cancelOrder(reference, revision, reason),
+    mutationFn: ({ reference, revision, pick }: { reference: string; revision: number; pick: ReasonPick }) => source.cancelOrder(reference, revision, pick),
     retry: 0,
     onError: (error) => {
       console.error('Canceling the order failed', error)
@@ -244,8 +244,8 @@ export function useCorrectInvoice() {
   const source = useOfficeSource()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ reference, revision, reason, method, cancel }: { reference: string; revision: number; reason: string; method?: CorrectionMethod; cancel?: boolean }) =>
-      source.correctInvoice(reference, revision, reason, method, cancel),
+    mutationFn: ({ reference, revision, pick, method, cancel }: { reference: string; revision: number; pick: ReasonPick; method?: CorrectionMethod; cancel?: boolean }) =>
+      source.correctInvoice(reference, revision, pick, method, cancel),
     retry: 0,
     onError: (error) => {
       console.error('Correcting the invoice failed', error)

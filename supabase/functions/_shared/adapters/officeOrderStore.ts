@@ -5,13 +5,24 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { keptActionReasons, otherRulesOf } from '../core/actionReasons.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { Weekday } from '../core/ordering.ts'
 import type { OfficeOrderStore } from '../use-cases/officeOrders.ts'
 import { itemsOf, readOrder, readProducts, rowsOf, savedBy } from './orderTables.ts'
 
 const weekday = z.custom<Weekday>((day) => Number.isInteger(day) && Number(day) >= 0 && Number(day) <= 6)
-const placeRows = z.array(z.object({ business_id: z.string(), businesses: z.object({ time_zone: z.string(), delivery_weekdays: z.array(weekday) }) }))
+/** The business's settings row, one to one; unreadable, the app's rules. */
+const settingsRow = z
+  .union([z.object({ reasons: keptActionReasons }), z.array(z.object({ reasons: keptActionReasons })).transform((rows) => rows[0] ?? null)])
+  .nullable()
+  .catch(null)
+const placeRows = z.array(
+  z.object({
+    business_id: z.string(),
+    businesses: z.object({ time_zone: z.string(), delivery_weekdays: z.array(weekday), default_document_language: z.string(), business_settings: settingsRow }),
+  }),
+)
 const listRow = z.object({ price_list_id: z.string().nullable(), clients: z.object({ price_list_id: z.string().nullable() }) })
 
 export function createOfficeOrderStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): OfficeOrderStore {
@@ -19,7 +30,7 @@ export function createOfficeOrderStore({ asPerson, asServer, userId, via }: { as
   async function office() {
     const result = await asPerson
       .from('memberships')
-      .select('business_id, businesses (time_zone, delivery_weekdays)')
+      .select('business_id, businesses (time_zone, delivery_weekdays, default_document_language, business_settings (reasons))')
       .eq('user_id', userId)
       .is('client_id', null)
       .is('removed_at', null)
@@ -33,8 +44,13 @@ export function createOfficeOrderStore({ asPerson, asServer, userId, via }: { as
 
   return {
     async business() {
-      const { time_zone: timeZone, delivery_weekdays: deliveryWeekdays } = (await office()).businesses
-      return { today: new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date()), deliveryWeekdays }
+      const { time_zone: timeZone, delivery_weekdays: deliveryWeekdays, default_document_language: language, business_settings: settings } = (await office()).businesses
+      return {
+        today: new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date()),
+        deliveryWeekdays,
+        otherRules: otherRulesOf(settings?.reasons ?? {}),
+        language: language === 'es' ? 'es' : 'en',
+      }
     },
     order: async (reference) => readOrder(asPerson, { business_id: (await office()).business_id, reference }),
     async product(locationId, productId) {

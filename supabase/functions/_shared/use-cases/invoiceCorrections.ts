@@ -8,16 +8,20 @@
  * nothing. The database keeps every version and refuses the rest (`correct_invoice`).
  */
 
+import { correctionReason } from '../core/actionReasons.ts'
 import { assertSeen } from '../core/chefChanges.ts'
 import { correctInvoiceInput, RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 import { found, type OfficeOrderStore, refusing } from './officeOrders.ts'
 
 export async function correctInvoice(store: OfficeOrderStore, input: unknown) {
-  const { reference, revision, reason, method, cancel } = parsed(correctInvoiceInput, input)
+  const { reference, revision, reason: given, method, cancel, other } = parsed(correctInvoiceInput, input)
   const order = await found(store, reference)
   // Asked again (a retry): already back to be invoiced, or already voided and canceled.
   if (order.correcting || (cancel && order.status === 'canceled')) return { reference }
+  const { otherRules, language } = await store.business()
+  // One of the business's reasons, Other's words, or Other alone where the business allows it.
+  const reason = refusing(() => correctionReason({ reason: given, ...(other ? { other } : {}) }, otherRules, language))
   refusing(() => assertSeen(order, revision))
   // A delivered order is final (owner, 2026-12-03).
   if (order.status === 'delivered') throw new RefusedError('closed', 'A delivered order is final.')

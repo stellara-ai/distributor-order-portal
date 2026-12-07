@@ -70,7 +70,8 @@ export const addLineInput = z.object({
 export const answerCancelInput = z.object({ ...seen, cancel: z.boolean() })
 /** The business cancels an order itself, with the reason the customer is told. */
 /** The business cancels; the reason is optional (owner, 2026-12-04), an empty one is none. */
-export const cancelByBusinessInput = z.object({ ...seen, reason: z.string().trim().max(200).optional().transform((said) => said || undefined) })
+/** `other`: the reason given is Other's own words, or none: the business may ask for words (owner, 2026-12-06). */
+export const cancelByBusinessInput = z.object({ ...seen, reason: z.string().trim().max(200).optional().transform((said) => said || undefined), other: z.boolean().optional() })
 export const moveDeliveryInput = z.object({ ...seen, day })
 /** Marks what an order needed looked at handled; no revision, as nothing on the order changes. */
 export const handleLookInput = z.object({ reference })
@@ -78,7 +79,7 @@ export const confirmInput = z.object(seen)
 /** Correct an issued invoice, saying why; the method only when the business asks each time. */
 /** `cancel`: void the invoice and cancel the order in one step; only with voiding, and the reason is the cancel's (at most 200). */
 export const correctInvoiceInput = z
-  .object({ ...seen, reason: z.string().trim().min(1).max(500), method: z.enum(['void_and_replace', 'revise']).optional(), cancel: z.boolean().optional() })
+  .object({ ...seen, reason: z.string().trim().max(500), method: z.enum(['void_and_replace', 'revise']).optional(), cancel: z.boolean().optional(), other: z.boolean().optional() })
   .refine((input) => !input.cancel || (input.method !== 'revise' && input.reason.length <= 200))
 /** The confirmation it takes back, as the screen knows it, so it never takes back a later one. */
 export const undoInput = z.object({ reference, confirmedAt: z.iso.datetime({ offset: true }).optional() })

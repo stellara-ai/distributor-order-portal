@@ -30,13 +30,15 @@ let saves: OfficeSave[]
 let calls: unknown[][]
 let stored: PastOrder | undefined
 let store: OfficeOrderStore
+let otherRules = { cancelOtherWords: false, correctionOtherWords: true }
 
 beforeEach(() => {
   saves = []
   calls = []
+  otherRules = { cancelOtherWords: false, correctionOtherWords: true }
   stored = sent
   store = {
-    business: async () => ({ today: '2026-11-26', deliveryWeekdays: [0, 1, 2, 3, 4, 5, 6] }),
+    business: async () => ({ today: '2026-11-26', deliveryWeekdays: [0, 1, 2, 3, 4, 5, 6], otherRules, language: 'en' }),
     order: async (reference) => (reference === '1001' ? stored : undefined),
     product: async (_location, productId) => {
       if (productId === oat) return { productId: oat, name: { en: 'Oat', es: 'Avena' }, unit: { en: '', es: '' }, unitPrice: null }
@@ -139,6 +141,16 @@ describe('the rest', () => {
       ['office_cancel', 'canceled', undefined],
     ])
     expect(await refusal(cancelOrderByBusiness(store, { ...seen, reason: 'x'.repeat(201) }))).toBe('invalid')
+  })
+
+  it('cancels with Other and no words only where the business allows it', async () => {
+    stored = sent
+    await cancelOrderByBusiness(store, { ...seen, reason: '', other: true })
+    expect(saves[0]?.order.cancelReason).toBeUndefined()
+    otherRules = { cancelOtherWords: true, correctionOtherWords: true }
+    expect(await refusal(cancelOrderByBusiness(store, { ...seen, reason: ' ', other: true }))).toBe('invalid')
+    await cancelOrderByBusiness(store, { ...seen, reason: 'Closed for a holiday', other: true })
+    expect(saves.at(-1)?.order.cancelReason).toBe('Closed for a holiday')
   })
 
   it('moves the day, keeping the one asked for, and to the same day does nothing', async () => {

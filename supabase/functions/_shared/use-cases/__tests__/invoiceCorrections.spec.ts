@@ -24,12 +24,14 @@ const correcting = { invoiceId: id(9), number: '56', method: 'void_and_replace' 
 let calls: unknown[][]
 let stored: PastOrder | undefined
 let store: OfficeOrderStore
+let otherRules = { cancelOtherWords: false, correctionOtherWords: true }
 
 beforeEach(() => {
   calls = []
   stored = invoiced
+  otherRules = { cancelOtherWords: false, correctionOtherWords: true }
   store = {
-    business: async () => ({ today: '2026-11-26', deliveryWeekdays: [0, 1, 2, 3, 4, 5, 6] }),
+    business: async () => ({ today: '2026-11-26', deliveryWeekdays: [0, 1, 2, 3, 4, 5, 6], otherRules, language: 'es' }),
     order: async (reference) => (reference === '1001' ? stored : undefined),
     product: async () => undefined,
     save: async () => undefined,
@@ -58,6 +60,16 @@ describe('correcting an invoice', () => {
     expect(await refusal(correctInvoice(store, { reference: '1001', revision: 5, reason: '  ' }))).toBe('invalid')
     expect(await refusal(correctInvoice(store, { reference: '1001', revision: 4, reason: 'x' }))).toBe('stale')
     expect(calls).toEqual([])
+  })
+
+  it('takes Other alone only where the business allows it, in the business’s language', async () => {
+    expect(await refusal(correctInvoice(store, { reference: '1001', revision: 5, reason: '', other: true }))).toBe('invalid')
+    await correctInvoice(store, { reference: '1001', revision: 5, reason: ' Driver broke a box ', other: true })
+    otherRules = { cancelOtherWords: false, correctionOtherWords: false }
+    await correctInvoice(store, { reference: '1001', revision: 5, reason: '', other: true })
+    expect(calls.map((call) => call[3])).toEqual(['Driver broke a box', 'Otro'])
+    // Without Other, a reason is always needed.
+    expect(await refusal(correctInvoice(store, { reference: '1001', revision: 5, reason: '' }))).toBe('invalid')
   })
 
   it('voids and cancels in one step, only when voiding', async () => {

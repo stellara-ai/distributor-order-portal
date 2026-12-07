@@ -2,7 +2,7 @@ import { computed, type Ref } from 'vue'
 
 import type { CorrectionMethod } from '@core/order'
 import { useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
-import type { OfficeOrder } from '../../model'
+import type { OfficeOrder, ReasonPick } from '../../model'
 import { useInvoice } from './useInvoice'
 import { useInvoiceCorrection } from './useInvoiceCorrection'
 import type { useOffice } from './useOffice'
@@ -23,11 +23,11 @@ export function useOrderTools(order: Ref<OfficeOrder | undefined>, office: Retur
   const voidLabel = computed(() => (correctable.value === undefined ? undefined : correction.label(correctable.value)))
 
   /** Resolves to whether it worked; the sheet says a failure. */
-  async function voidIt(reason: string, method: CorrectionMethod, cancel: boolean): Promise<boolean> {
-    return order.value !== undefined && (await correction.correct(order.value, reason, method, cancel))
+  async function voidIt(pick: ReasonPick, method: CorrectionMethod, cancel: boolean): Promise<boolean> {
+    return order.value !== undefined && (await correction.correct(order.value, pick, method, cancel))
   }
-  async function cancelIt(reason: string): Promise<boolean> {
-    return order.value !== undefined && (await office.cancelOrder(order.value, reason))
+  async function cancelIt(pick: ReasonPick): Promise<boolean> {
+    return order.value !== undefined && (await office.cancelOrder(order.value, pick))
   }
 
   return { invoice, steps, signature, correction, correctable, voidLabel, voidIt, cancelIt }

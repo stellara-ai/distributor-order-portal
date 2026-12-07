@@ -8,17 +8,25 @@ import AppIcon from '@/shared/AppIcon.vue'
 import SettingChoice from './SettingChoice.vue'
 
 /**
- * A list of reasons to sign by, each named once and each said to be All good or Needs a look
- * (owner, 2026-12-06): one added or taken off at a time, saved as it changes. A new reason is
- * neither until the person picks one, so none is added without being thought about. The
- * business's, a client's and a location's lists are all this.
+ * A business's list of reasons, each named once: one added or taken off at a time, saved as it
+ * changes. Signing's reasons are each All good or Needs a look (owner, 2026-12-06), and a new one is
+ * neither until the person picks, so none is added without being thought about. Signing's lists (the
+ * business's, a client's, a location's) and the reasons to cancel and to void are all this.
  */
-const props = defineProps<{ reasons: readonly Reason[]; label: string; disabled?: boolean }>()
+const props = defineProps<{
+  reasons: readonly Reason[]
+  label: string
+  disabled?: boolean
+  /** Each says whether it needs a look: signing's reasons. */
+  kinds?: boolean
+  /** Said when the list is empty. */
+  empty: string
+}>()
 const emit = defineEmits<{ save: [reasons: Reason[]] }>()
 const { t } = useI18n()
 
 type Kind = 'fine' | 'look'
-const kinds = computed<{ value: Kind; label: string }[]>(() => [
+const kindOptions = computed<{ value: Kind; label: string }[]>(() => [
   { value: 'fine', label: t('signingSettings.allGood') },
   { value: 'look', label: t('signingSettings.needsLook') },
 ])
@@ -34,7 +42,7 @@ const full = computed(() => props.reasons.length >= REASONS_MAX)
 
 function add() {
   if (!said.value || twice.value || full.value || props.disabled) return
-  if (!kind.value) {
+  if (props.kinds && !kind.value) {
     asked.value = true
     return
   }
@@ -55,7 +63,7 @@ const changed = (reason: Reason, picked: Kind) => props.reasons.map((kept) => (k
 <template>
   <div>
     <ul v-if="reasons.length > 0" class="divide-y divide-line overflow-hidden rounded-lg border border-line">
-      <li v-for="reason in reasons" :key="reason.name" class="pt-1 pr-1 pb-3 pl-4">
+      <li v-for="reason in reasons" :key="reason.name" class="pt-1 pr-1 pl-4" :class="kinds ? 'pb-3' : 'pb-1'">
         <div class="flex min-h-11 items-center gap-2">
           <span class="min-w-0 flex-1 py-2 [overflow-wrap:anywhere]">{{ reason.name }}</span>
           <button
@@ -68,12 +76,12 @@ const changed = (reason: Reason, picked: Kind) => props.reasons.map((kept) => (k
             <AppIcon name="close" :size="18" />
           </button>
         </div>
-        <div class="mr-3" :class="{ 'pointer-events-none opacity-60': disabled }">
-          <SettingChoice :label="t('signingSettings.kindOf', { reason: reason.name })" :options="kinds" :value="kindOf(reason)" @choose="emit('save', changed(reason, $event))" />
+        <div v-if="kinds" class="mr-3" :class="{ 'pointer-events-none opacity-60': disabled }">
+          <SettingChoice :label="t('signingSettings.kindOf', { reason: reason.name })" :options="kindOptions" :value="kindOf(reason)" @choose="emit('save', changed(reason, $event))" />
         </div>
       </li>
     </ul>
-    <p v-else class="text-sm text-muted">{{ t('signingSettings.noReasons') }}</p>
+    <p v-else class="text-sm text-muted">{{ empty }}</p>
     <form v-if="!full" class="mt-2 space-y-2" @submit.prevent="add">
       <div class="flex gap-2">
         <input
@@ -95,8 +103,8 @@ const changed = (reason: Reason, picked: Kind) => props.reasons.map((kept) => (k
           <AppIcon name="plus" :size="18" />{{ t('signingSettings.addReason') }}
         </button>
       </div>
-      <div :class="{ 'pointer-events-none opacity-60': disabled }">
-        <SettingChoice :label="t('signingSettings.newKind')" :options="kinds" :value="kind" @choose="choose" />
+      <div v-if="kinds" :class="{ 'pointer-events-none opacity-60': disabled }">
+        <SettingChoice :label="t('signingSettings.newKind')" :options="kindOptions" :value="kind" @choose="choose" />
       </div>
     </form>
     <p v-if="said && twice" class="mt-1.5 text-sm font-semibold text-waiting" role="status">{{ t('signingSettings.reasonTwice') }}</p>

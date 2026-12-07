@@ -17,6 +17,7 @@ import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
 import { requiredPhone } from './phone.ts'
 import { arrivals, reasonList, usualSigning } from './signing.ts'
+import { actionReasonList, usualOtherRules } from './actionReasons.ts'
 import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
 import { type Channel, chefEvents } from './notifications.ts'
 
@@ -131,6 +132,12 @@ const specs = {
   'invoices.waitMinutes': { section: 'invoices', schema: z.number().int().min(0).max(5), default: 2, levels: business, editors: office },
   'invoices.pacaNotice': { section: 'invoices', schema: z.string().max(1200), default: '', levels: business, editors: office, risky: true },
   'invoices.correctionMethod': { section: 'invoices', schema: z.enum(['void_and_replace', 'revise', 'ask']), default: 'void_and_replace', levels: business, editors: office, risky: true },
+  // The business's own reasons to cancel an order and to void or revise an invoice, Other always
+  // last; unset, the app's usual ones in the person's language. Whether Other needs words.
+  'reasons.cancel': { section: 'invoices', schema: actionReasonList, levels: business, editors: office },
+  'reasons.cancelOtherWords': { section: 'invoices', schema: z.boolean(), default: usualOtherRules.cancelOtherWords, levels: business, editors: office },
+  'reasons.correction': { section: 'invoices', schema: actionReasonList, levels: business, editors: office },
+  'reasons.correctionOtherWords': { section: 'invoices', schema: z.boolean(), default: usualOtherRules.correctionOtherWords, levels: business, editors: office },
 
   'deliveries.weekdays': { section: 'deliveries', schema: z.array(z.number().int().min(0).max(6)).min(1).max(7), levels: business, editors: office, required: true },
   'deliveries.times': { section: 'deliveries', schema: deliverySetting, levels: business, editors: office },

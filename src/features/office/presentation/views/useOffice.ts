@@ -10,7 +10,7 @@ import { ConnectionError } from '@/shared/connectionError'
 import { useRegion } from '@/shared/region'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { isStale, isUndoExpired, useAnswerCancel, useCancelOrder, useConfirmOrder, useHandleLook, useMoveDelivery, useOfficeOrdersQuery, useOfficeSessionQuery, useUndoConfirm } from '../../data/queries'
-import type { OfficeOrder } from '../../model'
+import type { OfficeOrder, ReasonPick } from '../../model'
 import type { Undoable } from '../../model/notice'
 import { useNoticeStore } from '../../state/notice'
 import type { DayMove } from '../components/dayMove'
@@ -136,10 +136,10 @@ export function useOffice() {
   const businessCancel = useCancelOrder()
 
   /** The business cancels a sent order itself, with the reason the customer is told. Resolves to whether it worked; a failure is said in the sheet. */
-  async function cancelOrder({ reference, revision }: OfficeOrder, reason: string): Promise<boolean> {
+  async function cancelOrder({ reference, revision }: OfficeOrder, pick: ReasonPick): Promise<boolean> {
     if (businessCancel.isPending.value) return false
     try {
-      await businessCancel.mutateAsync({ reference, revision, reason })
+      await businessCancel.mutateAsync({ reference, revision, pick })
       movedOn()
       return true
     } catch {

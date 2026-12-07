@@ -1,3 +1,4 @@
+import { keptActionReasons } from '@core/actionReasons'
 import { arrivals, keptReasons, usualSigning } from '@core/signing'
 import { checkedAddress } from '@core/address'
 import type { SiteBrand } from '@core/brandFromSite'
@@ -204,13 +205,14 @@ export function createSupabaseOffice(): OfficeSource {
       const { business, person } = await placeOf('admin')
       const [held, kept] = await Promise.all([
         api().rpc('my_permissions', { p_business: business.id }),
-        api().from('business_settings').select('correction_method').eq('business_id', business.id).maybeSingle(),
+        api().from('business_settings').select('correction_method, reasons').eq('business_id', business.id).maybeSingle(),
       ])
       if (held.error) throw new Error(`Reading what the person may do failed: ${held.error.code}`)
       const permissions = z.array(z.string()).parse(held.data ?? []).filter(isPermission) as Permission[]
       // Unreadable or unset, the default: void and replace.
       const correctionMethod = z.object({ correction_method: z.enum(['void_and_replace', 'revise', 'ask']) }).nullable().catch(null).parse(kept.data)?.correction_method ?? 'void_and_replace'
-      return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays, permissions, correctionMethod }
+      const actionReasons = z.object({ reasons: keptActionReasons }).nullable().catch(null).parse(kept.data)?.reasons ?? {}
+      return { person, brand: business.brand, today: dayIn(new Date(), business.timeZone), timeZone: business.timeZone, deliveryWeekdays: business.deliveryWeekdays, permissions, correctionMethod, actionReasons }
     },
     listOrders: () => orders(),
     searchOrders,
@@ -289,8 +291,8 @@ export function createSupabaseOffice(): OfficeSource {
     editLine: (reference, revision, edit) => saved('editLine', { reference, revision, edit }),
     addLine: (reference, revision, line) => saved('addLine', { reference, revision, line }),
     answerCancel: (reference, revision, cancel) => saved('answerCancel', { reference, revision, cancel }),
-    cancelOrder: (reference, revision, reason) => saved('cancelOrderByBusiness', { reference, revision, reason }),
-    correctInvoice: (reference, revision, reason, method, cancel) => saved('correctInvoice', { reference, revision, reason, method, cancel }),
+    cancelOrder: (reference, revision, { reason, other }) => saved('cancelOrderByBusiness', { reference, revision, reason, ...(other ? { other } : {}) }),
+    correctInvoice: (reference, revision, { reason, other }, method, cancel) => saved('correctInvoice', { reference, revision, reason, method, cancel, ...(other ? { other } : {}) }),
     moveDelivery: (reference, revision, day) => saved('moveDelivery', { reference, revision, day }),
     handleLook: (reference) => saved('handleLook', { reference }),
     saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),

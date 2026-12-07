@@ -598,6 +598,9 @@
       "handledBy": "Atendido por {name} · {time}",
       "failed": "No se guardó. Inténtelo de nuevo.",
       "handledAt": "Atendido {time}"
+    },
+    "reasons": {
+      "otherNeedsWords": "Escriba el motivo de Otro."
     }
   },
   "prototype": {
@@ -913,7 +916,13 @@
       "correctionHint": "Cómo se corrige una factura errada.",
       "voidReplace": "Anular y reemplazar",
       "revise": "Revisar, mismo número",
-      "ask": "Preguntar cada vez"
+      "ask": "Preguntar cada vez",
+      "cancelReasons": "Motivos para cancelar",
+      "correctionReasons": "Motivos para anular o revisar",
+      "reasonsHint": "En este orden, Otro al final.",
+      "onlyOther": "Solo Otro.",
+      "otherWords": "Otro debe decir el motivo",
+      "otherWordsHint": "Apagado: basta con Otro."
     },
     "deliveries": {
       "days": "Días de entrega",

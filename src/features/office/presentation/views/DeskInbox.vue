@@ -30,11 +30,12 @@ import FindChips from '@/shared/FindChips.vue'
 import OrderFilterSheet from '@/shared/OrderFilterSheet.vue'
 import MoreFilters from '../components/MoreFilters.vue'
 import { firstToLook, goToLook } from '../components/review'
-import type { OfficeOrder } from '../../model'
+import type { OfficeOrder, ReasonPick } from '../../model'
 import { movedOn } from './pressGuard'
 import { useLinePhotos, useOrderHistoryQuery, useSignatureQuery } from '../../data/queries'
 import { useInvoice } from './useInvoice'
 import { useHeldOrders } from './useHeldOrders'
+import { useActionReasons } from './useActionReasons'
 import { useInvoiceCorrection } from './useInvoiceCorrection'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
@@ -185,14 +186,15 @@ async function confirm(reference: string) {
 const cancelSheet = useTemplateRef('cancelSheet')
 // Correcting its invoice: the sheet asks why (and how, when the business asks each time); the order goes back to be invoiced, and stays on screen.
 const correction = useInvoiceCorrection()
+const reasons = useActionReasons()
 const correctSheet = useTemplateRef('correctSheet')
 /** The invoice's number, when it is ready and the person may correct it. */
 const correctable = computed(() => (office.may.value.invoice && invoice.state.value?.kind === 'ready' ? invoice.state.value.number : undefined))
-async function correctIt(reason: string, method: CorrectionMethod, cancel: boolean) {
-  if (selected.value && (await correction.correct(selected.value, reason, method, cancel))) correctSheet.value?.close()
+async function correctIt(pick: ReasonPick, method: CorrectionMethod, cancel: boolean) {
+  if (selected.value && (await correction.correct(selected.value, pick, method, cancel))) correctSheet.value?.close()
 }
-async function cancelIt(reason: string) {
-  if (selected.value && (await office.cancelOrder(selected.value, reason))) cancelSheet.value?.close()
+async function cancelIt(pick: ReasonPick) {
+  if (selected.value && (await office.cancelOrder(selected.value, pick))) cancelSheet.value?.close()
 }
 
 async function moveDay(order: OfficeOrder, day: IsoDate) {
@@ -436,13 +438,14 @@ const photos = useLinePhotos()
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch">
       <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
     </OrderFilterSheet>
-    <CancelOrderSheet v-if="selected" ref="cancelSheet" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" @cancel="cancelIt" />
+    <CancelOrderSheet v-if="selected" ref="cancelSheet" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" :reasons="reasons" @cancel="cancelIt" />
     <CorrectInvoiceSheet
       v-if="selected && correctable"
       ref="correctSheet"
       :number="correctable"
       :signed-by="signatureAhead(selected)?.signerName"
       :method="correction.method.value"
+      :reasons="reasons"
       :busy="correction.correctingBusy.value"
       :error="correction.correctFailed.value ? t('office.correction.failed') : undefined"
       @correct="correctIt"
