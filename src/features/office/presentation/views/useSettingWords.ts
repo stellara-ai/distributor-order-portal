@@ -16,6 +16,7 @@ export function useSettingWords() {
   const sections: Record<SectionId, () => string> = {
     business: () => t('businessSettings.sections.business'),
     brand: () => t('businessSettings.sections.brand'),
+    orders: () => t('businessSettings.sections.orders'),
     invoices: () => t('businessSettings.sections.invoices'),
     deliveries: () => t('businessSettings.sections.deliveries'),
     users: () => t('businessSettings.sections.users'),
@@ -32,6 +33,7 @@ export function useSettingWords() {
   }
   const abouts: Partial<Record<SectionId, () => string>> = {
     business: () => t('businessSettings.about.business'),
+    orders: () => t('businessSettings.about.orders'),
     invoices: () => t('businessSettings.about.invoices'),
     deliveries: () => t('businessSettings.about.deliveries'),
     brand: () => t('businessSettings.about.brand'),
@@ -57,10 +59,10 @@ export function useSettingWords() {
     'invoices.firstNumber': () => t('businessSettings.invoices.firstNumber'),
     'invoices.pacaNotice': () => t('businessSettings.invoices.paca'),
     'invoices.correctionMethod': () => t('businessSettings.invoices.correction'),
-    'reasons.cancel': () => t('businessSettings.invoices.cancelReasons'),
-    'reasons.cancelOtherWords': () => `${t('businessSettings.invoices.cancelReasons')}: ${t('businessSettings.invoices.otherWords')}`,
+    'reasons.cancel': () => t('businessSettings.orders.cancelReasons'),
+    'reasons.cancelOtherWords': () => `${t('businessSettings.orders.cancelReasons')}: ${t('businessSettings.reasons.otherWords')}`,
     'reasons.correction': () => t('businessSettings.invoices.correctionReasons'),
-    'reasons.correctionOtherWords': () => `${t('businessSettings.invoices.correctionReasons')}: ${t('businessSettings.invoices.otherWords')}`,
+    'reasons.correctionOtherWords': () => `${t('businessSettings.invoices.correctionReasons')}: ${t('businessSettings.reasons.otherWords')}`,
     'deliveries.weekdays': () => t('businessSettings.deliveries.days'),
     'channels.email': () => t('businessSettings.notices.email'),
     'channels.push': () => t('businessSettings.notices.push'),
@@ -132,6 +134,7 @@ export function useSettingWords() {
       return on.length === 0 ? t('businessSettings.notices.off') : on.join(', ')
     }
     if (id === 'signing') return arrivalWord(arrivals.find((arrival) => arrival === get('signing.arrival')) ?? usualSigning.arrival)
+    if (id === 'orders') return Array.isArray(get('reasons.cancel')) ? value('reasons.cancel', get('reasons.cancel')) : t('businessSettings.reasons.usual')
     if (id === 'drivers') return get('drivers.mayInvoice') === false ? t('businessSettings.off') : t('businessSettings.on')
     if (id === 'printers') {
       const auto = get('printers.automatic') ? t('businessSettings.summary.autoOn') : t('businessSettings.summary.autoOff')

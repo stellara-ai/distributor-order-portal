@@ -25,13 +25,13 @@ Setting the lists and switches: whoever may change the business's settings. Canc
 
 ### English
 
-1. To set it up: open **Business** from your profile menu, then **Invoices**. Under **Reasons to cancel** and **Reasons to void or revise**, type a reason and tap **Add**, or tap the cross beside one to remove it. Under each list, turn **Other must say why** on or off.
+1. To set it up: open **Business** from your profile menu. Reasons to cancel are under **Orders**, reasons to void or revise under **Invoices**. Type a reason and tap **Add**, or tap the cross beside one to remove it. Under each list, turn **Other must say why** on or off.
 2. To cancel an order: open the order, tap **Actions**, then **Cancel order**. Tap a reason, or **Other** and type why in **Say why**. Tap **Cancel order**.
 3. To void or revise an invoice: open the order, tap **Actions**, then **Void invoice** or **Revise invoice**. Tap a reason, or **Other** and type why. Confirm.
 
 ### Español
 
-1. Para configurarlo: abra **Negocio** desde su menú de perfil, luego **Facturas**. En **Motivos para cancelar** y **Motivos para anular o revisar**, escriba un motivo y toque **Agregar**, o toque la cruz junto a uno para quitarlo. Debajo de cada lista, active o desactive **Otro debe decir el motivo**.
+1. Para configurarlo: abra **Negocio** desde su menú de perfil. Los motivos para cancelar están en **Pedidos**, los motivos para anular o revisar en **Facturas**. Escriba un motivo y toque **Agregar**, o toque la cruz junto a uno para quitarlo. Debajo de cada lista, active o desactive **Otro debe decir el motivo**.
 2. Para cancelar un pedido: abra el pedido, toque **Acciones** y luego **Cancelar pedido**. Toque un motivo, u **Otro** y escriba el motivo en **Diga por qué**. Toque **Cancelar pedido**.
 3. Para anular o revisar una factura: abra el pedido, toque **Acciones** y luego **Anular factura** o **Revisar factura**. Toque un motivo, u **Otro** y escriba el motivo. Confirme.
 

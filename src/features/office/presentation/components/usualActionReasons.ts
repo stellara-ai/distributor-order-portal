@@ -5,3 +5,6 @@ export function useUsualActionReasons(t: (key: string) => string) {
     correction: () => [t('office.correction.reasons.price'), t('office.correction.reasons.quantity'), t('office.correction.reasons.product')],
   }
 }
+
+/** A saved list of reasons as the reasons editor shows it: the business's, else the usual ones. */
+export const shownReasons = (saved: unknown, usual: () => string[]) => (Array.isArray(saved) ? (saved as string[]) : usual()).map((name) => ({ name, needsLook: false }))

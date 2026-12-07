@@ -6,6 +6,7 @@ import type { Editor, SectionId, SettingFacts, SettingKey, SettingValues } from 
 export const sectionNeeds: Partial<Record<SectionId, Permission>> = {
   business: 'settings.manage',
   brand: 'settings.manage',
+  orders: 'settings.manage',
   invoices: 'settings.manage',
   deliveries: 'settings.manage',
   signing: 'settings.manage',

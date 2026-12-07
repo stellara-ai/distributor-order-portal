@@ -19,6 +19,7 @@ import ConfirmChange from '../components/settings/ConfirmChange.vue'
 import CustomersSeeSettings from '../components/settings/CustomersSeeSettings.vue'
 import DeliverySettings from '../components/settings/DeliverySettings.vue'
 import DriverSettings from '../components/settings/DriverSettings.vue'
+import OrderSettings from '../components/settings/OrderSettings.vue'
 import InvoiceSettings from '../components/settings/InvoiceSettings.vue'
 import NoticeSettings from '../components/settings/NoticeSettings.vue'
 import SettingsNav from '../components/settings/SettingsNav.vue'
@@ -54,7 +55,7 @@ const words = useSettingWords()
 /** The sections built so far, in the order they are listed. */
 const office = useOfficeSessionQuery()
 /** Those the person may open: each asks its own permission. */
-const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'clientsSee', 'signing', 'drivers'], office.data.value?.permissions ?? []))
+const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'orders', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'clientsSee', 'signing', 'drivers'], office.data.value?.permissions ?? []))
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
@@ -174,6 +175,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
             <div class="ui-card overflow-hidden rounded-lg">
               <BusinessSettings v-if="current === 'business'" :finder="addressFinder" :get="get" :saved="saved" :errors="errors" @save="save" />
               <BrandPane v-else-if="current === 'brand'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <OrderSettings v-else-if="current === 'orders'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
               <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <UsersPane v-else-if="current === 'users'" />

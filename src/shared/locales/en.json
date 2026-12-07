@@ -842,6 +842,7 @@
     "sections": {
       "business": "Details",
       "brand": "Brand",
+      "orders": "Orders",
       "invoices": "Invoices",
       "deliveries": "Deliveries",
       "users": "Users",
@@ -871,7 +872,8 @@
       "notices": "How the app tells people of orders. Texts and WhatsApp cost you per message.",
       "signing": "How invoices are signed. A client or location may differ.",
       "clientsSee": "What customers see and hear of their orders. A location may differ.",
-      "drivers": "What drivers may do on the road."
+      "drivers": "What drivers may do on the road.",
+      "orders": "Why an order may be canceled."
     },
     "summary": {
       "next": "Next {number}",
@@ -917,12 +919,7 @@
       "voidReplace": "Void and replace",
       "revise": "Revise, same number",
       "ask": "Ask each time",
-      "cancelReasons": "Reasons to cancel",
-      "correctionReasons": "Reasons to void or revise",
-      "reasonsHint": "Offered in this order, Other last.",
-      "onlyOther": "Only Other.",
-      "otherWords": "Other must say why",
-      "otherWordsHint": "Off: Other alone is enough."
+      "correctionReasons": "Reasons to void or revise"
     },
     "deliveries": {
       "days": "Delivery days",
@@ -1602,6 +1599,16 @@
       "everyone": "Tell everyone at a location",
       "mayInvoice": "Drivers may invoice",
       "mayInvoiceHint": "Changes the Driver role."
+    },
+    "reasons": {
+      "hint": "Offered in this order, Other last.",
+      "onlyOther": "Only Other.",
+      "otherWords": "Other must say why",
+      "otherWordsHint": "Off: Other alone is enough.",
+      "usual": "Usual reasons"
+    },
+    "orders": {
+      "cancelReasons": "Reasons to cancel"
     }
   },
   "install": {

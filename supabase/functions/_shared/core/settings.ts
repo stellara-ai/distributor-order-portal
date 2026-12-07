@@ -22,7 +22,7 @@ import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './s
 import { type Channel, chefEvents } from './notifications.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
-export const sectionIds = ['business', 'brand', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'signing', 'clientsSee', 'drivers'] as const
+export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'signing', 'clientsSee', 'drivers'] as const
 export type SectionId = (typeof sectionIds)[number]
 
 /** Where a value may be set; a narrower one wins over a wider one. */
@@ -134,8 +134,8 @@ const specs = {
   'invoices.correctionMethod': { section: 'invoices', schema: z.enum(['void_and_replace', 'revise', 'ask']), default: 'void_and_replace', levels: business, editors: office, risky: true },
   // The business's own reasons to cancel an order and to void or revise an invoice, Other always
   // last; unset, the app's usual ones in the person's language. Whether Other needs words.
-  'reasons.cancel': { section: 'invoices', schema: actionReasonList, levels: business, editors: office },
-  'reasons.cancelOtherWords': { section: 'invoices', schema: z.boolean(), default: usualOtherRules.cancelOtherWords, levels: business, editors: office },
+  'reasons.cancel': { section: 'orders', schema: actionReasonList, levels: business, editors: office },
+  'reasons.cancelOtherWords': { section: 'orders', schema: z.boolean(), default: usualOtherRules.cancelOtherWords, levels: business, editors: office },
   'reasons.correction': { section: 'invoices', schema: actionReasonList, levels: business, editors: office },
   'reasons.correctionOtherWords': { section: 'invoices', schema: z.boolean(), default: usualOtherRules.correctionOtherWords, levels: business, editors: office },
 
