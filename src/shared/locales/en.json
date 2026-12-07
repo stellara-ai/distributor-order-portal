@@ -437,7 +437,8 @@
       "note": "Note",
       "changed": "Changes",
       "invoiceVoided": "Invoice voided",
-      "needsLook": "Needs a look"
+      "needsLook": "Needs a look",
+      "credited": "Credited"
     },
     "orderRef": "Order {reference}",
     "orderWord": "Order",

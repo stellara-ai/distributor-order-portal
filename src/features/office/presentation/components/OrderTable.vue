@@ -11,7 +11,7 @@ import { useFormat } from '@/shared/format'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import type { OfficeOrder } from '../../model'
-import { isLate, isReady, listFlags, needsPrice, type Sort, type SortKey, totalIsPartial } from './inbox'
+import { isLate, isReady, isSettled, listFlags, needsPrice, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 import PaymentStatus from './PaymentStatus.vue'
 
@@ -152,7 +152,7 @@ const sortButton =
           <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>
         </td>
         <td class="px-2 py-2 max-wide:px-1.5">
-          <OrderFlags class="min-w-22 wide:min-w-42 widest:min-w-72" :flags="flagsOf(order)" note-icon>
+          <OrderFlags class="min-w-22 wide:min-w-42 widest:min-w-72" :flags="flagsOf(order)" :settled="isSettled(order)" note-icon>
             <span v-if="order.deliveredAt" class="tabular block text-xs text-muted wide:whitespace-nowrap">{{ format.dateTime(order.deliveredAt) }}</span>
           </OrderFlags>
         </td>

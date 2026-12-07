@@ -21,6 +21,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 ## What follows
 
 - The order's history shows the memo (who issued it, its lines and note) and, later, its void with why; the customer's history shows them too, without who.
+- The order shows **Credited** beside where it stands, in the lists and on the order, while a memo is in force. Once the order is delivered and paid, **Credited** and **Invoice voided** turn grey: history, not something to act on.
 - The invoice's balance, the customer's balance and the next statement show the memo. A statement lists it as its own row under the invoice, its amount taken off; in the spreadsheet it is a row typed "Credit memo".
 - Two minutes later, the customer's billing contacts who get receipts are emailed the memo with its lines (when the customer gets receipts). Voided within those two minutes, nothing is sent; voided later, a short notice follows.
 - The audit log records it.

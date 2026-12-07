@@ -161,7 +161,7 @@ export function batchTotals(orders: readonly OfficeOrder[]): { total: Cents; cli
 }
 
 /** What an order is, in the order it is read: where it stands, what is wrong, what to price, what to read, whether it was changed. */
-export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'needsLook' | 'unpriced' | 'request' | 'note' | 'changed' | 'invoiceVoided'
+export type OrderFlag = OrderStatus | 'cancelAsked' | 'late' | 'needsLook' | 'unpriced' | 'request' | 'note' | 'changed' | 'invoiceVoided' | 'credited'
 
 export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): OrderFlag[] {
   const notes = orderNotes(order)
@@ -181,8 +181,18 @@ export function orderFlags(order: OfficeOrder, today: IsoDate | undefined): Orde
     ['changed', wasChanged(order)],
     // Its invoice was voided at some point: said for good, however many times.
     ['invoiceVoided', order.invoiceVoided === true],
+    // A credit memo in force on its invoice: said for good, as history, never as a problem.
+    ['credited', (order.payment?.creditedCents ?? 0) > 0],
   ]
   return flags.filter(([, applies]) => applies).map(([flag]) => flag)
+}
+
+/**
+ * Delivered and owing nothing: its voided invoice and its credit are history by now, said in grey
+ * rather than as something to act on (owner, 2026-12-07). What still needs doing keeps its color.
+ */
+export function isSettled(order: OfficeOrder): boolean {
+  return order.status === 'delivered' && order.payment !== undefined && order.payment.owedCents === 0
 }
 
 /** In a list that shows the invoice number, the number says it is invoiced: Invoiced is not said again. */

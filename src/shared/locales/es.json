@@ -437,7 +437,8 @@
       "note": "Nota",
       "changed": "Cambios",
       "invoiceVoided": "Factura anulada",
-      "needsLook": "Por atender"
+      "needsLook": "Por atender",
+      "credited": "Acreditado"
     },
     "orderRef": "Pedido {reference}",
     "orderWord": "Pedido",

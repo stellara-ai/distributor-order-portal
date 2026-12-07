@@ -6,7 +6,7 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import { vListKeys } from '@/shared/listKeys'
 import type { OfficeOrder } from '../../model'
-import { isLate, listFlags } from './inbox'
+import { isLate, isSettled, listFlags } from './inbox'
 import OrderFlags from './OrderFlags.vue'
 import PaymentStatus from './PaymentStatus.vue'
 
@@ -50,7 +50,7 @@ const { shortText } = useDeliveryTime()
           <span class="tabular min-w-0 [overflow-wrap:anywhere]" :class="isLate(order, today) ? 'text-problem' : 'text-muted'">
             <span class="font-strong text-ink">{{ order.reference }}</span><template v-if="!hideInvoice && order.invoiceNumber">{{ t('order.summary.separator') }}<!-- As the order's number: the word quiet, the number the thing to read. --><i18n-t keypath="office.invoiceShort" tag="span" scope="global"><template #number><span class="font-strong text-ink">{{ order.invoiceNumber }}</span></template></i18n-t></template><template v-if="!oneClient">{{ t('order.summary.separator') }}{{ order.location.clientName }}</template>{{ t('order.summary.separator') }}{{ deliveryLabel(order.deliveryDate) }}<template v-if="order.deliveryTime">{{ t('order.summary.separator') }}{{ shortText(order.deliveryTime) }}</template>
           </span>
-          <OrderFlags :flags="listFlags(order, today, !hideInvoice)" note-icon />
+          <OrderFlags :flags="listFlags(order, today, !hideInvoice)" :settled="isSettled(order)" note-icon />
           <PaymentStatus v-if="!hideInvoice && order.payment" :payment="order.payment" short />
         </span>
       </a>

@@ -12,7 +12,7 @@ import { withSubstitutes } from '@/shared/lineOrder'
 import { quantityColumn } from '@/shared/quantityColumn'
 import type { OfficeOrder } from '../../model'
 import type { LineEditing } from '../../model/lines'
-import { orderFlags } from './inbox'
+import { isSettled, orderFlags } from './inbox'
 import CancelAsked from './CancelAsked.vue'
 import type { DayMove } from './dayMove'
 import type { LookHandling } from './lookHandling'
@@ -149,7 +149,7 @@ function rowKey(row: EditorLine): string {
           {{ order.location.clientName }}
         </p>
         <SenderContact ref="contact" :order="order" />
-        <OrderFlags class="mt-2" :flags="flags" />
+        <OrderFlags class="mt-2" :flags="flags" :settled="isSettled(order)" />
       </div>
     </header>
 

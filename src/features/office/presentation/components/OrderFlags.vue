@@ -11,8 +11,15 @@ import type { OrderFlag } from './inbox'
  * What an order is, in a word or two each, the same in the table, the phone's list and
  * the open order. Where it stands is plain text, with when it got there under it (the
  * slot). The rest are words on a soft fill: in color where the office has to act, and where an order was changed, in the color of a changed line.
+ * Once settled (delivered and paid), a voided invoice and a credit read as history, in grey.
  */
-const props = defineProps<{ flags: OrderFlag[]; /** A note shows as its icon alone, named for a screen reader and on hover. */ noteIcon?: boolean }>()
+const props = defineProps<{
+  flags: OrderFlag[]
+  /** A note shows as its icon alone, named for a screen reader and on hover. */
+  noteIcon?: boolean
+  /** Delivered and owing nothing. */
+  settled?: boolean
+}>()
 
 const { t } = useI18n()
 
@@ -36,6 +43,7 @@ function label(flag: Mark): string {
   if (flag === 'unpriced') return t('office.flags.unpriced')
   if (flag === 'request') return t('office.flags.request')
   if (flag === 'invoiceVoided') return t('office.flags.invoiceVoided')
+  if (flag === 'credited') return t('office.flags.credited')
   return flag === 'note' ? t('office.flags.note') : t('office.flags.changed')
 }
 
@@ -48,7 +56,11 @@ const style: Record<Mark, string> = {
   note: 'bg-key text-muted hc:bg-well',
   changed: 'bg-by-office-tint text-by-office',
   invoiceVoided: 'bg-problem-tint text-problem',
+  credited: 'bg-by-office-tint text-by-office',
 }
+/** History once the order is settled. */
+const past: ReadonlySet<Mark> = new Set(['invoiceVoided', 'credited'])
+const styleOf = (flag: Mark) => (props.settled && past.has(flag) ? 'bg-key text-muted hc:bg-well' : style[flag])
 
 const icons: Record<Mark, IconName> = {
   cancelAsked: 'close',
@@ -59,6 +71,7 @@ const icons: Record<Mark, IconName> = {
   note: 'note',
   changed: 'edit',
   invoiceVoided: 'close',
+  credited: 'receipt-refund',
 }
 </script>
 
@@ -72,7 +85,7 @@ const icons: Record<Mark, IconName> = {
       v-for="flag in marks"
       :key="flag"
       class="relative inline-flex items-center gap-1 rounded-lg py-0.5 text-xs font-semibold whitespace-nowrap"
-      :class="[style[flag], noteIcon && flag === 'note' ? 'px-1' : 'px-2']"
+      :class="[styleOf(flag), noteIcon && flag === 'note' ? 'px-1' : 'px-2']"
       :title="noteIcon && flag === 'note' ? label(flag) : undefined"
     >
       <AppIcon :name="icons[flag]" :size="14" class="shrink-0" />

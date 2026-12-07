@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { OfficeOrder } from '../../../model'
-import { awaitingInvoice, batchTotals, filterIn, filterOrders, hasChefNote, isLate, listFlags, needsALook, needsPrice, totalIsPartial, orderFlags, orderNotes, sortOrders } from '../inbox'
+import { awaitingInvoice, batchTotals, filterIn, filterOrders, hasChefNote, isLate, isSettled, listFlags, needsALook, needsPrice, totalIsPartial, orderFlags, orderNotes, sortOrders } from '../inbox'
 
 function order(
   reference: string,
@@ -348,6 +348,24 @@ describe('an order sent back to be invoiced', () => {
     expect(orderFlags(order('1073', { correcting, invoiceVoided: true }), today)).toEqual(['sent', 'invoiceVoided'])
     expect(orderFlags(order('1074', { status: 'delivered', correcting, invoiceVoided: true }), today)).toEqual(['sent', 'delivered', 'invoiceVoided'])
     expect(orderFlags(order('1075', { status: 'delivered', invoiced: true, confirmedAt: '2026-11-20T15:00:00Z', invoiceVoided: true }), today)).toEqual(['confirmed', 'delivered', 'invoiceVoided'])
+  })
+})
+
+describe('a credited order', () => {
+  const today = '2026-12-07'
+  const payment = { invoiceId: 'i63', clientId: 'c1', status: 'unpaid' as const, totalCents: 120000, paidCents: 0, owedCents: 81600, dueOn: '2027-01-06', daysOverdue: 0 }
+  const delivered = { status: 'delivered' as const, invoiced: true, confirmedAt: '2026-12-01T15:00:00Z' }
+
+  it('says Credited while a memo is in force, and nothing when none is', () => {
+    expect(orderFlags(order('1070', { ...delivered, payment: { ...payment, creditedCents: 38400 } }), today)).toContain('credited')
+    expect(orderFlags(order('1071', { ...delivered, payment }), today)).not.toContain('credited')
+  })
+
+  it('is settled once delivered and owing nothing, so its voided invoice and credit read as history', () => {
+    expect(isSettled(order('1070', { ...delivered, payment: { ...payment, creditedCents: 38400 } }))).toBe(false)
+    expect(isSettled(order('1070', { ...delivered, payment: { ...payment, status: 'paid', owedCents: 0 } }))).toBe(true)
+    expect(isSettled(order('1072', { status: 'confirmed', invoiced: true, payment: { ...payment, status: 'paid', owedCents: 0 } }))).toBe(false)
+    expect(isSettled(order('1073', delivered))).toBe(false)
   })
 })
 
