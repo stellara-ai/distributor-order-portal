@@ -1,5 +1,7 @@
-/** The payment use cases: recording, credit, reversing and the opening balance (payments-spec.md). */
+/** The payment use cases: recording, credit, reversing, the opening balance and statements (payments-spec.md). */
+import { businessEmailSenders } from '../_shared/adapters/messagingStore.ts'
 import { createPaymentStore } from '../_shared/adapters/paymentStore.ts'
+import { createOfficeStatementStore, createStatementDesk } from '../_shared/adapters/statementStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
 import {
   agingReport,
@@ -14,8 +16,12 @@ import {
   saveBillingContacts,
   setOpeningBalance,
 } from '../_shared/use-cases/payments.ts'
+import { cancelStatement, getStatement, listStatements, prepareStatement, sendStatement } from '../_shared/use-cases/statements.ts'
 
 const office = (run: (store: PaymentStore, input: unknown) => Promise<unknown>): Action => (caller, input) => run(createPaymentStore(caller), input)
+
+const statements = createOfficeStatementStore
+const emails = (caller: Parameters<Action>[0]) => businessEmailSenders(caller.asServer, (name) => Deno.env.get(name)).forBusiness
 
 serveUseCases('payments', {
   recordPayment: office(recordPayment),
@@ -28,4 +34,9 @@ serveUseCases('payments', {
   clientBalance: office(clientBalance),
   agingReport: office(agingReport),
   saveBillingContacts: office(saveBillingContacts),
+  prepareStatement: (caller, input) => prepareStatement(statements(caller), createStatementDesk(caller.asServer), input),
+  cancelStatement: (caller, input) => cancelStatement(statements(caller), input),
+  sendStatement: (caller, input) => sendStatement(statements(caller), createStatementDesk(caller.asServer), emails(caller), input),
+  listStatements: (caller, input) => listStatements(statements(caller), input),
+  getStatement: (caller, input) => getStatement(statements(caller), input),
 })

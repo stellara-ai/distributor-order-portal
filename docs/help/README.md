@@ -33,6 +33,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Find a payment | [find-a-payment.md](find-a-payment.md) | `findPayments` (function `payments`) |
 | See a client's balance and the aging report | [client-balance.md](client-balance.md) | `clientBalance`, `agingReport` (function `payments`) |
 | Billing contacts | [billing-contacts.md](billing-contacts.md) | `saveBillingContacts` (function `payments`) |
+| Send a statement | [send-a-statement.md](send-a-statement.md) | `prepareStatement`, `sendStatement`, `cancelStatement`, `listStatements`, `getStatement` (function `payments`) |
 | Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
 
 ## Coverage of the whole app
@@ -138,4 +139,9 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `clientBalance` | payments | [client-balance.md](client-balance.md) |
 | `agingReport` | payments | [client-balance.md](client-balance.md) |
 | `saveBillingContacts` | payments | [billing-contacts.md](billing-contacts.md) |
+| `prepareStatement` | payments | [send-a-statement.md](send-a-statement.md) |
+| `sendStatement` | payments | [send-a-statement.md](send-a-statement.md) |
+| `cancelStatement` | payments | [send-a-statement.md](send-a-statement.md) |
+| `listStatements` | payments | [send-a-statement.md](send-a-statement.md) |
+| `getStatement` | payments | [send-a-statement.md](send-a-statement.md) |
 | `saveClientPayments` | settings | [payments-setup.md](payments-setup.md) |

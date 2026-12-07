@@ -283,9 +283,108 @@ select pg_temp.refused('a contact no longer the client''s', 'stale', '1', pg_tem
   jsonb_build_object('id', (select id from public.client_billing_contacts where email = 'ap@test.invalid'), 'email', 'ap@test.invalid', 'receivesStatements', true, 'receivesReceipts', true))));
 select pg_temp.refused('a customer', 'not_allowed', '2', pg_temp.contacts('[]'));
 select pg_temp.refused('a driver', 'not_allowed', '3', pg_temp.contacts('[]'));
-select pg_temp.expect('the change is in the audit log', (select count(*) from public.audit_log where action = 'change_billing_contacts'), 2::bigint);
+select pg_temp.expect('the change is in the audit log', (select count(*) from public.audit_log where action = 'change_billing_contacts' and business_id = '00000000-0000-4000-b000-00000000000a'), 2::bigint);
 select pg_temp.expect('a customer reads no billing contacts', pg_temp.as_person('2', 'select count(*)::text from public.client_billing_contacts'), '0');
 select pg_temp.expect('the office reads them', pg_temp.as_person('1', 'select count(*)::text from public.client_billing_contacts where active'), '2');
+
+-- Statements: prepared once a day per client, frozen, sent once to each address, never changed once sent
+create function pg_temp.prepare(client text, location text, as_of text, replaces text, request text) returns text language sql as $$
+  select format('select public.prepare_statement($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, %L, %L, %L, %L)::text',
+    client, location, as_of, replaces, request)
+$$;
+create function pg_temp.send(statement uuid, recipients text[], request text) returns text language sql as $$
+  select format('select public.request_statement_send($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, %L, %L)::text', statement, recipients, request)
+$$;
+create function pg_temp.st(number bigint) returns uuid language sql as $$
+  select id from public.statements where business_id = '00000000-0000-4000-b000-00000000000a' and number = st.number
+$$;
+create function pg_temp.owed_a1() returns bigint language sql as $$
+  select coalesce(sum(owed_cents), 0) from public.invoice_balances where client_id = '00000000-0000-4000-c000-0000000000a1' and owed_cents > 0
+$$;
+
+select pg_temp.expect('the first is S-1001',
+  pg_temp.run('4', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, null, '00000000-0000-4000-9000-0000000000f1'))::jsonb ->> 'number', '1001');
+select pg_temp.expect('it freezes every invoice still owed, with what each owes',
+  (select count(*)::text || ' ' || sum(owed_cents) from public.statement_invoices where statement_id = pg_temp.st(1001)),
+  (select count(*)::text || ' ' || sum(owed_cents) from public.invoice_balances where client_id = '00000000-0000-4000-c000-0000000000a1' and owed_cents > 0));
+select pg_temp.expect('its total and the client''s credit are kept',
+  (select total_cents = pg_temp.owed_a1() and credit_cents = (select coalesce(sum(credit_cents), 0) from public.payment_balances where client_id = '00000000-0000-4000-c000-0000000000a1') from public.statements where id = pg_temp.st(1001)), true);
+select pg_temp.run('4', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, null, '00000000-0000-4000-9000-0000000000f1'));
+select pg_temp.run('1', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, null, '00000000-0000-4000-9000-0000000000f2'));
+select pg_temp.expect('a retry, or asking again the same day, prepares nothing new',
+  (select count(*) from public.statements where business_id = '00000000-0000-4000-b000-00000000000a'), 1::bigint);
+select pg_temp.expect('nothing owed, no statement',
+  pg_temp.run('1', pg_temp.prepare('00000000-0000-4000-c000-0000000000a2', null, null, null, '00000000-0000-4000-9000-0000000000f3')), '{"statement": null}');
+select pg_temp.refused('a day still to come', 'invalid', '1', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, '2099-01-01', null, '00000000-0000-4000-9000-0000000000f4'));
+select pg_temp.refused('another client''s location', 'invalid', '1', pg_temp.prepare('00000000-0000-4000-c000-0000000000a2', '00000000-0000-4000-d000-0000000000a1', null, null, '00000000-0000-4000-9000-0000000000f4'));
+select pg_temp.refused('a driver', 'not_allowed', '3', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, null, '00000000-0000-4000-9000-0000000000f4'));
+select pg_temp.refused('a customer', 'not_allowed', '2', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, null, '00000000-0000-4000-9000-0000000000f4'));
+select pg_temp.refused('another business''s office', 'not_allowed', '5', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, null, '00000000-0000-4000-9000-0000000000f4'));
+
+select pg_temp.run('1', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, pg_temp.st(1001)::text, '00000000-0000-4000-9000-0000000000f5'));
+select pg_temp.expect('prepared again: the draft dropped, S-1002 replaces it',
+  (select string_agg(number || ' ' || status || ' ' || coalesce((replaces = pg_temp.st(1001))::text, '-'), ', ' order by number) from public.statements where business_id = '00000000-0000-4000-b000-00000000000a'),
+  '1001 canceled -, 1002 draft true');
+select pg_temp.refused('preparing again one already dropped', 'stale', '1', pg_temp.prepare('00000000-0000-4000-c000-0000000000a1', null, null, pg_temp.st(1001)::text, '00000000-0000-4000-9000-0000000000f6'));
+
+select pg_temp.refused('sending before its files are built', 'stale', '4', pg_temp.send(pg_temp.st(1002), null, '00000000-0000-4000-9000-0000000000f7'));
+select set_config('test.s1002', pg_temp.st(1002)::text, true);
+grant execute on function pg_temp.expect(text, anyelement, anyelement) to service_role;
+set local role service_role;
+select public.keep_statement_files(current_setting('test.s1002')::uuid, 'a/s/statement.pdf', 'a/s/statement.csv', null);
+reset role;
+select pg_temp.expect('a send to the contacts who get statements',
+  pg_temp.run('4', pg_temp.send(pg_temp.st(1002), null, '00000000-0000-4000-9000-0000000000f7')), '{"round": 1}');
+select pg_temp.expect('Ana and AR, waiting; AP is inactive',
+  (select string_agg(email || ' ' || status, ', ' order by email) from public.statement_sends where statement_id = pg_temp.st(1002) and not copy),
+  'ana@test.invalid waiting, ar@test.invalid waiting');
+select pg_temp.run('4', pg_temp.send(pg_temp.st(1002), null, '00000000-0000-4000-9000-0000000000f7'));
+select pg_temp.expect('a retry adds no one', (select count(*) from public.statement_sends where statement_id = pg_temp.st(1002) and not copy), 2::bigint);
+select pg_temp.refused('another send while one waits', 'stale', '4', pg_temp.send(pg_temp.st(1002), null, '00000000-0000-4000-9000-0000000000f8'));
+select pg_temp.refused('dropping one being sent', 'stale', '1', format('select public.cancel_statement($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''late'')::text', pg_temp.st(1002)));
+
+set local role service_role;
+create temp table claimed as select * from public.claim_statement_sends(null, 50) where statement_id = current_setting('test.s1002')::uuid and not copy;
+select pg_temp.expect('a claim takes each address once', (select count(*) from public.claim_statement_sends(null, 50)), 0::bigint);
+select pg_temp.expect('one reached, the round still open', public.finish_statement_send((select id from claimed where email = 'ana@test.invalid'), true, null), null::jsonb);
+select public.finish_statement_send(d.id, true, null) from public.statement_sends d where d.statement_id = current_setting('test.s1002')::uuid and d.copy and d.status = 'sending';
+select pg_temp.expect('one failed: settled, not sent',
+  public.finish_statement_send((select id from claimed where email = 'ar@test.invalid'), false, 'bounced') ->> 'sent', 'false');
+reset role;
+select pg_temp.expect('still a draft, the failure kept', (select status || ' ' || (send_result -> 'failed')::text from public.statements where id = pg_temp.st(1002)), 'draft ["ar@test.invalid"]');
+select pg_temp.expect('Try again keeps the round', pg_temp.run('4', pg_temp.send(pg_temp.st(1002), null, '00000000-0000-4000-9000-0000000000f9')), '{"round": 1}');
+select pg_temp.expect('and sends only to the one that failed',
+  (select string_agg(email || ' ' || status, ', ' order by email) from public.statement_sends where statement_id = pg_temp.st(1002) and not copy),
+  'ana@test.invalid sent, ar@test.invalid waiting');
+set local role service_role;
+select pg_temp.expect('reached at last: sent',
+  (select public.finish_statement_send(c.id, true, null) ->> 'sent' from public.claim_statement_sends(current_setting('test.s1002')::uuid, 50) c), 'true');
+reset role;
+select pg_temp.expect('sent to both contacts', (select status || ' ' || array_to_string(sent_to, ' ') from public.statements where id = pg_temp.st(1002)), 'sent ana@test.invalid ar@test.invalid');
+select pg_temp.refused('sending again to no one named', 'invalid', '4', pg_temp.send(pg_temp.st(1002), null, '00000000-0000-4000-9000-0000000000fa'));
+select pg_temp.expect('sent again to an address named: round 2',
+  pg_temp.run('4', pg_temp.send(pg_temp.st(1002), array['Lemon@Test.invalid'], '00000000-0000-4000-9000-0000000000fb')), '{"round": 2}');
+select pg_temp.expect('kept lowercase', (select email from public.statement_sends where statement_id = pg_temp.st(1002) and round = 2), 'lemon@test.invalid');
+select pg_temp.refused('dropping a sent statement', 'stale', '1', format('select public.cancel_statement($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''late'')::text', pg_temp.st(1002)));
+select pg_temp.expect('preparing, dropping and sending are in the audit log',
+  (select string_agg(action || ' ' || n, ', ' order by action) from (select action, count(*) n from public.audit_log where entity = 'statement' and business_id = '00000000-0000-4000-b000-00000000000a' group by action) a),
+  'cancel_statement 1, prepare_statement 2, send_statement 2');
+select pg_temp.expect('a customer reads no statements or sends', pg_temp.as_person('2', 'select (select count(*) from public.statements) + (select count(*) from public.statement_sends) || '''''), '0');
+select pg_temp.expect('the office reads them', pg_temp.as_person('1', 'select count(*)::text from public.statements'), '2');
+select pg_temp.expect('another business''s office reads none', pg_temp.as_person('5', 'select count(*)::text from public.statement_sends'), '0');
+
+-- The clock: on the statement day from 06:00, once; one statement per location when the client asks
+update public.business_settings set payments = jsonb_set(coalesce(payments, '{}'), '{statements}',
+  jsonb_build_object('day', least(extract(day from now() at time zone 'America/New_York')::integer, 28)))
+where business_id = '00000000-0000-4000-b000-00000000000a';
+update public.client_settings set payments = payments || '{"grouping": "location"}' where client_id = '00000000-0000-4000-c000-0000000000a1';
+select private.prepare_due_statements();
+select pg_temp.expect('one per location still owing, when the clock''s hour has come',
+  (select count(*) from public.statements where business_id = '00000000-0000-4000-b000-00000000000a' and prepared_via = 'system')
+    = case when extract(day from now() at time zone 'America/New_York') <= 28 and (now() at time zone 'America/New_York')::time >= time '06:00'
+      then (select count(distinct location_id) from public.invoice_balances where client_id = '00000000-0000-4000-c000-0000000000a1' and owed_cents > 0) else 0 end,
+  true);
+select pg_temp.expect('the clock prepares a day once', private.prepare_due_statements(), 0);
 
 select 'payments: all passed';
 rollback;
