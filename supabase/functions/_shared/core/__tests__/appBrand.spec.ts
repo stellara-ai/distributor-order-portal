@@ -5,12 +5,11 @@ import { type SettingKey, settingSpecs } from '../settings.ts'
 
 describe('the app’s own look', () => {
   it('is a brand each setting accepts, and is each setting’s default', () => {
-    for (const [part, value] of Object.entries(appBrand)) {
-      const spec = settingSpecs[`brand.${part}` as SettingKey]
-      expect(spec, part).toBeDefined()
-      expect(spec.schema.safeParse(value).success, part).toBe(true)
-      expect(spec.default, part).toEqual(value)
-    }
+    const parts = Object.entries(appBrand).map(([part, value]) => {
+      const spec = settingSpecs[`brand.${part}` as SettingKey] as (typeof settingSpecs)[SettingKey] | undefined
+      return { part, accepted: spec?.schema.safeParse(value).success ?? false, isDefault: spec !== undefined && JSON.stringify(spec.default) === JSON.stringify(value) }
+    })
+    expect(parts.filter((p) => !p.accepted || !p.isDefault)).toEqual([])
   })
 
   it('holds no images and no name, which are each business’s own', () => {

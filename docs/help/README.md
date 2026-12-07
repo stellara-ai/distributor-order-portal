@@ -25,3 +25,97 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Handle an order that needs a look | [needs-a-look.md](needs-a-look.md) | `handleLook` (function `orders`) |
 | Give a reason to cancel an order or void an invoice | [cancel-and-void-reasons.md](cancel-and-void-reasons.md) | `cancelOrderByBusiness`, `correctInvoice` (function `orders`); the lists through `changeSettings` (function `settings`) |
 | Set the next order number | [order-number.md](order-number.md) | `changeSettings` (function `settings`), setting `orders.nextNumber` |
+
+## Coverage of the whole app
+
+Every use case the server offers is listed here, once, with its page or the page it is waiting for. A test (`src/app/__tests__/helpCoverage.spec.ts`) reads the functions in `supabase/functions/*/index.ts` and fails when a use case is missing from this table, when a page listed here does not exist, does not name its use case or has no "Tool for agents" section, or when the number of pages still waiting grows. A new feature therefore cannot ship without either its page or a visible line here.
+
+The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to people, and the tool catalog (task 1.30) turns their tool sections into the tools agents call.
+
+| Use case | Function | Page |
+|---|---|---|
+| `submitOrder` | orders | waiting: send-an-order.md |
+| `changeOrder` | orders | waiting: change-a-sent-order.md |
+| `askToCancel` | orders | waiting: ask-to-cancel.md |
+| `saveFavorite` | orders | waiting: favorites.md |
+| `setFavorite` | orders | waiting: favorites.md |
+| `removeFavorite` | orders | waiting: favorites.md |
+| `skipFavorite` | orders | waiting: favorites.md |
+| `setReminder` | orders | waiting: favorites.md |
+| `confirmOrder` | orders | waiting: confirm-an-order.md |
+| `undoConfirm` | orders | waiting: confirm-an-order.md |
+| `editLine` | orders | waiting: change-order-lines.md |
+| `addLine` | orders | waiting: change-order-lines.md |
+| `answerCancel` | orders | waiting: answer-a-cancel-request.md |
+| `cancelOrderByBusiness` | orders | [cancel-and-void-reasons.md](cancel-and-void-reasons.md) |
+| `moveDelivery` | orders | waiting: move-the-delivery-day.md |
+| `saveDeliveryTimes` | orders | waiting: delivery-times.md |
+| `handleLook` | orders | [needs-a-look.md](needs-a-look.md) |
+| `invoiceOrder` | orders | waiting: invoice-an-order.md |
+| `correctInvoice` | orders | [cancel-and-void-reasons.md](cancel-and-void-reasons.md) |
+| `setLoaded` | orders | waiting: load-the-truck.md |
+| `setStopOrder` | orders | waiting: load-the-truck.md |
+| `saveView` | orders | waiting: saved-views.md |
+| `removeView` | orders | waiting: saved-views.md |
+| `setViewBar` | orders | waiting: saved-views.md |
+| `printInvoice` | print | waiting: print-an-invoice.md |
+| `recordDelivery` | signing | [sign-invoice.md](sign-invoice.md) |
+| `markRead` | notifications | waiting: notifications.md |
+| `myChoices` | notifications | waiting: notifications.md |
+| `setChoice` | notifications | waiting: notifications.md |
+| `setMyLanguage` | notifications | waiting: notifications.md |
+| `mySmsConsent` | notifications | waiting: notifications.md |
+| `setMySmsConsent` | notifications | waiting: notifications.md |
+| `pushKey` | notifications | waiting: notifications.md |
+| `addPushDevice` | notifications | waiting: notifications.md |
+| `removePushDevice` | notifications | waiting: notifications.md |
+| `myAlertDevices` | notifications | waiting: notifications.md |
+| `readSettings` | settings | waiting: settings.md |
+| `changeSettings` | settings | [brand.md](brand.md) |
+| `setBrandImage` | settings | waiting: brand-images.md |
+| `readBrandFromWebsite` | settings | [brand-from-website.md](brand-from-website.md) |
+| `saveSigningChoices` | settings | [customers-see.md](customers-see.md) |
+| `listRoles` | settings | [roles.md](roles.md) |
+| `saveRole` | settings | [roles.md](roles.md) |
+| `removeRole` | settings | [roles.md](roles.md) |
+| `setMemberRole` | settings | [roles.md](roles.md) |
+| `setLocationRole` | settings | [roles.md](roles.md) |
+| `seeAsCustomer` | settings | [see-as-customer.md](see-as-customer.md) |
+| `listMembers` | settings | waiting: team.md |
+| `inviteMember` | settings | waiting: team.md |
+| `changeMember` | settings | waiting: team.md |
+| `setPersonChannels` | settings | waiting: team.md |
+| `listPrinters` | settings | waiting: printers.md |
+| `savePrinter` | settings | waiting: printers.md |
+| `removePrinter` | settings | waiting: printers.md |
+| `listRoutes` | settings | waiting: routes.md |
+| `saveRoute` | settings | waiting: routes.md |
+| `removeRoute` | settings | waiting: routes.md |
+| `setRouteStops` | settings | waiting: routes.md |
+| `setDayDriver` | settings | waiting: routes.md |
+| `moveStopForDay` | settings | waiting: routes.md |
+| `listClients` | settings | waiting: customers.md |
+| `clientDetail` | settings | waiting: customers.md |
+| `saveClient` | settings | waiting: customers.md |
+| `saveLocation` | settings | waiting: customers.md |
+| `inviteCustomer` | settings | waiting: customers.md |
+| `changeCustomer` | settings | waiting: customers.md |
+| `clientSettings` | settings | waiting: customer-settings.md |
+| `saveClientSettings` | settings | waiting: customer-settings.md |
+| `saveLocationSettings` | settings | waiting: customer-settings.md |
+| `suggestAddresses` | settings | waiting: addresses.md |
+| `pickAddress` | settings | waiting: addresses.md |
+| `checkAddress` | settings | waiting: addresses.md |
+| `listProducts` | settings | waiting: products.md |
+| `saveProduct` | settings | waiting: products.md |
+| `importProducts` | settings | waiting: products.md |
+| `setProductPhoto` | settings | waiting: product-photos.md |
+| `generateProductPhoto` | settings | waiting: product-photos.md |
+| `answerProductPhoto` | settings | waiting: product-photos.md |
+| `listPriceLists` | settings | waiting: price-lists.md |
+| `priceListDetail` | settings | waiting: price-lists.md |
+| `savePriceList` | settings | waiting: price-lists.md |
+| `removePriceList` | settings | waiting: price-lists.md |
+| `setPrices` | settings | waiting: price-lists.md |
+| `importPrices` | settings | waiting: price-lists.md |
+| `assignPriceList` | settings | waiting: price-lists.md |
