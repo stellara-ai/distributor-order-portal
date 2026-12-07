@@ -13,7 +13,7 @@ import BarTools, { type BarTool } from '@/shared/BarTools.vue'
 import { useFormat } from '@/shared/format'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { useRegion } from '@/shared/region'
-import { useCancelStatement, useClientBalanceQuery, useOfficeSessionQuery, useSendStatement, useSettingsQuery, useStatementQuery } from '../../data/queries'
+import { useCancelStatement, useClientBalanceQuery, useOfficeSessionQuery, useOpeningBalanceQuery, useSendStatement, useSettingsQuery, useStatementQuery } from '../../data/queries'
 import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
 import CancelStatementSheet from '../components/statements/CancelStatementSheet.vue'
 import SendStatementSheet from '../components/statements/SendStatementSheet.vue'
@@ -63,6 +63,8 @@ const withCopies = computed(() => {
   return copies.business || copies.accountant || copies.people.length > 0
 })
 
+/** Statements are sent only once the opening balance is set. */
+const opening = useOpeningBalanceQuery()
 const sendSheet = useTemplateRef('sendSheet')
 const send = useSendStatement()
 const sendFailed = ref<string>()
@@ -131,7 +133,9 @@ const lead = computed<BarTool>(() => {
           ? t('office.statement.prepareFirst')
           : now === 'draft' && contacts.value.length === 0
             ? t('office.statement.noContacts')
-            : undefined
+            : opening.data.value === null
+              ? t('office.statement.openingFirst')
+              : undefined
   return {
     key: 'send',
     priority: 0,

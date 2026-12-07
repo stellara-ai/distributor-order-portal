@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 
 import { paymentDefaults, paymentMethods, type PaymentMethod, termsChoices } from '@core/payments'
 import type { SettingKey } from '@core/settings'
+
+import AppIcon from '@/shared/AppIcon.vue'
+import { useFormat } from '@/shared/format'
 import type { SettingEdit } from '../../../model/settings'
 import { useMethodWords } from '../methodWords'
 import SettingChoice from './SettingChoice.vue'
@@ -14,13 +18,14 @@ import { useTermsWord } from './termsWord'
 /**
  * Business → Payments (payments-spec.md, section 7): the days until an invoice is due, which moves the
  * due dates of invoices still owed and so asks first, and the methods offered when a payment is
- * recorded, at least one. Then the statements' settings.
+ * recorded, at least one; the opening balance, set once on a page of its own. Then the statements' settings.
  */
-const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>>; /** The office's people, who may be sent statement copies. */ people: { id: string; name: string }[] }>()
+const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>>; /** The office's people, who may be sent statement copies. */ people: { id: string; name: string }[]; /** The opening balance once set; null before; absent while read. */ opening?: { asOf: string } | null }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
 const { t } = useI18n()
 const methodWord = useMethodWords()
 const termsWord = useTermsWord()
+const format = useFormat()
 
 const terms = computed(() => props.get('payments.terms') as number)
 const methods = computed(() => (Array.isArray(props.get('payments.methods')) ? (props.get('payments.methods') as PaymentMethod[]) : [...paymentDefaults.methods]))
@@ -54,6 +59,12 @@ function flip(method: PaymentMethod) {
           {{ methodWord(method) }}
         </button>
       </div>
+    </SettingRow>
+    <SettingRow :label="t('businessSettings.payments.opening')" :hint="t('businessSettings.payments.openingHint')">
+      <RouterLink :to="{ name: 'office-opening-balance' }" class="raised pressable flex min-h-12 items-center justify-between gap-2 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap">
+        <span>{{ opening ? t('businessSettings.payments.openingSet', { date: format.day(opening.asOf) }) : t('businessSettings.payments.openingGo') }}</span>
+        <AppIcon name="chevron-right" :size="20" class="text-muted" />
+      </RouterLink>
     </SettingRow>
   </div>
   <StatementSettings :get="get" :saved="saved" :errors="errors" :people="people" @save="emit('save', $event)" />

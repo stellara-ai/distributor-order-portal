@@ -776,7 +776,8 @@
       "ofTotal": "of {amount}",
       "payments": "Payments for it",
       "noPayments": "No payment yet.",
-      "prepareFirst": "Prepare it again first"
+      "prepareFirst": "Prepare it again first",
+      "openingFirst": "Set the opening balance first"
     },
     "payments": {
       "title": "Payments",
@@ -790,6 +791,31 @@
       "searchHint": "Client, check, invoice or amount",
       "open": "Open",
       "findClient": "Find a client"
+    },
+    "opening": {
+      "title": "Opening balance",
+      "intro": "Marks invoices from before the app as paid. Set once, before the first statement.",
+      "asOf": "Paid before",
+      "asOfHint": "Invoices dated before this day are marked paid, except those you untick.",
+      "stillOwed": "Still owed",
+      "pasteHint": "Paste their numbers to untick them.",
+      "notFound": "Not found: {numbers}",
+      "none": "No invoice before this day is owed.",
+      "failedLoad": "Couldn’t load the invoices.",
+      "summary": "1 invoice paid, {amount} | {n} invoices paid, {amount}",
+      "set": "Set opening balance",
+      "confirmTitle": "Set the opening balance?",
+      "confirmBody": "1 invoice before {date} is marked paid ({amount}). It is set once. | {n} invoices before {date} are marked paid ({amount}), one payment per client. It is set once.",
+      "confirmNone": "Nothing is marked paid. It is set once.",
+      "doneTitle": "Set as of {date}",
+      "doneBody": "1 payment, {amount}, set {at}. | {n} payments, {amount}, set {at}.",
+      "doneHint": "To correct one, reverse its payment under Payments.",
+      "failed": "Not set. Try again.",
+      "stale": "It was already set.",
+      "futureDate": "Choose today or earlier.",
+      "notice": "Set the opening balance before the first statement.",
+      "go": "Set it",
+      "notYet": "Not yet"
     }
   },
   "prototype": {
@@ -1813,7 +1839,11 @@
       "onReceipt": "On receipt",
       "days": "{n} days",
       "methods": "Payment methods",
-      "methodsHint": "Offered when you record a payment. At least one."
+      "methodsHint": "Offered when you record a payment. At least one.",
+      "opening": "Opening balance",
+      "openingHint": "Invoices from before the app, marked paid once.",
+      "openingSet": "Set as of {date}",
+      "openingGo": "Set it"
     },
     "statements": {
       "title": "Statements",

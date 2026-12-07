@@ -29,7 +29,7 @@ interface DemoStatement {
  */
 export function createPrototypeStatements(
   today: IsoDate,
-  ledger: { owed: (clientId: string) => ClientOwed; find: (filter: { statementId: string }) => PaymentRecord[] },
+  ledger: { owed: (clientId: string) => ClientOwed; find: (filter: { statementId: string }) => PaymentRecord[]; openingBalance: () => unknown },
   recipientsOf: (clientId: string) => string[],
 ) {
   const statements: DemoStatement[] = []
@@ -122,6 +122,7 @@ export function createPrototypeStatements(
     if (!statement) throw new RefusedError('not_allowed')
     if (statement.status === 'canceled') throw new RefusedError('stale')
     if (statement.status === 'sent' && !to) throw new RefusedError('invalid')
+    if (!ledger.openingBalance()) throw new RefusedError('invalid', 'opening_balance')
     const addresses = (to ?? recipientsOf(statement.clientId)).map((address) => address.toLowerCase())
     if (addresses.length === 0) throw new RefusedError('invalid', 'no_recipients')
     const round = Math.max(0, ...statement.sends.map((each) => each.round)) + 1

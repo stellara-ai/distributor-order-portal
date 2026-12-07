@@ -188,6 +188,33 @@ export const reversePaymentInput = z.object({ paymentId: z.uuid(), kind: z.enum(
 
 /** The opening balance: the date, and the numbers of the invoices before it still owed. */
 export const openingBalanceInput = z.object({ asOf: z.iso.date(), open: z.array(z.string().max(40)).max(5000), requestId })
+/** Before setting it: the date, and any invoice numbers already known to be still owed. */
+export const openingBalancePreviewInput = z.object({ asOf: z.iso.date(), open: z.array(z.string().max(40)).max(5000).default([]) })
+
+/** When the business set its opening balance, as kept: the date, when, how many payments, how much. */
+export interface OpeningBalanceSet {
+  asOf: string
+  at: string
+  payments: number
+  cents: Cents
+}
+
+/** An invoice before the opening balance's date, as the screen and agents list it to settle or keep. */
+export interface InvoiceBeforeLine extends InvoiceBefore {
+  clientName: string
+}
+
+/** What setting the opening balance on a date would do, before anyone confirms it. */
+export interface OpeningBalancePreview {
+  asOf: string
+  /** Every invoice before the date that still owes something, oldest first. */
+  invoices: InvoiceBeforeLine[]
+  /** Per client: what one Opening balance payment would settle. */
+  clients: { clientId: string; clientName: string; amountCents: Cents; invoices: number }[]
+  /** Numbers named as still owed that were found, and those that match no invoice before the date. */
+  open: string[]
+  notFound: string[]
+}
 
 /** Finding what is owed: by client or location, overdue only when asked. */
 export const owedInvoicesInput = z.object({ clientId: z.uuid().optional(), locationId: z.uuid().optional(), overdueOnly: z.boolean().optional() })

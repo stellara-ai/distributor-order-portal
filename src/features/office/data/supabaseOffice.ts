@@ -142,6 +142,15 @@ const owedAnswer = z.object({
   creditCents: z.number().default(0),
   methods: z.array(z.enum(paymentMethods)),
 })
+const openingBalanceSet = z.object({ asOf: z.string(), at: z.string(), payments: z.number(), cents: z.number() })
+const openingPreview = z.object({
+  asOf: z.string(),
+  invoices: z.array(z.object({ id: z.string(), number: z.string(), date: z.string(), owedCents: z.number(), clientId: z.string(), clientName: z.string() })),
+  clients: z.array(z.object({ clientId: z.string(), clientName: z.string(), amountCents: z.number(), invoices: z.number() })),
+  open: z.array(z.string()),
+  notFound: z.array(z.string()),
+})
+const openingDone = z.object({ payments: z.number(), cents: z.number(), open: z.array(z.string()), notFound: z.array(z.string()) })
 const paymentsAnswer = z.object({
   payments: z.array(
     z.object({
@@ -475,6 +484,9 @@ export function createSupabaseOffice(): OfficeSource {
     reverseApplication: async (applicationId, reason) => z.object({ returnedCents: z.number() }).parse(await callUseCase('payments', 'reverseApplication', { applicationId, reason })).returnedCents,
     applyCredit: async (clientId, invoiceId, requestId, amountCents) =>
       z.object({ appliedCents: z.number() }).parse(await callUseCase('payments', 'applyCredit', { clientId, invoiceId, requestId, ...(amountCents === undefined ? {} : { amountCents }) })).appliedCents,
+    openingBalance: async () => z.object({ set: openingBalanceSet.nullable() }).parse(await callUseCase('payments', 'openingBalance', {})).set,
+    previewOpeningBalance: async (asOf) => openingPreview.parse(await callUseCase('payments', 'previewOpeningBalance', { asOf })),
+    setOpeningBalance: async (request) => openingDone.parse(await callUseCase('payments', 'setOpeningBalance', request)),
     getSettings: async () => settingsAnswer.parse(await callUseCase('settings', 'readSettings', {})),
     async changeSettings(changes, confirmed) {
       await callUseCase('settings', 'changeSettings', { changes, confirmed })

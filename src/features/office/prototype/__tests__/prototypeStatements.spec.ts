@@ -21,8 +21,8 @@ const invoice = (id: string, owedCents: number, locationId = 'l1'): OwedInvoiceL
   status: 'unpaid',
 })
 
-function setUp(owed: OwedInvoiceLine[] = [invoice('1001', 5000), invoice('1002', 2500, 'l2')]) {
-  const ledger = { owed: () => ({ invoices: owed, creditCents: 1000, methods: [] }), find: () => [] }
+function setUp(owed: OwedInvoiceLine[] = [invoice('1001', 5000), invoice('1002', 2500, 'l2')], openingSet = true) {
+  const ledger = { owed: () => ({ invoices: owed, creditCents: 1000, methods: [] }), find: () => [], openingBalance: () => (openingSet ? { asOf: '2026-12-01' } : null) }
   return createPrototypeStatements('2026-12-07', ledger, () => ['ap@test.invalid'])
 }
 
@@ -54,5 +54,12 @@ describe('the demo statements', () => {
     expect(statements.send(id, ['AR@test.invalid']).sent).toBe(1)
     expect(statements.get(id).sends.map((send) => send.round)).toEqual([1, 2])
     expect(() => statements.cancel(id, 'late')).toThrow(RefusedError)
+  })
+
+  it('sends nothing before the opening balance is set', () => {
+    const statements = setUp(undefined, false)
+    const { statementId } = statements.prepare({ clientId: 'Lemon', clientName: 'Lemon', requestId: 'r1' })
+    expect(() => statements.send(statementId as string)).toThrow(RefusedError)
+    expect(statements.get(statementId as string).status).toBe('draft')
   })
 })

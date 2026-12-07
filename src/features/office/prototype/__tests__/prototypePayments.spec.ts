@@ -54,4 +54,19 @@ describe("the demo's payments", () => {
     ledger.recordPayment(payment(35000, 'r5'))
     expect(() => ledger.recordPayment(payment(100, 'r6'))).toThrow(RefusedError)
   })
+
+  it('the opening balance settles every invoice before the day but those named, once, one payment per client', () => {
+    const ledger = createPrototypePayments('2026-12-07', () => three)
+    expect(ledger.openingBalance()).toBeNull()
+    expect(ledger.previewOpening('2026-11-01').invoices.map((item) => item.number)).toEqual(['1001', '1002'])
+    expect(() => ledger.previewOpening('2026-12-08')).toThrow(RefusedError)
+    const done = ledger.setOpening('2026-11-01', ['1002', '9999'], 'o1')
+    expect(done).toEqual({ payments: 1, cents: 10000, open: ['1002'], notFound: ['9999'] })
+    expect(three.map((item) => ledger.of(item).status)).toEqual(['paid', 'unpaid', 'unpaid'])
+    expect(ledger.find({ clientId: 'Hospitals' })[0]?.method).toBe('opening_balance')
+    // The same request answers the same; any other is refused.
+    expect(ledger.setOpening('2026-11-01', ['1002', '9999'], 'o1')).toEqual(done)
+    expect(() => ledger.setOpening('2026-12-01', [], 'o2')).toThrow(RefusedError)
+    expect(ledger.openingBalance()).toMatchObject({ asOf: '2026-11-01', payments: 1, cents: 10000 })
+  })
 })

@@ -22,8 +22,12 @@ import {
   drawCredit,
   findPaymentsInput,
   type InvoiceBefore,
+  oldestFirst,
   openingBalanceInput,
   openingBalancePlan,
+  openingBalancePreviewInput,
+  type OpeningBalancePreview,
+  type OpeningBalanceSet,
   type OwedInvoice,
   type OwedInvoiceLine,
   owedInvoicesInput,
@@ -55,6 +59,10 @@ export interface PaymentStore {
   /** Every issued invoice dated before the day, with what it owes. */
   invoicesBefore(asOf: string): Promise<InvoiceBefore[]>
   setOpeningBalance(asOf: string, invoiceIds: string[], requestId: string): Promise<{ payments: number; cents: number }>
+  /** When the business set its opening balance; undefined until it has. */
+  openingBalance(): Promise<OpeningBalanceSet | undefined>
+  /** The business's clients' names, by id. */
+  clientNames(): Promise<Map<string, string>>
   /** Invoices still owed, oldest first, as the person may read them. */
   owedLines(filter: { clientId?: string; locationId?: string; overdueOnly?: boolean }): Promise<OwedInvoiceLine[]>
   /** The client's credit left, in all. */
@@ -133,6 +141,32 @@ export async function setOpeningBalance(store: PaymentStore, input: unknown) {
   const plan = openingBalancePlan(await store.invoicesBefore(asOf), open)
   const done = await store.setOpeningBalance(asOf, plan.settle, requestId)
   return { ...done, open: plan.open, notFound: plan.notFound }
+}
+
+/** Whether the business has set its opening balance, and when: statements are sent only once it has. */
+export async function openingBalanceState(store: PaymentStore) {
+  return { set: (await store.openingBalance()) ?? null }
+}
+
+/**
+ * What setting the opening balance on a day would do, before anyone confirms it: each invoice before
+ * the day still owing, what one payment per client would settle, the numbers named that stay owed
+ * and those not found. Changes nothing.
+ */
+export async function previewOpeningBalance(store: PaymentStore, input: unknown): Promise<OpeningBalancePreview> {
+  const { asOf, open } = parsed(openingBalancePreviewInput, input)
+  const { today } = await keeper(store)
+  if (asOf > today) throw new RefusedError('invalid', 'future_date')
+  const [before, names] = await Promise.all([store.invoicesBefore(asOf), store.clientNames()])
+  const plan = openingBalancePlan(before, open)
+  const nameOf = (clientId: string) => names.get(clientId) ?? ''
+  return {
+    asOf,
+    invoices: oldestFirst(before.filter((invoice) => invoice.owedCents > 0)).map((invoice) => ({ ...invoice, clientName: nameOf(invoice.clientId) })),
+    clients: plan.byClient.map((client) => ({ ...client, clientName: nameOf(client.clientId) })),
+    open: plan.open,
+    notFound: plan.notFound,
+  }
 }
 
 /**

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -10,7 +10,7 @@ import PillTrack from '@/shared/PillTrack.vue'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import { useRegion } from '@/shared/region'
 import { useDesk } from '@/shared/useDesk'
-import { useAgingQuery, useClientsQuery, useOfficeSessionQuery, usePaymentsQuery, useStatementsQuery } from '../../data/queries'
+import { useAgingQuery, useClientsQuery, useOfficeSessionQuery, useOpeningBalanceQuery, usePaymentsQuery, useStatementsQuery } from '../../data/queries'
 import ClientPicker, { type PickableClient } from '../components/ClientPicker.vue'
 import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
 import AgingRows from '../components/statements/AgingRows.vue'
@@ -90,6 +90,8 @@ const preparing = usePrepareStatement()
 const recording = useRecordPayment()
 const paySheet = useTemplateRef('paySheet')
 const session = useOfficeSessionQuery()
+/** Until it is set, statements are not sent: the screen says so first. */
+const opening = useOpeningBalanceQuery()
 
 function startPicking(kind: 'pay' | 'prepare') {
   picking.value = kind
@@ -129,6 +131,10 @@ function pick(key: string) {
     </template>
     <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:grid desk:max-w-6xl desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:items-start desk:gap-6 desk:px-6 desk:pt-6">
       <div class="min-w-0">
+      <p v-if="opening.data.value === null" class="ui-card mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg py-2 pr-2 pl-4" role="status">
+        <span class="min-w-0 flex-1 font-semibold">{{ t('office.opening.notice') }}</span>
+        <RouterLink :to="{ name: 'office-opening-balance' }" class="pressable flex min-h-11 items-center rounded-lg px-3 font-semibold text-brand-text active:bg-tap">{{ t('office.opening.go') }}</RouterLink>
+      </p>
       <PillTrack :label="title" :count="3" :at="views.indexOf(view)" :slides="slides">
         <button v-for="each in views" :key="each" type="button" :class="[pillSegment, view === each ? pillActive : pillIdle]" :aria-pressed="view === each" @click="choose(each, $event)">
           {{ viewWord[each]() }}

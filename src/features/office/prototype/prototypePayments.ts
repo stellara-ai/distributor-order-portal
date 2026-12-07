@@ -1,8 +1,8 @@
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
-import { allocate, daysOverdue, drawCredit, dueOn, invoiceStatus, paymentDefaults, type OwedInvoiceLine, type PaymentRecord } from '@core/payments'
+import { allocate, daysOverdue, drawCredit, dueOn, invoiceStatus, oldestFirst, openingBalancePlan, paymentDefaults, type OpeningBalancePreview, type OpeningBalanceSet, type OwedInvoiceLine, type PaymentRecord } from '@core/payments'
 
-import type { ClientOwed, InvoicePayment, PaymentFilter, RecordPaymentInput, ReverseKind } from '../model/payments'
+import type { ClientOwed, InvoicePayment, OpeningBalanceDone, PaymentFilter, RecordPaymentInput, ReverseKind } from '../model/payments'
 
 /** An issued invoice of the demo, as the ledger needs it. */
 export interface DemoInvoice {
@@ -23,7 +23,7 @@ interface Payment {
   clientName: string
   receivedOn: string
   amountCents: number
-  method: RecordPaymentInput['method']
+  method: PaymentRecord['method']
   reference?: string
   statementId?: string
   recordedAt: string
@@ -179,5 +179,56 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
     return amount
   }
 
-  return { of, owed, find, recordPayment, reversePayment, reverseApplication, applyCredit }
+  let opening: (OpeningBalanceSet & { requestId: string; done: OpeningBalanceDone }) | undefined
+
+  /** Every invoice before the day still owing, oldest first, and what one payment per client would settle. */
+  function previewOpening(asOf: string): OpeningBalancePreview {
+    if (asOf > today) throw new RefusedError('invalid', 'future_date')
+    const before = oldestFirst(invoices().filter((invoice) => invoice.date < asOf).map(line)).filter((invoice) => invoice.owedCents > 0)
+    const plan = openingBalancePlan(before, [])
+    const nameOf = (clientId: string) => before.find((invoice) => invoice.clientId === clientId)?.clientName ?? ''
+    return {
+      asOf,
+      invoices: before.map(({ id, number, date, owedCents, clientId, clientName }) => ({ id, number, date, owedCents, clientId, clientName })),
+      clients: plan.byClient.map((client) => ({ ...client, clientName: nameOf(client.clientId) })),
+      open: [],
+      notFound: [],
+    }
+  }
+
+  /** Once only: one Opening balance payment per client, applied to every invoice before the day but those named. */
+  function setOpening(asOf: string, open: string[], requestId: string): OpeningBalanceDone {
+    if (opening) {
+      if (opening.requestId === requestId) return opening.done
+      throw new RefusedError('stale')
+    }
+    const before = previewOpening(asOf).invoices
+    const plan = openingBalancePlan(before, open)
+    const at = new Date().toISOString()
+    let cents = 0
+    for (const client of plan.byClient) {
+      const payment: Payment = {
+        id: next('pay'),
+        requestId: `${requestId}-${client.clientId}`,
+        clientId: client.clientId,
+        clientName: before.find((invoice) => invoice.clientId === client.clientId)?.clientName ?? client.clientId,
+        receivedOn: asOf,
+        amountCents: client.amountCents,
+        method: 'opening_balance',
+        reference: `Opening balance ${asOf}`,
+        recordedAt: at,
+      }
+      payments.push(payment)
+      for (const invoice of before.filter((each) => each.clientId === client.clientId && plan.settle.includes(each.id)))
+        applied.push({ id: next('app'), paymentId: payment.id, invoiceId: invoice.id, amountCents: invoice.owedCents })
+      cents += client.amountCents
+    }
+    const done = { payments: plan.byClient.length, cents, open: plan.open, notFound: plan.notFound }
+    opening = { asOf, at, payments: done.payments, cents, requestId, done }
+    return done
+  }
+
+  const openingBalance = (): OpeningBalanceSet | null => (opening ? { asOf: opening.asOf, at: opening.at, payments: opening.payments, cents: opening.cents } : null)
+
+  return { of, owed, find, recordPayment, reversePayment, reverseApplication, applyCredit, previewOpening, setOpening, openingBalance }
 }

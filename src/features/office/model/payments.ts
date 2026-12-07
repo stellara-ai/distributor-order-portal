@@ -1,11 +1,11 @@
 import type * as z from 'zod'
 
 import type { Cents } from '@core/money'
-import type { Aging, AgingRow, Balance, BillingContact, ClientBalance, InvoicePaymentStatus, OwedInvoiceLine, PaymentFilter, PaymentMethod, PaymentRecord, recordPaymentInput } from '@core/payments'
+import type { Aging, AgingRow, Balance, BillingContact, ClientBalance, InvoicePaymentStatus, OpeningBalancePreview, OpeningBalanceSet, OwedInvoiceLine, PaymentFilter, PaymentMethod, PaymentRecord, recordPaymentInput } from '@core/payments'
 import type { StatementDetail, StatementRecord, StatementSection, StatementStatus } from '@core/statements'
 import type { ClientPayments } from '@core/clientSettings'
 
-export type { Aging, AgingRow, BillingContact, ClientBalance, OwedInvoiceLine, PaymentFilter, PaymentMethod, PaymentRecord, StatementDetail, StatementRecord, StatementSection, StatementStatus }
+export type { Aging, AgingRow, BillingContact, ClientBalance, OpeningBalancePreview, OpeningBalanceSet, OwedInvoiceLine, PaymentFilter, PaymentMethod, PaymentRecord, StatementDetail, StatementRecord, StatementSection, StatementStatus }
 
 /** Every client owing, overdue first, and the columns added up. */
 export interface AgingReport {
@@ -48,3 +48,11 @@ export interface ClientOwed {
 
 /** Why a payment is taken back: it bounced, or it was a mistake (recorded twice, wrong client, other). */
 export type ReverseKind = 'bounced' | 'mistake'
+
+/** Setting the opening balance: what it settled, and the numbers named that matched no invoice. */
+export interface OpeningBalanceDone {
+  payments: number
+  cents: Cents
+  open: string[]
+  notFound: string[]
+}

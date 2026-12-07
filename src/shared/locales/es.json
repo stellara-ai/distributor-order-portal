@@ -776,7 +776,8 @@
       "ofTotal": "de {amount}",
       "payments": "Pagos recibidos",
       "noPayments": "Aún sin pagos.",
-      "prepareFirst": "Prepárelo de nuevo primero"
+      "prepareFirst": "Prepárelo de nuevo primero",
+      "openingFirst": "Fije primero el saldo inicial"
     },
     "payments": {
       "title": "Pagos",
@@ -790,6 +791,31 @@
       "searchHint": "Cliente, cheque, factura o monto",
       "open": "Abrir",
       "findClient": "Buscar un cliente"
+    },
+    "opening": {
+      "title": "Saldo inicial",
+      "intro": "Marca como pagadas las facturas de antes de la app. Se fija una vez, antes del primer estado de cuenta.",
+      "asOf": "Pagadas antes del",
+      "asOfHint": "Las facturas anteriores a este día se marcan pagadas, salvo las que desmarque.",
+      "stillOwed": "Aún adeudadas",
+      "pasteHint": "Pegue sus números para desmarcarlas.",
+      "notFound": "No encontradas: {numbers}",
+      "none": "Ninguna factura anterior a este día se adeuda.",
+      "failedLoad": "No se pudieron cargar las facturas.",
+      "summary": "1 factura pagada, {amount} | {n} facturas pagadas, {amount}",
+      "set": "Fijar saldo inicial",
+      "confirmTitle": "¿Fijar el saldo inicial?",
+      "confirmBody": "1 factura anterior al {date} se marca pagada ({amount}). Se fija una sola vez. | {n} facturas anteriores al {date} se marcan pagadas ({amount}), un pago por cliente. Se fija una sola vez.",
+      "confirmNone": "Nada se marca pagado. Se fija una sola vez.",
+      "doneTitle": "Fijado al {date}",
+      "doneBody": "1 pago, {amount}, fijado {at}. | {n} pagos, {amount}, fijado {at}.",
+      "doneHint": "Para corregir uno, revierta su pago en Pagos.",
+      "failed": "No se fijó. Inténtelo de nuevo.",
+      "stale": "Ya estaba fijado.",
+      "futureDate": "Elija hoy o antes.",
+      "notice": "Fije el saldo inicial antes del primer estado de cuenta.",
+      "go": "Fijar",
+      "notYet": "Todavía no"
     }
   },
   "prototype": {
@@ -1813,7 +1839,11 @@
       "onReceipt": "Al recibir",
       "days": "{n} días",
       "methods": "Formas de pago",
-      "methodsHint": "Se ofrecen al registrar un pago. Al menos una."
+      "methodsHint": "Se ofrecen al registrar un pago. Al menos una.",
+      "opening": "Saldo inicial",
+      "openingHint": "Facturas de antes de la app, marcadas pagadas una vez.",
+      "openingSet": "Fijado al {date}",
+      "openingGo": "Fijar"
     },
     "statements": {
       "title": "Estados de cuenta",

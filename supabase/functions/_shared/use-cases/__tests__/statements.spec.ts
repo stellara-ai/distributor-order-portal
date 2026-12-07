@@ -51,6 +51,7 @@ const document: StatementDocument = {
 
 let calls: unknown[][]
 let mayManage: boolean
+let openingSet: boolean
 let waiting: ClaimedSend[]
 let pdfBytes: number
 let byClock: boolean
@@ -81,6 +82,7 @@ async function onePagePdf(): Promise<Uint8Array> {
 beforeEach(() => {
   calls = []
   mayManage = true
+  openingSet = true
   waiting = []
   pdfBytes = 50_000
   byClock = false
@@ -91,6 +93,7 @@ beforeEach(() => {
   kept = false
   office = {
     mayManage: async () => mayManage,
+    openingBalanceSet: async () => openingSet,
     prepare: async (request) => {
       calls.push(['prepare', request])
       return request.clientId === id(2) ? { statementId: null } : { statementId: statement, number: 1001 }
@@ -239,6 +242,13 @@ describe('sending a statement', () => {
     expect(await sendStatement(office, desk, emailFor, { statementId: statement, requestId: id(4) })).toMatchObject({ sent: 1, failed: 1 })
     expect(calls).toContainEqual(['finish', id(62), 'bounced'])
     expect(calls).toContainEqual(['notify', 'statement_failed', 'Statement S-1001 not sent', `statement_failed:${statement}:${id(80)}`, `/office/statements/${statement}`])
+  })
+
+  it('is refused until the business has set its opening balance', async () => {
+    openingSet = false
+    await expect(sendStatement(office, desk, emailFor, { statementId: statement, requestId: id(80) })).rejects.toMatchObject({ refusal: 'invalid' })
+    expect(calls).toEqual([])
+    expect(emails).toEqual([])
   })
 
   it('sends again only to addresses named, each one an email', async () => {

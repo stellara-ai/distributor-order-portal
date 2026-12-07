@@ -12,12 +12,15 @@ import type { PaymentStore } from '../use-cases/payments.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
 const page = 1000
+const settingsRow = z.object({ payments: z.unknown(), opening_balance: z.unknown() })
+/** The opening balance as the business keeps it once set. */
+const openingKept = z.object({ as_of: z.string(), at: z.string(), payments: z.number(), cents: z.number() })
 const officeRows = z.array(
   z.object({
     business_id: z.string(),
     businesses: z.object({
       time_zone: z.string(),
-      business_settings: z.union([z.object({ payments: z.unknown() }), z.array(z.object({ payments: z.unknown() })).transform((rows) => rows[0] ?? null)]).nullable(),
+      business_settings: z.union([settingsRow, z.array(settingsRow).transform((rows) => rows[0] ?? null)]).nullable(),
     }),
   }),
 )
@@ -101,7 +104,7 @@ export function createPaymentStore({ asPerson, asServer, userId, via }: { asPers
   async function office() {
     const result = await asPerson
       .from('memberships')
-      .select('business_id, businesses (time_zone, business_settings (payments))')
+      .select('business_id, businesses (time_zone, business_settings (payments, opening_balance))')
       .eq('user_id', userId)
       .is('client_id', null)
       .is('removed_at', null)
@@ -239,6 +242,17 @@ export function createPaymentStore({ asPerson, asServer, userId, via }: { asPers
         if (rows.length < page) break
       }
       return found.map((row) => ({ ...owedOf(row), clientId: row.client_id }))
+    },
+    async openingBalance() {
+      const kept = (await office()).businesses.business_settings?.opening_balance
+      if (kept === null || kept === undefined) return undefined
+      const set = openingKept.parse(kept)
+      return { asOf: set.as_of, at: set.at, payments: set.payments, cents: set.cents }
+    },
+    async clientNames() {
+      const { business_id: businessId } = await office()
+      const rows = rowsOf('the clients', z.array(z.object({ id: z.string(), name: z.string() })), await asPerson.from('clients').select('id, name').eq('business_id', businessId))
+      return new Map(rows.map((row) => [row.id, row.name]))
     },
     async owedLines(filter) {
       const { business_id: businessId } = await office()

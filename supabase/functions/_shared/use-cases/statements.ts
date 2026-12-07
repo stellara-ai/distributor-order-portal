@@ -27,6 +27,8 @@ import { parsed } from './chefOrders.ts'
 /** What the person asking may do and read (their own rights; the database checks again). */
 export interface OfficeStatementStore {
   mayManage(): Promise<boolean>
+  /** Whether the business has set its opening balance: no statement is sent before. */
+  openingBalanceSet(): Promise<boolean>
   /** Null when nothing is owed. A retry, or the same client the same day, answers the one prepared. */
   prepare(request: { clientId: string; locationId?: string; asOf?: string; replaces?: string; requestId: string }): Promise<{ statementId: string | null; number?: number }>
   cancel(statementId: string, reason: string): Promise<void>
@@ -263,11 +265,12 @@ export async function cancelStatement(office: OfficeStatementStore, input: unkno
 /**
  * Sends a statement to its client's billing contacts who receive statements, with the business's
  * copies; Try again after a failure; or sends a sent one again to the addresses named. Each address
- * once per send, whatever is retried.
+ * once per send, whatever is retried. Refused until the business has set its opening balance.
  */
 export async function sendStatement(office: OfficeStatementStore, desk: StatementDesk, emailFor: EmailFor, input: unknown) {
   const { statementId, to, requestId } = parsed(sendStatementInput, input)
   await keeper(office)
+  if (!(await office.openingBalanceSet())) throw new RefusedError('invalid', 'Set the opening balance first (Business → Payments → Opening balance)')
   const round = await office.requestSend(statementId, to, requestId)
   const { sent, failed, settled } = await deliver(desk, emailFor, statementId)
   await tell(desk, settled, [])

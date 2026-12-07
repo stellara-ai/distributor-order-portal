@@ -14,6 +14,8 @@ import {
   reverseApplication,
   reversePayment,
   saveBillingContacts,
+  openingBalanceState,
+  previewOpeningBalance,
   setOpeningBalance,
 } from '../_shared/use-cases/payments.ts'
 import { cancelStatement, getStatement, listStatements, prepareStatement, sendStatement } from '../_shared/use-cases/statements.ts'
@@ -28,6 +30,8 @@ serveUseCases('payments', {
   applyCredit: office(applyCredit),
   reversePayment: office(reversePayment),
   setOpeningBalance: office(setOpeningBalance),
+  openingBalance: office((store) => openingBalanceState(store)),
+  previewOpeningBalance: office(previewOpeningBalance),
   reverseApplication: office(reverseApplication),
   listOwedInvoices: office(listOwedInvoices),
   findPayments: office(findPayments),

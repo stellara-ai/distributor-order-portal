@@ -25,7 +25,7 @@ import type { RoleChange, RoleEntry } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { SavedView, SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
-import type { AgingReport, BillingContact, BillingContactDraft, ClientBalance, ClientOwed, ClientPaymentsChange, PaymentFilter, PaymentRecord, PreparedStatement, RecordPaymentInput, ReverseKind, StatementDetail, StatementRecord, StatementStatus } from '../model/payments'
+import type { AgingReport, BillingContact, BillingContactDraft, ClientBalance, ClientOwed, ClientPaymentsChange, OpeningBalanceDone, OpeningBalancePreview, OpeningBalanceSet, PaymentFilter, PaymentRecord, PreparedStatement, RecordPaymentInput, ReverseKind, StatementDetail, StatementRecord, StatementStatus } from '../model/payments'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -172,6 +172,12 @@ export interface OfficeSource {
   reverseApplication(applicationId: string, reason: string): Promise<number>
   /** Applies the client's credit to one invoice: the amount given, else as much as both allow. Safe to call again with the same request id. Gives how much was applied. */
   applyCredit(clientId: string, invoiceId: string, requestId: string, amountCents?: number): Promise<number>
+  /** When the business set its opening balance, or null before it has: statements are sent only once it has. */
+  openingBalance(): Promise<OpeningBalanceSet | null>
+  /** Every invoice before the day still owing, by client, to tick as paid before the app. Changes nothing. Throws `invalid` for a day after today. */
+  previewOpeningBalance(asOf: string): Promise<OpeningBalancePreview>
+  /** Settles every invoice before the day except the numbers named as still owed: one payment per client. Once only (`stale` after). Safe to call again with the same request id. */
+  setOpeningBalance(request: { asOf: string; open: string[]; requestId: string }): Promise<OpeningBalanceDone>
   /** The business's price lists, with who orders at each. */
   listPriceLists(): Promise<PriceListSummary[]>
   /** One list with every price on it. */

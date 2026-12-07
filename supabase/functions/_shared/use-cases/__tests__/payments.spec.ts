@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
 import { paymentDefaults } from '../../core/payments.ts'
-import { agingReport, applyCredit, clientBalance, findPayments, listOwedInvoices, type PaymentStore, recordPayment, reverseApplication, reversePayment, saveBillingContacts, setOpeningBalance } from '../payments.ts'
+import { agingReport, applyCredit, clientBalance, findPayments, listOwedInvoices, type PaymentStore, recordPayment, openingBalanceState, previewOpeningBalance, reverseApplication, reversePayment, saveBillingContacts, setOpeningBalance } from '../payments.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const client = id(1)
@@ -18,6 +18,7 @@ let calls: unknown[][]
 let mayManage: boolean
 let recorded: { paymentId: string; creditCents: number } | undefined
 let appliedBefore: number | undefined
+let openingSet: { asOf: string; at: string; payments: number; cents: number } | undefined
 let store: PaymentStore
 
 beforeEach(() => {
@@ -25,6 +26,7 @@ beforeEach(() => {
   mayManage = true
   recorded = undefined
   appliedBefore = undefined
+  openingSet = undefined
   store = {
     business: async () => ({ today: '2026-12-07', settings: paymentDefaults, mayManage }),
     owed: async (clientId) => (clientId === client ? owedNow : undefined),
@@ -51,6 +53,8 @@ beforeEach(() => {
       calls.push(['opening', ...call])
       return { payments: 1, cents: 15000 }
     },
+    openingBalance: async () => openingSet,
+    clientNames: async () => new Map([[client, 'Hospitales']]),
     owedLines: async (...call) => {
       calls.push(['owed', ...call])
       return []
@@ -182,6 +186,37 @@ describe('the opening balance', () => {
     mayManage = false
     expect(await refusal(setOpeningBalance(store, { asOf: '2026-12-01', open: [], requestId: id(7) }))).toBe('not_allowed')
     expect(calls).toEqual([])
+  })
+})
+
+describe('before setting the opening balance', () => {
+  it('shows what each client would have settled, oldest first, without changing anything', async () => {
+    const preview = await previewOpeningBalance(store, { asOf: '2026-12-01', open: ['1002', '777'] })
+    expect(preview.invoices.map((invoice) => [invoice.number, invoice.clientName])).toEqual([
+      ['1001', 'Hospitales'],
+      ['1002', 'Hospitales'],
+      ['1003', 'Hospitales'],
+    ])
+    expect(preview.clients).toEqual([{ clientId: client, clientName: 'Hospitales', amountCents: 15000, invoices: 2 }])
+    expect(preview.open).toEqual(['1002'])
+    expect(preview.notFound).toEqual(['777'])
+    expect(calls).toEqual([])
+  })
+
+  it('takes no numbers to mean every invoice is settled', async () => {
+    expect((await previewOpeningBalance(store, { asOf: '2026-12-01' })).clients[0]?.amountCents).toBe(35000)
+  })
+
+  it('refuses a day to come, and someone who may not keep payments', async () => {
+    expect(await refusal(previewOpeningBalance(store, { asOf: '2026-12-08' }))).toBe('invalid')
+    mayManage = false
+    expect(await refusal(previewOpeningBalance(store, { asOf: '2026-12-01' }))).toBe('not_allowed')
+  })
+
+  it('says whether and when it was set', async () => {
+    expect(await openingBalanceState(store)).toEqual({ set: null })
+    openingSet = { asOf: '2026-12-01', at: '2026-12-07T15:00:00Z', payments: 1, cents: 15000 }
+    expect(await openingBalanceState(store)).toEqual({ set: openingSet })
   })
 })
 

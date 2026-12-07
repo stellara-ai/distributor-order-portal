@@ -140,6 +140,10 @@ export function createOfficeStatementStore({ asPerson, asServer, userId, via }: 
     async mayManage() {
       return rowsOf('the permission', z.boolean(), await asPerson.rpc('may_manage_payments', { p_business: await businessId() }))
     },
+    async openingBalanceSet() {
+      const result = await asPerson.from('business_settings').select('opening_balance').eq('business_id', await businessId()).maybeSingle()
+      return rowsOf('the opening balance', z.object({ opening_balance: z.unknown() }).nullable(), result)?.opening_balance != null
+    },
     async prepare({ clientId, locationId, asOf, replaces, requestId }) {
       const answer = savedBy(
         'Preparing the statement',

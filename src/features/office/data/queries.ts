@@ -627,6 +627,24 @@ export const useApplyCredit = () =>
     source.applyCredit(clientId, invoiceId, requestId, amountCents),
   )
 
+/** Whether the business has set its opening balance, and when; null before. */
+export function useOpeningBalanceQuery(enabled: Ref<boolean> = computed(() => true)) {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'opening-balance'], queryFn: () => source.openingBalance(), enabled })
+}
+
+/** Every invoice before the day still owing, to tick as paid before the app; none until a day is chosen. */
+export function useOpeningPreviewQuery(asOf: Ref<string>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'opening-preview', asOf.value]),
+    queryFn: () => source.previewOpeningBalance(asOf.value),
+    enabled: computed(() => asOf.value !== ''),
+  })
+}
+
+export const useSetOpeningBalance = () => useMoneyChange((source, request: { asOf: string; open: string[]; requestId: string }) => source.setOpeningBalance(request))
+
 /** Every client owing, overdue first: the Payments screen's Owed. */
 export function useAgingQuery() {
   const source = useOfficeSource()
