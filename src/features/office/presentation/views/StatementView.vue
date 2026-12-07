@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { RefusedError } from '@core/orderInput'
+import { type StatementCopies, usualStatementCopies } from '@core/payments'
+import { resolve } from '@core/settings'
 import { statementNumber } from '@core/statements'
 
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -11,7 +13,7 @@ import BarTools, { type BarTool } from '@/shared/BarTools.vue'
 import { useFormat } from '@/shared/format'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { useRegion } from '@/shared/region'
-import { useCancelStatement, useClientBalanceQuery, useOfficeSessionQuery, useSendStatement, useStatementQuery } from '../../data/queries'
+import { useCancelStatement, useClientBalanceQuery, useOfficeSessionQuery, useSendStatement, useSettingsQuery, useStatementQuery } from '../../data/queries'
 import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
 import CancelStatementSheet from '../components/statements/CancelStatementSheet.vue'
 import SendStatementSheet from '../components/statements/SendStatementSheet.vue'
@@ -54,6 +56,12 @@ const paymentLink = (paymentId: string) => ({ name: 'office-payment', params: { 
 const balance = useClientBalanceQuery(computed(() => statement.value?.clientId ?? ''))
 const contacts = computed(() => (balance.data.value?.billingContacts ?? []).filter((contact) => contact.receivesStatements).map((contact) => contact.email))
 const everyone = computed(() => (balance.data.value?.billingContacts ?? []).map((contact) => contact.email))
+/** Whether the business keeps copies of the statements it sends, so the first send says so only then. */
+const settings = useSettingsQuery()
+const withCopies = computed(() => {
+  const copies = (resolve({ business: settings.data.value?.values ?? {} }, 'statements.copyTo') as StatementCopies | undefined) ?? usualStatementCopies
+  return copies.business || copies.accountant || copies.people.length > 0
+})
 
 const sendSheet = useTemplateRef('sendSheet')
 const send = useSendStatement()
@@ -168,7 +176,7 @@ function pick(key: string) {
         <StatementBody v-else :statement="statement" :payment-link="paymentLink" />
       </AsyncRegion>
     </div>
-    <SendStatementSheet ref="sendSheet" :about="about" :again="stage === 'sent'" :contacts="contacts" :everyone="everyone" :busy="send.isPending.value" :error="sendFailed" @send="sendIt" />
+    <SendStatementSheet ref="sendSheet" :about="about" :again="stage === 'sent'" :contacts="contacts" :with-copies="withCopies" :everyone="everyone" :busy="send.isPending.value" :error="sendFailed" @send="sendIt" />
     <CancelStatementSheet ref="cancelSheet" :about="about" :busy="canceling.isPending.value" :error="cancelFailed" @cancel="cancelIt" />
     <RecordPaymentSheet
       v-if="session.data.value"

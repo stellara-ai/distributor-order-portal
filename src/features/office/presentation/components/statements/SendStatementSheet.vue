@@ -11,7 +11,7 @@ import ConfirmSheet from '@/shared/ConfirmSheet.vue'
  * among the client's billing contacts or takes another address. Each address gets it once, whatever is
  * pressed again.
  */
-const props = defineProps<{ about: string; again: boolean; /** Billing contacts who receive statements. */ contacts: string[]; /** Every billing contact, for sending again. */ everyone: string[]; busy: boolean; error?: string }>()
+const props = defineProps<{ about: string; again: boolean; /** Billing contacts who receive statements. */ contacts: string[]; /** Every billing contact, for sending again. */ everyone: string[]; /** The business keeps copies of what it sends. */ withCopies: boolean; busy: boolean; error?: string }>()
 const emit = defineEmits<{ send: [to?: string[]] }>()
 const { t } = useI18n()
 const sheet = useTemplateRef('sheet')
@@ -47,7 +47,7 @@ function confirm() {
   }
   emit('send', to)
 }
-const body = computed(() => (props.again ? t('office.statement.againBody') : t('office.statement.sendBody', { to: props.contacts.join(', ') })))
+const body = computed(() => (props.again ? t('office.statement.againBody') : t(props.withCopies ? 'office.statement.sendBodyCopies' : 'office.statement.sendBody', { to: props.contacts.join(', ') })))
 </script>
 
 <template>
