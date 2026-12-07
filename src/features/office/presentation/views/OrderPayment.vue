@@ -12,12 +12,14 @@ import type { OfficeOrder } from '../../model'
 import { useMethodWords } from '../components/methodWords'
 import PaymentStatus from '../components/PaymentStatus.vue'
 import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
+import OrderCredits from './OrderCredits.vue'
 import { useRecordPayment } from './useRecordPayment'
 
 /**
  * Under an invoiced order, where its invoice stands with money (payments-spec.md, section 9): its
  * status, each payment that paid it (opening the payment's page), and for whoever keeps payments
- * Apply credit while the client has some. Record payment is here on a desk; a phone has it in Actions.
+ * Apply credit while the client has some, and once delivered its credit memos. Record payment and
+ * Credit memo are here on a desk; a phone has them in Actions.
  */
 const props = defineProps<{
   order: OfficeOrder & { payment: NonNullable<OfficeOrder['payment']> }
@@ -95,6 +97,8 @@ const appliedHere = (payment: (typeof shown.value)[number]) =>
       />
     </div>
     <p v-if="applyFailed" class="mt-2 text-sm font-semibold text-problem" role="alert">{{ t('office.payment.failed') }}</p>
+    <!-- Credit memos: only a delivered invoice is credited. -->
+    <OrderCredits v-if="mayPay && order.status === 'delivered'" :order="order" :tools-in-bar="toolsInBar" />
     <RecordPaymentSheet
       v-if="!toolsInBar && mayPay && today"
       ref="sheet"

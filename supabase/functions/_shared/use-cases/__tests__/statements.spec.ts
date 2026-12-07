@@ -58,6 +58,7 @@ let byClock: boolean
 let office: OfficeStatementStore
 let desk: StatementDesk
 let receipts: { id: string; email: string }[] = []
+let creditNotices: { id: string; email: string }[] = []
 let emails: { to: string; message: NotificationEmail }[]
 let failFor: string | undefined
 /** Imported invoices with no copy drawn yet; the tries begun without progress; whether the files are kept. */
@@ -90,6 +91,7 @@ beforeEach(() => {
   emails = []
   failFor = undefined
   receipts = []
+  creditNotices = []
   missing = []
   tries = 0
   kept = false
@@ -166,6 +168,28 @@ beforeEach(() => {
     },
     receiptFacts: async () => ({ businessId: id(70), kind: 'receipt', language: 'en', business: 'A distributor', client: 'A client', receivedOn: '2026-12-07', amountCents: 5000, method: 'check', reference: '77', invoices: ['1001'], creditCents: 0, owedCents: 0 }),
     finishReceipt: async (...call) => void calls.push(['finishReceipt', ...call]),
+    claimCreditNotices: async () => {
+      const taken = creditNotices
+      creditNotices = []
+      return taken
+    },
+    creditNoticeFacts: async () => ({
+      businessId: id(70),
+      kind: 'memo',
+      language: 'en',
+      business: 'A distributor',
+      client: 'A client',
+      location: 'Main kitchen',
+      number: 'CM-1',
+      issuedOn: '2026-12-07',
+      invoice: '1001',
+      invoiceDate: '2026-12-05',
+      totalCents: 1200,
+      lines: [{ description: 'Romaine', unit: 'case', quantity: 1000, reason: 'damaged', amountCents: 1200 }],
+      invoiceOwedCents: 0,
+      creditCents: 0,
+    }),
+    finishCreditNotice: async (...call) => void calls.push(['finishCreditNotice', ...call]),
   }
 })
 
@@ -309,6 +333,18 @@ describe('the clock', () => {
     expect(emails).toContainEqual({ to: 'ap@client.test', message: expect.objectContaining({ title: 'Payment received: $50.00 · A distributor' }) })
     expect(calls).toContainEqual(['finishReceipt', id(90), undefined])
     expect(calls).toContainEqual(['finishReceipt', id(91), 'bounced'])
+  })
+
+  it('sends the credit memo emails due with the business’s sender, and records each answer', async () => {
+    desk.withoutFiles = async () => []
+    creditNotices = [
+      { id: id(92), email: 'ap@client.test' },
+      { id: id(93), email: failFor = 'gone@client.test' },
+    ]
+    expect(await runStatementWorker({ desk, emailFor })).toMatchObject({ sent: 1, failed: 1 })
+    expect(emails).toContainEqual({ to: 'ap@client.test', message: expect.objectContaining({ title: 'Credit memo CM-1: $12.00 · A distributor' }) })
+    expect(calls).toContainEqual(['finishCreditNotice', id(92), undefined])
+    expect(calls).toContainEqual(['finishCreditNotice', id(93), 'bounced'])
   })
 })
 

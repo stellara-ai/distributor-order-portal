@@ -48,7 +48,7 @@ export function useOrderBar(
 
   /**
    * The Actions sheet: the same tiles on every order, in the same places (owner, 2026-12-04): Print,
-   * Sign, Delivered, Call, Email, Record payment, then Void invoice or Cancel order apart. One that does not apply to this
+   * Sign, Delivered, Call, Email, Record payment, Credit memo, then Void invoice or Cancel order apart. One that does not apply to this
    * order is greyed, saying why when tapped.
    */
   const barTools = computed<BarTool[]>(() => {
@@ -66,6 +66,7 @@ export function useOrderBar(
       if (key === 'call') return t('barWords.why.noPhone')
       if (key === 'email') return t('barWords.why.noEmail')
       if (key === 'pay') return !office.may.value.pay ? t('common.notAllowed') : item.payment ? t('barWords.why.paid') : t('office.invoice.none')
+      if (key === 'credit') return !office.may.value.pay ? t('common.notAllowed') : !item.payment ? t('office.invoice.none') : t('barWords.why.notDelivered')
       if (item.status === 'canceled') return t('barWords.why.canceled')
       if (item.status === 'delivered' && key !== 'print') return t('barWords.why.delivered')
       if (key === 'sign' && signatureAhead(item)) return t('barWords.why.signed')
@@ -86,6 +87,7 @@ export function useOrderBar(
       slot('call', { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), ...(reach.phone ? { href: `tel:${reach.phone.value}` } : {}) }),
       slot('email', { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), ...(reach.email ? { href: `mailto:${reach.email.value}` } : {}) }),
       slot('pay', { icon: 'cash', word: t('barWords.pay'), label: t('office.payment.record') }),
+      slot('credit', { icon: 'receipt-refund', word: t('barWords.credit'), label: t('office.credit.start') }),
       ending === 'void'
         ? slot('void', { icon: 'circle-x', word: t('barWords.void'), label: tools.voidLabel.value ?? t('office.correction.startVoid') })
         : slot('cancel', { icon: 'circle-x', word: t('barWords.cancel'), label: t('office.businessCancel.confirm') }),

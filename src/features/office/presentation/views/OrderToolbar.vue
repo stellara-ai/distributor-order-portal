@@ -11,6 +11,8 @@ import type { LineEditing } from '../../model/lines'
 import CancelOrderSheet from '../components/CancelOrderSheet.vue'
 import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
 import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
+import CreditMemoSheet from '../components/credits/CreditMemoSheet.vue'
+import { useCreditMemo } from './useCreditMemo'
 import InvoicePrinting from './InvoicePrinting.vue'
 import { useRecordPayment } from './useRecordPayment'
 import { useActionReasons } from './useActionReasons'
@@ -21,7 +23,7 @@ import type { useOrderTools } from './useOrderTools'
 /**
  * The open order's tools in a phone's bottom toolbar, the same on its own page and in the queue:
  * View invoice in its place, and the rest under Actions: print it, sign it, call whoever sent it
- * while it is late, mark it delivered without a signature, record a payment, and, last and apart, Void invoice or
+ * while it is late, mark it delivered without a signature, record a payment, credit part of a delivered invoice, and, last and apart, Void invoice or
  * Cancel order. Holds the sheets they open. Its day is
  * changed on the order's delivery line.
  */
@@ -65,9 +67,24 @@ async function savePayment(payment: Parameters<typeof recording.save>[0]) {
   if (await recording.save(payment)) paySheet.value?.close()
 }
 
+/** Credit memo: the sheet for its invoice's lines. */
+const creditSheet = useTemplateRef('creditSheet')
+const credit = useCreditMemo()
+function creditMemo() {
+  const { payment } = props.order
+  if (!payment) return
+  credit.start(payment.invoiceId)
+  creditSheet.value?.open()
+}
+async function issueCredit(asked: Parameters<typeof credit.save>[0]) {
+  if (await credit.save(asked)) creditSheet.value?.close()
+}
+const creditAbout = computed(() => (credit.invoice.value ? `${props.order.location.name}${t('order.summary.separator')}${t('office.invoiceShort', { number: credit.invoice.value.number })}` : props.order.location.name))
+
 function pick(key: string) {
   if (key === 'print') printer.value?.press()
   else if (key === 'pay') recordPayment()
+  else if (key === 'credit') creditMemo()
   else if (key === 'cancel') cancelSheet.value?.open()
   else if (key === 'void') correctSheet.value?.open()
 }
@@ -93,6 +110,17 @@ async function cancelIt(pick: ReasonPick) {
     :busy="recording.busy.value"
     :error="recording.failed.value"
     @save="savePayment"
+  />
+  <CreditMemoSheet
+    v-if="order.payment && order.status === 'delivered'"
+    ref="creditSheet"
+    :invoice="credit.invoice.value"
+    :loading="credit.loading.value"
+    :busy="credit.busy.value"
+    :error="credit.failed.value"
+    :about="creditAbout"
+    :owed-cents="order.payment.owedCents"
+    @issue="issueCredit"
   />
   <CancelOrderSheet
     ref="cancelSheet"

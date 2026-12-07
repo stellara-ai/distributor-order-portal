@@ -28,6 +28,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Record a payment | [record-a-payment.md](record-a-payment.md) | `recordPayment` (function `payments`) |
 | Apply credit | [apply-credit.md](apply-credit.md) | `applyCredit` (function `payments`) |
 | Reverse a payment, or move it | [reverse-a-payment.md](reverse-a-payment.md) | `reversePayment`, `reverseApplication` (function `payments`) |
+| Credit memos | [credit-memos.md](credit-memos.md) | `creditMemos`, `issueCreditMemo`, `voidCreditMemo` (function `payments`) |
 | Set the opening balance | [opening-balance.md](opening-balance.md) | `previewOpeningBalance`, `setOpeningBalance`, `openingBalance` (function `payments`) |
 | See what is owed | [what-is-owed.md](what-is-owed.md) | `listOwedInvoices` (function `payments`) |
 | Find a payment | [find-a-payment.md](find-a-payment.md) | `findPayments` (function `payments`) |
@@ -146,4 +147,7 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `cancelStatement` | payments | [send-a-statement.md](send-a-statement.md) |
 | `listStatements` | payments | [send-a-statement.md](send-a-statement.md) |
 | `getStatement` | payments | [send-a-statement.md](send-a-statement.md) |
+| `creditMemos` | payments | [credit-memos.md](credit-memos.md) |
+| `issueCreditMemo` | payments | [credit-memos.md](credit-memos.md) |
+| `voidCreditMemo` | payments | [credit-memos.md](credit-memos.md) |
 | `saveClientPayments` | settings | [payments-setup.md](payments-setup.md) |

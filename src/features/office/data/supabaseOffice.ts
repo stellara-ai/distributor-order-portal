@@ -1,4 +1,5 @@
 import { keptActionReasons } from '@core/actionReasons'
+import { creditReasons } from '@core/creditMemos'
 import { arrivals, keptReasons, usualSigning } from '@core/signing'
 import { checkedAddress } from '@core/address'
 import type { SiteBrand } from '@core/brandFromSite'
@@ -48,6 +49,39 @@ const officeRows = z.array(
 )
 
 /** Where each issued invoice stands with money, from the one view that works it out. */
+const creditableAnswer = z.object({
+  invoiceId: z.string(),
+  number: z.string(),
+  creditable: z.boolean(),
+  lines: z.array(
+    z.object({
+      itemId: z.string(),
+      description: z.string(),
+      unit: z.string(),
+      quantity: z.number(),
+      unitPriceCents: z.number(),
+      amountCents: z.number(),
+      creditedQuantity: z.number(),
+      creditedCents: z.number(),
+    }),
+  ),
+  memos: z.array(
+    z.object({
+      id: z.string(),
+      number: z.string(),
+      invoiceId: z.string(),
+      issuedAt: z.string(),
+      totalCents: z.number(),
+      status: z.enum(['issued', 'void']),
+      memo: z.string().optional(),
+      voidReason: z.string().optional(),
+      voidedAt: z.string().optional(),
+      lines: z.array(z.object({ itemId: z.string(), description: z.string(), unit: z.string(), quantity: z.number(), reason: z.enum(creditReasons), amountCents: z.number() })),
+    }),
+  ),
+})
+const issuedMemoAnswer = z.object({ memoId: z.string(), number: z.string(), totalCents: z.number(), returnedCents: z.number() })
+const voidedMemoAnswer = z.object({ memoId: z.string(), number: z.string(), voided: z.boolean() })
 const balanceColumns = 'order_id, id, client_id, status, total_cents, paid_cents, owed_cents, due_on, days_overdue, last_paid_on'
 const balanceRows = z.array(
   z.object({
@@ -482,6 +516,9 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('payments', 'reversePayment', { paymentId, kind, reason })
     },
     reverseApplication: async (applicationId, reason) => z.object({ returnedCents: z.number() }).parse(await callUseCase('payments', 'reverseApplication', { applicationId, reason })).returnedCents,
+    creditMemos: async (invoiceId) => creditableAnswer.parse(await callUseCase('payments', 'creditMemos', { invoiceId })),
+    issueCreditMemo: async (request) => issuedMemoAnswer.parse(await callUseCase('payments', 'issueCreditMemo', request)),
+    voidCreditMemo: async (memoId, reason) => voidedMemoAnswer.parse(await callUseCase('payments', 'voidCreditMemo', { memoId, reason })),
     applyCredit: async (clientId, invoiceId, requestId, amountCents) =>
       z.object({ appliedCents: z.number() }).parse(await callUseCase('payments', 'applyCredit', { clientId, invoiceId, requestId, ...(amountCents === undefined ? {} : { amountCents }) })).appliedCents,
     openingBalance: async () => z.object({ set: openingBalanceSet.nullable() }).parse(await callUseCase('payments', 'openingBalance', {})).set,

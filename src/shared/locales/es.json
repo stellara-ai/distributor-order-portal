@@ -35,14 +35,16 @@
       "noPhone": "Sin teléfono",
       "noEmail": "Sin correo",
       "none": "No para este pedido",
-      "paid": "Pagada completa"
+      "paid": "Pagada completa",
+      "notDelivered": "Aún sin entregar"
     },
     "pay": "Pago",
     "send": "Enviar",
     "pdf": "PDF",
     "sheet": "Hoja",
     "prepareAgain": "Rehacer",
-    "statement": "Estado"
+    "statement": "Estado",
+    "credit": "Crédito"
   },
   "app": {
     "name": "Portal de Pedidos"
@@ -843,6 +845,56 @@
       "notice": "Fije el saldo inicial antes del primer estado de cuenta.",
       "go": "Fijar",
       "notYet": "Todavía no"
+    },
+    "credit": {
+      "heading": "Notas de crédito",
+      "start": "Nota de crédito",
+      "title": "Nota de crédito",
+      "lead": "Marque lo que acredita. La factura no cambia.",
+      "invoiced": "{quantity} {unit} a {price}",
+      "creditedAll": "Acreditado por completo",
+      "creditedSome": "{amount} acreditado",
+      "why": "Motivo",
+      "reason": {
+        "short": "Faltó",
+        "damaged": "Dañado",
+        "refused": "Rechazado",
+        "price": "Precio"
+      },
+      "quantity": "Cantidad",
+      "rightPrice": "Precio correcto",
+      "note": "Nota (opcional)",
+      "total": "Crédito: {amount}",
+      "becomesCredit": "Ya pagada: {amount} queda como saldo a favor del cliente.",
+      "pickLine": "Marque una línea.",
+      "issue": "Emitir nota de crédito",
+      "issueAmount": "Acreditar {amount}",
+      "noLines": "Esta factura no tiene líneas con precio.",
+      "notDelivered": "Solo se acredita una factura entregada. Antes de la entrega, corrija la factura.",
+      "stale": "La factura cambió. Revise las líneas e intente de nuevo.",
+      "refused": "No se puede acreditar. Revise las líneas.",
+      "failed": "No se guardó. Intente de nuevo.",
+      "readFailed": "No se pudieron leer las líneas.",
+      "problem": {
+        "tooMany": "Máximo {quantity}",
+        "priceNotLower": "Debe ser menor que {price}",
+        "priceMissing": "Escriba el precio correcto",
+        "tooMuch": "Más de lo que queda en esta línea",
+        "unreadable": "Escriba un número"
+      },
+      "voided": "Anulada: {reason}",
+      "void": "Anular",
+      "voidNumber": "Anular {number}",
+      "voidTitle": "¿Anular la nota de crédito?",
+      "voidBody": "La factura vuelve a adeudar este monto. El saldo a favor ya creado se mantiene.",
+      "keep": "Conservarla",
+      "voidWhy": {
+        "mistake": "Emitida por error",
+        "amount": "Monto incorrecto",
+        "other": "Otro"
+      },
+      "issued": "{number} emitida.",
+      "issuedCredit": "{number} emitida. {amount} queda como saldo a favor."
     }
   },
   "prototype": {

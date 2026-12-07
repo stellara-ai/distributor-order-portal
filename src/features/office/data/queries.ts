@@ -8,6 +8,7 @@ import type { IsoDate } from '@core/ordering'
 import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import type { BrandImage } from '@core/settings'
+import type { IssueCreditMemoInput } from '@core/creditMemos'
 import { UndoExpiredError } from '@core/orderStatus'
 
 import type { OfficeOrder, ReasonPick } from '../model'
@@ -633,6 +634,18 @@ export const useApplyCredit = () =>
   useMoneyChange((source, { clientId, invoiceId, requestId, amountCents }: { clientId: string; invoiceId: string; requestId: string; amountCents?: number }) =>
     source.applyCredit(clientId, invoiceId, requestId, amountCents),
   )
+
+/** An invoice's lines, what each still has to credit, and its memos; read only where asked. */
+export function useCreditMemosQuery(invoiceId: Ref<string | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'credit-memos', invoiceId.value]),
+    queryFn: () => source.creditMemos(invoiceId.value as string),
+    enabled: computed(() => invoiceId.value !== undefined),
+  })
+}
+export const useIssueCreditMemo = () => useMoneyChange((source, request: IssueCreditMemoInput) => source.issueCreditMemo(request))
+export const useVoidCreditMemo = () => useMoneyChange((source, { memoId, reason }: { memoId: string; reason: string }) => source.voidCreditMemo(memoId, reason))
 
 /** Whether the business has set its opening balance, and when; null before. */
 export function useOpeningBalanceQuery(enabled: Ref<boolean> = computed(() => true)) {

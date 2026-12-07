@@ -6,14 +6,14 @@ import { signatureAhead } from '@core/signing'
 import type { OfficeOrder } from '../../model'
 
 /** The tools of an open order, besides its next step (that is the action bar's). */
-export type OrderToolKey = 'invoice' | 'sign' | 'call' | 'email' | 'print' | 'unsigned' | 'pay' | 'void' | 'cancel'
+export type OrderToolKey = 'invoice' | 'sign' | 'call' | 'email' | 'print' | 'unsigned' | 'pay' | 'credit' | 'void' | 'cancel'
 
 /**
  * Their places in the Actions sheet, the same on every order (owner, 2026-12-04): Print, Sign,
- * Delivered, Call, Email, Record payment; then Void or Cancel, which cannot be undone, last and apart.
+ * Delivered, Call, Email, Record payment, Credit memo; then Void or Cancel, which cannot be undone, last and apart.
  * Viewing the invoice is the bar's lead, in its own place.
  */
-export const orderToolPriority: Record<OrderToolKey, number> = { invoice: 1, print: 2, sign: 3, unsigned: 4, call: 5, email: 6, pay: 7, void: 8, cancel: 9 }
+export const orderToolPriority: Record<OrderToolKey, number> = { invoice: 1, print: 2, sign: 3, unsigned: 4, call: 5, email: 6, pay: 7, credit: 8, void: 9, cancel: 10 }
 
 export interface OrderToolContext {
   today: IsoDate | undefined
@@ -42,7 +42,7 @@ export function endActionOf(order: OfficeOrder, context: Pick<OrderToolContext, 
 /**
  * Every tool the open order has now: view and print its invoice once issued, and sign it while nobody has; call or email whoever sent it
  * (or its location) whenever there is a number or an address to reach, on any order (owner, 2026-12-04); mark it delivered while it waits, under the signature given or without one;
- * record a payment against its invoice while it owes; and its last action.
+ * record a payment against its invoice while it owes; credit part of its invoice once delivered (before, the invoice is corrected instead); and its last action.
  */
 export function orderTools(order: OfficeOrder, context: OrderToolContext): OrderToolKey[] {
   const tools: OrderToolKey[] = []
@@ -55,6 +55,8 @@ export function orderTools(order: OfficeOrder, context: OrderToolContext): Order
   if (context.invoiceReady && order.signable) tools.push('unsigned')
   // Money received against its invoice, while it still owes some.
   if (context.mayPay && order.payment && order.payment.owedCents > 0) tools.push('pay')
+  // Part of a delivered invoice credited back, paid or not.
+  if (context.mayPay && order.payment && order.status === 'delivered') tools.push('credit')
   // Its invoice is voided only once it can be read.
   const end = endActionOf(order, { mayEdit: context.mayEdit, mayVoid: context.mayVoid && context.invoiceReady })
   if (end) tools.push(end)

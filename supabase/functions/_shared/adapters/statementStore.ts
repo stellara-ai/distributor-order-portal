@@ -9,6 +9,8 @@ import * as z from 'zod'
 import { drawInvoice } from '../core/invoicePdf.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { isTerms, paymentMethods, paymentSettingsOf, statementAttachments } from '../core/payments.ts'
+import { creditNoticeKinds } from '../core/creditMemoEmail.ts'
+import { creditReasons } from '../core/creditMemos.ts'
 import { receiptKinds } from '../core/receiptEmail.ts'
 import type { StatementDocument } from '../core/statementPdf.ts'
 import {
@@ -79,6 +81,26 @@ const receiptFacts = z
     reversal: z.enum(['bounced', 'mistake']).nullable(),
   })
   .transform(({ reference, reversal, ...facts }) => ({ ...facts, ...(reference ? { reference } : {}), ...(reversal ? { reversal } : {}) }))
+const creditNoticeFacts = z
+  .object({
+    businessId: z.string(),
+    kind: z.enum(creditNoticeKinds),
+    language: z.enum(['en', 'es']),
+    business: z.string(),
+    client: z.string(),
+    location: z.string(),
+    number: z.string(),
+    issuedOn: z.string(),
+    invoice: z.string(),
+    invoiceDate: z.string(),
+    totalCents: z.number(),
+    memo: z.string().nullable(),
+    voidReason: z.string().nullable(),
+    lines: z.array(z.object({ description: z.string(), unit: z.string(), quantity: z.number(), reason: z.enum(creditReasons), amountCents: z.number() })),
+    invoiceOwedCents: z.number(),
+    creditCents: z.number(),
+  })
+  .transform(({ memo, voidReason, ...facts }) => ({ ...facts, ...(memo ? { memo } : {}), ...(voidReason ? { voidReason } : {}) }))
 const settledAnswer = z.object({ statement: z.string(), business: z.string(), round: z.number(), sent: z.boolean(), via: z.string(), request: z.string() }).nullable()
 
 const dayNumber = (date: string): number => Date.parse(`${date}T00:00:00Z`) / 86_400_000
@@ -453,6 +475,15 @@ export function createStatementDesk(asServer: SupabaseClient): StatementDesk {
     },
     async finishReceipt(receiptId, problem) {
       savedBy('Recording the receipt', await asServer.rpc('finish_payment_receipt', { p_receipt: receiptId, p_ok: problem === undefined, p_error: problem ?? null }))
+    },
+    async claimCreditNotices(limit) {
+      return rowsOf('the credit memo emails due', z.array(z.object({ id: z.string(), email: z.string() })), await asServer.rpc('claim_credit_memo_notices', { p_limit: limit }))
+    },
+    async creditNoticeFacts(noticeId) {
+      return creditNoticeFacts.parse(savedBy('Reading the credit memo email', await asServer.rpc('credit_memo_notice_facts', { p_notice: noticeId })))
+    },
+    async finishCreditNotice(noticeId, problem) {
+      savedBy('Recording the credit memo email', await asServer.rpc('finish_credit_memo_notice', { p_notice: noticeId, p_ok: problem === undefined, p_error: problem ?? null }))
     },
     async dayOf(statementId) {
       const row = await read(statementId)

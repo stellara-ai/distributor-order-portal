@@ -121,6 +121,10 @@ export function createOfficePrototypeSource(
       locationId: location.id,
       locationName: location.name,
       totalCents: summarizeSentOrder(order).total,
+      lines: order.lines
+        .filter((line): line is typeof line & { unitPrice: number } => line.unitPrice !== null && line.quantity > 0)
+        .map((line) => ({ itemId: `${order.reference}:${line.productId}`, description: line.name.en, unit: line.unit.en, quantity: line.quantity, unitPriceCents: line.unitPrice })),
+      delivered: order.status === 'delivered',
     }
   }
   // A client's own payment settings and billing contacts, by its id; the ledger knows a client by its name.
@@ -759,6 +763,9 @@ export function createOfficePrototypeSource(
     reversePayment: (paymentId, kind, reason) => call(() => payments.reversePayment(paymentId, kind, reason), 400),
     reverseApplication: (applicationId) => call(() => payments.reverseApplication(applicationId), 400),
     applyCredit: (clientId, invoiceId, requestId, amountCents) => call(() => payments.applyCredit(clientId, invoiceId, requestId, amountCents), 400),
+    creditMemos: (invoiceId) => call(() => payments.creditable(invoiceId)),
+    issueCreditMemo: (request) => call(() => payments.issueCreditMemo(request.invoiceId, request.lines, request.memo ?? '', request.requestId), 400),
+    voidCreditMemo: (memoId, reason) => call(() => payments.voidCreditMemo(memoId, reason), 400),
     openingBalance: () => call(() => payments.openingBalance()),
     previewOpeningBalance: (asOf) => call(() => payments.previewOpening(asOf)),
     setOpeningBalance: ({ asOf, open, requestId }) => call(() => payments.setOpening(asOf, open, requestId), 700),

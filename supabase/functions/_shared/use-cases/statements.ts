@@ -6,6 +6,7 @@
  * AI agent calls the same actions ("prepare and send Hospitales' statement").
  */
 import type { EmailSender } from '../adapters/emailSender.ts'
+import { creditMemoEmail, type CreditMemoFacts } from '../core/creditMemoEmail.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { receiptEmail, type ReceiptFacts } from '../core/receiptEmail.ts'
 import { type Language, statementEmail, statementNotice, type StatementNotice } from '../core/statementEmail.ts'
@@ -109,6 +110,12 @@ export interface StatementDesk {
   receiptFacts(receiptId: string): Promise<ReceiptFacts & { businessId: string }>
   /** Sent, or tried again later (three tries at most). */
   finishReceipt(receiptId: string, problem?: string): Promise<void>
+  /** Credit memo emails and void notices due, taken by this run only. */
+  claimCreditNotices(limit: number): Promise<{ id: string; email: string }[]>
+  /** What a credit memo's email says, read from the database, and whose sender sends it. */
+  creditNoticeFacts(noticeId: string): Promise<CreditMemoFacts & { businessId: string }>
+  /** Sent, or tried again later (three tries at most). */
+  finishCreditNotice(noticeId: string, problem?: string): Promise<void>
   /** Tells the office people who keep payments, once per key. */
   notify(businessId: string, kind: StatementNotice, words: (language: Language) => { title: string; body: string }, key: string, path: string): Promise<void>
 }
@@ -218,6 +225,29 @@ export async function deliverReceipts(desk: StatementDesk, emailFor: EmailFor): 
   return { sent, failed }
 }
 
+/** Sends the credit memo emails and void notices due, each address once. */
+export async function deliverCreditNotices(desk: StatementDesk, emailFor: EmailFor): Promise<{ sent: number; failed: number }> {
+  let sent = 0
+  let failed = 0
+  for (;;) {
+    const claimed = await desk.claimCreditNotices(20)
+    if (claimed.length === 0) break
+    for (const notice of claimed) {
+      let problem: string | undefined
+      try {
+        const { businessId, ...facts } = await desk.creditNoticeFacts(notice.id)
+        await (await emailFor(businessId)).sendNotification(notice.email, creditMemoEmail(facts))
+        sent += 1
+      } catch (error) {
+        problem = error instanceof Error ? error.message : 'unknown'
+        failed += 1
+      }
+      await desk.finishCreditNotice(notice.id, problem)
+    }
+  }
+  return { sent, failed }
+}
+
 /** Tells the office how statements went: one that failed, and the clock's day once it is all built or all sent. */
 async function tell(desk: StatementDesk, settled: readonly SettledRound[], built: readonly string[]) {
   const days = new Map<string, { businessId: string; asOf: string }>()
@@ -245,7 +275,7 @@ async function tell(desk: StatementDesk, settled: readonly SettledRound[], built
 /**
  * What the clock wakes every minute when there is work: builds the files still missing, sends what the
  * clock prepared when the business sends by itself, sends every address waiting, tells the office, and
- * sends the payment receipts due.
+ * sends the payment receipts and credit memo emails due.
  */
 export async function runStatementWorker({ desk, emailFor }: { desk: StatementDesk; emailFor: EmailFor }) {
   const problems: string[] = []
@@ -262,8 +292,9 @@ export async function runStatementWorker({ desk, emailFor }: { desk: StatementDe
   const { sent, failed, settled } = await deliver(desk, emailFor)
   await tell(desk, settled, built)
   const receipts = await deliverReceipts(desk, emailFor)
+  const credits = await deliverCreditNotices(desk, emailFor)
   if ((await desk.withoutFiles(1)).length > 0) await desk.wakeAgain()
-  return { built: built.length, sent: sent + receipts.sent, failed: failed + receipts.failed, problems }
+  return { built: built.length, sent: sent + receipts.sent + credits.sent, failed: failed + receipts.failed + credits.failed, problems }
 }
 
 /**

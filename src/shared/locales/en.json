@@ -35,14 +35,16 @@
       "noPhone": "No phone on file",
       "noEmail": "No email on file",
       "none": "Not for this order",
-      "paid": "Paid in full"
+      "paid": "Paid in full",
+      "notDelivered": "Not delivered yet"
     },
     "pay": "Payment",
     "send": "Send",
     "pdf": "PDF",
     "sheet": "Sheet",
     "prepareAgain": "Redo",
-    "statement": "Statement"
+    "statement": "Statement",
+    "credit": "Credit"
   },
   "app": {
     "name": "Order Portal"
@@ -843,6 +845,56 @@
       "notice": "Set the opening balance before the first statement.",
       "go": "Set it",
       "notYet": "Not yet"
+    },
+    "credit": {
+      "heading": "Credit memos",
+      "start": "Credit memo",
+      "title": "Credit memo",
+      "lead": "Tick what to credit. The invoice stays as issued.",
+      "invoiced": "{quantity} {unit} at {price}",
+      "creditedAll": "Credited in full",
+      "creditedSome": "{amount} credited",
+      "why": "Why",
+      "reason": {
+        "short": "Short",
+        "damaged": "Damaged",
+        "refused": "Refused",
+        "price": "Price"
+      },
+      "quantity": "Quantity",
+      "rightPrice": "Right price",
+      "note": "Note (optional)",
+      "total": "Credit: {amount}",
+      "becomesCredit": "Paid already: {amount} becomes the customer's credit.",
+      "pickLine": "Tick a line to credit.",
+      "issue": "Issue credit memo",
+      "issueAmount": "Credit {amount}",
+      "noLines": "This invoice has no priced lines.",
+      "notDelivered": "Only a delivered invoice can be credited. Before delivery, correct the invoice.",
+      "stale": "This invoice changed. Check the lines and try again.",
+      "refused": "That can't be credited. Check the lines.",
+      "failed": "Not saved. Try again.",
+      "readFailed": "Couldn't read the invoice lines.",
+      "problem": {
+        "tooMany": "At most {quantity}",
+        "priceNotLower": "Must be below {price}",
+        "priceMissing": "Type the right price",
+        "tooMuch": "More than is left on this line",
+        "unreadable": "Type a number"
+      },
+      "voided": "Voided: {reason}",
+      "void": "Void",
+      "voidNumber": "Void {number}",
+      "voidTitle": "Void credit memo?",
+      "voidBody": "The invoice owes this amount again. Credit it already made stays the customer's.",
+      "keep": "Keep it",
+      "voidWhy": {
+        "mistake": "Issued by mistake",
+        "amount": "Wrong amount",
+        "other": "Other"
+      },
+      "issued": "{number} issued.",
+      "issuedCredit": "{number} issued. {amount} is now the customer's credit."
     }
   },
   "prototype": {

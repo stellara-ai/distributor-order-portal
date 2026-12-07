@@ -13,6 +13,7 @@ import type { SigningChoices } from '@core/signing'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
 import type { SiteBrand } from '@core/brandFromSite'
 import type { BrandImage } from '@core/settings'
+import type { CreditableInvoice, IssueCreditMemoInput } from '@core/creditMemos'
 
 import type { Catalog } from '@/shared/catalogTypes'
 import type { Member, MemberChange, NewMember, OfficeSettings, PrinterEdit, PrinterEntry, SettingEdit } from '../model/settings'
@@ -172,6 +173,12 @@ export interface OfficeSource {
   reverseApplication(applicationId: string, reason: string): Promise<number>
   /** Applies the client's credit to one invoice: the amount given, else as much as both allow. Safe to call again with the same request id. Gives how much was applied. */
   applyCredit(clientId: string, invoiceId: string, requestId: string, amountCents?: number): Promise<number>
+  /** An invoice's lines, what each still has to credit, and its memos, newest first. Throws `not_allowed` for one not the business's. */
+  creditMemos(invoiceId: string): Promise<CreditableInvoice>
+  /** Credits part of a delivered invoice; paid beyond what it now owes, the excess is the client's credit. Safe to call again with the same request id. Throws `closed` before delivery. */
+  issueCreditMemo(request: IssueCreditMemoInput): Promise<{ memoId: string; number: string; totalCents: number; returnedCents: number }>
+  /** Voids a memo, with why: its invoice owes that amount again. Again changes nothing. */
+  voidCreditMemo(memoId: string, reason: string): Promise<{ memoId: string; number: string; voided: boolean }>
   /** When the business set its opening balance, or null before it has: statements are sent only once it has. */
   openingBalance(): Promise<OpeningBalanceSet | null>
   /** Every invoice before the day still owing, by client, to tick as paid before the app. Changes nothing. Throws `invalid` for a day after today. */

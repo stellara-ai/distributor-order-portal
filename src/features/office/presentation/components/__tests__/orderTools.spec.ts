@@ -104,4 +104,13 @@ describe('the tools of an open order in its bottom toolbar', () => {
     const paid = { ...owing, payment: { ...owing.payment, status: 'paid' as const, paidCents: 1000, owedCents: 0 } }
     expect(orderTools(paid, { ...office, invoiceReady: true, mayPay: true })).not.toContain('pay')
   })
+
+  it('Credit memo once delivered, paid or not, after Record payment, for whoever keeps payments', () => {
+    const payment = { invoiceId: 'i', clientId: 'c', status: 'paid' as const, totalCents: 1000, paidCents: 1000, owedCents: 0, dueOn: '2026-12-21', daysOverdue: 0 }
+    const delivered = order({ status: 'delivered', invoiced: true, invoiceNumber: '2045', payment })
+    expect(bar(delivered, { invoiceReady: true, mayPay: true }).open).toEqual(['print', 'credit'])
+    expect(orderTools(delivered, { ...office, invoiceReady: true, mayPay: false })).not.toContain('credit')
+    // Before delivery the invoice is corrected instead.
+    expect(orderTools({ ...invoiced, payment }, { ...office, invoiceReady: true, mayPay: true })).not.toContain('credit')
+  })
 })

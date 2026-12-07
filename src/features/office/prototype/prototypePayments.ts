@@ -1,3 +1,5 @@
+import { type CreditableInvoice, type CreditLineInput, type CreditMemo, lineCredit, planCreditMemo } from '@core/creditMemos'
+import { lineAmount } from '@core/money'
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
 import { allocate, daysOverdue, drawCredit, dueOn, invoiceStatus, oldestFirst, openingBalancePlan, paymentDefaults, type OpeningBalancePreview, type OpeningBalanceSet, type OwedInvoiceLine, type PaymentRecord } from '@core/payments'
@@ -14,6 +16,10 @@ export interface DemoInvoice {
   locationId: string
   locationName: string
   totalCents: number
+  /** Its lines as invoiced, for credit memos. */
+  lines?: { itemId: string; description: string; unit: string; quantity: number; unitPriceCents: number }[]
+  /** Its order was delivered: only then may it be credited. */
+  delivered?: boolean
 }
 
 interface Payment {
@@ -51,6 +57,12 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
   let count = 0
   const next = (kind: string) => `${kind}-${(count += 1)}`
 
+  const memos: CreditMemo[] = []
+  /** Each memo's request id, so a retry issues nothing new. */
+  const memoRequests = new Map<string, string>()
+  /** What memos in force took off an invoice. */
+  const creditedOn = (invoiceId: string) => memos.filter((memo) => memo.invoiceId === invoiceId && memo.status === 'issued').reduce((sum, memo) => sum + memo.totalCents, 0)
+
   const live = (row: Applied) => !row.off && payments.find((payment) => payment.id === row.paymentId)?.reversed === undefined
   const paidOn = (invoiceId: string) => applied.filter((row) => row.invoiceId === invoiceId && live(row)).reduce((sum, row) => sum + row.amountCents, 0)
   const creditOf = (payment: Payment) =>
@@ -58,9 +70,10 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
 
   function line(invoice: DemoInvoice): OwedInvoiceLine {
     const paidCents = paidOn(invoice.id)
-    const owedCents = Math.max(invoice.totalCents - paidCents, 0)
+    const billable = invoice.totalCents - creditedOn(invoice.id)
+    const owedCents = Math.max(billable - paidCents, 0)
     const due = dueOn(invoice.date, termsOf(invoice.clientId))
-    return { ...invoice, dueOn: due, paidCents, owedCents, daysOverdue: daysOverdue(due, owedCents, today), status: invoiceStatus(invoice.totalCents, paidCents) }
+    return { ...invoice, dueOn: due, paidCents, owedCents, daysOverdue: daysOverdue(due, owedCents, today), status: invoiceStatus(billable, paidCents) }
   }
 
   /** Where one invoice stands with money. */
@@ -230,5 +243,78 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
 
   const openingBalance = (): OpeningBalanceSet | null => (opening ? { asOf: opening.asOf, at: opening.at, payments: opening.payments, cents: opening.cents } : null)
 
-  return { of, owed, find, recordPayment, reversePayment, reverseApplication, applyCredit, previewOpening, setOpening, openingBalance }
+  /** An invoice's lines, what each still has to credit, and its memos, newest first. */
+  function creditable(invoiceId: string): CreditableInvoice {
+    const invoice = invoices().find((item) => item.id === invoiceId)
+    if (!invoice) throw new RefusedError('not_allowed')
+    const inForce = memos.filter((memo) => memo.invoiceId === invoiceId && memo.status === 'issued').flatMap((memo) => memo.lines)
+    return {
+      invoiceId,
+      number: invoice.number,
+      creditable: invoice.delivered === true,
+      lines: (invoice.lines ?? []).map((item) => {
+        const taken = inForce.filter((line) => line.itemId === item.itemId)
+        return {
+          ...item,
+          amountCents: lineAmount(item.unitPriceCents, item.quantity),
+          creditedQuantity: taken.filter((line) => line.reason !== 'price').reduce((sum, line) => sum + line.quantity, 0),
+          creditedCents: taken.reduce((sum, line) => sum + line.amountCents, 0),
+        }
+      }),
+      memos: memos.filter((memo) => memo.invoiceId === invoiceId).reverse(),
+    }
+  }
+
+  /** Issues a memo by the server's rules; paid beyond what it now owes, the newest applications return to credit. */
+  function issueCreditMemo(invoiceId: string, lines: CreditLineInput[], note: string, requestId: string) {
+    const earlier = memos.find((memo) => memo.id === memoRequests.get(requestId))
+    if (earlier) return { memoId: earlier.id, number: earlier.number, totalCents: earlier.totalCents, returnedCents: 0 }
+    const invoice = creditable(invoiceId)
+    if (!invoice.creditable) throw new RefusedError('closed')
+    const plan = planCreditMemo(invoice.lines, lines)
+    if (!plan.ok) throw new RefusedError('invalid', plan.problem)
+    const memo: CreditMemo = {
+      id: next('memo'),
+      number: `CM-${memos.length + 1}`,
+      invoiceId,
+      issuedAt: new Date().toISOString(),
+      totalCents: plan.totalCents,
+      status: 'issued',
+      ...(note.trim() ? { memo: note.trim() } : {}),
+      lines: lines.map((asked) => {
+        const line = invoice.lines.find((item) => item.itemId === asked.itemId)!
+        return { itemId: asked.itemId, description: line.description, unit: line.unit, quantity: asked.quantity, reason: asked.reason, amountCents: lineCredit(line, asked) }
+      }),
+    }
+    memos.push(memo)
+    memoRequests.set(requestId, memo.id)
+    const total = invoices().find((item) => item.id === invoiceId)?.totalCents ?? 0
+    let excess = paidOn(invoiceId) - (total - creditedOn(invoiceId))
+    let returnedCents = 0
+    for (const row of applied.filter((item) => item.invoiceId === invoiceId && live(item)).reverse()) {
+      if (excess <= 0) break
+      if (row.amountCents <= excess) {
+        row.off = true
+        excess -= row.amountCents
+        returnedCents += row.amountCents
+      } else {
+        // Part of it stays: the rest is split off as returned.
+        row.amountCents -= excess
+        applied.push({ id: next('app'), paymentId: row.paymentId, invoiceId, amountCents: excess, off: true })
+        returnedCents += excess
+        excess = 0
+      }
+    }
+    return { memoId: memo.id, number: memo.number, totalCents: memo.totalCents, returnedCents }
+  }
+
+  function voidCreditMemo(memoId: string, reason: string) {
+    const memo = memos.find((item) => item.id === memoId)
+    if (!memo) throw new RefusedError('not_allowed')
+    if (memo.status === 'void') return { memoId, number: memo.number, voided: false }
+    Object.assign(memo, { status: 'void', voidReason: reason, voidedAt: new Date().toISOString() })
+    return { memoId, number: memo.number, voided: true }
+  }
+
+  return { of, owed, find, recordPayment, reversePayment, reverseApplication, applyCredit, previewOpening, setOpening, openingBalance, creditable, issueCreditMemo, voidCreditMemo }
 }
