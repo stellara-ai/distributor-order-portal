@@ -24,6 +24,10 @@ verify_jwt = false
 [functions.notify]
 verify_jwt = false
 
+# The statement worker: called by the database's clock with the same secret.
+[functions.statements]
+verify_jwt = false
+
 # Called by the business's photo generator (a Votel workflow), which sends no token: trusted only
 # for a request id the server issued. And by the database's clock, with its secret.
 [functions.photos]

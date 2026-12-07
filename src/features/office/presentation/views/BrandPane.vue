@@ -19,6 +19,7 @@ import BrandTopBarDepthRows from '../components/settings/BrandTopBarDepthRows.vu
 import BrandColorsPart from './BrandColorsPart.vue'
 import BrandImagesPart from './BrandImagesPart.vue'
 import { useSurfaceTrial } from './useSurfaceTrial'
+import { vListKeys } from '@/shared/listKeys'
 
 /**
  * The business's look (owner, 2026-12-06), in two steps so it never overwhelms. First what most

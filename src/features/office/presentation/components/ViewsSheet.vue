@@ -9,6 +9,7 @@ import SearchField from '@/shared/SearchField.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import type { SavedView } from '../../model/savedViews'
 import { builtInLabel } from './inbox'
+import { vListKeys } from '@/shared/listKeys'
 
 /**
  * Every view the person can open: the built-in ones and the saved ones, their own and those shared,
