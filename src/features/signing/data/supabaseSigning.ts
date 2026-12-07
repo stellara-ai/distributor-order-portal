@@ -1,7 +1,7 @@
 import { RefusedError } from '@core/orderInput'
 import { latestCopy } from '@core/orderRows'
 import { orderStatuses } from '@core/orderStatus'
-import { maySign, outcomes, signatureAhead } from '@core/signing'
+import { arrivals, maySign, outcomes, signatureAhead, signingRules } from '@core/signing'
 import * as z from 'zod'
 
 import { placeOf } from '@/shared/api/business'
@@ -13,13 +13,15 @@ import { dayIn } from '@/shared/dates'
 import { SigningError } from '../model'
 import type { SigningSource } from './source'
 
+// A level's own answers on signing; anything unreadable is the level above's.
+const signing = z.object({ arrival: z.enum(arrivals).optional(), reasons: z.array(z.string()).optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({})
 const row = z.object({
   reference: z.string(),
   location_id: z.string(),
   status: z.enum(orderStatuses),
   delivery_date: z.string(),
   confirmed_at: z.string().nullable(),
-  locations: z.object({ name: z.string(), clients: z.object({ client_signing: z.boolean().nullable(), businesses: z.object({ client_signing: z.boolean() }) }) }),
+  locations: z.object({ name: z.string(), signing, clients: z.object({ client_signing: z.boolean().nullable(), signing, businesses: z.object({ client_signing: z.boolean(), signing }) }) }),
   invoices: z.array(
     z.object({
       number: z.string(),
@@ -59,7 +61,7 @@ export function createSupabaseSigning(): SigningSource {
       const { data, error } = await api()
         .from('orders')
         .select(
-          'reference, location_id, status, delivery_date, confirmed_at, locations (name, clients (client_signing, businesses (client_signing))), ' +
+          'reference, location_id, status, delivery_date, confirmed_at, locations (name, signing, clients (client_signing, signing, businesses (client_signing, signing))), ' +
             'invoices (number, status, imported, total_cents, pdf_path, invoice_items (id, position, description, unit, quantity, order_items (name_en, name_es, unit_en, unit_es))), ' +
             'deliveries (outcome, signer_name, signed_at, signed_pdf_path)',
         )
@@ -107,6 +109,7 @@ export function createSupabaseSigning(): SigningSource {
           { role, clientSigning: clients.client_signing ?? clients.businesses.client_signing, today },
         ),
         ...(early?.signer_name ? { early: { signerName: early.signer_name, signedAt: early.signed_at } } : {}),
+        rules: signingRules(clients.businesses.signing, clients.signing, order.locations.signing),
       }
     },
     invoiceLink: (path) => fileLink('invoices', path),

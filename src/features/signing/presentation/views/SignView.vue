@@ -15,6 +15,7 @@ import type { SigningRole } from '../../model'
 import ItemCheck from '../components/ItemCheck.vue'
 import SignaturePad from '../components/SignaturePad.vue'
 import SignerChoice from '../components/SignerChoice.vue'
+import SigningComment from '../components/SigningComment.vue'
 import { smallPhoto } from './photo'
 import { useSigning } from './useSigning'
 
@@ -54,11 +55,12 @@ const home = computed<RouteLocationRaw>(() =>
 )
 
 function back() {
-  if (step.value === 'ask' || step.value === 'paper') void router.push(home.value)
+  if (step.value === 'ask' || step.value === 'paper' || (step.value === 'sign' && signing.question.value === 'none')) void router.push(home.value)
   else signing.back()
 }
 
 const outcomeText = computed(() => {
+  if (signing.outcome.value === 'signed') return signing.reason.value ?? t('signing.signingFor', { number: invoice.value?.number ?? '' })
   if (signing.outcome.value === 'signed_early') return t('signing.early')
   if (signing.outcome.value === 'exceptions') return t('signing.withProblems')
   return signing.outcome.value === 'not_checked' ? t('signing.notChecked') : t('signing.everything')
@@ -120,12 +122,19 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
         <InvoiceLink v-if="signing.invoiceLink.value" class="mt-3" :invoice="signing.invoiceLink.value" @retry="signing.readInvoice" />
 
         <!-- Before its day, not delivered yet leads; from its day, everything arrived does. -->
-        <section v-if="step === 'ask'" class="mt-6 flex flex-col gap-3">
+        <section v-if="step === 'ask' && signing.question.value === 'presets'" class="mt-6 flex flex-col gap-3">
           <h2 class="text-2xl font-semibold">{{ t('signing.question') }}</h2>
           <button type="button" :class="[big, invoice.beforeDay ? key : lead]" @click="signing.answer('all_received')">{{ t('signing.everything') }}</button>
-          <button type="button" :class="[big, key]" @click="step = 'check'">{{ t('signing.check') }}</button>
+          <button v-if="signing.rules.value.checkItems" type="button" :class="[big, key]" @click="step = 'check'">{{ t('signing.check') }}</button>
           <button type="button" :class="[big, key]" @click="signing.answer('not_checked')">{{ t('signing.cannotCheck') }}</button>
           <button v-if="invoice.may === 'either'" type="button" :class="[big, invoice.beforeDay ? `${lead} -order-1` : key]" @click="signing.answer('signed_early')">{{ t('signing.early') }}</button>
+        </section>
+
+        <!-- The location's own reasons: each counts as delivered in full, and names itself on the signed copy. -->
+        <section v-else-if="step === 'ask'" class="mt-6 flex flex-col gap-3">
+          <h2 class="text-2xl font-semibold">{{ t('signing.reasonQuestion') }}</h2>
+          <button v-for="(said, index) in signing.rules.value.reasons" :key="said" type="button" :class="[big, index === 0 ? lead : key, '[overflow-wrap:anywhere]']" @click="signing.answer('signed', said)">{{ said }}</button>
+          <button v-if="signing.rules.value.checkItems" type="button" :class="[big, key]" @click="step = 'check'">{{ t('signing.check') }}</button>
         </section>
 
         <section v-else-if="step === 'check'" class="mt-6">
@@ -134,6 +143,7 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
             :lines="signing.lines.value"
             :arrived="signing.arrived"
             :marks="signing.marks.value"
+            :problem-types="signing.rules.value.problemTypes"
             @arrive="signing.tick"
             @all="signing.tickAll"
             @mark="(id, mark) => (signing.marks.value = { ...signing.marks.value, [id]: mark })"
@@ -162,29 +172,33 @@ const main = 'raised pressable min-h-14 w-full rounded-lg bg-brand px-5 text-lg 
                 :self="invoice.self"
                 :signers="invoice.signers"
                 :contact-id="signing.contactId.value"
+                :typing="signing.typing.value"
                 :name="signing.name.value"
                 :email="signing.email.value"
                 @email="(email) => (signing.email.value = email)"
                 @contact="(id) => ((signing.contactId.value = id), (signing.name.value = ''))"
-                @name="(name) => ((signing.name.value = name), (signing.contactId.value = undefined))"
+                @typing="(typing) => (signing.typing.value = typing)"
+                @name="(name) => (signing.name.value = name)"
               />
             </div>
             <div v-if="!signing.underEarly.value">
               <h2 class="mb-2 text-xl font-semibold">{{ t('signing.sign') }}</h2>
               <SignaturePad ref="pad" :disabled="signing.saving.value" @change="(empty) => (signed = !empty)" />
             </div>
+            <SigningComment v-model="signing.comment.value" :disabled="signing.saving.value" />
           <p v-if="signing.signerReady.value && (signed || signing.underEarly.value)" class="text-muted [overflow-wrap:anywhere]">{{ t('signing.lockedAfter', { name: signing.signerName.value }) }}</p>
         </section>
 
         <section v-else class="mt-6 space-y-4">
           <p class="rounded-lg bg-well px-4 py-3 font-semibold">
-            {{ invoice.early ? t('signing.already', { name: invoice.early.signerName, time: format.dateTime(invoice.early.signedAt) }) : t('signing.paper') }}
+            {{ invoice.early ? t('signing.already', { name: invoice.early.signerName, time: format.dateTime(invoice.early.signedAt) }) : t('signing.noSignature') }}
           </p>
           <label v-if="!invoice.early" class="raised pressable flex min-h-14 w-full cursor-pointer items-center justify-center rounded-lg border border-key-edge bg-key px-4 active:bg-tap">
             <input type="file" accept="image/*" capture="environment" class="sr-only" @change="takePhoto" />
             <span>{{ signing.photo.value ? t('signing.photoTaken') : t('signing.photo') }}</span>
           </label>
           <p v-if="photoFailed" class="font-semibold text-problem" role="alert">{{ t('signing.photoFailed') }}</p>
+          <SigningComment v-model="signing.comment.value" :disabled="signing.saving.value" />
           <p class="text-muted">{{ t('signing.markLocked') }}</p>
         </section>
 

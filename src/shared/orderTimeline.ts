@@ -4,7 +4,7 @@ import type { Thousandths } from '@core/money'
 import type { LocalizedText, PastOrder } from '@core/order'
 import type { RemovalReason } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
-import type { Outcome, Problem } from '@core/signing'
+import type { LineProblemKind, Outcome } from '@core/signing'
 
 import type { HistoryRecord, InvoiceRef, OrderSnapshot } from './orderHistory'
 
@@ -28,6 +28,7 @@ export type TimelineAction =
   | 'signed'
   | 'signedWithProblems'
   | 'signedNotChecked'
+  | 'signedFor'
   | 'deliveredOnPaper'
   | 'delivered'
 
@@ -66,6 +67,7 @@ const signedAs: Record<Outcome, TimelineAction> = {
   not_checked: 'signedNotChecked',
   signed_on_paper: 'deliveredOnPaper',
   signed_early: 'signedEarly',
+  signed: 'signedFor',
 }
 
 /** A quantity change, or what reads better than one: added from nothing, or taken out. */
@@ -125,7 +127,7 @@ function doorEntries(order: PastOrder): TimelineEntry[] {
   return entries
 }
 
-const MILESTONES: ReadonlySet<TimelineAction> = new Set(['ordered', 'invoiced', 'signedEarly', 'signed', 'signedWithProblems', 'signedNotChecked', 'deliveredOnPaper', 'delivered'])
+const MILESTONES: ReadonlySet<TimelineAction> = new Set(['ordered', 'invoiced', 'signedEarly', 'signed', 'signedWithProblems', 'signedNotChecked', 'signedFor', 'deliveredOnPaper', 'delivered'])
 
 type SnapshotItem = OrderSnapshot['items'][number]
 const itemKey = (item: SnapshotItem) => item.product_id ?? `request:${item.name_en}`
@@ -265,11 +267,14 @@ function summaryTimeline(order: PastOrder): TimelineEntry[] {
   return entries.sort((a, b) => a.at.localeCompare(b.at))
 }
 
+/** A tag of what went wrong at the door. */
+export type DoorTag = LineProblemKind | 'notChecked'
+
 /** What went wrong at the door, as tags: each kind of problem once, and whether it was signed without checking. Empty when all arrived. */
-export function deliveryProblems(order: PastOrder): (Problem | 'notChecked')[] {
+export function deliveryProblems(order: PastOrder): DoorTag[] {
   const arrival = (order.signed ?? []).filter(({ outcome }) => outcome !== 'signed_early').at(-1)
   if (!arrival) return []
   if (arrival.outcome === 'not_checked') return ['notChecked']
-  const kinds: Problem[] = ['short', 'damaged', 'refused']
+  const kinds: LineProblemKind[] = ['short', 'damaged', 'refused', 'unticked']
   return kinds.filter((kind) => arrival.problems.some(({ problem }) => problem === kind))
 }

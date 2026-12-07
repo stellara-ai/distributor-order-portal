@@ -10,6 +10,7 @@ import { checkedAddress } from '../core/address.ts'
 import { chefEvents } from '../core/notifications.ts'
 import { channelValuesFrom } from '../core/settings.ts'
 import { RefusedError } from '../core/orderInput.ts'
+import { arrivals } from '../core/signing.ts'
 import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
@@ -29,6 +30,7 @@ const businessRow = z.object({
   delivery_times: z.unknown(),
   order_cutoff: z.string().nullable(),
   client_signing: z.boolean(),
+  signing: z.object({ arrival: z.enum(arrivals).optional(), reasons: z.array(z.string()).optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({}),
   client_sees_changes: z.boolean(),
   client_notify_everyone: z.boolean(),
   tell_signer: z.boolean(),
@@ -96,6 +98,10 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'deliveries.cutoff': row.order_cutoff?.slice(0, 5),
     'printers.automatic': settings.print_automatically,
     'signing.clientSigns': row.client_signing,
+    'signing.arrival': row.signing.arrival,
+    'signing.reasons': row.signing.reasons,
+    'signing.checkItems': row.signing.checkItems,
+    'signing.problemTypes': row.signing.problemTypes,
     'history.clientSeesChanges': row.client_sees_changes,
     'notices.everyoneAtLocation': row.client_notify_everyone,
     'notices.tellSigner': row.tell_signer,
@@ -105,7 +111,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
 }
 
 const columns =
-  'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, client_sees_changes, client_notify_everyone, tell_signer, onboarded_at, ' +
+  'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, client_sees_changes, client_notify_everyone, tell_signer, onboarded_at, ' +
   'business_settings (numbering, next_invoice_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {

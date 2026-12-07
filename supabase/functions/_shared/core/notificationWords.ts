@@ -15,8 +15,11 @@
 
 import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
 
-/** A case the event's words depend on: how a cancel request was answered, a delivery signed with problems, an invoice signed on the signer's own device. */
-export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached'
+/**
+ * A case the event's words depend on: how a cancel request was answered, a delivery signed with
+ * problems, an invoice signed on the signer's own device, or told to the location's other people.
+ */
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others'
 
 export interface MessageFacts {
   business: string
@@ -42,6 +45,8 @@ export interface MessageFacts {
   favorite?: string
   /** Whose device an invoice was signed on, in someone else's name. */
   by?: string
+  /** The name it was signed in. */
+  signer?: string
 }
 
 export interface Template {
@@ -87,6 +92,7 @@ const wording: Record<Language, Wording> = {
     signed_for_you: { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. Open it to see the signature. If it was not you, tell {business}.' },
     'signed_for_you.attached': { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. The signed invoice is attached. If it was not you, tell {business}.' },
     'signed_for_you.self': { subject: 'You signed invoice {invoice} · order {reference}', body: 'You signed invoice {invoice} for order {reference} ({location}). Open it to see your signature. If it was not you, tell {business}.' },
+    'signed_for_you.others': { subject: 'Invoice {invoice} signed by {signer} · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed by {signer} on {by}’s device. Open it to see the signature. If something is wrong, tell {business}.' },
   },
   es: {
     order_confirmed: { subject: 'Pedido {reference} confirmado', body: '{business} confirmó el pedido {reference} para el {date}.{invoiceLine}' },
@@ -115,6 +121,7 @@ const wording: Record<Language, Wording> = {
     signed_for_you: { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Ábrala para ver la firma. Si no fue usted, avise a {business}.' },
     'signed_for_you.attached': { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Va adjunta la factura firmada. Si no fue usted, avise a {business}.' },
     'signed_for_you.self': { subject: 'Usted firmó la factura {invoice} · pedido {reference}', body: 'Usted firmó la factura {invoice} del pedido {reference} ({location}). Ábrala para ver su firma. Si no fue usted, avise a {business}.' },
+    'signed_for_you.others': { subject: 'Factura {invoice} firmada por {signer} · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) la firmó {signer} en el equipo de {by}. Ábrala para ver la firma. Si algo no está bien, avise a {business}.' },
   },
 }
 
@@ -182,6 +189,7 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     previousDate: facts.previousDate ? sayDate(facts.previousDate, language) : '',
     favorite: facts.favorite ?? '',
     by: facts.by ?? '',
+    signer: facts.signer ?? '',
   }
   return { title: fill(own?.subject ?? app.subject, values).trim(), body: fill(own?.body ?? app.body, values).trim() }
 }

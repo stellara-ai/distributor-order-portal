@@ -72,7 +72,7 @@ const line = 'flex min-h-13 min-w-0 flex-1 items-center justify-center px-3.5 py
         {{ signed ? t('signing.markDelivered') : t('signing.sign') }}
       </RouterLink>
       <RouterLink v-if="!signed" :to="{ name: 'office-deliver', params: { reference: sign }, query: view ? { view } : {} }" class="pressable flex min-h-11 items-center justify-center rounded-lg font-semibold text-brand-text active:bg-tap">
-        {{ t('signing.deliveredUnsigned') }}
+        {{ t('signing.markDelivered') }}
       </RouterLink>
     </div>
   </div>

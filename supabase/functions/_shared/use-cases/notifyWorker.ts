@@ -8,7 +8,7 @@
 
 import { type IsoDate, type Weekday } from '../core/ordering.ts'
 import { noticeDay } from '../core/favorites.ts'
-import { type Audience, type Channel, type ChannelOpen, channels, type CustomerAskedEvent, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, recipientsOf } from '../core/notifications.ts'
+import { type Audience, type Channel, type ChannelOpen, channels, type CustomerAskedEvent, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, orderButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 
 export interface EventSource {
@@ -159,8 +159,18 @@ const variantOf = (event: NotificationEvent, details: Record<string, unknown>): 
   if (event === 'delivery_signed' && details.outcome === 'exceptions') return 'exceptions'
   if (event === 'invoice_corrected') return details.action === 'revise_invoice' ? 'revised' : 'replaced'
   // Signed on their own device: "You signed".
-  if (event === 'signed_for_you') return typeof details.signed_for === 'object' && details.signed_for !== null && 'self' in details.signed_for && details.signed_for.self === true ? 'self' : undefined
+  if (event === 'signed_for_you') return signedFor(details).self === true ? 'self' : undefined
   return undefined
+}
+
+/** In whose name an invoice was signed, and whether the location's other people are told too. */
+const signedFor = (details: Record<string, unknown>): { self?: unknown; membership?: unknown; others?: unknown } =>
+  typeof details.signed_for === 'object' && details.signed_for !== null ? details.signed_for : {}
+
+/** Told of a signature in someone else's name, on the business's device: "Signed by". */
+function othersTold(event: NotificationEvent, details: Record<string, unknown>, recipient: Recipient): boolean {
+  const signed = signedFor(details)
+  return event === 'signed_for_you' && signed.others === true && recipient.membershipId !== undefined && recipient.membershipId !== signed.membership
 }
 
 /** The notifications an event makes: one per reader and channel, in the reader's words. */
@@ -173,6 +183,7 @@ export function notificationsOf(source: EventSource, key: string, context: Event
   return recipients.map((recipient) => {
     // Someone with no account gets the signed copy itself, not a link they could not open.
     const attached = context.signedCopy && !recipient.membershipId && recipient.channel === 'email' ? context.signedCopy : undefined
+    const said: MessageFacts = attached ? { ...facts, variant: 'attached' } : othersTold(source.event, source.details, recipient) ? { ...facts, variant: 'others' } : facts
     return {
     businessId: context.businessId,
     ...(recipient.membershipId ? { membershipId: recipient.membershipId } : {}),
@@ -182,7 +193,7 @@ export function notificationsOf(source: EventSource, key: string, context: Event
     language: recipient.language,
     orderId: source.orderId,
     payload: {
-      ...wordsFor(source.event, recipient.channel, recipient.language, attached ? { ...facts, variant: 'attached' } : facts, context.templates),
+      ...wordsFor(source.event, recipient.channel, recipient.language, said, context.templates),
       reference: context.facts.reference,
       ...(attached ? { attachment: { delivery: attached } } : link ? { link } : {}),
       ...truck,

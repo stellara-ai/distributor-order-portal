@@ -53,10 +53,23 @@ describe('signing an invoice', () => {
   })
 
   it('says on the invoice when it was on the distributor’s device', () => {
-    expect(deliveryNote('all_received', true)).toBeUndefined()
-    expect(deliveryNote('all_received', false)).toBe("Signed on distributor's device")
-    expect(deliveryNote('exceptions', false)).toBe("Received with problems. Signed on distributor's device")
-    expect(deliveryNote('signed_on_paper', false)).toBeUndefined()
+    const note = (outcome: Parameters<typeof deliveryNote>[0]['outcome'], byClient: boolean) => deliveryNote({ outcome, byClient, number: '1234' })
+    expect(note('all_received', true)).toBeUndefined()
+    expect(note('all_received', false)).toBe("Signed on distributor's device")
+    expect(note('exceptions', false)).toBe("Received with problems. Signed on distributor's device")
+    expect(note('signed_on_paper', false)).toBeUndefined()
+  })
+
+  it('names the reason picked, and never says everything arrived', () => {
+    expect(deliveryNote({ outcome: 'signed', byClient: true, number: '1234', reason: 'Left with security' })).toBe('Signed for invoice 1234 · Left with security')
+    expect(deliveryNote({ outcome: 'signed', byClient: true, number: '1234' })).toBe('Signed for invoice 1234')
+    expect(deliveryNote({ outcome: 'exceptions', byClient: true, number: '1234', unticked: true })).toBe('Received, some items not ticked')
+  })
+
+  it('passes the reason and the comment on, and takes a reason only with a plain signature', async () => {
+    await record({ ...input, outcome: 'signed', reason: 'Left with security', comment: ' Box 3 wet ' })
+    expect(saves[0]).toMatchObject({ outcome: 'signed', reason: 'Left with security', comment: 'Box 3 wet' })
+    expect(await refusal(record({ ...input, reason: 'Left with security' }))).toBe('invalid')
   })
 
   it('is kept even when its copy cannot be drawn', async () => {

@@ -19,7 +19,6 @@
     "call": "Call",
     "email": "Email",
     "deliver": "Deliver",
-    "unsigned": "No signature",
     "search": "Search",
     "filters": "Filters",
     "export": "Export",
@@ -133,7 +132,8 @@
       "invoiceNumber": "Invoice {number}",
       "invoiceVersion": "Invoice {number}, version {revision}",
       "replaces": "Replaces {number}",
-      "invoiceUnopened": "Couldn't open it. Try again."
+      "invoiceUnopened": "Couldn't open it. Try again.",
+      "signedFor": "Signed"
     },
     "back": "Back",
     "close": "Close",
@@ -670,7 +670,8 @@
     "problem": {
       "short": "Short",
       "damaged": "Damaged",
-      "refused": "Refused"
+      "refused": "Refused",
+      "unticked": "Not ticked"
     },
     "came": "{delivered} of {invoiced} came",
     "howMany": "How many came?",
@@ -690,7 +691,7 @@
     "newName": "New name at this location",
     "newEmail": "Their email (optional)",
     "badEmail": "Check the email",
-    "newEmailHint": "To tell them when it's signed in their name.",
+    "newEmailHint": "To send them the signed copy.",
     "newNameUntold": "New name, no email: not told",
     "markDelivered": "Mark delivered",
     "markLocked": "Check it before saving. It cannot be changed after.",
@@ -706,7 +707,14 @@
     "closed": "Not saved. It was signed or changed meanwhile.",
     "failed": "Not saved. Try again.",
     "by": "Signed by {name}, {time}",
-    "deliveredUnsigned": "Delivery without electronic signature"
+    "choose": "Choose who is signing",
+    "notListed": "Someone not listed",
+    "notAuthorized": "Not an authorized signer. The location's people are told.",
+    "comment": "Comment (optional)",
+    "commentSaid": "Comment: {comment}",
+    "reasonQuestion": "How was it received?",
+    "signingFor": "Signing for invoice {number}",
+    "noSignature": "No signature on screen: recorded as signed on paper."
   },
   "profile": {
     "title": "Profile",
@@ -850,7 +858,7 @@
       "clients": "Each client, its locations, and the people who order for them.",
       "roles": "Each role is what people may do. Give each person one.",
       "notices": "How the app tells people of orders. Texts and WhatsApp cost you per message.",
-      "signing": "Where customers sign for deliveries. A client may differ.",
+      "signing": "How invoices are signed. A client or location may differ.",
       "clientsSee": "What customers see and hear of their orders. A location may differ.",
       "drivers": "What drivers may do on the road."
     },
@@ -1893,5 +1901,27 @@
     "banner": "Viewing as {location} · {client}",
     "viewOnly": "View only",
     "exit": "Exit"
+  },
+  "signingSettings": {
+    "title": "Signing",
+    "question": "Before signing",
+    "questionHint": "What is asked before the signature.",
+    "presets": "Standard",
+    "ownReasons": "Own list",
+    "none": "None",
+    "reasons": "Reasons",
+    "reasonsHint": "Each counts as delivered in full, and the signed copy names it.",
+    "noReasons": "No reasons: it goes straight to the signature.",
+    "reasonPlaceholder": "New reason",
+    "addReason": "Add",
+    "removeReason": "Remove {reason}",
+    "reasonTwice": "Already on the list.",
+    "reasonsFull": "{n} at most.",
+    "checkItems": "Check the items",
+    "checkItemsHint": "Tick each line as it arrives.",
+    "problemTypes": "Short, damaged or refused",
+    "problemTypesHint": "With a reason, for a line not ticked. Off: kept as not ticked.",
+    "ownList": "Own list of reasons",
+    "ownListHint": "Off: the default list."
   }
 }

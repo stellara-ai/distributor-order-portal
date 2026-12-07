@@ -4,7 +4,7 @@ import { orderStatuses } from './orderStatus.ts'
 import * as z from 'zod'
 
 import type { InvoiceFile, OfficeRequest, PastOrder, PastOrderLine, SignedRecord } from './order.ts'
-import { outcomes, problems } from './signing.ts'
+import { lineProblemKinds, outcomes } from './signing.ts'
 
 /** The columns an order is read from, with its lines. Row-level security decides which orders. */
 export const orderColumns =
@@ -13,7 +13,7 @@ export const orderColumns =
 
 /** What was signed, for the screens that show it. */
 export const signedColumns =
-  'invoices (number, status, imported, pdf_path), deliveries (outcome, signer_name, signed_at, signature_path, signed_pdf_path, by_client, delivery_items!delivery_items_delivery_id_invoice_id_fkey (problem, delivered_quantity, reason, invoice_items (description, quantity)))'
+  'invoices (number, status, imported, pdf_path), deliveries (outcome, signer_name, signed_at, signature_path, signed_pdf_path, by_client, reason, comment, delivery_items!delivery_items_delivery_id_invoice_id_fkey (problem, delivered_quantity, reason, invoice_items (description, quantity)))'
 
 const itemRow = z.object({
   id: z.string(),
@@ -109,7 +109,9 @@ export const orderRow = z.object({
         signature_path: z.string().nullable(),
         signed_pdf_path: z.string().nullable(),
         by_client: z.boolean(),
-        delivery_items: z.array(z.object({ problem: z.enum(problems), delivered_quantity: z.number(), reason: z.string(), invoice_items: z.object({ description: z.string(), quantity: z.number() }) })),
+        reason: z.string().nullable().optional(),
+        comment: z.string().nullable().optional(),
+        delivery_items: z.array(z.object({ problem: z.enum(lineProblemKinds), delivered_quantity: z.number(), reason: z.string(), invoice_items: z.object({ description: z.string(), quantity: z.number() }) })),
       }),
     )
     .optional(),
@@ -144,6 +146,8 @@ function signedFrom(deliveries: NonNullable<z.infer<typeof orderRow>['deliveries
       signedAt: row.signed_at,
       ...(row.signature_path ? { signaturePath: row.signature_path } : {}),
       byClient: row.by_client,
+      ...(row.reason ? { reason: row.reason } : {}),
+      ...(row.comment ? { comment: row.comment } : {}),
       problems: row.delivery_items.map((item) => ({
         description: item.invoice_items.description,
         problem: item.problem,

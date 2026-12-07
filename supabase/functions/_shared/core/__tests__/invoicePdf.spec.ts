@@ -1,8 +1,8 @@
-import { PDFDocument } from '@pdfme/pdf-lib'
+import { PDFDocument, StandardFonts } from '@pdfme/pdf-lib'
 import { describe, expect, it } from 'vitest'
 
 import { defaultInvoiceOptions } from '../invoiceOptions.ts'
-import { documentDate, drawInvoice, type InvoiceDocument, type InvoiceLine, invoiceTotal, printable, tableAmount, tableQuantity } from '../invoicePdf.ts'
+import { documentDate, drawInvoice, type InvoiceDocument, type InvoiceLine, invoiceTotal, printable, tableAmount, tableQuantity, wrapped } from '../invoicePdf.ts'
 
 const line = (index: number): InvoiceLine => ({ itemCode: `C${index}`, description: `Product ${index}`, unit: 'Case', quantity: 1000, unitPrice: 100 })
 
@@ -62,6 +62,13 @@ describe('the invoice', () => {
       const options = { ...defaultInvoiceOptions, tableLines, showCopyLabels: true, colorMode: 'color' as const }
       expect(await pagesOf(invoice([line(1)], { options, delivery: { date: '2026-11-25', signerName: 'Ana', signedOnPaper: true, note: 'x' } }))).toBe(2)
     }
+  })
+
+  it('prints a comment of any length under the signature, three lines at most', async () => {
+    const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica)
+    expect(wrapped('Box three wet', font, 7, 1000, 3)).toEqual(['Box three wet'])
+    expect(wrapped('word '.repeat(400), font, 7, 200, 3)).toHaveLength(3)
+    expect(await pagesOf(invoice([line(1)], { delivery: { date: '2026-11-25', signerName: 'Ana', comment: 'Two cases came wet; driver took one back. '.repeat(7) } }))).toBe(2)
   })
 })
 

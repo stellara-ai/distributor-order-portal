@@ -1,3 +1,4 @@
+import { type SigningChoices, usualSigning } from '@core/signing'
 import { siteAddress, type SiteBrand } from '@core/brandFromSite'
 import { exportName, invoiceCsv, orderCsv, viewExportName } from '@core/invoiceExport'
 import { daysOf, type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
@@ -262,7 +263,7 @@ export function createOfficePrototypeSource(
     return undefined
   }
   // A demo client's and its locations' own settings, kept in this tab.
-  const ownSettings = { clients: new Map<string, boolean>(), seesChanges: new Map<string, boolean>(), everyone: new Map<string, boolean>(), tellSigner: new Map<string, boolean>(), allowances: new Map<string, Partial<Record<ChefEvent, boolean>>>() }
+  const ownSettings = { clients: new Map<string, boolean>(), seesChanges: new Map<string, boolean>(), everyone: new Map<string, boolean>(), tellSigner: new Map<string, boolean>(), allowances: new Map<string, Partial<Record<ChefEvent, boolean>>>(), signing: new Map<string, SigningChoices>() }
   const clientNamesOf = () => [...new Set(kitchens.map((location) => location.clientName))]
   // The demo's price lists: one, priced from the first client's catalog, used by every client.
   const firstCatalog = clientNamesOf().length > 0 ? book.catalogFor(clientNamesOf()[0] ?? '').products : []
@@ -606,9 +607,9 @@ export function createOfficePrototypeSource(
         const found = clientBook.find((entry) => entry.client.id === clientId)
         if (!found) throw new RefusedError('not_allowed')
         return {
-          defaults: { clientSigns: true, seesChanges: true, everyone: false, tellSigner: true, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true } },
-          client: { clientSigns: ownSettings.clients.get(clientId) ?? null },
-          locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, tellSigner: ownSettings.tellSigner.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) } })),
+          defaults: { clientSigns: true, seesChanges: true, everyone: false, tellSigner: true, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true }, signing: usualSigning },
+          client: { clientSigns: ownSettings.clients.get(clientId) ?? null, signing: ownSettings.signing.get(clientId) ?? {} },
+          locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, tellSigner: ownSettings.tellSigner.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) }, signing: ownSettings.signing.get(location.id) ?? {} })),
         }
       }),
     seeAsCustomer: (locationId) =>
@@ -620,6 +621,7 @@ export function createOfficePrototypeSource(
       }),
     saveClientSettings: (clientId, clientSigns) =>
       call(() => void (clientSigns === null ? ownSettings.clients.delete(clientId) : ownSettings.clients.set(clientId, clientSigns)), 300),
+    saveSigningChoices: (clientId, locationId, own) => call(() => void ownSettings.signing.set(locationId ?? clientId, own), 300),
     saveLocationSettings: (locationId, { seesChanges, everyone, tellSigner, allowances }) =>
       call(() => {
         if (seesChanges === null) ownSettings.seesChanges.delete(locationId)

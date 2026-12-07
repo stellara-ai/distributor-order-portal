@@ -62,6 +62,8 @@ export interface InvoiceDelivery {
   early?: boolean
   /** A short note, such as "Received, not checked". */
   note?: string
+  /** What the person signing added, printed under the box. */
+  comment?: string
 }
 
 export interface InvoiceDocument {
@@ -100,6 +102,7 @@ const words = {
   shipTo: 'Ship To',
   receivedBy: 'Received by',
   signedOnPaper: 'Signed on paper copy',
+  comment: 'Comment:',
   delivered: (date: string) => `Delivered ${date}`,
   total: 'Total',
   continued: 'Continued on next page',
@@ -195,6 +198,22 @@ function drawBox(page: PDFPage, x: number, y: number, width: number, height: num
 
 function drawLine(page: PDFPage, from: [number, number], to: [number, number], thickness = 0.75, color = BORDER) {
   page.drawLine({ start: { x: from[0], y: from[1] }, end: { x: to[0], y: to[1] }, thickness, color })
+}
+
+/** Lines of at most `maxWidth`, broken between words; past `most` lines, the last is cut short. */
+export function wrapped(value: string, font: PDFFont, size: number, maxWidth: number, most: number): string[] {
+  const lines: string[] = []
+  let line = ''
+  for (const word of printable(value).split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word
+    if (line && font.widthOfTextAtSize(next, size) > maxWidth) {
+      lines.push(line)
+      line = word
+    } else line = next
+  }
+  if (line) lines.push(line)
+  if (lines.length <= most) return lines
+  return [...lines.slice(0, most - 1), `${lines.slice(most - 1).join(' ')}`]
 }
 
 /** Draws it as large as fits and returns its width. */
@@ -380,6 +399,11 @@ function drawBottomRow(page: PDFPage, context: PageContext) {
     }
     drawText(page, words.delivered(documentDate(delivery.date)), x, y, fonts.regular, 8, { maxWidth })
     if (delivery.note) drawText(page, delivery.note, x, y - 11, fonts.regular, 7.5, { color: GREY, maxWidth, minSize: 6 })
+    // Under the box, beside the page number; never on a voided copy, whose reason sits there.
+    if (delivery.comment && !invoice.voided) {
+      const width = RIGHT - LEFT - 80
+      wrapped(`${words.comment} ${delivery.comment}`, fonts.regular, 7, width, 3).forEach((line, index) => drawText(page, line, LEFT, bottom - 10 - index * 8.5, fonts.regular, 7, { maxWidth: width }))
+    }
   }
   drawText(page, words.total, divider + 12, bottom + FOOTER_ROW / 2 - 5, fonts.bold, 15)
   drawText(page, formatCents(invoiceTotal(invoice.lines), locale), RIGHT - 6, bottom + FOOTER_ROW / 2 - 5, fonts.bold, 12, {

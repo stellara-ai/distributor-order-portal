@@ -11,8 +11,9 @@ import { isNotAllowed } from '@/shared/notAllowed'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import { useAssignPriceList, usePriceListsQuery } from '../../data/priceQueries'
 import { useAddressFinder } from '../../data/addressFinder'
-import { useClientSettingsQuery, useSaveClientSettings } from '../../data/clientSettingsQueries'
+import { useClientSettingsQuery, useSaveClientSettings, useSaveSigningChoices } from '../../data/clientSettingsQueries'
 import InheritedChoice from '../components/settings/InheritedChoice.vue'
+import SigningChoices from '../components/settings/SigningChoices.vue'
 import { useClientChange, useClientQuery } from '../../data/queries'
 import type { ClientChange } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
@@ -44,7 +45,10 @@ const finder = useAddressFinder()
 const own = useClientSettingsQuery(computed(() => props.clientId))
 const saveOwn = useSaveClientSettings(computed(() => props.clientId))
 const ownError = ref<string>()
-const keepOwn = (change: Parameters<typeof saveOwn.mutate>[0]) => ((ownError.value = undefined), saveOwn.mutate(change, { onError: (failure) => (ownError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.clients.notSaved')) }))
+const ownFailed = (failure: unknown) => (ownError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.clients.notSaved'))
+const keepOwn = (change: Parameters<typeof saveOwn.mutate>[0]) => ((ownError.value = undefined), saveOwn.mutate(change, { onError: ownFailed }))
+const saveSigning = useSaveSigningChoices(computed(() => props.clientId))
+const keepSigning = (own: Parameters<typeof saveSigning.mutate>[0]['own']) => ((ownError.value = undefined), saveSigning.mutate({ locationId: null, own }, { onError: ownFailed }))
 const error = ref<string>()
 const copied = ref(false)
 /** A location or person opens on its own page; back here, the one last opened is chosen, and a person just added is announced. */
@@ -115,6 +119,7 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
 
           <section v-if="own.data.value" class="ui-card mt-3 rounded-lg px-4 py-1">
             <InheritedChoice :label="t('businessSettings.own.clientSigns')" :hint="t('businessSettings.own.clientSignsHint')" :business="own.data.value.defaults.clientSigns" :value="own.data.value.client.clientSigns" :disabled="saveOwn.isPending.value" @choose="keepOwn({ clientSigns: $event })" />
+            <SigningChoices :above="own.data.value.defaults.signing" :own="own.data.value.client.signing" :disabled="saveSigning.isPending.value" @change="keepSigning" />
             <p v-if="ownError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
           </section>
 

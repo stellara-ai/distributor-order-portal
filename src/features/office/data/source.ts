@@ -9,6 +9,7 @@ import type { OrderSearch } from '@core/orderSearch'
 import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
 import type { ClientSettings, LocationAnswers } from '@core/clientSettings'
+import type { SigningChoices } from '@core/signing'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
 import type { SiteBrand } from '@core/brandFromSite'
 import type { BrandImage } from '@core/settings'
@@ -127,6 +128,8 @@ export interface OfficeSource {
   saveClientSettings(clientId: string, clientSigns: boolean | null): Promise<void>
   /** A location's own answers; null: as the business says. */
   saveLocationSettings(locationId: string, own: LocationAnswers): Promise<void>
+  /** How a client's invoices are signed, or one location's (`locationId`); what is left out is the level above's. */
+  saveSigningChoices(clientId: string, locationId: string | null, own: SigningChoices): Promise<void>
   /** Records that the office looks at a location as its people see it, and names it. Throws `not_allowed` for one not the business's. */
   seeAsCustomer(locationId: string): Promise<{ locationId: string; locationName: string; clientId: string; clientName: string }>
   /** Google's suggestions for an address being typed, in one search's session. Past the day's cap or when Google does not answer, nothing to suggest: the address is typed by hand. */

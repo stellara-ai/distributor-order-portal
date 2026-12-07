@@ -33,6 +33,8 @@ const recorded = z.object({
   signed_at: z.string(),
   signed_pdf_path: z.string().nullable(),
   by_client: z.boolean(),
+  reason: z.string().nullable(),
+  comment: z.string().nullable(),
 })
 
 export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): DeliveryStore {
@@ -83,6 +85,8 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
           photo_path: save.photoPath ?? null,
           use_early: save.useEarly,
           signed_at: save.signedAt,
+          reason: save.reason ?? null,
+          comment: save.comment || null,
           items: save.items.map((item) => ({ invoice_item_id: item.invoiceItemId, problem: item.problem, delivered_quantity: item.deliveredQuantity, reason: item.reason })),
         },
       })
@@ -92,19 +96,22 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
       const row = rowsOf(
         'the delivery',
         recorded,
-        await asServer.from('deliveries').select('business_id, location_id, invoice_id, outcome, signer_name, signature_path, signed_at, signed_pdf_path, by_client').eq('id', deliveryId).single(),
+        await asServer.from('deliveries').select('business_id, location_id, invoice_id, outcome, signer_name, signature_path, signed_at, signed_pdf_path, by_client, reason, comment').eq('id', deliveryId).single(),
       )
       if (row.signed_pdf_path) return undefined
-      const [invoice, owner, signature] = await Promise.all([
+      const [invoice, owner, signature, lines] = await Promise.all([
         asServer.from('invoices').select(invoiceColumns).eq('id', row.invoice_id).single(),
         asServer.from('businesses').select('name, address, email, phone, time_zone, branding, business_settings (invoice_options)').eq('id', row.business_id).single(),
         row.signature_path ? signatureOf(row.signature_path) : undefined,
+        row.outcome === 'exceptions' ? asServer.from('delivery_items').select('problem').eq('delivery_id', deliveryId).limit(1) : undefined,
       ])
+      const unticked = lines ? rowsOf('what was not ticked', z.array(z.object({ problem: z.string() })), lines).some(({ problem }) => problem === 'unticked') : false
       const { name, address, email, phone, time_zone: timeZone, branding, business_settings: settings } = rowsOf('the business', business, owner)
       const issuer = { name, address, email, phone, ...(branding.primary ? { primaryColor: branding.primary } : {}), ...withValue('onPrimaryColor', branding.onPrimary ?? onBrandColor(branding.primary, branding.primaryText)) }
-      const note = deliveryNote(row.outcome, row.by_client)
+      const drawn = invoiceDocument(rowsOf('the invoice', invoiceRow, invoice), issuer, settings.invoice_options)
+      const note = deliveryNote({ outcome: row.outcome, byClient: row.by_client, number: drawn.number, ...(row.reason ? { reason: row.reason } : {}), unticked })
       const document = {
-        ...invoiceDocument(rowsOf('the invoice', invoiceRow, invoice), issuer, settings.invoice_options),
+        ...drawn,
         delivery: {
           date: new Intl.DateTimeFormat('en-CA', { timeZone }).format(new Date(row.signed_at)),
           ...(row.signer_name ? { signerName: row.signer_name } : {}),
@@ -112,6 +119,7 @@ export function createDeliveryStore({ asPerson, asServer, userId, via }: { asPer
           ...(row.outcome === 'signed_on_paper' ? { signedOnPaper: true } : {}),
           ...(row.outcome === 'signed_early' ? { early: true } : {}),
           ...(note ? { note } : {}),
+          ...(row.comment ? { comment: row.comment } : {}),
         },
       }
       // One arrival and one early signature to an order, each with a name of its own.

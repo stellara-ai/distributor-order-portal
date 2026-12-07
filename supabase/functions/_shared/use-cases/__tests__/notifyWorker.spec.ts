@@ -90,6 +90,26 @@ describe('the notification worker', () => {
     expect(added[0]?.payload.body).toContain('Va adjunta la factura firmada')
   })
 
+  it('tells the location’s people of a signature taken on the business’s device, in the signer’s name', async () => {
+    store.pendingEvents = async () => [{ id: 9, event: 'signed_for_you', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { delivery: 'd1', signed_for: { membership: 'chef', others: true, name: 'Rosa' } } }]
+    store.contextOf = async () => ({
+      ...context({
+        people: [
+          { membershipId: 'chef', role: 'client', language: 'en', email: 'chef@example.com', phone: null, channels: [] },
+          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: [] },
+        ],
+      }),
+      facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-29', invoice: '33', by: 'Luis', signer: 'Rosa' },
+      signedCopy: 'd1',
+    })
+    await run()
+    const inApp = added.filter((row) => row.channel === 'in_app')
+    expect(inApp.map((row) => [row.membershipId, row.payload.title])).toEqual([
+      ['chef', 'Invoice 33 signed in your name · order 1035'],
+      ['cook', 'Invoice 33 signed by Rosa · order 1035'],
+    ])
+  })
+
   it('names the location for a customer with several, and only for them', async () => {
     store.contextOf = async () =>
       context({

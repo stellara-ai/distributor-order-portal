@@ -71,6 +71,7 @@ const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> =
   signed: { icon: 'truck', tone: 'bg-well text-ink' },
   signedWithProblems: { icon: 'alert', tone: 'bg-problem-tint text-problem' },
   signedNotChecked: { icon: 'alert', tone: 'bg-waiting-tint text-waiting' },
+  signedFor: { icon: 'truck', tone: 'bg-well text-ink' },
   deliveredOnPaper: { icon: 'truck', tone: 'bg-well text-ink' },
   delivered: { icon: 'truck', tone: 'bg-well text-ink' },
 }
@@ -95,6 +96,7 @@ function what({ action }: TimelineEntry): string {
     signed: t('order.timeline.signed'),
     signedWithProblems: t('order.timeline.signedWithProblems'),
     signedNotChecked: t('order.timeline.signedNotChecked'),
+    signedFor: t('order.timeline.signedFor'),
     deliveredOnPaper: t('order.timeline.deliveredOnPaper'),
     delivered: t('order.timeline.delivered'),
   }

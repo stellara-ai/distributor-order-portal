@@ -12,6 +12,7 @@ import * as z from 'zod'
 import type { ClientSettings, LocationAnswers } from '../core/clientSettings.ts'
 import { type ChefEvent, chefEvents } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
+import { arrivals, reasonList, type SigningChoices } from '../core/signing.ts'
 import { parsed } from './chefOrders.ts'
 
 
@@ -21,6 +22,8 @@ export interface ClientSettingsStore {
   saveClient(clientId: string, clientSigns: boolean | null): Promise<void>
   /** A location's own answers; null puts the business's back. */
   saveLocation(locationId: string, own: LocationAnswers): Promise<void>
+  /** A client's own answers on signing, or one of its locations'; all left out puts the level above's back. */
+  saveSigning(clientId: string, locationId: string | null, own: SigningChoices): Promise<void>
 }
 
 const id = z.uuid()
@@ -32,6 +35,12 @@ const locationInput = z.object({
   everyone: choice.default(null),
   tellSigner: choice.default(null),
   allowances: z.strictObject(Object.fromEntries(chefEvents.map((event) => [event, choice])) as Record<ChefEvent, typeof choice>),
+})
+
+const signingInput = z.object({
+  clientId: id,
+  locationId: id.nullable().default(null),
+  signing: z.strictObject({ arrival: z.enum(arrivals).optional(), reasons: reasonList.optional(), checkItems: z.boolean().optional() }),
 })
 
 export async function clientSettings(store: ClientSettingsStore, raw: unknown): Promise<ClientSettings> {
@@ -53,6 +62,16 @@ export async function saveLocationSettings(store: ClientSettingsStore, raw: unkn
   const input = parsed(locationInput, raw)
   await store.saveLocation(input.locationId, { seesChanges: input.seesChanges, everyone: input.everyone, tellSigner: input.tellSigner, allowances: input.allowances })
   return { locationId: input.locationId }
+}
+
+/**
+ * How a client's invoices are signed, or one location's, where it differs: the question before the
+ * signature, its own reasons, and whether items are checked. What is left out is the level above's.
+ */
+export async function saveSigningChoices(store: ClientSettingsStore, raw: unknown): Promise<{ clientId: string; locationId: string | null }> {
+  const input = parsed(signingInput, raw)
+  await store.saveSigning(input.clientId, input.locationId, input.signing)
+  return { clientId: input.clientId, locationId: input.locationId }
 }
 
 export type { ClientSettings, LocationAnswers }

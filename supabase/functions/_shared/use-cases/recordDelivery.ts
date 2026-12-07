@@ -28,6 +28,9 @@ export interface DeliverySave {
   photoPath?: string
   useEarly: boolean
   signedAt: string
+  /** One of the location's own reasons. */
+  reason?: string
+  comment?: string
   items: { invoiceItemId: string; problem: string; deliveredQuantity: number; reason: string }[]
 }
 
@@ -59,9 +62,19 @@ export function imageFrom(base64: string): Image {
   throw new RefusedError('invalid')
 }
 
-/** What the signed copy says beside the signature. Documents are in English. */
-export function deliveryNote(outcome: Outcome, byClient: boolean): string | undefined {
-  const said = { not_checked: 'Received, not checked', exceptions: 'Received with problems', signed_early: 'Invoice signed', all_received: undefined, signed_on_paper: undefined }[outcome]
+/**
+ * What the signed copy says beside the signature. Documents are in English. A reason picked
+ * claims only itself, never that everything arrived.
+ */
+export function deliveryNote({ outcome, byClient, number, reason, unticked = false }: { outcome: Outcome; byClient: boolean; number: string; reason?: string; unticked?: boolean }): string | undefined {
+  const said = {
+    not_checked: 'Received, not checked',
+    exceptions: unticked ? 'Received, some items not ticked' : 'Received with problems',
+    signed_early: 'Invoice signed',
+    signed: reason ? `Signed for invoice ${number} · ${reason}` : `Signed for invoice ${number}`,
+    all_received: undefined,
+    signed_on_paper: undefined,
+  }[outcome]
   // A signature on the business's own device is never taken for one on the client's.
   const where = byClient || outcome === 'signed_on_paper' ? undefined : "Signed on distributor's device"
   return [said, where].filter(Boolean).join('. ') || undefined

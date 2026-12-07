@@ -6,7 +6,7 @@ import type { MovedByOffice } from './deliveryMove.ts'
 import type { IsoDate } from './ordering.ts'
 import type { AddedByOffice, LineChange } from './orderChanges.ts'
 import type { OrderStatus } from './orderStatus.ts'
-import type { Outcome, Problem } from './signing.ts'
+import type { LineProblemKind, Outcome } from './signing.ts'
 
 // The order as both the chef's screens and the office's screens read it.
 
@@ -126,6 +126,10 @@ export interface SignedRecord {
   signaturePath?: string
   /** On the client's own device; otherwise on the business's, handed over. */
   byClient: boolean
-  /** The lines that did not arrive whole. */
-  problems: { description: string; problem: Problem; delivered: Thousandths; invoiced: Thousandths; reason: string }[]
+  /** The location's own reason picked, signing. */
+  reason?: string
+  /** What the person signing added. */
+  comment?: string
+  /** The lines that did not arrive whole, or were left unticked. */
+  problems: { description: string; problem: LineProblemKind; delivered: Thousandths; invoiced: Thousandths; reason: string }[]
 }

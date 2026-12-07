@@ -19,7 +19,6 @@
     "call": "Llamar",
     "email": "Correo",
     "deliver": "Entregar",
-    "unsigned": "Sin firma",
     "search": "Buscar",
     "filters": "Filtros",
     "export": "Exportar",
@@ -133,7 +132,8 @@
       "invoiceNumber": "Factura {number}",
       "invoiceVersion": "Factura {number}, versión {revision}",
       "replaces": "Reemplaza la {number}",
-      "invoiceUnopened": "No se abrió. Inténtelo de nuevo."
+      "invoiceUnopened": "No se abrió. Inténtelo de nuevo.",
+      "signedFor": "Firmada"
     },
     "back": "Atrás",
     "close": "Cerrar",
@@ -670,7 +670,8 @@
     "problem": {
       "short": "Faltó",
       "damaged": "Dañado",
-      "refused": "Rechazado"
+      "refused": "Rechazado",
+      "unticked": "No marcado"
     },
     "came": "Llegaron {delivered} de {invoiced}",
     "howMany": "¿Cuántos llegaron?",
@@ -690,7 +691,7 @@
     "newName": "Nombre nuevo en este lugar",
     "newEmail": "Su correo (opcional)",
     "badEmail": "Revise el correo",
-    "newEmailHint": "Para avisarle cuando se firme a su nombre.",
+    "newEmailHint": "Para enviarle la copia firmada.",
     "newNameUntold": "Nombre nuevo, sin correo: sin aviso",
     "markDelivered": "Marcar entregado",
     "markLocked": "Revise antes de guardar. Después no se puede cambiar.",
@@ -706,7 +707,14 @@
     "closed": "No se guardó. Ya se firmó o cambió.",
     "failed": "No se guardó. Inténtelo de nuevo.",
     "by": "Firmó {name}, {time}",
-    "deliveredUnsigned": "Entrega sin firma electrónica"
+    "choose": "Elija quién firma",
+    "notListed": "Otra persona",
+    "notAuthorized": "No está autorizada a firmar. Se avisa a la gente del local.",
+    "comment": "Comentario (opcional)",
+    "commentSaid": "Comentario: {comment}",
+    "reasonQuestion": "¿Cómo se recibió?",
+    "signingFor": "Firma de la factura {number}",
+    "noSignature": "Sin firma en pantalla: queda como firmada en papel."
   },
   "profile": {
     "title": "Perfil",
@@ -850,7 +858,7 @@
       "clients": "Cada cliente, sus locales y las personas que piden por ellos.",
       "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
       "notices": "Cómo la app avisa de los pedidos. Textos y WhatsApp se pagan por mensaje.",
-      "signing": "Dónde firman los clientes las entregas. Un cliente puede ser distinto.",
+      "signing": "Cómo se firman las facturas. Un cliente o local puede ser distinto.",
       "clientsSee": "Lo que ven y reciben los clientes de sus pedidos. Un local puede ser distinto.",
       "drivers": "Lo que pueden hacer los choferes en la ruta."
     },
@@ -1893,5 +1901,27 @@
     "banner": "Viendo como {location} · {client}",
     "viewOnly": "Solo ver",
     "exit": "Salir"
+  },
+  "signingSettings": {
+    "title": "Firma",
+    "question": "Antes de firmar",
+    "questionHint": "Lo que se pregunta antes de la firma.",
+    "presets": "Estándar",
+    "ownReasons": "Propia",
+    "none": "Ninguna",
+    "reasons": "Motivos",
+    "reasonsHint": "Cada uno cuenta como entregado completo, y la copia firmada lo dice.",
+    "noReasons": "Sin motivos: pasa directo a la firma.",
+    "reasonPlaceholder": "Motivo nuevo",
+    "addReason": "Agregar",
+    "removeReason": "Quitar {reason}",
+    "reasonTwice": "Ya está en la lista.",
+    "reasonsFull": "{n} como máximo.",
+    "checkItems": "Revisar productos",
+    "checkItemsHint": "Marcar cada producto al llegar.",
+    "problemTypes": "Faltó, dañado o rechazado",
+    "problemTypesHint": "Con un motivo, para lo no marcado. Apagado: queda como no marcado.",
+    "ownList": "Lista propia de motivos",
+    "ownListHint": "Apagado: la lista por defecto."
   }
 }

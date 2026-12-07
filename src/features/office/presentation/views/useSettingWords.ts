@@ -1,6 +1,9 @@
 import { useI18n } from 'vue-i18n'
 
 import { type SectionId, type SettingKey, switchableChannels } from '@core/settings'
+import { arrivals, usualSigning } from '@core/signing'
+
+import { useArrivalWords } from '../components/settings/signingWords'
 
 /**
  * How settings read to a person: each section's name and line about it, each setting's name, a
@@ -8,6 +11,7 @@ import { type SectionId, type SettingKey, switchableChannels } from '@core/setti
  */
 export function useSettingWords() {
   const { t, locale } = useI18n()
+  const arrivalWord = useArrivalWords()
 
   const sections: Record<SectionId, () => string> = {
     business: () => t('businessSettings.sections.business'),
@@ -60,6 +64,10 @@ export function useSettingWords() {
     'channels.whatsapp': () => t('businessSettings.notices.whatsapp'),
     'notices.tellSigner': () => t('businessSettings.notices.tellSigner'),
     'signing.clientSigns': () => t('businessSettings.own.clientSigns'),
+    'signing.arrival': () => t('signingSettings.question'),
+    'signing.reasons': () => t('signingSettings.reasons'),
+    'signing.checkItems': () => t('signingSettings.checkItems'),
+    'signing.problemTypes': () => t('signingSettings.problemTypes'),
     'history.clientSeesChanges': () => t('businessSettings.own.seesChanges'),
     'notices.everyoneAtLocation': () => t('businessSettings.switches.everyone'),
     'notices.allowances': () => t('businessSettings.own.notifications'),
@@ -71,6 +79,9 @@ export function useSettingWords() {
     void_and_replace: () => t('businessSettings.invoices.voidReplace'),
     revise: () => t('businessSettings.invoices.revise'),
     ask: () => t('businessSettings.invoices.ask'),
+    presets: () => arrivalWord('presets'),
+    reasons: () => arrivalWord('reasons'),
+    none: () => arrivalWord('none'),
   }
 
   const weekday = (day: number) => new Intl.DateTimeFormat(locale.value, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 10, 22 + day)))
@@ -114,7 +125,7 @@ export function useSettingWords() {
       const on = switchableChannels.filter((channel) => get(`channels.${channel}`) === true).map((channel) => settings[`channels.${channel}`]?.() ?? channel)
       return on.length === 0 ? t('businessSettings.notices.off') : on.join(', ')
     }
-    if (id === 'signing') return get('signing.clientSigns') === false ? t('businessSettings.off') : t('businessSettings.on')
+    if (id === 'signing') return arrivalWord(arrivals.find((arrival) => arrival === get('signing.arrival')) ?? usualSigning.arrival)
     if (id === 'drivers') return get('drivers.mayInvoice') === false ? t('businessSettings.off') : t('businessSettings.on')
     if (id === 'printers') {
       const auto = get('printers.automatic') ? t('businessSettings.summary.autoOn') : t('businessSettings.summary.autoOff')

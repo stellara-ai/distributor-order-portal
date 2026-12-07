@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
-import { type ClientSettingsStore, clientSettings, saveClientSettings, saveLocationSettings } from '../clientSettings.ts'
+import { type ClientSettingsStore, clientSettings, saveClientSettings, saveLocationSettings, saveSigningChoices } from '../clientSettings.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const location = '3f1d2c4e-1111-4c51-9b8b-1f0e8f8f2a11'
@@ -13,6 +13,7 @@ function store(overrides: Partial<ClientSettingsStore> = {}): ClientSettingsStor
     settings: vi.fn(async () => undefined),
     saveClient: vi.fn(async () => undefined),
     saveLocation: vi.fn(async () => undefined),
+    saveSigning: vi.fn(async () => undefined),
     ...overrides,
   }
 }
@@ -34,6 +35,16 @@ describe('a client’s own settings', () => {
     expect(settings.saveLocation).toHaveBeenLastCalledWith(location, { seesChanges: null, everyone: true, tellSigner: false, allowances: none })
     expect(await saveLocationSettings(settings, { locationId: location, seesChanges: null, allowances: { ...none, order_new: true } }).catch(refusal)).toBe('invalid')
     expect(await saveLocationSettings(settings, { locationId: location, seesChanges: null, allowances: { order_delivered: true } }).catch(refusal)).toBe('invalid')
+  })
+
+  it('sets how a client or one location signs, leaving out what follows the level above', async () => {
+    const settings = store()
+    await saveSigningChoices(settings, { clientId: client, signing: { arrival: 'reasons', reasons: [' Left with security '] } })
+    expect(settings.saveSigning).toHaveBeenLastCalledWith(client, null, { arrival: 'reasons', reasons: ['Left with security'] })
+    await saveSigningChoices(settings, { clientId: client, locationId: location, signing: {} })
+    expect(settings.saveSigning).toHaveBeenLastCalledWith(client, location, {})
+    expect(await saveSigningChoices(settings, { clientId: client, signing: { problemTypes: false } }).catch(refusal)).toBe('invalid')
+    expect(await saveSigningChoices(settings, { clientId: client, signing: { reasons: ['A', 'a'] } }).catch(refusal)).toBe('invalid')
   })
 
   it('refuses a client not the business’s', async () => {

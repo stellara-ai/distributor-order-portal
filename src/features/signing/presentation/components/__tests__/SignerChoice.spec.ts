@@ -12,31 +12,48 @@ const signers = [
   { id: 'c2', name: 'Luis Ortega' },
 ]
 
-function handedOver(contactId: string | undefined, name = '', email = '') {
-  return mount(SignerChoice, { props: { self: undefined, signers, contactId, name, email }, global: { plugins: [i18n] } })
+function handedOver({ contactId, typing = false, name = '', email = '', listed = signers }: { contactId?: string; typing?: boolean; name?: string; email?: string; listed?: typeof signers } = {}) {
+  return mount(SignerChoice, { props: { self: undefined, signers: listed, contactId, typing, name, email }, global: { plugins: [i18n] } })
 }
 
-describe('who signs on the business\'s phone', () => {
-  it('clears and closes "Someone else" when a listed person is chosen', async () => {
-    const wrapper = handedOver(undefined, 'Typed name')
-    await wrapper.findAll('button')[0]?.trigger('click')
+describe('who signs on the business’s phone', () => {
+  it('is picked from a list: nobody at first, the location’s signers, then someone not listed', () => {
+    const options = handedOver().findAll('option')
+    expect(options.map((option) => option.text())).toEqual(['Choose who is signing', 'Grace Kim', 'Luis Ortega', 'Someone not listed'])
+    expect(options[0]?.attributes('disabled')).toBeDefined()
+  })
+
+  it('picks someone listed, and clears a name typed before', async () => {
+    const wrapper = handedOver({ name: 'Typed name' })
+    await wrapper.find('select').setValue('c1')
     expect(wrapper.emitted('contact')).toEqual([['c1']])
+    expect(wrapper.emitted('typing')).toEqual([[false]])
     expect(wrapper.emitted('name')).toEqual([['']])
   })
 
-  it('keeps "Someone else" closed while someone listed is chosen, and opens it when they are tapped again', async () => {
-    const chosen = handedOver('c1')
-    expect(chosen.find('input').attributes('disabled')).toBeDefined()
-    await chosen.findAll('button')[0]?.trigger('click')
-    expect(chosen.emitted('contact')).toEqual([[undefined]])
-    expect(chosen.emitted('name')).toBeUndefined()
-    expect(handedOver(undefined).find('input').attributes('disabled')).toBeUndefined()
+  it('opens the name, the email and the warning for someone not listed', async () => {
+    const wrapper = handedOver()
+    expect(wrapper.find('input').exists()).toBe(false)
+    await wrapper.find('select').setValue('other')
+    expect(wrapper.emitted('typing')).toEqual([[true]])
+    const typing = handedOver({ typing: true, name: 'Rosa Diaz', email: 'rosa@' })
+    expect(typing.find('input[type=email]').exists()).toBe(true)
+    expect(typing.text()).toContain('Not an authorized signer')
+    expect(typing.find('[role=alert]').exists()).toBe(true)
+    expect(handedOver({ typing: true, name: 'Rosa Diaz', email: 'rosa@example.com' }).find('[role=alert]').exists()).toBe(false)
   })
 
-  it('asks a new name for an email, never someone listed, and says when it cannot be right', () => {
-    expect(handedOver(undefined, 'Grace Kim').find('input[type=email]').exists()).toBe(false)
-    expect(handedOver(undefined, 'Rosa Diaz').find('input[type=email]').exists()).toBe(true)
-    expect(handedOver(undefined, 'Rosa Diaz', 'rosa@').find('[role=alert]').exists()).toBe(true)
-    expect(handedOver(undefined, 'Rosa Diaz', 'rosa@example.com').find('[role=alert]').exists()).toBe(false)
+  it('asks for the name straight away when the location lists nobody', () => {
+    const wrapper = handedOver({ listed: [] })
+    expect(wrapper.find('select').exists()).toBe(false)
+    expect(wrapper.find('input[type=text]').exists()).toBe(true)
+  })
+})
+
+describe('who signs on the customer’s own device', () => {
+  it('is the person signed in, or someone else allowed there; never a name typed', () => {
+    const wrapper = mount(SignerChoice, { props: { self: 'Ana Ruiz', signers, contactId: undefined, typing: false, name: '', email: '' }, global: { plugins: [i18n] } })
+    expect(wrapper.findAll('option').map((option) => option.text())).toEqual(['Ana Ruiz', 'Grace Kim', 'Luis Ortega'])
+    expect(wrapper.find('input').exists()).toBe(false)
   })
 })

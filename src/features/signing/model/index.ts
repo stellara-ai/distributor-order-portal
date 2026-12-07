@@ -1,7 +1,7 @@
 import type { Thousandths, Cents } from '@core/money'
 import type { InvoiceFile } from '@core/order'
 import type { IsoDate } from '@core/ordering'
-import type { MaySign, Outcome, LineProblem } from '@core/signing'
+import type { LineProblem, MaySign, Outcome, SigningRules } from '@core/signing'
 
 import type { LocalizedText } from '@/shared/orderTypes'
 
@@ -35,6 +35,8 @@ export interface SignableInvoice {
   may: MaySign
   /** Signed before it was delivered: what arrived can be recorded under it. */
   early?: { signerName: string; signedAt: string }
+  /** How this location signs: what is asked first, and how items are checked. */
+  rules: SigningRules
 }
 
 export interface DeliveryRecord {
@@ -52,6 +54,10 @@ export interface DeliveryRecord {
   photo?: string
   useEarly: boolean
   signedAt: string
+  /** One of the location's own reasons. */
+  reason?: string
+  /** Anything else to say; printed on the signed copy. */
+  comment?: string
   items: LineProblem[]
 }
 

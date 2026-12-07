@@ -16,6 +16,7 @@ import { fonts, shapes } from './brandStyle.ts'
 import { deliverySetting } from './deliverySetting.ts'
 import { neutralTones } from './neutrals.ts'
 import { requiredPhone } from './phone.ts'
+import { arrivals, reasonList, usualSigning } from './signing.ts'
 import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
 import { type Channel, chefEvents } from './notifications.ts'
 
@@ -139,6 +140,12 @@ const specs = {
 
   // Set on the business, changed for one client or one location where it differs (their pages, next).
   'signing.clientSigns': { section: 'signing', schema: z.boolean(), default: true, levels: ['business', 'client'], editors: office },
+  // The question before the signature, the business's own reasons, and checking the items: a client or a location may answer for itself.
+  'signing.arrival': { section: 'signing', schema: z.enum(arrivals), default: usualSigning.arrival, levels: ['business', 'client', 'location'], editors: office },
+  'signing.reasons': { section: 'signing', schema: reasonList, default: usualSigning.reasons, levels: ['business', 'client', 'location'], editors: office },
+  'signing.checkItems': { section: 'signing', schema: z.boolean(), default: usualSigning.checkItems, levels: ['business', 'client', 'location'], editors: office },
+  // A line not ticked says short, damaged or refused, and why; else it is kept as not ticked.
+  'signing.problemTypes': { section: 'signing', schema: z.boolean(), default: usualSigning.problemTypes, levels: business, editors: office },
   'history.clientSeesChanges': { section: 'clientsSee', schema: z.boolean(), default: true, levels: ['business', 'location'], editors: office },
   // Every person at a location is told of its orders, not only the one who placed each.
   'notices.everyoneAtLocation': { section: 'clientsSee', schema: z.boolean(), default: false, levels: ['business', 'location'], editors: office },

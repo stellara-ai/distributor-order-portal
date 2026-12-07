@@ -79,10 +79,8 @@ export function useOrderBar(
     return [
       slot('print', { icon: 'printer', word: t('barWords.print'), label: number ? t('office.invoice.printNumber', { number }) : t('office.invoice.print') }),
       slot('sign', { icon: 'signature', word: t('barWords.sign'), label: t('signing.sign'), to: { name: 'office-sign', params: { reference: item.reference }, query: kept } }),
-      // Signed already: it is only marked delivered, under that signature.
-      signatureAhead(item)
-        ? slot('unsigned', { icon: 'check', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: deliver })
-        : slot('unsigned', { icon: 'check', word: t('barWords.unsigned'), label: t('signing.deliveredUnsigned'), to: deliver }),
+      // Delivered with no signature on screen: under the one given before, or as signed on paper. One word in every case (owner, 2026-12-06).
+      slot('unsigned', { icon: 'truck', word: t('barWords.deliver'), label: t('signing.markDelivered'), to: deliver }),
       // Whoever sent it, on any order, while there is a way to reach them (owner, 2026-12-04).
       slot('call', { icon: 'phone', word: t('barWords.call'), label: t('office.contact.call'), ...(reach.phone ? { href: `tel:${reach.phone.value}` } : {}) }),
       slot('email', { icon: 'mail', word: t('barWords.email'), label: t('office.contact.email'), ...(reach.email ? { href: `mailto:${reach.email.value}` } : {}) }),

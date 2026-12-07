@@ -98,15 +98,17 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
   }
 
   /**
-   * The one person an invoice was signed for, in their name, by someone else's hand or device: a
-   * customer's user, or a contact by their email, in the invoice's language. And whose device it was.
+   * The person an invoice was signed for, in their name, by someone else's hand or device: a
+   * customer's user, or a contact by their email, in the invoice's language. Signed on the
+   * business's device, the location's people too. And whose device it was.
    */
-  async function signerOf(order: z.infer<typeof orderRow>, details: Record<string, unknown>, actor: string | null) {
-    const signedFor = z.object({ membership: z.string().optional(), contact: z.string().optional() }).catch({}).parse(details.signed_for)
-    const [people, contacts, invoices, holders] = await Promise.all([
+  async function signerOf(order: z.infer<typeof orderRow>, location: z.infer<typeof locationRow>, details: Record<string, unknown>, actor: string | null) {
+    const signedFor = z.object({ membership: z.string().optional(), contact: z.string().optional(), others: z.boolean().optional(), name: z.string().optional() }).catch({}).parse(details.signed_for)
+    const [named, others, contacts, invoices, holders] = await Promise.all([
       signedFor.membership
         ? read('the signer', memberRows, asServer.from('memberships').select(memberColumns).eq('business_id', order.business_id).eq('id', signedFor.membership).not('client_id', 'is', null).is('removed_at', null))
         : [],
+      signedFor.others ? customersTold(order, location, true) : [],
       signedFor.contact
         ? read('the signer’s email', z.array(z.object({ email: z.string().nullable() })), asServer.from('location_contacts').select('email').eq('business_id', order.business_id).eq('id', signedFor.contact))
         : [],
@@ -115,9 +117,10 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     ])
     const email = contacts[0]?.email?.trim()
     return {
-      people,
+      people: [...named, ...others.filter((person) => !named.some((signer) => signer.id === person.id))],
       addresses: email ? [{ channel: 'email' as const, address: email, language: invoices[0]?.language ?? 'en' }] : [],
       by: holders[0]?.name,
+      signer: signedFor.name,
     }
   }
 
@@ -183,7 +186,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const driver = isDriverEvent(source.event)
       const members = asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('removed_at', null)
       // Signed in someone's name: only that person hears of it.
-      const signedFor = source.event === 'signed_for_you' ? await signerOf(order, source.details, source.actorMembershipId) : undefined
+      const signedFor = source.event === 'signed_for_you' ? await signerOf(order, location, source.details, source.actorMembershipId) : undefined
       const people = signedFor
         ? signedFor.people
         : chef
@@ -233,6 +236,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           ...(typeof source.details.reason === 'string' && source.details.reason ? { reason: source.details.reason } : {}),
           ...(typeof source.details.replaces === 'string' && source.details.replaces ? { replaces: source.details.replaces } : {}),
           ...(signedFor?.by ? { by: signedFor.by } : {}),
+          ...(signedFor?.signer ? { signer: signedFor.signer } : {}),
           ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}), ...(source.event === 'driver_order_changed' && driving.changes ? { changes: driving.changes } : {}) } : {}),
         },
         templates,
