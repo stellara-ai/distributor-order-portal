@@ -12,6 +12,7 @@ import { useFormat } from '@/shared/format'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import type { ClientOwed, OwedInvoiceLine, PaymentMethod } from '../../model/payments'
 import { useMethodWords } from './methodWords'
+import StatementChoice from './statements/StatementChoice.vue'
 
 /**
  * Recording money a client paid (payments-spec.md, section 9): the amount, the day it came, how it was
@@ -26,8 +27,14 @@ const props = defineProps<{
   today: IsoDate
   busy: boolean
   error?: string
+  /** The client's sent statements to choose from, latest first; none when the payment's is already known. */
+  statements?: { id: string; number: number; asOf: string }[]
+  statementId?: string
+  /** The chosen statement's invoices, ticked where still owed. */
+  statementInvoices?: string[]
 }>()
 const emit = defineEmits<{
+  statement: [statementId: string | undefined]
   save: [payment: { amountCents: number; receivedOn: IsoDate; method: PaymentMethod; reference?: string; invoiceIds: string[] }]
 }>()
 const { t } = useI18n()
@@ -67,6 +74,20 @@ function tickListed(listed: OwedInvoiceLine[]) {
   tickAll.value = false
 }
 watch(invoices, tickListed)
+// Choosing a statement ticks its invoices; choosing none ticks every owed invoice, oldest first.
+watch(
+  () => [props.statementId, props.statementInvoices] as const,
+  ([chosen, ids]) => {
+    if (!props.statements?.length) return
+    if (chosen === undefined) {
+      tickAll.value = true
+      tickListed(invoices.value)
+    } else if (ids) {
+      tickAll.value = false
+      ticked.value = [...ids]
+    }
+  },
+)
 watch(
   () => props.owed?.methods,
   (methods) => {
@@ -118,6 +139,7 @@ const shownError = computed(() => (missing.value ? t('office.payment.amountNeede
   <SheetDialog ref="sheet" :title="t('office.payment.recordTitle')">
     <form class="px-4 pt-1 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5" novalidate @submit.prevent="save">
       <p class="text-muted [overflow-wrap:anywhere]">{{ clientName }}</p>
+      <StatementChoice v-if="statements && statements.length > 0" :statements="statements" :chosen="statementId" @choose="emit('statement', $event)" />
       <p v-if="owed && owed.creditCents > 0" class="mt-1 text-sm">{{ t('office.payment.creditOnFile', { amount: format.money(owed.creditCents) }) }}</p>
 
       <div class="mt-3 grid grid-cols-2 gap-3" data-vaul-no-drag>

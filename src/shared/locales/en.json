@@ -630,6 +630,8 @@
       "method": "Method",
       "checkNumber": "Check number",
       "reference": "Reference",
+      "statement": "Statement it pays",
+      "noStatement": "None",
       "invoices": "Invoices it pays",
       "nothingOwed": "Nothing owed. It all becomes credit.",
       "paysAll": "Paid in full",

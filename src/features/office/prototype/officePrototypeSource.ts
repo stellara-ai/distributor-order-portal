@@ -134,10 +134,9 @@ export function createOfficePrototypeSource(
   const payments = createPrototypePayments(today, () => book.allOrders().flatMap((order) => demoInvoiceOf(order) ?? []), termsOfName)
   /** The ledger's name for a client: screens that read clients give its id, the order screens its name. */
   const ledgerKey = (clientId: string) => clientBook.find((entry) => entry.client.id === clientId)?.client.name ?? clientId
-  const statements = createPrototypeStatements(today, payments, (clientName) => {
-    const id = clientBook.find((entry) => entry.client.name === clientName)?.client.id
-    return (id ? billingContacts.get(id) ?? [] : []).filter((contact) => contact.receivesStatements).map((contact) => contact.email)
-  })
+  const statements = createPrototypeStatements(today, payments, (clientId) =>
+    (billingContacts.get(clientId) ?? []).filter((contact) => contact.receivesStatements).map((contact) => contact.email),
+  )
 
   function withLocation(order: PastOrder): OfficeOrder {
     const location = locations.get(order.locationId)
@@ -732,10 +731,10 @@ export function createOfficePrototypeSource(
         )
         return { clients: rows, totals: agingTotals(rows) }
       }),
-    listStatements: (filter) => call(() => statements.list(filter.clientId ? { ...filter, clientId: ledgerKey(filter.clientId) } : filter)),
+    listStatements: (filter) => call(() => statements.list(filter)),
     getStatement: (statementId) => call(() => statements.get(statementId)),
     prepareStatement: ({ clientId, replaces, requestId }) =>
-      call(() => statements.prepare({ clientId: ledgerKey(clientId), clientName: ledgerKey(clientId), requestId, ...(replaces ? { replaces } : {}) }), 700),
+      call(() => statements.prepare({ clientId, clientName: ledgerKey(clientId), requestId, ...(replaces ? { replaces } : {}) }), 700),
     sendStatement: ({ statementId, to }) => call(() => statements.send(statementId, to), 700),
     cancelStatement: (statementId, reason) => call(() => statements.cancel(statementId, reason), 400),
     recordPayment: (payment) => call(() => payments.recordPayment({ ...payment, clientId: ledgerKey(payment.clientId) }), 500),

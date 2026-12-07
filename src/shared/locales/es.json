@@ -630,6 +630,8 @@
       "method": "Forma",
       "checkNumber": "Número de cheque",
       "reference": "Referencia",
+      "statement": "Estado de cuenta que paga",
+      "noStatement": "Ninguno",
       "invoices": "Facturas que paga",
       "nothingOwed": "No debe nada. Todo queda a favor.",
       "paysAll": "Pagada completa",

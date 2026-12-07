@@ -649,6 +649,7 @@ export function useStatementQuery(statementId: Ref<string>) {
   return useQuery({
     queryKey: computed(() => [root, source.key, 'statement', statementId.value]),
     queryFn: () => source.getStatement(statementId.value),
+    enabled: computed(() => statementId.value !== ''),
     refetchInterval: (query) => {
       const statement = query.state.data
       const working = statement !== undefined && statement.status !== 'canceled' && (!statement.ready || statement.sends.some((send) => send.status === 'waiting' || send.status === 'sending'))

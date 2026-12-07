@@ -77,7 +77,8 @@ export function createPrototypeStatements(
     if (draft) draft.status = 'canceled'
     const sameDay = statements.find((statement) => statement.clientId === clientId && statement.asOf === today && statement.status !== 'canceled')
     if (sameDay) return { statementId: sameDay.id, number: sameDay.number, ready: true }
-    const { invoices, creditCents } = ledger.owed(clientId)
+    // The demo's ledger knows a client by its name.
+    const { invoices, creditCents } = ledger.owed(clientName)
     if (invoices.length === 0) return { statementId: null }
     number += 1
     const statement: DemoStatement = {

@@ -133,7 +133,7 @@ async function picked(client: PickableClient) {
     return
   }
   picker.value?.close()
-  recording.start(client.id, client.name)
+  recording.start(client.id, client.name, undefined, true)
   paySheet.value?.open('all')
 }
 async function savePayment(payment: Parameters<typeof recording.save>[0]) {
@@ -199,6 +199,10 @@ function pick(key: string) {
       ref="paySheet"
       :client-name="recording.client.value?.name ?? ''"
       :owed="recording.owed.value"
+      :statements="recording.statements.value"
+      :statement-id="recording.statementId.value"
+      :statement-invoices="recording.statementInvoices.value"
+      @statement="recording.choose"
       :loading="recording.loading.value"
       :today="session.data.value.today"
       :busy="recording.busy.value"
