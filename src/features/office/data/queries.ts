@@ -46,6 +46,22 @@ export function useOfficeOrdersQuery() {
  * One search of the business's orders, page by page: the next page loads as the list is scrolled.
  * Read again when the search or the day changes; the pages already shown stay until the new ones come.
  */
+/**
+ * The orders a typed number names exactly, as an order number or an invoice number (a voided one's
+ * too): each search's first page, the references once each.
+ */
+export function useOrdersByNumber() {
+  const source = useOfficeSource()
+  return useMutation({
+    mutationFn: async ({ searches, today }: { searches: OrderSearch[]; today: IsoDate }) => {
+      const found = await Promise.all(searches.map((search) => source.searchOrders(search, today, 0)))
+      return [...new Set(found.flatMap((page) => page.orders.map((order) => order.reference)))]
+    },
+    retry: 0,
+    onError: (error) => console.error('Finding the order failed', error),
+  })
+}
+
 export function useOrderSearch(search: () => OrderSearch, today: () => IsoDate | undefined) {
   const source = useOfficeSource()
   return useInfiniteQuery(() => ({

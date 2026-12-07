@@ -18,6 +18,7 @@ import { useActionReasons } from './useActionReasons'
 import type { useOffice } from './useOffice'
 import { useOrderBar } from './useOrderBar'
 import type { useOrderTools } from './useOrderTools'
+import ActionSearch from './ActionSearch.vue'
 
 /**
  * The open order's tools in a phone's bottom toolbar, the same on its own page and in the queue:
@@ -86,7 +87,9 @@ async function cancelIt(pick: ReasonPick) {
 </script>
 
 <template>
-  <BarTools :lead="lead" :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" :detail="detail" @use="pick" />
+  <BarTools :lead="lead" :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" :detail="detail" @use="pick">
+    <template #search="{ close }"><ActionSearch @done="close" /></template>
+  </BarTools>
   <InvoicePrinting v-if="invoice" :key="order.reference" ref="printer" :reference="order.reference" :number="invoice.number" :url="invoice.url" />
   <RecordPaymentSheet
     v-if="order.payment && office.today.value"

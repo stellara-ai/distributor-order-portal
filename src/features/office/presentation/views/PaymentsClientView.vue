@@ -10,6 +10,7 @@ import ClientAccount from './ClientAccount.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import { usePrepareFor } from './usePrepareFor'
 import { useRecordPayment } from './useRecordPayment'
+import ActionSearch from './ActionSearch.vue'
 
 /**
  * One client's money, a page of its own under Payments (owner, 2026-12-07): what a client row of Owed
@@ -43,7 +44,9 @@ async function savePayment(payment: Parameters<typeof recording.save>[0]) {
 <template>
   <OfficeLayout :title="title" toolbar :back="{ name: 'office-payments', query: { view: 'owed', open: clientId } }">
     <template #actions>
-      <BarTools :lead="lead" :tools="tools" :title="title" @use="use" />
+      <BarTools :lead="lead" :tools="tools" :title="title" @use="use">
+        <template #search="{ close }"><ActionSearch @done="close" /></template>
+      </BarTools>
     </template>
     <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
       <p v-if="preparing.working.value && !preparing.target.value" class="mb-3 text-sm text-muted" role="status">{{ t('office.statement.preparing') }}</p>

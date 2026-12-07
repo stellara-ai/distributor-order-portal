@@ -942,6 +942,12 @@
       "memoLineNoUnit": "{quantity} × {name} ({reason})",
       "noteSaid": "Note: {note}",
       "another": "Credit more"
+    },
+    "actionSearch": {
+      "label": "Find an order",
+      "placeholder": "Order or invoice number",
+      "go": "Find",
+      "failed": "Couldn't search. Try again."
     }
   },
   "prototype": {

@@ -174,6 +174,8 @@ function choose(tool: BarTool) {
         </div>
       </template>
       <div class="px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+        <!-- A screen's own search, above its tools (the office's: an order or invoice number). -->
+        <slot name="search" :close="() => sheet?.close()" />
         <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-x-1 gap-y-6">
           <li v-for="tool in hub.open" :key="tool.key">
             <RouterLink v-if="tool.to && !tool.state" :to="tool.to" :class="[tile, usable]" :aria-label="tool.label" @click="choose(tool)">

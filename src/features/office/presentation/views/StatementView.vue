@@ -22,6 +22,7 @@ import { stageOf } from '../components/statements/statementWords'
 import OfficeLayout from './OfficeLayout.vue'
 import { usePrepareStatement } from './usePrepareStatement'
 import { useRecordPayment } from './useRecordPayment'
+import ActionSearch from './ActionSearch.vue'
 
 /**
  * One statement on a page of its own (payments-spec.md, sections 8 and 10). Send leads, in its place:
@@ -171,7 +172,9 @@ function pick(key: string) {
 <template>
   <OfficeLayout :title="title" toolbar :back="back">
     <template #actions>
-      <BarTools :lead="lead" :tools="tools" :title="title" :detail="statement?.clientName" @use="pick" />
+      <BarTools :lead="lead" :tools="tools" :title="title" :detail="statement?.clientName" @use="pick">
+        <template #search="{ close }"><ActionSearch @done="close" /></template>
+      </BarTools>
     </template>
     <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
       <p v-if="preparing.said.value" class="mb-3 rounded-lg bg-problem-tint px-3 py-2 font-semibold text-problem" role="alert">{{ preparing.said.value }}</p>

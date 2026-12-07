@@ -942,6 +942,12 @@
       "memoLineNoUnit": "{quantity} × {name} ({reason})",
       "noteSaid": "Nota: {note}",
       "another": "Acreditar más"
+    },
+    "actionSearch": {
+      "label": "Buscar un pedido",
+      "placeholder": "Número de pedido o factura",
+      "go": "Buscar",
+      "failed": "No se pudo buscar. Intente de nuevo."
     }
   },
   "prototype": {

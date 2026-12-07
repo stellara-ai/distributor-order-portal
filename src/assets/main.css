@@ -1531,6 +1531,9 @@ dialog[open].ui-menu-dropdown {
   --action-off-ink: rgb(255 255 255 / 0.38);
   --danger-fill: color-mix(in oklab, #e5484d 30%, transparent);
   --danger-ink: #ffb3b0;
+  /* A field in it (the office's search): a glass well, not a white box. */
+  --field-fill: rgb(255 255 255 / 0.1);
+  --field-line: rgb(255 255 255 / 0.18);
   color: var(--color-ink);
 }
 :root[data-actions-tint="light"][data-theme="dark"] :is(.ui-sheet, .ui-dialog, .ui-actions-sample)[data-surface="actions"] {
@@ -1549,6 +1552,8 @@ dialog[open].ui-menu-dropdown {
   --action-off-ink: #a0a0a8;
   --danger-fill: #fee4e2;
   --danger-ink: #b42318;
+  --field-fill: #f2f2f5;
+  --field-line: rgb(0 0 0 / 0.1);
   color: var(--color-ink);
 }
 

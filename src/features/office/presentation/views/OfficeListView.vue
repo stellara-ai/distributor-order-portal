@@ -28,6 +28,7 @@ import { useSavedViews } from './useSavedViews'
 import { useViewActions } from './useViewActions'
 import { useExporting } from './useExporting'
 import { useViewPages } from './useViewPages'
+import ActionSearch from './ActionSearch.vue'
 
 /**
  * The office's orders on a phone. Ready, Review and Invoiced are the day's work, in the order of
@@ -135,7 +136,9 @@ function pickTool(key: string) {
 <template>
   <OfficeLayout :title="title" title-hidden toolbar :back="{ name: 'office-inbox' }">
     <template #actions>
-      <BarTools :lead="searchTool" :tools="listTools" :title="title" @use="pickTool" />
+      <BarTools :lead="searchTool" :tools="listTools" :title="title" @use="pickTool">
+        <template #search="{ close }"><ActionSearch @done="close" /></template>
+      </BarTools>
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
       <InboxFilters v-model="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @open-saved="savedViews.open" @leave-saved="finder.leave" @views="viewsMenu?.open()" :drag="swipe.drag.value" />
