@@ -70,6 +70,7 @@ async function openApp() {
     signatureLink: async (path) => path,
     orderHistory: async () => null,
     invoiceLink: async (path) => path,
+    locationMoney: async () => null,
     exportForCustomer: async () => 0,
     getFavorites: async () => ({ favorites: [], skips: [], reminder: null, timeZone: 'America/New_York' }),
     saveFavorite: async () => undefined,
