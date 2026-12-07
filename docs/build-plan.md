@@ -43,6 +43,8 @@ Build in this order. Each group ends with something that can be shown.
 
 Spec: `payments-spec.md`. Each task ships on its own, in this order. Migrations are pushed only on the owner's "push it", the site uploaded only on "ship it".
 
+**Status 2026-12-07:** P.1 to P.4 are on staging and checked there (a statement sent to a test inbox and a check recorded against it). P.5 and P.6 are built and committed with their checks passing (type check, lint, 1,443 tests, `supabase/tests/payments.sql` with the three new migrations in a rolled-back transaction); their migrations (`20261207150000` to `20261207170000`) wait for the owner's "push it", the `payments` and `statements` functions for a yes to deploy, and the site for "ship it". Left for later: the client page's own switches for receipts and balances (agents can set them), and a notice to office people when a payment is recorded.
+
 | # | Task | Check |
 |---|---|---|
 | P.1 | Ledger: migration (payments, applications, reversals, statements, statement invoices, billing contacts, `invoice_balances` and `client_balances` views, `next_statement_number`, `payments` settings, permission `payments.manage` for Administrator and Billing, the `statements` bucket, the statement clock job), `core/payments.ts` (allocation oldest first, status, due dates, overdue in the business's time zone), use cases `recordPayment`, `applyCredit`, `reversePayment`, `setOpeningBalance`, void and revise returning applied money to credit | Unit tests for every rule in spec §4; use-case tests with permission refusals and retries; `supabase/tests/payments.sql` passes (RLS, over-application refused, concurrent applications, reversals, void and revision) |
