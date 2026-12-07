@@ -76,8 +76,18 @@ export interface StatementDesk {
   withoutFiles(limit: number): Promise<string[]>
   /** What the files are made of, as frozen when prepared. */
   facts(statementId: string): Promise<{ businessId: string; document: StatementDocument; attach: 'pdf' | 'both'; fileName: (kind: 'pdf' | 'csv') => string }>
-  /** An invoice's PDF as issued (signed when signed), drawn when it was never kept (imported invoices). */
-  invoicePdf(invoiceId: string): Promise<Uint8Array | undefined>
+  /** Of these invoices, those with no PDF kept anywhere yet: imported ones, never drawn. */
+  missingCopies(invoiceIds: string[]): Promise<string[]>
+  /** Draws an imported invoice from its lines, as the app issues one, and keeps the copy for statements. */
+  drawCopy(invoiceId: string): Promise<void>
+  /** Each invoice's PDF as issued (signed when signed and never revised), or the copy drawn for it. */
+  invoicePdfs(invoiceIds: string[]): Promise<Map<string, Uint8Array>>
+  /** A step begins: how many have begun since the last one that drew something. */
+  countTry(statementId: string): Promise<number>
+  /** A step drew something: the count starts again. */
+  madeProgress(statementId: string): Promise<void>
+  /** Wakes the worker again at once, for the next step. */
+  wakeAgain(): Promise<void>
   keepFiles(statementId: string, files: { pdf: { name: string; bytes: Uint8Array }; csv?: { name: string; text: string } }): Promise<void>
   filesFailed(statementId: string, problem: string): Promise<void>
   /** Drafts the clock prepared, with files and not yet sent, to send now if the business sends them by itself. */
@@ -100,23 +110,37 @@ async function keeper(store: OfficeStatementStore) {
   if (!(await store.mayManage())) throw new RefusedError('not_allowed')
 }
 
-/** Builds a statement's files: the summary and every invoice in one PDF, and the spreadsheet beside it. */
-export async function buildFiles(desk: StatementDesk, statementId: string): Promise<boolean> {
+/** Invoices drawn in one step: few enough for one request of the worker. */
+export const DRAW_STEP = 25
+/** Steps that may begin in a row without drawing anything before the files are given up. */
+export const MOST_TRIES = 3
+
+/**
+ * One step of building a statement's files: the summary and every invoice in one PDF, and the
+ * spreadsheet beside it. Invoices never kept are drawn first, a batch a step; the next step puts the
+ * PDF together. A step cut short records nothing, so one that begins too often without progress gives up.
+ */
+export async function buildStep(desk: StatementDesk, statementId: string): Promise<'built' | 'more' | 'failed'> {
   try {
+    if ((await desk.countTry(statementId)) > MOST_TRIES) {
+      await desk.filesFailed(statementId, 'The files could not be built. Prepare it again, or ask for help.')
+      return 'failed'
+    }
     const { document, attach, fileName } = await desk.facts(statementId)
-    const pdfs = new Map<string, Uint8Array>()
-    for (const section of document.sections)
-      for (const line of section.lines) {
-        const bytes = await desk.invoicePdf(line.invoiceId)
-        if (bytes) pdfs.set(line.invoiceId, bytes)
-      }
-    const pdf = await drawStatement(document, pdfs)
+    const ids = document.sections.flatMap((section) => section.lines.map((line) => line.invoiceId))
+    const missing = await desk.missingCopies(ids)
+    if (missing.length > 0) {
+      for (const invoiceId of missing.slice(0, DRAW_STEP)) await desk.drawCopy(invoiceId)
+      await desk.madeProgress(statementId)
+      return 'more'
+    }
+    const pdf = await drawStatement(document, await desk.invoicePdfs(ids))
     const csv = attach === 'both' ? { name: fileName('csv'), text: statementCsv(document.sections, statementHeadings[document.language]) } : undefined
     await desk.keepFiles(statementId, { pdf: { name: fileName('pdf'), bytes: pdf }, ...(csv ? { csv } : {}) })
-    return true
+    return 'built'
   } catch (error) {
     await desk.filesFailed(statementId, error instanceof Error ? error.message : 'unknown')
-    return false
+    return 'failed'
   }
 }
 
@@ -193,7 +217,8 @@ async function tell(desk: StatementDesk, settled: readonly SettledRound[], built
 export async function runStatementWorker({ desk, emailFor }: { desk: StatementDesk; emailFor: EmailFor }) {
   const problems: string[] = []
   const built: string[] = []
-  for (const statementId of await desk.withoutFiles(10)) if (await buildFiles(desk, statementId)) built.push(statementId)
+  // One step a request, the oldest statement first; the worker wakes itself again while any is left.
+  for (const statementId of await desk.withoutFiles(1)) if ((await buildStep(desk, statementId)) === 'built') built.push(statementId)
   for (const statementId of await desk.automaticCandidates()) {
     try {
       await desk.sendAutomatically(statementId)
@@ -203,12 +228,13 @@ export async function runStatementWorker({ desk, emailFor }: { desk: StatementDe
   }
   const { sent, failed, settled } = await deliver(desk, emailFor)
   await tell(desk, settled, built)
+  if ((await desk.withoutFiles(1)).length > 0) await desk.wakeAgain()
   return { built: built.length, sent, failed, problems }
 }
 
 /**
- * Prepares a statement for a client (or one location) as of a day, today when not said, and builds its
- * files at once. `replaces` prepares a draft again, after a late payment. Nothing owed: no statement.
+ * Prepares a statement for a client (or one location) as of a day, today when not said; the worker
+ * builds its files, woken at once. `replaces` prepares a draft again, after a late payment. Nothing owed: no statement.
  */
 export async function prepareStatement(office: OfficeStatementStore, desk: StatementDesk, input: unknown) {
   const request = parsed(prepareStatementInput, input)
@@ -222,8 +248,8 @@ export async function prepareStatement(office: OfficeStatementStore, desk: State
   })
   if (!prepared.statementId) return { statementId: null, nothingOwed: true }
   const detail = await office.get(prepared.statementId)
-  const ready = detail?.ready ? true : await buildFiles(desk, prepared.statementId)
-  return { statementId: prepared.statementId, number: prepared.number, ready }
+  if (!detail?.ready) await desk.wakeAgain()
+  return { statementId: prepared.statementId, number: prepared.number, ready: detail?.ready ?? false }
 }
 
 /** Drops a draft, with why. A sent statement never changes. */

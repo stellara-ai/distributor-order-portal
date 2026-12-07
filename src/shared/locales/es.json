@@ -772,7 +772,8 @@
       "sheet": "Hoja de cálculo",
       "ofTotal": "de {amount}",
       "payments": "Pagos recibidos",
-      "noPayments": "Aún sin pagos."
+      "noPayments": "Aún sin pagos.",
+      "prepareFirst": "Prepárelo de nuevo primero"
     },
     "payments": {
       "title": "Pagos",

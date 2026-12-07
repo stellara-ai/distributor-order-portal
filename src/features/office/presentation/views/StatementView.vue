@@ -115,7 +115,15 @@ const lead = computed<BarTool>(() => {
   const now = stage.value
   const label = now === 'sent' ? t('office.statement.sendAgain') : now === 'failed' ? t('office.statement.tryAgain') : t('office.statement.send')
   const why =
-    now === 'canceled' ? t('office.statement.stage.canceled') : now === 'building' ? t('office.statement.stage.building') : now === 'draft' && contacts.value.length === 0 ? t('office.statement.noContacts') : undefined
+    now === 'canceled'
+      ? t('office.statement.stage.canceled')
+      : now === 'building'
+        ? t('office.statement.stage.building')
+        : statement.value && !statement.value.ready
+          ? t('office.statement.prepareFirst')
+          : now === 'draft' && contacts.value.length === 0
+            ? t('office.statement.noContacts')
+            : undefined
   return {
     key: 'send',
     priority: 0,

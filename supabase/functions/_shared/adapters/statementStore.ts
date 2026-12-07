@@ -269,6 +269,43 @@ export function createStatementDesk(asServer: SupabaseClient): StatementDesk {
     return new Uint8Array(await data.arrayBuffer())
   }
 
+  /** Where a statement copy of an imported invoice is kept, by its revision. */
+  const copyPath = (businessId: string, invoiceId: string, revision: number) => `${businessId}/invoices/${invoiceId}-r${revision}.pdf`
+
+  /**
+   * Where each invoice's PDF is: its signed copy (never revised), its issued copy, or the copy drawn for
+   * statements; no bucket when there is none yet.
+   */
+  async function sourcesOf(invoiceIds: string[]): Promise<{ invoiceId: string; bucket?: 'invoices' | 'statements'; path: string }[]> {
+    const rows: { id: string; business_id: string; pdf_path: string | null; revision: number }[] = []
+    const signed = new Map<string, string>()
+    for (let from = 0; from < invoiceIds.length; from += 200) {
+      const some = invoiceIds.slice(from, from + 200)
+      rows.push(...rowsOf('the invoices', z.array(z.object({ id: z.string(), business_id: z.string(), pdf_path: z.string().nullable(), revision: z.number() })), await asServer.from('invoices').select('id, business_id, pdf_path, revision').in('id', some)))
+      const copies = rowsOf('the signed copies', z.array(z.object({ invoice_id: z.string(), signed_pdf_path: z.string() })), await asServer.from('deliveries').select('invoice_id, signed_pdf_path').in('invoice_id', some).not('signed_pdf_path', 'is', null))
+      for (const copy of copies) if (!signed.has(copy.invoice_id)) signed.set(copy.invoice_id, copy.signed_pdf_path)
+    }
+    const kept = new Set<string>()
+    for (const businessId of new Set(rows.map((row) => row.business_id))) {
+      for (let offset = 0; ; offset += 1000) {
+        const { data, error } = await files().list(`${businessId}/invoices`, { limit: 1000, offset })
+        if (error) throw new Error('Listing the drawn copies failed')
+        for (const item of data) kept.add(`${businessId}/invoices/${item.name}`)
+        if (data.length < 1000) break
+      }
+    }
+    const byId = new Map(rows.map((row) => [row.id, row]))
+    return invoiceIds.map((invoiceId) => {
+      const row = byId.get(invoiceId)
+      if (!row) throw new Error('An invoice on the statement is missing')
+      const signedPath = row.revision === 1 ? signed.get(invoiceId) : undefined
+      if (signedPath) return { invoiceId, bucket: 'invoices' as const, path: signedPath }
+      if (row.pdf_path) return { invoiceId, bucket: 'invoices' as const, path: row.pdf_path }
+      const drawn = copyPath(row.business_id, invoiceId, row.revision)
+      return kept.has(drawn) ? { invoiceId, bucket: 'statements' as const, path: drawn } : { invoiceId, path: drawn }
+    })
+  }
+
   async function members(businessId: string) {
     const result = await asServer.from('memberships').select('id, language, roles!inner (permissions)').eq('business_id', businessId).is('removed_at', null).contains('roles.permissions', ['payments.manage'])
     return rowsOf('who keeps payments', z.array(z.object({ id: z.string(), language: z.enum(['en', 'es']) })), result)
@@ -291,15 +328,37 @@ export function createStatementDesk(asServer: SupabaseClient): StatementDesk {
         fileName: (kind) => statementFileName({ number: row.number, client: document.location ? `${document.client} ${document.location}` : document.client, asOf: row.as_of }, kind),
       }
     },
-    async invoicePdf(invoiceId) {
-      const invoice = rowsOf('the invoice', z.object({ pdf_path: z.string().nullable(), revision: z.number() }), await asServer.from('invoices').select('pdf_path, revision').eq('id', invoiceId).single())
-      if (invoice.revision === 1) {
-        const signed = rowsOf('the signed copy', z.array(z.object({ signed_pdf_path: z.string() })), await asServer.from('deliveries').select('signed_pdf_path').eq('invoice_id', invoiceId).not('signed_pdf_path', 'is', null).limit(1))[0]
-        if (signed) return download('invoices', signed.signed_pdf_path)
-      }
-      if (invoice.pdf_path) return download('invoices', invoice.pdf_path)
-      // Imported invoices were never drawn: drawn now from their lines, as the app issues one.
-      return drawInvoice((await invoices.read(invoiceId)).document)
+    async missingCopies(invoiceIds) {
+      return (await sourcesOf(invoiceIds)).filter((source) => source.bucket === undefined).map((source) => source.invoiceId)
+    },
+    async drawCopy(invoiceId) {
+      const { business_id, revision } = rowsOf('the invoice', z.object({ business_id: z.string(), revision: z.number() }), await asServer.from('invoices').select('business_id, revision').eq('id', invoiceId).single())
+      const bytes = await drawInvoice((await invoices.read(invoiceId)).document)
+      const { error } = await files().upload(copyPath(business_id, invoiceId, revision), bytes, { contentType: 'application/pdf', upsert: true })
+      if (error) throw new Error('Keeping an invoice’s copy failed')
+    },
+    async invoicePdfs(invoiceIds) {
+      const found = new Map<string, Uint8Array>()
+      const sources = await sourcesOf(invoiceIds)
+      // A few at a time: the files are small, the waiting is the network's.
+      for (let from = 0; from < sources.length; from += 8)
+        await Promise.all(
+          sources.slice(from, from + 8).map(async (source) => {
+            if (source.bucket) found.set(source.invoiceId, await download(source.bucket, source.path))
+          }),
+        )
+      return found
+    },
+    async countTry(statementId) {
+      const { data, error } = await asServer.rpc('count_statement_files_try', { p_statement: statementId })
+      if (error) throw new Error(`Counting the tries failed: ${error.code}`)
+      return typeof data === 'number' ? data : 0
+    },
+    async madeProgress(statementId) {
+      savedBy('Noting progress', await asServer.rpc('reset_statement_files_try', { p_statement: statementId }))
+    },
+    async wakeAgain() {
+      savedBy('Waking the worker', await asServer.rpc('wake_statement_worker_now'))
     },
     async keepFiles(statementId, { pdf, csv }) {
       const row = await read(statementId)

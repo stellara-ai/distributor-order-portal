@@ -6,7 +6,10 @@ import { RefusedError } from '../../core/orderInput.ts'
 import type { StatementDocument } from '../../core/statementPdf.ts'
 import { statementSections, statementTotals, type StatementLine } from '../../core/statements.ts'
 import {
+  buildStep,
   cancelStatement,
+  DRAW_STEP,
+  MOST_TRIES,
   type ClaimedSend,
   deliver,
   getStatement,
@@ -55,6 +58,10 @@ let office: OfficeStatementStore
 let desk: StatementDesk
 let emails: { to: string; message: NotificationEmail }[]
 let failFor: string | undefined
+/** Imported invoices with no copy drawn yet; the tries begun without progress; whether the files are kept. */
+let missing: string[]
+let tries: number
+let kept: boolean
 
 const emailFor = async (): Promise<EmailSender> => ({
   sendSignInCode: async () => {},
@@ -79,6 +86,9 @@ beforeEach(() => {
   byClock = false
   emails = []
   failFor = undefined
+  missing = []
+  tries = 0
+  kept = false
   office = {
     mayManage: async () => mayManage,
     prepare: async (request) => {
@@ -101,10 +111,22 @@ beforeEach(() => {
     get: async (statementId) => (statementId === statement ? ({ id: statement, ready: false } as never) : undefined),
   }
   desk = {
-    withoutFiles: async () => [statement],
+    withoutFiles: async () => (kept ? [] : [statement]),
     facts: async () => ({ businessId: id(70), document, attach: 'both', fileName: (kind) => `S-1001.${kind}` }),
-    invoicePdf: async (invoiceId) => (invoiceId === id(1) ? onePagePdf() : undefined),
-    keepFiles: async (statementId, files) => void calls.push(['keepFiles', statementId, files.pdf.name, files.csv?.name, (await PDFDocument.load(files.pdf.bytes)).getPageCount(), files.csv?.text.split('\r\n').length]),
+    missingCopies: async (ids) => ids.filter((invoiceId) => missing.includes(invoiceId)),
+    drawCopy: async (invoiceId) => {
+      calls.push(['drawCopy', invoiceId])
+      missing = missing.filter((each) => each !== invoiceId)
+    },
+    // Only the first invoice has a PDF here: the statement is the summary, the divider and its one page.
+    invoicePdfs: async (ids) => new Map(ids.includes(id(1)) ? [[id(1), await onePagePdf()]] : []),
+    countTry: async () => (tries += 1),
+    madeProgress: async () => void (tries = 0),
+    wakeAgain: async () => void calls.push(['wakeAgain']),
+    keepFiles: async (statementId, files) => {
+      kept = true
+      calls.push(['keepFiles', statementId, files.pdf.name, files.csv?.name, (await PDFDocument.load(files.pdf.bytes)).getPageCount(), files.csv?.text.split('\r\n').length])
+    },
     filesFailed: async (...call) => void calls.push(['filesFailed', ...call]),
     automaticCandidates: async () => [],
     sendAutomatically: async () => null,
@@ -136,29 +158,15 @@ beforeEach(() => {
 })
 
 describe('preparing a statement', () => {
-  it('prepares it and builds its files at once: the summary, the divider, each invoice kept, and the spreadsheet', async () => {
-    expect(await prepareStatement(office, desk, { clientId: id(1), requestId: id(3) })).toEqual({ statementId: statement, number: 1001, ready: true })
-    // Summary, divider, and the one invoice with a PDF; the spreadsheet a heading and two rows.
-    expect(calls).toContainEqual(['keepFiles', statement, 'S-1001.pdf', 'S-1001.csv', 3, 4])
+  it('prepares it and wakes the worker to build its files', async () => {
+    expect(await prepareStatement(office, desk, { clientId: id(1), requestId: id(3) })).toEqual({ statementId: statement, number: 1001, ready: false })
+    expect(calls).toContainEqual(['wakeAgain'])
+    expect(calls.some(([call]) => call === 'keepFiles')).toBe(false)
   })
 
   it('says so when nothing is owed, and builds nothing', async () => {
     expect(await prepareStatement(office, desk, { clientId: id(2), requestId: id(3) })).toEqual({ statementId: null, nothingOwed: true })
-    expect(calls.some(([call]) => call === 'keepFiles')).toBe(false)
-  })
-
-  it('keeps why when its files cannot be built', async () => {
-    desk.invoicePdf = async () => {
-      throw new Error('storage down')
-    }
-    expect((await prepareStatement(office, desk, { clientId: id(1), requestId: id(3) })).ready).toBe(false)
-    expect(calls).toContainEqual(['filesFailed', statement, 'storage down'])
-  })
-
-  it('has no spreadsheet when the business sends the PDF only', async () => {
-    desk.facts = async () => ({ businessId: id(70), document, attach: 'pdf', fileName: (kind) => `S-1001.${kind}` })
-    await prepareStatement(office, desk, { clientId: id(1), requestId: id(3) })
-    expect(calls).toContainEqual(['keepFiles', statement, 'S-1001.pdf', undefined, 3, undefined])
+    expect(calls.some(([call]) => call === 'wakeAgain' || call === 'keepFiles')).toBe(false)
   })
 
   it('is refused to someone who does not keep payments, and to a bad request', async () => {
@@ -167,6 +175,47 @@ describe('preparing a statement', () => {
     mayManage = true
     await expect(prepareStatement(office, desk, { clientId: 'x', requestId: id(3) })).rejects.toThrow(RefusedError)
     await expect(cancelStatement(office, { statementId: statement, reason: ' ' })).rejects.toThrow(RefusedError)
+  })
+})
+
+describe('building a statement’s files', () => {
+  it('puts the summary, the divider, each invoice kept and the spreadsheet together', async () => {
+    expect(await buildStep(desk, statement)).toBe('built')
+    // Summary, divider, and the one invoice with a PDF; the spreadsheet a heading and two rows.
+    expect(calls).toContainEqual(['keepFiles', statement, 'S-1001.pdf', 'S-1001.csv', 3, 4])
+  })
+
+  it('draws the invoices never kept a batch a step, and puts the PDF together only after', async () => {
+    const imported = Array.from({ length: DRAW_STEP + 3 }, (_, n) => id(200 + n))
+    missing = [...imported]
+    desk.facts = async () => ({ businessId: id(70), document: { ...document, sections: statementSections(imported.map((invoiceId, n) => ({ ...line(1, 100), invoiceId, number: String(n) }))) }, attach: 'both', fileName: (kind) => `S-1001.${kind}` })
+    expect(await buildStep(desk, statement)).toBe('more')
+    expect(calls.filter(([call]) => call === 'drawCopy')).toHaveLength(DRAW_STEP)
+    expect(await buildStep(desk, statement)).toBe('more')
+    expect(calls.filter(([call]) => call === 'drawCopy')).toHaveLength(imported.length)
+    expect(missing).toEqual([])
+    expect(await buildStep(desk, statement)).toBe('built')
+    expect(tries).toBe(1)
+  })
+
+  it('gives up when steps keep beginning without progress, so the clock stops', async () => {
+    tries = MOST_TRIES
+    expect(await buildStep(desk, statement)).toBe('failed')
+    expect(calls).toContainEqual(['filesFailed', statement, 'The files could not be built. Prepare it again, or ask for help.'])
+  })
+
+  it('keeps why when its files cannot be built', async () => {
+    desk.invoicePdfs = async () => {
+      throw new Error('storage down')
+    }
+    expect(await buildStep(desk, statement)).toBe('failed')
+    expect(calls).toContainEqual(['filesFailed', statement, 'storage down'])
+  })
+
+  it('has no spreadsheet when the business sends the PDF only', async () => {
+    desk.facts = async () => ({ businessId: id(70), document, attach: 'pdf', fileName: (kind) => `S-1001.${kind}` })
+    await buildStep(desk, statement)
+    expect(calls).toContainEqual(['keepFiles', statement, 'S-1001.pdf', undefined, 3, undefined])
   })
 })
 
@@ -204,6 +253,15 @@ describe('sending a statement', () => {
 })
 
 describe('the clock', () => {
+  it('takes one step a request and wakes itself again while files are left to build', async () => {
+    missing = [id(2)]
+    expect(await runStatementWorker({ desk, emailFor })).toMatchObject({ built: 0 })
+    expect(calls).toContainEqual(['wakeAgain'])
+    calls = []
+    expect(await runStatementWorker({ desk, emailFor })).toMatchObject({ built: 1 })
+    expect(calls).not.toContainEqual(['wakeAgain'])
+  })
+
   it('builds what is missing and tells the office its statements are ready', async () => {
     byClock = true
     expect(await runStatementWorker({ desk, emailFor })).toMatchObject({ built: 1, sent: 0 })
