@@ -736,7 +736,8 @@
       "applied": "Aplicado a",
       "noneApplied": "No se aplicó a ninguna factura.",
       "move": "Pasar",
-      "creditLeft": "Saldo a favor: {amount}"
+      "creditLeft": "Saldo a favor: {amount}",
+      "otherInvoices": "Otra factura pendiente (1) | Otras facturas pendientes ({n})"
     },
     "clientMoney": {
       "title": "Pagos",

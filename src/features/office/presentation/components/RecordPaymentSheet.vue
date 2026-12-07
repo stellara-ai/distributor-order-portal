@@ -9,16 +9,20 @@ import { allocate } from '@core/payments'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import { useFormat } from '@/shared/format'
+import FoldPanel from '@/shared/FoldPanel.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import type { ClientOwed, OwedInvoiceLine, PaymentMethod } from '../../model/payments'
 import { useMethodWords } from './methodWords'
+import PaymentInvoiceRow from './PaymentInvoiceRow.vue'
 import StatementChoice from './statements/StatementChoice.vue'
 
 /**
  * Recording money a client paid (payments-spec.md, section 9): the amount, the day it came, how it was
  * paid and its check number, and the client's owed invoices, oldest first, those it pays ticked. Each
  * invoice says what the payment does to it, as the server will apply it: oldest first, the newest
- * ticked left partly paid when it is short, and what is over shown as credit before saving.
+ * ticked left partly paid when it is short, and what is over shown as credit before saving. Opened
+ * from an order, its invoice comes first, ticked, and the client's other owed invoices fold away
+ * below, for a check that pays more than one.
  */
 const props = defineProps<{
   clientName: string
@@ -53,8 +57,13 @@ const missing = ref(false)
 
 /** Every owed invoice ticked as soon as they are read: a payment not for one invoice or statement. */
 const tickAll = ref(false)
-function open(invoiceIds: string[] | 'all') {
+/** Opened from an order: its invoice first, the rest folded. */
+const first = ref<string[]>([])
+const othersOpen = ref(false)
+function open(invoiceIds: string[] | 'all', { fold = false }: { fold?: boolean } = {}) {
   tickAll.value = invoiceIds === 'all'
+  first.value = fold && invoiceIds !== 'all' ? [...invoiceIds] : []
+  othersOpen.value = false
   ticked.value = invoiceIds === 'all' ? [] : [...invoiceIds]
   // The client's invoices reach the sheet a render later; already read, they are ticked then.
   if (tickAll.value) void nextTick(() => tickListed(invoices.value))
@@ -68,6 +77,10 @@ function open(invoiceIds: string[] | 'all') {
 defineExpose({ open, close: () => sheet.value?.close() })
 
 const invoices = computed(() => props.owed?.invoices ?? [])
+const firstShown = computed(() => (first.value.length > 0 ? invoices.value.filter((invoice) => first.value.includes(invoice.id)) : invoices.value))
+const others = computed(() => (first.value.length > 0 ? invoices.value.filter((invoice) => !first.value.includes(invoice.id)) : []))
+// One the client no longer owes, or not listed: the whole list, as from Payments.
+const folding = computed(() => firstShown.value.length > 0 && others.value.length > 0)
 function tickListed(listed: OwedInvoiceLine[]) {
   if (!tickAll.value || listed.length === 0) return
   ticked.value = listed.map((invoice) => invoice.id)
@@ -176,25 +189,22 @@ const shownError = computed(() => (missing.value ? t('office.payment.amountNeede
       <p id="payment-invoices" class="quiet-label mt-4">{{ t('office.payment.invoices') }}</p>
       <p v-if="loading" class="py-3 text-muted">{{ t('common.loading') }}</p>
       <p v-else-if="invoices.length === 0" class="py-3 text-muted">{{ t('office.payment.nothingOwed') }}</p>
-      <ul v-else class="mt-1" aria-labelledby="payment-invoices" data-vaul-no-drag>
-        <li v-for="invoice in invoices" :key="invoice.id" class="border-b border-line last:border-b-0">
-          <button type="button" class="pressable flex min-h-12 w-full items-center gap-3 py-2 text-left" :aria-pressed="ticked.includes(invoice.id)" @click="toggle(invoice.id)">
-            <span class="flex size-6 shrink-0 items-center justify-center rounded-full border-2" :class="ticked.includes(invoice.id) ? 'border-brand bg-brand text-on-brand' : 'border-muted'">
-              <AppIcon v-if="ticked.includes(invoice.id)" name="check" :size="16" />
-            </span>
-            <span class="min-w-0 flex-1">
-              <span class="block font-semibold">{{ t('office.invoiceShort', { number: invoice.number }) }}</span>
-              <span class="block truncate text-sm text-muted">{{ format.dayOfMonth(invoice.date) }}{{ t('order.summary.separator') }}{{ invoice.locationName }}</span>
-            </span>
-            <span class="tabular shrink-0 text-right">
-              <span class="block">{{ format.money(invoice.owedCents) }}</span>
-              <span v-if="ticked.includes(invoice.id) && plan" class="block text-sm" :class="paysOf(invoice.id) < invoice.owedCents ? 'text-problem' : 'text-muted'">
-                {{ paysWords(invoice) }}
-              </span>
-            </span>
+      <template v-else>
+        <ul class="mt-1" aria-labelledby="payment-invoices" data-vaul-no-drag>
+          <PaymentInvoiceRow v-for="invoice in folding ? firstShown : invoices" :key="invoice.id" :invoice="invoice" :ticked="ticked.includes(invoice.id)" :pays="plan ? paysWords(invoice) : undefined" :short="paysOf(invoice.id) < invoice.owedCents" @toggle="toggle(invoice.id)" />
+        </ul>
+        <template v-if="folding">
+          <button type="button" class="pressable mt-2 flex min-h-11 w-full items-center gap-2 rounded-lg px-1 text-left font-semibold hover:bg-well active:bg-tap" data-vaul-no-drag :aria-expanded="othersOpen" @click="othersOpen = !othersOpen">
+            <span class="min-w-0 flex-1">{{ t('office.payment.otherInvoices', { n: others.length }, others.length) }}</span>
+            <AppIcon name="chevron-down" :size="18" class="shrink-0 text-muted transition-transform duration-(--motion-fold) ease-(--ease-out-premium) motion-reduce:transition-none" :class="othersOpen ? 'rotate-180' : ''" />
           </button>
-        </li>
-      </ul>
+          <FoldPanel :open="othersOpen">
+            <ul class="mt-1" data-vaul-no-drag>
+              <PaymentInvoiceRow v-for="invoice in others" :key="invoice.id" :invoice="invoice" :ticked="ticked.includes(invoice.id)" :pays="plan ? paysWords(invoice) : undefined" :short="paysOf(invoice.id) < invoice.owedCents" @toggle="toggle(invoice.id)" />
+            </ul>
+          </FoldPanel>
+        </template>
+      </template>
 
       <p v-if="plan && plan.creditCents > 0" class="mt-3 font-semibold">{{ t('office.payment.becomesCredit', { amount: format.money(plan.creditCents) }) }}</p>
       <p v-else-if="plan && short" class="mt-3 font-semibold">{{ t('office.payment.staysPartly', { number: short.number }) }}</p>

@@ -32,7 +32,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 
 1. Open the invoiced order. On a phone, tap **Actions**, then **Payment**. On a desk, tap **Record payment** under **Payment**.
    Or, for a check that answers a statement: open **Payments**, tap **Record payment** and choose the client. Under **Statement it pays**, the latest statement sent is chosen and its invoices still owed are ticked; choose another, or **None** for the client's owed invoices, oldest first. On a statement's page, **Record payment** is under **Actions**.
-2. The client's invoices that still owe are listed, oldest first, this one ticked. Tick the others the payment covers. The amount follows what is ticked until you type one.
+2. This order's invoice comes first, ticked. The client's other invoices that still owe are folded under **Other invoices owed**: open it and tick those the payment also covers. From **Payments**, all of them are listed, oldest first. The amount follows what is ticked until you type one.
 3. Type the **Amount**, the day it was **Received**, the **Method** and the **Check number** (or **Reference**).
 4. Each ticked invoice says **Paid in full** or **Pays** an amount. If it is short, the app says which invoice stays partly paid. If it is over, it says how much becomes credit.
 5. Tap **Save**. **Payment recorded** appears with **Undo** for a short while.
@@ -41,7 +41,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 
 1. Abra el pedido facturado. En el teléfono, toque **Acciones** y luego **Pago**. En el escritorio, toque **Registrar pago** debajo de **Pago**.
    O, para un cheque que responde a un estado de cuenta: abra **Pagos**, toque **Registrar pago** y elija el cliente. En **Estado de cuenta que paga** viene elegido el último enviado, con sus facturas que aún deben marcadas; elija otro, o **Ninguno** para las facturas que el cliente debe, de la más antigua a la más reciente. En la página de un estado de cuenta, **Registrar pago** está en **Acciones**.
-2. Aparecen las facturas del cliente que aún deben, de la más antigua a la más reciente, con esta marcada. Marque las demás que cubre el pago. El monto sigue lo marcado hasta que usted escriba uno.
+2. La factura de este pedido aparece primero, marcada. Las demás facturas pendientes del cliente quedan plegadas en **Otras facturas pendientes**: ábralas y marque las que también cubre el pago. Desde **Pagos**, aparecen todas, de la más antigua a la más reciente. El monto sigue lo marcado hasta que usted escriba uno.
 3. Escriba el **Monto**, el día **Recibido**, la **Forma** y el **Número de cheque** (o la **Referencia**).
 4. Cada factura marcada dice **Pagada completa** o **Paga** un monto. Si falta dinero, la app dice qué factura queda con pago parcial. Si sobra, dice cuánto queda a favor.
 5. Toque **Guardar**. Aparece **Pago registrado** con **Deshacer** por un momento.

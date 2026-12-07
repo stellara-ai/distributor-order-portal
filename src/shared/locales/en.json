@@ -736,7 +736,8 @@
       "applied": "Applied to",
       "noneApplied": "Not applied to any invoice.",
       "move": "Move",
-      "creditLeft": "Credit left: {amount}"
+      "creditLeft": "Credit left: {amount}",
+      "otherInvoices": "Other invoice owed (1) | Other invoices owed ({n})"
     },
     "clientMoney": {
       "title": "Payments",

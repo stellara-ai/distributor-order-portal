@@ -55,7 +55,7 @@ const recording = useRecordPayment()
 const sheet = useTemplateRef('sheet')
 function record() {
   recording.start(props.order.payment.clientId, props.order.location.clientName)
-  sheet.value?.open([props.order.payment.invoiceId])
+  sheet.value?.open([props.order.payment.invoiceId], { fold: true })
 }
 async function save(payment: Parameters<typeof recording.save>[0]) {
   if (await recording.save(payment)) sheet.value?.close()

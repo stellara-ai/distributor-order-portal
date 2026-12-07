@@ -60,7 +60,7 @@ function recordPayment() {
   const { payment } = props.order
   if (!payment) return
   recording.start(payment.clientId, props.order.location.clientName)
-  paySheet.value?.open([payment.invoiceId])
+  paySheet.value?.open([payment.invoiceId], { fold: true })
 }
 async function savePayment(payment: Parameters<typeof recording.save>[0]) {
   if (await recording.save(payment)) paySheet.value?.close()
