@@ -8,14 +8,15 @@ import type { SettingEdit } from '../../../model/settings'
 import { useMethodWords } from '../methodWords'
 import SettingChoice from './SettingChoice.vue'
 import SettingRow from './SettingRow.vue'
+import StatementSettings from './StatementSettings.vue'
 import { useTermsWord } from './termsWord'
 
 /**
  * Business → Payments (payments-spec.md, section 7): the days until an invoice is due, which moves the
  * due dates of invoices still owed and so asks first, and the methods offered when a payment is
- * recorded, at least one. The statement settings join this page with statements.
+ * recorded, at least one. Then the statements' settings.
  */
-const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
+const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>>; /** The office's people, who may be sent statement copies. */ people: { id: string; name: string }[] }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
 const { t } = useI18n()
 const methodWord = useMethodWords()
@@ -55,4 +56,5 @@ function flip(method: PaymentMethod) {
       </div>
     </SettingRow>
   </div>
+  <StatementSettings :get="get" :saved="saved" :errors="errors" :people="people" @save="emit('save', $event)" />
 </template>

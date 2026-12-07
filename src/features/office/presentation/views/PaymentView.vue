@@ -18,8 +18,8 @@ import OfficeLayout from './OfficeLayout.vue'
 /**
  * One payment on a page of its own (payments-spec.md, section 10): its amount, day, method and
  * reference, who recorded it, each invoice it paid with Move, the credit left, and Reverse at the
- * foot. Every change goes through the payments use cases an agent calls too. Back to the order it
- * was opened from.
+ * foot. Every change goes through the payments use cases an agent calls too. Back to where it was
+ * opened from: an order, a statement or the Payments screen.
  */
 const props = defineProps<{ paymentId: string }>()
 const { t } = useI18n()
@@ -31,7 +31,17 @@ const found = usePaymentsQuery(computed(() => ({ paymentId: props.paymentId })))
 const { region, retry } = useRegion(found)
 const payment = computed(() => found.data.value?.[0])
 const from = computed(() => (typeof route.query.order === 'string' ? route.query.order : undefined))
-const back = computed(() => (from.value ? { name: 'office-order', params: { reference: from.value } } : { name: 'office-all' }))
+const statement = computed(() => (typeof route.query.statement === 'string' ? route.query.statement : undefined))
+/** Back to the order or statement it was opened from, or to the Payments screen with it chosen. */
+const back = computed(() =>
+  from.value
+    ? { name: 'office-order', params: { reference: from.value } }
+    : statement.value
+      ? { name: 'office-statement', params: { statementId: statement.value } }
+      : route.query.from === 'payments'
+        ? { name: 'office-payments', query: { view: 'payments', open: props.paymentId } }
+        : { name: 'office-all' },
+)
 const live = computed(() => payment.value !== undefined && payment.value.reversed === undefined)
 const how = computed(() => (payment.value ? [methodWord(payment.value.method), payment.value.reference].filter(Boolean).join(' ') : ''))
 const about = computed(() => (payment.value ? `${format.money(payment.value.amountCents)}${t('order.summary.separator')}${payment.value.clientName}` : undefined))

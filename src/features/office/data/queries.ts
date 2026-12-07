@@ -17,7 +17,7 @@ import type { RoleChange } from '../model/roles'
 import type { RouteChange } from '../model/routes'
 import type { SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
-import type { BillingContactDraft, ClientPaymentsChange, RecordPaymentInput, ReverseKind } from '../model/payments'
+import type { BillingContactDraft, ClientPaymentsChange, PaymentFilter, RecordPaymentInput, ReverseKind, StatementStatus } from '../model/payments'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
@@ -554,10 +554,10 @@ export function useSeeAsCustomer() {
 }
 
 /** A client's invoices still owed, its credit and the methods taken: read when a payment is about to be recorded. */
-/** A client's balance, aging, terms in force and billing contacts. */
+/** A client's balance, aging, terms in force and billing contacts; waits while there is no client yet. */
 export function useClientBalanceQuery(clientId: Ref<string>) {
   const source = useOfficeSource()
-  return useQuery({ queryKey: computed(() => [root, source.key, 'client-balance', clientId.value]), queryFn: () => source.clientBalance(clientId.value) })
+  return useQuery({ queryKey: computed(() => [root, source.key, 'client-balance', clientId.value]), queryFn: () => source.clientBalance(clientId.value), enabled: computed(() => clientId.value !== '') })
 }
 
 /** A client's billing contacts, the whole list; never retried on its own. */
@@ -594,12 +594,12 @@ export function useOwedInvoicesQuery(clientId: Ref<string | undefined>) {
   })
 }
 
-/** The payments applied to one invoice, or one payment by its id, newest first. */
-export function usePaymentsQuery(filter: Ref<{ paymentId: string } | { invoiceId: string } | undefined>) {
+/** Payments newest first: one by its id, those on an invoice, a client's, by check number, or the latest. */
+export function usePaymentsQuery(filter: Ref<PaymentFilter | undefined>) {
   const source = useOfficeSource()
   return useQuery({
     queryKey: computed(() => [root, source.key, 'payments', filter.value]),
-    queryFn: () => source.findPayments(filter.value as { paymentId: string }),
+    queryFn: () => source.findPayments(filter.value as PaymentFilter),
     enabled: computed(() => filter.value !== undefined),
   })
 }
@@ -626,3 +626,37 @@ export const useApplyCredit = () =>
   useMoneyChange((source, { clientId, invoiceId, requestId, amountCents }: { clientId: string; invoiceId: string; requestId: string; amountCents?: number }) =>
     source.applyCredit(clientId, invoiceId, requestId, amountCents),
   )
+
+/** Every client owing, overdue first: the Payments screen's Owed. */
+export function useAgingQuery() {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: [root, source.key, 'aging'], queryFn: () => source.agingReport() })
+}
+
+/** Statements, drafts first: a client's, or every one. */
+export function useStatementsQuery(filter: Ref<{ clientId?: string; status?: StatementStatus } | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'statements', filter.value]),
+    queryFn: () => source.listStatements(filter.value ?? {}),
+    enabled: computed(() => filter.value !== undefined),
+  })
+}
+
+/** One statement; read again while it is being built or sent, so its page follows the worker. */
+export function useStatementQuery(statementId: Ref<string>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'statement', statementId.value]),
+    queryFn: () => source.getStatement(statementId.value),
+    refetchInterval: (query) => {
+      const statement = query.state.data
+      const working = statement !== undefined && statement.status !== 'canceled' && (!statement.ready || statement.sends.some((send) => send.status === 'waiting' || send.status === 'sending'))
+      return working ? 4000 : false
+    },
+  })
+}
+
+export const usePrepareStatement = () => useMoneyChange((source, request: { clientId: string; locationId?: string; replaces?: string; requestId: string }) => source.prepareStatement(request))
+export const useSendStatement = () => useMoneyChange((source, request: { statementId: string; to?: string[]; requestId: string }) => source.sendStatement(request))
+export const useCancelStatement = () => useMoneyChange((source, { statementId, reason }: { statementId: string; reason: string }) => source.cancelStatement(statementId, reason))

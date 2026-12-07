@@ -10,6 +10,7 @@ import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import { isTerms, paymentMethods, statementGroupings } from '@core/payments'
+import { statementStatuses } from '@core/statements'
 import { isPermission, type Permission } from '@core/permissions'
 import * as z from 'zod'
 
@@ -73,6 +74,53 @@ const clientBalanceAnswer = z.object({
   locations: z.array(z.object({ locationId: z.string(), locationName: z.string(), ...balance })),
   billingContacts: z.array(billingContact),
 })
+const agingAnswer = z.object({
+  clients: z.array(z.object({ clientId: z.string(), clientName: z.string(), creditCents: z.number(), ...balance })),
+  totals: z.object({ creditCents: z.number(), ...balance }),
+})
+const statementTotals = z.object({ owedCents: z.number(), overdueCents: z.number(), creditCents: z.number(), dueCents: z.number() })
+const statementRecord = z.object({
+  id: z.string(),
+  number: z.number(),
+  clientId: z.string(),
+  clientName: z.string(),
+  locationId: z.string().optional(),
+  locationName: z.string().optional(),
+  asOf: z.string(),
+  status: z.enum(statementStatuses),
+  totals: statementTotals,
+  invoiceCount: z.number(),
+  preparedAt: z.string(),
+  preparedBy: z.string().optional(),
+  sentAt: z.string().optional(),
+  sentTo: z.array(z.string()),
+  ready: z.boolean(),
+  failure: z.string().optional(),
+  cancelReason: z.string().optional(),
+})
+const statementLine = z.object({
+  invoiceId: z.string(),
+  number: z.string(),
+  date: z.string(),
+  dueOn: z.string(),
+  locationId: z.string(),
+  locationName: z.string(),
+  totalCents: z.number(),
+  paidCents: z.number(),
+  owedCents: z.number(),
+  daysOverdue: z.number(),
+  revision: z.number(),
+})
+const statementDetail = statementRecord.extend({
+  sections: z.array(z.object({ locationId: z.string(), locationName: z.string(), lines: z.array(statementLine), owedCents: z.number(), overdueCents: z.number() })),
+  files: z.object({ pdf: z.string(), sheet: z.string().optional() }).optional(),
+  sends: z.array(z.object({ to: z.string(), round: z.number(), status: z.enum(['waiting', 'sending', 'sent', 'failed']), at: z.string() })),
+  payments: z.array(z.object({ id: z.string(), receivedOn: z.string(), amountCents: z.number(), reference: z.string().optional() })),
+})
+const preparedAnswer = z.union([
+  z.object({ statementId: z.string(), number: z.number(), ready: z.boolean() }),
+  z.object({ statementId: z.null() }).transform(() => ({ statementId: null })),
+])
 const owedAnswer = z.object({
   invoices: z.array(
     z.object({
@@ -412,6 +460,14 @@ export function createSupabaseOffice(): OfficeSource {
       await callUseCase('settings', 'saveClientPayments', { clientId, ...own })
     },
     findPayments: async (filter) => paymentsAnswer.parse(await callUseCase('payments', 'findPayments', filter)).payments,
+    agingReport: async () => agingAnswer.parse(await callUseCase('payments', 'agingReport', {})),
+    listStatements: async (filter) => z.object({ statements: z.array(statementRecord) }).parse(await callUseCase('payments', 'listStatements', filter)).statements,
+    getStatement: async (statementId) => statementDetail.parse(await callUseCase('payments', 'getStatement', { statementId })),
+    prepareStatement: async (request) => preparedAnswer.parse(await callUseCase('payments', 'prepareStatement', request)),
+    sendStatement: async (request) => z.object({ sent: z.number(), failed: z.number() }).parse(await callUseCase('payments', 'sendStatement', request)),
+    async cancelStatement(statementId, reason) {
+      await callUseCase('payments', 'cancelStatement', { statementId, reason })
+    },
     recordPayment: async (payment) => z.object({ paymentId: z.string(), creditCents: z.number() }).parse(await callUseCase('payments', 'recordPayment', payment)),
     reversePayment: async (paymentId, kind, reason) => {
       await callUseCase('payments', 'reversePayment', { paymentId, kind, reason })

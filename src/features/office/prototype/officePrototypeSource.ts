@@ -17,7 +17,7 @@ import { addOfficeLine } from '@core/officeLines'
 import type { ChefEvent } from '@core/notifications'
 import { editLine, orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
-import { balanceOf, isTerms, paymentDefaults, paymentSettingsOf } from '@core/payments'
+import { agingOrder, agingTotals, balanceOf, isTerms, paymentDefaults, paymentSettingsOf } from '@core/payments'
 
 import { pause, PrototypeNetworkError, prototypeBrand, prototypeOfficePerson, prototypeTimeZone, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
@@ -36,6 +36,7 @@ import type { BillingContact, ClientPaymentsChange } from '../model/payments'
 import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
 import { prototypeInvoice } from './prototypeInvoice'
 import { createPrototypePayments, type DemoInvoice } from './prototypePayments'
+import { createPrototypeStatements } from './prototypeStatements'
 import { createPrototypePrices } from './prototypePrices'
 import { createPrototypeProducts } from './prototypeProducts'
 
@@ -131,6 +132,12 @@ export function createOfficePrototypeSource(
     return typeof own === 'number' ? own : businessTerms()
   }
   const payments = createPrototypePayments(today, () => book.allOrders().flatMap((order) => demoInvoiceOf(order) ?? []), termsOfName)
+  /** The ledger's name for a client: screens that read clients give its id, the order screens its name. */
+  const ledgerKey = (clientId: string) => clientBook.find((entry) => entry.client.id === clientId)?.client.name ?? clientId
+  const statements = createPrototypeStatements(today, payments, (clientName) => {
+    const id = clientBook.find((entry) => entry.client.name === clientName)?.client.id
+    return (id ? billingContacts.get(id) ?? [] : []).filter((contact) => contact.receivesStatements).map((contact) => contact.email)
+  })
 
   function withLocation(order: PastOrder): OfficeOrder {
     const location = locations.get(order.locationId)
@@ -680,7 +687,7 @@ export function createOfficePrototypeSource(
         else ownSettings.tellSigner.set(locationId, tellSigner)
         ownSettings.allowances.set(locationId, Object.fromEntries(Object.entries(allowances).filter(([, allowed]) => allowed !== null)) as Partial<Record<ChefEvent, boolean>>)
       }, 300),
-    listOwedInvoices: (clientId) => call(() => ({ ...payments.owed(clientId), methods: paymentSettingsOf({ methods: settings['payments.methods'] }).methods })),
+    listOwedInvoices: (clientId) => call(() => ({ ...payments.owed(ledgerKey(clientId)), methods: paymentSettingsOf({ methods: settings['payments.methods'] }).methods })),
     clientBalance: (clientId) =>
       call(() => {
         const found = clientBook.find((entry) => entry.client.id === clientId)
@@ -712,8 +719,26 @@ export function createOfficePrototypeSource(
         const merged: ClientPaymentsChange = { ...ownPayments.get(clientId), ...own }
         ownPayments.set(clientId, Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== null)))
       }, 300),
-    findPayments: (filter) => call(() => payments.find(filter)),
-    recordPayment: (payment) => call(() => payments.recordPayment(payment), 500),
+    findPayments: (filter) => call(() => payments.find(filter.clientId ? { ...filter, clientId: ledgerKey(filter.clientId) } : filter)),
+    agingReport: () =>
+      call(() => {
+        const rows = agingOrder(
+          clientBook
+            .map(({ client }) => {
+              const { invoices, creditCents } = payments.owed(client.name)
+              return { clientId: client.id, clientName: client.name, creditCents, ...balanceOf(invoices) }
+            })
+            .filter((row) => row.owedCents > 0 || row.creditCents > 0),
+        )
+        return { clients: rows, totals: agingTotals(rows) }
+      }),
+    listStatements: (filter) => call(() => statements.list(filter.clientId ? { ...filter, clientId: ledgerKey(filter.clientId) } : filter)),
+    getStatement: (statementId) => call(() => statements.get(statementId)),
+    prepareStatement: ({ clientId, replaces, requestId }) =>
+      call(() => statements.prepare({ clientId: ledgerKey(clientId), clientName: ledgerKey(clientId), requestId, ...(replaces ? { replaces } : {}) }), 700),
+    sendStatement: ({ statementId, to }) => call(() => statements.send(statementId, to), 700),
+    cancelStatement: (statementId, reason) => call(() => statements.cancel(statementId, reason), 400),
+    recordPayment: (payment) => call(() => payments.recordPayment({ ...payment, clientId: ledgerKey(payment.clientId) }), 500),
     reversePayment: (paymentId, kind, reason) => call(() => payments.reversePayment(paymentId, kind, reason), 400),
     reverseApplication: (applicationId) => call(() => payments.reverseApplication(applicationId), 400),
     applyCredit: (clientId, invoiceId, requestId, amountCents) => call(() => payments.applyCredit(clientId, invoiceId, requestId, amountCents), 400),

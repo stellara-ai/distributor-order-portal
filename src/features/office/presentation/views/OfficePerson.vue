@@ -17,7 +17,7 @@ import { sectionsFor } from '../../model/settings'
 import LocationPicker from '../components/LocationPicker.vue'
 
 /**
- * The bell and the person signed in, with the menu's ways into the business's settings, the
+ * The bell and the person signed in, with the menu's ways into Payments, the business's settings, the
  * driver's screen, and seeing a location as its customers do (picked from every location, by its
  * name or its client's), for whoever may open them. At the end of the top bar, or of the bottom toolbar.
  */
@@ -26,6 +26,7 @@ const bell = useNotificationBell()
 const session = useOfficeSessionQuery()
 const held = computed(() => session.data.value?.permissions ?? [])
 const drives = computed(() => mayOpen(held.value, 'drive'))
+const paysIn = computed(() => held.value.includes('payments.manage'))
 const keepsSettings = computed(() => sectionsFor(sectionIds, held.value).length > 0)
 
 const sees = computed(() => held.value.includes('office.open'))
@@ -55,6 +56,10 @@ function see(locationId: string) {
   <component :is="bell" v-if="bell" />
   <ProfileMenu class="desk:-mr-1" :person="session.data.value?.person" :business="businessBadge(session.data.value?.brand)">
     <template #links="{ close }">
+      <RouterLink v-if="paysIn" :to="{ name: 'office-payments' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
+        <AppIcon name="cash" :size="20" />
+        <span>{{ t('office.payments.title') }}</span>
+      </RouterLink>
       <RouterLink v-if="keepsSettings" :to="{ name: 'office-settings' }" class="pressable flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-left active:bg-tap" @click="close">
         <AppIcon name="store" :size="20" />
         <span>{{ t('businessSettings.open') }}</span>

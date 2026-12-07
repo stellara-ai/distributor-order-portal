@@ -62,6 +62,11 @@ const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
 const clients = useClientsQuery()
 const roleList = useRolesQuery()
+/** Who may be sent statement copies: the people whose role opens the office. */
+const officePeople = computed(() => {
+  const opens = new Set((roleList.data.value ?? []).filter((role) => role.permissions.includes('office.open')).map((role) => role.id))
+  return (members.data.value ?? []).filter((member) => opens.has(member.roleId)).map(({ id, name }) => ({ id, name }))
+})
 const productBook = useProductsQuery(computed(() => built.value.includes('products')))
 const priceLists = usePriceListsQuery(computed(() => built.value.includes('prices')))
 /** Kitchens on no route are the office's to-do once there are routes. */
@@ -178,7 +183,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <BrandPane v-else-if="current === 'brand'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <OrderSettings v-else-if="current === 'orders'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <InvoiceSettings v-else-if="current === 'invoices'" :get="get" :shown="shown" :saved="saved" :errors="errors" @save="save" />
-              <PaymentSettings v-else-if="current === 'payments'" :get="get" :saved="saved" :errors="errors" @save="save" />
+              <PaymentSettings v-else-if="current === 'payments'" :get="get" :saved="saved" :errors="errors" :people="officePeople" @save="save" />
               <DeliverySettings v-else-if="current === 'deliveries'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <UsersPane v-else-if="current === 'users'" />
               <RolesPane v-else-if="current === 'roles'" />

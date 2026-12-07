@@ -2,7 +2,7 @@ import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
 import { allocate, daysOverdue, drawCredit, dueOn, invoiceStatus, paymentDefaults, type OwedInvoiceLine, type PaymentRecord } from '@core/payments'
 
-import type { ClientOwed, InvoicePayment, RecordPaymentInput, ReverseKind } from '../model/payments'
+import type { ClientOwed, InvoicePayment, PaymentFilter, RecordPaymentInput, ReverseKind } from '../model/payments'
 
 /** An issued invoice of the demo, as the ledger needs it. */
 export interface DemoInvoice {
@@ -25,6 +25,7 @@ interface Payment {
   amountCents: number
   method: RecordPaymentInput['method']
   reference?: string
+  statementId?: string
   recordedAt: string
   reversed?: { kind: string; reason: string; at: string }
 }
@@ -95,6 +96,7 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
       amountCents: payment.amountCents,
       method: payment.method,
       ...(payment.reference ? { reference: payment.reference } : {}),
+      ...(payment.statementId ? { statementId: payment.statementId } : {}),
       recordedBy: 'Demo office',
       recordedAt: payment.recordedAt,
       ...(payment.reversed ? { reversed: payment.reversed } : {}),
@@ -105,12 +107,21 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
     }
   }
 
-  function find(filter: { paymentId: string } | { invoiceId: string }): PaymentRecord[] {
-    const wanted =
-      'paymentId' in filter
-        ? payments.filter((payment) => payment.id === filter.paymentId)
-        : payments.filter((payment) => applied.some((row) => row.paymentId === payment.id && row.invoiceId === filter.invoiceId))
-    return wanted.map(record).sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))
+  /** Newest first: by id, invoice, client, statement or check number, else the latest, as many as asked (50). */
+  function find(filter: PaymentFilter & { statementId?: string }): PaymentRecord[] {
+    const reference = filter.reference?.toLocaleLowerCase()
+    return payments
+      .filter(
+        (payment) =>
+          (!filter.paymentId || payment.id === filter.paymentId) &&
+          (!filter.invoiceId || applied.some((row) => row.paymentId === payment.id && row.invoiceId === filter.invoiceId)) &&
+          (!filter.clientId || payment.clientId === filter.clientId) &&
+          (!filter.statementId || payment.statementId === filter.statementId) &&
+          (!reference || payment.reference?.toLocaleLowerCase().includes(reference)),
+      )
+      .map(record)
+      .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))
+      .slice(0, filter.limit ?? 50)
   }
 
   function recordPayment(input: RecordPaymentInput): { paymentId: string; creditCents: number } {
@@ -132,6 +143,7 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
       amountCents: input.amountCents,
       method: input.method,
       ...(input.reference ? { reference: input.reference } : {}),
+      ...(input.statementId ? { statementId: input.statementId } : {}),
       recordedAt: new Date().toISOString(),
     }
     payments.push(payment)

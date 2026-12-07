@@ -25,7 +25,7 @@ import type { RoleChange, RoleEntry } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { SavedView, SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
-import type { BillingContact, BillingContactDraft, ClientBalance, ClientOwed, ClientPaymentsChange, PaymentRecord, RecordPaymentInput, ReverseKind } from '../model/payments'
+import type { AgingReport, BillingContact, BillingContactDraft, ClientBalance, ClientOwed, ClientPaymentsChange, PaymentFilter, PaymentRecord, PreparedStatement, RecordPaymentInput, ReverseKind, StatementDetail, StatementRecord, StatementStatus } from '../model/payments'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -150,8 +150,20 @@ export interface OfficeSource {
   saveBillingContacts(clientId: string, contacts: BillingContactDraft[]): Promise<BillingContact[]>
   /** A client's own payment settings; null puts the business's back. */
   saveClientPayments(clientId: string, own: ClientPaymentsChange): Promise<void>
-  /** One payment by its id, or those applied to an invoice, newest first. */
-  findPayments(filter: { paymentId: string } | { invoiceId: string }): Promise<PaymentRecord[]>
+  /** Payments newest first: one by its id, those on an invoice, a client's, by check number, or the latest. */
+  findPayments(filter: PaymentFilter): Promise<PaymentRecord[]>
+  /** Every client owing, overdue first, with the columns added up. */
+  agingReport(): Promise<AgingReport>
+  /** Statements, drafts first, then the newest: a client's, or by status. */
+  listStatements(filter: { clientId?: string; status?: StatementStatus }): Promise<StatementRecord[]>
+  /** One statement with its invoices by location, its files' links, where it went and the payments that answered it. Throws `not_allowed` for one not the business's. */
+  getStatement(statementId: string): Promise<StatementDetail>
+  /** Prepares a client's statement as of today, its files built at once; `replaces` prepares a draft again. Safe to call again with the same request id. None when nothing is owed. */
+  prepareStatement(request: { clientId: string; locationId?: string; replaces?: string; requestId: string }): Promise<PreparedStatement>
+  /** Sends a statement to its billing contacts (Try again after a failure), or a sent one again to the addresses named. Each address once, whatever is retried. Throws `stale` while a send waits. */
+  sendStatement(request: { statementId: string; to?: string[]; requestId: string }): Promise<{ sent: number; failed: number }>
+  /** Drops a draft, with why. Throws `stale` for one sent or sending. */
+  cancelStatement(statementId: string, reason: string): Promise<void>
   /** Records money received against the invoices named; what is over becomes credit. Safe to call again with the same request id. Throws a `RefusedError` (`stale` when one is no longer owed). */
   recordPayment(payment: RecordPaymentInput): Promise<{ paymentId: string; creditCents: number }>
   /** Takes a whole payment back, saying why: its invoices owe again. Again changes nothing. */

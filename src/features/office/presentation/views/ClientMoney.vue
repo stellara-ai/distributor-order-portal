@@ -15,11 +15,12 @@ import BillingContactSheet from '../components/clients/BillingContactSheet.vue'
 import ClientBalanceCard from '../components/clients/ClientBalanceCard.vue'
 import ClientTermsChoice from '../components/clients/ClientTermsChoice.vue'
 import ConfirmChange from '../components/settings/ConfirmChange.vue'
+import ClientStatements from './ClientStatements.vue'
 import { useTermsWord } from '../components/settings/termsWord'
 
 /**
  * A client's money on its page (payments-spec.md, section 7): its balance and aging, its own payment
- * terms, and its billing contacts, who get its statements and receipts. Terms move due dates, so they
+ * terms, its statements, and its billing contacts, who get its statements and receipts. Terms move due dates, so they
  * ask first, as the business's do; contacts save as they are changed.
  */
 const props = defineProps<{ clientId: string }>()
@@ -99,6 +100,8 @@ const row = 'pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-le
       <p v-if="termsError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ termsError }}</p>
     </div>
   </section>
+
+  <ClientStatements :client-id="clientId" />
 
   <h2 class="quiet-label mt-6 mb-0.5">{{ t('office.clientMoney.contacts') }}</h2>
   <p class="mb-2 text-sm text-muted">{{ t('office.clientMoney.contactsHint') }}</p>

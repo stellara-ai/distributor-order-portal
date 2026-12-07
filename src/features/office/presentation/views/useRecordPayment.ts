@@ -19,15 +19,15 @@ export function useRecordPayment() {
   const { t } = useI18n()
   const format = useFormat()
   const notice = useNoticeStore()
-  const client = ref<{ id: string; name: string }>()
+  const client = ref<{ id: string; name: string; statementId?: string }>()
   const owed = useOwedInvoicesQuery(computed(() => client.value?.id))
   const change = useRecordPaymentChange()
   const failed = ref<string>()
   let requestId = crypto.randomUUID()
 
-  /** Readies the sheet for a client; the sheet itself is opened by the screen. */
-  function start(clientId: string, clientName: string) {
-    client.value = { id: clientId, name: clientName }
+  /** Readies the sheet for a client, or for one of its statements; the sheet itself is opened by the screen. */
+  function start(clientId: string, clientName: string, statementId?: string) {
+    client.value = { id: clientId, name: clientName, ...(statementId ? { statementId } : {}) }
     failed.value = undefined
     requestId = crypto.randomUUID()
   }
@@ -38,7 +38,7 @@ export function useRecordPayment() {
     if (!asked) return false
     failed.value = undefined
     try {
-      const { paymentId } = await change.mutateAsync({ clientId: asked.id, requestId, ...payment })
+      const { paymentId } = await change.mutateAsync({ clientId: asked.id, requestId, ...(asked.statementId ? { statementId: asked.statementId } : {}), ...payment })
       requestId = crypto.randomUUID()
       notice.show({
         kind: 'paid',

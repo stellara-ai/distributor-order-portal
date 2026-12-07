@@ -67,6 +67,13 @@ export function useSettingWords() {
     'orders.nextNumber': () => t('businessSettings.orders.nextNumber'),
     'payments.terms': () => t('businessSettings.payments.terms'),
     'payments.methods': () => t('businessSettings.payments.methods'),
+    'statements.day': () => t('businessSettings.statements.day'),
+    'statements.sending': () => t('businessSettings.statements.sending'),
+    'statements.includes': () => t('businessSettings.statements.includes'),
+    'statements.grouping': () => t('businessSettings.statements.grouping'),
+    'statements.attach': () => t('businessSettings.statements.attach'),
+    'statements.copyTo': () => t('businessSettings.statements.copies'),
+    'accountant.email': () => t('businessSettings.statements.accountantEmail'),
     'reasons.cancel': () => t('businessSettings.orders.cancelReasons'),
     'reasons.cancelOtherWords': () => `${t('businessSettings.orders.cancelReasons')}: ${t('businessSettings.reasons.otherWords')}`,
     'reasons.correction': () => t('businessSettings.invoices.correctionReasons'),
@@ -96,6 +103,8 @@ export function useSettingWords() {
     presets: () => arrivalWord('presets'),
     reasons: () => arrivalWord('reasons'),
     none: () => arrivalWord('none'),
+    review: () => t('businessSettings.statements.review'),
+    automatic: () => t('businessSettings.statements.automatic'),
   }
 
   const weekday = (day: number) => new Intl.DateTimeFormat(locale.value, { weekday: 'short', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 10, 22 + day)))
@@ -104,6 +113,7 @@ export function useSettingWords() {
     if (given === undefined || given === '' || (Array.isArray(given) && given.length === 0)) return t('businessSettings.notSet')
     if (typeof given === 'string' && choices[given]) return choices[given]()
     if (key === 'payments.terms' && typeof given === 'number') return termsWord(given)
+    if (key === 'statements.day') return given === 'off' ? t('businessSettings.statements.onRequest') : t('businessSettings.statements.dayOf', { n: given })
     if (key === 'invoices.pacaNotice' && typeof given === 'string') return given.length > 60 ? `${given.slice(0, 60)}…` : given
     // A reason is said by its name.
     if (Array.isArray(given)) return given.map((item: unknown) => (typeof item === 'object' && item !== null && 'name' in item ? String(item.name) : String(item))).join(', ')

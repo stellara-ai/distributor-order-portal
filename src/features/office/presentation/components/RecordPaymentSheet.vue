@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { parseMoney } from '@core/money'
@@ -10,7 +10,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import { useFormat } from '@/shared/format'
 import SheetDialog from '@/shared/SheetDialog.vue'
-import type { ClientOwed, PaymentMethod } from '../../model/payments'
+import type { ClientOwed, OwedInvoiceLine, PaymentMethod } from '../../model/payments'
 import { useMethodWords } from './methodWords'
 
 /**
@@ -44,8 +44,13 @@ const reference = ref('')
 const ticked = ref<string[]>([])
 const missing = ref(false)
 
-function open(invoiceIds: string[]) {
-  ticked.value = [...invoiceIds]
+/** Every owed invoice ticked as soon as they are read: a payment not for one invoice or statement. */
+const tickAll = ref(false)
+function open(invoiceIds: string[] | 'all') {
+  tickAll.value = invoiceIds === 'all'
+  ticked.value = invoiceIds === 'all' ? [] : [...invoiceIds]
+  // The client's invoices reach the sheet a render later; already read, they are ticked then.
+  if (tickAll.value) void nextTick(() => tickListed(invoices.value))
   amount.value = ''
   typed.value = false
   receivedOn.value = props.today
@@ -56,6 +61,12 @@ function open(invoiceIds: string[]) {
 defineExpose({ open, close: () => sheet.value?.close() })
 
 const invoices = computed(() => props.owed?.invoices ?? [])
+function tickListed(listed: OwedInvoiceLine[]) {
+  if (!tickAll.value || listed.length === 0) return
+  ticked.value = listed.map((invoice) => invoice.id)
+  tickAll.value = false
+}
+watch(invoices, tickListed)
 watch(
   () => props.owed?.methods,
   (methods) => {
@@ -98,7 +109,7 @@ function save() {
     return
   }
   const said = reference.value.trim()
-  emit('save', { amountCents: cents.value, receivedOn: receivedOn.value, method: method.value, ...(said ? { reference: said } : {}), invoiceIds: ticked.value })
+  emit('save', { amountCents: cents.value, receivedOn: receivedOn.value, method: method.value, ...(said ? { reference: said } : {}), invoiceIds: ticked.value.filter((id) => invoices.value.some((invoice) => invoice.id === id)) })
 }
 const shownError = computed(() => (missing.value ? t('office.payment.amountNeeded') : props.error))
 </script>

@@ -1,10 +1,20 @@
 import type * as z from 'zod'
 
 import type { Cents } from '@core/money'
-import type { Aging, BillingContact, ClientBalance, InvoicePaymentStatus, OwedInvoiceLine, PaymentMethod, PaymentRecord, recordPaymentInput } from '@core/payments'
+import type { Aging, AgingRow, Balance, BillingContact, ClientBalance, InvoicePaymentStatus, OwedInvoiceLine, PaymentFilter, PaymentMethod, PaymentRecord, recordPaymentInput } from '@core/payments'
+import type { StatementDetail, StatementRecord, StatementSection, StatementStatus } from '@core/statements'
 import type { ClientPayments } from '@core/clientSettings'
 
-export type { Aging, BillingContact, ClientBalance, OwedInvoiceLine, PaymentMethod, PaymentRecord }
+export type { Aging, AgingRow, BillingContact, ClientBalance, OwedInvoiceLine, PaymentFilter, PaymentMethod, PaymentRecord, StatementDetail, StatementRecord, StatementSection, StatementStatus }
+
+/** Every client owing, overdue first, and the columns added up. */
+export interface AgingReport {
+  clients: AgingRow[]
+  totals: Balance & { creditCents: Cents }
+}
+
+/** A statement prepared, or none when the client owes nothing. */
+export type PreparedStatement = { statementId: string; number: number; ready: boolean } | { statementId: null }
 
 /** A billing contact as the screen sends it: one without an id is new. */
 export type BillingContactDraft = Omit<BillingContact, 'id'> & { id?: string }
