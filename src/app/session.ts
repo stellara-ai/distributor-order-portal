@@ -6,6 +6,8 @@ import { type AppPart, mayOpen, type Permission } from '@core/permissions'
 import { type SessionSource, useSessionStore } from '@/features/session'
 import { customerView } from '@/shared/customerView'
 
+import { missingFor, refused } from './noAccess'
+
 /**
  * Keeps the store in step with the person signed in, everyone else out of every screen that is
  * not public, and each person to the screens their permissions open: a driver never opens the office's.
@@ -64,14 +66,19 @@ export function guard(router: Router, source: SessionSource, forget: () => void)
     if (!session.user && !to.meta.public) return { name: 'sign-in', query: to.fullPath === '/' ? {} : { redirect: to.fullPath }, replace: true }
     if (session.user && to.name === 'sign-in') return { name: 'home', replace: true }
     // Each level asks its own: Negocio's settings inside the office open for whoever keeps them.
-    const wanted = to.matched.map((record) => record.meta.opens).filter((parts) => parts !== undefined)
-    if (session.user && wanted.length > 0) {
+    const levels = to.matched.map((record) => ({ opens: record.meta.opens, needs: record.meta.needs }))
+    if (session.user && levels.some((level) => level.opens !== undefined)) {
       const mine = await rolesOf()
       // The office opens ordering only to see a location as its people do (`customerView`), view only.
       const opens = (part: AppPart) => mayOpen(mine ?? [], part) || (part === 'ordering' && customerView() !== undefined && mayOpen(mine ?? [], 'orders'))
-      if (mine && !wanted.every((parts) => parts.some(opens))) return { ...(sameOrderElsewhere(to, mine) ?? { name: 'home' }), replace: true }
-      const needs = to.matched.map((record) => record.meta.needs).filter((permission) => permission !== undefined)
-      if (mine && !needs.every((permission) => mine.includes(permission))) return { name: 'home', replace: true }
+      const missing = mine && missingFor(levels, mine, opens)
+      if (mine && missing) {
+        // An order's link for the other side opens the same order on theirs; anything else says what their role lacks, at the address asked for.
+        const elsewhere = sameOrderElsewhere(to, mine)
+        if (elsewhere) return { ...elsewhere, replace: true }
+        refused.value = missing
+        return { name: 'no-access', params: { refused: to.path.substring(1).split('/') }, query: to.query, hash: to.hash, replace: true }
+      }
     }
     return true
   })

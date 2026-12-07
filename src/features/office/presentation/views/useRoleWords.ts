@@ -2,9 +2,12 @@ import { useI18n } from 'vue-i18n'
 
 import type { Permission, PermissionGroup, ReadyRole } from '@core/permissions'
 
+import { usePermissionWords } from '@/shared/permissionWords'
+
 /** How roles read to a person: a role's name and line (a ready-made one's in the reader's language until the business writes its own), each permission's name and line, each group's name. */
 export function useRoleWords() {
   const { t } = useI18n()
+  const permissionWords = usePermissionWords()
 
   const ready: Record<ReadyRole, () => string> = {
     admin: () => t('businessSettings.roles.ready.admin'),
@@ -25,26 +28,6 @@ export function useRoleWords() {
     business: () => t('businessSettings.roles.groups.business'),
     delivery: () => t('businessSettings.roles.groups.delivery'),
     ordering: () => t('businessSettings.roles.groups.ordering'),
-  }
-  const labels: Record<Permission, () => string> = {
-    'office.open': () => t('businessSettings.roles.permissions.office_open.label'),
-    'orders.edit': () => t('businessSettings.roles.permissions.orders_edit.label'),
-    'orders.invoice': () => t('businessSettings.roles.permissions.orders_invoice.label'),
-    'prices.set': () => t('businessSettings.roles.permissions.prices_set.label'),
-    'products.manage': () => t('businessSettings.roles.permissions.products_manage.label'),
-    'payments.manage': () => t('businessSettings.roles.permissions.payments_manage.label'),
-    'settings.manage': () => t('businessSettings.roles.permissions.settings_manage.label'),
-    'team.manage': () => t('businessSettings.roles.permissions.team_manage.label'),
-    'clients.manage': () => t('businessSettings.roles.permissions.clients_manage.label'),
-    'routes.manage': () => t('businessSettings.roles.permissions.routes_manage.label'),
-    'printing.manage': () => t('businessSettings.roles.permissions.printing_manage.label'),
-    'drive.open': () => t('businessSettings.roles.permissions.drive_open.label'),
-    'loading.mark': () => t('businessSettings.roles.permissions.loading_mark.label'),
-    'deliveries.record': () => t('businessSettings.roles.permissions.deliveries_record.label'),
-    'order.open': () => t('businessSettings.roles.permissions.order_open.label'),
-    'orders.place': () => t('businessSettings.roles.permissions.orders_place.label'),
-    'orders.change': () => t('businessSettings.roles.permissions.orders_change.label'),
-    'deliveries.sign': () => t('businessSettings.roles.permissions.deliveries_sign.label'),
   }
   const hints: Partial<Record<Permission, () => string>> = {
     'prices.set': () => t('businessSettings.roles.permissions.prices_set.hint'),
@@ -67,7 +50,7 @@ export function useRoleWords() {
     /** A ready-made role's own line, shown until the business writes one. */
     readyAbout: (role: { ready?: ReadyRole }) => (role.ready ? about[role.ready]() : ''),
     group: (id: PermissionGroup) => groups[id](),
-    label: (permission: Permission) => labels[permission](),
+    label: permissionWords.label,
     hint: (permission: Permission) => hints[permission]?.() ?? '',
   }
 }

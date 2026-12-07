@@ -7,11 +7,14 @@ import { readyRoles, type ReadyRole } from '@core/permissions'
 
 import type { SessionSource } from '@/features/session'
 import { isDemo } from '../demo'
+import { missingFor, refused } from '../noAccess'
 import { guard, sameOrderElsewhere } from '../session'
 
 type User = Awaited<ReturnType<SessionSource['currentUser']>>
 const ana = { id: 'ana', email: 'ana@example.com' }
 const screen = { render: () => null }
+/** Where a visit ended: the address, and whether it says the role lacks something, with what. */
+const ended = ({ router }: { router: ReturnType<typeof createRouter> }) => ({ path: router.currentRoute.value.path, refused: router.currentRoute.value.name === 'no-access' ? [...refused.value] : undefined })
 
 async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = ['admin'], answeredFirst = false) {
   let changed: (user: User) => void = () => undefined
@@ -40,6 +43,7 @@ async function visit(path: string, current: Promise<User>, roles: ReadyRole[] = 
         ],
       },
       { path: '/drive', meta: { opens: ['drive'] }, children: [{ path: '', component: screen }] },
+      { path: '/:refused(.*)*', name: 'no-access', component: screen },
     ],
   })
   const forget = vi.fn()
@@ -108,12 +112,12 @@ describe('the demo', () => {
     expect(isDemo('production', '?data=demo', tab)).toBe(false)
   })
 
-  it('keeps a driver to the driver\'s screens, and lets the office open both', async () => {
-    expect((await visit('/office', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/')
+  it('keeps a driver to the driver\'s screens, saying what their role lacks at the address asked for, and lets the office open both', async () => {
+    expect(ended(await visit('/office', Promise.resolve(ana), ['driver']))).toEqual({ path: '/office', refused: ['office.open', 'settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage', 'products.manage', 'prices.set'] })
     expect((await visit('/drive', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/drive')
     expect((await visit('/office', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/office')
     expect((await visit('/drive', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/drive')
-    expect((await visit('/drive', Promise.resolve(ana), ['customer'])).router.currentRoute.value.path).toBe('/')
+    expect(ended(await visit('/drive', Promise.resolve(ana), ['customer']))).toEqual({ path: '/drive', refused: ['drive.open', 'loading.mark', 'deliveries.record'] })
   })
 
   it('opens Negocio to whoever keeps a section of it (Billing sets prices), never to a driver', async () => {
@@ -121,7 +125,7 @@ describe('the demo', () => {
     expect((await visit('/office/settings', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/office/settings')
     expect((await visit('/office/settings/prices/x', Promise.resolve(ana), ['billing'])).router.currentRoute.value.path).toBe('/office/settings/prices/x')
     expect((await visit('/office/settings', Promise.resolve(ana), ['admin'])).router.currentRoute.value.path).toBe('/office/settings')
-    expect((await visit('/office/settings', Promise.resolve(ana), ['driver'])).router.currentRoute.value.path).toBe('/')
+    expect(ended(await visit('/office/settings', Promise.resolve(ana), ['driver'])).path).toBe('/office/settings')
   })
 
   it('opens a single role\'s page only to whoever keeps people and roles', async () => {
@@ -139,13 +143,28 @@ describe('the demo', () => {
         { path: '/sign-in', name: 'sign-in', component: screen, meta: { public: true } },
         { path: '/office/settings/roles/x', component: screen, meta: { opens: ['settings'], needs: 'team.manage' } },
         { path: '/office/settings/clients/x', component: screen, meta: { opens: ['settings'], needs: 'clients.manage' } },
+        { path: '/:refused(.*)*', name: 'no-access', component: screen },
       ],
     })
     guard(router, source, vi.fn())
     await router.push('/office/settings/roles/x')
-    expect(router.currentRoute.value.path).toBe('/')
+    expect(ended({ router })).toEqual({ path: '/office/settings/roles/x', refused: ['team.manage'] })
     await router.push('/office/settings/clients/x')
     expect(router.currentRoute.value.path).toBe('/office/settings/clients/x')
+  })
+})
+
+describe('what a role lacks to open a screen', () => {
+  const all = () => true
+  it('is nothing when every level opens and the screen\'s own need is held', () => {
+    expect(missingFor([{ opens: ['orders'] }, { needs: 'payments.manage' }], ['office.open', 'payments.manage'], all)).toBeUndefined()
+  })
+  it('is the one permission a screen needs', () => {
+    expect(missingFor([{ opens: ['orders', 'settings'] }, { opens: ['orders', 'settings'], needs: 'payments.manage' }], ['settings.manage'], all)).toEqual(['payments.manage'])
+  })
+  it('is every permission that would open the part, any one of them, before the screen\'s own need', () => {
+    expect(missingFor([{ opens: ['drive'], needs: 'deliveries.record' }], [], () => false)).toEqual(['drive.open', 'loading.mark', 'deliveries.record'])
+    expect(missingFor([{ opens: ['orders', 'ordering'] }], [], () => false)).toEqual(['office.open', 'order.open'])
   })
 })
 

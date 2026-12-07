@@ -47,6 +47,13 @@
   "app": {
     "name": "Portal de Pedidos"
   },
+  "noAccess": {
+    "title": "Sin acceso",
+    "one": "Su rol no incluye {permission}.",
+    "many": "Su rol necesita {permissions}.",
+    "unknown": "Su rol no abre esta página.",
+    "ask": "Pida que se lo agregue quien le dio acceso."
+  },
   "notFound": {
     "title": "Página no encontrada",
     "back": "Volver al inicio"

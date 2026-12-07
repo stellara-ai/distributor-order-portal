@@ -47,6 +47,13 @@
   "app": {
     "name": "Order Portal"
   },
+  "noAccess": {
+    "title": "No access",
+    "one": "Your role doesn't include {permission}.",
+    "many": "Your role needs {permissions}.",
+    "unknown": "Your role doesn't open this page.",
+    "ask": "Ask whoever gave you access to add it."
+  },
   "notFound": {
     "title": "Page not found",
     "back": "Back to the start"

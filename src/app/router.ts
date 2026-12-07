@@ -48,6 +48,8 @@ export const router = createRouter({
       component: () => import('./NotFoundView.vue'),
       meta: { public: true },
     },
+    // A screen the person's role does not open, shown at the address they asked for (see `session.ts`).
+    { path: '/:refused(.*)*', name: 'no-access', component: () => import('./NoAccessView.vue') },
   ],
   // Back and forward return to where the person was; a new screen starts at its top. A change of the
   // query alone (a filter, the order chosen in a list) is the same screen, so nothing scrolls.
