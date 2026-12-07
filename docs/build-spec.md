@@ -38,7 +38,7 @@ Priorities, in order: ease of use, automation and AI first, low running cost. Ea
 
 ## 3. Still to confirm
 
-- Does Olga record payments in QuickBooks Desktop?
+- Does Olga record payments in QuickBooks Desktop? (She uses QuickBooks Desktop; whether she enters the checks is still to confirm, 2026-12-06. See `payments-spec.md`.)
 - Does her accountant need the invoices in QuickBooks at year-end?
 - LAMO's starting invoice number at go-live, and whether it uses one sequence or one per client.
 - Printer model.
@@ -366,6 +366,8 @@ A driver or other business user can ask the assistant, typed or spoken, "apply a
 - **Voice** is an input to the same tools. It is built switched off per user, piloted with the business's own users for reports and invoices, and is not offered to client users until spoken ordering has been tested on real recordings.
 
 **Monthly statement**
+
+*Superseded on 2026-12-06 by `payments-spec.md` (payments, statements, billing contacts, opening balance): the app prepares and sends statements itself through the business's email route, on review or automatically, and records the payments against them. The steps below are kept for history.*
 
 1. For each client and month, the app builds a statement from `billable_invoices`: issued invoices at their latest revision, the credit memos applied, and the total owed. Voided invoices are left out, with a note listing any that were voided and what replaced them. Built in the client's document language (English by default).
 2. In phase 1A the office downloads this as one file (a cover list plus every invoice PDF) and sends it. In phase 1B an n8n workflow, signed in over MCP as a business user with read access, runs on a schedule, fetches each client's statement and its invoice PDFs, and emails them to the business's accountant and the client's billing contacts (for LAMO: the accountant and the hospital staff who pay).
