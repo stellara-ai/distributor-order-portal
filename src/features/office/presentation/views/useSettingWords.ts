@@ -1,9 +1,11 @@
 import { useI18n } from 'vue-i18n'
 
+import { paymentDefaults } from '@core/payments'
 import { type SectionId, type SettingKey, switchableChannels } from '@core/settings'
 import { arrivals, usualSigning } from '@core/signing'
 
 import { useArrivalWords } from '../components/settings/signingWords'
+import { useTermsWord } from '../components/settings/termsWord'
 
 /**
  * How settings read to a person: each section's name and line about it, each setting's name, a
@@ -12,12 +14,14 @@ import { useArrivalWords } from '../components/settings/signingWords'
 export function useSettingWords() {
   const { t, locale } = useI18n()
   const arrivalWord = useArrivalWords()
+  const termsWord = useTermsWord()
 
   const sections: Record<SectionId, () => string> = {
     business: () => t('businessSettings.sections.business'),
     brand: () => t('businessSettings.sections.brand'),
     orders: () => t('businessSettings.sections.orders'),
     invoices: () => t('businessSettings.sections.invoices'),
+    payments: () => t('businessSettings.sections.payments'),
     deliveries: () => t('businessSettings.sections.deliveries'),
     users: () => t('businessSettings.sections.users'),
     roles: () => t('businessSettings.sections.roles'),
@@ -35,6 +39,7 @@ export function useSettingWords() {
     business: () => t('businessSettings.about.business'),
     orders: () => t('businessSettings.about.orders'),
     invoices: () => t('businessSettings.about.invoices'),
+    payments: () => t('businessSettings.about.payments'),
     deliveries: () => t('businessSettings.about.deliveries'),
     brand: () => t('businessSettings.about.brand'),
     users: () => t('businessSettings.about.users'),
@@ -60,6 +65,8 @@ export function useSettingWords() {
     'invoices.pacaNotice': () => t('businessSettings.invoices.paca'),
     'invoices.correctionMethod': () => t('businessSettings.invoices.correction'),
     'orders.nextNumber': () => t('businessSettings.orders.nextNumber'),
+    'payments.terms': () => t('businessSettings.payments.terms'),
+    'payments.methods': () => t('businessSettings.payments.methods'),
     'reasons.cancel': () => t('businessSettings.orders.cancelReasons'),
     'reasons.cancelOtherWords': () => `${t('businessSettings.orders.cancelReasons')}: ${t('businessSettings.reasons.otherWords')}`,
     'reasons.correction': () => t('businessSettings.invoices.correctionReasons'),
@@ -96,6 +103,7 @@ export function useSettingWords() {
   function value(key: SettingKey, given: unknown): string {
     if (given === undefined || given === '' || (Array.isArray(given) && given.length === 0)) return t('businessSettings.notSet')
     if (typeof given === 'string' && choices[given]) return choices[given]()
+    if (key === 'payments.terms' && typeof given === 'number') return termsWord(given)
     if (key === 'invoices.pacaNotice' && typeof given === 'string') return given.length > 60 ? `${given.slice(0, 60)}…` : given
     // A reason is said by its name.
     if (Array.isArray(given)) return given.map((item: unknown) => (typeof item === 'object' && item !== null && 'name' in item ? String(item.name) : String(item))).join(', ')
@@ -109,6 +117,7 @@ export function useSettingWords() {
       const wait = get('invoices.waitMinutes') === 0 ? t('businessSettings.invoices.noWait') : t('businessSettings.invoices.minutes', { n: get('invoices.waitMinutes') })
       return `${first} · ${wait}`
     }
+    if (id === 'payments') return termsWord(typeof get('payments.terms') === 'number' ? (get('payments.terms') as number) : paymentDefaults.terms)
     if (id === 'deliveries') {
       const days = Array.isArray(get('deliveries.weekdays')) ? (get('deliveries.weekdays') as number[]) : []
       if (days.length === 7) return t('businessSettings.summary.everyDay')

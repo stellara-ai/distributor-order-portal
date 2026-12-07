@@ -9,7 +9,7 @@ import * as z from 'zod'
 import { keptActionReasons } from '../core/actionReasons.ts'
 import { checkedAddress } from '../core/address.ts'
 import { chefEvents } from '../core/notifications.ts'
-import { channelValuesFrom } from '../core/settings.ts'
+import { channelValuesFrom, type SettingKey, settingSpecs } from '../core/settings.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { arrivals, keptReasons } from '../core/signing.ts'
 import type { BusinessValues, SettingsStore } from '../use-cases/settings.ts'
@@ -47,8 +47,24 @@ const businessRow = z.object({
     drivers_may_invoice: z.boolean(),
     notification_options: z.object({ channels: z.unknown().optional() }).catch({}),
     reasons: keptActionReasons,
+    // Terms, methods, receipts and what customers see; the statement settings under statements. A key missing is its default.
+    payments: z.record(z.string(), z.unknown()).catch({}),
+    accountant: z.object({ email: z.string().optional() }).catch({}),
   }),
 })
+
+/** The payment and statement settings as kept: payments.terms as terms, statements.day under statements as day. */
+function paymentValuesOf(kept: Record<string, unknown>): BusinessValues {
+  const statements = typeof kept.statements === 'object' && kept.statements !== null ? (kept.statements as Record<string, unknown>) : {}
+  const keys = Object.keys(settingSpecs) as SettingKey[]
+  return Object.fromEntries(
+    keys.flatMap((key) => {
+      const [group, name] = key.split('.') as [string, string]
+      const value = group === 'payments' ? kept[name] : group === 'statements' ? statements[name] : undefined
+      return value === undefined ? [] : [[key, value]]
+    }),
+  )
+}
 
 /** An empty text is a setting not yet made, so the setup card can see it missing. */
 const given = (text: string) => (text.trim() === '' ? undefined : text)
@@ -114,13 +130,15 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'notices.everyoneAtLocation': row.client_notify_everyone,
     'notices.tellSigner': row.tell_signer,
     'drivers.mayInvoice': settings.drivers_may_invoice,
+    ...paymentValuesOf(settings.payments),
+    'accountant.email': settings.accountant.email,
     ...channelValuesFrom(settings.notification_options.channels),
   }
 }
 
 const columns =
   'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, client_sees_changes, client_notify_everyone, tell_signer, onboarded_at, ' +
-  'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options, reasons)'
+  'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options, reasons, payments, accountant)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
   /** The person's first business where they work in the office, as the screens open it. */

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  agingOrder,
+  agingTotals,
   allocate,
+  balanceOf,
   daysOverdue,
   drawCredit,
   dueOn,
@@ -167,5 +170,40 @@ describe('the opening balance', () => {
 
   it('settles nothing when every invoice is still open', () => {
     expect(openingBalancePlan(before, ['900', '901', '902']).byClient).toEqual([])
+  })
+})
+
+describe('balances and aging', () => {
+  it('splits what is owed by how late, as the database does', () => {
+    const lines = [
+      { owedCents: 1000, daysOverdue: 0 },
+      { owedCents: 2000, daysOverdue: 1 },
+      { owedCents: 3000, daysOverdue: 30 },
+      { owedCents: 4000, daysOverdue: 31 },
+      { owedCents: 5000, daysOverdue: 90 },
+      { owedCents: 6000, daysOverdue: 91 },
+      { owedCents: 0, daysOverdue: 200 },
+    ]
+    expect(balanceOf(lines)).toEqual({
+      owedCents: 21000,
+      overdueCents: 20000,
+      currentCents: 1000,
+      overdue1to30Cents: 5000,
+      overdue31to60Cents: 4000,
+      overdue61to90Cents: 5000,
+      overdue90PlusCents: 6000,
+    })
+    expect(balanceOf([]).owedCents).toBe(0)
+  })
+
+  it('puts the most overdue first, then the most owed, then by name, and adds every column', () => {
+    const zero = balanceOf([])
+    const rows = [
+      { clientName: 'B', ...zero, owedCents: 100, creditCents: 0 },
+      { clientName: 'A', ...zero, owedCents: 100, creditCents: 50 },
+      { clientName: 'C', ...zero, owedCents: 900, overdueCents: 10, overdue1to30Cents: 10, creditCents: 0 },
+    ]
+    expect(agingOrder(rows).map((row) => row.clientName)).toEqual(['C', 'A', 'B'])
+    expect(agingTotals(rows)).toMatchObject({ owedCents: 1100, overdueCents: 10, overdue1to30Cents: 10, creditCents: 50 })
   })
 })

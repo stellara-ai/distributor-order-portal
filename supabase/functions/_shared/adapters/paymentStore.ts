@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
-import { type OwedInvoiceLine, type PaymentRecord, paymentSettingsOf, todayIn } from '../core/payments.ts'
+import { type Balance, type BillingContact, isTerms, type OwedInvoiceLine, type PaymentRecord, paymentSettingsOf, todayIn } from '../core/payments.ts'
 import type { PaymentStore } from '../use-cases/payments.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
@@ -61,6 +61,39 @@ const paymentRows = z.array(
 )
 const applicationRows = z.array(z.object({ id: z.string(), payment_id: z.string(), invoice_id: z.string(), applied_cents: z.number(), amount_cents: z.number(), applied_at: z.string() }))
 const named = z.array(z.object({ id: z.string(), name: z.string() }))
+const balanceColumns = 'client_id, location_id, owed_cents, overdue_cents, credit_cents, current_cents, overdue_1_30_cents, overdue_31_60_cents, overdue_61_90_cents, overdue_90_plus_cents'
+const balanceRows = z.array(
+  z.object({
+    client_id: z.string(),
+    location_id: z.string().nullable(),
+    owed_cents: z.number(),
+    overdue_cents: z.number(),
+    credit_cents: z.number().nullable(),
+    current_cents: z.number(),
+    overdue_1_30_cents: z.number(),
+    overdue_31_60_cents: z.number(),
+    overdue_61_90_cents: z.number(),
+    overdue_90_plus_cents: z.number(),
+  }),
+)
+const balanceOf = (row: z.infer<typeof balanceRows>[number] | undefined): Balance => ({
+  owedCents: row?.owed_cents ?? 0,
+  overdueCents: row?.overdue_cents ?? 0,
+  currentCents: row?.current_cents ?? 0,
+  overdue1to30Cents: row?.overdue_1_30_cents ?? 0,
+  overdue31to60Cents: row?.overdue_31_60_cents ?? 0,
+  overdue61to90Cents: row?.overdue_61_90_cents ?? 0,
+  overdue90PlusCents: row?.overdue_90_plus_cents ?? 0,
+})
+const contactRows = z.array(z.object({ id: z.string(), name: z.string().nullable(), email: z.string(), receives_statements: z.boolean(), receives_receipts: z.boolean() }))
+const savedContacts = z.array(z.object({ id: z.string(), name: z.string().nullable(), email: z.string(), receivesStatements: z.boolean(), receivesReceipts: z.boolean() }))
+const contactOf = (row: { id: string; name: string | null; email: string; receivesStatements: boolean; receivesReceipts: boolean }): BillingContact => ({
+  id: row.id,
+  ...(row.name ? { name: row.name } : {}),
+  email: row.email,
+  receivesStatements: row.receivesStatements,
+  receivesReceipts: row.receivesReceipts,
+})
 const numbered = z.array(z.object({ id: z.string(), number: z.string() }))
 
 export function createPaymentStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): PaymentStore {
@@ -90,6 +123,42 @@ export function createPaymentStore({ asPerson, asServer, userId, via }: { asPers
   const owedOf = (row: z.infer<typeof owedRows>[number]) => ({ id: row.id, date: row.date, number: row.number, owedCents: row.owed_cents })
 
   return {
+    async clientBalance(clientId) {
+      const place = await office()
+      const client = rowsOf('the client', z.object({ id: z.string(), name: z.string() }).nullable(), await asPerson.from('clients').select('id, name').eq('id', clientId).eq('business_id', place.business_id).maybeSingle())
+      if (!client) return undefined
+      const [rows, locations, own, contacts] = await Promise.all([
+        asPerson.from('client_balances').select(balanceColumns).eq('client_id', clientId).then((result) => rowsOf('the client’s balance', balanceRows, result)),
+        asPerson.from('locations').select('id, name').eq('client_id', clientId).order('name').then((result) => rowsOf('the locations', named, result)),
+        asPerson.from('client_settings').select('payments').eq('client_id', clientId).maybeSingle().then((result) => rowsOf('the client’s terms', z.object({ payments: z.record(z.string(), z.unknown()) }).nullable(), result)),
+        asPerson.from('client_billing_contacts').select('id, name, email, receives_statements, receives_receipts').eq('client_id', clientId).eq('active', true).order('created_at').then((result) => rowsOf('the billing contacts', contactRows, result)),
+      ])
+      const whole = rows.find((row) => row.location_id === null)
+      const ownTerms = own?.payments.terms
+      return {
+        clientId: client.id,
+        clientName: client.name,
+        ...balanceOf(whole),
+        creditCents: whole?.credit_cents ?? 0,
+        terms: isTerms(ownTerms) ? { days: ownTerms, own: true } : { days: paymentSettingsOf(place.businesses.business_settings?.payments).terms, own: false },
+        locations: locations.map((location) => ({ locationId: location.id, locationName: location.name, ...balanceOf(rows.find((row) => row.location_id === location.id)) })),
+        billingContacts: contacts.map((row) => contactOf({ ...row, receivesStatements: row.receives_statements, receivesReceipts: row.receives_receipts })),
+      }
+    },
+    async agingRows() {
+      const { business_id: businessId } = await office()
+      const [rows, names] = await Promise.all([
+        asPerson.from('client_balances').select(balanceColumns).eq('business_id', businessId).is('location_id', null).then((result) => rowsOf('the balances', balanceRows, result)),
+        namesOf(businessId),
+      ])
+      return rows
+        .filter((row) => row.owed_cents > 0 || (row.credit_cents ?? 0) > 0)
+        .map((row) => ({ clientId: row.client_id, clientName: names.clients.get(row.client_id) ?? '', creditCents: row.credit_cents ?? 0, ...balanceOf(row) }))
+    },
+    async saveBillingContacts(clientId, contacts) {
+      const answer = savedBy('Saving the billing contacts', await asServer.rpc('save_billing_contacts', { ...(await person()), p_client: clientId, p_contacts: contacts }))
+      return savedContacts.parse(answer).map(contactOf)
+    },
     async business() {
       const place = await office()
       const may = rowsOf('the permission', z.boolean(), await asPerson.rpc('may_manage_payments', { p_business: place.business_id }))

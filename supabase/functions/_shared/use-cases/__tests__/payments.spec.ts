@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
 import { paymentDefaults } from '../../core/payments.ts'
-import { applyCredit, findPayments, listOwedInvoices, type PaymentStore, recordPayment, reverseApplication, reversePayment, setOpeningBalance } from '../payments.ts'
+import { agingReport, applyCredit, clientBalance, findPayments, listOwedInvoices, type PaymentStore, recordPayment, reverseApplication, reversePayment, saveBillingContacts, setOpeningBalance } from '../payments.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const client = id(1)
@@ -11,6 +11,8 @@ const owedNow = [
   { id: id(10), date: '2026-10-01', number: '1001', owedCents: 10000 },
   { id: id(12), date: '2026-10-03', number: '1003', owedCents: 5000 },
 ]
+
+const zero = { owedCents: 0, overdueCents: 0, currentCents: 0, overdue1to30Cents: 0, overdue31to60Cents: 0, overdue61to90Cents: 0, overdue90PlusCents: 0 }
 
 let calls: unknown[][]
 let mayManage: boolean
@@ -54,6 +56,16 @@ beforeEach(() => {
       return []
     },
     creditOf: async () => 500,
+    clientBalance: async (clientId) => (clientId === client ? { clientId, clientName: 'Hospitales', ...zero, owedCents: 35000, creditCents: 0, terms: { days: 30, own: false }, locations: [], billingContacts: [] } : undefined),
+    agingRows: async () => [
+      { clientId: id(2), clientName: 'Mercado', ...zero, owedCents: 5000, currentCents: 5000, creditCents: 0 },
+      { clientId: id(3), clientName: 'Bistro', ...zero, owedCents: 9000, overdueCents: 9000, overdue31to60Cents: 9000, creditCents: 0 },
+      { clientId: id(4), clientName: 'Cafe', ...zero, creditCents: 1200 },
+    ],
+    saveBillingContacts: async (...call) => {
+      calls.push(['contacts', ...call])
+      return []
+    },
     findPayments: async (...call) => {
       calls.push(['find', ...call])
       return []
@@ -201,6 +213,47 @@ describe('moving an application', () => {
     expect(await refusal(reverseApplication(store, { applicationId: id(50), reason: '' }))).toBe('invalid')
     mayManage = false
     expect(await refusal(reverseApplication(store, { applicationId: id(50), reason: 'x' }))).toBe('not_allowed')
+    expect(calls).toEqual([])
+  })
+})
+
+describe('a client’s balance and the aging report', () => {
+  it('gives one of the business’s clients, and refuses another', async () => {
+    expect((await clientBalance(store, { clientId: client })).owedCents).toBe(35000)
+    await expect(clientBalance(store, { clientId: id(9) })).rejects.toMatchObject({ refusal: 'not_allowed' })
+    await expect(clientBalance(store, { clientId: 'Hospitales' })).rejects.toMatchObject({ refusal: 'invalid' })
+  })
+
+  it('lists clients overdue first with the totals, or only those overdue', async () => {
+    const all = await agingReport(store, {})
+    expect(all.clients.map((row) => row.clientName)).toEqual(['Bistro', 'Mercado', 'Cafe'])
+    expect(all.totals).toMatchObject({ owedCents: 14000, overdueCents: 9000, creditCents: 1200 })
+    const late = await agingReport(store, { overdueOnly: true })
+    expect(late.clients.map((row) => row.clientName)).toEqual(['Bistro'])
+  })
+})
+
+describe('billing contacts', () => {
+  it('saves the whole list, each getting statements and receipts unless said', async () => {
+    await saveBillingContacts(store, { clientId: client, contacts: [{ email: 'ap@lemontree.test', name: ' ' }, { id: id(50), email: 'ana@lemontree.test', receivesReceipts: false }] })
+    expect(calls).toEqual([
+      [
+        'contacts',
+        client,
+        [
+          { email: 'ap@lemontree.test', receivesStatements: true, receivesReceipts: true },
+          { id: id(50), email: 'ana@lemontree.test', receivesStatements: true, receivesReceipts: false },
+        ],
+      ],
+    ])
+  })
+
+  it('refuses an email twice, one that is not an email, and more than 20', async () => {
+    const twice = [{ email: 'ap@lemontree.test' }, { email: 'AP@lemontree.test' }]
+    await expect(saveBillingContacts(store, { clientId: client, contacts: twice })).rejects.toMatchObject({ refusal: 'invalid' })
+    await expect(saveBillingContacts(store, { clientId: client, contacts: [{ email: 'lemontree' }] })).rejects.toMatchObject({ refusal: 'invalid' })
+    const many = Array.from({ length: 21 }, (_, n) => ({ email: `ap${n}@lemontree.test` }))
+    await expect(saveBillingContacts(store, { clientId: client, contacts: many })).rejects.toMatchObject({ refusal: 'invalid' })
     expect(calls).toEqual([])
   })
 })

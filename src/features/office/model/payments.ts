@@ -1,9 +1,16 @@
 import type * as z from 'zod'
 
 import type { Cents } from '@core/money'
-import type { InvoicePaymentStatus, OwedInvoiceLine, PaymentMethod, PaymentRecord, recordPaymentInput } from '@core/payments'
+import type { Aging, BillingContact, ClientBalance, InvoicePaymentStatus, OwedInvoiceLine, PaymentMethod, PaymentRecord, recordPaymentInput } from '@core/payments'
+import type { ClientPayments } from '@core/clientSettings'
 
-export type { OwedInvoiceLine, PaymentMethod, PaymentRecord }
+export type { Aging, BillingContact, ClientBalance, OwedInvoiceLine, PaymentMethod, PaymentRecord }
+
+/** A billing contact as the screen sends it: one without an id is new. */
+export type BillingContactDraft = Omit<BillingContact, 'id'> & { id?: string }
+
+/** A client's own payment settings to change; null puts the business's back. */
+export type ClientPaymentsChange = { [K in keyof ClientPayments]?: ClientPayments[K] | null }
 
 /** A payment as the screens send it to be recorded; the use case checks it again. */
 export type RecordPaymentInput = z.input<typeof recordPaymentInput>

@@ -9,7 +9,8 @@
  */
 import * as z from 'zod'
 
-import type { ClientSettings, LocationAnswers } from '../core/clientSettings.ts'
+import type { ClientPayments, ClientSettings, LocationAnswers } from '../core/clientSettings.ts'
+import { clientPaymentsInput } from '../core/payments.ts'
 import { type ChefEvent, chefEvents } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { arrivals, reasonList, type SigningChoices } from '../core/signing.ts'
@@ -24,6 +25,8 @@ export interface ClientSettingsStore {
   saveLocation(locationId: string, own: LocationAnswers): Promise<void>
   /** A client's own answers on signing, or one of its locations'; all left out puts the level above's back. */
   saveSigning(clientId: string, locationId: string | null, own: SigningChoices): Promise<void>
+  /** The client's own payment settings named; null puts the business's back. */
+  savePayments(clientId: string, own: { [K in keyof ClientPayments]?: ClientPayments[K] | null }): Promise<void>
 }
 
 const id = z.uuid()
@@ -74,4 +77,16 @@ export async function saveSigningChoices(store: ClientSettingsStore, raw: unknow
   return { clientId: input.clientId, locationId: input.locationId }
 }
 
-export type { ClientSettings, LocationAnswers }
+/**
+ * A client's own payment settings where they differ from the business's: its terms (which move the
+ * due dates of its invoices still owed), how its statements are grouped, whether its billing contacts
+ * get receipts, and whether its people see what is paid. Null puts the business's back. Someone who
+ * keeps clients or payments may; the database checks again.
+ */
+export async function saveClientPayments(store: ClientSettingsStore, raw: unknown): Promise<{ clientId: string }> {
+  const { clientId, ...own } = parsed(clientPaymentsInput, raw)
+  await store.savePayments(clientId, own as { [K in keyof ClientPayments]?: ClientPayments[K] | null })
+  return { clientId }
+}
+
+export type { ClientPayments, ClientSettings, LocationAnswers }

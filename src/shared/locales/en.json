@@ -676,6 +676,44 @@
       "noneApplied": "Not applied to any invoice.",
       "move": "Move",
       "creditLeft": "Credit left: {amount}"
+    },
+    "clientMoney": {
+      "title": "Payments",
+      "owes": "Owes {amount}",
+      "nothingOwed": "Owes nothing",
+      "overdue": "{amount} overdue",
+      "credit": "{amount} credit",
+      "aging": "By age",
+      "current": "Not due",
+      "late1to30": "1–30 days",
+      "late31to60": "31–60 days",
+      "late61to90": "61–90 days",
+      "late90Plus": "Over 90",
+      "byLocation": "By location",
+      "terms": "Payment terms",
+      "termsHint": "Moves the due date of this client's invoices still owed.",
+      "contacts": "Billing contacts",
+      "contactsHint": "Who gets statements and receipts.",
+      "noContacts": "No billing contacts yet.",
+      "addContact": "Add contact",
+      "editContact": "Billing contact",
+      "name": "Name",
+      "namePlaceholder": "Optional",
+      "email": "Email",
+      "statements": "Statements",
+      "statementsHint": "The monthly statement of what is owed.",
+      "receipts": "Receipts",
+      "receiptsHint": "A receipt each time a payment is recorded.",
+      "getsStatements": "Gets statements",
+      "getsReceipts": "Gets receipts",
+      "getsBoth": "Gets statements and receipts",
+      "getsNothing": "Gets nothing",
+      "save": "Save contact",
+      "remove": "Remove contact",
+      "badEmail": "Enter an email.",
+      "emailTwice": "That email is already a contact.",
+      "stale": "Someone changed these contacts. Look again.",
+      "notSaved": "Not saved. Try again."
     }
   },
   "prototype": {
@@ -919,6 +957,7 @@
       "brand": "Brand",
       "orders": "Orders",
       "invoices": "Invoices",
+      "payments": "Payments",
       "deliveries": "Deliveries",
       "users": "Users",
       "printers": "Printers",
@@ -935,6 +974,7 @@
     "about": {
       "business": "As it appears on invoices and to your clients.",
       "invoices": "Numbering, the wait before invoicing, and wording.",
+      "payments": "Terms and how you are paid.",
       "deliveries": "The days you deliver and when orders close.",
       "users": "Who works in your office and who drives.",
       "printers": "Where invoices print, by email.",
@@ -1690,6 +1730,14 @@
       "nextNumber": "Next order number",
       "nextNumberHint": "The next order gets this number.",
       "cancelReasons": "Reasons to cancel"
+    },
+    "payments": {
+      "terms": "Payment terms",
+      "termsHint": "Days until an invoice is due. Changing it moves the due date of invoices still owed.",
+      "onReceipt": "On receipt",
+      "days": "{n} days",
+      "methods": "Payment methods",
+      "methodsHint": "Offered when you record a payment. At least one."
     }
   },
   "install": {

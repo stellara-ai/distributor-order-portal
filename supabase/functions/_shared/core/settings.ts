@@ -21,9 +21,10 @@ import { arrivals, reasonList, usualSigning } from './signing.ts'
 import { actionReasonList, usualOtherRules } from './actionReasons.ts'
 import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
 import { type Channel, chefEvents } from './notifications.ts'
+import { isTerms, paymentDefaults, paymentMethods, statementAttachments, statementCopies, statementGroupings, statementIncludes, statementSendings, usualStatementCopies } from './payments.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
-export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'signing', 'clientsSee', 'drivers'] as const
+export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'signing', 'clientsSee', 'drivers'] as const
 export type SectionId = (typeof sectionIds)[number]
 
 /** Where a value may be set; a narrower one wins over a wider one. */
@@ -141,6 +142,28 @@ const specs = {
   'reasons.cancelOtherWords': { section: 'orders', schema: z.boolean(), default: usualOtherRules.cancelOtherWords, levels: business, editors: office },
   'reasons.correction': { section: 'invoices', schema: actionReasonList, levels: business, editors: office },
   'reasons.correctionOtherWords': { section: 'invoices', schema: z.boolean(), default: usualOtherRules.correctionOtherWords, levels: business, editors: office },
+
+  // Payments and statements (payments-spec.md, section 7). Terms move the due dates of invoices still
+  // owed, and sending on its own emails clients, so both ask first. A client may have its own terms,
+  // grouping, receipts and what its people see (on its page).
+  'payments.terms': { section: 'payments', schema: z.number().refine(isTerms), default: paymentDefaults.terms, levels: ['business', 'client'], editors: office, risky: true },
+  'payments.methods': {
+    section: 'payments',
+    schema: z.array(z.enum(paymentMethods)).min(1).max(paymentMethods.length).refine((methods) => new Set(methods).size === methods.length),
+    default: [...paymentDefaults.methods],
+    levels: business,
+    editors: office,
+  },
+  /** The day of the month statements are prepared, or off: prepared only on request. */
+  'statements.day': { section: 'payments', schema: z.union([z.number().int().min(1).max(28), z.literal('off')]), default: 1, levels: business, editors: office },
+  'statements.sending': { section: 'payments', schema: z.enum(statementSendings), default: 'review', levels: business, editors: office, risky: true },
+  'statements.includes': { section: 'payments', schema: z.enum(statementIncludes), default: 'owed', levels: business, editors: office },
+  'statements.grouping': { section: 'payments', schema: z.enum(statementGroupings), default: 'client', levels: ['business', 'client'], editors: office },
+  'statements.copyTo': { section: 'payments', schema: statementCopies, default: usualStatementCopies, levels: business, editors: office },
+  'statements.attach': { section: 'payments', schema: z.enum(statementAttachments), default: 'both', levels: business, editors: office },
+  'payments.receipts': { section: 'payments', schema: z.boolean(), default: true, levels: ['business', 'client'], editors: office },
+  'payments.customersSee': { section: 'payments', schema: z.boolean(), default: false, levels: ['business', 'client'], editors: office },
+  'accountant.email': { section: 'payments', schema: z.email().max(254), levels: business, editors: office, clearable: true },
 
   'deliveries.weekdays': { section: 'deliveries', schema: z.array(z.number().int().min(0).max(6)).min(1).max(7), levels: business, editors: office, required: true },
   'deliveries.times': { section: 'deliveries', schema: deliverySetting, levels: business, editors: office },

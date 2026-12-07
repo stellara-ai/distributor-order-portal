@@ -31,6 +31,9 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Set the opening balance | [opening-balance.md](opening-balance.md) | `setOpeningBalance` (function `payments`) |
 | See what is owed | [what-is-owed.md](what-is-owed.md) | `listOwedInvoices` (function `payments`) |
 | Find a payment | [find-a-payment.md](find-a-payment.md) | `findPayments` (function `payments`) |
+| See a client's balance and the aging report | [client-balance.md](client-balance.md) | `clientBalance`, `agingReport` (function `payments`) |
+| Billing contacts | [billing-contacts.md](billing-contacts.md) | `saveBillingContacts` (function `payments`) |
+| Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
 
 ## Coverage of the whole app
 
@@ -132,3 +135,7 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `reverseApplication` | payments | [reverse-a-payment.md](reverse-a-payment.md) |
 | `listOwedInvoices` | payments | [what-is-owed.md](what-is-owed.md) |
 | `findPayments` | payments | [find-a-payment.md](find-a-payment.md) |
+| `clientBalance` | payments | [client-balance.md](client-balance.md) |
+| `agingReport` | payments | [client-balance.md](client-balance.md) |
+| `saveBillingContacts` | payments | [billing-contacts.md](billing-contacts.md) |
+| `saveClientPayments` | settings | [payments-setup.md](payments-setup.md) |

@@ -7,8 +7,16 @@
  */
 import { RefusedError } from '../core/orderInput.ts'
 import {
+  type AgingRow,
+  agingOrder,
+  agingReportInput,
+  agingTotals,
   allocate,
   type Application,
+  type BillingContact,
+  billingContactsInput,
+  type ClientBalance,
+  clientBalanceInput,
   applyCreditInput,
   type Credit,
   drawCredit,
@@ -55,6 +63,12 @@ export interface PaymentStore {
   findPayments(filter: PaymentFilter): Promise<PaymentRecord[]>
   /** Gives what returned to credit (nothing when it was already off). */
   reverseApplication(applicationId: string, reason: string): Promise<number>
+  /** Undefined when the client is not the business's. */
+  clientBalance(clientId: string): Promise<ClientBalance | undefined>
+  /** Each client that owes something or holds credit. */
+  agingRows(): Promise<AgingRow[]>
+  /** The list as it should be; gives it back as saved. */
+  saveBillingContacts(clientId: string, contacts: { id?: string; name?: string; email: string; receivesStatements: boolean; receivesReceipts: boolean }[]): Promise<BillingContact[]>
 }
 
 async function keeper(store: PaymentStore) {
@@ -142,4 +156,32 @@ export async function reverseApplication(store: PaymentStore, input: unknown) {
   const { applicationId, reason } = parsed(reverseApplicationInput, input)
   await keeper(store)
   return { returnedCents: await store.reverseApplication(applicationId, reason) }
+}
+
+/** A client's balance: what it owes, overdue, its credit, aging, each location's, its terms in force and its billing contacts. */
+export async function clientBalance(store: PaymentStore, input: unknown) {
+  const { clientId } = parsed(clientBalanceInput, input)
+  const found = await store.clientBalance(clientId)
+  if (!found) throw new RefusedError('not_allowed')
+  return found
+}
+
+/** Every client that owes or holds credit, overdue first, with aging and the totals. */
+export async function agingReport(store: PaymentStore, input: unknown) {
+  const { overdueOnly } = parsed(agingReportInput, input ?? {})
+  const rows = agingOrder((await store.agingRows()).filter((row) => !overdueOnly || row.overdueCents > 0))
+  return { clients: rows, totals: agingTotals(rows) }
+}
+
+/**
+ * Saves a client's billing contacts, the whole list: who gets its statements and its receipts. One left
+ * out is removed (kept, inactive). Someone who keeps clients or payments may; the database checks again.
+ */
+export async function saveBillingContacts(store: PaymentStore, input: unknown) {
+  const { clientId, contacts } = parsed(billingContactsInput, input)
+  const saved = await store.saveBillingContacts(
+    clientId,
+    contacts.map(({ name, ...contact }) => ({ ...contact, ...(name ? { name } : {}) })),
+  )
+  return { clientId, contacts: saved }
 }

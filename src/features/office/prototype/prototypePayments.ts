@@ -43,12 +43,12 @@ interface Applied {
  * The demo's payments, kept in the tab: recorded, applied, reversed and moved by the same rules the
  * database keeps (oldest first, the rest as credit, a reversal never erasing what was recorded).
  */
-export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvoice[]) {
+/** `termsOf`: the days a client's invoices are due in, its own or the business's. */
+export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvoice[], termsOf: (clientId: string) => number = () => paymentDefaults.terms) {
   const payments: Payment[] = []
   const applied: Applied[] = []
   let count = 0
   const next = (kind: string) => `${kind}-${(count += 1)}`
-  const terms = paymentDefaults.terms
 
   const live = (row: Applied) => !row.off && payments.find((payment) => payment.id === row.paymentId)?.reversed === undefined
   const paidOn = (invoiceId: string) => applied.filter((row) => row.invoiceId === invoiceId && live(row)).reduce((sum, row) => sum + row.amountCents, 0)
@@ -58,7 +58,7 @@ export function createPrototypePayments(today: IsoDate, invoices: () => DemoInvo
   function line(invoice: DemoInvoice): OwedInvoiceLine {
     const paidCents = paidOn(invoice.id)
     const owedCents = Math.max(invoice.totalCents - paidCents, 0)
-    const due = dueOn(invoice.date, terms)
+    const due = dueOn(invoice.date, termsOf(invoice.clientId))
     return { ...invoice, dueOn: due, paidCents, owedCents, daysOverdue: daysOverdue(due, owedCents, today), status: invoiceStatus(invoice.totalCents, paidCents) }
   }
 

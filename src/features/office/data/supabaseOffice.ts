@@ -9,7 +9,7 @@ import { personChannels } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
-import { paymentMethods } from '@core/payments'
+import { isTerms, paymentMethods, statementGroupings } from '@core/payments'
 import { isPermission, type Permission } from '@core/permissions'
 import * as z from 'zod'
 
@@ -62,6 +62,17 @@ const balanceRows = z.array(
     last_paid_on: z.string().nullable(),
   }),
 )
+const balance = { owedCents: z.number(), overdueCents: z.number(), currentCents: z.number(), overdue1to30Cents: z.number(), overdue31to60Cents: z.number(), overdue61to90Cents: z.number(), overdue90PlusCents: z.number() }
+const billingContact = z.object({ id: z.string(), name: z.string().optional(), email: z.string(), receivesStatements: z.boolean(), receivesReceipts: z.boolean() })
+const clientBalanceAnswer = z.object({
+  clientId: z.string(),
+  clientName: z.string(),
+  ...balance,
+  creditCents: z.number(),
+  terms: z.object({ days: z.number().refine(isTerms), own: z.boolean() }),
+  locations: z.array(z.object({ locationId: z.string(), locationName: z.string(), ...balance })),
+  billingContacts: z.array(billingContact),
+})
 const owedAnswer = z.object({
   invoices: z.array(
     z.object({
@@ -158,9 +169,11 @@ const priceListSummaries = z.array(
 )
 const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean(), invoice_corrected: z.boolean().default(true) })
 const signingChoices = z.object({ arrival: z.enum(arrivals).optional(), reasons: keptReasons.optional(), checkItems: z.boolean().optional() }).default({})
+const terms = z.number().refine(isTerms)
+const clientPayments = z.object({ terms, grouping: z.enum(statementGroupings), receipts: z.boolean(), customersSee: z.boolean() })
 const clientSettings = z.object({
-  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), tellSigner: z.boolean().default(true), allowances: flags, signing: z.object({ arrival: z.enum(arrivals), reasons: keptReasons, checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning) }),
-  client: z.object({ clientSigns: z.boolean().nullable(), signing: signingChoices }),
+  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), tellSigner: z.boolean().default(true), allowances: flags, signing: z.object({ arrival: z.enum(arrivals), reasons: keptReasons, checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning), payments: clientPayments }),
+  client: z.object({ clientSigns: z.boolean().nullable(), signing: signingChoices, payments: clientPayments.partial().default({}) }),
   locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), everyone: z.boolean().nullable(), tellSigner: z.boolean().nullable().default(null), allowances: flags.partial(), signing: signingChoices })),
 })
 const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), prices: z.record(z.string(), z.number()) })
@@ -393,6 +406,11 @@ export function createSupabaseOffice(): OfficeSource {
     handleLook: (reference) => saved('handleLook', { reference }),
     saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),
     listOwedInvoices: async (clientId) => owedAnswer.parse(await callUseCase('payments', 'listOwedInvoices', { clientId })),
+    clientBalance: async (clientId) => clientBalanceAnswer.parse(await callUseCase('payments', 'clientBalance', { clientId })),
+    saveBillingContacts: async (clientId, contacts) => z.object({ contacts: z.array(billingContact) }).parse(await callUseCase('payments', 'saveBillingContacts', { clientId, contacts })).contacts,
+    async saveClientPayments(clientId, own) {
+      await callUseCase('settings', 'saveClientPayments', { clientId, ...own })
+    },
     findPayments: async (filter) => paymentsAnswer.parse(await callUseCase('payments', 'findPayments', filter)).payments,
     recordPayment: async (payment) => z.object({ paymentId: z.string(), creditCents: z.number() }).parse(await callUseCase('payments', 'recordPayment', payment)),
     reversePayment: async (paymentId, kind, reason) => {

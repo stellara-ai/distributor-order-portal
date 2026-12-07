@@ -17,7 +17,7 @@ import type { RoleChange } from '../model/roles'
 import type { RouteChange } from '../model/routes'
 import type { SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
-import type { RecordPaymentInput, ReverseKind } from '../model/payments'
+import type { BillingContactDraft, ClientPaymentsChange, RecordPaymentInput, ReverseKind } from '../model/payments'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
@@ -554,6 +554,37 @@ export function useSeeAsCustomer() {
 }
 
 /** A client's invoices still owed, its credit and the methods taken: read when a payment is about to be recorded. */
+/** A client's balance, aging, terms in force and billing contacts. */
+export function useClientBalanceQuery(clientId: Ref<string>) {
+  const source = useOfficeSource()
+  return useQuery({ queryKey: computed(() => [root, source.key, 'client-balance', clientId.value]), queryFn: () => source.clientBalance(clientId.value) })
+}
+
+/** A client's billing contacts, the whole list; never retried on its own. */
+export function useSaveBillingContacts(clientId: Ref<string>) {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (contacts: BillingContactDraft[]) => source.saveBillingContacts(clientId.value, contacts),
+    retry: 0,
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: [root, source.key, 'client-balance', clientId.value] }),
+  })
+}
+
+/**
+ * A client's own payment settings; null puts the business's back. Terms move its invoices' due dates,
+ * so everything the office reads is read again.
+ */
+export function useSaveClientPayments(clientId: Ref<string>) {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (own: ClientPaymentsChange) => source.saveClientPayments(clientId.value, own),
+    retry: 0,
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
 export function useOwedInvoicesQuery(clientId: Ref<string | undefined>) {
   const source = useOfficeSource()
   return useQuery({

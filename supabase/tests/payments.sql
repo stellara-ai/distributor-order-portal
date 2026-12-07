@@ -235,5 +235,57 @@ select pg_temp.expect('payments.manage is a permission', private.permission_ok('
 select pg_temp.expect('Administrador and Facturación hold it, no one else',
   (select string_agg(ready, ',' order by ready) from public.roles where business_id = '00000000-0000-4000-b000-00000000000a' and 'payments.manage' = any (permissions)), 'admin,billing');
 
+-- Business → Payments: terms move the due dates of invoices still owed; statement settings kept under statements
+create function pg_temp.settings(values jsonb) returns text language sql as $$
+  select format('select public.save_business_settings($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''{}'')', values)
+$$;
+select pg_temp.run('1', pg_temp.settings('{"payments.terms": 15, "statements.day": "off", "statements.copyTo": {"business": true, "accountant": true, "people": []}, "accountant.email": "cpa@test.invalid"}'));
+select pg_temp.expect('15 days: 51 due Oct 16', (select due_on from public.invoice_balances where id = pg_temp.inv(1)), '2026-10-16'::date);
+select pg_temp.expect('kept as terms, the statement day under statements',
+  (select (payments ->> 'terms') || ' ' || (payments -> 'statements' ->> 'day') || ' ' || (accountant ->> 'email') from public.business_settings where business_id = '00000000-0000-4000-b000-00000000000a'),
+  '15 off cpa@test.invalid');
+select pg_temp.run('1', pg_temp.settings('{"statements.sending": "automatic", "accountant.email": null}'));
+select pg_temp.expect('one statement setting leaves the others; null clears the accountant',
+  (select (payments -> 'statements' ->> 'day') || ' ' || (payments -> 'statements' ->> 'sending') || ' ' || coalesce(accountant ->> 'email', 'none') from public.business_settings where business_id = '00000000-0000-4000-b000-00000000000a'),
+  'off automatic none');
+select pg_temp.refused('billing changing the business''s settings', 'not_allowed', '4', pg_temp.settings('{"payments.terms": 30}'));
+select pg_temp.refused('a setting not known', 'invalid', '1', pg_temp.settings('{"payments.discount": 5}'));
+
+-- A client's own terms: by whoever keeps clients or payments; null puts the business's back
+create function pg_temp.client_payments(values jsonb) returns text language sql as $$
+  select format('select public.save_client_payments($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', ''00000000-0000-4000-c000-0000000000a1'', %L)', values)
+$$;
+select pg_temp.run('4', pg_temp.client_payments('{"terms": 7}'));
+select pg_temp.expect('the client''s 7 days: 51 due Oct 8', (select due_on from public.invoice_balances where id = pg_temp.inv(1)), '2026-10-08'::date);
+select pg_temp.refused('terms not offered', 'invalid', '1', pg_temp.client_payments('{"terms": 10}'));
+select pg_temp.refused('a key not known', 'invalid', '1', pg_temp.client_payments('{"discount": 5}'));
+select pg_temp.refused('a driver', 'not_allowed', '3', pg_temp.client_payments('{"terms": 0}'));
+select pg_temp.refused('another business''s office', 'not_allowed', '5', pg_temp.client_payments('{"terms": 0}'));
+select pg_temp.run('1', pg_temp.client_payments('{"terms": null, "receipts": false}'));
+select pg_temp.expect('back to the business''s 15 days, receipts off',
+  (select (select due_on from public.invoice_balances where id = pg_temp.inv(1))::text || ' ' || (payments::text) from public.client_settings where client_id = '00000000-0000-4000-c000-0000000000a1'),
+  '2026-10-16 {"receipts": false}');
+
+-- Billing contacts: the whole list; one left out is kept, inactive
+create function pg_temp.contacts(list jsonb) returns text language sql as $$
+  select format('select public.save_billing_contacts($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', ''00000000-0000-4000-c000-0000000000a1'', %L)::text', list)
+$$;
+select pg_temp.run('4', pg_temp.contacts('[{"email": "ap@test.invalid", "receivesStatements": true, "receivesReceipts": true}, {"name": "Ana", "email": "ana@test.invalid", "receivesStatements": false, "receivesReceipts": true}]'));
+select pg_temp.expect('two contacts', (select count(*) from public.client_billing_contacts where client_id = '00000000-0000-4000-c000-0000000000a1' and active), 2::bigint);
+select pg_temp.run('1', pg_temp.contacts(jsonb_build_array(
+  jsonb_build_object('id', (select id from public.client_billing_contacts where email = 'ana@test.invalid'), 'name', 'Ana P', 'email', 'ana@test.invalid', 'receivesStatements', true, 'receivesReceipts', false),
+  jsonb_build_object('email', 'ar@test.invalid', 'receivesStatements', true, 'receivesReceipts', false))));
+select pg_temp.expect('Ana changed, AR added, AP kept inactive',
+  (select string_agg(coalesce(name, '-') || ' ' || email || ' ' || active || ' ' || receives_statements || ' ' || receives_receipts, ', ' order by email) from public.client_billing_contacts where client_id = '00000000-0000-4000-c000-0000000000a1'),
+  'Ana P ana@test.invalid true true false, - ap@test.invalid false true true, - ar@test.invalid true true false');
+select pg_temp.refused('the same email twice', 'invalid', '1', pg_temp.contacts('[{"email": "x@test.invalid", "receivesStatements": true, "receivesReceipts": true}, {"email": "x@test.invalid", "receivesStatements": true, "receivesReceipts": true}]'));
+select pg_temp.refused('a contact no longer the client''s', 'stale', '1', pg_temp.contacts(jsonb_build_array(
+  jsonb_build_object('id', (select id from public.client_billing_contacts where email = 'ap@test.invalid'), 'email', 'ap@test.invalid', 'receivesStatements', true, 'receivesReceipts', true))));
+select pg_temp.refused('a customer', 'not_allowed', '2', pg_temp.contacts('[]'));
+select pg_temp.refused('a driver', 'not_allowed', '3', pg_temp.contacts('[]'));
+select pg_temp.expect('the change is in the audit log', (select count(*) from public.audit_log where action = 'change_billing_contacts'), 2::bigint);
+select pg_temp.expect('a customer reads no billing contacts', pg_temp.as_person('2', 'select count(*)::text from public.client_billing_contacts'), '0');
+select pg_temp.expect('the office reads them', pg_temp.as_person('1', 'select count(*)::text from public.client_billing_contacts where active'), '2');
+
 select 'payments: all passed';
 rollback;

@@ -25,7 +25,7 @@ import type { RoleChange, RoleEntry } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { SavedView, SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
-import type { ClientOwed, PaymentRecord, RecordPaymentInput, ReverseKind } from '../model/payments'
+import type { BillingContact, BillingContactDraft, ClientBalance, ClientOwed, ClientPaymentsChange, PaymentRecord, RecordPaymentInput, ReverseKind } from '../model/payments'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -144,6 +144,12 @@ export interface OfficeSource {
   checkAddress(lines: string[]): Promise<LookupAnswer<AddressCheck>>
   /** A client's invoices still owed, oldest first, its credit, and the methods the business takes. */
   listOwedInvoices(clientId: string): Promise<ClientOwed>
+  /** A client's balance, each location's, its aging, terms in force and billing contacts. */
+  clientBalance(clientId: string): Promise<ClientBalance>
+  /** A client's billing contacts, the whole list; gives it back as saved. Throws `stale` when one changed meanwhile, `invalid` for an email twice. */
+  saveBillingContacts(clientId: string, contacts: BillingContactDraft[]): Promise<BillingContact[]>
+  /** A client's own payment settings; null puts the business's back. */
+  saveClientPayments(clientId: string, own: ClientPaymentsChange): Promise<void>
   /** One payment by its id, or those applied to an invoice, newest first. */
   findPayments(filter: { paymentId: string } | { invoiceId: string }): Promise<PaymentRecord[]>
   /** Records money received against the invoices named; what is over becomes credit. Safe to call again with the same request id. Throws a `RefusedError` (`stale` when one is no longer owed). */

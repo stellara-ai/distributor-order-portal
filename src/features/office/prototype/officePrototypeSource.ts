@@ -17,6 +17,7 @@ import { addOfficeLine } from '@core/officeLines'
 import type { ChefEvent } from '@core/notifications'
 import { editLine, orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
+import { balanceOf, isTerms, paymentDefaults, paymentSettingsOf } from '@core/payments'
 
 import { pause, PrototypeNetworkError, prototypeBrand, prototypeOfficePerson, prototypeTimeZone, todayInMiami } from '@/prototype/common'
 import type { DatasetId } from '@/prototype/fixtures'
@@ -31,6 +32,7 @@ import type { SavedView, SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
+import type { BillingContact, ClientPaymentsChange } from '../model/payments'
 import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
 import { prototypeInvoice } from './prototypeInvoice'
 import { createPrototypePayments, type DemoInvoice } from './prototypePayments'
@@ -119,7 +121,16 @@ export function createOfficePrototypeSource(
       totalCents: summarizeSentOrder(order).total,
     }
   }
-  const payments = createPrototypePayments(today, () => book.allOrders().flatMap((order) => demoInvoiceOf(order) ?? []))
+  // A client's own payment settings and billing contacts, by its id; the ledger knows a client by its name.
+  const ownPayments = new Map<string, ClientPaymentsChange>()
+  const billingContacts = new Map<string, BillingContact[]>()
+  const businessTerms = () => (isTerms(settings['payments.terms']) ? settings['payments.terms'] : paymentDefaults.terms)
+  const termsOfName = (clientName: string) => {
+    const id = clientBook.find((entry) => entry.client.name === clientName)?.client.id
+    const own = id ? ownPayments.get(id)?.terms : undefined
+    return typeof own === 'number' ? own : businessTerms()
+  }
+  const payments = createPrototypePayments(today, () => book.allOrders().flatMap((order) => demoInvoiceOf(order) ?? []), termsOfName)
 
   function withLocation(order: PastOrder): OfficeOrder {
     const location = locations.get(order.locationId)
@@ -644,8 +655,8 @@ export function createOfficePrototypeSource(
         const found = clientBook.find((entry) => entry.client.id === clientId)
         if (!found) throw new RefusedError('not_allowed')
         return {
-          defaults: { clientSigns: true, seesChanges: true, everyone: false, tellSigner: true, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true }, signing: usualSigning },
-          client: { clientSigns: ownSettings.clients.get(clientId) ?? null, signing: ownSettings.signing.get(clientId) ?? {} },
+          defaults: { clientSigns: true, seesChanges: true, everyone: false, tellSigner: true, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true }, signing: usualSigning, payments: { terms: businessTerms(), grouping: settings['statements.grouping'] === 'location' ? 'location' : 'client', receipts: settings['payments.receipts'] !== false, customersSee: settings['payments.customersSee'] === true } },
+          client: { clientSigns: ownSettings.clients.get(clientId) ?? null, signing: ownSettings.signing.get(clientId) ?? {}, payments: Object.fromEntries(Object.entries(ownPayments.get(clientId) ?? {}).filter(([, value]) => value !== null)) },
           locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, tellSigner: ownSettings.tellSigner.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) }, signing: ownSettings.signing.get(location.id) ?? {} })),
         }
       }),
@@ -669,7 +680,38 @@ export function createOfficePrototypeSource(
         else ownSettings.tellSigner.set(locationId, tellSigner)
         ownSettings.allowances.set(locationId, Object.fromEntries(Object.entries(allowances).filter(([, allowed]) => allowed !== null)) as Partial<Record<ChefEvent, boolean>>)
       }, 300),
-    listOwedInvoices: (clientId) => call(() => payments.owed(clientId)),
+    listOwedInvoices: (clientId) => call(() => ({ ...payments.owed(clientId), methods: paymentSettingsOf({ methods: settings['payments.methods'] }).methods })),
+    clientBalance: (clientId) =>
+      call(() => {
+        const found = clientBook.find((entry) => entry.client.id === clientId)
+        if (!found) throw new RefusedError('not_allowed')
+        const { invoices, creditCents } = payments.owed(found.client.name)
+        const own = ownPayments.get(clientId)?.terms
+        return {
+          clientId,
+          clientName: found.client.name,
+          ...balanceOf(invoices),
+          creditCents,
+          terms: isTerms(own) ? { days: own, own: true } : { days: businessTerms(), own: false },
+          locations: found.locations.map((place) => ({ locationId: place.id, locationName: place.name, ...balanceOf(invoices.filter((invoice) => invoice.locationId === place.id)) })),
+          billingContacts: billingContacts.get(clientId) ?? [],
+        }
+      }),
+    saveBillingContacts: (clientId, contacts) =>
+      call(() => {
+        const emails = contacts.map((contact) => contact.email.trim().toLowerCase())
+        if (new Set(emails).size !== emails.length) throw new RefusedError('invalid')
+        const kept = billingContacts.get(clientId) ?? []
+        if (contacts.some((contact) => contact.id !== undefined && !kept.some((was) => was.id === contact.id))) throw new RefusedError('stale')
+        const saved = contacts.map((contact, index) => ({ ...contact, id: contact.id ?? `contact-${Date.now()}-${index}`, email: contact.email.trim() }))
+        billingContacts.set(clientId, saved)
+        return saved
+      }, 400),
+    saveClientPayments: (clientId, own) =>
+      call(() => {
+        const merged: ClientPaymentsChange = { ...ownPayments.get(clientId), ...own }
+        ownPayments.set(clientId, Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== null)))
+      }, 300),
     findPayments: (filter) => call(() => payments.find(filter)),
     recordPayment: (payment) => call(() => payments.recordPayment(payment), 500),
     reversePayment: (paymentId, kind, reason) => call(() => payments.reversePayment(paymentId, kind, reason), 400),

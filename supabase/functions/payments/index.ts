@@ -2,13 +2,16 @@
 import { createPaymentStore } from '../_shared/adapters/paymentStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
 import {
+  agingReport,
   applyCredit,
+  clientBalance,
   findPayments,
   listOwedInvoices,
   type PaymentStore,
   recordPayment,
   reverseApplication,
   reversePayment,
+  saveBillingContacts,
   setOpeningBalance,
 } from '../_shared/use-cases/payments.ts'
 
@@ -22,4 +25,7 @@ serveUseCases('payments', {
   reverseApplication: office(reverseApplication),
   listOwedInvoices: office(listOwedInvoices),
   findPayments: office(findPayments),
+  clientBalance: office(clientBalance),
+  agingReport: office(agingReport),
+  saveBillingContacts: office(saveBillingContacts),
 })

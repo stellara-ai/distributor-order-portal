@@ -8,6 +8,7 @@ export const sectionNeeds: Partial<Record<SectionId, Permission>> = {
   brand: 'settings.manage',
   orders: 'settings.manage',
   invoices: 'settings.manage',
+  payments: 'settings.manage',
   deliveries: 'settings.manage',
   signing: 'settings.manage',
   clientsSee: 'settings.manage',

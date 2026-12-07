@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
-import { type ClientSettingsStore, clientSettings, saveClientSettings, saveLocationSettings, saveSigningChoices } from '../clientSettings.ts'
+import { type ClientSettingsStore, clientSettings, saveClientPayments, saveClientSettings, saveLocationSettings, saveSigningChoices } from '../clientSettings.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const location = '3f1d2c4e-1111-4c51-9b8b-1f0e8f8f2a11'
@@ -14,6 +14,7 @@ function store(overrides: Partial<ClientSettingsStore> = {}): ClientSettingsStor
     saveClient: vi.fn(async () => undefined),
     saveLocation: vi.fn(async () => undefined),
     saveSigning: vi.fn(async () => undefined),
+    savePayments: vi.fn(async () => undefined),
     ...overrides,
   }
 }
@@ -51,5 +52,23 @@ describe('a client’s own settings', () => {
 
   it('refuses a client not the business’s', async () => {
     expect(await clientSettings(store(), { clientId: client }).catch(refusal)).toBe('not_allowed')
+  })
+})
+
+describe('a client’s own payment settings', () => {
+  it('sets its terms, or puts the business’s back, leaving out what is not named', async () => {
+    const settings = store()
+    await saveClientPayments(settings, { clientId: client, terms: 15 })
+    await saveClientPayments(settings, { clientId: client, terms: null, receipts: false })
+    expect(settings.savePayments).toHaveBeenNthCalledWith(1, client, { terms: 15 })
+    expect(settings.savePayments).toHaveBeenNthCalledWith(2, client, { terms: null, receipts: false })
+  })
+
+  it('refuses terms not offered, a grouping not known, and nothing to change', async () => {
+    const settings = store()
+    expect(await saveClientPayments(settings, { clientId: client, terms: 10 }).catch(refusal)).toBe('invalid')
+    expect(await saveClientPayments(settings, { clientId: client, grouping: 'route' }).catch(refusal)).toBe('invalid')
+    expect(await saveClientPayments(settings, { clientId: client }).catch(refusal)).toBe('invalid')
+    expect(settings.savePayments).not.toHaveBeenCalled()
   })
 })

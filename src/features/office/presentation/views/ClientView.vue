@@ -18,6 +18,7 @@ import { useClientChange, useClientQuery } from '../../data/queries'
 import type { ClientChange } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
 import PriceListChoice from '../components/clients/PriceListChoice.vue'
+import ClientMoney from './ClientMoney.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import { usePersonRoles } from './usePersonRoles'
 
@@ -122,6 +123,8 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
             <SigningChoices :above="own.data.value.defaults.signing" :own="own.data.value.client.signing" :disabled="saveSigning.isPending.value" @change="keepSigning" />
             <p v-if="ownError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
           </section>
+
+          <ClientMoney :client-id="clientId" />
 
           <h2 class="quiet-label mt-6 mb-2">{{ t('businessSettings.clients.locations') }}</h2>
           <p v-if="data.locations.length === 0" class="text-muted">{{ t('businessSettings.clients.noLocations') }}</p>

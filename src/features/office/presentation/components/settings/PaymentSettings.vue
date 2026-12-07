@@ -1,0 +1,58 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import { paymentDefaults, paymentMethods, type PaymentMethod, termsChoices } from '@core/payments'
+import type { SettingKey } from '@core/settings'
+import type { SettingEdit } from '../../../model/settings'
+import { useMethodWords } from '../methodWords'
+import SettingChoice from './SettingChoice.vue'
+import SettingRow from './SettingRow.vue'
+import { useTermsWord } from './termsWord'
+
+/**
+ * Business → Payments (payments-spec.md, section 7): the days until an invoice is due, which moves the
+ * due dates of invoices still owed and so asks first, and the methods offered when a payment is
+ * recorded, at least one. The statement settings join this page with statements.
+ */
+const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
+const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
+const { t } = useI18n()
+const methodWord = useMethodWords()
+const termsWord = useTermsWord()
+
+const terms = computed(() => props.get('payments.terms') as number)
+const methods = computed(() => (Array.isArray(props.get('payments.methods')) ? (props.get('payments.methods') as PaymentMethod[]) : [...paymentDefaults.methods]))
+const termsOptions = computed(() => termsChoices.map((days) => ({ value: days as number, label: termsWord(days) })))
+
+/** On or off; the last one on stays. Kept in the order they are offered. */
+function flip(method: PaymentMethod) {
+  const on = methods.value.includes(method)
+  if (on && methods.value.length === 1) return
+  emit('save', [{ key: 'payments.methods', value: paymentMethods.filter((each) => (each === method ? !on : methods.value.includes(each))) }])
+}
+</script>
+
+<template>
+  <div class="divide-y divide-line">
+    <SettingRow :label="t('businessSettings.payments.terms')" :hint="t('businessSettings.payments.termsHint')" :saved="saved === 'payments.terms'" :error="errors['payments.terms']">
+      <SettingChoice :label="t('businessSettings.payments.terms')" :options="termsOptions" :value="terms" @choose="emit('save', [{ key: 'payments.terms', value: $event }])" />
+    </SettingRow>
+    <SettingRow :label="t('businessSettings.payments.methods')" :hint="t('businessSettings.payments.methodsHint')" :saved="saved === 'payments.methods'" :error="errors['payments.methods']">
+      <div class="flex flex-wrap gap-2" role="group" :aria-label="t('businessSettings.payments.methods')">
+        <button
+          v-for="method in paymentMethods"
+          :key="method"
+          type="button"
+          class="pressable min-h-11 min-w-11 rounded-lg px-3 font-semibold"
+          :class="methods.includes(method) ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap'"
+          :aria-pressed="methods.includes(method)"
+          :aria-disabled="methods.includes(method) && methods.length === 1 ? true : undefined"
+          @click="flip(method)"
+        >
+          {{ methodWord(method) }}
+        </button>
+      </div>
+    </SettingRow>
+  </div>
+</template>
