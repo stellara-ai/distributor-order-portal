@@ -449,6 +449,7 @@ const photos = useLinePhotos()
       ref="correctSheet"
       :number="correctable"
       :signed-by="signatureAhead(selected)?.signerName"
+      :paid="selected.payment && { cents: selected.payment.paidCents, client: selected.location.clientName }"
       :method="correction.method.value"
       :reasons="reasons"
       :busy="correction.correctingBusy.value"

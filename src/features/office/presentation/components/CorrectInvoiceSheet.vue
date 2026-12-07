@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { CorrectionMethod } from '@core/order'
 import ConfirmSheet from '@/shared/ConfirmSheet.vue'
+import { useFormat } from '@/shared/format'
 import PillTrack from '@/shared/PillTrack.vue'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
@@ -17,6 +18,8 @@ import { type ActionReasons, pickOf, wordsMissing } from './reasonPick'
  * Voiding may cancel the order in the same step; then the reason is the cancel's, told to the customer.
  * A reason is needed: one of the business's own, or Other with its own words (owner, 2026-12-04),
  * or Other alone where the business allows it (owner, 2026-12-06), as Cancel order offers.
+ * Paid on already: voiding returns it all to the client's credit, revising below it returns the
+ * difference (payments spec, rule 7), said before it is done.
  */
 const props = defineProps<{
   number: string
@@ -29,9 +32,12 @@ const props = defineProps<{
   /** Who signed it, before delivery: the signature stays with it, so they are told before. */
   signedBy?: string
   reasons: ActionReasons
+  /** What was paid on it, and whose credit it goes back to. */
+  paid?: { cents: number; client: string }
 }>()
 const emit = defineEmits<{ correct: [pick: ReasonPick, method: CorrectionMethod, cancel: boolean] }>()
 const { t } = useI18n()
+const format = useFormat()
 const sheet = useTemplateRef('sheet')
 /** The reason chosen, in its words, or Other. */
 const picked = ref('')
@@ -85,6 +91,12 @@ const body = computed(() =>
       ? t('office.correction.willCancel', { number: props.number })
       : t('office.correction.willVoid', { number: props.number }),
 )
+const paidWords = computed(() => {
+  if (!props.paid || props.paid.cents <= 0) return undefined
+  const words = { amount: format.money(props.paid.cents), client: props.paid.client }
+  if (using.value === 'revise') return t('office.correction.paidRevise', words)
+  return canceling.value ? t('office.correction.paidCancel', words) : t('office.correction.paidVoid', words)
+})
 const title = computed(() => (using.value === 'revise' ? t('office.correction.titleRevise', { number: props.number }) : t('office.correction.titleVoid', { number: props.number })))
 const action = computed(() => (using.value === 'revise' ? t('office.correction.startRevise') : canceling.value ? t('office.correction.startCancel') : t('office.correction.startVoid')))
 </script>
@@ -104,6 +116,7 @@ const action = computed(() => (using.value === 'revise' ? t('office.correction.s
     :closes-on-confirm="false"
     @confirm="confirm"
   >
+    <p v-if="paidWords" class="mt-2 font-semibold [overflow-wrap:anywhere]">{{ paidWords }}</p>
     <p v-if="signedBy" class="mt-2 font-semibold [overflow-wrap:anywhere]">{{ t('office.correction.signed', { name: signedBy }) }}</p>
     <PillTrack v-if="method === 'ask'" class="mt-3" :label="t('office.correction.how')" :second="chosen === 'revise'" :slides="slides" data-vaul-no-drag>
       <button type="button" :class="[pillSegment, chosen === 'void_and_replace' ? pillActive : pillIdle]" :aria-pressed="chosen === 'void_and_replace'" @click="choose('void_and_replace', $event)">

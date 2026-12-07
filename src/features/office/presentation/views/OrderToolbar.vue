@@ -109,6 +109,7 @@ async function cancelIt(pick: ReasonPick) {
     :number="tools.correctable.value"
     :about="about"
     :signed-by="signatureAhead(order)?.signerName"
+    :paid="order.payment && { cents: order.payment.paidCents, client: order.location.clientName }"
     :method="tools.correction.method.value"
     :reasons="reasons"
     :busy="tools.correction.correctingBusy.value"

@@ -20,13 +20,19 @@ const ConfirmSheet = defineComponent({
 
 const reasons = { cancel: [], correction: ['Wrong price', 'Wrong quantity'], cancelOtherWords: false, correctionOtherWords: true }
 
-function sheet(correctionOtherWords = true) {
-  return mount(CorrectInvoiceSheet, { props: { number: '82', method: 'void_and_replace', busy: false, reasons: { ...reasons, correctionOtherWords } }, global: { plugins: [i18n], stubs: { ConfirmSheet, ToggleSwitch: true } } })
+function sheet(correctionOtherWords = true, paid?: { cents: number; client: string }) {
+  return mount(CorrectInvoiceSheet, { props: { number: '82', method: 'void_and_replace', busy: false, reasons: { ...reasons, correctionOtherWords }, ...(paid ? { paid } : {}) }, global: { plugins: [i18n], stubs: { ConfirmSheet, ToggleSwitch: true } } })
 }
 const chip = (wrapper: ReturnType<typeof sheet>, words: string) => wrapper.findAll('button').find((button) => button.text() === words)
 const confirm = (wrapper: ReturnType<typeof sheet>) => wrapper.find('[data-confirm]').trigger('click')
 
 describe('voiding an invoice', () => {
+  it('says where money already paid on it goes, and nothing when none was', () => {
+    expect(sheet(true, { cents: 41250, client: 'Hospitales' }).text()).toContain("$412.50 paid on it goes back to Hospitales's credit")
+    expect(sheet(true, { cents: 0, client: 'Hospitales' }).text()).not.toContain('credit')
+    expect(sheet().text()).not.toContain('credit')
+  })
+
   it('needs a reason', async () => {
     const wrapper = sheet()
     await confirm(wrapper)
