@@ -26,6 +26,13 @@ export type DayRange = (typeof dayRanges)[number]
 export const searchHas = ['noPrice', 'request', 'note', 'changed', 'needsLook'] as const
 export type SearchHas = (typeof searchHas)[number]
 
+/**
+ * More filters, Payment: the order's issued invoice by what it still owes (payments-spec.md, section
+ * 10). Any one asked matches; Overdue is owed and past its due date.
+ */
+export const searchPayments = ['unpaid', 'partly_paid', 'paid', 'overdue'] as const
+export type SearchPayment = (typeof searchPayments)[number]
+
 /** One page holds this many orders; the next loads as the list is scrolled. */
 export const PAGE_SIZE = 50
 
@@ -57,6 +64,8 @@ export interface OrderSearch {
   sentBy?: string
   /** More filters: what it must have, every one of them. */
   has?: SearchHas[]
+  /** More filters: what its invoice still owes, any one of them. */
+  payment?: SearchPayment[]
   sort: SearchSort
   descending: boolean
 }
@@ -101,6 +110,7 @@ export function searchFrom(query: Record<string, unknown>): OrderSearch {
   const product = text('product')
   const sentBy = text('by')
   const has = searchHas.filter((item) => (text('has') ?? '').split(',').includes(item))
+  const payment = searchPayments.filter((item) => (text('pay') ?? '').split(',').includes(item))
   const clientId = pick('client')
   const locationId = pick('location')
   const routeId = pick('route')
@@ -123,6 +133,7 @@ export function searchFrom(query: Record<string, unknown>): OrderSearch {
     ...(product ? { product } : {}),
     ...(sentBy ? { sentBy } : {}),
     ...(has.length > 0 ? { has } : {}),
+    ...(payment.length > 0 ? { payment } : {}),
     sort,
     descending: text('dir') !== 'asc',
   }
@@ -149,6 +160,7 @@ export function queryOf(search: OrderSearch): Record<string, string> {
     ...(search.product ? { product: search.product } : {}),
     ...(search.sentBy ? { by: search.sentBy } : {}),
     ...(search.has && search.has.length > 0 ? { has: search.has.join(',') } : {}),
+    ...(search.payment && search.payment.length > 0 ? { pay: search.payment.join(',') } : {}),
     ...(search.sort !== 'delivery' ? { sort: search.sort } : {}),
     ...(!search.descending ? { dir: 'asc' } : {}),
   }
@@ -200,7 +212,8 @@ export const moreFiltersOn = (search: OrderSearch): number =>
   (search.totalMin !== undefined || search.totalMax !== undefined ? 1 : 0) +
   (search.product ? 1 : 0) +
   (search.sentBy ? 1 : 0) +
-  (search.has?.length ?? 0)
+  (search.has?.length ?? 0) +
+  (search.payment?.length ?? 0)
 
 /** How many filters are on, for the phone's "Filters · 2". Sort and words are not filters. */
 export const filtersOn = (search: OrderSearch): number =>

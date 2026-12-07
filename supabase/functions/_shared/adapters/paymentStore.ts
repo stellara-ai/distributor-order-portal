@@ -7,7 +7,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
-import { paymentSettingsOf, todayIn } from '../core/payments.ts'
+import { type OwedInvoiceLine, type PaymentRecord, paymentSettingsOf, todayIn } from '../core/payments.ts'
 import type { PaymentStore } from '../use-cases/payments.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
 
@@ -25,6 +25,43 @@ const owedRows = z.array(z.object({ id: z.string(), date: z.string(), number: z.
 const creditRows = z.array(z.object({ id: z.string(), received_on: z.string(), credit_cents: z.number() }))
 const recordedAnswer = z.object({ payment: z.string(), credit_cents: z.number() })
 const openingAnswer = z.object({ payments: z.number(), cents: z.number() })
+const lineRows = z.array(
+  z.object({
+    id: z.string(),
+    number: z.string(),
+    date: z.string(),
+    due_on: z.string(),
+    client_id: z.string(),
+    location_id: z.string(),
+    total_cents: z.number(),
+    paid_cents: z.number(),
+    owed_cents: z.number(),
+    days_overdue: z.number(),
+    status: z.enum(['unpaid', 'partly_paid', 'paid']),
+  }),
+)
+const paymentRows = z.array(
+  z.object({
+    id: z.string(),
+    client_id: z.string(),
+    received_on: z.string(),
+    amount_cents: z.number(),
+    method: z.enum(['check', 'bank_transfer', 'zelle', 'cash', 'card', 'other', 'opening_balance']),
+    reference: z.string().nullable(),
+    note: z.string().nullable(),
+    statement_id: z.string().nullable(),
+    recorded_by: z.string().nullable(),
+    recorded_at: z.string(),
+    reversed: z.boolean(),
+    reversed_kind: z.string().nullable(),
+    reversed_reason: z.string().nullable(),
+    reversed_at: z.string().nullable(),
+    credit_cents: z.number(),
+  }),
+)
+const applicationRows = z.array(z.object({ id: z.string(), payment_id: z.string(), invoice_id: z.string(), applied_cents: z.number(), amount_cents: z.number(), applied_at: z.string() }))
+const named = z.array(z.object({ id: z.string(), name: z.string() }))
+const numbered = z.array(z.object({ id: z.string(), number: z.string() }))
 
 export function createPaymentStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): PaymentStore {
   /** The person's first office, as the screens open it. */
@@ -42,6 +79,14 @@ export function createPaymentStore({ asPerson, asServer, userId, via }: { asPers
     return place
   }
   const person = async () => ({ p_user: userId, p_via: via, p_business: (await office()).business_id })
+  /** The business's clients' and locations' names, by id. */
+  async function namesOf(businessId: string) {
+    const [clients, locations] = await Promise.all([
+      asPerson.from('clients').select('id, name').eq('business_id', businessId).then((result) => rowsOf('the clients', named, result)),
+      asPerson.from('locations').select('id, name').eq('business_id', businessId).then((result) => rowsOf('the locations', named, result)),
+    ])
+    return { clients: new Map(clients.map((row) => [row.id, row.name])), locations: new Map(locations.map((row) => [row.id, row.name])) }
+  }
   const owedOf = (row: z.infer<typeof owedRows>[number]) => ({ id: row.id, date: row.date, number: row.number, owedCents: row.owed_cents })
 
   return {
@@ -125,6 +170,97 @@ export function createPaymentStore({ asPerson, asServer, userId, via }: { asPers
         if (rows.length < page) break
       }
       return found.map((row) => ({ ...owedOf(row), clientId: row.client_id }))
+    },
+    async owedLines(filter) {
+      const { business_id: businessId } = await office()
+      let query = asPerson
+        .from('invoice_balances')
+        .select('id, number, date, due_on, client_id, location_id, total_cents, paid_cents, owed_cents, days_overdue, status')
+        .eq('business_id', businessId)
+        .gt('owed_cents', 0)
+      if (filter.clientId) query = query.eq('client_id', filter.clientId)
+      if (filter.locationId) query = query.eq('location_id', filter.locationId)
+      if (filter.overdueOnly) query = query.gt('days_overdue', 0)
+      const rows = rowsOf('what is owed', lineRows, await query.order('date').order('number').limit(page))
+      const names = await namesOf(businessId)
+      return rows.map(
+        (row): OwedInvoiceLine => ({
+          id: row.id,
+          number: row.number,
+          date: row.date,
+          dueOn: row.due_on,
+          clientId: row.client_id,
+          clientName: names.clients.get(row.client_id) ?? '',
+          locationId: row.location_id,
+          locationName: names.locations.get(row.location_id) ?? '',
+          totalCents: row.total_cents,
+          paidCents: row.paid_cents,
+          owedCents: row.owed_cents,
+          daysOverdue: row.days_overdue,
+          status: row.status,
+        }),
+      )
+    },
+    async creditOf(clientId) {
+      const result = await asPerson.from('payment_balances').select('credit_cents').eq('client_id', clientId).gt('credit_cents', 0)
+      return rowsOf('the client’s credit', z.array(z.object({ credit_cents: z.number() })), result).reduce((total, row) => total + row.credit_cents, 0)
+    },
+    async findPayments(filter) {
+      const { business_id: businessId } = await office()
+      let query = asPerson
+        .from('payment_balances')
+        .select('id, client_id, received_on, amount_cents, method, reference, note, statement_id, recorded_by, recorded_at, reversed, reversed_kind, reversed_reason, reversed_at, credit_cents')
+        .eq('business_id', businessId)
+      if (filter.paymentId) query = query.eq('id', filter.paymentId)
+      if (filter.clientId) query = query.eq('client_id', filter.clientId)
+      if (filter.reference) query = query.ilike('reference', filter.reference.replace(/[\\%_]/g, (character) => `\\${character}`))
+      if (filter.invoiceId) {
+        const on = rowsOf('the invoice’s payments', z.array(z.object({ payment_id: z.string() })), await asPerson.from('payment_applications').select('payment_id').eq('invoice_id', filter.invoiceId))
+        query = query.in('id', [...new Set(on.map((row) => row.payment_id))])
+      }
+      const rows = rowsOf('the payments', paymentRows, await query.order('received_on', { ascending: false }).order('recorded_at', { ascending: false }).limit(filter.limit ?? 50))
+      if (rows.length === 0) return []
+      const applications = rowsOf('the applications', applicationRows, await asPerson.from('live_payment_applications').select('id, payment_id, invoice_id, applied_cents, amount_cents, applied_at').in('payment_id', rows.map((row) => row.id)).order('applied_at'))
+      const invoiceIds = [...new Set(applications.map((row) => row.invoice_id))]
+      const memberIds = [...new Set(rows.flatMap((row) => (row.recorded_by ? [row.recorded_by] : [])))]
+      const [invoices, members, names] = await Promise.all([
+        invoiceIds.length > 0 ? asPerson.from('invoices').select('id, number').in('id', invoiceIds).then((result) => rowsOf('the invoice numbers', numbered, result)) : [],
+        memberIds.length > 0 ? asPerson.from('memberships').select('id, name').in('id', memberIds).then((result) => rowsOf('who recorded them', named, result)) : [],
+        namesOf(businessId),
+      ])
+      const numberOf = new Map(invoices.map((row) => [row.id, row.number]))
+      const nameOf = new Map(members.map((row) => [row.id, row.name]))
+      return rows.map((row): PaymentRecord => {
+        const by = row.recorded_by ? nameOf.get(row.recorded_by) : undefined
+        return {
+          id: row.id,
+          clientId: row.client_id,
+          clientName: names.clients.get(row.client_id) ?? '',
+          receivedOn: row.received_on,
+          amountCents: row.amount_cents,
+          method: row.method,
+          ...(row.reference ? { reference: row.reference } : {}),
+          ...(row.note ? { note: row.note } : {}),
+          ...(row.statement_id ? { statementId: row.statement_id } : {}),
+          ...(by ? { recordedBy: by } : {}),
+          recordedAt: row.recorded_at,
+          ...(row.reversed ? { reversed: { kind: row.reversed_kind ?? '', reason: row.reversed_reason ?? '', at: row.reversed_at ?? '' } } : {}),
+          creditCents: row.credit_cents,
+          applications: applications
+            .filter((application) => application.payment_id === row.id)
+            .map((application) => ({
+              id: application.id,
+              invoiceId: application.invoice_id,
+              invoiceNumber: numberOf.get(application.invoice_id) ?? '',
+              appliedCents: application.applied_cents,
+              amountCents: application.amount_cents,
+            })),
+        }
+      })
+    },
+    async reverseApplication(applicationId, reason) {
+      const answer = savedBy('Moving the payment', await asServer.rpc('reverse_application', { ...(await person()), p_application: applicationId, p_reason: reason }))
+      return z.number().parse(answer)
     },
     async setOpeningBalance(asOf, invoiceIds, requestId) {
       const answer = savedBy('Setting the opening balance', await asServer.rpc('set_opening_balance', { ...(await person()), p_as_of: asOf, p_invoices: invoiceIds, p_request: requestId }))

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
 import { paymentDefaults } from '../../core/payments.ts'
-import { applyCredit, type PaymentStore, recordPayment, reversePayment, setOpeningBalance } from '../payments.ts'
+import { applyCredit, findPayments, listOwedInvoices, type PaymentStore, recordPayment, reverseApplication, reversePayment, setOpeningBalance } from '../payments.ts'
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
 const client = id(1)
@@ -48,6 +48,19 @@ beforeEach(() => {
     setOpeningBalance: async (...call) => {
       calls.push(['opening', ...call])
       return { payments: 1, cents: 15000 }
+    },
+    owedLines: async (...call) => {
+      calls.push(['owed', ...call])
+      return []
+    },
+    creditOf: async () => 500,
+    findPayments: async (...call) => {
+      calls.push(['find', ...call])
+      return []
+    },
+    reverseApplication: async (...call) => {
+      calls.push(['unapply', ...call])
+      return 2500
     },
   }
 })
@@ -156,6 +169,38 @@ describe('the opening balance', () => {
     expect(await refusal(setOpeningBalance(store, { asOf: '2026-12-08', open: [], requestId: id(7) }))).toBe('invalid')
     mayManage = false
     expect(await refusal(setOpeningBalance(store, { asOf: '2026-12-01', open: [], requestId: id(7) }))).toBe('not_allowed')
+    expect(calls).toEqual([])
+  })
+})
+
+describe('reading what is owed and the payments', () => {
+  it('gives a client’s credit with its invoices, and only then', async () => {
+    expect(await listOwedInvoices(store, { clientId: client, overdueOnly: true })).toEqual({ invoices: [], creditCents: 500 })
+    expect(await listOwedInvoices(store, undefined)).toEqual({ invoices: [] })
+    expect(calls).toEqual([['owed', { clientId: client, overdueOnly: true }], ['owed', {}]])
+  })
+
+  it('finds 50 payments unless asked for another number, and refuses a bad filter', async () => {
+    await findPayments(store, { reference: ' 1234 ' })
+    await findPayments(store, { invoiceId: id(10), limit: 5 })
+    expect(calls).toEqual([
+      ['find', { reference: '1234', limit: 50 }],
+      ['find', { invoiceId: id(10), limit: 5 }],
+    ])
+    expect(await refusal(findPayments(store, { limit: 1000 }))).toBe('invalid')
+  })
+})
+
+describe('moving an application', () => {
+  it('takes it off its invoice with why', async () => {
+    expect(await reverseApplication(store, { applicationId: id(50), reason: ' Wrong invoice ' })).toEqual({ returnedCents: 2500 })
+    expect(calls).toEqual([['unapply', id(50), 'Wrong invoice']])
+  })
+
+  it('needs a reason, and someone who may keep payments', async () => {
+    expect(await refusal(reverseApplication(store, { applicationId: id(50), reason: '' }))).toBe('invalid')
+    mayManage = false
+    expect(await refusal(reverseApplication(store, { applicationId: id(50), reason: 'x' }))).toBe('not_allowed')
     expect(calls).toEqual([])
   })
 })

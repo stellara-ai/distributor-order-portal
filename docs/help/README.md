@@ -27,8 +27,10 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Set the next order number | [order-number.md](order-number.md) | `changeSettings` (function `settings`), setting `orders.nextNumber` |
 | Record a payment | [record-a-payment.md](record-a-payment.md) | `recordPayment` (function `payments`) |
 | Apply credit | [apply-credit.md](apply-credit.md) | `applyCredit` (function `payments`) |
-| Reverse a payment | [reverse-a-payment.md](reverse-a-payment.md) | `reversePayment` (function `payments`) |
+| Reverse a payment, or move it | [reverse-a-payment.md](reverse-a-payment.md) | `reversePayment`, `reverseApplication` (function `payments`) |
 | Set the opening balance | [opening-balance.md](opening-balance.md) | `setOpeningBalance` (function `payments`) |
+| See what is owed | [what-is-owed.md](what-is-owed.md) | `listOwedInvoices` (function `payments`) |
+| Find a payment | [find-a-payment.md](find-a-payment.md) | `findPayments` (function `payments`) |
 
 ## Coverage of the whole app
 
@@ -127,3 +129,6 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `applyCredit` | payments | [apply-credit.md](apply-credit.md) |
 | `reversePayment` | payments | [reverse-a-payment.md](reverse-a-payment.md) |
 | `setOpeningBalance` | payments | [opening-balance.md](opening-balance.md) |
+| `reverseApplication` | payments | [reverse-a-payment.md](reverse-a-payment.md) |
+| `listOwedInvoices` | payments | [what-is-owed.md](what-is-owed.md) |
+| `findPayments` | payments | [find-a-payment.md](find-a-payment.md) |

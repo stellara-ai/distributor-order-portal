@@ -29,5 +29,6 @@ export function searchArgs(business: string, search: OrderSearch, today: IsoDate
     p_product: search.product ? literal(search.product) : null,
     p_has: search.has && search.has.length > 0 ? search.has.map((item) => hasNames[item]) : null,
     p_sent_by: search.sentBy ? literal(search.sentBy) : null,
+    p_payment: search.payment && search.payment.length > 0 ? search.payment : null,
   }
 }

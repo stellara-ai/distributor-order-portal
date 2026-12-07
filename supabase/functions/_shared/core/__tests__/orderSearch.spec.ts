@@ -180,6 +180,15 @@ describe('more filters', () => {
     expect(filtersOn(search)).toBe(4)
   })
 
+  it('keep the payment states asked in the address, once each, each counted once', () => {
+    const search = searchFrom({ pay: 'overdue,nope,unpaid,overdue' })
+    expect(search.payment).toEqual(['unpaid', 'overdue'])
+    expect(queryOf(search)).toEqual({ pay: 'unpaid,overdue' })
+    expect(searchFrom(queryOf(search))).toEqual(search)
+    expect(moreFiltersOn(search)).toBe(2)
+    expect(searchFrom({ pay: 'nope' })).toEqual({ statuses: [], sort: 'delivery', descending: true })
+  })
+
   it('put the ends of a range the right way round', () => {
     const search: OrderSearch = { invoiceFrom: 90, invoiceTo: 10, totalMin: 500, totalMax: 100, statuses: [], sort: 'delivery', descending: true }
     expect(coherent(search, '2026-12-03')).toMatchObject({ invoiceFrom: 10, invoiceTo: 90, totalMin: 100, totalMax: 500 })

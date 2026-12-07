@@ -188,3 +188,55 @@ export const reversePaymentInput = z.object({ paymentId: z.uuid(), kind: z.enum(
 
 /** The opening balance: the date, and the numbers of the invoices before it still owed. */
 export const openingBalanceInput = z.object({ asOf: z.iso.date(), open: z.array(z.string().max(40)).max(5000), requestId })
+
+/** Finding what is owed: by client or location, overdue only when asked. */
+export const owedInvoicesInput = z.object({ clientId: z.uuid().optional(), locationId: z.uuid().optional(), overdueOnly: z.boolean().optional() })
+
+/** An issued invoice with what it still owes, as screens and agents read it. */
+export interface OwedInvoiceLine {
+  id: string
+  number: string
+  date: string
+  dueOn: string
+  clientId: string
+  clientName: string
+  locationId: string
+  locationName: string
+  totalCents: Cents
+  paidCents: Cents
+  owedCents: Cents
+  daysOverdue: number
+  status: InvoicePaymentStatus
+}
+
+/** Finding payments: one by its id, those on an invoice, a client's, or by reference (the check number). Newest first. */
+export const findPaymentsInput = z.object({
+  paymentId: z.uuid().optional(),
+  invoiceId: z.uuid().optional(),
+  clientId: z.uuid().optional(),
+  reference: z.string().trim().min(1).max(60).optional(),
+  limit: z.number().int().min(1).max(200).optional(),
+})
+export type PaymentFilter = z.infer<typeof findPaymentsInput>
+
+/** A payment as screens and agents read it: what it paid, what is left as credit, and whether it was reversed. */
+export interface PaymentRecord {
+  id: string
+  clientId: string
+  clientName: string
+  receivedOn: string
+  amountCents: Cents
+  method: PaymentMethod | 'opening_balance'
+  reference?: string
+  note?: string
+  statementId?: string
+  recordedBy?: string
+  recordedAt: string
+  reversed?: { kind: string; reason: string; at: string }
+  creditCents: Cents
+  /** Each invoice it was put against: what was applied, and what still counts after any reversal. */
+  applications: { id: string; invoiceId: string; invoiceNumber: string; appliedCents: Cents; amountCents: Cents }[]
+}
+
+/** Taking one application off its invoice (to move it): the money is the client's credit again. */
+export const reverseApplicationInput = z.object({ applicationId: z.uuid(), reason: z.string().trim().min(1).max(280) })

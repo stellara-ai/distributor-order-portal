@@ -219,6 +219,17 @@ select pg_temp.expect('55 settled, 51 still owed', pg_temp.state(5) || ', ' || p
 select pg_temp.expect('one opening payment, once', (select count(*) || ' ' || sum(amount_cents) from public.payments where method = 'opening_balance'), '1 500');
 select pg_temp.expect('the business knows it is set', (select opening_balance ->> 'as_of' from public.business_settings where business_id = '00000000-0000-4000-b000-00000000000a'), '2026-10-06');
 
+-- More filters, Payment: orders by what their issued invoice still owes (54 is void: never listed)
+create function pg_temp.found(payment text) returns text language sql as $$
+  select pg_temp.as_person('1', format($q$select string_agg(reference, ',' order by reference) from public.search_orders('00000000-0000-4000-b000-00000000000a', p_payment => %L::text[], p_sort => 'reference', p_descending => false)$q$, payment))
+$$;
+select pg_temp.expect('paid', pg_temp.found('{paid}'), '1005,1006');
+select pg_temp.expect('partly paid', pg_temp.found('{partly_paid}'), '1003');
+select pg_temp.expect('unpaid', pg_temp.found('{unpaid}'), '1001,1002');
+select pg_temp.expect('owed, either way', pg_temp.found('{unpaid,partly_paid}'), '1001,1002,1003');
+select pg_temp.expect('overdue', pg_temp.found('{overdue}'), '1001,1002,1003');
+select pg_temp.expect('none asked: every order', pg_temp.found('{}'), '1001,1002,1003,1004,1005,1006');
+
 -- The permission is in the one list, and the ready-made roles hold it
 select pg_temp.expect('payments.manage is a permission', private.permission_ok('payments.manage'), true);
 select pg_temp.expect('Administrador and Facturación hold it, no one else',

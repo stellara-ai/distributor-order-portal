@@ -42,3 +42,11 @@ Aún no está en pantalla.
 - **Permission:** `payments.manage`.
 - **Confirmation:** the person confirms.
 - **Use case:** `reversePayment` (function `payments`), checked again in `public.reverse_payment`.
+
+### `reverse_application` (write)
+
+- **Told to the model:** "Takes the part of a payment applied to one invoice off that invoice, with a reason, for example to move it to the right invoice: the invoice owes it again and the client has it as credit, which apply_credit can then put on another invoice. Say the invoice and the amount, and do it only once the person confirms."
+- **Input:** `{ applicationId, reason }`.
+- **Permission:** `payments.manage`.
+- **Confirmation:** the person confirms.
+- **Use case:** `reverseApplication` (function `payments`), checked again in `public.reverse_application`.

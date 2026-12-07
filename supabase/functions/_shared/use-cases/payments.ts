@@ -12,13 +12,19 @@ import {
   applyCreditInput,
   type Credit,
   drawCredit,
+  findPaymentsInput,
   type InvoiceBefore,
   openingBalanceInput,
   openingBalancePlan,
   type OwedInvoice,
+  type OwedInvoiceLine,
+  owedInvoicesInput,
+  type PaymentFilter,
+  type PaymentRecord,
   type PaymentSettings,
   type RecordPaymentInput,
   recordPaymentInput,
+  reverseApplicationInput,
   reversePaymentInput,
 } from '../core/payments.ts'
 import { parsed } from './chefOrders.ts'
@@ -41,6 +47,14 @@ export interface PaymentStore {
   /** Every issued invoice dated before the day, with what it owes. */
   invoicesBefore(asOf: string): Promise<InvoiceBefore[]>
   setOpeningBalance(asOf: string, invoiceIds: string[], requestId: string): Promise<{ payments: number; cents: number }>
+  /** Invoices still owed, oldest first, as the person may read them. */
+  owedLines(filter: { clientId?: string; locationId?: string; overdueOnly?: boolean }): Promise<OwedInvoiceLine[]>
+  /** The client's credit left, in all. */
+  creditOf(clientId: string): Promise<number>
+  /** Payments as the person may read them, newest first. */
+  findPayments(filter: PaymentFilter): Promise<PaymentRecord[]>
+  /** Gives what returned to credit (nothing when it was already off). */
+  reverseApplication(applicationId: string, reason: string): Promise<number>
 }
 
 async function keeper(store: PaymentStore) {
@@ -105,4 +119,24 @@ export async function setOpeningBalance(store: PaymentStore, input: unknown) {
   const plan = openingBalancePlan(await store.invoicesBefore(asOf), open)
   const done = await store.setOpeningBalance(asOf, plan.settle, requestId)
   return { ...done, open: plan.open, notFound: plan.notFound }
+}
+
+/** What is owed: invoices oldest first, and for one client its credit too. Read as the person may (the office). */
+export async function listOwedInvoices(store: PaymentStore, input: unknown) {
+  const filter = parsed(owedInvoicesInput, input ?? {})
+  const invoices = await store.owedLines(filter)
+  return { invoices, ...(filter.clientId ? { creditCents: await store.creditOf(filter.clientId) } : {}) }
+}
+
+/** Payments: one, those on an invoice, a client's, or by check number; newest first, 50 unless asked. */
+export async function findPayments(store: PaymentStore, input: unknown) {
+  const filter = parsed(findPaymentsInput, input ?? {})
+  return { payments: await store.findPayments({ ...filter, limit: filter.limit ?? 50 }) }
+}
+
+/** Takes one application off its invoice, with why: the invoice owes it again, the client has it as credit. */
+export async function reverseApplication(store: PaymentStore, input: unknown) {
+  const { applicationId, reason } = parsed(reverseApplicationInput, input)
+  await keeper(store)
+  return { returnedCents: await store.reverseApplication(applicationId, reason) }
 }
