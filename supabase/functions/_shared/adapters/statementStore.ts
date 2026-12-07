@@ -263,10 +263,12 @@ export function createStatementDesk(asServer: SupabaseClient): StatementDesk {
     }
   }
 
-  async function download(bucket: string, path: string): Promise<Uint8Array> {
+  /** One file; a failure is tried once more, since a few hundred are read in a row. */
+  async function download(bucket: string, path: string, again = true): Promise<Uint8Array> {
     const { data, error } = await asServer.storage.from(bucket).download(path)
-    if (error || !data) throw new Error('Reading an invoice’s PDF failed')
-    return new Uint8Array(await data.arrayBuffer())
+    if (data) return new Uint8Array(await data.arrayBuffer())
+    if (again) return download(bucket, path, false)
+    throw new Error(`Reading an invoice’s PDF failed (${bucket}/${path.split('/').at(-1)}: ${error?.message ?? 'no file'})`)
   }
 
   /** Where a statement copy of an imported invoice is kept, by its revision. */
