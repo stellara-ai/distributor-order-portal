@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appBrand } from '@core/appBrand'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -15,7 +16,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 const props = defineProps<{ name: string; primary?: string; bar?: string; /** Text on each color: auto, white or black. */ primaryText?: unknown; secondaryText?: unknown; background?: string; /** The bars' fills, where colored. */ top?: string; bottom?: string }>()
 const { t } = useI18n()
 
-const base = '#7c3aed'
+const base = appBrand.primary
 const colors = computed(() => brandColors(props.primary ?? base, props.bar, { primaryText: props.primaryText, secondaryText: props.secondaryText }))
 const fill = computed(() => props.primary ?? base)
 /** The chosen tab and links: the secondary color where it shows on a light page, else the main one. */

@@ -70,7 +70,7 @@
     },
     "brand": {
       "$type": "color",
-      "$value": "#7c3aed"
+      "$value": "#481a54"
     },
     "waiting": {
       "$type": "color",

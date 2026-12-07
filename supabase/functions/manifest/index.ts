@@ -12,12 +12,12 @@ import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
 import { fonts, shapes } from '../_shared/core/brandStyle.ts'
 import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from '../_shared/core/surfaces.ts'
 import { neutralTones } from '../_shared/core/neutrals.ts'
+import { appBrand, withAppBrand } from '../_shared/core/appBrand.ts'
 import { textChoices } from '../_shared/core/contrast.ts'
 import { appShortName } from '../_shared/core/installName.ts'
 import { projectKey } from '../_shared/server.ts'
 
 const HOST = /^[a-z0-9.-]{3,253}(:\d{2,5})?$/
-const GROUND = '#f5f5f7'
 const HEX = /^#[0-9a-f]{6}$/i
 
 const headers = { 'Content-Type': 'application/manifest+json', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=300' }
@@ -58,8 +58,9 @@ Deno.serve(async (request) => {
         ...((fieldStyles as readonly unknown[]).includes(branding.fieldStyle) ? { fieldStyle: branding.fieldStyle } : {}),
         ...((depths as readonly unknown[]).includes(branding.buttonDepth) ? { buttonDepth: branding.buttonDepth } : {}),
         ...((depths as readonly unknown[]).includes(branding.topBarDepth) ? { topBarDepth: branding.topBarDepth } : {}),
-        ...(branding.topBarFlatAtRest === true ? { topBarFlatAtRest: true } : {}),
-        ...((actionTints as readonly unknown[]).includes(branding.actionsTint) && branding.actionsTint !== 'auto' ? { actionsTint: branding.actionsTint } : {}),
+        // Said either way: a choice left out is the app's own (`@core/appBrand`), not off or Auto.
+        ...(typeof branding.topBarFlatAtRest === 'boolean' ? { topBarFlatAtRest: branding.topBarFlatAtRest } : {}),
+        ...((actionTints as readonly unknown[]).includes(branding.actionsTint) ? { actionsTint: branding.actionsTint } : {}),
       }
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),
@@ -68,7 +69,9 @@ Deno.serve(async (request) => {
     }
 
     // The installed app's title bar takes the top bar's color, as the screens do.
-    const bar = barFills(branding as Parameters<typeof barFills>[0]).top ?? GROUND
+    const shown = withAppBrand(branding as { background?: string })
+    const ground = typeof shown.background === 'string' && HEX.test(shown.background) ? shown.background : appBrand.background
+    const bar = barFills(shown as Parameters<typeof barFills>[0]).top ?? ground
     const icon = address(branding.iconPath)
     const icons = icon
       ? [{ src: icon, sizes: '512x512', type: 'image/png', purpose: 'any' }]
@@ -85,7 +88,7 @@ Deno.serve(async (request) => {
       display: 'standalone',
       // A link clicked while the app is open lands in that window (the app routes it), not a new one.
       launch_handler: { client_mode: ['navigate-existing', 'auto'] },
-      background_color: GROUND,
+      background_color: ground,
       theme_color: bar,
       icons,
     }

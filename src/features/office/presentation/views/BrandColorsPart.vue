@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { appBrand } from '@core/appBrand'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -68,12 +69,12 @@ const site = useBrandFromSite(props.get, (changes) => emit('save', changes))
   <BrandFromSiteRow :busy="site.busy.value" :outcome="site.outcome.value" :problem="site.problem.value" @take="site.take($event)" @undo="site.undo()" />
   <SettingRow :label="t('businessSettings.brand.primary')" :hint="t('businessSettings.brand.primaryHint')" for-id="brand-primary" :saved="saved === 'brand.primary'" :error="errors['brand.primary']">
     <div class="flex flex-wrap items-center gap-3">
-      <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? '#7c3aed'" :aria-label="t('businessSettings.brand.primary')" @change="color('brand.primary', ($event.target as HTMLInputElement).value)" />
-      <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" placeholder="#7c3aed" @save="color('brand.primary', $event)" />
+      <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="primary ?? appBrand.primary" :aria-label="t('businessSettings.brand.primary')" @change="color('brand.primary', ($event.target as HTMLInputElement).value)" />
+      <SettingText id="brand-primary" class="max-w-36" :value="primary ?? ''" :placeholder="appBrand.primary" @save="color('brand.primary', $event)" />
       <UseDefault v-if="primary" @clear="clear('brand.primary')" />
     </div>
   </SettingRow>
-  <BrandTextRow :label="t('businessSettings.brand.primaryText')" :fill="primary ?? '#7c3aed'" :value="get('brand.primaryText')" :saved="saved === 'brand.primaryText'" :error="errors['brand.primaryText']" @choose="emit('save', [{ key: 'brand.primaryText', value: $event }])" />
+  <BrandTextRow :label="t('businessSettings.brand.primaryText')" :fill="primary ?? appBrand.primary" :value="get('brand.primaryText')" :saved="saved === 'brand.primaryText'" :error="errors['brand.primaryText']" @choose="emit('save', [{ key: 'brand.primaryText', value: $event }])" />
   <SettingRow :label="t('businessSettings.brand.bar')" :hint="t('businessSettings.brand.barHint')" for-id="brand-bar" :saved="saved === 'brand.bar'" :error="errors['brand.bar']" :warning="secondaryWarning">
     <div class="flex flex-wrap items-center gap-3">
       <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="bar ?? '#f4f4f6'" :aria-label="t('businessSettings.brand.bar')" @change="color('brand.bar', ($event.target as HTMLInputElement).value)" />
@@ -86,8 +87,8 @@ const site = useBrandFromSite(props.get, (changes) => emit('save', changes))
 <template v-else>
   <SettingRow :label="t('businessSettings.brand.background')" :hint="t('businessSettings.brand.backgroundHint')" for-id="brand-background" :saved="saved === 'brand.background'" :error="tooDark ? t('businessSettings.brand.tooDark') : errors['brand.background']">
     <div class="flex flex-wrap items-center gap-3">
-      <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? '#f5f5f7'" :aria-label="t('businessSettings.brand.background')" @change="color('brand.background', ($event.target as HTMLInputElement).value)" />
-      <SettingText id="brand-background" class="max-w-36" :value="background ?? ''" placeholder="#f5f5f7" @save="color('brand.background', $event)" />
+      <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? appBrand.background" :aria-label="t('businessSettings.brand.background')" @change="color('brand.background', ($event.target as HTMLInputElement).value)" />
+      <SettingText id="brand-background" class="max-w-36" :value="background ?? ''" :placeholder="appBrand.background" @save="color('brand.background', $event)" />
       <UseDefault v-if="background" @clear="clear('brand.background')" />
     </div>
   </SettingRow>

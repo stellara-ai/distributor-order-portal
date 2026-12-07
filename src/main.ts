@@ -6,6 +6,7 @@ import { createPinia } from 'pinia'
 import { createApp } from 'vue'
 
 import App from './App.vue'
+import { brandBeforeFirstFrame } from './app/brandAtStart'
 import { parseAppEnv } from './app/env'
 import { linkInstallDetails } from './app/installDetails'
 import { routeLaunches } from './app/launches'
@@ -58,6 +59,9 @@ if (!demo) {
   // Before the router starts, so no screen opens unguarded.
   guard(router, session, () => queryClient.clear())
 }
-app.use(router).use(VueQueryPlugin, { queryClient }).mount('#app')
-// A link clicked while the installed app is open opens in it, without a reload.
-routeLaunches(router)
+// The business's brand and font are on the page before the first screen draws (white label).
+void brandBeforeFirstFrame(demo).finally(() => {
+  app.use(router).use(VueQueryPlugin, { queryClient }).mount('#app')
+  // A link clicked while the installed app is open opens in it, without a reload.
+  routeLaunches(router)
+})

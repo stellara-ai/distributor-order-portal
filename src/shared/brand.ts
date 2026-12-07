@@ -1,8 +1,8 @@
 /**
  * A business's own colors and logo on screen. The business's colors are handed
  * to the stylesheet as --business-* variables; `assets/main.css` turns them into
- * the screen's colors for each appearance (light, dark, high contrast), falling
- * back to Stellara's brand for anything the business has not set. Colors come
+ * the screen's colors for each appearance (light, dark, high contrast). Anything the business has
+ * not set is the app's own look (`@core/appBrand`). Colors come
  * from the database and are checked here again: only a six-digit hex code reaches the page.
  */
 
@@ -57,6 +57,7 @@ export interface BarMark {
   wordmark?: string
 }
 
+import { withAppBrand } from '@core/appBrand'
 import { BASE_PRIMARY, barFills } from '@core/barColors'
 import { contrast, readableGround, readableOnWhite, showsOnWhite, textOn, textOnChosen } from '@core/contrast'
 import { colorsClash, fontFamilies, fonts, pressToward, shapeRadii, shapes } from '@core/brandStyle'
@@ -239,13 +240,45 @@ const allVariables = [
   '--business-secondary-text',
 ]
 
-/** Hands a brand to the page, replacing any earlier one. */
+/**
+ * Hands a brand to the page over the app's own look, replacing any earlier one. A business's brand
+ * is remembered on this device for this address, so the next start shows it from the first frame.
+ */
 export function applyBrand(brand: BusinessBrand | undefined): void {
+  const shown = withAppBrand(brand)
   const root = document.documentElement
   for (const name of allVariables) root.style.removeProperty(name)
-  for (const [name, value] of Object.entries({ ...brandVariables(brand), ...neutralVariables(brand), ...styleVariables(brand) })) root.style.setProperty(name, value)
-  markActionsTint(brand)
+  for (const [name, value] of Object.entries({ ...brandVariables(shown), ...neutralVariables(shown), ...styleVariables(shown) })) root.style.setProperty(name, value)
+  markActionsTint(shown)
   matchStatusBar()
+  if (brand?.name) rememberBrand(brand)
+}
+
+const REMEMBERED = `brand:${typeof location === 'undefined' ? '' : location.host}`
+
+/** Keeps the brand last shown at this address. Only public things: its name, colors, look and image addresses. */
+function rememberBrand(brand: BusinessBrand): void {
+  try {
+    localStorage.setItem(REMEMBERED, JSON.stringify(brand))
+  } catch {
+    // Storage full or switched off: the next start waits for the brand instead.
+  }
+}
+
+/** The brand last shown at this address on this device, if any. Read back as untrusted: colors are checked again where they reach the page. */
+export function rememberedBrand(): BusinessBrand | undefined {
+  try {
+    const kept: unknown = JSON.parse(localStorage.getItem(REMEMBERED) ?? 'null')
+    return kept !== null && typeof kept === 'object' && typeof (kept as BusinessBrand).name === 'string' ? (kept as BusinessBrand) : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/** The font a brand uses on the page, when it is one the app carries; undefined for the phone's own. */
+export function brandFont(brand: BusinessBrand | undefined): string | undefined {
+  const font = withAppBrand(brand).font
+  return font !== 'system' && (fonts as readonly string[]).includes(font) ? fontFamilies[font as Exclude<(typeof fonts)[number], 'system'>] : undefined
 }
 
 /** Colors the phone's status bar like the top bar, for the current brand and appearance. */
@@ -269,7 +302,7 @@ function barColor(brand: BusinessBrand | undefined, theme: Theme): string {
  * any bar. Never Stellara's images: a business without its own keeps its name.
  */
 export function barMark(brand: BusinessBrand | undefined, theme: Theme): BarMark {
-  const dark = textOn(barColor(brand, theme)) === '#ffffff'
+  const dark = textOn(barColor(withAppBrand(brand), theme)) === '#ffffff'
   const wordmark = dark ? brand?.mark?.wordmarkDark : brand?.mark?.wordmark
   return { ...(brand?.mark?.icon ? { icon: brand.mark.icon } : {}), ...(wordmark ? { wordmark } : {}) }
 }

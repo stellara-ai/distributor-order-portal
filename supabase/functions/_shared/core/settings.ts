@@ -10,6 +10,7 @@
 import * as z from 'zod'
 
 import { checkedAddress } from './address.ts'
+import { appBrand } from './appBrand.ts'
 import { barStyles, bottomBars } from './barColors.ts'
 import { readableGround, textChoices } from './contrast.ts'
 import { fonts, shapes } from './brandStyle.ts'
@@ -69,38 +70,38 @@ const specs = {
   'business.timeZone': { section: 'business', schema: text(64), default: 'America/New_York', levels: business, editors: office },
   'business.documentLanguage': { section: 'business', schema: z.enum(['en', 'es']), default: 'en', levels: ['business', 'client'], editors: office },
 
-  'brand.primary': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  'brand.primary': { section: 'brand', schema: hex, default: appBrand.primary, levels: business, editors: office, clearable: true },
   /** The secondary color: the chosen tab and links (the main color marks those until it shows on a light page). */
-  'brand.bar': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  'brand.bar': { section: 'brand', schema: hex, default: appBrand.bar, levels: business, editors: office, clearable: true },
   /** Words and icons on the main color, and on the secondary color: worked out (auto), or always white or black. */
-  'brand.primaryText': { section: 'brand', schema: z.enum(textChoices), default: 'auto', levels: business, editors: office },
-  'brand.secondaryText': { section: 'brand', schema: z.enum(textChoices), default: 'auto', levels: business, editors: office },
+  'brand.primaryText': { section: 'brand', schema: z.enum(textChoices), default: appBrand.primaryText, levels: business, editors: office },
+  'brand.secondaryText': { section: 'brand', schema: z.enum(textChoices), default: appBrand.secondaryText, levels: business, editors: office },
   /** The bars' color: the page's own (neutral), the main color, or `brand.barColor`. */
-  'brand.barStyle': { section: 'brand', schema: z.enum(barStyles), default: 'neutral', levels: business, editors: office },
-  'brand.barColor': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  'brand.barStyle': { section: 'brand', schema: z.enum(barStyles), default: appBrand.barStyle, levels: business, editors: office },
+  'brand.barColor': { section: 'brand', schema: hex, default: appBrand.barColor, levels: business, editors: office, clearable: true },
   /** The bottom toolbar on a phone: the page's own color, or the same as the top bar. */
-  'brand.bottomBar': { section: 'brand', schema: z.enum(bottomBars), default: 'neutral', levels: business, editors: office },
+  'brand.bottomBar': { section: 'brand', schema: z.enum(bottomBars), default: appBrand.bottomBar, levels: business, editors: office },
   /** The page's background in light appearance; dark and high contrast keep their own. Light enough for the page's text to read. */
-  'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), levels: business, editors: office, clearable: true },
+  'brand.background': { section: 'brand', schema: hex.refine((value) => readableGround(value)), default: appBrand.background, levels: business, editors: office, clearable: true },
   /** How the greys lean: toward the business's colors (auto), not at all, warm, cool, or toward `brand.greyColor` (custom). */
-  'brand.neutral': { section: 'brand', schema: z.enum(neutralTones), default: 'auto', levels: business, editors: office },
+  'brand.neutral': { section: 'brand', schema: z.enum(neutralTones), default: appBrand.neutral, levels: business, editors: office },
   /** The color whose hue the greys take when they lean custom. */
-  'brand.greyColor': { section: 'brand', schema: hex, levels: business, editors: office, clearable: true },
+  'brand.greyColor': { section: 'brand', schema: hex, default: appBrand.greyColor, levels: business, editors: office, clearable: true },
   /** The surfaces (`./surfaces.ts`): each glass panel's opacity and blur, the cards, the text fields, the buttons' lift. */
-  'brand.glass': { section: 'brand', schema: glassSetting, default: {}, levels: business, editors: office },
-  'brand.card': { section: 'brand', schema: cardSetting, default: {}, levels: business, editors: office },
-  'brand.fieldStyle': { section: 'brand', schema: z.enum(fieldStyles), default: 'outlined', levels: business, editors: office },
-  'brand.buttonDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
+  'brand.glass': { section: 'brand', schema: glassSetting, default: appBrand.glass, levels: business, editors: office },
+  'brand.card': { section: 'brand', schema: cardSetting, default: appBrand.card, levels: business, editors: office },
+  'brand.fieldStyle': { section: 'brand', schema: z.enum(fieldStyles), default: appBrand.fieldStyle, levels: business, editors: office },
+  'brand.buttonDepth': { section: 'brand', schema: z.enum(depths), default: appBrand.buttonDepth, levels: business, editors: office },
   /** The top bar's shadow on the screen under it. */
-  'brand.topBarDepth': { section: 'brand', schema: z.enum(depths), default: 'soft', levels: business, editors: office },
+  'brand.topBarDepth': { section: 'brand', schema: z.enum(depths), default: appBrand.topBarDepth, levels: business, editors: office },
   /** The top bar flat, without its shadow, until something scrolls under it. */
-  'brand.topBarFlatAtRest': { section: 'brand', schema: z.boolean(), default: false, levels: business, editors: office },
+  'brand.topBarFlatAtRest': { section: 'brand', schema: z.boolean(), default: appBrand.topBarFlatAtRest, levels: business, editors: office },
   /** The Action Center's tint: Auto (the app's appearance), Light or Dark glass. */
-  'brand.actionsTint': { section: 'brand', schema: z.enum(actionTints), default: 'auto', levels: business, editors: office },
+  'brand.actionsTint': { section: 'brand', schema: z.enum(actionTints), default: appBrand.actionsTint, levels: business, editors: office },
   /** The corners of buttons, cards and fields. */
-  'brand.shape': { section: 'brand', schema: z.enum(shapes), default: 'rounded', levels: business, editors: office },
+  'brand.shape': { section: 'brand', schema: z.enum(shapes), default: appBrand.shape, levels: business, editors: office },
   /** The font: the phone's own, or one the app carries. */
-  'brand.font': { section: 'brand', schema: z.enum(fonts), default: 'system', levels: business, editors: office },
+  'brand.font': { section: 'brand', schema: z.enum(fonts), default: appBrand.font, levels: business, editors: office },
   'brand.logo': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
   'brand.logoDark': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },
   'brand.wordmark': { section: 'brand', schema: path, levels: business, editors: office, clearable: true },

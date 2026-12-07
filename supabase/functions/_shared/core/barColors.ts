@@ -5,13 +5,15 @@
  * settings preview and the installed app's colors use the same answer.
  */
 
+import { appBrand } from './appBrand.ts'
+
 export const barStyles = ['neutral', 'main', 'custom'] as const
 export type BarStyle = (typeof barStyles)[number]
 export const bottomBars = ['same', 'neutral'] as const
 export type BottomBar = (typeof bottomBars)[number]
 
-/** Stellara's own main color, for a business that colors its bars with a main color it never set. */
-export const BASE_PRIMARY = '#7c3aed'
+/** The app's own main color, for a business that colors its bars with a main color it never set. */
+export const BASE_PRIMARY = appBrand.primary
 
 const HEX = /^#[0-9a-f]{6}$/i
 const hex = (value: unknown) => (typeof value === 'string' && HEX.test(value) ? value.toLowerCase() : undefined)
