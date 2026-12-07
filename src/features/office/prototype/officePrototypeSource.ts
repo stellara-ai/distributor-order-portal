@@ -221,6 +221,7 @@ export function createOfficePrototypeSource(
     'business.email': prototypeOfficePerson.email,
     'deliveries.weekdays': [...book.dataset.deliveryWeekdays],
     'invoices.waitMinutes': 2,
+    'orders.nextNumber': 1115,
   }
 
   // The office's people and printers for this tab. Settings and the Print screen share the printers.

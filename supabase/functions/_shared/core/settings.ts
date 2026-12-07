@@ -134,6 +134,8 @@ const specs = {
   'invoices.correctionMethod': { section: 'invoices', schema: z.enum(['void_and_replace', 'revise', 'ask']), default: 'void_and_replace', levels: business, editors: office, risky: true },
   // The business's own reasons to cancel an order and to void or revise an invoice, Other always
   // last; unset, the app's usual ones in the person's language. Whether Other needs words.
+  /** The number the next order takes; never back over one already used (the server checks). */
+  'orders.nextNumber': { section: 'orders', schema: z.number().int().positive().max(999_999_999), levels: business, editors: office, risky: true },
   'reasons.cancel': { section: 'orders', schema: actionReasonList, levels: business, editors: office },
   'reasons.cancelOtherWords': { section: 'orders', schema: z.boolean(), default: usualOtherRules.cancelOtherWords, levels: business, editors: office },
   'reasons.correction': { section: 'invoices', schema: actionReasonList, levels: business, editors: office },

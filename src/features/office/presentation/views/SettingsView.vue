@@ -138,7 +138,7 @@ function send(changes: SettingEdit[], confirmed: boolean) {
       onError(error) {
         if (!first) return
         const refusal = error instanceof RefusedError ? error.refusal : undefined
-        errors.value = { [first.key]: isNotAllowed(error) ? t('common.notAllowed') : refusal === 'number_used' ? t('businessSettings.errors.numberUsed') : refusal === 'invalid' ? t('businessSettings.errors.invalid') : t('businessSettings.errors.notSaved') }
+        errors.value = { [first.key]: isNotAllowed(error) ? t('common.notAllowed') : refusal === 'number_used' ? (first.key === 'orders.nextNumber' ? t('businessSettings.errors.orderNumberUsed') : t('businessSettings.errors.numberUsed')) : refusal === 'invalid' ? t('businessSettings.errors.invalid') : t('businessSettings.errors.notSaved') }
       },
     },
   )

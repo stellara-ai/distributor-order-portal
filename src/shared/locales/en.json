@@ -873,7 +873,7 @@
       "signing": "How invoices are signed. A client or location may differ.",
       "clientsSee": "What customers see and hear of their orders. A location may differ.",
       "drivers": "What drivers may do on the road.",
-      "orders": "Why an order may be canceled."
+      "orders": "Numbering and why an order may be canceled."
     },
     "summary": {
       "next": "Next {number}",
@@ -937,7 +937,8 @@
     "errors": {
       "numberUsed": "That number was already used on an invoice. Choose a higher one.",
       "invalid": "Check this value.",
-      "notSaved": "Not saved. Check the connection and try again."
+      "notSaved": "Not saved. Check the connection and try again.",
+      "orderNumberUsed": "That number was already used on an order. Choose a higher one."
     },
     "on": "On",
     "off": "Off",
@@ -1604,10 +1605,11 @@
       "hint": "Offered in this order, Other last.",
       "onlyOther": "Only Other.",
       "otherWords": "Other must say why",
-      "otherWordsHint": "Off: Other alone is enough.",
-      "usual": "Usual reasons"
+      "otherWordsHint": "Off: Other alone is enough."
     },
     "orders": {
+      "nextNumber": "Next order number",
+      "nextNumberHint": "The next order gets this number.",
       "cancelReasons": "Reasons to cancel"
     }
   },

@@ -24,3 +24,4 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Set what customers see, signing and drivers | [customers-see.md](customers-see.md) | `changeSettings`, `saveSigningChoices` (function `settings`) |
 | Handle an order that needs a look | [needs-a-look.md](needs-a-look.md) | `handleLook` (function `orders`) |
 | Give a reason to cancel an order or void an invoice | [cancel-and-void-reasons.md](cancel-and-void-reasons.md) | `cancelOrderByBusiness`, `correctInvoice` (function `orders`); the lists through `changeSettings` (function `settings`) |
+| Set the next order number | [order-number.md](order-number.md) | `changeSettings` (function `settings`), setting `orders.nextNumber` |

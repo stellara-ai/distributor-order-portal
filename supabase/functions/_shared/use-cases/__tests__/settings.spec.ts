@@ -37,6 +37,15 @@ describe('changing settings', () => {
     expect(store.save).not.toHaveBeenCalled()
   })
 
+  it('asks first for the next order number, and takes only a whole number above zero', async () => {
+    const store = storeWith({ ...ready, 'orders.nextNumber': 1115 })
+    expect(await refusal(changeSettings(store, { changes: [{ key: 'orders.nextNumber', value: 5000 }] }))).toBe('needs_confirmation')
+    expect(await refusal(changeSettings(store, { changes: [{ key: 'orders.nextNumber', value: 0 }], confirmed: true }))).toBe('invalid')
+    expect(await refusal(changeSettings(store, { changes: [{ key: 'orders.nextNumber', value: 12.5 }], confirmed: true }))).toBe('invalid')
+    await changeSettings(store, { changes: [{ key: 'orders.nextNumber', value: 5000 }], confirmed: true })
+    expect(store.save).toHaveBeenCalledWith({ 'orders.nextNumber': 5000 }, { 'orders.nextNumber': 1115 }, false)
+  })
+
   it('checks each change against the ones before it, all or nothing', async () => {
     const store = storeWith(ready)
     // Per-client numbering hides the first number, so setting it after is refused, and nothing is saved.

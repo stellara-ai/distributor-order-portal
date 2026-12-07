@@ -39,6 +39,7 @@ const businessRow = z.object({
   business_settings: z.object({
     numbering: z.string(),
     next_invoice_number: z.number().nullable(),
+    next_order_number: z.number(),
     invoice_wait_minutes: z.number(),
     invoice_options: z.object({ pacaNotice: z.string().optional() }).catch({}),
     correction_method: z.string(),
@@ -95,6 +96,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'invoices.waitMinutes': settings.invoice_wait_minutes,
     'invoices.pacaNotice': settings.invoice_options.pacaNotice ?? '',
     'invoices.correctionMethod': settings.correction_method,
+    'orders.nextNumber': settings.next_order_number,
     'reasons.cancel': settings.reasons.cancel,
     'reasons.cancelOtherWords': settings.reasons.cancelOtherWords,
     'reasons.correction': settings.reasons.correction,
@@ -118,7 +120,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
 
 const columns =
   'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, client_sees_changes, client_notify_everyone, tell_signer, onboarded_at, ' +
-  'business_settings (numbering, next_invoice_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options, reasons)'
+  'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options, reasons)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
   /** The person's first business where they work in the office, as the screens open it. */
