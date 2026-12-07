@@ -13,6 +13,7 @@ import AsyncButton from '@/shared/AsyncButton.vue'
 import type { OfficeOrder } from '../../model'
 import { isLate, isReady, listFlags, needsPrice, type Sort, type SortKey, totalIsPartial } from './inbox'
 import OrderFlags from './OrderFlags.vue'
+import PaymentStatus from './PaymentStatus.vue'
 
 /**
  * The desk's order table: where each order goes, its number, its invoice's number (not in Ready, where none is issued), when it is due, how it
@@ -143,7 +144,7 @@ const sortButton =
         <td class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">{{ order.reference }}</td>
         <!-- An order not invoiced yet, or being corrected, has a dash, so the column reads as empty on purpose. -->
         <td v-if="showInvoice" class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">
-          <template v-if="order.invoiceNumber">{{ order.invoiceNumber }}</template>
+          <template v-if="order.invoiceNumber">{{ order.invoiceNumber }}<PaymentStatus v-if="order.payment" class="block text-sm" :payment="order.payment" short /></template>
           <span v-else class="text-muted" :aria-label="t('office.noInvoice')">{{ t('office.noInvoiceMark') }}</span>
         </td>
         <td class="px-2 py-2 max-wide:px-1.5 whitespace-nowrap">

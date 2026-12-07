@@ -23,15 +23,37 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 
 ## Steps on screen
 
-**Reverse** on the payment's page comes with the next step of the build (P.2). These steps are written then, with the screen's exact words, in English and Spanish.
-
 ### English
 
-Not on screen yet.
+**Reverse a payment**
+
+1. Open an invoiced order and, under **Payment**, tap the payment.
+2. On the payment's page, tap **Reverse payment**.
+3. Choose why: **Bounced**, **Recorded twice**, **Wrong client** or **Other** (write it).
+4. Tap **Reverse payment**. Its invoices owe again; the payment stays on record as reversed.
+
+Right after recording, **Undo** on the **Payment recorded** notice does the same, as a mistake.
+
+**Move money to another invoice**
+
+1. On the payment's page, tap **Move** beside the invoice.
+2. Pick the invoice it should pay instead. The first owes it again; the one picked is paid from it.
 
 ### Español
 
-Aún no está en pantalla.
+**Anular un pago**
+
+1. Abra un pedido facturado y, debajo de **Pago**, toque el pago.
+2. En la página del pago, toque **Anular pago**.
+3. Elija el motivo: **Rebotó**, **Registrado dos veces**, **Cliente equivocado** u **Otro** (escríbalo).
+4. Toque **Anular pago**. Sus facturas vuelven a deber; el pago queda registrado como anulado.
+
+Justo después de registrarlo, **Deshacer** en el aviso **Pago registrado** hace lo mismo, como un error.
+
+**Pasar dinero a otra factura**
+
+1. En la página del pago, toque **Pasar** junto a la factura.
+2. Elija la factura que debe pagar en su lugar. La primera vuelve a deber; la elegida se paga con ese dinero.
 
 ## Tool for agents
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useDesk } from '@/shared/useDesk'
@@ -9,6 +10,7 @@ import UndoQuestion from '../components/UndoQuestion.vue'
 import { isSettled, type Undoable } from '../../model/notice'
 import { useNoticeStore } from '../../state/notice'
 import { useOffice } from './useOffice'
+import { useReversePayment } from '../../data/queries'
 
 /**
  * The notice after each confirmation, on every office screen. It goes
@@ -21,6 +23,7 @@ import { useOffice } from './useOffice'
  */
 defineProps<{ floating: boolean }>()
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const desk = useDesk()
@@ -28,6 +31,7 @@ const notices = useNoticeStore()
 const { current } = storeToRefs(notices)
 const { dismiss, undoable } = notices
 const office = useOffice()
+const reversing = useReversePayment()
 
 const SHOWN_MS = 6000
 const held = ref(false)
@@ -40,7 +44,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 
 function arm() {
   clearTimeout(timer)
-  if (!current.value || !isSettled(current.value) || held.value || askingOpen.value || office.undoing.value) return
+  if (!current.value || !isSettled(current.value) || held.value || askingOpen.value || office.undoing.value || reversing.isPending.value) return
   timer = setTimeout(dismiss, SHOWN_MS)
 }
 
@@ -94,6 +98,23 @@ async function undo() {
   }
 }
 
+/**
+ * A payment just recorded is taken back at once, as a mistake: nothing was sent out because of it.
+ * It stays in the ledger as recorded and reversed.
+ */
+async function undoPayment() {
+  const notice = current.value
+  if (!notice?.paymentId || reversing.isPending.value) return
+  clearTimeout(timer)
+  const { paymentId, label } = notice
+  try {
+    await reversing.mutateAsync({ paymentId, kind: 'mistake', reason: t('office.payment.undoReason') })
+    notices.show({ kind: 'paidUndone', references: [], label })
+  } catch {
+    notices.show({ kind: 'paidUndoFailed', references: [], paymentId, label })
+  }
+}
+
 /** Opens the order as it is now. */
 function see(reference: string) {
   dismiss()
@@ -119,11 +140,11 @@ const retrying = () =>
     :floating="floating"
     :online="office.online.value"
     :retrying="retrying()"
-    :undoing="office.undoing.value"
+    :undoing="office.undoing.value || reversing.isPending.value"
     @hold="held = $event"
     @retry="tryAgain"
     @see="see"
-    @undo="askUndo(current)"
+    @undo="current?.paymentId ? undoPayment() : askUndo(current)"
     @dismiss="dismiss"
   >
     <UndoQuestion ref="asking" :label="asked?.label ?? ''" @undo="undo" @close="askingOpen = false" />

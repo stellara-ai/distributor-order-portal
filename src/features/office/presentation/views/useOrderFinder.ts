@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchHas, type SearchStatus, type Suggestion, suggestionsFor, withSuggestion } from '@core/orderSearch'
+import { type DayRange, type OrderSearch, queryOf, searchFrom, type SearchHas, type SearchPayment, type SearchStatus, type Suggestion, suggestionsFor, withSuggestion } from '@core/orderSearch'
 import { useFormat } from '@/shared/format'
 import { useClientsQuery, useOrderSearch, useRoutesQuery } from '../../data/queries'
 import type { OfficeOrder } from '../../model'
@@ -79,6 +79,13 @@ export function useOrderFinder(today: () => string | undefined, base: () => Orde
     needsLook: () => t('office.flags.needsLook'),
   }
 
+  const paymentWords: Record<SearchPayment, () => string> = {
+    unpaid: () => t('find.more.payments.unpaid'),
+    partly_paid: () => t('find.more.payments.partly_paid'),
+    paid: () => t('find.more.payments.paid'),
+    overdue: () => t('find.more.payments.overdue'),
+  }
+
   /** Each filter on in a search, said in words, with the search it leaves when taken off. */
   function chipsOf(now: OrderSearch) {
     const without = (change: (next: OrderSearch) => void) => {
@@ -114,6 +121,7 @@ export function useOrderFinder(today: () => string | undefined, base: () => Orde
     if (now.product) list.push({ label: t('find.more.productChip', { product: now.product }), without: without((next) => delete next.product) })
     if (now.sentBy) list.push({ label: t('find.more.sentByChip', { name: now.sentBy }), without: without((next) => delete next.sentBy) })
     for (const item of now.has ?? []) list.push({ label: hasWords[item](), without: without((next) => (next.has = (next.has ?? []).filter((other) => other !== item))) })
+    for (const item of now.payment ?? []) list.push({ label: paymentWords[item](), without: without((next) => (next.payment = (next.payment ?? []).filter((other) => other !== item))) })
     return list
   }
   /** The view's own filters, said once: "Coral Gables Hospital, Invoiced: Last month". */
@@ -162,5 +170,5 @@ export function useOrderFinder(today: () => string | undefined, base: () => Orde
     return () => watcher.disconnect()
   }
 
-  return { hasWords, suggest, pick, filterCount, search, setSearch, setWords, clearAll, leave, baseLine, changed, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
+  return { hasWords, paymentWords, suggest, pick, filterCount, search, setSearch, setWords, clearAll, leave, baseLine, changed, asking, sortLine, loadsMoreAt, found, orders, matches, chips, clients, locations, routes }
 }

@@ -2,7 +2,7 @@ import { cancelReason, correctionReason, usualOtherRules } from '@core/actionRea
 import { type SigningChoices, usualSigning } from '@core/signing'
 import { siteAddress, type SiteBrand } from '@core/brandFromSite'
 import { exportName, invoiceCsv, orderCsv, viewExportName } from '@core/invoiceExport'
-import { daysOf, type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
+import { daysOf, type OrderSearch, PAGE_SIZE, type SearchPayment } from '@core/orderSearch'
 import { summarizeSentOrder } from '@core/ordering'
 import { cancelByBusiness, cancelOrder, keepOrder } from '@core/cancelRequest'
 import { assertSeen } from '@core/chefChanges'
@@ -33,6 +33,7 @@ import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from 
 import type { OfficeOrder } from '../model'
 import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
 import { prototypeInvoice } from './prototypeInvoice'
+import { createPrototypePayments, type DemoInvoice } from './prototypePayments'
 import { createPrototypePrices } from './prototypePrices'
 import { createPrototypeProducts } from './prototypeProducts'
 
@@ -71,7 +72,15 @@ function meetsMoreFilters(order: OfficeOrder, search: OrderSearch): boolean {
     changed: order.moved !== undefined || orderHasChanges(order),
     needsLook: order.look !== undefined && order.look.handledAt === undefined,
   }
+  if (search.payment && !paymentMeets(order, search.payment)) return false
   return (search.has ?? []).every((item) => holds[item])
+}
+
+/** Whether an order's invoice is in one of the payment states asked, as the server's search decides it. */
+function paymentMeets(order: OfficeOrder, wanted: readonly SearchPayment[]): boolean {
+  const payment = order.payment
+  if (!payment) return false
+  return wanted.includes(payment.status) || (wanted.includes('overdue') && payment.daysOverdue > 0)
 }
 
 /** Whether an order's day of the kind asked (delivery, placed, invoiced) is in the days. */
@@ -91,14 +100,32 @@ export function createOfficePrototypeSource(
   const products = createPrototypeProducts(book.dataset.catalog)
   const locations = new Map(book.dataset.officeLocations.map((location) => [location.id, location]))
 
+  /**
+   * The order's issued invoice as the demo's ledger keeps it: invoiced once every line has a price,
+   * voided while it is being corrected, numbered apart from the order as an invoice series is, and
+   * dated the day it was confirmed. The client's name stands for its id.
+   */
+  function demoInvoiceOf(order: PastOrder): DemoInvoice | undefined {
+    const location = locations.get(order.locationId)
+    if (!location || !canBeIssued(order) || order.correcting !== undefined) return undefined
+    return {
+      id: `invoice-${order.reference}`,
+      number: String(Number(order.reference) + 1000),
+      date: order.confirmedAt?.slice(0, 10) ?? order.deliveryDate,
+      clientId: location.clientName,
+      clientName: location.clientName,
+      locationId: location.id,
+      locationName: location.name,
+      totalCents: summarizeSentOrder(order).total,
+    }
+  }
+  const payments = createPrototypePayments(today, () => book.allOrders().flatMap((order) => demoInvoiceOf(order) ?? []))
+
   function withLocation(order: PastOrder): OfficeOrder {
     const location = locations.get(order.locationId)
     if (!location) throw new Error(`Prototype order ${order.reference} names an unknown location.`)
-    // As the real source: invoiced once an invoice is issued, which waits until every line has a price
-    // and is voided while the invoice is being corrected.
-    const invoiced = canBeIssued(order) && order.correcting === undefined
-    // Invented numbers, apart from the order's, as an invoice series is.
-    return { ...order, location, invoiced, ...(invoiced ? { invoiceNumber: String(Number(order.reference) + 1000) } : {}) }
+    const invoice = demoInvoiceOf(order)
+    return { ...order, location, invoiced: invoice !== undefined, ...(invoice ? { invoiceNumber: invoice.number, payment: payments.of(invoice) } : {}) }
   }
 
   // What the use case will do: confirm only what the office has seen. Confirming again is harmless.
@@ -505,7 +532,7 @@ export function createOfficePrototypeSource(
         if (kind === 'pdfs') return 0
         const invoiced = ordersOf(target, today).filter((order) => order.status === 'confirmed' || order.status === 'delivered')
         if (invoiced.length === 0) return 0
-        saveFile(invoiceCsv(invoiced.map((order) => ({ number: order.invoiceNumber ?? order.reference, date: order.deliveryDate, deliveryDate: order.deliveryDate, client: order.location.clientName, location: order.location.name, reference: order.reference, totalCents: summarizeSentOrder(order).total, status: 'issued' as const })), words), fileName(target, today, 'invoices'))
+        saveFile(invoiceCsv(invoiced.map((order) => ({ number: order.invoiceNumber ?? order.reference, date: order.deliveryDate, deliveryDate: order.deliveryDate, client: order.location.clientName, location: order.location.name, reference: order.reference, totalCents: summarizeSentOrder(order).total, status: 'issued' as const, ...(order.payment ? { payment: order.payment } : {}) })), words), fileName(target, today, 'invoices'))
         return invoiced.length
       }, 400),
     exportOrders: (target, today, words) =>
@@ -642,6 +669,12 @@ export function createOfficePrototypeSource(
         else ownSettings.tellSigner.set(locationId, tellSigner)
         ownSettings.allowances.set(locationId, Object.fromEntries(Object.entries(allowances).filter(([, allowed]) => allowed !== null)) as Partial<Record<ChefEvent, boolean>>)
       }, 300),
+    listOwedInvoices: (clientId) => call(() => payments.owed(clientId)),
+    findPayments: (filter) => call(() => payments.find(filter)),
+    recordPayment: (payment) => call(() => payments.recordPayment(payment), 500),
+    reversePayment: (paymentId, kind, reason) => call(() => payments.reversePayment(paymentId, kind, reason), 400),
+    reverseApplication: (applicationId) => call(() => payments.reverseApplication(applicationId), 400),
+    applyCredit: (clientId, invoiceId, requestId, amountCents) => call(() => payments.applyCredit(clientId, invoiceId, requestId, amountCents), 400),
     listPriceLists: () => call(() => prices.summaries()),
     getPriceList: (id) => call(() => prices.detail(id)),
     savePriceList: (list) => call(() => prices.save(list), 400),

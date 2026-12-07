@@ -145,6 +145,17 @@ describe('the filters', () => {
     expect(ready.filter((reference) => look.includes(reference))).toEqual([])
   })
 
+  it('shows as unpaid the invoiced orders that still owe, in part or in whole', () => {
+    const money = (owedCents: number, paidCents: number) => ({ invoiceId: 'i', clientId: 'c', status: owedCents === 0 ? ('paid' as const) : paidCents > 0 ? ('partly_paid' as const) : ('unpaid' as const), totalCents: owedCents + paidCents, paidCents, owedCents, dueOn: '2026-12-21', daysOverdue: 0 })
+    const owing = [
+      order('owes-all', { status: 'confirmed', invoiced: true, payment: money(1000, 0) }),
+      order('owes-part', { status: 'delivered', invoiced: true, payment: money(400, 600) }),
+      order('paid', { status: 'delivered', invoiced: true, payment: money(0, 1000) }),
+      order('not-invoiced'),
+    ]
+    expect(refs(filterOrders(owing, 'unpaid', today))).toEqual(['owes-all', 'owes-part'])
+  })
+
   it('shows as invoiced the delivered orders too, and everything under All', () => {
     expect(refs(filterOrders(list, 'confirmed', today))).toEqual(['confirmed', 'delivered'])
     expect(filterOrders(list, 'all', today)).toHaveLength(5)

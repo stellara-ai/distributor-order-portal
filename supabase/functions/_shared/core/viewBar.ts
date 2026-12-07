@@ -1,18 +1,18 @@
 /**
  * The office's views bar: each person's own row of up to 5 views, built in or saved, in their order,
- * followed by All and Views, which are always there and never stored. A new person's bar is the three
- * built in. Pure rules, the same in the browser and on the server.
+ * followed by All and Views, which are always there and never stored. A new person's bar is the first
+ * three built in. Pure rules, the same in the browser and on the server.
  */
 
-/** The views built in that may sit on the bar. */
-export const builtInViews = ['ready', 'needsLook', 'confirmed'] as const
+/** The views built in that may sit on the bar. Unpaid (payments) is in the Views menu, not on a new bar. */
+export const builtInViews = ['ready', 'needsLook', 'confirmed', 'unpaid'] as const
 export type BuiltInView = (typeof builtInViews)[number]
 
 /** How many views the bar holds, before All and Views. */
 export const BAR_SIZE = 5
 
-/** A person who never changed their bar sees the three built in. */
-export const DEFAULT_BAR: readonly string[] = builtInViews
+/** A person who never changed their bar sees the first three built in. */
+export const DEFAULT_BAR: readonly string[] = ['ready', 'needsLook', 'confirmed']
 
 export const isBuiltInView = (key: string): key is BuiltInView => (builtInViews as readonly string[]).includes(key)
 

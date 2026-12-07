@@ -34,8 +34,10 @@
       "signed": "Signed already",
       "noPhone": "No phone on file",
       "noEmail": "No email on file",
-      "none": "Not for this order"
-    }
+      "none": "Not for this order",
+      "paid": "Paid in full"
+    },
+    "pay": "Payment"
   },
   "app": {
     "name": "Order Portal"
@@ -342,7 +344,8 @@
       "needsLook": "Review",
       "confirmed": "Invoiced",
       "all": "All",
-      "late": "1 late | {n} late"
+      "late": "1 late | {n} late",
+      "unpaid": "Unpaid"
     },
     "columns": {
       "location": "Location",
@@ -601,6 +604,74 @@
     },
     "reasons": {
       "otherNeedsWords": "Write why, for Other."
+    },
+    "payment": {
+      "heading": "Payment",
+      "title": "Payment",
+      "paid": "Paid",
+      "paidOn": "Paid {date}",
+      "owes": "Owes {amount}",
+      "overdueShort": "Overdue {amount}",
+      "due": "due {date}",
+      "daysOverdue": "1 day overdue | {n} days overdue",
+      "record": "Record payment",
+      "recordTitle": "Record payment",
+      "creditOnFile": "Credit on file: {amount}",
+      "amount": "Amount",
+      "received": "Received",
+      "method": "Method",
+      "checkNumber": "Check number",
+      "reference": "Reference",
+      "invoices": "Invoices it pays",
+      "nothingOwed": "Nothing owed. It all becomes credit.",
+      "paysAll": "Paid in full",
+      "paysPart": "Pays {amount}",
+      "becomesCredit": "{amount} becomes credit",
+      "staysPartly": "Invoice {number} stays partly paid",
+      "amountNeeded": "Enter an amount, such as 120.50, and a day not after today.",
+      "save": "Save",
+      "failed": "Not saved. Try again.",
+      "stale": "Something changed meanwhile. Close and try again.",
+      "refused": "Not saved. Check the amount, day and method.",
+      "owedFailed": "Couldn’t load what is owed.",
+      "recorded": "Payment recorded",
+      "undone": "Payment undone",
+      "undoReason": "Undone right after recording",
+      "reversedShort": "Reversed",
+      "applyCredit": "Apply credit {amount}",
+      "methods": {
+        "check": "Check",
+        "bank_transfer": "Bank transfer",
+        "zelle": "Zelle",
+        "cash": "Cash",
+        "card": "Card",
+        "other": "Other",
+        "opening_balance": "Opening balance"
+      },
+      "why": {
+        "label": "Why",
+        "bounced": "Bounced",
+        "twice": "Recorded twice",
+        "wrongClient": "Wrong client",
+        "other": "Other"
+      },
+      "whyNeeded": "Choose why, or write it under Other.",
+      "reverseTitle": "Reverse this payment?",
+      "reverseBody": "Its invoices will owe again. It stays on record as reversed.",
+      "reverse": "Reverse payment",
+      "keep": "Keep payment",
+      "moveTitle": "Move to another invoice",
+      "moveAbout": "{amount} from invoice {number}",
+      "movedTo": "Moved to invoice {number}",
+      "nothingElseOwed": "No other invoice owes anything.",
+      "notFound": "This payment isn’t here.",
+      "recordedBy": "Recorded by {name}, {at}",
+      "someone": "the office",
+      "reversedOn": "Reversed {at}: {reason}",
+      "applied": "Applied to",
+      "noneApplied": "Not applied to any invoice.",
+      "move": "Move",
+      "creditLeft": "Credit left: {amount}"
     }
   },
   "prototype": {
@@ -1804,7 +1875,11 @@
       "sent": "Date sent",
       "products": "Products",
       "unpriced": "No price",
-      "sentBy": "Sent by"
+      "sentBy": "Sent by",
+      "paid": "Paid",
+      "owed": "Owed",
+      "due": "Due",
+      "overdue": "Days overdue"
     },
     "wordsLabel": "Order number or product",
     "dateOf": "Date of",
@@ -1845,7 +1920,14 @@
       "totalMin": "Total {min} or more",
       "totalMax": "Total up to {max}",
       "productChip": "Product: {product}",
-      "sentByChip": "Sent by {name}"
+      "sentByChip": "Sent by {name}",
+      "payment": "Payment",
+      "payments": {
+        "unpaid": "Unpaid",
+        "partly_paid": "Partly paid",
+        "paid": "Paid",
+        "overdue": "Overdue"
+      }
     },
     "exportOrders": "Orders (spreadsheet)",
     "exportNoOrders": "No orders in this view."

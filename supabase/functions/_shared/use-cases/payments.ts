@@ -121,11 +121,14 @@ export async function setOpeningBalance(store: PaymentStore, input: unknown) {
   return { ...done, open: plan.open, notFound: plan.notFound }
 }
 
-/** What is owed: invoices oldest first, and for one client its credit too. Read as the person may (the office). */
+/**
+ * What is owed: invoices oldest first, and for one client its credit too. Read as the person may (the office).
+ * Also the methods the business takes, which are all a payment may be recorded as.
+ */
 export async function listOwedInvoices(store: PaymentStore, input: unknown) {
   const filter = parsed(owedInvoicesInput, input ?? {})
-  const invoices = await store.owedLines(filter)
-  return { invoices, ...(filter.clientId ? { creditCents: await store.creditOf(filter.clientId) } : {}) }
+  const [invoices, { settings }] = await Promise.all([store.owedLines(filter), store.business()])
+  return { invoices, methods: settings.methods, ...(filter.clientId ? { creditCents: await store.creditOf(filter.clientId) } : {}) }
 }
 
 /** Payments: one, those on an invoice, a client's, or by check number; newest first, 50 unless asked. */

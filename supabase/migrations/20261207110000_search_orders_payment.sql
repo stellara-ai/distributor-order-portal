@@ -1,6 +1,7 @@
 -- More filters, Payment (payments-spec.md, section 10; build plan P.2): orders whose issued invoice is
 -- Unpaid, Partly paid, Paid or Overdue, any one of those asked. search_orders gains p_payment, from
--- its live definition by exact text; the old signature is dropped and the grants given again.
+-- its live definition by exact text; the old signature is dropped and the grants given again. The views
+-- bar also takes the Unpaid view built in.
 
 do $$
 declare
@@ -34,3 +35,18 @@ $$;
 
 revoke execute on function public.search_orders(uuid, text, date, date, text[], uuid, uuid, uuid, text, boolean, integer, integer, text, text, text, bigint, bigint, bigint, bigint, text, text[], text, text[]) from public, anon;
 grant execute on function public.search_orders(uuid, text, date, date, text[], uuid, uuid, uuid, text, boolean, integer, integer, text, text, text, bigint, bigint, bigint, bigint, text, text[], text, text[]) to authenticated;
+
+-- The Unpaid view built in (payments-spec.md, section 10): a person may keep it on their views bar.
+-- set_view_bar from its live definition by exact text; same signature, so its grants stay.
+do $$
+declare
+  definition text;
+  anchor text := $a$if v_view in ('ready', 'needsLook', 'confirmed') then$a$;
+begin
+  select pg_get_functiondef('public.set_view_bar(uuid, uuid, text[])'::regprocedure) into definition;
+  if (length(definition) - length(replace(definition, anchor, ''))) / length(anchor) <> 1 then
+    raise exception 'set_view_bar does not hold the expected text exactly once: %', anchor;
+  end if;
+  execute replace(definition, anchor, $c$if v_view in ('ready', 'needsLook', 'confirmed', 'unpaid') then$c$);
+end;
+$$;

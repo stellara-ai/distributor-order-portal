@@ -7,6 +7,7 @@ import type { IsoDate, Weekday } from '@core/ordering'
 import type { BusinessBrand } from '@/shared/brand'
 import type { Person } from '@/shared/person'
 import type { Location, PastOrder } from '@/shared/orderTypes'
+import type { InvoicePayment } from './payments'
 
 /** A location as the office sees it: with its ordering contact's phone and email, used when the person who sent an order has none. */
 export interface OfficeLocation extends Location, ContactDetails {}
@@ -18,6 +19,8 @@ export interface OfficeOrder extends PastOrder {
   invoiced: boolean
   /** The number of its issued invoice; none until one is issued, or while it is being corrected. */
   invoiceNumber?: string
+  /** Where its issued invoice stands with money: paid, partly paid or owed, and by when. */
+  payment?: InvoicePayment
   /** Issued here and not delivered: its invoice can be signed. */
   signable?: boolean
   /** Someone signed whose name was not known there before. */

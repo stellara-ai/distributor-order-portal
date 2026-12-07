@@ -43,7 +43,7 @@ interface Entry {
 }
 
 /** Each view's mark, so the list scans by shape: the built-in ones their own, a saved one a filter, one shared with you people. */
-const BUILT_IN_ICON: Record<(typeof builtInViews)[number], IconName> = { ready: 'inbox', needsLook: 'alert', confirmed: 'receipt' }
+const BUILT_IN_ICON: Record<(typeof builtInViews)[number], IconName> = { ready: 'inbox', needsLook: 'alert', confirmed: 'receipt', unpaid: 'cash' }
 
 function entryOf(key: string): Entry | undefined {
   if (isBuiltInView(key)) return { key, name: builtInLabel(key, t), mine: false, icon: BUILT_IN_ICON[key] }

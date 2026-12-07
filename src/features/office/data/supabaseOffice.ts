@@ -9,6 +9,7 @@ import { personChannels } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
+import { paymentMethods } from '@core/payments'
 import { isPermission, type Permission } from '@core/permissions'
 import * as z from 'zod'
 
@@ -26,6 +27,7 @@ import { dayIn } from '@/shared/dates'
 import type { OfficeInvoice } from '../model/invoice'
 import type { RoleEntry } from '../model/roles'
 import type { OfficeOrder } from '../model'
+import type { InvoicePayment } from '../model/payments'
 import { exportInvoicePdfs, exportInvoiceSheet, exportOrderSheet } from './invoiceExport'
 import type { OfficeSource } from './source'
 import { searchArgs } from './searchArgs'
@@ -41,9 +43,66 @@ const alert = z.object({
 })
 const contact = z.object({ role: z.string(), email: z.string().nullable(), phone: z.string().nullable(), active: z.boolean() })
 const officeRows = z.array(
-  orderRow.extend({ office_alerts: z.array(alert), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
+  orderRow.extend({ id: z.string(), office_alerts: z.array(alert), locations: z.object({ id: z.string(), name: z.string(), clients: z.object({ name: z.string() }), location_contacts: z.array(contact) }) }),
 )
 
+/** Where each issued invoice stands with money, from the one view that works it out. */
+const balanceColumns = 'order_id, id, client_id, status, total_cents, paid_cents, owed_cents, due_on, days_overdue, last_paid_on'
+const balanceRows = z.array(
+  z.object({
+    order_id: z.string(),
+    id: z.string(),
+    client_id: z.string(),
+    status: z.enum(['unpaid', 'partly_paid', 'paid']),
+    total_cents: z.number(),
+    paid_cents: z.number(),
+    owed_cents: z.number(),
+    due_on: z.string(),
+    days_overdue: z.number(),
+    last_paid_on: z.string().nullable(),
+  }),
+)
+const owedAnswer = z.object({
+  invoices: z.array(
+    z.object({
+      id: z.string(),
+      number: z.string(),
+      date: z.string(),
+      dueOn: z.string(),
+      clientId: z.string(),
+      clientName: z.string(),
+      locationId: z.string(),
+      locationName: z.string(),
+      totalCents: z.number(),
+      paidCents: z.number(),
+      owedCents: z.number(),
+      daysOverdue: z.number(),
+      status: z.enum(['unpaid', 'partly_paid', 'paid']),
+    }),
+  ),
+  creditCents: z.number().default(0),
+  methods: z.array(z.enum(paymentMethods)),
+})
+const paymentsAnswer = z.object({
+  payments: z.array(
+    z.object({
+      id: z.string(),
+      clientId: z.string(),
+      clientName: z.string(),
+      receivedOn: z.string(),
+      amountCents: z.number(),
+      method: z.enum([...paymentMethods, 'opening_balance']),
+      reference: z.string().optional(),
+      note: z.string().optional(),
+      statementId: z.string().optional(),
+      recordedBy: z.string().optional(),
+      recordedAt: z.string(),
+      reversed: z.object({ kind: z.string(), reason: z.string(), at: z.string() }).optional(),
+      creditCents: z.number(),
+      applications: z.array(z.object({ id: z.string(), invoiceId: z.string(), invoiceNumber: z.string(), appliedCents: z.number(), amountCents: z.number() })),
+    }),
+  ),
+})
 const printerRows = z.array(z.object({ id: z.string(), name: z.string(), is_default: z.boolean() }))
 const signedCopies = z.array(z.object({ signed_at: z.string(), signed_pdf_path: z.string().nullable() }))
 const printJobRows = z.array(
@@ -135,13 +194,50 @@ function lookOf(alerts: readonly z.infer<typeof alert>[]): Pick<OfficeOrder, 'lo
   return { look: { ...(last.resolver ? { handledBy: last.resolver.name } : {}), ...(last.resolved_at ? { handledAt: last.resolved_at } : {}) } }
 }
 
-function officeOrder({ locations, office_alerts: alerts, ...row }: z.infer<typeof officeRows>[number]): OfficeOrder {
+function paymentOf(row: z.infer<typeof balanceRows>[number]): InvoicePayment {
+  return {
+    invoiceId: row.id,
+    clientId: row.client_id,
+    status: row.status,
+    totalCents: row.total_cents,
+    paidCents: row.paid_cents,
+    owedCents: row.owed_cents,
+    dueOn: row.due_on,
+    daysOverdue: row.days_overdue,
+    ...(row.last_paid_on ? { lastPaidOn: row.last_paid_on } : {}),
+  }
+}
+
+/**
+ * Each order's invoice with where it stands with money. A few orders are read by id; the whole
+ * list reads every balance of the business, page by page, rather than a query too long to send.
+ */
+async function withPayments(businessId: string, rows: z.infer<typeof officeRows>): Promise<OfficeOrder[]> {
+  const invoiced = rows.filter((row) => row.invoices?.some(({ status }) => status === 'issued')).map((row) => row.id)
+  if (invoiced.length === 0) return rows.map((row) => officeOrder(row))
+  const read =
+    invoiced.length > 100
+      ? await allRows("the invoices' balances", (from, to) => api().from('invoice_balances').select(balanceColumns).eq('business_id', businessId).order('id').range(from, to))
+      : await api()
+          .from('invoice_balances')
+          .select(balanceColumns)
+          .in('order_id', invoiced)
+          .then(({ data, error }) => {
+            if (error) throw new Error(`Reading the invoices' balances failed: ${error.code}`)
+            return data
+          })
+  const byOrder = new Map(balanceRows.parse(read).map((row) => [row.order_id, paymentOf(row)]))
+  return rows.map((row) => officeOrder(row, byOrder.get(row.id)))
+}
+
+function officeOrder({ locations, office_alerts: alerts, ...row }: z.infer<typeof officeRows>[number], payment?: InvoicePayment): OfficeOrder {
   const reach = locations.location_contacts.find(({ role, active }) => active && role === 'orders')
   const issued = row.invoices?.find(({ status }) => status === 'issued')
   return {
     ...orderFrom(row),
     invoiced: issued !== undefined,
     ...(issued ? { invoiceNumber: issued.number } : {}),
+    ...(issued && payment ? { payment } : {}),
     newSigner: alerts.some(({ kind }) => kind === 'new_signer'),
     newSignerUntold: alerts.some(({ kind, details }) => kind === 'new_signer' && details.told === false),
     ...lookOf(alerts),
@@ -161,10 +257,10 @@ export function createSupabaseOffice(): OfficeSource {
   async function orders(reference?: string): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
     const rows = await allRows('the orders', (from, to) => {
-      const wanted = api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, ${alertColumns}`).eq('business_id', business.id)
+      const wanted = api().from('orders').select(`id, ${orderColumns}, ${locationColumns}, ${signedColumns}, ${alertColumns}`).eq('business_id', business.id)
       return (reference === undefined ? wanted : wanted.eq('reference', reference)).order('sent_at', { ascending: false }).order('id').range(from, to)
     })
-    return officeRows.parse(rows).map(officeOrder)
+    return withPayments(business.id, officeRows.parse(rows))
   }
 
   /** One page of a search: the server finds the references in order; they are then read as any order. */
@@ -182,9 +278,9 @@ export function createSupabaseOffice(): OfficeSource {
   /** Whole orders by reference, as the screens read them: through the person's own rights. */
   async function ordersByReference(references: string[]): Promise<OfficeOrder[]> {
     const { business } = await placeOf('admin')
-    const { data: rows, error } = await api().from('orders').select(`${orderColumns}, ${locationColumns}, ${signedColumns}, ${alertColumns}`).eq('business_id', business.id).in('reference', references)
+    const { data: rows, error } = await api().from('orders').select(`id, ${orderColumns}, ${locationColumns}, ${signedColumns}, ${alertColumns}`).eq('business_id', business.id).in('reference', references)
     if (error) throw new Error(`Reading the orders found failed: ${error.code}`)
-    return officeRows.parse(rows).map(officeOrder)
+    return withPayments(business.id, officeRows.parse(rows))
   }
 
   /** The server saves it; the order is then read as any other. */
@@ -296,6 +392,15 @@ export function createSupabaseOffice(): OfficeSource {
     moveDelivery: (reference, revision, day) => saved('moveDelivery', { reference, revision, day }),
     handleLook: (reference) => saved('handleLook', { reference }),
     saveDeliveryTimes: async (setting) => deliverySetting.parse(await callUseCase('orders', 'saveDeliveryTimes', setting)),
+    listOwedInvoices: async (clientId) => owedAnswer.parse(await callUseCase('payments', 'listOwedInvoices', { clientId })),
+    findPayments: async (filter) => paymentsAnswer.parse(await callUseCase('payments', 'findPayments', filter)).payments,
+    recordPayment: async (payment) => z.object({ paymentId: z.string(), creditCents: z.number() }).parse(await callUseCase('payments', 'recordPayment', payment)),
+    reversePayment: async (paymentId, kind, reason) => {
+      await callUseCase('payments', 'reversePayment', { paymentId, kind, reason })
+    },
+    reverseApplication: async (applicationId, reason) => z.object({ returnedCents: z.number() }).parse(await callUseCase('payments', 'reverseApplication', { applicationId, reason })).returnedCents,
+    applyCredit: async (clientId, invoiceId, requestId, amountCents) =>
+      z.object({ appliedCents: z.number() }).parse(await callUseCase('payments', 'applyCredit', { clientId, invoiceId, requestId, ...(amountCents === undefined ? {} : { amountCents }) })).appliedCents,
     getSettings: async () => settingsAnswer.parse(await callUseCase('settings', 'readSettings', {})),
     async changeSettings(changes, confirmed) {
       await callUseCase('settings', 'changeSettings', { changes, confirmed })

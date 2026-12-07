@@ -1,7 +1,7 @@
 import type { OrderSearch } from '@core/orderSearch'
 
 /** The built-in views an export can be named after. */
-export type ExportView = 'ready' | 'review' | 'invoiced'
+export type ExportView = 'ready' | 'review' | 'invoiced' | 'unpaid'
 
 /**
  * What an export takes: the orders a search finds (All and the saved views, up to 500), or the

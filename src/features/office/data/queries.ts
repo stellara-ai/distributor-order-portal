@@ -17,6 +17,7 @@ import type { RoleChange } from '../model/roles'
 import type { RouteChange } from '../model/routes'
 import type { SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
+import type { RecordPaymentInput, ReverseKind } from '../model/payments'
 import type { MemberChange, NewMember, OfficeSettings, PrinterEdit, SettingEdit } from '../model/settings'
 import { useOfficeSource } from './source'
 
@@ -551,3 +552,46 @@ export function useSeeAsCustomer() {
   const source = useOfficeSource()
   return useMutation({ mutationFn: (locationId: string) => source.seeAsCustomer(locationId) })
 }
+
+/** A client's invoices still owed, its credit and the methods taken: read when a payment is about to be recorded. */
+export function useOwedInvoicesQuery(clientId: Ref<string | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'owed', clientId.value]),
+    queryFn: () => source.listOwedInvoices(clientId.value as string),
+    enabled: computed(() => clientId.value !== undefined),
+  })
+}
+
+/** The payments applied to one invoice, or one payment by its id, newest first. */
+export function usePaymentsQuery(filter: Ref<{ paymentId: string } | { invoiceId: string } | undefined>) {
+  const source = useOfficeSource()
+  return useQuery({
+    queryKey: computed(() => [root, source.key, 'payments', filter.value]),
+    queryFn: () => source.findPayments(filter.value as { paymentId: string }),
+    enabled: computed(() => filter.value !== undefined),
+  })
+}
+
+/**
+ * A change to money: every order, search and payment read before it may be out of date, so all of the
+ * office's reads are read again. Never retried on its own; each carries its request id where one applies.
+ */
+function useMoneyChange<Input, Answer>(change: (source: ReturnType<typeof useOfficeSource>, input: Input) => Promise<Answer>) {
+  const source = useOfficeSource()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: Input) => change(source, input),
+    retry: 0,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [root, source.key] }),
+  })
+}
+
+export const useRecordPayment = () => useMoneyChange((source, payment: RecordPaymentInput) => source.recordPayment(payment))
+export const useReversePayment = () =>
+  useMoneyChange((source, { paymentId, kind, reason }: { paymentId: string; kind: ReverseKind; reason: string }) => source.reversePayment(paymentId, kind, reason))
+export const useReverseApplication = () => useMoneyChange((source, { applicationId, reason }: { applicationId: string; reason: string }) => source.reverseApplication(applicationId, reason))
+export const useApplyCredit = () =>
+  useMoneyChange((source, { clientId, invoiceId, requestId, amountCents }: { clientId: string; invoiceId: string; requestId: string; amountCents?: number }) =>
+    source.applyCredit(clientId, invoiceId, requestId, amountCents),
+  )

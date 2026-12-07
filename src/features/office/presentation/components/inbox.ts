@@ -66,9 +66,10 @@ export function needsPrice(order: OfficeOrder): boolean {
  * Ready can be confirmed as it is, all at once; Needs a look has something unpriced,
  * was asked to be canceled, or is late and may need a call first,
  * and is confirmed one at a time. An invoiced order still without a price is there too.
- * Confirmed holds every invoiced order, the delivered ones included.
+ * Confirmed holds every invoiced order, the delivered ones included. Unpaid holds those whose invoice
+ * still owes something, in part or in whole.
  */
-export const inboxFilters = ['ready', 'needsLook', 'confirmed', 'all'] as const
+export const inboxFilters = ['ready', 'needsLook', 'confirmed', 'unpaid', 'all'] as const
 export type InboxFilter = (typeof inboxFilters)[number]
 
 /** A view's name on the row and in the Views menu. */
@@ -76,6 +77,7 @@ export function builtInLabel(choice: InboxFilter, t: (key: string) => string): s
   if (choice === 'ready') return t('office.filters.ready')
   if (choice === 'needsLook') return t('office.filters.needsLook')
   if (choice === 'confirmed') return t('office.filters.confirmed')
+  if (choice === 'unpaid') return t('office.filters.unpaid')
   return t('office.filters.all')
 }
 
@@ -93,6 +95,7 @@ export function filterOrders(orders: readonly OfficeOrder[], filter: InboxFilter
   if (filter === 'ready') return orders.filter((order) => isReady(order, today))
   if (filter === 'needsLook') return orders.filter((order) => (awaitingInvoice(order) && !isReady(order, today)) || needsPrice(order))
   if (filter === 'confirmed') return orders.filter((order) => (order.status === 'confirmed' || order.status === 'delivered') && !awaitingInvoice(order))
+  if (filter === 'unpaid') return orders.filter((order) => order.payment !== undefined && order.payment.owedCents > 0)
   return [...orders]
 }
 

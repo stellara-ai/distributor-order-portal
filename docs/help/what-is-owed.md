@@ -28,7 +28,7 @@ En **Pedidos**, abra **Filtros**, luego **Más filtros**, y en **Pago** toque **
 
 ### `list_owed_invoices` (read)
 
-- **Told to the model:** "Lists invoices that still owe money, oldest first, with client, location, due date, amount owed and days overdue; for one client, its credit too. Use it to answer what a client owes or what is overdue, and before recording a payment. Amounts are the database's; do not compute them yourself."
+- **Told to the model:** "Lists invoices that still owe money, oldest first, with client, location, due date, amount owed and days overdue; for one client, its credit too; and the payment methods the business takes. Use it to answer what a client owes or what is overdue, and before recording a payment, whose method must be one of those. Amounts are the database's; do not compute them yourself."
 - **Input:** `{ clientId?, locationId?, overdueOnly? }`.
 - **Permission:** `office.open`.
 - **Confirmation:** none (it only reads).

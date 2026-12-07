@@ -34,6 +34,9 @@ function title(kind: ConfirmedNotice['kind']): string {
   if (kind === 'undoFailed') return t('office.notice.undoFailed')
   if (kind === 'undoUnknown') return t('office.notice.undoUnknown')
   if (kind === 'undoChanged') return t('office.notice.undoChanged')
+  if (kind === 'paid') return t('office.payment.recorded')
+  if (kind === 'paidUndone') return t('office.payment.undone')
+  if (kind === 'paidUndoFailed') return t('office.notice.undoFailed')
   return kind === 'undoExpired' ? t('office.notice.undoExpired') : t('office.notice.confirmed')
 }
 </script>
@@ -85,7 +88,7 @@ function title(kind: ConfirmedNotice['kind']): string {
             type="button"
             class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 hover:bg-ground/10 active:bg-ground/15 disabled:opacity-60"
             :disabled="undoing"
-            :aria-keyshortcuts="undoKeyLabel() === '⌘Z' ? 'Meta+Z' : 'Control+Z'"
+            :aria-keyshortcuts="notice.paymentId ? undefined : undoKeyLabel() === '⌘Z' ? 'Meta+Z' : 'Control+Z'"
             @click="emit('undo')"
           >
             {{ undoing ? t('office.notice.undoing') : t('office.notice.undo') }}

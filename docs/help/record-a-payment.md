@@ -26,15 +26,21 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 
 ## Steps on screen
 
-The Record payment sheet comes with the next step of the build (P.2). These steps are written then, with the screen's exact words, in English and Spanish.
-
 ### English
 
-Not on screen yet.
+1. Open the invoiced order. On a phone, tap **Actions**, then **Payment**. On a desk, tap **Record payment** under **Payment**.
+2. The client's invoices that still owe are listed, oldest first, this one ticked. Tick the others the payment covers. The amount follows what is ticked until you type one.
+3. Type the **Amount**, the day it was **Received**, the **Method** and the **Check number** (or **Reference**).
+4. Each ticked invoice says **Paid in full** or **Pays** an amount. If it is short, the app says which invoice stays partly paid. If it is over, it says how much becomes credit.
+5. Tap **Save**. **Payment recorded** appears with **Undo** for a short while.
 
 ### Español
 
-Aún no está en pantalla.
+1. Abra el pedido facturado. En el teléfono, toque **Acciones** y luego **Pago**. En el escritorio, toque **Registrar pago** debajo de **Pago**.
+2. Aparecen las facturas del cliente que aún deben, de la más antigua a la más reciente, con esta marcada. Marque las demás que cubre el pago. El monto sigue lo marcado hasta que usted escriba uno.
+3. Escriba el **Monto**, el día **Recibido**, la **Forma** y el **Número de cheque** (o la **Referencia**).
+4. Cada factura marcada dice **Pagada completa** o **Paga** un monto. Si falta dinero, la app dice qué factura queda con pago parcial. Si sobra, dice cuánto queda a favor.
+5. Toque **Guardar**. Aparece **Pago registrado** con **Deshacer** por un momento.
 
 ## Tool for agents
 

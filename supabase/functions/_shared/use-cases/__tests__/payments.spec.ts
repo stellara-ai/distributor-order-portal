@@ -175,8 +175,8 @@ describe('the opening balance', () => {
 
 describe('reading what is owed and the payments', () => {
   it('gives a client’s credit with its invoices, and only then', async () => {
-    expect(await listOwedInvoices(store, { clientId: client, overdueOnly: true })).toEqual({ invoices: [], creditCents: 500 })
-    expect(await listOwedInvoices(store, undefined)).toEqual({ invoices: [] })
+    expect(await listOwedInvoices(store, { clientId: client, overdueOnly: true })).toEqual({ invoices: [], methods: paymentDefaults.methods, creditCents: 500 })
+    expect(await listOwedInvoices(store, undefined)).toEqual({ invoices: [], methods: paymentDefaults.methods })
     expect(calls).toEqual([['owed', { clientId: client, overdueOnly: true }], ['owed', {}]])
   })
 

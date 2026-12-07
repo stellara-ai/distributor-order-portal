@@ -53,6 +53,7 @@ export type IconName =
   | 'eye'
   | 'filter'
   | 'star'
+  | 'cash'
 
 /** `filled`: the shape filled in, for something on (a starred order). */
 defineProps<{ name: IconName; size?: number; filled?: boolean }>()
@@ -68,6 +69,7 @@ const paths: Record<IconName, string[]> = {
   plus: ['M12 5v14', 'M5 12h14'],
   backspace: ['M9 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z', 'M12 9.5l5 5', 'M17 9.5l-5 5'],
   check: ['M5 12.5l4.5 4.5L19 7.5'],
+  cash: ['M4 6h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z', 'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4z', 'M6 12h.01', 'M18 12h.01'],
   offline: ['M3 3l18 18', 'M8.5 16.5a5 5 0 0 1 7 0', 'M5 12.9a10 10 0 0 1 4.2-2.4', 'M19 12.9a10 10 0 0 0-2.5-1.7', 'M2 9a15 15 0 0 1 4.4-2.8', 'M12 20h.01'],
   alert: ['M12 4l9 16H3z', 'M12 10v4', 'M12 17h.01'],
   close: ['M6 6l12 12', 'M18 6L6 18'],

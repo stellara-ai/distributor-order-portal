@@ -115,9 +115,9 @@ const workView = computed(() =>
 const swipe = useViewPages(filter, locale, office, savedViews, finder)
 const readyRows = computed(() => swipe.rows.value.get('ready') ?? [])
 
-/** The title says the view: "Ready", "Review", "Invoiced", or "All orders". */
+/** The title says the view: "Ready", "Review", "Invoiced", "Unpaid", or "All orders". */
 const title = computed(() =>
-  ({ ready: t('office.filters.ready'), needsLook: t('office.filters.needsLook'), confirmed: t('office.filters.confirmed'), all: t('office.allOrders') })[filter.value],
+  ({ ready: t('office.filters.ready'), needsLook: t('office.filters.needsLook'), confirmed: t('office.filters.confirmed'), unpaid: t('office.filters.unpaid'), all: t('office.allOrders') })[filter.value],
 )
 /** Search leads, in its place; filters (with how many are on) and export are under Actions, as every screen's bar. */
 const searchTool = computed<BarTool>(() => ({ key: 'search', priority: 1, icon: 'search', word: t('barWords.search'), label: t('find.search') }))
@@ -194,7 +194,7 @@ function pickTool(key: string) {
       </SwipePager>
     </AsyncRegion>
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="search">
-      <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
+      <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" :payment-words="finder.paymentWords" @change="change" /></template>
     </OrderFilterSheet>
     <ExportSheet ref="exportSheet" :busy="exporting.busy.value" :nothing="exporting.nothing.value" :failed="exporting.failed.value" :invoices="office.may.value.invoice" @export="(kind) => exporting.run(kind, exporting.targetOf(filter, finder.search.value, workView))" />
     <ViewsSheet

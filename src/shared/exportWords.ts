@@ -4,7 +4,8 @@ import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 
 /**
  * The exports' column headings and words in the person's language, the same for the office and a
- * customer; only the status words differ, each side saying them as its own screens do.
+ * customer; the status words differ, each side saying them as its own screens do, and only the
+ * office's invoices say what was paid and is owed.
  */
 export function useExportWords() {
   const { t } = useI18n()
@@ -13,6 +14,8 @@ export function useExportWords() {
       number: t('find.columns.number'), date: t('find.columns.date'), delivery: t('find.columns.delivery'), client: t('find.columns.client'),
       location: t('find.columns.location'), order: t('find.columns.order'), total: t('find.columns.total'), status: t('find.columns.status'),
       signed: t('find.columns.signed'), issued: t('find.columns.issued'), void: t('find.columns.void'), yes: t('find.columns.yes'), no: t('find.columns.no'),
+      // What each invoice was paid and still owes: the office's sheet only.
+      ...(side === 'office' ? { payments: { paid: t('find.columns.paid'), owed: t('find.columns.owed'), due: t('find.columns.due'), overdue: t('find.columns.overdue') } } : {}),
     },
     orders: {
       order: t('find.columns.order'), sent: t('find.columns.sent'), delivery: t('find.columns.delivery'), client: t('find.columns.client'),

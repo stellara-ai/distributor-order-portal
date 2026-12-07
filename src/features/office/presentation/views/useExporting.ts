@@ -8,11 +8,11 @@ import type { OfficeOrder } from '../../model'
 import type { ExportTarget, ExportView } from '../../model/exports'
 import type { InboxFilter } from '../components/inbox'
 
-const views: Record<Exclude<InboxFilter, 'all'>, ExportView> = { ready: 'ready', needsLook: 'review', confirmed: 'invoiced' }
+const views: Record<Exclude<InboxFilter, 'all'>, ExportView> = { ready: 'ready', needsLook: 'review', confirmed: 'invoiced', unpaid: 'unpaid' }
 
 /**
  * Exporting what a view shows, on every view: All and the saved views export what their search
- * finds (up to 500, not only the page loaded); Ready, Review and Invoiced export the orders they
+ * finds (up to 500, not only the page loaded); Ready, Review, Invoiced and Unpaid export the orders they
  * list, in their order. The orders as a spreadsheet, their invoices as one, or the invoices' PDFs.
  */
 export function useExporting(today: () => string | undefined) {

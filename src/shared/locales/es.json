@@ -34,8 +34,10 @@
       "signed": "Ya firmada",
       "noPhone": "Sin teléfono",
       "noEmail": "Sin correo",
-      "none": "No para este pedido"
-    }
+      "none": "No para este pedido",
+      "paid": "Pagada completa"
+    },
+    "pay": "Pago"
   },
   "app": {
     "name": "Portal de Pedidos"
@@ -342,7 +344,8 @@
       "needsLook": "Revisar",
       "confirmed": "Facturados",
       "all": "Todos",
-      "late": "1 atrasado | {n} atrasados"
+      "late": "1 atrasado | {n} atrasados",
+      "unpaid": "Sin pagar"
     },
     "columns": {
       "location": "Local",
@@ -601,6 +604,74 @@
     },
     "reasons": {
       "otherNeedsWords": "Escriba el motivo de Otro."
+    },
+    "payment": {
+      "heading": "Pago",
+      "title": "Pago",
+      "paid": "Pagada",
+      "paidOn": "Pagada el {date}",
+      "owes": "Debe {amount}",
+      "overdueShort": "Vencida {amount}",
+      "due": "vence el {date}",
+      "daysOverdue": "1 día vencida | {n} días vencida",
+      "record": "Registrar pago",
+      "recordTitle": "Registrar pago",
+      "creditOnFile": "Saldo a favor: {amount}",
+      "amount": "Monto",
+      "received": "Recibido",
+      "method": "Forma",
+      "checkNumber": "Número de cheque",
+      "reference": "Referencia",
+      "invoices": "Facturas que paga",
+      "nothingOwed": "No debe nada. Todo queda a favor.",
+      "paysAll": "Pagada completa",
+      "paysPart": "Paga {amount}",
+      "becomesCredit": "{amount} queda a favor",
+      "staysPartly": "La factura {number} queda con pago parcial",
+      "amountNeeded": "Escriba un monto, como 120.50, y un día que no sea después de hoy.",
+      "save": "Guardar",
+      "failed": "No se guardó. Inténtelo de nuevo.",
+      "stale": "Algo cambió mientras tanto. Cierre e inténtelo de nuevo.",
+      "refused": "No se guardó. Revise el monto, el día y la forma.",
+      "owedFailed": "No se pudo cargar lo que se debe.",
+      "recorded": "Pago registrado",
+      "undone": "Pago deshecho",
+      "undoReason": "Deshecho justo después de registrarlo",
+      "reversedShort": "Anulado",
+      "applyCredit": "Aplicar saldo {amount}",
+      "methods": {
+        "check": "Cheque",
+        "bank_transfer": "Transferencia",
+        "zelle": "Zelle",
+        "cash": "Efectivo",
+        "card": "Tarjeta",
+        "other": "Otra",
+        "opening_balance": "Saldo inicial"
+      },
+      "why": {
+        "label": "Motivo",
+        "bounced": "Rebotó",
+        "twice": "Registrado dos veces",
+        "wrongClient": "Cliente equivocado",
+        "other": "Otro"
+      },
+      "whyNeeded": "Elija el motivo, o escríbalo en Otro.",
+      "reverseTitle": "¿Anular este pago?",
+      "reverseBody": "Sus facturas volverán a deber. Queda registrado como anulado.",
+      "reverse": "Anular pago",
+      "keep": "Mantener pago",
+      "moveTitle": "Pasar a otra factura",
+      "moveAbout": "{amount} de la factura {number}",
+      "movedTo": "Pasado a la factura {number}",
+      "nothingElseOwed": "Ninguna otra factura debe nada.",
+      "notFound": "Este pago no está aquí.",
+      "recordedBy": "Registrado por {name}, {at}",
+      "someone": "la oficina",
+      "reversedOn": "Anulado {at}: {reason}",
+      "applied": "Aplicado a",
+      "noneApplied": "No se aplicó a ninguna factura.",
+      "move": "Pasar",
+      "creditLeft": "Saldo a favor: {amount}"
     }
   },
   "prototype": {
@@ -1804,7 +1875,11 @@
       "sent": "Fecha enviada",
       "products": "Productos",
       "unpriced": "Sin precio",
-      "sentBy": "Enviada por"
+      "sentBy": "Enviada por",
+      "paid": "Pagado",
+      "owed": "Debe",
+      "due": "Vence",
+      "overdue": "Días vencida"
     },
     "wordsLabel": "Número de pedido o producto",
     "dateOf": "Fecha de",
@@ -1845,7 +1920,14 @@
       "totalMin": "Total {min} o más",
       "totalMax": "Total hasta {max}",
       "productChip": "Producto: {product}",
-      "sentByChip": "Enviado por {name}"
+      "sentByChip": "Enviado por {name}",
+      "payment": "Pago",
+      "payments": {
+        "unpaid": "Sin pagar",
+        "partly_paid": "Pago parcial",
+        "paid": "Pagada",
+        "overdue": "Vencida"
+      }
     },
     "exportOrders": "Pedidos (hoja de cálculo)",
     "exportNoOrders": "No hay pedidos en esta vista."

@@ -11,6 +11,11 @@ describe('the bar shown', () => {
     expect(DEFAULT_BAR).toHaveLength(3)
   })
 
+  it('keeps Unpaid, built in but not on a new bar, where the person put it', () => {
+    expect(shownBar(['unpaid', 'ready'], [])).toEqual(['unpaid', 'ready'])
+    expect(DEFAULT_BAR).not.toContain('unpaid')
+  })
+
   it('keeps the person\'s order, and an empty bar', () => {
     expect(shownBar([a, 'confirmed'], [a])).toEqual([a, 'confirmed'])
     expect(shownBar([], [a])).toEqual([])

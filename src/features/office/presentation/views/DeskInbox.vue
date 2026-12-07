@@ -22,6 +22,7 @@ import OfficeLayout from './OfficeLayout.vue'
 import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
+import OrderPayment from './OrderPayment.vue'
 import OrderTable from '../components/OrderTable.vue'
 import DeskFindBar from '../components/DeskFindBar.vue'
 import SaveViewSheet from '../components/SaveViewSheet.vue'
@@ -333,7 +334,7 @@ const photos = useLinePhotos()
             :confirming="office.confirming.value"
             :delivery-label="(date) => office.deliveryLabel(date)"
             :today="office.today.value"
-            :show-status="filter === 'confirmed' || filter === 'all'"
+            :show-status="filter === 'confirmed' || filter === 'unpaid' || filter === 'all'"
             :show-invoice="filter !== 'ready'"
             :online="office.online.value"
             :batching="office.confirmingMany.value"
@@ -382,7 +383,11 @@ const photos = useLinePhotos()
             @cancel="cancelSheet?.open()"
             :void-label="correctable ? correction.label(correctable) : undefined"
             @correct="correctSheet?.open()"
-          />
+          >
+            <template v-if="selected.payment" #payment>
+              <OrderPayment :order="{ ...selected, payment: selected.payment }" :may-pay="office.may.value.pay" :today="office.today.value" />
+            </template>
+          </OrderDetail>
         </div>
         <p v-else class="flex flex-1 items-center justify-center px-6 text-center text-muted">{{ t('office.choose') }}</p>
 
@@ -436,7 +441,7 @@ const photos = useLinePhotos()
     />
     <ExportSheet ref="exportSheet" :busy="exporting.busy.value" :nothing="exporting.nothing.value" :failed="exporting.failed.value" :invoices="office.may.value.invoice" @export="(kind) => exporting.run(kind, exporting.targetOf(filter, finder.search.value, workView))" />
     <OrderFilterSheet ref="filterSheet" :today="office.today.value ?? ''" :clients="finder.clients.value" :locations="finder.locations.value" :routes="finder.routes.value" @apply="finder.setSearch">
-      <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" @change="change" /></template>
+      <template #more="{ search: draft, change }"><MoreFilters :search="draft" :has-words="finder.hasWords" :payment-words="finder.paymentWords" @change="change" /></template>
     </OrderFilterSheet>
     <CancelOrderSheet v-if="selected" ref="cancelSheet" :reference="selected.reference" :busy="office.cancelling.value" :error="office.cancelFailed.value ? t('office.businessCancel.failed') : undefined" :reasons="reasons" @cancel="cancelIt" />
     <CorrectInvoiceSheet

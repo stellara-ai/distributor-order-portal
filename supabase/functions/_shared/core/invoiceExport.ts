@@ -16,6 +16,8 @@ export interface ExportedInvoice {
   status: 'issued' | 'void'
   /** When it was signed for, ISO; absent when not signed. */
   signedAt?: string
+  /** Where it stands with money, for the office's sheet; absent for a void invoice. */
+  payment?: { paidCents: number; owedCents: number; dueOn: string; daysOverdue: number }
 }
 
 export interface ExportHeadings {
@@ -33,6 +35,8 @@ export interface ExportHeadings {
   void: string
   yes: string
   no: string
+  /** The office's sheet also says what each invoice was paid, owes, when it is due and how many days overdue. */
+  payments?: { paid: string; owed: string; due: string; overdue: string }
 }
 
 const cell = (value: string): string => (/[",\n\r]/.test(value) || /^[=+\-@]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value)
@@ -42,7 +46,10 @@ const cell = (value: string): string => (/[",\n\r]/.test(value) || /^[=+\-@]/.te
  * as a formula.
  */
 export function invoiceCsv(invoices: readonly ExportedInvoice[], words: ExportHeadings): string {
-  const head = [words.number, words.date, words.delivery, words.client, words.location, words.order, words.total, words.status, words.signed]
+  const money = words.payments
+  const head = [words.number, words.date, words.delivery, words.client, words.location, words.order, words.total, words.status, words.signed, ...(money ? [money.paid, money.owed, money.due, money.overdue] : [])]
+  const paymentCells = ({ payment }: ExportedInvoice): string[] =>
+    !money ? [] : payment ? [(payment.paidCents / 100).toFixed(2), (payment.owedCents / 100).toFixed(2), payment.dueOn, String(payment.daysOverdue)] : ['', '', '', '']
   const rows = invoices.map((invoice) => [
     invoice.number,
     invoice.date,
@@ -53,6 +60,7 @@ export function invoiceCsv(invoices: readonly ExportedInvoice[], words: ExportHe
     (invoice.totalCents / 100).toFixed(2),
     invoice.status === 'void' ? words.void : words.issued,
     invoice.signedAt ? words.yes : words.no,
+    ...paymentCells(invoice),
   ])
   return `﻿${[head, ...rows].map((row) => row.map(cell).join(',')).join('\r\n')}\r\n`
 }
@@ -62,7 +70,7 @@ export const exportName = (from: string | undefined, to: string | undefined, tod
   `${what}-${from ?? 'start'}-to-${to ?? today}`
 
 /** A file name for a view that is not a range of days: "orders-ready-2026-12-04". */
-export const viewExportName = (view: 'ready' | 'review' | 'invoiced' | 'upcoming' | 'past', today: string, what: 'invoices' | 'orders'): string => `${what}-${view}-${today}`
+export const viewExportName = (view: 'ready' | 'review' | 'invoiced' | 'unpaid' | 'upcoming' | 'past', today: string, what: 'invoices' | 'orders'): string => `${what}-${view}-${today}`
 
 export interface ExportedOrder {
   reference: string

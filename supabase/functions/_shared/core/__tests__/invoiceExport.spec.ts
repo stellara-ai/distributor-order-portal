@@ -15,6 +15,22 @@ describe('the invoice spreadsheet', () => {
     expect(csv).toContain('"Smith, ""Big"" Co","=HYPERLINK(1)",1064,0.05,Void,No')
   })
 
+  it("the office's sheet says what each invoice was paid, owes, when it is due and how late; a void one leaves them empty", () => {
+    const payments = { paid: 'Paid', owed: 'Owed', due: 'Due', overdue: 'Days overdue' }
+    const csv = invoiceCsv(
+      [
+        { number: '57', date: '2026-11-01', deliveryDate: '2026-11-02', client: 'Hospitales', location: 'Palmetto', reference: '1065', totalCents: 10000, status: 'issued', payment: { paidCents: 2500, owedCents: 7500, dueOn: '2026-12-01', daysOverdue: 6 } },
+        { number: '58', date: '2026-11-02', deliveryDate: '2026-11-02', client: 'Hospitales', location: 'Palmetto', reference: '1066', totalCents: 500, status: 'void' },
+      ],
+      { ...words, payments },
+    )
+    expect(csv).toBe(
+      '﻿Invoice,Date,Delivery,Client,Location,Order,Total,Status,Signed,Paid,Owed,Due,Days overdue\r\n' +
+        '57,2026-11-01,2026-11-02,Hospitales,Palmetto,1065,100.00,Issued,No,25.00,75.00,2026-12-01,6\r\n' +
+        '58,2026-11-02,2026-11-02,Hospitales,Palmetto,1066,5.00,Void,No,,,,\r\n',
+    )
+  })
+
   it('names the file by its days', () => {
     expect(exportName('2026-12-01', '2026-12-31', '2026-12-03')).toBe('invoices-2026-12-01-to-2026-12-31')
     expect(exportName(undefined, undefined, '2026-12-03')).toBe('invoices-start-to-2026-12-03')

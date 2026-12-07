@@ -23,15 +23,17 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 
 ## Steps on screen
 
-**Apply credit** on the invoice and on the client comes with the next step of the build (P.2). These steps are written then, with the screen's exact words, in English and Spanish.
-
 ### English
 
-Not on screen yet.
+1. Open an invoiced order that still owes, of a client with credit.
+2. Under **Payment**, tap **Apply credit** with its amount: as much of the credit as the invoice owes is applied.
+3. The invoice's status changes at once.
 
 ### Español
 
-Aún no está en pantalla.
+1. Abra un pedido facturado que aún debe, de un cliente con saldo a favor.
+2. Debajo de **Pago**, toque **Aplicar saldo** con su monto: se aplica tanto saldo como debe la factura.
+3. El estado de la factura cambia en seguida.
 
 ## Tool for agents
 

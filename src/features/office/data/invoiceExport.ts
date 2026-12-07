@@ -25,6 +25,7 @@ const found = z.array(z.object({ reference: z.string() }))
 const orderRows = z.array(z.object({ id: z.string(), reference: z.string(), delivery_date: z.string(), locations: z.object({ name: z.string(), clients: z.object({ name: z.string() }) }) }))
 const invoiceRows = z.array(
   z.object({
+    id: z.string(),
     order_id: z.string(),
     number: z.string(),
     status: z.enum(['issued', 'void']),
@@ -34,6 +35,16 @@ const invoiceRows = z.array(
     deliveries: z.array(z.object({ signed_at: z.string().nullable() })).catch([]),
   }),
 )
+
+const balanceRows = z.array(z.object({ id: z.string(), paid_cents: z.number(), owed_cents: z.number(), due_on: z.string(), days_overdue: z.number() }))
+
+/** What each issued invoice was paid and owes, from the one view that works it out. */
+async function balancesOf(invoiceIds: string[]): Promise<Map<string, NonNullable<ExportedInvoice['payment']>>> {
+  if (invoiceIds.length === 0) return new Map()
+  const answer = await api().from('invoice_balances').select('id, paid_cents, owed_cents, due_on, days_overdue').in('id', invoiceIds)
+  if (answer.error) throw new Error(`Reading the invoices' balances failed: ${answer.error.code}`)
+  return new Map(balanceRows.parse(answer.data).map((row) => [row.id, { paidCents: row.paid_cents, owedCents: row.owed_cents, dueOn: row.due_on, daysOverdue: row.days_overdue }]))
+}
 
 interface Kept extends ExportedInvoice {
   pdfPath: string | null
@@ -61,16 +72,17 @@ async function invoicesOf(target: ExportTarget, today: IsoDate): Promise<Kept[]>
   const orders = await api().from('orders').select('id, reference, delivery_date, locations (name, clients (name))').eq('business_id', business.id).in('reference', references)
   if (orders.error) throw new Error(`Reading the orders failed: ${orders.error.code}`)
   const byId = new Map(orderRows.parse(orders.data).map((order) => [order.id, order]))
-  const invoices = await api().from('invoices').select('order_id, number, status, date, total_cents, pdf_path, deliveries (signed_at)').eq('business_id', business.id).in('order_id', [...byId.keys()])
+  const invoices = await api().from('invoices').select('id, order_id, number, status, date, total_cents, pdf_path, deliveries (signed_at)').eq('business_id', business.id).in('order_id', [...byId.keys()])
   if (invoices.error) throw new Error(`Reading the invoices failed: ${invoices.error.code}`)
   const place = new Map(references.map((reference, at) => [reference, at]))
-  return invoiceRows
-    .parse(invoices.data)
+  const rows = invoiceRows.parse(invoices.data)
+  const balances = await balancesOf(rows.filter((row) => row.status === 'issued').map((row) => row.id))
+  return rows
     .flatMap((row) => {
       const order = byId.get(row.order_id)
       if (!order) return []
       const signedAt = row.deliveries.find((delivery) => delivery.signed_at)?.signed_at ?? undefined
-      return [{ number: row.number, date: row.date, deliveryDate: order.delivery_date, client: order.locations.clients.name, location: order.locations.name, reference: order.reference, totalCents: row.total_cents, status: row.status, ...(signedAt ? { signedAt } : {}), pdfPath: row.pdf_path }]
+      return [{ number: row.number, date: row.date, deliveryDate: order.delivery_date, client: order.locations.clients.name, location: order.locations.name, reference: order.reference, totalCents: row.total_cents, status: row.status, ...(signedAt ? { signedAt } : {}), ...(balances.has(row.id) ? { payment: balances.get(row.id) } : {}), pdfPath: row.pdf_path }]
     })
     .sort((a, b) => (place.get(a.reference) ?? 0) - (place.get(b.reference) ?? 0) || a.number.localeCompare(b.number))
 }

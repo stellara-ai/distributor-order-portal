@@ -35,7 +35,7 @@ export function useOffice() {
   /** What the person may do with orders; the server checks again. */
   const may = computed(() => {
     const held = session.data.value?.permissions ?? []
-    return { invoice: held.includes('orders.invoice'), edit: held.includes('orders.edit') }
+    return { invoice: held.includes('orders.invoice'), edit: held.includes('orders.edit'), pay: held.includes('payments.manage') }
   })
   const all = computed(() => orders.data.value ?? [])
   // The orders area: an error only while there is nothing to show; a failed refresh keeps the list.

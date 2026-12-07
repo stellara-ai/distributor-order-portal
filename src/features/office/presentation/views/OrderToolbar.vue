@@ -10,7 +10,9 @@ import type { OfficeOrder, ReasonPick } from '../../model'
 import type { LineEditing } from '../../model/lines'
 import CancelOrderSheet from '../components/CancelOrderSheet.vue'
 import CorrectInvoiceSheet from '../components/CorrectInvoiceSheet.vue'
+import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
 import InvoicePrinting from './InvoicePrinting.vue'
+import { useRecordPayment } from './useRecordPayment'
 import { useActionReasons } from './useActionReasons'
 import type { useOffice } from './useOffice'
 import { useOrderBar } from './useOrderBar'
@@ -19,7 +21,7 @@ import type { useOrderTools } from './useOrderTools'
 /**
  * The open order's tools in a phone's bottom toolbar, the same on its own page and in the queue:
  * View invoice in its place, and the rest under Actions: print it, sign it, call whoever sent it
- * while it is late, mark it delivered without a signature, and, last and apart, Void invoice or
+ * while it is late, mark it delivered without a signature, record a payment, and, last and apart, Void invoice or
  * Cancel order. Holds the sheets they open. Its day is
  * changed on the order's delivery line.
  */
@@ -49,9 +51,23 @@ const printer = useTemplateRef('printer')
 const cancelSheet = useTemplateRef('cancelSheet')
 const correctSheet = useTemplateRef('correctSheet')
 const reasons = useActionReasons()
+const paySheet = useTemplateRef('paySheet')
+const recording = useRecordPayment()
+
+/** Record payment: the sheet for its invoice, the client's other owed invoices beside it. */
+function recordPayment() {
+  const { payment } = props.order
+  if (!payment) return
+  recording.start(payment.clientId, props.order.location.clientName)
+  paySheet.value?.open([payment.invoiceId])
+}
+async function savePayment(payment: Parameters<typeof recording.save>[0]) {
+  if (await recording.save(payment)) paySheet.value?.close()
+}
 
 function pick(key: string) {
   if (key === 'print') printer.value?.press()
+  else if (key === 'pay') recordPayment()
   else if (key === 'cancel') cancelSheet.value?.open()
   else if (key === 'void') correctSheet.value?.open()
 }
@@ -67,6 +83,17 @@ async function cancelIt(pick: ReasonPick) {
 <template>
   <BarTools :lead="lead" :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" :detail="detail" @use="pick" />
   <InvoicePrinting v-if="invoice" :key="order.reference" ref="printer" :reference="order.reference" :number="invoice.number" :url="invoice.url" />
+  <RecordPaymentSheet
+    v-if="order.payment && office.today.value"
+    ref="paySheet"
+    :client-name="order.location.clientName"
+    :owed="recording.owed.value"
+    :loading="recording.loading.value"
+    :today="office.today.value"
+    :busy="recording.busy.value"
+    :error="recording.failed.value"
+    @save="savePayment"
+  />
   <CancelOrderSheet
     ref="cancelSheet"
     :reference="order.reference"

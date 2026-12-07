@@ -25,6 +25,7 @@ import type { RoleChange, RoleEntry } from '../model/roles'
 import type { RouteBook, RouteChange } from '../model/routes'
 import type { SavedView, SavedViewChange } from '../model/savedViews'
 import type { ExportTarget } from '../model/exports'
+import type { ClientOwed, PaymentRecord, RecordPaymentInput, ReverseKind } from '../model/payments'
 
 /**
  * Everything the office's order screens read, and the changes they make.
@@ -141,6 +142,18 @@ export interface OfficeSource {
   pickAddress(placeId: string, session: string, language: 'en' | 'es'): Promise<LookupAnswer<CheckedAddress | null>>
   /** Google's standard form of a typed address, and whether to take it without asking. */
   checkAddress(lines: string[]): Promise<LookupAnswer<AddressCheck>>
+  /** A client's invoices still owed, oldest first, its credit, and the methods the business takes. */
+  listOwedInvoices(clientId: string): Promise<ClientOwed>
+  /** One payment by its id, or those applied to an invoice, newest first. */
+  findPayments(filter: { paymentId: string } | { invoiceId: string }): Promise<PaymentRecord[]>
+  /** Records money received against the invoices named; what is over becomes credit. Safe to call again with the same request id. Throws a `RefusedError` (`stale` when one is no longer owed). */
+  recordPayment(payment: RecordPaymentInput): Promise<{ paymentId: string; creditCents: number }>
+  /** Takes a whole payment back, saying why: its invoices owe again. Again changes nothing. */
+  reversePayment(paymentId: string, kind: ReverseKind, reason: string): Promise<void>
+  /** Takes one application off its invoice, saying why; the money returns to the client's credit. Gives how much returned. */
+  reverseApplication(applicationId: string, reason: string): Promise<number>
+  /** Applies the client's credit to one invoice: the amount given, else as much as both allow. Safe to call again with the same request id. Gives how much was applied. */
+  applyCredit(clientId: string, invoiceId: string, requestId: string, amountCents?: number): Promise<number>
   /** The business's price lists, with who orders at each. */
   listPriceLists(): Promise<PriceListSummary[]>
   /** One list with every price on it. */

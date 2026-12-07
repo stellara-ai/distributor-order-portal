@@ -16,6 +16,7 @@ import OrderActions from '../components/OrderActions.vue'
 import OrderTotal from '../components/OrderTotal.vue'
 import OrderDetail from '../components/OrderDetail.vue'
 import OrderToolbar from './OrderToolbar.vue'
+import OrderPayment from './OrderPayment.vue'
 import { useLinePhotos } from '../../data/queries'
 import { useHeldOrders } from './useHeldOrders'
 import { useOrderTools } from './useOrderTools'
@@ -124,7 +125,11 @@ const photos = useLinePhotos()
             :editing="editing"
             tools-in-bar
             @move="office.moveDay(item, $event)"
-          />
+          >
+            <template v-if="active && item.payment" #payment>
+              <OrderPayment :order="{ ...item, payment: item.payment }" :may-pay="office.may.value.pay" :today="office.today.value" tools-in-bar />
+            </template>
+          </OrderDetail>
         </template>
       </SwipePager>
       <p v-if="!order" class="py-10 text-center text-muted">{{ t('office.notFound') }}</p>

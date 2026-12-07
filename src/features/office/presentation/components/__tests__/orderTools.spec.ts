@@ -95,4 +95,13 @@ describe('the tools of an open order in its bottom toolbar', () => {
   it('a canceled order: nothing', () => {
     expect(bar(order({ status: 'canceled' }))).toEqual({ open: [], final: [] })
   })
+
+  it('Record payment, before Void, while its invoice owes and the person keeps payments', () => {
+    const owing = { ...invoiced, payment: { invoiceId: 'i', clientId: 'c', status: 'unpaid' as const, totalCents: 1000, paidCents: 0, owedCents: 1000, dueOn: '2026-12-21', daysOverdue: 0 } }
+    expect(orderTools(owing, { ...office, invoiceReady: true, mayPay: true })).toContain('pay')
+    expect(bar(owing, { invoiceReady: true, mayPay: true }).open.at(-1)).toBe('pay')
+    expect(orderTools(owing, { ...office, invoiceReady: true, mayPay: false })).not.toContain('pay')
+    const paid = { ...owing, payment: { ...owing.payment, status: 'paid' as const, paidCents: 1000, owedCents: 0 } }
+    expect(orderTools(paid, { ...office, invoiceReady: true, mayPay: true })).not.toContain('pay')
+  })
 })

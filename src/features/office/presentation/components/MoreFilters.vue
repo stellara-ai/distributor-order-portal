@@ -2,18 +2,18 @@
 import { computed, ref, useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { moreFiltersOn, type OrderSearch, type SearchHas, searchHas } from '@core/orderSearch'
+import { moreFiltersOn, type OrderSearch, type SearchHas, searchHas, type SearchPayment, searchPayments } from '@core/orderSearch'
 import AppIcon from '@/shared/AppIcon.vue'
 import FoldPanel from '@/shared/FoldPanel.vue'
 import { revealOpened } from '@/shared/revealOpened'
 
 /**
  * More filters, inside the filter sheet and closed until asked for (open when one is on): invoice
- * numbers from and to, the total at least and at most, a product on the order, who sent it, and
- * what it has. One row each, every one of them to hold. Part of the sheet's draft: nothing moves
- * until Show.
+ * numbers from and to, the total at least and at most, a product on the order, who sent it, what it
+ * has, and where its invoice stands with money (any of those picked). One row each, every one of them
+ * to hold. Part of the sheet's draft: nothing moves until Show.
  */
-const props = defineProps<{ search: OrderSearch; hasWords: Record<SearchHas, () => string> }>()
+const props = defineProps<{ search: OrderSearch; hasWords: Record<SearchHas, () => string>; paymentWords: Record<SearchPayment, () => string> }>()
 const emit = defineEmits<{ change: [search: OrderSearch] }>()
 const { t } = useI18n()
 
@@ -67,6 +67,15 @@ function flip(item: SearchHas) {
   const next: OrderSearch = { ...props.search }
   if (has.length > 0) next.has = has
   else delete next.has
+  emit('change', next)
+}
+
+function flipPayment(item: SearchPayment) {
+  const now = props.search.payment ?? []
+  const payment = now.includes(item) ? now.filter((other) => other !== item) : searchPayments.filter((other) => other === item || now.includes(other))
+  const next: OrderSearch = { ...props.search }
+  if (payment.length > 0) next.payment = payment
+  else delete next.payment
   emit('change', next)
 }
 
@@ -138,6 +147,22 @@ const chip = (picked: boolean) => (picked ? 'bg-brand text-on-brand' : 'raised b
             @click="flip(item)"
           >
             {{ hasWords[item]() }}
+          </button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend class="quiet-label mb-2">{{ t('find.more.payment') }}</legend>
+        <div class="flex flex-wrap gap-2">
+          <button
+            v-for="item in searchPayments"
+            :key="item"
+            type="button"
+            class="pressable min-h-11 rounded-lg px-3 font-normal hc:font-semibold"
+            :class="chip((search.payment ?? []).includes(item))"
+            :aria-pressed="(search.payment ?? []).includes(item)"
+            @click="flipPayment(item)"
+          >
+            {{ paymentWords[item]() }}
           </button>
         </div>
       </fieldset>

@@ -191,6 +191,8 @@ function rowKey(row: EditorLine): string {
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
+    <!-- Where its invoice stands with money, read by the screen around it. -->
+    <slot name="payment" />
     <OrderEndActions v-if="!toolsInBar" :action="endAction" @void="emit('correct')" @cancel="emit('cancel')" />
 
     <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" :look="look" @handled="emit('handled')" />
