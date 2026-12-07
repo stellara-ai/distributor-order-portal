@@ -23,7 +23,7 @@ const tools: { icon: IconName; off?: boolean }[] = [{ icon: 'printer' }, { icon:
       </div>
     </div>
     <div class="absolute inset-0 bg-scrim" />
-    <div class="ui-actions-sample absolute text-ink shadow-float" data-surface="actions" :class="shape === 'floating' ? 'inset-x-2 bottom-2 rounded-[22px]' : 'inset-x-0 bottom-0 rounded-t-[22px]'">
+    <div class="ui-actions-sample absolute text-ink shadow-float" data-surface="actions" :class="shape === 'floating' ? 'inset-x-1.5 bottom-1.5 rounded-[28px]' : 'inset-x-0 bottom-0 rounded-t-[22px]'">
       <div class="mx-auto mt-1.5 h-1 w-8 rounded-full bg-tap" />
       <p class="px-4 pt-2 text-sm font-bold">{{ t('businessSettings.brand.actionsSample') }}</p>
       <div class="grid grid-cols-4 gap-2 px-3 pt-3">

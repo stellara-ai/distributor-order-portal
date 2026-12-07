@@ -1553,16 +1553,18 @@ dialog[open].ui-menu-dropdown {
 }
 
 /*
- * The Action Center floating (`brand.actionsShape`): set in from the sides and lifted off the bottom,
- * past the home indicator, every corner round; the room it kept for the home indicator is not needed.
+ * The Action Center floating (`brand.actionsShape`), as a phone floats its own panels: 0.5rem in from
+ * the sides and the bottom of the screen, never lifted past the home indicator (which would leave a
+ * band of the page under it), its corners following the screen's round ones, and the home indicator
+ * inside it, where the tools keep clear of it.
  */
 :root[data-actions-shape="floating"] .ui-sheet[data-surface="actions"] {
   left: 0.5rem;
   right: 0.5rem;
-  bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
-  max-height: calc(90dvh - env(safe-area-inset-bottom, 0px));
-  border-radius: 28px;
-  --actions-end: 0px;
+  bottom: 0.5rem;
+  max-height: calc(90dvh - 0.5rem);
+  border-radius: 2.5rem;
+  --actions-end: max(0px, calc(env(safe-area-inset-bottom, 0px) - 0.5rem));
 }
 
 /* A tool's circle in the Action Center: tinted, deeper and a little smaller while pressed. */
