@@ -7,6 +7,7 @@
  */
 import type { EmailSender } from '../adapters/emailSender.ts'
 import { RefusedError } from '../core/orderInput.ts'
+import { receiptEmail, type ReceiptFacts } from '../core/receiptEmail.ts'
 import { type Language, statementEmail, statementNotice, type StatementNotice } from '../core/statementEmail.ts'
 import { drawStatement, type StatementDocument } from '../core/statementPdf.ts'
 import {
@@ -102,6 +103,12 @@ export interface StatementDesk {
   /** How the clock's statements of that day stand: none left to build, none left to send. */
   dayOf(statementId: string): Promise<{ businessId: string; asOf: string; byClock: boolean; number: number; client: string }>
   clockDay(businessId: string, asOf: string): Promise<{ drafts: number; withoutFiles: number; sent: number; waiting: number }>
+  /** Payment receipts and corrections due, taken by this run only. */
+  claimReceipts(limit: number): Promise<{ id: string; email: string }[]>
+  /** What a receipt's email says, read from the database, and whose sender sends it. */
+  receiptFacts(receiptId: string): Promise<ReceiptFacts & { businessId: string }>
+  /** Sent, or tried again later (three tries at most). */
+  finishReceipt(receiptId: string, problem?: string): Promise<void>
   /** Tells the office people who keep payments, once per key. */
   notify(businessId: string, kind: StatementNotice, words: (language: Language) => { title: string; body: string }, key: string, path: string): Promise<void>
 }
@@ -188,6 +195,29 @@ export async function deliver(desk: StatementDesk, emailFor: EmailFor, statement
   return { sent, failed, settled }
 }
 
+/** Sends the payment receipts and corrections due, each address once (payments-spec.md, section 9). */
+export async function deliverReceipts(desk: StatementDesk, emailFor: EmailFor): Promise<{ sent: number; failed: number }> {
+  let sent = 0
+  let failed = 0
+  for (;;) {
+    const claimed = await desk.claimReceipts(20)
+    if (claimed.length === 0) break
+    for (const receipt of claimed) {
+      let problem: string | undefined
+      try {
+        const { businessId, ...facts } = await desk.receiptFacts(receipt.id)
+        await (await emailFor(businessId)).sendNotification(receipt.email, receiptEmail(facts))
+        sent += 1
+      } catch (error) {
+        problem = error instanceof Error ? error.message : 'unknown'
+        failed += 1
+      }
+      await desk.finishReceipt(receipt.id, problem)
+    }
+  }
+  return { sent, failed }
+}
+
 /** Tells the office how statements went: one that failed, and the clock's day once it is all built or all sent. */
 async function tell(desk: StatementDesk, settled: readonly SettledRound[], built: readonly string[]) {
   const days = new Map<string, { businessId: string; asOf: string }>()
@@ -214,7 +244,8 @@ async function tell(desk: StatementDesk, settled: readonly SettledRound[], built
 
 /**
  * What the clock wakes every minute when there is work: builds the files still missing, sends what the
- * clock prepared when the business sends by itself, sends every address waiting, and tells the office.
+ * clock prepared when the business sends by itself, sends every address waiting, tells the office, and
+ * sends the payment receipts due.
  */
 export async function runStatementWorker({ desk, emailFor }: { desk: StatementDesk; emailFor: EmailFor }) {
   const problems: string[] = []
@@ -230,8 +261,9 @@ export async function runStatementWorker({ desk, emailFor }: { desk: StatementDe
   }
   const { sent, failed, settled } = await deliver(desk, emailFor)
   await tell(desk, settled, built)
+  const receipts = await deliverReceipts(desk, emailFor)
   if ((await desk.withoutFiles(1)).length > 0) await desk.wakeAgain()
-  return { built: built.length, sent, failed, problems }
+  return { built: built.length, sent: sent + receipts.sent, failed: failed + receipts.failed, problems }
 }
 
 /**

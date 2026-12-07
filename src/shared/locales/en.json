@@ -1843,7 +1843,9 @@
       "opening": "Opening balance",
       "openingHint": "Invoices from before the app, marked paid once.",
       "openingSet": "Set as of {date}",
-      "openingGo": "Set it"
+      "openingGo": "Set it",
+      "receipts": "Receipts",
+      "receiptsHint": "Email billing contacts a receipt when a payment is recorded."
     },
     "statements": {
       "title": "Statements",

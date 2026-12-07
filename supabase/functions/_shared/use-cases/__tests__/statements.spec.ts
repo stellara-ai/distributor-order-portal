@@ -57,6 +57,7 @@ let pdfBytes: number
 let byClock: boolean
 let office: OfficeStatementStore
 let desk: StatementDesk
+let receipts: { id: string; email: string }[] = []
 let emails: { to: string; message: NotificationEmail }[]
 let failFor: string | undefined
 /** Imported invoices with no copy drawn yet; the tries begun without progress; whether the files are kept. */
@@ -88,6 +89,7 @@ beforeEach(() => {
   byClock = false
   emails = []
   failFor = undefined
+  receipts = []
   missing = []
   tries = 0
   kept = false
@@ -157,6 +159,13 @@ beforeEach(() => {
     dayOf: async () => ({ businessId: id(70), asOf: '2026-12-01', byClock, number: 1001, client: 'A client' }),
     clockDay: async () => ({ drafts: 2, withoutFiles: 0, sent: 2, waiting: 0 }),
     notify: async (businessId, kind, words, key, path) => void calls.push(['notify', kind, words('en').title, key, path]),
+    claimReceipts: async () => {
+      const taken = receipts
+      receipts = []
+      return taken
+    },
+    receiptFacts: async () => ({ businessId: id(70), kind: 'receipt', language: 'en', business: 'A distributor', client: 'A client', receivedOn: '2026-12-07', amountCents: 5000, method: 'check', reference: '77', invoices: ['1001'], creditCents: 0, owedCents: 0 }),
+    finishReceipt: async (...call) => void calls.push(['finishReceipt', ...call]),
   }
 })
 
@@ -288,6 +297,18 @@ describe('the clock', () => {
     }
     expect(await runStatementWorker({ desk, emailFor })).toMatchObject({ sent: 1 })
     expect(calls).toContainEqual(['notify', 'statements_sent', 'Statements sent (2)', `statements_sent:${id(70)}:2026-12-01`, '/office/payments?view=statements'])
+  })
+
+  it('sends the payment receipts due with the business’s sender, and records each answer', async () => {
+    desk.withoutFiles = async () => []
+    receipts = [
+      { id: id(90), email: 'ap@client.test' },
+      { id: id(91), email: failFor = 'gone@client.test' },
+    ]
+    expect(await runStatementWorker({ desk, emailFor })).toMatchObject({ sent: 1, failed: 1 })
+    expect(emails).toContainEqual({ to: 'ap@client.test', message: expect.objectContaining({ title: 'Payment received: $50.00 · A distributor' }) })
+    expect(calls).toContainEqual(['finishReceipt', id(90), undefined])
+    expect(calls).toContainEqual(['finishReceipt', id(91), 'bounced'])
   })
 })
 

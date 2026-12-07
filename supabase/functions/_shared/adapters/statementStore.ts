@@ -8,7 +8,8 @@ import * as z from 'zod'
 
 import { drawInvoice } from '../core/invoicePdf.ts'
 import { RefusedError } from '../core/orderInput.ts'
-import { isTerms, paymentSettingsOf, statementAttachments } from '../core/payments.ts'
+import { isTerms, paymentMethods, paymentSettingsOf, statementAttachments } from '../core/payments.ts'
+import { receiptKinds } from '../core/receiptEmail.ts'
 import type { StatementDocument } from '../core/statementPdf.ts'
 import {
   type StatementDetail,
@@ -61,6 +62,23 @@ const named = z.array(z.object({ id: z.string(), name: z.string() }))
 const frozenRows = z.array(z.object({ invoice_id: z.string(), location_id: z.string(), owed_cents: z.number(), revision: z.number() }))
 const invoiceRows = z.array(z.object({ id: z.string(), number: z.string(), date: z.string(), due_on: z.string(), total_cents: z.number(), credited_cents: z.number() }))
 const sendRows = z.array(z.object({ id: z.string(), statement_id: z.string(), business_id: z.string(), email: z.string(), round: z.number(), status: z.enum(['waiting', 'sending', 'sent', 'failed']), created_at: z.string(), sent_at: z.string().nullable(), copy: z.boolean() }))
+const receiptFacts = z
+  .object({
+    businessId: z.string(),
+    kind: z.enum(receiptKinds),
+    language: z.enum(['en', 'es']),
+    business: z.string(),
+    client: z.string(),
+    receivedOn: z.string(),
+    amountCents: z.number(),
+    method: z.enum(paymentMethods),
+    reference: z.string().nullable(),
+    invoices: z.array(z.string()),
+    creditCents: z.number(),
+    owedCents: z.number(),
+    reversal: z.enum(['bounced', 'mistake']).nullable(),
+  })
+  .transform(({ reference, reversal, ...facts }) => ({ ...facts, ...(reference ? { reference } : {}), ...(reversal ? { reversal } : {}) }))
 const settledAnswer = z.object({ statement: z.string(), business: z.string(), round: z.number(), sent: z.boolean(), via: z.string(), request: z.string() }).nullable()
 
 const dayNumber = (date: string): number => Date.parse(`${date}T00:00:00Z`) / 86_400_000
@@ -426,6 +444,15 @@ export function createStatementDesk(asServer: SupabaseClient): StatementDesk {
     async finish(sendId, problem): Promise<SettledRound | null> {
       const answer = settledAnswer.parse(savedBy('Recording the send', await asServer.rpc('finish_statement_send', { p_send: sendId, p_ok: problem === undefined, p_error: problem ?? null })))
       return answer && { statementId: answer.statement, businessId: answer.business, round: answer.round, sent: answer.sent, via: answer.via, request: answer.request }
+    },
+    async claimReceipts(limit) {
+      return rowsOf('the receipts due', z.array(z.object({ id: z.string(), email: z.string() })), await asServer.rpc('claim_payment_receipts', { p_limit: limit }))
+    },
+    async receiptFacts(receiptId) {
+      return receiptFacts.parse(savedBy('Reading the receipt', await asServer.rpc('payment_receipt_facts', { p_receipt: receiptId })))
+    },
+    async finishReceipt(receiptId, problem) {
+      savedBy('Recording the receipt', await asServer.rpc('finish_payment_receipt', { p_receipt: receiptId, p_ok: problem === undefined, p_error: problem ?? null }))
     },
     async dayOf(statementId) {
       const row = await read(statementId)

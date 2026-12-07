@@ -1843,7 +1843,9 @@
       "opening": "Saldo inicial",
       "openingHint": "Facturas de antes de la app, marcadas pagadas una vez.",
       "openingSet": "Fijado al {date}",
-      "openingGo": "Fijar"
+      "openingGo": "Fijar",
+      "receipts": "Recibos",
+      "receiptsHint": "Enviar un recibo a los contactos de facturación al registrar un pago."
     },
     "statements": {
       "title": "Estados de cuenta",

@@ -19,6 +19,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 ## What follows
 
 - The invoices it paid show Unpaid or Partly paid again, and the client's balance rises.
+- If a receipt went for it, the same billing contacts get a short correction. Undone before its receipt went, nothing is sent.
 - The audit log records the reversal and its reason.
 
 ## Steps on screen

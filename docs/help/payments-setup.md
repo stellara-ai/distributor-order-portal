@@ -2,7 +2,7 @@
 
 ## What it does
 
-Sets how the business is paid: the payment terms (days until an invoice is due) and the methods offered when a payment is recorded. A client may have its own terms. The statement settings (the day, review or send on its own, what they include, grouping, copies, attachments), receipts and what customers see are kept the same way and appear on the screen with the features they drive.
+Sets how the business is paid: the payment terms (days until an invoice is due), the methods offered when a payment is recorded, and whether billing contacts get a receipt. A client may have its own terms. The statement settings (the day, review or send on its own, what they include, grouping, copies, attachments) and what customers see are kept the same way and appear on the screen with the features they drive.
 
 ## Who may
 
@@ -15,6 +15,8 @@ Sets how the business is paid: the payment terms (days until an invoice is due) 
 - Changing terms moves the due date of every invoice still owed (the business's, or the client's for its own); paid invoices keep theirs. So it asks before saving.
 - At least one method stays on. Check, Bank transfer, Zelle and Cash are on unless set.
 - A client's own terms win over the business's; **Default** puts the business's back.
+- **Receipts** are on unless turned off. When a payment is recorded, each of the client's billing contacts who receive receipts gets an email: the amount, the day, the method and check number, the invoices it paid, any credit kept and what is still owed. It goes about two minutes later, after the office's Undo; a payment undone in that time sends nothing. Opening balance payments send none.
+- When a payment that was receipted is reversed, the same contacts get a short correction saying why and what is owed again.
 
 ## What follows
 
@@ -28,14 +30,16 @@ Sets how the business is paid: the payment terms (days until an invoice is due) 
 1. Open **Business**, then **Payments**.
 2. Under **Payment terms**, tap the days; check the change and tap **Save**.
 3. Under **Payment methods**, tap each method to offer it or not.
-4. For one client: **Business → Clients**, the client, then under **Payment terms** tap its own days, or **Default**; check the change and tap **Save**.
+4. Turn **Receipts** on or off.
+5. For one client: **Business → Clients**, the client, then under **Payment terms** tap its own days, or **Default**; check the change and tap **Save**.
 
 ### Español
 
 1. Abra **Negocio**, luego **Pagos**.
 2. En **Plazo de pago**, toque los días; revise el cambio y toque **Guardar**.
 3. En **Formas de pago**, toque cada forma para ofrecerla o no.
-4. Para un cliente: **Negocio → Clientes**, el cliente, y en **Plazo de pago** toque sus propios días, o **Por defecto**; revise el cambio y toque **Guardar**.
+4. Active o desactive **Recibos**.
+5. Para un cliente: **Negocio → Clientes**, el cliente, y en **Plazo de pago** toque sus propios días, o **Por defecto**; revise el cambio y toque **Guardar**.
 
 ## Tool for agents
 

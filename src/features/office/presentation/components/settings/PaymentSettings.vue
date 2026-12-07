@@ -12,13 +12,14 @@ import type { SettingEdit } from '../../../model/settings'
 import { useMethodWords } from '../methodWords'
 import SettingChoice from './SettingChoice.vue'
 import SettingRow from './SettingRow.vue'
+import SettingSwitchRow from './SettingSwitchRow.vue'
 import StatementSettings from './StatementSettings.vue'
 import { useTermsWord } from './termsWord'
 
 /**
  * Business → Payments (payments-spec.md, section 7): the days until an invoice is due, which moves the
  * due dates of invoices still owed and so asks first, and the methods offered when a payment is
- * recorded, at least one; the opening balance, set once on a page of its own. Then the statements' settings.
+ * recorded, at least one; whether billing contacts get a receipt; the opening balance, set once on a page of its own. Then the statements' settings.
  */
 const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>>; /** The office's people, who may be sent statement copies. */ people: { id: string; name: string }[]; /** The opening balance once set; null before; absent while read. */ opening?: { asOf: string } | null }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
@@ -29,6 +30,7 @@ const format = useFormat()
 
 const terms = computed(() => props.get('payments.terms') as number)
 const methods = computed(() => (Array.isArray(props.get('payments.methods')) ? (props.get('payments.methods') as PaymentMethod[]) : [...paymentDefaults.methods]))
+const receipts = computed(() => props.get('payments.receipts') !== false)
 const termsOptions = computed(() => termsChoices.map((days) => ({ value: days as number, label: termsWord(days) })))
 
 /** On or off; the last one on stays. Kept in the order they are offered. */
@@ -60,6 +62,7 @@ function flip(method: PaymentMethod) {
         </button>
       </div>
     </SettingRow>
+    <SettingSwitchRow :label="t('businessSettings.payments.receipts')" :hint="t('businessSettings.payments.receiptsHint')" :on="receipts" :saved="saved === 'payments.receipts'" :error="errors['payments.receipts']" @flip="emit('save', [{ key: 'payments.receipts', value: !receipts }])" />
     <SettingRow :label="t('businessSettings.payments.opening')" :hint="t('businessSettings.payments.openingHint')">
       <RouterLink :to="{ name: 'office-opening-balance' }" class="raised pressable flex min-h-12 items-center justify-between gap-2 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap">
         <span>{{ opening ? t('businessSettings.payments.openingSet', { date: format.day(opening.asOf) }) : t('businessSettings.payments.openingGo') }}</span>

@@ -22,6 +22,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 ## What follows
 
 - Each invoice it pays shows Paid or Partly paid, and the client's balance falls.
+- With **Receipts** on, the client's billing contacts get a receipt about two minutes later, once Undo has passed (see [Payment settings](payments-setup.md)).
 - The audit log records who recorded it, through which app, and the invoices it paid.
 
 ## Steps on screen
