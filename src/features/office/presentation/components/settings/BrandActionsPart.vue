@@ -43,9 +43,10 @@ function chooseShape(value: ActionShape) {
 </script>
 
 <template>
-  <div class="p-4">
+  <figure class="p-4">
+    <figcaption class="quiet-label mb-2">{{ t('businessSettings.brand.preview') }}</figcaption>
     <ActionsSample :shape="shape" />
-  </div>
+  </figure>
   <SettingRow :label="t('businessSettings.brand.actionsTint')" :hint="t('businessSettings.brand.actionsTintHint')" :saved="saved === 'brand.actionsTint'" :error="errors['brand.actionsTint']">
     <SettingChoice :label="t('businessSettings.brand.actionsTint')" :options="tints" :value="tint" @choose="chooseTint" />
   </SettingRow>
