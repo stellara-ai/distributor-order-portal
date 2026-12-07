@@ -119,14 +119,14 @@ select pg_temp.refused('the opening balance by hand', 'invalid', '1', pg_temp.pa
 select pg_temp.refused('applying more than was paid', 'invalid', '1', pg_temp.pay(100, jsonb_build_array(pg_temp.on(1, 100), pg_temp.on(2, 1)), '1'));
 select pg_temp.refused('paying an invoice more than it owes', 'stale', '1', pg_temp.pay(500, jsonb_build_array(pg_temp.on(1, 101)), '1'));
 select pg_temp.refused('naming an invoice twice past what it owes', 'stale', '1', pg_temp.pay(500, jsonb_build_array(pg_temp.on(1, 60), pg_temp.on(1, 60)), '1'));
-select pg_temp.expect('nothing was recorded by the refusals', (select count(*) from public.payments), 0::bigint);
+select pg_temp.expect('nothing was recorded by the refusals', (select count(*) from public.payments where business_id = '00000000-0000-4000-b000-00000000000a'), 0::bigint);
 
 -- A check for $3.50 against 51, 52 and part of 53, by Facturación
 select pg_temp.run('4', pg_temp.pay(350, jsonb_build_array(pg_temp.on(1, 100), pg_temp.on(2, 200), pg_temp.on(3, 50)), '1'));
 select pg_temp.expect('paid, paid, partly paid', (select string_agg(pg_temp.state(n), ',' order by n) from generate_series(1, 3) n), 'paid 100 0,paid 200 0,partly_paid 50 250');
 select pg_temp.expect('a paid invoice is not overdue', (select days_overdue from public.invoice_balances where id = pg_temp.inv(1)), 0);
 select pg_temp.run('4', pg_temp.pay(350, jsonb_build_array(pg_temp.on(1, 100), pg_temp.on(2, 200), pg_temp.on(3, 50)), '1'));
-select pg_temp.expect('a retry records nothing new', (select count(*)::text || ' ' || (select count(*) from public.payment_applications) from public.payments), '1 3');
+select pg_temp.expect('a retry records nothing new', (select count(*)::text || ' ' || (select count(*) from public.payment_applications where business_id = '00000000-0000-4000-b000-00000000000a') from public.payments where business_id = '00000000-0000-4000-b000-00000000000a'), '1 3');
 select pg_temp.expect('logged', (select string_agg(action, ',') from public.audit_log where business_id = '00000000-0000-4000-b000-00000000000a' and action = 'record_payment'), 'record_payment');
 
 -- $5.00 against 53's last $2.50: the rest is credit
@@ -184,7 +184,7 @@ select pg_temp.expect('51 and 52 unpaid again, 53 keeps the other payment', (sel
   'unpaid 0 100,unpaid 0 200,partly_paid 250 50');
 select pg_temp.expect('the payment is reversed once, counts for nothing',
   (select reversed || ' ' || reversed_reason || ' ' || credit_cents from public.payment_balances where id = pg_temp.payment('1')), 'true Returned by the bank 0');
-select pg_temp.expect('one row per application and one for the payment', (select count(*) from public.payment_reversals), 4::bigint);
+select pg_temp.expect('one row per application and one for the payment', (select count(*) from public.payment_reversals where business_id = '00000000-0000-4000-b000-00000000000a'), 4::bigint);
 
 -- Moving an application: it becomes credit
 select pg_temp.run('1', format('select public.reverse_application($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''Wrong invoice'')',
@@ -236,8 +236,8 @@ select pg_temp.expect('Administrador and Facturación hold it, no one else',
   (select string_agg(ready, ',' order by ready) from public.roles where business_id = '00000000-0000-4000-b000-00000000000a' and 'payments.manage' = any (permissions)), 'admin,billing');
 
 -- Business → Payments: terms move the due dates of invoices still owed; statement settings kept under statements
-create function pg_temp.settings(values jsonb) returns text language sql as $$
-  select format('select public.save_business_settings($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''{}'')', values)
+create function pg_temp.settings(changes jsonb) returns text language sql as $$
+  select format('select public.save_business_settings($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', %L, ''{}'')', changes)
 $$;
 select pg_temp.run('1', pg_temp.settings('{"payments.terms": 15, "statements.day": "off", "statements.copyTo": {"business": true, "accountant": true, "people": []}, "accountant.email": "cpa@test.invalid"}'));
 select pg_temp.expect('15 days: 51 due Oct 16', (select due_on from public.invoice_balances where id = pg_temp.inv(1)), '2026-10-16'::date);
@@ -252,8 +252,8 @@ select pg_temp.refused('billing changing the business''s settings', 'not_allowed
 select pg_temp.refused('a setting not known', 'invalid', '1', pg_temp.settings('{"payments.discount": 5}'));
 
 -- A client's own terms: by whoever keeps clients or payments; null puts the business's back
-create function pg_temp.client_payments(values jsonb) returns text language sql as $$
-  select format('select public.save_client_payments($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', ''00000000-0000-4000-c000-0000000000a1'', %L)', values)
+create function pg_temp.client_payments(changes jsonb) returns text language sql as $$
+  select format('select public.save_client_payments($who, ''portal'', ''00000000-0000-4000-b000-00000000000a'', ''00000000-0000-4000-c000-0000000000a1'', %L)', changes)
 $$;
 select pg_temp.run('4', pg_temp.client_payments('{"terms": 7}'));
 select pg_temp.expect('the client''s 7 days: 51 due Oct 8', (select due_on from public.invoice_balances where id = pg_temp.inv(1)), '2026-10-08'::date);
