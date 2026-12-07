@@ -39,4 +39,36 @@ describe('a section opening near the bottom', () => {
     expect(heading.scrollIntoView).toHaveBeenCalled()
     document.documentElement.style.removeProperty('--bottom-chrome')
   })
+  it('waits for a fold to finish sliding open before it scrolls', async () => {
+    vi.useFakeTimers()
+    const fold = document.createElement('div')
+    fold.className = 'ui-fold'
+    fold.dataset.open = ''
+    const { heading, panel } = section(window.innerHeight - 40, 300)
+    fold.append(panel)
+    document.body.append(fold)
+    const done = revealOpened(heading, () => panel)
+    await vi.advanceTimersByTimeAsync(100)
+    expect(heading.scrollIntoView).not.toHaveBeenCalled()
+    fold.dispatchEvent(Object.assign(new Event('transitionend'), { propertyName: 'grid-template-rows' }))
+    await done
+    expect(heading.scrollIntoView).toHaveBeenCalled()
+    vi.useRealTimers()
+  })
+
+  it('does not scroll when the fold was closed again meanwhile', async () => {
+    vi.useFakeTimers()
+    const fold = document.createElement('div')
+    fold.className = 'ui-fold'
+    fold.dataset.open = ''
+    const { heading, panel } = section(window.innerHeight - 40, 300)
+    fold.append(panel)
+    document.body.append(fold)
+    const done = revealOpened(heading, () => panel)
+    delete fold.dataset.open
+    await vi.advanceTimersByTimeAsync(1000)
+    await done
+    expect(heading.scrollIntoView).not.toHaveBeenCalled()
+    vi.useRealTimers()
+  })
 })
