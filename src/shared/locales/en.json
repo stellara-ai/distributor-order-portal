@@ -1475,6 +1475,10 @@
           "label": "Products",
           "hint": "Add and change products and photos"
         },
+        "payments_manage": {
+          "label": "Payments",
+          "hint": "Record payments, send statements"
+        },
         "settings_manage": {
           "label": "Settings",
           "hint": "Business details, invoices, deliveries, look"
@@ -1539,7 +1543,7 @@
       "saved": "Saved",
       "readyAbout": {
         "admin": "Can do everything.",
-        "billing": "Orders, invoices and prices.",
+        "billing": "Orders, invoices, prices and payments.",
         "driver": "Loads the truck and delivers.",
         "customer": "Orders for their locations and signs.",
         "customer_view": "Sees their orders. Cannot order."

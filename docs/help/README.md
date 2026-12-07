@@ -25,6 +25,10 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Handle an order that needs a look | [needs-a-look.md](needs-a-look.md) | `handleLook` (function `orders`) |
 | Give a reason to cancel an order or void an invoice | [cancel-and-void-reasons.md](cancel-and-void-reasons.md) | `cancelOrderByBusiness`, `correctInvoice` (function `orders`); the lists through `changeSettings` (function `settings`) |
 | Set the next order number | [order-number.md](order-number.md) | `changeSettings` (function `settings`), setting `orders.nextNumber` |
+| Record a payment | [record-a-payment.md](record-a-payment.md) | `recordPayment` (function `payments`) |
+| Apply credit | [apply-credit.md](apply-credit.md) | `applyCredit` (function `payments`) |
+| Reverse a payment | [reverse-a-payment.md](reverse-a-payment.md) | `reversePayment` (function `payments`) |
+| Set the opening balance | [opening-balance.md](opening-balance.md) | `setOpeningBalance` (function `payments`) |
 
 ## Coverage of the whole app
 
@@ -119,3 +123,7 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `setPrices` | settings | waiting: price-lists.md |
 | `importPrices` | settings | waiting: price-lists.md |
 | `assignPriceList` | settings | waiting: price-lists.md |
+| `recordPayment` | payments | [record-a-payment.md](record-a-payment.md) |
+| `applyCredit` | payments | [apply-credit.md](apply-credit.md) |
+| `reversePayment` | payments | [reverse-a-payment.md](reverse-a-payment.md) |
+| `setOpeningBalance` | payments | [opening-balance.md](opening-balance.md) |

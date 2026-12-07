@@ -8,7 +8,7 @@
  */
 
 export const permissionGroups = {
-  office: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set', 'products.manage'],
+  office: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set', 'products.manage', 'payments.manage'],
   business: ['settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage'],
   delivery: ['drive.open', 'loading.mark', 'deliveries.record'],
   ordering: ['order.open', 'orders.place', 'orders.change', 'deliveries.sign'],
@@ -23,7 +23,7 @@ export const isPermission = (value: string): value is Permission => (permissions
 /** The ready-made roles every business starts with, by their key; each is named in the reader's language on screen. */
 export const readyRoles = {
   admin: [...permissionGroups.office, ...permissionGroups.business, ...permissionGroups.delivery],
-  billing: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set'],
+  billing: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set', 'payments.manage'],
   driver: ['drive.open', 'loading.mark', 'deliveries.record', 'orders.invoice'],
   customer: ['order.open', 'orders.place', 'orders.change', 'deliveries.sign'],
   customer_view: ['order.open'],

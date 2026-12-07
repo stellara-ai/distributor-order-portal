@@ -1475,6 +1475,10 @@
           "label": "Productos",
           "hint": "Agregar y cambiar productos y fotos"
         },
+        "payments_manage": {
+          "label": "Pagos",
+          "hint": "Registrar pagos, enviar estados de cuenta"
+        },
         "settings_manage": {
           "label": "Ajustes",
           "hint": "Datos del negocio, facturas, entregas, aspecto"
@@ -1539,7 +1543,7 @@
       "saved": "Guardado",
       "readyAbout": {
         "admin": "Puede hacerlo todo.",
-        "billing": "Pedidos, facturas y precios.",
+        "billing": "Pedidos, facturas, precios y pagos.",
         "driver": "Carga el camión y entrega.",
         "customer": "Pide para sus locales y firma.",
         "customer_view": "Ve sus pedidos. No puede pedir."

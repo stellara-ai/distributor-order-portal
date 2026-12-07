@@ -1,0 +1,161 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+
+import { RefusedError } from '../../core/orderInput.ts'
+import { paymentDefaults } from '../../core/payments.ts'
+import { applyCredit, type PaymentStore, recordPayment, reversePayment, setOpeningBalance } from '../payments.ts'
+
+const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`
+const client = id(1)
+const owedNow = [
+  { id: id(11), date: '2026-10-02', number: '1002', owedCents: 20000 },
+  { id: id(10), date: '2026-10-01', number: '1001', owedCents: 10000 },
+  { id: id(12), date: '2026-10-03', number: '1003', owedCents: 5000 },
+]
+
+let calls: unknown[][]
+let mayManage: boolean
+let recorded: { paymentId: string; creditCents: number } | undefined
+let appliedBefore: number | undefined
+let store: PaymentStore
+
+beforeEach(() => {
+  calls = []
+  mayManage = true
+  recorded = undefined
+  appliedBefore = undefined
+  store = {
+    business: async () => ({ today: '2026-12-07', settings: paymentDefaults, mayManage }),
+    owed: async (clientId) => (clientId === client ? owedNow : undefined),
+    credits: async () => [
+      { paymentId: id(31), receivedOn: '2026-11-20', creditCents: 300 },
+      { paymentId: id(30), receivedOn: '2026-11-01', creditCents: 200 },
+    ],
+    recorded: async () => recorded,
+    record: async (...call) => {
+      calls.push(['record', ...call])
+      return { paymentId: id(40), creditCents: 0 }
+    },
+    appliedBy: async () => appliedBefore,
+    apply: async (...call) => {
+      calls.push(['apply', ...call])
+      return 500
+    },
+    reverse: async (...call) => {
+      calls.push(['reverse', ...call])
+      return 35000
+    },
+    invoicesBefore: async () => owedNow.map((invoice) => ({ ...invoice, clientId: client })),
+    setOpeningBalance: async (...call) => {
+      calls.push(['opening', ...call])
+      return { payments: 1, cents: 15000 }
+    },
+  }
+})
+
+const refusal = (work: Promise<unknown>) => work.then(() => 'allowed', (error: unknown) => (error instanceof RefusedError ? error.refusal : error))
+const check = { clientId: client, amountCents: 32500, receivedOn: '2026-12-05', method: 'check', reference: '1234', requestId: id(9) }
+
+describe('recording a payment', () => {
+  it('pays the client’s owed invoices oldest first', async () => {
+    await recordPayment(store, check)
+    expect(calls[0]?.[2]).toEqual([
+      { invoiceId: id(10), amountCents: 10000 },
+      { invoiceId: id(11), amountCents: 20000 },
+      { invoiceId: id(12), amountCents: 2500 },
+    ])
+  })
+
+  it('pays only the invoices named, oldest first among them', async () => {
+    await recordPayment(store, { ...check, amountCents: 30000, invoiceIds: [id(12), id(11)] })
+    expect(calls[0]?.[2]).toEqual([
+      { invoiceId: id(11), amountCents: 20000 },
+      { invoiceId: id(12), amountCents: 5000 },
+    ])
+  })
+
+  it('refuses an invoice named that is no longer owed, or another client', async () => {
+    expect(await refusal(recordPayment(store, { ...check, invoiceIds: [id(99)] }))).toBe('stale')
+    expect(await refusal(recordPayment(store, { ...check, clientId: id(2) }))).toBe('not_allowed')
+    expect(calls).toEqual([])
+  })
+
+  it('refuses someone who may not keep payments', async () => {
+    mayManage = false
+    expect(await refusal(recordPayment(store, check))).toBe('not_allowed')
+    expect(calls).toEqual([])
+  })
+
+  it('refuses a method the business does not take, a day to come and a bad amount', async () => {
+    expect(await refusal(recordPayment(store, { ...check, method: 'card' }))).toBe('invalid')
+    expect(await refusal(recordPayment(store, { ...check, receivedOn: '2026-12-08' }))).toBe('invalid')
+    expect(await refusal(recordPayment(store, { ...check, amountCents: 12.5 }))).toBe('invalid')
+    expect(await refusal(recordPayment(store, { ...check, requestId: 'again' }))).toBe('invalid')
+    expect(calls).toEqual([])
+  })
+
+  it('answers a retry as the first time, recording nothing', async () => {
+    recorded = { paymentId: id(40), creditCents: 0 }
+    expect(await recordPayment(store, check)).toEqual(recorded)
+    expect(calls).toEqual([])
+  })
+})
+
+describe('applying credit', () => {
+  const asked = { clientId: client, invoiceId: id(12), requestId: id(8) }
+
+  it('applies as much as the credit and the invoice allow, the oldest payment first', async () => {
+    expect(await applyCredit(store, asked)).toEqual({ appliedCents: 500 })
+    expect(calls).toEqual([
+      ['apply', client, [{ paymentId: id(30), amountCents: 200, invoiceId: id(12) }, { paymentId: id(31), amountCents: 300, invoiceId: id(12) }], id(8)],
+    ])
+  })
+
+  it('never applies more than the credit or than the invoice owes', async () => {
+    expect(await refusal(applyCredit(store, { ...asked, amountCents: 501 }))).toBe('invalid')
+    expect(await refusal(applyCredit(store, { ...asked, invoiceId: id(10), amountCents: 10001 }))).toBe('invalid')
+    expect(await refusal(applyCredit(store, { ...asked, invoiceId: id(99) }))).toBe('stale')
+    expect(calls).toEqual([])
+  })
+
+  it('refuses someone who may not keep payments, and answers a retry as the first time', async () => {
+    mayManage = false
+    expect(await refusal(applyCredit(store, asked))).toBe('not_allowed')
+    mayManage = true
+    appliedBefore = 500
+    expect(await applyCredit(store, asked)).toEqual({ appliedCents: 500 })
+    expect(calls).toEqual([])
+  })
+})
+
+describe('reversing a payment', () => {
+  it('reverses with its kind and why', async () => {
+    expect(await reversePayment(store, { paymentId: id(40), kind: 'bounced', reason: ' Returned by the bank ' })).toEqual({ unappliedCents: 35000 })
+    expect(calls).toEqual([['reverse', id(40), 'bounced', 'Returned by the bank']])
+  })
+
+  it('needs a reason, and someone who may keep payments', async () => {
+    expect(await refusal(reversePayment(store, { paymentId: id(40), kind: 'bounced', reason: '' }))).toBe('invalid')
+    mayManage = false
+    expect(await refusal(reversePayment(store, { paymentId: id(40), kind: 'mistake', reason: 'Twice' }))).toBe('not_allowed')
+    expect(calls).toEqual([])
+  })
+})
+
+describe('the opening balance', () => {
+  it('settles every invoice before the day but those still open, and lists numbers not found', async () => {
+    expect(await setOpeningBalance(store, { asOf: '2026-12-01', open: ['1002', '777'], requestId: id(7) })).toEqual({
+      payments: 1,
+      cents: 15000,
+      open: ['1002'],
+      notFound: ['777'],
+    })
+    expect(calls).toEqual([['opening', '2026-12-01', [id(10), id(12)], id(7)]])
+  })
+
+  it('refuses a day to come, and someone who may not keep payments', async () => {
+    expect(await refusal(setOpeningBalance(store, { asOf: '2026-12-08', open: [], requestId: id(7) }))).toBe('invalid')
+    mayManage = false
+    expect(await refusal(setOpeningBalance(store, { asOf: '2026-12-01', open: [], requestId: id(7) }))).toBe('not_allowed')
+    expect(calls).toEqual([])
+  })
+})
