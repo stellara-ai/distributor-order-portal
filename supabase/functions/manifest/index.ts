@@ -10,7 +10,7 @@ import { createClient } from '@supabase/supabase-js'
 
 import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
 import { fonts, shapes } from '../_shared/core/brandStyle.ts'
-import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from '../_shared/core/surfaces.ts'
+import { actionShapes, actionTints, cardSetting, depths, fieldStyles, glassSetting } from '../_shared/core/surfaces.ts'
 import { neutralTones } from '../_shared/core/neutrals.ts'
 import { textChoices } from '../_shared/core/contrast.ts'
 import { appShortName } from '../_shared/core/installName.ts'
@@ -60,6 +60,7 @@ Deno.serve(async (request) => {
         ...((depths as readonly unknown[]).includes(branding.topBarDepth) ? { topBarDepth: branding.topBarDepth } : {}),
         ...(branding.topBarFlatAtRest === true ? { topBarFlatAtRest: true } : {}),
         ...((actionTints as readonly unknown[]).includes(branding.actionsTint) && branding.actionsTint !== 'auto' ? { actionsTint: branding.actionsTint } : {}),
+        ...((actionShapes as readonly unknown[]).includes(branding.actionsShape) && branding.actionsShape !== 'sheet' ? { actionsShape: branding.actionsShape } : {}),
       }
       const mark = Object.fromEntries(
         Object.entries({ icon: address(branding.iconPath), wordmark: address(branding.wordmarkPath), wordmarkDark: address(branding.wordmarkDarkPath) }).filter(([, url]) => url !== undefined),

@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n'
 import type { SettingKey } from '@core/settings'
 import { GLASS, type GlassSetting, type GlassSurface, glassSetting, glassSurfaces, hardToRead, type PanelGlass, SOLID, type Surfaces } from '@core/surfaces'
 import type { SettingEdit } from '../../../model/settings'
+import PillTrack from '@/shared/PillTrack.vue'
+import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import RangeSlider from './RangeSlider.vue'
 import SettingRow from './SettingRow.vue'
 import SurfacePreview from './SurfacePreview.vue'
@@ -15,7 +17,8 @@ import SurfacePreview from './SurfacePreview.vue'
  * Opacity is how much of the panel's own color covers what lies under it; blur is how far what shows
  * through is smeared. A sample under them, and the whole app (`try`), change as they move; it is saved
  * as one `brand.glass` when the thumb is let go. Clear and sharp together is said to be hard to read,
- * not refused. High contrast and a phone set to reduce transparency keep every panel solid.
+ * not refused. High contrast and a phone set to reduce transparency keep every panel solid. Given
+ * more than one surface, a switch over them shows one at a time (owner, 2026-12-06), not a copy each.
  */
 const props = defineProps<{
   get: (key: SettingKey) => unknown
@@ -23,6 +26,8 @@ const props = defineProps<{
   errors: Partial<Record<SettingKey, string>>
   /** Which surfaces' rows to show: the bars' sit with the bars, the panels' together. */
   surfaces: readonly GlassSurface[]
+  /** Leaves out the small sample: where the part shows its own. */
+  noSample?: boolean
 }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]]; try: [surfaces: Surfaces] }>()
 const { t } = useI18n()
@@ -47,6 +52,18 @@ function move(surface: GlassSurface, part: Partial<PanelGlass>): GlassSetting {
   return live.value
 }
 
+const listed = computed(() => glassSurfaces.filter((surface) => props.surfaces.includes(surface)))
+const chosen = ref<GlassSurface>(listed.value[0] ?? 'sheets')
+const short = (surface: GlassSurface) =>
+  ({
+    top: t('businessSettings.brand.glass.short.top'),
+    bars: t('businessSettings.brand.glass.short.bars'),
+    sheets: t('businessSettings.brand.glass.short.sheets'),
+    panels: t('businessSettings.brand.glass.short.panels'),
+    modals: t('businessSettings.brand.glass.short.modals'),
+    actions: t('businessSettings.brand.glass.short.actions'),
+  })[surface]
+
 const percent = (value: number) => t('businessSettings.brand.glass.percent', { value })
 const pixels = (value: number) => t('businessSettings.brand.glass.pixels', { value })
 const rows = computed(() => {
@@ -56,8 +73,9 @@ const rows = computed(() => {
     sheets: { label: t('businessSettings.brand.glass.sheets'), hint: t('businessSettings.brand.glass.sheetsHint') },
     panels: { label: t('businessSettings.brand.glass.panels'), hint: t('businessSettings.brand.glass.panelsHint') },
     modals: { label: t('businessSettings.brand.glass.modals'), hint: t('businessSettings.brand.glass.modalsHint') },
+    actions: { label: t('businessSettings.brand.glass.actions'), hint: t('businessSettings.brand.glass.actionsHint') },
   }
-  return glassSurfaces.filter((surface) => props.surfaces.includes(surface)).map((surface) => ({
+  return listed.value.filter((surface) => listed.value.length === 1 || surface === chosen.value).map((surface) => ({
     surface,
     ...words[surface],
     opacity: t('businessSettings.brand.glass.named', { surface: words[surface].label, part: t('businessSettings.brand.glass.opacity') }),
@@ -67,6 +85,21 @@ const rows = computed(() => {
 </script>
 
 <template>
+  <div v-if="listed.length > 1" class="px-4 pt-4" role="radiogroup" :aria-label="t('businessSettings.brand.glass.which')">
+    <PillTrack :count="listed.length" :at="listed.indexOf(chosen)">
+      <button
+        v-for="surface in listed"
+        :key="surface"
+        type="button"
+        role="radio"
+        :aria-checked="surface === chosen"
+        :class="[pillSegment, surface === chosen ? pillActive : pillIdle]"
+        @click="chosen = surface"
+      >
+        {{ short(surface) }}
+      </button>
+    </PillTrack>
+  </div>
   <SettingRow
     v-for="row in rows"
     :key="row.surface"
@@ -101,6 +134,6 @@ const rows = computed(() => {
       @preview="move(row.surface, { blur: $event })"
       @save="emit('save', [{ key, value: move(row.surface, { blur: $event }) }])"
     />
-    <SurfacePreview :surface="row.surface" :glass="of(row.surface)" />
+    <SurfacePreview v-if="!noSample" :surface="row.surface" :glass="of(row.surface)" />
   </SettingRow>
 </template>

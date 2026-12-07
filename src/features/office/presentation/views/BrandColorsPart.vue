@@ -18,12 +18,18 @@ import { brandClashes } from '@/shared/brand'
 import { useBrandFromSite } from './useBrandFromSite'
 
 /**
- * The brand's colors: a preview as its people will see them, taking the colors from the business's
- * website in one step (with Undo), its main and second colors (the second marks the chosen tab and
- * links) with the text on each, the page's background and how its greys lean. A background too dark
+ * The brand's colors, in two places (owner, 2026-12-06). Essentials: a preview as its people will see
+ * them, taking the colors from the business's website in one step (with Undo), and its main and second
+ * colors with the text on each. The page: its background and how its greys lean. A background too dark
  * for the page's text is refused here and again on the server.
  */
-const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
+const props = defineProps<{
+  get: (key: SettingKey) => unknown
+  saved?: SettingKey
+  errors: Partial<Record<SettingKey, string>>
+  /** The brand screen's essentials (preview, from the website, main and second colors), or the page's background and greys. */
+  show: 'essentials' | 'page'
+}>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
 const { t } = useI18n()
 
@@ -55,6 +61,7 @@ const site = useBrandFromSite(props.get, (changes) => emit('save', changes))
 </script>
 
 <template>
+  <template v-if="show === 'essentials'">
   <div class="p-4">
     <BrandPreview :name="text('business.name') ?? ''" :primary="primary" :bar="bar" :primary-text="get('brand.primaryText')" :secondary-text="get('brand.secondaryText')" :top="bars.top" :bottom="bars.bottom" :background="background" />
   </div>
@@ -75,6 +82,8 @@ const site = useBrandFromSite(props.get, (changes) => emit('save', changes))
     </div>
   </SettingRow>
   <BrandTextRow v-if="bar && showsOnWhite(bar)" :label="t('businessSettings.brand.secondaryText')" :fill="bar" :value="get('brand.secondaryText')" :saved="saved === 'brand.secondaryText'" :error="errors['brand.secondaryText']" @choose="emit('save', [{ key: 'brand.secondaryText', value: $event }])" />
+</template>
+<template v-else>
   <SettingRow :label="t('businessSettings.brand.background')" :hint="t('businessSettings.brand.backgroundHint')" for-id="brand-background" :saved="saved === 'brand.background'" :error="tooDark ? t('businessSettings.brand.tooDark') : errors['brand.background']">
     <div class="flex flex-wrap items-center gap-3">
       <input type="color" class="size-12 shrink-0 cursor-pointer rounded-lg border border-edge bg-chosen p-1" :value="background ?? '#f5f5f7'" :aria-label="t('businessSettings.brand.background')" @change="color('brand.background', ($event.target as HTMLInputElement).value)" />
@@ -82,5 +91,6 @@ const site = useBrandFromSite(props.get, (changes) => emit('save', changes))
       <UseDefault v-if="background" @clear="clear('brand.background')" />
     </div>
   </SettingRow>
-<BrandGreyRow :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
+  <BrandGreyRow :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
+</template>
 </template>

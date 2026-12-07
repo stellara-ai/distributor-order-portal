@@ -40,7 +40,7 @@ const rows = [
     </div>
     <template v-else>
       <div class="absolute inset-0 bg-scrim" />
-      <div v-if="surface === 'sheets'" class="ui-glass-sheet absolute inset-x-0 bottom-0 h-16 rounded-t-xl shadow-float">
+      <div v-if="surface === 'sheets' || surface === 'actions'" class="ui-glass-sheet absolute inset-x-0 bottom-0 h-16 rounded-t-xl shadow-float">
         <div class="mx-auto mt-1.5 h-1 w-8 rounded-full bg-tap" />
         <div class="mx-4 mt-3 h-2 w-24 rounded-full bg-ink" />
       </div>

@@ -15,8 +15,12 @@ import * as z from 'zod'
 
 // ---------------------------------------------------------------------------------------------- glass
 
-/** The panels that may be glass: the top bar, the bars at the bottom of a phone, sheets from the bottom, side panels from the right, and modals in the middle of a wider screen. */
-export const glassSurfaces = ['top', 'bars', 'sheets', 'panels', 'modals'] as const
+/**
+ * The panels that may be glass: the top bar, the bars at the bottom of a phone, sheets from the
+ * bottom, side panels from the right, modals in the middle of a wider screen, and the Action Center,
+ * which is its own (owner, 2026-12-06), so glass on it never clouds the sheets people read and fill in.
+ */
+export const glassSurfaces = ['top', 'bars', 'sheets', 'panels', 'modals', 'actions'] as const
 export type GlassSurface = (typeof glassSurfaces)[number]
 
 /**
@@ -127,6 +131,16 @@ export function actionTintOf(choices: Pick<Surfaces, 'actionsTint'> | undefined)
   return actionTints.find((tint) => tint === choices?.actionsTint) ?? 'auto'
 }
 
+/**
+ * Its shape: a sheet like the others, edge to edge (the default), or floating, set in from the edges
+ * and above the bottom with every corner round, so it reads as a panel of controls, not a drawer.
+ */
+export const actionShapes = ['sheet', 'floating'] as const
+export type ActionShape = (typeof actionShapes)[number]
+export function actionShapeOf(choices: Pick<Surfaces, 'actionsShape'> | undefined): ActionShape {
+  return actionShapes.find((shape) => shape === choices?.actionsShape) ?? 'sheet'
+}
+
 // ---------------------------------------------------------------------------------------------- variables
 
 /** A business's surface choices, as its brand carries them; anything unknown is ignored. */
@@ -140,6 +154,8 @@ export interface Surfaces {
   topBarFlatAtRest?: unknown
   /** The Action Center's tint: `actionTints`. Set on the page as an attribute, not a variable. */
   actionsTint?: unknown
+  /** The Action Center's shape: `actionShapes`. An attribute too. */
+  actionsShape?: unknown
 }
 
 /** Every variable `surfaceVariables` may set, so a new set replaces all of an earlier one's. */

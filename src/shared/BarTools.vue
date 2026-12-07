@@ -172,7 +172,7 @@ function choose(tool: BarTool) {
           </button>
         </div>
       </template>
-      <div class="px-3 pt-4 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
+      <div class="px-3 pt-4 pb-[calc(0.75rem+var(--actions-end,env(safe-area-inset-bottom,0px)))]">
         <ul v-if="hub.open.length > 0" class="grid grid-cols-4 gap-x-1 gap-y-6">
           <li v-for="tool in hub.open" :key="tool.key">
             <RouterLink v-if="tool.to && !tool.state" :to="tool.to" :class="[tile, usable]" :aria-label="tool.label" @click="choose(tool)">

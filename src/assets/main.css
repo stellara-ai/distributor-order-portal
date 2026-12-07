@@ -78,6 +78,9 @@
   --material-side-blur: var(--business-panels-blur, var(--look-blur-sheet));
   --material-dialog: var(--business-modals-opacity, calc(var(--look-opacity-sheet) * 100%));
   --material-dialog-blur: var(--business-modals-blur, var(--look-blur-sheet));
+  /* The Action Center's own glass (owner, 2026-12-06): solid until the business sets it. */
+  --material-actions: var(--business-actions-opacity, 100%);
+  --material-actions-blur: var(--business-actions-blur, 0px);
   /*
    * Cards and text fields as the business sets them (`@core/surfaces`), else the look's: a card's
    * border width and style; a field's fill, line color, which of its edges carry the line, and corners.
@@ -125,6 +128,8 @@
     --material-side-blur: 0px;
     --material-dialog: 100%;
     --material-dialog-blur: 0px;
+    --material-actions: 100%;
+    --material-actions-blur: 0px;
   }
 }
 
@@ -360,6 +365,8 @@
   --material-side-blur: 0px;
   --material-dialog: 100%;
   --material-dialog-blur: 0px;
+  --material-actions: 100%;
+  --material-actions-blur: 0px;
   /* Fields and cards keep a plain line all round. */
   --field-fill: var(--color-chosen);
   --field-line: var(--color-edge);
@@ -1151,13 +1158,20 @@ dialog[open].ui-menu-dropdown {
   }
 
   /* A sheet or dialog: the page color, frosted as the look says; in dark, the raised card grey (`--sheet-fill`). */
-  :is(.ui-sheet, .ui-dialog)[data-surface="actions"] {
+  :is(.ui-sheet, .ui-dialog, .ui-actions-sample)[data-surface="actions"] {
     --sheet-fill: var(--action-sheet);
   }
   .ui-sheet {
     background: color-mix(in oklab, var(--sheet-fill, var(--color-ground)) var(--material-sheet), transparent);
     backdrop-filter: blur(var(--material-sheet-blur));
     -webkit-backdrop-filter: blur(var(--material-sheet-blur));
+  }
+
+  /* The Action Center: its own glass, never the sheets'. */
+  :is(.ui-sheet, .ui-dialog, .ui-actions-sample)[data-surface="actions"] {
+    background: color-mix(in oklab, var(--sheet-fill) var(--material-actions), transparent);
+    backdrop-filter: blur(var(--material-actions-blur));
+    -webkit-backdrop-filter: blur(var(--material-actions-blur));
   }
 
   /* A dialog in the middle of a wider screen: its own glass (`brand.dialogGlass`). */
@@ -1501,7 +1515,7 @@ dialog[open].ui-menu-dropdown {
  * Light: near white even while the app is dark. The business's sheet glass still sets how clear it is.
  * High contrast keeps its own.
  */
-:root[data-actions-tint="dark"]:not([data-theme="contrast"]) :is(.ui-sheet, .ui-dialog)[data-surface="actions"] {
+:root[data-actions-tint="dark"]:not([data-theme="contrast"]) :is(.ui-sheet, .ui-dialog, .ui-actions-sample)[data-surface="actions"] {
   color-scheme: dark;
   --sheet-fill: color-mix(in oklab, var(--brand-primary) 8%, #161618);
   --color-ink: #ffffff;
@@ -1519,7 +1533,7 @@ dialog[open].ui-menu-dropdown {
   --danger-ink: #ffb3b0;
   color: var(--color-ink);
 }
-:root[data-actions-tint="light"][data-theme="dark"] :is(.ui-sheet, .ui-dialog)[data-surface="actions"] {
+:root[data-actions-tint="light"][data-theme="dark"] :is(.ui-sheet, .ui-dialog, .ui-actions-sample)[data-surface="actions"] {
   color-scheme: light;
   --sheet-fill: color-mix(in oklab, var(--brand-primary) 2%, #ffffff);
   --color-ink: #1c1c1e;
@@ -1536,6 +1550,19 @@ dialog[open].ui-menu-dropdown {
   --danger-fill: #fee4e2;
   --danger-ink: #b42318;
   color: var(--color-ink);
+}
+
+/*
+ * The Action Center floating (`brand.actionsShape`): set in from the sides and lifted off the bottom,
+ * past the home indicator, every corner round; the room it kept for the home indicator is not needed.
+ */
+:root[data-actions-shape="floating"] .ui-sheet[data-surface="actions"] {
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+  max-height: calc(90dvh - env(safe-area-inset-bottom, 0px));
+  border-radius: 28px;
+  --actions-end: 0px;
 }
 
 /* A tool's circle in the Action Center: tinted, deeper and a little smaller while pressed. */
