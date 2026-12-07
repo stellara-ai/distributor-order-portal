@@ -43,7 +43,7 @@ Build in this order. Each group ends with something that can be shown.
 
 Spec: `payments-spec.md`. Each task ships on its own, in this order. Migrations are pushed only on the owner's "push it", the site uploaded only on "ship it".
 
-**Status 2026-12-07:** P.1 to P.4 are on staging and checked there (a statement sent to a test inbox and a check recorded against it). P.5 and P.6 are built and committed with their checks passing (type check, lint, 1,443 tests, `supabase/tests/payments.sql` with the three new migrations in a rolled-back transaction); their migrations (`20261207150000` to `20261207170000`) wait for the owner's "push it", the `payments` and `statements` functions for a yes to deploy, and the site for "ship it". Left for later: the client page's own switches for receipts and balances (agents can set them), and a notice to office people when a payment is recorded.
+**Status 2026-12-07:** P.1 to P.4 are on staging and checked there (a statement sent to a test inbox and a check recorded against it). P.5 and P.6 are built with their checks passing (type check, lint, 1,443 tests); their migrations (`20261207150000` to `20261207170000`) were pushed to staging on the owner's "push it" and `payments` and `statements` deployed on the owner's yes (2026-12-07), and `supabase/tests/payments.sql` passes there. The site waits for "ship it"; staging's opening balance is not set yet, so it sends no statement until it is. Left for later: the client page's own switches for receipts and balances (agents can set them), and a notice to office people when a payment is recorded.
 
 | # | Task | Check |
 |---|---|---|
