@@ -24,6 +24,7 @@ import { useLineCredits } from './useLineCredits'
 import { useLineEditing } from './useLineEditing'
 import { useOffice } from './useOffice'
 import { useOrderFinder } from './useOrderFinder'
+import { provideMoneyLinks } from './moneyLinks'
 import { queryOf } from '@core/orderSearch'
 import FilteredStrip from '../components/FilteredStrip.vue'
 
@@ -39,6 +40,8 @@ const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const office = useOffice()
+// The history's payments and credit memos open, for whoever keeps payments.
+provideMoneyLinks(() => office.may.value.pay)
 const desk = useDesk()
 
 /** The view of All orders this order was opened from: back, and the next order, keep it. */

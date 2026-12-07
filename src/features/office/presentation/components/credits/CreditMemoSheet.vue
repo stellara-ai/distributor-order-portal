@@ -2,7 +2,7 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { type CreditableInvoice, creditLeft, type CreditLineInput, type CreditProblem, planCreditMemo } from '@core/creditMemos'
+import { type CreditableInvoice, creditLeft, type CreditLineInput, type CreditMemo, type CreditProblem, planCreditMemo } from '@core/creditMemos'
 import { parseMoney, parseQuantity } from '@core/money'
 
 import AsyncButton from '@/shared/AsyncButton.vue'
@@ -14,7 +14,8 @@ import CreditLineRow, { type CreditDraft } from './CreditLineRow.vue'
  * A credit memo on a delivered invoice: tick the lines, say why (short, damaged, refused, or the
  * price), how many and, for a price, the right one. Each line shows its credit as the server will
  * figure it, then the total, and what becomes the customer's credit when the invoice owes less than
- * that. The invoice itself never changes.
+ * that. The invoice itself never changes. Above, the memos in force, each with Void; the one the
+ * history opened looks chosen.
  */
 const props = defineProps<{
   invoice: CreditableInvoice | undefined
@@ -25,8 +26,10 @@ const props = defineProps<{
   about?: string
   /** What the invoice owes now; credit beyond it is the customer's. */
   owedCents: number
+  /** The memo the history opened. */
+  chosen?: string
 }>()
-const emit = defineEmits<{ issue: [asked: { lines: CreditLineInput[]; memo: string }] }>()
+const emit = defineEmits<{ issue: [asked: { lines: CreditLineInput[]; memo: string }]; void: [memo: CreditMemo] }>()
 const { t } = useI18n()
 const format = useFormat()
 const sheet = useTemplateRef('sheet')
@@ -62,6 +65,7 @@ function asked(itemId: string, draft: CreditDraft): CreditLineInput | 'unreadabl
 }
 
 const lines = computed(() => props.invoice?.lines ?? [])
+const inForce = computed(() => (props.invoice?.memos ?? []).filter((item) => item.status === 'issued'))
 /** Each ticked line's credit, or why it has none. */
 const checked = computed(() =>
   Object.fromEntries(
@@ -102,6 +106,27 @@ const shownError = computed(() => (tried.value && Object.keys(drafts.value).leng
     <form class="px-4 pt-1 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5" novalidate @submit.prevent="issue">
       <p v-if="about" class="text-muted [overflow-wrap:anywhere]">{{ about }}</p>
       <p class="mt-1 text-sm text-muted">{{ t('office.credit.lead') }}</p>
+
+      <template v-if="inForce.length > 0">
+        <p class="quiet-label mt-3">{{ t('office.credit.heading') }}</p>
+        <ul class="mt-1 divide-y divide-line">
+          <li v-for="item in inForce" :key="item.id" class="flex min-h-12 items-center gap-2 px-1" :class="item.id === chosen ? 'ui-chosen' : ''">
+            <span class="tabular min-w-0 flex-1">
+              <span class="font-semibold">{{ item.number }}</span>{{ t('order.summary.separator') }}{{ format.money(-item.totalCents) }}{{ t('order.summary.separator') }}{{ format.dayOfMonth(item.issuedAt.slice(0, 10)) }}
+            </span>
+            <button
+              type="button"
+              data-vaul-no-drag
+              class="pressable min-h-11 shrink-0 rounded-lg px-2 font-semibold text-problem active:bg-tap"
+              :aria-label="t('office.credit.voidNumber', { number: item.number })"
+              @click="emit('void', item)"
+            >
+              {{ t('office.credit.void') }}
+            </button>
+          </li>
+        </ul>
+        <p class="quiet-label mt-4">{{ t('office.credit.another') }}</p>
+      </template>
 
       <p v-if="loading" class="py-3 text-muted">{{ t('common.loading') }}</p>
       <p v-else-if="invoice && !invoice.creditable" class="py-3 font-semibold">{{ t('office.credit.notDelivered') }}</p>

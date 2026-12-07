@@ -13,7 +13,7 @@ Whoever may change the business's settings (`settings.manage`). By default, **Ad
 - **What customers see** (a location may differ):
   - **Customers see the office's changes**: their order history shows what the office changed. Yes until changed.
   - **Tell everyone at a location**: everyone at a location hears of each of its orders, not only the person who placed it. No until changed.
-  - **Balances**: each location's people see what it owes and how much is overdue at the top of **Your orders**, and each invoice shows **Paid**, **Due** with its date, or **Overdue since** its date, with what is still owed when part was paid. Only their own location's, never another location's or client's, and never a payment's check number. No until changed. A client may differ (its own setting `customersSee`, set by an agent for now).
+  - **Balances**: each location's people see what it owes and how much is overdue at the top of **Your orders**, and each invoice shows **Paid**, **Due** with its date, or **Overdue since** its date, with what is still owed when part was paid; their order history shows each payment and any taken off. Only their own location's, never another location's or client's, and never a payment's check number. No until changed. A client may differ (its own setting `customersSee`, set by an agent for now).
   - **Notifications customers may get**: order confirmed, changed by the office, delivery day changed, delivered, answer to a cancel, corrected invoice. Each is allowed until turned off. Each person still picks their own among those allowed.
 - **Signing** (see [sign-invoice.md](sign-invoice.md) for what each answer does):
   - **Customers sign on their own device**, on their own phone or computer. Yes until changed. A client may differ.

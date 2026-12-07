@@ -45,6 +45,7 @@ import { useOrderFinder } from './useOrderFinder'
 import { useSavedViews } from './useSavedViews'
 import { useViewActions } from './useViewActions'
 import { useExporting } from './useExporting'
+import { provideMoneyLinks } from './moneyLinks'
 
 /**
  * The desk: the order table beside the open order. Opens sorted by the order of
@@ -55,6 +56,8 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const office = useOffice()
+// The history's payments and credit memos open, for whoever keeps payments.
+provideMoneyLinks(() => office.may.value.pay)
 
 // The desk opens on Ready, to clear the easy orders in one go; but when an order is
 // late it opens on Needs a look, where late orders come first. A view the office

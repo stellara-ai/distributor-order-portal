@@ -20,6 +20,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 
 ## What follows
 
+- The order's history shows the memo (who issued it, its lines and note) and, later, its void with why; the customer's history shows them too, without who.
 - The invoice's balance, the customer's balance and the next statement show the memo. A statement lists it as its own row under the invoice, its amount taken off; in the spreadsheet it is a row typed "Credit memo".
 - Two minutes later, the customer's billing contacts who get receipts are emailed the memo with its lines (when the customer gets receipts). Voided within those two minutes, nothing is sent; voided later, a short notice follows.
 - The audit log records it.
@@ -32,7 +33,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 2. On a phone, tap **Actions**, then **Credit**. On a wider screen, tap **Credit memo** under **Payment**.
 3. Tick each line to credit. Choose **Short**, **Damaged**, **Refused** or **Price**, and change the quantity if it was not all of it. For **Price**, type the right price.
 4. Add a note if you like, then tap **Credit** with the total.
-5. The memo shows under **Payment**, with **Void** beside it.
+5. The memo shows in the order's history, with its lines. To void it, open **Credit** again (or tap the memo in the history): the memos in force are listed at the top, each with **Void**.
 
 ### Español
 
@@ -40,7 +41,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 2. En un teléfono, toque **Acciones** y luego **Crédito**. En una pantalla más ancha, toque **Nota de crédito** debajo de **Pago**.
 3. Marque cada línea a acreditar. Elija **Faltó**, **Dañado**, **Rechazado** o **Precio**, y cambie la cantidad si no fue todo. Para **Precio**, escriba el precio correcto.
 4. Agregue una nota si desea y toque **Acreditar** con el total.
-5. La nota aparece debajo de **Pago**, con **Anular** al lado.
+5. La nota aparece en el historial del pedido, con sus líneas. Para anularla, abra **Crédito** de nuevo (o toque la nota en el historial): arriba están las notas vigentes, cada una con **Anular**.
 
 ## Tool for agents
 

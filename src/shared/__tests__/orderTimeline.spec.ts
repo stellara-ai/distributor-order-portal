@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { PastOrder } from '@core/order'
 
-import type { HistoryRecord, OrderSnapshot } from '../orderHistory'
+import { historyFrom, type HistoryRecord, historyRows, type OrderSnapshot } from '../orderHistory'
 import { deliveryProblems, orderTimeline, snapshotDetails } from '../orderTimeline'
 
 const line = { productId: 'milk', name: { en: 'Milk', es: 'Leche' }, unit: { en: 'Case', es: 'Caja' }, unitPrice: 100, quantity: 1000 }
@@ -227,5 +227,42 @@ describe("an order's invoice steps", () => {
       ['invoiceCorrecting', 1],
       ['invoiceRevised', 2],
     ])
+  })
+})
+
+describe("an order's money steps", () => {
+  const delivered: PastOrder = { ...order, status: 'delivered', confirmedAt: '2026-11-25T17:00:00Z' }
+  const rows = (money: [string, string, unknown][]) =>
+    historyFrom(historyRows.parse(money.map(([at, action, step]) => ({ at, action, by_name: 'Olga', by_office: true, after: null, invoice: null, money: step }))))
+  const paid = (amount: number, owedAfter: number) => ({ payment: 'p1', invoice: '63', amount_cents: amount, method: 'check', reference: '1234', received_on: '2026-12-01', owed_after_cents: owedAfter })
+
+  it('tells a partial payment, then one that pays it in full, each with its payment to open', () => {
+    const shown = orderTimeline(delivered, rows([
+      ['2026-12-01T10:00:00Z', 'payment_applied', paid(50000, 31600)],
+      ['2026-12-02T10:00:00Z', 'payment_applied', { ...paid(31600, 0), payment: 'p2' }],
+    ])).filter((entry) => entry.money)
+    expect(shown.map(({ action, by, money }) => [action, by, money && 'payment' in money ? money.payment : undefined])).toEqual([
+      ['paidPart', 'Olga', 'p1'],
+      ['paidInFull', 'Olga', 'p2'],
+    ])
+    expect(shown[0]?.money).toMatchObject({ amountCents: 50000, owedAfterCents: 31600, reference: '1234', receivedOn: '2026-12-01' })
+  })
+
+  it('tells a payment taken off, with why, and a credit memo issued and voided, each with its memo to open', () => {
+    const memo = { memo: 'm1', number: 'CM-1', invoice: '63', invoice_id: 'i63', amount_cents: 38400 }
+    const shown = orderTimeline(delivered, rows([
+      ['2026-12-03T10:00:00Z', 'payment_reversed', { ...paid(50000, 0), owed_after_cents: undefined, kind: 'bounced', reason: 'NSF' }],
+      ['2026-12-04T10:00:00Z', 'credit_memo_issued', { ...memo, note: 'Credito', lines: [{ description: 'APPLES', unit: 'CASE', quantity: 8000, reason: 'short', amount_cents: 38400 }] }],
+      ['2026-12-05T10:00:00Z', 'credit_memo_voided', { ...memo, reason: 'Wrong amount' }],
+    ])).filter((entry) => entry.money)
+    expect(shown.map(({ action }) => action)).toEqual(['paymentTakenOff', 'credited', 'creditVoided'])
+    expect(shown[0]?.money).toMatchObject({ kind: 'bounced', reason: 'NSF' })
+    expect(shown[1]?.money).toMatchObject({ memo: 'm1', invoiceId: 'i63', note: 'Credito', lines: [{ description: 'APPLES', quantity: 8000, amountCents: 38400 }] })
+    expect(shown[2]?.money).toMatchObject({ memo: 'm1', reason: 'Wrong amount' })
+  })
+
+  it('leaves out a money step it cannot read, and keeps the rest', () => {
+    const shown = rows([['2026-12-01T10:00:00Z', 'payment_applied', { payment: 'p1' }]])
+    expect(shown[0]?.money).toBeUndefined()
   })
 })

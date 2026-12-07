@@ -6,7 +6,7 @@ import type { RemovalReason } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
 import type { LineProblemKind, Outcome } from '@core/signing'
 
-import type { HistoryRecord, InvoiceRef, OrderSnapshot } from './orderHistory'
+import { type HistoryRecord, type InvoiceRef, isMemoStep, type MoneyStep, type OrderSnapshot } from './orderHistory'
 
 /** What happened to an order. Each is said the same way: when, who, what. */
 export type TimelineAction =
@@ -31,6 +31,11 @@ export type TimelineAction =
   | 'signedFor'
   | 'deliveredOnPaper'
   | 'delivered'
+  | 'paidPart'
+  | 'paidInFull'
+  | 'paymentTakenOff'
+  | 'credited'
+  | 'creditVoided'
 
 /** A product by its names, or a request by the words the chef wrote. */
 export type ChangedItem = LocalizedText | string
@@ -54,6 +59,8 @@ export interface TimelineEntry {
   action: TimelineAction
   /** The invoice the step is about, to open it from the history. */
   invoice?: InvoiceRef
+  /** The payment or credit memo a money step is about, to open it from the history. */
+  money?: MoneyStep
   /** What changed, for a change. */
   details?: ChangeDetail[]
 }
@@ -229,16 +236,32 @@ const invoiceSteps: Record<string, TimelineAction> = {
 }
 
 /**
- * Each invoice step names its invoice, so the history opens it: an issued invoice goes on the
+ * A money step: a payment put on the invoice (paid in full when it owed nothing after), a payment
+ * taken off it, a credit memo issued or voided.
+ */
+function moneyAction({ action, money }: HistoryRecord): TimelineAction | undefined {
+  if (!money) return undefined
+  if (isMemoStep(money)) return action === 'credit_memo_issued' ? 'credited' : action === 'credit_memo_voided' ? 'creditVoided' : undefined
+  if (action === 'payment_applied') return money.owedAfterCents === 0 ? 'paidInFull' : 'paidPart'
+  return action === 'payment_reversed' ? 'paymentTakenOff' : undefined
+}
+
+/**
+ * Each invoice step names its invoice, so the history opens it, and each money step its payment or memo: an issued invoice goes on the
  * "Invoiced" before it (Invoice is pressed, the number follows when the time to undo has passed);
  * a void, a revision opened, a reissue and a revision are steps of their own, with why.
  */
 export function withInvoices(entries: TimelineEntry[], records: readonly HistoryRecord[]): TimelineEntry[] {
   const all = entries.map((entry) => ({ ...entry }))
   for (const record of records) {
+    const by = record.byName ? { by: record.byName } : {}
+    const money = moneyAction(record)
+    if (money && record.money) {
+      all.push({ at: record.at, ...by, action: money, money: record.money })
+      continue
+    }
     const { invoice } = record
     if (!invoice) continue
-    const by = record.byName ? { by: record.byName } : {}
     if (record.action === 'issue_invoice') {
       const pressed = all.filter((entry) => entry.action === 'invoiced' && !entry.invoice && entry.at <= record.at).at(-1)
       if (pressed) pressed.invoice = invoice

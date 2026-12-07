@@ -11,6 +11,7 @@ import type { HistoryRecord, InvoiceRef } from './orderHistory'
 import { useFormat } from './format'
 import type { AppLocale } from './i18n'
 import { type ChangeDetail, type ChangedItem, orderTimeline, type TimelineEntry } from './orderTimeline'
+import MoneyStepDetail from './MoneyStepDetail.vue'
 import { removalReasonLabel } from './removalReason'
 
 /**
@@ -74,6 +75,11 @@ const marks: Record<TimelineEntry['action'], { icon: IconName; tone: string }> =
   signedFor: { icon: 'truck', tone: 'bg-well text-ink' },
   deliveredOnPaper: { icon: 'truck', tone: 'bg-well text-ink' },
   delivered: { icon: 'truck', tone: 'bg-well text-ink' },
+  paidPart: { icon: 'cash', tone: 'bg-ok-tint text-ok' },
+  paidInFull: { icon: 'cash', tone: 'bg-ok text-ground' },
+  paymentTakenOff: { icon: 'alert', tone: 'bg-problem-tint text-problem' },
+  credited: { icon: 'receipt-refund', tone: 'bg-by-office-tint text-by-office' },
+  creditVoided: { icon: 'close', tone: 'bg-problem-tint text-problem' },
 }
 
 function what({ action }: TimelineEntry): string {
@@ -99,6 +105,11 @@ function what({ action }: TimelineEntry): string {
     signedFor: t('order.timeline.signedFor'),
     deliveredOnPaper: t('order.timeline.deliveredOnPaper'),
     delivered: t('order.timeline.delivered'),
+    paidPart: t('order.timeline.paidPart'),
+    paidInFull: t('order.timeline.paidInFull'),
+    paymentTakenOff: t('order.timeline.paymentTakenOff'),
+    credited: t('order.timeline.credited'),
+    creditVoided: t('order.timeline.creditVoided'),
   }
   return said[action]
 }
@@ -165,6 +176,8 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
               <span v-if="entry.invoice.replaces" class="text-xs text-muted">{{ t('order.timeline.replaces', { number: entry.invoice.replaces }) }}</span>
               <span v-if="unopened === entry.invoice.id" class="text-xs font-semibold text-problem" role="alert">{{ t('order.timeline.invoiceUnopened') }}</span>
             </p>
+            <!-- A money step names its payment or memo, and opens it where the screen offers it. -->
+            <MoneyStepDetail v-if="entry.money" :step="entry.money" :voided="entry.action === 'creditVoided'" />
             <ul v-if="entry.details?.length" class="mt-1 space-y-0.5">
               <li v-for="(detail, at) in entry.details" :key="at" class="[overflow-wrap:anywhere]">{{ detailText(detail, entry.action) }}</li>
             </ul>

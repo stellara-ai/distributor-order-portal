@@ -23,6 +23,7 @@ import { useLinePhotos } from '../../data/queries'
 import { useHeldOrders } from './useHeldOrders'
 import { useOffice } from './useOffice'
 import { useOrderTools } from './useOrderTools'
+import { provideMoneyLinks } from './moneyLinks'
 
 /**
  * The phone: the orders to invoice, one at a time, in the same order of work as the desk table;
@@ -32,6 +33,8 @@ import { useOrderTools } from './useOrderTools'
  */
 const { t, locale } = useI18n()
 const office = useOffice()
+// The history's payments and credit memos open, for whoever keeps payments.
+provideMoneyLinks(() => office.may.value.pay)
 const readyCount = computed(() => filterOrders(office.all.value, 'ready', office.today.value).length)
 /** All orders opens on those ready to invoice when there are some, where Invoice all is. */
 const allOrders = computed(() => ({ name: 'office-all', query: readyCount.value > 0 ? { view: 'ready' } : {} }))

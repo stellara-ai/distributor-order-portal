@@ -149,7 +149,43 @@
       "invoiceVersion": "Invoice {number}, version {revision}",
       "replaces": "Replaces {number}",
       "invoiceUnopened": "Couldn't open it. Try again.",
-      "signedFor": "Signed"
+      "signedFor": "Signed",
+      "paidPart": "Payment",
+      "paidInFull": "Paid in full",
+      "paymentTakenOff": "Payment taken off",
+      "credited": "Credit memo",
+      "creditVoided": "Credit memo voided",
+      "paymentOf": "{amount} · {method}",
+      "methodNumbered": "{method} {reference}",
+      "stillOwed": "{amount} still owed",
+      "memoOf": "{number} · {amount}",
+      "memoLine": "{quantity} × {unit}, {name} ({reason})",
+      "memoLineNoUnit": "{quantity} × {name} ({reason})",
+      "noteSaid": "Note: {note}",
+      "onInvoice": "Invoice {number}",
+      "takenOff": {
+        "bounced": "Bounced",
+        "mistake": "Recorded by mistake",
+        "moved": "Moved to another invoice",
+        "void": "Invoice voided",
+        "revision": "Invoice revised",
+        "credit_memo": "Returned to credit"
+      },
+      "methods": {
+        "check": "Check",
+        "bank_transfer": "Bank transfer",
+        "zelle": "Zelle",
+        "cash": "Cash",
+        "card": "Card",
+        "other": "Other",
+        "opening_balance": "Opening balance"
+      },
+      "creditReasons": {
+        "short": "Short",
+        "damaged": "Damaged",
+        "refused": "Refused",
+        "price": "Price"
+      }
     },
     "back": "Back",
     "close": "Close",
@@ -901,7 +937,8 @@
       "lineCreditedPrice": "{amount} credited · {number}",
       "memoLine": "{quantity} × {unit}, {name} ({reason})",
       "memoLineNoUnit": "{quantity} × {name} ({reason})",
-      "noteSaid": "Note: {note}"
+      "noteSaid": "Note: {note}",
+      "another": "Credit more"
     }
   },
   "prototype": {

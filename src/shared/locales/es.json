@@ -149,7 +149,43 @@
       "invoiceVersion": "Factura {number}, versión {revision}",
       "replaces": "Reemplaza la {number}",
       "invoiceUnopened": "No se abrió. Inténtelo de nuevo.",
-      "signedFor": "Firmada"
+      "signedFor": "Firmada",
+      "paidPart": "Pago",
+      "paidInFull": "Pagada en su totalidad",
+      "paymentTakenOff": "Pago retirado",
+      "credited": "Nota de crédito",
+      "creditVoided": "Nota de crédito anulada",
+      "paymentOf": "{amount} · {method}",
+      "methodNumbered": "{method} {reference}",
+      "stillOwed": "Aún debe {amount}",
+      "memoOf": "{number} · {amount}",
+      "memoLine": "{quantity} × {unit}, {name} ({reason})",
+      "memoLineNoUnit": "{quantity} × {name} ({reason})",
+      "noteSaid": "Nota: {note}",
+      "onInvoice": "Factura {number}",
+      "takenOff": {
+        "bounced": "Rebotado",
+        "mistake": "Registrado por error",
+        "moved": "Pasado a otra factura",
+        "void": "Factura anulada",
+        "revision": "Factura revisada",
+        "credit_memo": "Devuelto como saldo a favor"
+      },
+      "methods": {
+        "check": "Cheque",
+        "bank_transfer": "Transferencia",
+        "zelle": "Zelle",
+        "cash": "Efectivo",
+        "card": "Tarjeta",
+        "other": "Otra",
+        "opening_balance": "Saldo inicial"
+      },
+      "creditReasons": {
+        "short": "Faltó",
+        "damaged": "Dañado",
+        "refused": "Rechazado",
+        "price": "Precio"
+      }
     },
     "back": "Atrás",
     "close": "Cerrar",
@@ -901,7 +937,8 @@
       "lineCreditedPrice": "{amount} acreditado · {number}",
       "memoLine": "{quantity} × {unit}, {name} ({reason})",
       "memoLineNoUnit": "{quantity} × {name} ({reason})",
-      "noteSaid": "Nota: {note}"
+      "noteSaid": "Nota: {note}",
+      "another": "Acreditar más"
     }
   },
   "prototype": {

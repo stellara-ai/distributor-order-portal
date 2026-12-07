@@ -19,6 +19,7 @@ Whoever keeps payments (`payments.manage`). By default, **Administrator** and **
 ## What follows
 
 - The invoices it paid show Unpaid or Partly paid again, and the client's balance rises.
+- Each order it paid shows **Payment taken off** in its history, with the kind and why, and the payment to open. A payment returned to credit by a voided or revised invoice, or by a credit memo, shows the same way.
 - If a receipt went for it, the same billing contacts get a short correction. Undone before its receipt went, nothing is sent.
 - The audit log records the reversal and its reason.
 

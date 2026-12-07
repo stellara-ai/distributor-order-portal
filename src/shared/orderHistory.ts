@@ -35,7 +35,80 @@ export interface HistoryRecord {
   before?: OrderSnapshot
   /** The invoice an invoice step is about: issued, voided, opened for revision, reissued or revised. */
   invoice?: InvoiceRef
+  /** What a money step is about: a payment put on the invoice or taken off it, a credit memo issued or voided. */
+  money?: MoneyStep
 }
+
+export const reversalKinds = ['bounced', 'mistake', 'moved', 'void', 'revision', 'credit_memo'] as const
+export type ReversalKind = (typeof reversalKinds)[number]
+
+const memoLine = z.object({ description: z.string(), unit: z.string(), quantity: z.number(), reason: z.enum(['short', 'damaged', 'refused', 'price']), amountCents: z.number() })
+export type MoneyMemoLine = z.infer<typeof memoLine>
+
+/** A payment step: its share of the payment on this invoice, and (put on) what the invoice owed after it. */
+export interface PaymentStep {
+  payment: string
+  invoice: string
+  amountCents: number
+  method: string
+  reference?: string
+  receivedOn: string
+  owedAfterCents?: number
+  /** Taken off: why. */
+  kind?: ReversalKind
+  reason?: string
+}
+/** A credit memo step: issued with its lines and note, or voided with why. */
+export interface MemoStep {
+  memo: string
+  number: string
+  invoice: string
+  invoiceId: string
+  amountCents: number
+  lines?: MoneyMemoLine[]
+  note?: string
+  reason?: string
+}
+export type MoneyStep = PaymentStep | MemoStep
+
+const paymentStep = z
+  .object({
+    payment: z.string(),
+    invoice: z.string(),
+    amount_cents: z.number(),
+    method: z.string(),
+    reference: z.string().optional(),
+    received_on: z.string(),
+    owed_after_cents: z.number().optional(),
+    kind: z.enum(reversalKinds).optional(),
+    reason: z.string().optional(),
+  })
+  .transform(({ amount_cents: amountCents, received_on: receivedOn, owed_after_cents: owedAfterCents, ...rest }): PaymentStep => ({
+    ...rest,
+    amountCents,
+    receivedOn,
+    ...(owedAfterCents === undefined ? {} : { owedAfterCents }),
+  }))
+const memoStep = z
+  .object({
+    memo: z.string(),
+    number: z.string(),
+    invoice: z.string(),
+    invoice_id: z.string(),
+    amount_cents: z.number(),
+    lines: z.array(z.object({ description: z.string(), unit: z.string(), quantity: z.number(), reason: memoLine.shape.reason, amount_cents: z.number() })).optional(),
+    note: z.string().optional(),
+    reason: z.string().optional(),
+  })
+  .transform(({ invoice_id: invoiceId, amount_cents: amountCents, lines, ...rest }): MemoStep => ({
+    ...rest,
+    invoiceId,
+    amountCents,
+    ...(lines ? { lines: lines.map(({ amount_cents, ...line }) => ({ ...line, amountCents: amount_cents })) } : {}),
+  }))
+const moneyStep = z.union([memoStep, paymentStep])
+
+export const isMemoStep = (step: MoneyStep): step is MemoStep => 'memo' in step
 
 /** An invoice as a history step names it, to open it. */
 export interface InvoiceRef {
@@ -58,11 +131,12 @@ export const historyRows = z.array(
     after: orderSnapshot.nullable().catch(null),
     before: orderSnapshot.nullable().optional().catch(null),
     invoice: invoiceRef.nullable().optional().catch(null),
+    money: moneyStep.nullable().optional().catch(null),
   }),
 )
 
 export function historyFrom(rows: z.infer<typeof historyRows>): HistoryRecord[] {
-  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after, before, invoice }) => ({
+  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after, before, invoice, money }) => ({
     at,
     action,
     byOffice,
@@ -70,5 +144,6 @@ export function historyFrom(rows: z.infer<typeof historyRows>): HistoryRecord[] 
     ...(after ? { after } : {}),
     ...(before ? { before } : {}),
     ...(invoice ? { invoice: { id: invoice.id, number: invoice.number, ...(invoice.revision ? { revision: invoice.revision } : {}), ...(invoice.replaces ? { replaces: invoice.replaces } : {}), ...(invoice.reason ? { reason: invoice.reason } : {}) } } : {}),
+    ...(money ? { money } : {}),
   }))
 }
