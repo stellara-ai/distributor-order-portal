@@ -3,40 +3,38 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
-import { parseMoney } from '@core/money'
-import { statementNumber } from '@core/statements'
 
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import BarTools, { type BarTool } from '@/shared/BarTools.vue'
-import { useFormat } from '@/shared/format'
 import PillTrack from '@/shared/PillTrack.vue'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 import { useRegion } from '@/shared/region'
+import { useDesk } from '@/shared/useDesk'
 import { useAgingQuery, useClientsQuery, useOfficeSessionQuery, usePaymentsQuery, useStatementsQuery } from '../../data/queries'
 import ClientPicker, { type PickableClient } from '../components/ClientPicker.vue'
 import RecordPaymentSheet from '../components/RecordPaymentSheet.vue'
 import AgingRows from '../components/statements/AgingRows.vue'
 import PaymentRows from '../components/statements/PaymentRows.vue'
-import PaymentsFindDrawer, { type FoundMoney } from '../components/statements/PaymentsFindDrawer.vue'
+import PaymentsFindDrawer from '../components/statements/PaymentsFindDrawer.vue'
 import StatementRows from '../components/statements/StatementRows.vue'
-import { stageOf, useStatementStage } from '../components/statements/statementWords'
 import OfficeLayout from './OfficeLayout.vue'
+import PaymentsDeskPane from './PaymentsDeskPane.vue'
 import { usePrepareStatement } from './usePrepareStatement'
+import { usePaymentsFind } from './usePaymentsFind'
 import { useRecordPayment } from './useRecordPayment'
 
 /**
  * Office → Payments (payments-spec.md, section 10): Owed (every client owing, overdue first),
  * Statements (drafts first, then the newest) and Payments (newest first), the view in the address.
  * Record payment leads, in its place; under Actions, Search (client, statement, invoice or check
- * number, amount) and Prepare statement. Both pick the client first.
+ * number, amount) and Prepare statement. Both pick the client first. On a desk, the row chosen opens
+ * beside the list (the first, until one is), as Orders does; Open goes to its page.
  */
 type View = 'owed' | 'statements' | 'payments'
 const views: View[] = ['owed', 'statements', 'payments']
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const format = useFormat()
-const stage = useStatementStage()
 
 const view = computed<View>({
   get: () => (views.includes(route.query.view as View) ? (route.query.view as View) : 'owed'),
@@ -66,48 +64,19 @@ const clientLink = (clientId: string) => ({ name: 'office-client', params: { cli
 const statementLink = (statementId: string) => ({ name: 'office-statement', params: { statementId } })
 const paymentLink = (paymentId: string) => ({ name: 'office-payment', params: { paymentId }, query: { from: 'payments' } })
 
+const desk = useDesk()
+/** A row's link: its page on a phone; on a desk, the same screen with it open beside the list. */
+const rowLink = (page: (id: string) => object) => (id: string) => (desk.value ? { name: 'office-payments', query: { view: view.value, open: id }, replace: true } : page(id))
+const firstRow = computed(() =>
+  view.value === 'owed' ? aging.data.value?.clients[0]?.clientId : view.value === 'statements' ? statements.data.value?.[0]?.id : payments.data.value?.[0]?.id,
+)
+/** On a desk, what shows beside the list: the row chosen, else the first. */
+const shown = computed(() => (desk.value ? (chosen.value ?? firstRow.value) : undefined))
+
 // Search: what the screen has read, and older payments by their exact check number.
 const findDrawer = useTemplateRef('findDrawer')
 const words = ref('')
-const typed = computed(() => words.value.trim().toLocaleLowerCase())
-const byReference = usePaymentsQuery(computed(() => (typed.value.length >= 2 ? { reference: words.value.trim(), limit: 20 } : undefined)))
-const typedCents = computed(() => {
-  try {
-    return parseMoney(typed.value.replace('$', ''))
-  } catch {
-    return undefined
-  }
-})
-const found = computed<FoundMoney[]>(() => {
-  const q = typed.value
-  if (!q) return []
-  const has = (text: string | undefined) => text?.toLocaleLowerCase().includes(q) ?? false
-  const sep = t('order.summary.separator')
-  const clients = (aging.data.value?.clients ?? [])
-    .filter((row) => has(row.clientName))
-    .map((row) => ({ key: `c-${row.clientId}`, title: row.clientName, detail: t('office.clientMoney.owes', { amount: format.money(row.owedCents) }), to: clientLink(row.clientId) }))
-  const sheets = (statements.data.value ?? [])
-    .filter((statement) => has(statementNumber(statement.number)) || has(String(statement.number)) || has(statement.clientName) || statement.totals.dueCents === typedCents.value)
-    .map((statement) => ({
-      key: `s-${statement.id}`,
-      title: `${statementNumber(statement.number)}${sep}${statement.clientName}`,
-      detail: stage.word(stageOf(statement)),
-      amount: format.money(statement.totals.dueCents),
-      to: statementLink(statement.id),
-    }))
-  const seen = new Set<string>()
-  const paid = [...(byReference.data.value ?? []), ...(payments.data.value ?? [])]
-    .filter((payment) => !seen.has(payment.id) && seen.add(payment.id))
-    .filter((payment) => has(payment.reference) || has(payment.clientName) || payment.amountCents === typedCents.value || payment.applications.some((each) => each.invoiceNumber === q))
-    .map((payment) => ({
-      key: `p-${payment.id}`,
-      title: payment.clientName,
-      detail: [payment.reference, format.dayOfMonth(payment.receivedOn)].filter(Boolean).join(sep),
-      amount: format.money(payment.amountCents),
-      to: paymentLink(payment.id),
-    }))
-  return [...clients, ...sheets, ...paid]
-})
+const { found, byReference } = usePaymentsFind(words, { aging, statements, payments }, { clientLink, statementLink, paymentLink })
 
 // Record payment and Prepare statement pick the client first.
 const clients = useClientsQuery()
@@ -158,7 +127,8 @@ function pick(key: string) {
     <template #actions>
       <BarTools :lead="lead" :tools="tools" :title="title" @use="pick" />
     </template>
-    <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
+    <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:grid desk:max-w-6xl desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:items-start desk:gap-6 desk:px-6 desk:pt-6">
+      <div class="min-w-0">
       <PillTrack :label="title" :count="3" :at="views.indexOf(view)" :slides="slides">
         <button v-for="each in views" :key="each" type="button" :class="[pillSegment, view === each ? pillActive : pillIdle]" :aria-pressed="view === each" @click="choose(each, $event)">
           {{ viewWord[each]() }}
@@ -167,23 +137,25 @@ function pick(key: string) {
       <AsyncRegion class="mt-4" :region="region" shape="cards" @retry="retry">
         <template v-if="view === 'owed'">
           <p v-if="aging.data.value?.clients.length === 0" class="py-10 text-center text-muted">{{ t('office.payments.noneOwed') }}</p>
-          <AgingRows v-else-if="aging.data.value" :report="aging.data.value" :link-of="clientLink" :chosen="chosen" />
+          <AgingRows v-else-if="aging.data.value" :report="aging.data.value" :link-of="rowLink(clientLink)" :chosen="shown ?? chosen" :follow="desk" />
         </template>
         <template v-else-if="view === 'statements'">
           <div v-if="statements.data.value?.length === 0" class="py-10 text-center">
             <p class="text-muted">{{ t('office.payments.noStatements') }}</p>
             <button type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="startPicking('prepare')">{{ t('office.statement.prepare') }}</button>
           </div>
-          <StatementRows v-else-if="statements.data.value" :statements="statements.data.value" :link-of="statementLink" :chosen="chosen" />
+          <StatementRows v-else-if="statements.data.value" :statements="statements.data.value" :link-of="rowLink(statementLink)" :chosen="shown ?? chosen" :follow="desk" />
         </template>
         <template v-else>
           <div v-if="payments.data.value?.length === 0" class="py-10 text-center">
             <p class="text-muted">{{ t('office.payments.noPayments') }}</p>
             <button type="button" class="pressable mt-3 min-h-11 rounded-lg px-4 font-semibold text-brand-text active:bg-tap" @click="startPicking('pay')">{{ t('office.payment.record') }}</button>
           </div>
-          <PaymentRows v-else-if="payments.data.value" :payments="payments.data.value" :link-of="paymentLink" :chosen="chosen" />
+          <PaymentRows v-else-if="payments.data.value" :payments="payments.data.value" :link-of="rowLink(paymentLink)" :chosen="shown ?? chosen" :follow="desk" />
         </template>
       </AsyncRegion>
+      </div>
+      <PaymentsDeskPane v-if="shown" :key="`${view}-${shown}`" :view="view" :id="shown" />
     </div>
     <PaymentsFindDrawer ref="findDrawer" v-model="words" :found="found" :searching="byReference.isFetching.value" />
     <ClientPicker

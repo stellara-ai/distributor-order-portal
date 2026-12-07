@@ -8,7 +8,7 @@ import type { PaymentRecord } from '../../../model/payments'
 import { useMethodWords } from '../methodWords'
 
 /** Payments as rows, newest first: what came, from whom, how and when; one reversed is struck through. */
-defineProps<{ payments: PaymentRecord[]; linkOf: (paymentId: string) => RouteLocationRaw; chosen?: string }>()
+defineProps<{ payments: PaymentRecord[]; linkOf: (paymentId: string) => RouteLocationRaw; chosen?: string; /** On a desk, a row moved to by the keys opens beside the list. */ follow?: boolean }>()
 const emit = defineEmits<{ open: [paymentId: string] }>()
 const { t } = useI18n()
 const format = useFormat()
@@ -17,7 +17,7 @@ const how = (payment: PaymentRecord) => [methodWord(payment.method), payment.ref
 </script>
 
 <template>
-  <ul v-list-keys class="ui-card divide-y divide-line overflow-hidden rounded-lg">
+  <ul v-list-keys="{ follow }" class="ui-card divide-y divide-line overflow-hidden rounded-lg">
     <li v-for="payment in payments" :key="payment.id" :class="payment.id === chosen ? 'ui-chosen' : ''">
       <RouterLink :to="linkOf(payment.id)" class="pressable flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap" @click="emit('open', payment.id)">
         <span class="min-w-0 flex-1">

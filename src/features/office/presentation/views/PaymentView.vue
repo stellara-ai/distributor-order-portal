@@ -10,8 +10,8 @@ import { useFormat } from '@/shared/format'
 import { useRegion } from '@/shared/region'
 import { useApplyCredit, useOwedInvoicesQuery, usePaymentsQuery, useReverseApplication, useReversePayment } from '../../data/queries'
 import type { ReverseKind } from '../../model/payments'
-import { useMethodWords } from '../components/methodWords'
 import MovePaymentSheet from '../components/MovePaymentSheet.vue'
+import PaymentBody from '../components/statements/PaymentBody.vue'
 import ReversePaymentSheet from '../components/ReversePaymentSheet.vue'
 import OfficeLayout from './OfficeLayout.vue'
 
@@ -25,7 +25,6 @@ const props = defineProps<{ paymentId: string }>()
 const { t } = useI18n()
 const route = useRoute()
 const format = useFormat()
-const methodWord = useMethodWords()
 
 const found = usePaymentsQuery(computed(() => ({ paymentId: props.paymentId })))
 const { region, retry } = useRegion(found)
@@ -43,7 +42,6 @@ const back = computed(() =>
         : { name: 'office-all' },
 )
 const live = computed(() => payment.value !== undefined && payment.value.reversed === undefined)
-const how = computed(() => (payment.value ? [methodWord(payment.value.method), payment.value.reference].filter(Boolean).join(' ') : ''))
 const about = computed(() => (payment.value ? `${format.money(payment.value.amountCents)}${t('order.summary.separator')}${payment.value.clientName}` : undefined))
 
 const reverseSheet = useTemplateRef('reverseSheet')
@@ -100,31 +98,7 @@ function problemOf(error: unknown): string {
     <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:px-6 desk:pt-6">
       <AsyncRegion :region="region" shape="detail" @retry="retry">
         <p v-if="!payment" class="py-10 text-center text-muted">{{ t('office.payment.notFound') }}</p>
-        <article v-else class="ui-card rounded-lg p-4 desk:p-5">
-          <p class="tabular text-3xl font-strong" :class="payment.reversed ? 'text-muted line-through' : ''">{{ format.money(payment.amountCents) }}</p>
-          <p class="mt-1 [overflow-wrap:anywhere]">{{ payment.clientName }}</p>
-          <p class="text-muted">{{ how }}{{ t('order.summary.separator') }}{{ format.dayOfMonth(payment.receivedOn) }}</p>
-          <p class="mt-1 text-sm text-muted">{{ t('office.payment.recordedBy', { name: payment.recordedBy ?? t('office.payment.someone'), at: format.dateTime(payment.recordedAt) }) }}</p>
-          <p v-if="payment.reversed" class="mt-3 rounded-lg bg-problem-tint px-3 py-2 font-semibold text-problem">
-            {{ t('office.payment.reversedOn', { at: format.dateTime(payment.reversed.at), reason: payment.reversed.reason }) }}
-          </p>
-
-          <p class="quiet-label mt-4">{{ t('office.payment.applied') }}</p>
-          <p v-if="payment.applications.length === 0" class="py-2 text-muted">{{ t('office.payment.noneApplied') }}</p>
-          <ul v-else class="mt-1">
-            <li v-for="application in payment.applications" :key="application.id" class="flex min-h-12 items-center gap-3 border-b border-line py-1 last:border-b-0">
-              <span class="min-w-0 flex-1 font-semibold">{{ t('office.invoiceShort', { number: application.invoiceNumber }) }}</span>
-              <span class="tabular" :class="application.appliedCents === 0 ? 'text-muted line-through' : ''">{{ format.money(application.amountCents) }}</span>
-              <button v-if="live && application.appliedCents > 0" type="button" class="pressable min-h-11 rounded-lg px-3 font-semibold text-brand-text active:bg-tap" @click="startMove(application)">
-                {{ t('office.payment.move') }}
-              </button>
-            </li>
-          </ul>
-          <p v-if="live && payment.creditCents > 0" class="mt-3 font-semibold">{{ t('office.payment.creditLeft', { amount: format.money(payment.creditCents) }) }}</p>
-          <button v-if="live" type="button" class="pressable mt-4 min-h-11 w-full rounded-lg font-semibold text-problem active:bg-problem-tint" @click="reverseSheet?.open()">
-            {{ t('office.payment.reverse') }}
-          </button>
-        </article>
+        <PaymentBody v-else :payment="payment" :actions="live" @move="startMove" @reverse="reverseSheet?.open()" />
       </AsyncRegion>
     </div>
     <ReversePaymentSheet ref="reverseSheet" :about="about" :busy="reversing.isPending.value" :error="reverseFailed" @reverse="reverseIt" />

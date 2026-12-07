@@ -788,6 +788,7 @@
       "noPayments": "Aún no hay pagos.",
       "search": "Buscar pagos",
       "searchHint": "Cliente, cheque, factura o monto",
+      "open": "Abrir",
       "findClient": "Buscar un cliente"
     }
   },

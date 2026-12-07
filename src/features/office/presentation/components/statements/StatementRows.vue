@@ -14,7 +14,7 @@ import { stageOf, useStatementStage } from './statementWords'
  * (and location, when it is one location's), the day it is as of and how many invoices, what it asks
  * for and where it stands. The row last opened looks chosen.
  */
-defineProps<{ statements: StatementRecord[]; linkOf: (id: string) => RouteLocationRaw; chosen?: string; /** On a client's page the client goes without saying. */ oneClient?: boolean }>()
+defineProps<{ statements: StatementRecord[]; linkOf: (id: string) => RouteLocationRaw; chosen?: string; /** On a desk, a row moved to by the keys opens beside the list. */ follow?: boolean; /** On a client's page the client goes without saying. */ oneClient?: boolean }>()
 const emit = defineEmits<{ open: [id: string] }>()
 const { t } = useI18n()
 const format = useFormat()
@@ -22,7 +22,7 @@ const stage = useStatementStage()
 </script>
 
 <template>
-  <ul v-list-keys class="ui-card divide-y divide-line overflow-hidden rounded-lg">
+  <ul v-list-keys="{ follow }" class="ui-card divide-y divide-line overflow-hidden rounded-lg">
     <li v-for="statement in statements" :key="statement.id" :class="statement.id === chosen ? 'ui-chosen' : ''">
       <RouterLink :to="linkOf(statement.id)" class="pressable flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left hover:bg-well active:bg-tap" @click="emit('open', statement.id)">
         <span class="min-w-0 flex-1">

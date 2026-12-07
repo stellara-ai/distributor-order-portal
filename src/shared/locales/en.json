@@ -788,6 +788,7 @@
       "noPayments": "No payments yet.",
       "search": "Search payments",
       "searchHint": "Client, check, invoice or amount",
+      "open": "Open",
       "findClient": "Find a client"
     }
   },
