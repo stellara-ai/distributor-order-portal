@@ -1,7 +1,7 @@
 import { onScopeDispose } from 'vue'
 
 /** Text the person types into. Radios, boxes and buttons raise no keyboard. */
-const TYPED = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]), textarea, [contenteditable=""], [contenteditable="true"]'
+export const TYPED = 'input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=range]), textarea, [contenteditable=""], [contenteditable="true"]'
 
 /** Room kept between the field and the edge of what is visible, so its label and a line around it show too. */
 const MARGIN = 12

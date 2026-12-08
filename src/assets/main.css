@@ -1691,11 +1691,13 @@ dialog[open].ui-menu-dropdown {
 }
 
 /*
- * Raised above the keyboard, a sheet reaches on down behind it, solid, as a phone's own sheets do:
- * the page never shows through the bar above the keys (owner, 2026-12-07); otherwise it is below
- * the screen. Outside any layer, to win over Vaul's own reach, which is see-through.
+ * A sheet being typed in (`data-raised`) is longer by a screen's height, below the screen: when the
+ * keyboard lifts it, that length is behind the keyboard, in the sheet's own glass, tint and blur
+ * (owner, 2026-12-07). What shows above the keyboard does not change. Outside any layer, to win over
+ * the sheet's placement utilities.
  */
-.ui-sheet.ui-sheet[data-vaul-drawer]::after {
-  height: 100lvh;
-  background: var(--sheet-fill, var(--color-ground));
+.ui-sheet[data-raised] {
+  bottom: -100lvh;
+  padding-bottom: 100lvh;
+  max-height: calc(90dvh + 100lvh);
 }
