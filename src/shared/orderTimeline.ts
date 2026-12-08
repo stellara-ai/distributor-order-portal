@@ -1,4 +1,5 @@
 import { orderDifferences } from '@core/chefChanges'
+import { eventOfStep, type OrderEvent } from '@core/events'
 import type { DeliveryTime } from '@core/delivery'
 import type { Thousandths } from '@core/money'
 import type { LocalizedText, PastOrder } from '@core/order'
@@ -50,6 +51,41 @@ export type ChangeDetail =
   | { kind: 'note' }
   | { kind: 'reason'; text: string }
   | { kind: 'price'; item: ChangedItem; from: number | null; to: number | null }
+
+/** The event of the order each step of the timeline belongs to, as Notifications and events names it. */
+export const eventOfAction: Record<TimelineAction, OrderEvent> = {
+  ordered: 'ordered',
+  changed: 'changed',
+  productsChanged: 'products_changed',
+  dayChanged: 'day_changed',
+  cancelAsked: 'cancel_asked',
+  cancelDeclined: 'kept',
+  canceled: 'canceled',
+  canceledByBusiness: 'canceled_by_business',
+  invoiced: 'invoiced',
+  invoiceUndone: 'invoice_undone',
+  invoiceVoided: 'invoice_corrected',
+  invoiceCorrecting: 'invoice_corrected',
+  invoiceReissued: 'invoice_corrected',
+  invoiceRevised: 'invoice_corrected',
+  signedEarly: 'delivered',
+  signed: 'delivered',
+  signedWithProblems: 'delivered',
+  signedNotChecked: 'delivered',
+  signedFor: 'delivered',
+  deliveredOnPaper: 'delivered',
+  delivered: 'delivered',
+  paidPart: 'payment',
+  paidInFull: 'payment',
+  paymentTakenOff: 'payment_taken_off',
+  credited: 'credit',
+  creditVoided: 'credit',
+}
+
+/** The events whose steps the reader's business tucks away: the office's, under Show all steps. */
+export function tuckedEvents(records: readonly HistoryRecord[]): Set<OrderEvent> {
+  return new Set(records.filter((record) => record.tucked).flatMap((record) => eventOfStep(record.action) ?? []))
+}
 
 export interface TimelineEntry {
   /** ISO timestamp. */

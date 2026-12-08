@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
 import { useBusinessBrand } from '@/shared/barMark'
+import { provideBusinessName } from '@/shared/businessName'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
@@ -54,6 +55,7 @@ const router = useRouter()
 const online = useConnection()
 const order = useOrder()
 const mark = useBusinessBrand(() => order.session.data.value?.brand)
+provideBusinessName(() => order.session.data.value?.brand?.name)
 usePageTitle(() => props.title)
 
 const send = useSendState(order)

@@ -10,7 +10,8 @@ import { useInvoiceOpener } from './invoiceOpener'
 import type { HistoryRecord, InvoiceRef } from './orderHistory'
 import { useFormat } from './format'
 import type { AppLocale } from './i18n'
-import { type ChangeDetail, type ChangedItem, orderTimeline, type TimelineEntry } from './orderTimeline'
+import { useBusinessName } from './businessName'
+import { type ChangeDetail, type ChangedItem, eventOfAction, orderTimeline, type TimelineEntry, tuckedEvents } from './orderTimeline'
 import MoneyStepDetail from './MoneyStepDetail.vue'
 import { removalReasonLabel } from './removalReason'
 
@@ -39,10 +40,21 @@ const invoiceName = (invoice: InvoiceRef) =>
   invoice.revision && invoice.revision > 1 ? t('order.timeline.invoiceVersion', { number: invoice.number, revision: invoice.revision }) : t('order.timeline.invoiceNumber', { number: invoice.number })
 const format = useFormat()
 const { shortText } = useDeliveryTime()
+/** Steps of the events the business turned off on the order page: the office's, kept under Show all steps. */
+const allSteps = ref(false)
+const entries = computed(() => orderTimeline(props.order, props.records))
+const tuckedOff = computed(() => tuckedEvents(props.records ?? []))
+const isTucked = (entry: TimelineEntry) => tuckedOff.value.has(eventOfAction[entry.action])
+const tucked = computed(() => entries.value.filter(isTucked).length)
+const shown = computed(() => (allSteps.value ? entries.value : entries.value.filter((entry) => !isTucked(entry))))
+/** Who did a step: the person, else the business's name where the reader is a customer, else the office. */
+const businessName = useBusinessName()
+const byWhom = (entry: TimelineEntry) => entry.by ?? businessName.value ?? t('order.timeline.office')
+
 /** The entries under the day each happened, in the device's own calendar. */
 const days = computed(() => {
   const grouped: { day: string; entries: (TimelineEntry & { time: string })[] }[] = []
-  for (const entry of orderTimeline(props.order, props.records)) {
+  for (const entry of shown.value) {
     const { date, time } = format.dateAndTime(entry.at)
     const last = grouped.at(-1)
     if (last?.day === date) last.entries.push({ ...entry, time })
@@ -161,7 +173,7 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
               <span class="font-semibold [overflow-wrap:anywhere]">{{ what(entry) }}</span>
               <time :datetime="entry.at" class="tabular shrink-0 text-xs whitespace-nowrap text-muted">{{ entry.time }}</time>
             </p>
-            <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ entry.by ?? t('order.timeline.office') }}</p>
+            <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ byWhom(entry) }}</p>
             <!-- An invoice step names its invoice, and opens it where the app keeps invoices. -->
             <p v-if="entry.invoice" class="flex flex-wrap items-center gap-x-2">
               <button
@@ -185,5 +197,9 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
         </li>
       </ol>
     </div>
+    <button v-if="tucked > 0" type="button" class="pressable -mx-1 mt-2 inline-flex min-h-11 items-center gap-1 rounded-lg px-1 font-semibold text-secondary-text active:bg-tap" :aria-expanded="allSteps" @click="allSteps = !allSteps">
+      {{ allSteps ? t('events.showFewer') : t('events.showAll', { n: tucked }) }}
+      <AppIcon name="chevron-down" :size="16" class="transition-transform duration-150 motion-reduce:transition-none" :class="{ 'rotate-180': allSteps }" />
+    </button>
   </section>
 </template>

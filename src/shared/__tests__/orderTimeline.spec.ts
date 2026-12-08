@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import type { PastOrder } from '@core/order'
 
 import { historyFrom, type HistoryRecord, historyRows, type OrderSnapshot } from '../orderHistory'
-import { deliveryProblems, orderTimeline, snapshotDetails } from '../orderTimeline'
+import { deliveryProblems, eventOfAction, orderTimeline, snapshotDetails, tuckedEvents } from '../orderTimeline'
 
 const line = { productId: 'milk', name: { en: 'Milk', es: 'Leche' }, unit: { en: 'Case', es: 'Caja' }, unitPrice: 100, quantity: 1000 }
 const order: PastOrder = {
@@ -264,5 +264,33 @@ describe("an order's money steps", () => {
   it('leaves out a money step it cannot read, and keeps the rest', () => {
     const shown = rows([['2026-12-01T10:00:00Z', 'payment_applied', { payment: 'p1' }]])
     expect(shown[0]?.money).toBeUndefined()
+  })
+})
+
+describe('steps the business tucks away', () => {
+  it('names the events whose steps are tucked, from the office’s records', () => {
+    const records = [
+      { at: '2026-12-01T10:00:00Z', action: 'submit_order', byOffice: false },
+      { at: '2026-12-01T11:00:00Z', action: 'edit_line', byOffice: true, tucked: true },
+      { at: '2026-12-01T12:00:00Z', action: 'payment_applied', byOffice: true, tucked: true },
+    ]
+    expect([...tuckedEvents(records)]).toEqual(['products_changed', 'payment'])
+  })
+
+  it('gives every step of the timeline its event, so a tucked event hides each of its steps', () => {
+    expect(eventOfAction.signedWithProblems).toBe('delivered')
+    expect(eventOfAction.invoiceRevised).toBe('invoice_corrected')
+    expect(eventOfAction.cancelDeclined).toBe('kept')
+  })
+})
+
+describe('reading the history', () => {
+  it('keeps a tucked step tucked, and leaves others as they were', () => {
+    const [tucked, plain] = historyFrom(historyRows.parse([
+      { at: '2026-12-01T10:00:00Z', action: 'edit_line', by_name: 'Ana', by_office: true, after: null, tucked: true },
+      { at: '2026-12-01T11:00:00Z', action: 'submit_order', by_name: null, by_office: false, after: null },
+    ]))
+    expect(tucked?.tucked).toBe(true)
+    expect(plain).not.toHaveProperty('tucked')
   })
 })

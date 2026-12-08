@@ -37,6 +37,8 @@ export interface HistoryRecord {
   invoice?: InvoiceRef
   /** What a money step is about: a payment put on the invoice or taken off it, a credit memo issued or voided. */
   money?: MoneyStep
+  /** The office's own step its business turned off on the order page: kept under Show all steps. */
+  tucked?: boolean
 }
 
 export const reversalKinds = ['bounced', 'mistake', 'moved', 'void', 'revision', 'credit_memo'] as const
@@ -132,11 +134,12 @@ export const historyRows = z.array(
     before: orderSnapshot.nullable().optional().catch(null),
     invoice: invoiceRef.nullable().optional().catch(null),
     money: moneyStep.nullable().optional().catch(null),
+    tucked: z.boolean().optional().catch(false),
   }),
 )
 
 export function historyFrom(rows: z.infer<typeof historyRows>): HistoryRecord[] {
-  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after, before, invoice, money }) => ({
+  return rows.map(({ at, action, by_name: byName, by_office: byOffice, after, before, invoice, money, tucked }) => ({
     at,
     action,
     byOffice,
@@ -145,5 +148,6 @@ export function historyFrom(rows: z.infer<typeof historyRows>): HistoryRecord[] 
     ...(before ? { before } : {}),
     ...(invoice ? { invoice: { id: invoice.id, number: invoice.number, ...(invoice.revision ? { revision: invoice.revision } : {}), ...(invoice.replaces ? { replaces: invoice.replaces } : {}), ...(invoice.reason ? { reason: invoice.reason } : {}) } } : {}),
     ...(money ? { money } : {}),
+    ...(tucked ? { tucked } : {}),
   }))
 }
