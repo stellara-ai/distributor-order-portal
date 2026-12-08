@@ -203,6 +203,20 @@ export const emailWords: Record<Language, { open: string; why: string }> = {
   es: { open: 'Abrir el pedido', why: 'Cambie qué avisos recibe en los ajustes de la app.' },
 }
 
+/**
+ * The words around an email to someone with no account (a billing contact, a location's address, a
+ * signer by email): they have no settings to change, so they are told to ask the business (owner,
+ * 2026-12-08).
+ */
+export function emailWordsFor(language: Language, withoutAccount?: { business: string }): { open: string; why: string } {
+  if (!withoutAccount) return emailWords[language]
+  const why =
+    language === 'es'
+      ? `Para dejar de recibir estos correos, responda o contacte a ${withoutAccount.business}.`
+      : `To stop these emails, reply or contact ${withoutAccount.business}.`
+  return { ...emailWords[language], why }
+}
+
 /** A delivery day as a reader says it: "Fri, Nov 28", "vie, 28 nov". */
 export function sayDate(date: string, language: Language): string {
   const day = new Date(`${date}T12:00:00Z`)

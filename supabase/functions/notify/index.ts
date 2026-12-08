@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { businessEmailSenders, loadAppHost } from '../_shared/adapters/messagingStore.ts'
 import { createNotifyStore, signedCopyLink } from '../_shared/adapters/notifyStore.ts'
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
-import { emailWords } from '../_shared/core/notificationWords.ts'
+import { emailWordsFor } from '../_shared/core/notificationWords.ts'
 import { projectKey } from '../_shared/server.ts'
 import { runNotifyWorker, UndeliverableError } from '../_shared/use-cases/notifyWorker.ts'
 import { pushToPerson } from '../_shared/use-cases/pushDevices.ts'
@@ -33,15 +33,28 @@ Deno.serve(async (request) => {
             await pushToPerson(createPushTools(asServer, { publicKey, privateKey }, host ? `https://${host}` : url), membershipId, payload)
           }
         : undefined
+    // Each business's name, read once per run: the footer of an email to someone with no account names it.
+    const names = new Map<string, Promise<string>>()
+    const nameOf = (businessId: string) => {
+      if (!names.has(businessId)) {
+        names.set(businessId, (async () => {
+          const { data, error: failed } = await asServer.from('businesses').select('name').eq('id', businessId).single()
+          if (failed || typeof data?.name !== 'string') throw new Error(`Reading the business's name failed: ${failed?.code ?? 'none'}`)
+          return data.name
+        })())
+      }
+      return names.get(businessId) as Promise<string>
+    }
     const { made, sent, failed, problems } = await runNotifyWorker({
       store: createNotifyStore(asServer),
       senders: {
-        email: async ({ businessId, address, language, payload, attempts }) => {
+        email: async ({ businessId, membershipId, address, language, payload, attempts }) => {
           if (!address) throw new UndeliverableError('No email address')
           // The signed copy is drawn just after the signature: wait for it a few tries, then send without it.
           const attachment = payload.attachment ? await signedCopyLink(asServer, businessId, payload.attachment.delivery) : undefined
           if (payload.attachment && !attachment && attempts < 3) throw new Error('The signed copy is not ready yet')
-          await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...emailWords[language], ...(payload.open ? { open: payload.open } : {}), ...(attachment ? { attachment } : {}) })
+          const words = emailWordsFor(language, membershipId ? undefined : { business: await nameOf(businessId) })
+          await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...words, ...(payload.open ? { open: payload.open } : {}), ...(attachment ? { attachment } : {}) })
         },
         ...(push ? { push } : {}),
       },

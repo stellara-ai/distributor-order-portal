@@ -31,6 +31,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 - **Not delivered by day's end**: an order not yet delivered or canceled at 8 pm on its delivery day, where the business is. Once per order. By default the office and the drivers are told (In-app and Alerts); customers are not until a level turns it on.
 - **Payment overdue**: an invoice still owed the day after its due day, once, from 9 am where the business is. **Still overdue (weekly)**: the same invoice again every 7 days while it is owed. By default the office hears Payment overdue in the app; Still overdue and the customers' copies start off.
 - **A customer's copy of an invoice's notice** goes by email to the client's billing contacts who receive statements, in the client's document language, not to the location's people. It is not in a customer's own Preferences.
+- **An email to someone with no account** (a billing contact, a location's address, a signer by email) ends with "To stop these emails, reply or contact" and the business's name, since they have no settings to change.
 - **The signer** of an invoice is always kept on it.
 - Payments, payments taken off, credits, an invoice taken back and a colleague's order, change or cancel request tell nobody until a level turns them on.
 - Each change is saved as it is made and recorded in the audit log.

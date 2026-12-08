@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { allEvents, truckChanges } from '../notifications.ts'
-import { sayChanges, sayDate, wordsFor } from '../notificationWords.ts'
+import { emailWordsFor, sayChanges, sayDate, wordsFor } from '../notificationWords.ts'
 
 const moneyEvents = new Set<string>(['customer_payment', 'customer_payment_taken_off', 'customer_credit', 'payment_recorded', 'payment_reversed', 'credit_changed', 'payment_overdue', 'payment_still_overdue', 'customer_payment_overdue', 'customer_payment_still_overdue'])
 const facts = { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', invoice: '33', favorite: 'Weekend' }
@@ -87,5 +87,17 @@ describe('telling a driver what changed', () => {
 
   it('names a line with no product by its own name when it is taken off', () => {
     expect(truckChanges('Special bread:2', [], () => undefined)).toEqual([{ name: { en: 'Special bread', es: 'Special bread' }, unit: { en: '', es: '' }, from: 2, to: 0 }])
+  })
+})
+
+describe('the footer of an email', () => {
+  it('sends someone with an account to the app’s settings', () => {
+    expect(emailWordsFor('en').why).toBe('Change what you are told about in the app’s settings.')
+  })
+
+  it('tells someone with no account to reply or contact the business, in their language', () => {
+    expect(emailWordsFor('en', { business: 'Sample Distributor' }).why).toBe('To stop these emails, reply or contact Sample Distributor.')
+    expect(emailWordsFor('es', { business: 'Sample Distributor' }).why).toBe('Para dejar de recibir estos correos, responda o contacte a Sample Distributor.')
+    expect(emailWordsFor('es', { business: 'Sample Distributor' }).open).toBe('Abrir el pedido')
   })
 })
