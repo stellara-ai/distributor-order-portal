@@ -13,17 +13,17 @@ One screen for every event of an order, as its history shows them: whether it sh
 ## Rules
 
 - **The events** are the steps of the order history, with the same icon and word: ordered, changed, products changed, delivery day changed, cancel asked, kept, canceled, canceled by the business, invoiced, invoice taken back, invoice corrected, delivered, signed for you, payment, payment taken off, credit, not invoiced, order reminder and favorite ready.
-- **Each answer follows the level above it** until a level answers for itself: a location follows its client, a client the business, the business the app's starting values. A level's screen shows what it follows in grey with where it comes from (**From the client**), and **Reset** to follow it again. Nothing is locked.
+- **Each answer follows the level above it** until a level answers for itself: a location follows its client, a client the business, the business the app's starting values. A level's screen shows what it follows tinted, with where it comes from (**From the client**), and **Reset** to follow it again. Nothing is locked.
 - **Your team** (the business only):
   - **Order page**: whether the step shows in the office's order history. A step turned off is never lost: it waits under **Show all steps**.
   - **Goes to**: **Office**, **Drivers**, or both. Anyone may take the drivers' events; by default they go to drivers only.
-  - **In-app, Email, SMS, WhatsApp, Push**: how the team is told.
+  - **In-app, Email, Texts, WhatsApp, Alerts**: how the team is told.
 - **Customers** (the business, a client, a location):
   - **Order page**: whether the step shows in the customer's order history.
   - **Show who**: whether the customer sees the name of the business's person who did it. Off, they see the business's name.
-  - **In-app, Email, SMS, WhatsApp, Push**: how the customer is told.
-  - **Tell** (a client or a location): **Whoever placed the order** or **Everyone at the location**.
-- **A person's own**: In-app and Email reach them for every event that goes to them until they turn one off. SMS, WhatsApp and Push reach them only once they turn them on. A person is never told of what they did themselves.
+  - **In-app, Email, Texts, WhatsApp, Alerts**: how the customer is told.
+  - **Tell** (a client or a location): **Whoever ordered** or **Everyone there**.
+- **A person's own**: In-app and Email reach them for every event that goes to them until they turn one off. Texts, WhatsApp and Alerts reach them only once they turn them on. A person is never told of what they did themselves.
 - **The signer** of an invoice is always kept on it.
 - Payments, payments taken off, credits, an invoice taken back and a colleague's order, change or cancel request tell nobody until a level turns them on.
 - Each change is saved as it is made and recorded in the audit log.
@@ -40,7 +40,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 1. Open **Business** from your profile menu, then **Notifications and events**.
 2. Choose **Your team** or **Customers**.
 3. Tap a cell to turn it on or off. On a phone, tap an event to open its choices.
-4. For one client or location: open it under **Clients**, then **Notifications and events**. Grey answers come from above; change one to differ, or tap **Reset** to follow again.
+4. For one client or location: open it under **Clients**, then **Notifications and events**. Tinted answers come from above; change one to differ, or tap **Reset** to follow again.
 5. For yourself: open **Preferences** from your profile menu, then **Notifications**, and turn each way of being told on or off.
 
 ### Español
@@ -48,7 +48,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 1. Abra **Negocio** desde su menú de perfil y luego **Avisos y eventos**.
 2. Elija **Su equipo** o **Clientes**.
 3. Toque una casilla para activarla o desactivarla. En un teléfono, toque un evento para abrir sus opciones.
-4. Para un cliente o un local: ábralo en **Clientes** y luego **Avisos y eventos**. Las respuestas en gris vienen de arriba; cambie una para que sea distinta, o toque **Restablecer** para seguir de nuevo.
+4. Para un cliente o un local: ábralo en **Clientes** y luego **Avisos y eventos**. Las respuestas tenues vienen de arriba; cambie una para que sea distinta, o toque **Restablecer** para seguir de nuevo.
 5. Para usted: abra **Preferencias** desde su menú de perfil, luego **Avisos**, y active o desactive cada forma de avisarle.
 
 ## Tool for agents

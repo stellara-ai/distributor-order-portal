@@ -81,3 +81,10 @@ events, tell signer, everyone at the location, customers see balances, each pers
    the location's switches, the channel picker on person forms, the old Preferences list, and the old
    columns and tables once shipped.
 7. Help (one page, English and Spanish, its tool for agents) and the decision log.
+
+## Progress
+
+- Stages 1 to 7 built and checked on `main` (2026-12-07), not yet shipped.
+- Left for after shipping: a migration that drops the old columns and tables
+  (`notification_allowances`, `notification_preferences`, `client_sees_changes`, `tell_signer`,
+  `memberships.channels`, and the functions `save_location_settings` and `set_notification_choice`).
