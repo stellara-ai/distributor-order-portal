@@ -30,8 +30,15 @@ export const signerEvents = ['signed_for_you'] as const
  * turns them on.
  */
 export const customerStepEvents = ['colleague_ordered', 'colleague_changed', 'colleague_cancel_asked', 'customer_invoice_taken_back', 'customer_payment', 'customer_payment_taken_off', 'customer_credit'] as const
+/**
+ * What the clock tells a customer of (owner, 2026-12-08), off until a level turns it on: an order not
+ * delivered once its day is over, and an invoice overdue, then still overdue each week. The invoice's
+ * go to the client's billing contacts (`billingEvents`), not to the location's people.
+ */
+export const customerClockEvents = ['customer_delivery_late', 'customer_payment_overdue', 'customer_payment_still_overdue'] as const
+export const billingEvents = ['customer_payment_overdue', 'customer_payment_still_overdue'] as const
 /** Every event a customer hears of. */
-export const customerEvents = [...chefEvents, ...chefAlwaysEvents, ...customerAskedEvents, ...signerEvents, ...customerStepEvents] as const
+export const customerEvents = [...chefEvents, ...chefAlwaysEvents, ...customerAskedEvents, ...signerEvents, ...customerStepEvents, ...customerClockEvents] as const
 export const officeEvents = [
   'order_new',
   'order_changed_by_chef',
@@ -44,9 +51,12 @@ export const officeEvents = [
   'payment_recorded',
   'payment_reversed',
   'credit_changed',
+  'delivery_late',
+  'payment_overdue',
+  'payment_still_overdue',
 ] as const
-/** What a driver needs on the road: a new order, its lines changed, canceled, or its day moved. */
-export const driverEvents = ['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved'] as const
+/** What a driver needs on the road: a new order, its lines changed, canceled, its day moved, or not delivered by day's end. */
+export const driverEvents = ['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved', 'driver_delivery_late'] as const
 export const allEvents = [...customerEvents, ...officeEvents, ...driverEvents] as const
 export type ChefEvent = (typeof chefEvents)[number]
 export type OfficeEvent = (typeof officeEvents)[number]
@@ -64,6 +74,8 @@ export type Role = 'admin' | 'driver' | 'client'
 export const isCustomerEvent = (event: NotificationEvent): event is CustomerEvent => (customerEvents as readonly string[]).includes(event)
 export const isOfficeEvent = (event: NotificationEvent): event is OfficeEvent => (officeEvents as readonly string[]).includes(event)
 export const isDriverEvent = (event: NotificationEvent): event is DriverEvent => (driverEvents as readonly string[]).includes(event)
+/** A customer's copy of an invoice's notice: it goes to the client's billing contacts. */
+export const isBillingEvent = (event: NotificationEvent): boolean => (billingEvents as readonly string[]).includes(event)
 
 export interface Person {
   membershipId: string
@@ -169,6 +181,13 @@ export function orderEventOf(event: NotificationEvent, action?: string): OrderEv
     colleague_ordered: 'ordered',
     colleague_changed: 'changed',
     colleague_cancel_asked: 'cancel_asked',
+    delivery_late: 'delivery_late',
+    driver_delivery_late: 'delivery_late',
+    customer_delivery_late: 'delivery_late',
+    payment_overdue: 'payment_overdue',
+    customer_payment_overdue: 'payment_overdue',
+    payment_still_overdue: 'payment_still_overdue',
+    customer_payment_still_overdue: 'payment_still_overdue',
   }
   return own[event] ?? 'ordered'
 }
@@ -194,6 +213,9 @@ export const teamWords: Partial<Record<OrderEvent, { office?: NotificationEvent;
   payment: { office: 'payment_recorded' },
   payment_taken_off: { office: 'payment_reversed' },
   credit: { office: 'credit_changed' },
+  delivery_late: { office: 'delivery_late', drivers: 'driver_delivery_late' },
+  payment_overdue: { office: 'payment_overdue' },
+  payment_still_overdue: { office: 'payment_still_overdue' },
 }
 
 /** Whether a team notification also goes to the other group's people: that group has no words of its own for the event. */
@@ -309,6 +331,31 @@ export function pastCutoff(deliveryDate: string, cutoff: string, timeZone: strin
   dayBefore.setUTCDate(dayBefore.getUTCDate() - 1)
   const cutoffDay = dayBefore.toISOString().slice(0, 10)
   return today > cutoffDay || (today === cutoffDay && time >= cutoff.slice(0, 5))
+}
+
+/** When a delivery day counts as over, where the business is: an order not delivered by then is late. */
+export const DAY_ENDS = '20:00'
+
+/** Whether an order's delivery day is over where the business is (`DAY_ENDS` on the day, or any later day). */
+export function deliveryDayOver(deliveryDate: string, timeZone: string, now: Date): boolean {
+  const { today, time } = clockIn(timeZone, now)
+  return today > deliveryDate || (today === deliveryDate && time >= DAY_ENDS)
+}
+
+/** The hour an overdue invoice's notice goes, where the business is: never in the night. */
+export const OVERDUE_FROM = '09:00'
+
+/**
+ * Which notice an invoice owes, by how many days it is overdue, and its key: "overdue" in its first
+ * week (once, by the key), then "still overdue" on each week's day after (8, 15, 22 …). None before
+ * the morning.
+ */
+export function overdueNotice(daysOverdue: number, timeZone: string, now: Date): { event: 'payment_overdue' | 'payment_still_overdue'; key: string } | undefined {
+  if (daysOverdue < 1 || clockIn(timeZone, now).time < OVERDUE_FROM) return undefined
+  if (daysOverdue <= 7) return { event: 'payment_overdue', key: 'payment_overdue' }
+  if ((daysOverdue - 1) % 7 !== 0) return undefined
+  const week = (daysOverdue - 1) / 7
+  return { event: 'payment_still_overdue', key: `payment_still_overdue:${week}` }
 }
 
 /** The day (ISO) and the time ("HH:MM") in a time zone. */

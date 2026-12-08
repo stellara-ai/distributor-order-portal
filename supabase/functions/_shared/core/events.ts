@@ -22,10 +22,13 @@ export const orderEvents = [
   'invoice_undone',
   'invoice_corrected',
   'delivered',
+  'delivery_late',
   'signed_for_you',
   'payment',
   'payment_taken_off',
   'credit',
+  'payment_overdue',
+  'payment_still_overdue',
   'not_invoiced',
   'order_reminder',
   'favorite_ready',
@@ -65,6 +68,8 @@ export interface EventDefinition {
   steps: readonly string[]
   team?: SideStart
   customers?: SideStart
+  /** A customer's copy goes to the client's billing contacts, not to the location's people. */
+  billing?: true
 }
 
 const page = true
@@ -90,10 +95,16 @@ export const eventDefinitions: readonly EventDefinition[] = [
     customers: { page, who: false, channels: notify },
   },
   { key: 'delivered', steps: ['record_delivery'], team: { page, office: true, drivers: false, channels: ['in_app'] }, customers: { page, who: false, channels: ['in_app', 'email'] } },
+  // The clock's: an order not delivered once its day is over; the customers' copy off at first (owner, 2026-12-08).
+  { key: 'delivery_late', steps: [], team: { office: true, drivers: true, channels: ['in_app', 'push'] }, customers: { channels: quiet } },
   { key: 'signed_for_you', steps: [], customers: { channels: notify } },
   { key: 'payment', steps: ['payment_applied'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
   { key: 'payment_taken_off', steps: ['payment_reversed'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
   { key: 'credit', steps: ['credit_memo_issued', 'credit_memo_voided'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page, who: false, channels: quiet } },
+  // The clock's: an invoice the day it falls overdue, then each week while owed; to billing contacts, off at first.
+  { key: 'payment_overdue', steps: [], team: { office: true, drivers: false, channels: ['in_app'] }, customers: { channels: quiet }, billing: true },
+  // Off for the team too at first: a business paid monthly has many invoices overdue at once, each told weekly.
+  { key: 'payment_still_overdue', steps: [], team: { office: true, drivers: false, channels: quiet }, customers: { channels: quiet }, billing: true },
   { key: 'not_invoiced', steps: [], team: { office: true, drivers: false, channels: ['in_app'] } },
   { key: 'order_reminder', steps: [], customers: { channels: notify } },
   { key: 'favorite_ready', steps: [], customers: { channels: ['in_app', 'push'] } },
@@ -235,7 +246,8 @@ export interface PersonEvent {
  * for them now. A team person's group is the office or the drivers.
  */
 export function personEvents(side: Side, group: TeamGroup | undefined, chains: readonly EventChain[], choices: readonly EventChoice[]): PersonEvent[] {
-  return eventsOf(side).flatMap(({ key }) => {
+  // What goes to a client's billing contacts is not a customer's own to choose.
+  return eventsOf(side).filter((definition) => side === 'team' || !definition.billing).flatMap(({ key }) => {
     const goesToYou = side === 'customers' ? true : chains.some((chain) => group !== undefined && resolve(chain, side, key, group).value)
     const channels = eventChannels.map((channel) => {
       const allowed = chains.some((chain) => resolve(chain, side, key, channel).value)

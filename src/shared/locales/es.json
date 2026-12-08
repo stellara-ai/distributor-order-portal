@@ -2362,10 +2362,13 @@
       "invoice_undone": "Factura deshecha",
       "invoice_corrected": "Factura corregida",
       "delivered": "Entregado",
+      "delivery_late": "Sin entregar al final del día",
       "signed_for_you": "Firmado a su nombre",
       "payment": "Pago",
       "payment_taken_off": "Pago retirado",
       "credit": "Nota de crédito",
+      "payment_overdue": "Pago vencido",
+      "payment_still_overdue": "Sigue vencido (semanal)",
       "not_invoiced": "Sin facturar aún",
       "order_reminder": "Recordatorio de pedido",
       "favorite_ready": "Favorito listo"
@@ -2396,7 +2399,7 @@
       "hint": "Toque una forma para activarla o desactivarla. Textos, WhatsApp y Alertas empiezan apagados."
     },
     "channels": {
-      "label": "Formas de avisar",
+      "label": "Canales de aviso",
       "hint": "Para todo el negocio. Textos y WhatsApp se pagan por mensaje."
     },
     "closed": {

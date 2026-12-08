@@ -43,6 +43,10 @@ beforeEach(() => {
     add: async (rows) => void added.push(...rows),
     markExpanded: async (ids) => void expanded.push(...ids),
     lateCandidates: async () => [],
+    undeliveredCandidates: async () => [],
+    overdueCandidates: async () => [],
+    checked: async () => new Set<string>(),
+    markChecked: async () => undefined,
     claim: async () => [],
     finish: async (id, outcome) => void finished.push([id, outcome]),
     askedCandidates: async () => [],
@@ -166,6 +170,41 @@ describe('the notification worker', () => {
     await run()
     expect(asked).toEqual(['order_not_invoiced:late'])
     expect(added.map((row) => row.dedupeKey)).toEqual(['late:late:2026-11-28:office:in_app'])
+  })
+
+  it('tells of an order not delivered once its day is over, each looked at once', async () => {
+    store.undeliveredCandidates = async () => [
+      { orderId: 'late', businessId: 'b', deliveryDate: '2026-11-27', timeZone: 'America/New_York' },
+      { orderId: 'today', businessId: 'b', deliveryDate: '2026-11-28', timeZone: 'America/New_York' },
+      { orderId: 'seen', businessId: 'b', deliveryDate: '2026-11-27', timeZone: 'America/New_York' },
+    ]
+    store.checked = async (keys) => new Set(keys.filter((key) => key.includes(':seen:')))
+    const marked: string[] = []
+    store.markChecked = async (_business, key) => void marked.push(key)
+    const asked: string[] = []
+    store.contextOf = async (source) => (asked.push(`${source.event}:${source.orderId}`), context())
+    await run()
+    expect(asked).toEqual(['delivery_late:late', 'driver_delivery_late:late', 'customer_delivery_late:late'])
+    expect(marked).toEqual(['delivery_late:late:2026-11-27'])
+    // The office in the app; the customers' copy is off at first, and drivers hear only of today's and tomorrow's.
+    expect(added.map((row) => row.dedupeKey)).toEqual(['delivery_late:late:2026-11-27:office:in_app'])
+  })
+
+  it('tells of an invoice overdue in its first week, then on each week’s day, naming the invoice', async () => {
+    store.overdueCandidates = async () => [
+      { invoiceId: 'i3', orderId: 'o3', businessId: 'b', daysOverdue: 3, timeZone: 'America/New_York' },
+      { invoiceId: 'i9', orderId: 'o9', businessId: 'b', daysOverdue: 9, timeZone: 'America/New_York' },
+      { invoiceId: 'i15', orderId: 'o15', businessId: 'b', daysOverdue: 15, timeZone: 'America/New_York' },
+    ]
+    const marked: string[] = []
+    store.markChecked = async (_business, key) => void marked.push(key)
+    const asked: string[] = []
+    store.contextOf = async (source) => (asked.push(`${source.event}:${String(source.details.invoice)}`), context())
+    await run()
+    expect(asked).toEqual(['payment_overdue:i3', 'customer_payment_overdue:i3', 'payment_still_overdue:i15', 'customer_payment_still_overdue:i15'])
+    expect(marked).toEqual(['payment_overdue:i3', 'payment_still_overdue:2:i15'])
+    // Overdue reaches the office in the app; still overdue and the billing contacts' copies start off.
+    expect(added.map((row) => row.dedupeKey)).toEqual(['payment_overdue:i3:payment_overdue:i3:office:in_app'])
   })
 
   it('sends what is due and records it', async () => {

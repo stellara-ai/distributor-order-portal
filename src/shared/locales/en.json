@@ -2346,7 +2346,7 @@
     },
     "groups": {
       "goesTo": "Goes to",
-      "tellBy": "Tell by"
+      "tellBy": "Notify by"
     },
     "event": "Event",
     "names": {
@@ -2362,10 +2362,13 @@
       "invoice_undone": "Invoice undone",
       "invoice_corrected": "Invoice corrected",
       "delivered": "Delivered",
+      "delivery_late": "Not delivered by day’s end",
       "signed_for_you": "Signed in your name",
       "payment": "Payment",
       "payment_taken_off": "Payment taken off",
       "credit": "Credit memo",
+      "payment_overdue": "Payment overdue",
+      "payment_still_overdue": "Still overdue (weekly)",
       "not_invoiced": "Not invoiced yet",
       "order_reminder": "Order reminder",
       "favorite_ready": "Favorite ready"
@@ -2396,7 +2399,7 @@
       "hint": "Tap a way to turn it on or off. Texts, WhatsApp and Alerts start off."
     },
     "channels": {
-      "label": "Ways to tell",
+      "label": "Notification channels",
       "hint": "For the whole business. Texts and WhatsApp cost per message."
     },
     "closed": {

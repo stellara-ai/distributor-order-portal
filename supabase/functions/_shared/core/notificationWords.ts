@@ -107,6 +107,13 @@ const wording: Record<Language, Wording> = {
     customer_payment_taken_off: { subject: 'Payment taken off · invoice {invoice}', body: '{business} took a payment off invoice {invoice} for order {reference}.' },
     customer_credit: { subject: 'Credit · invoice {invoice}', body: '{business} issued a credit memo on invoice {invoice} for order {reference}.' },
     'customer_credit.voided': { subject: 'Credit voided · invoice {invoice}', body: '{business} voided a credit memo on invoice {invoice} for order {reference}.' },
+    delivery_late: { subject: 'Order {reference} not delivered', body: 'Order {reference} for {location} on {date} is not marked delivered.' },
+    driver_delivery_late: { subject: 'Order {reference} not delivered', body: 'Order {reference} for {location} on {date} is not marked delivered.' },
+    customer_delivery_late: { subject: 'Order {reference} not delivered yet', body: 'Order {reference} for {date} has not been delivered yet.' },
+    payment_overdue: { subject: 'Invoice {invoice} overdue', body: 'Invoice {invoice} for order {reference} ({location}) is past due and still owed.' },
+    payment_still_overdue: { subject: 'Invoice {invoice} still overdue', body: 'Invoice {invoice} for order {reference} ({location}) is still past due and owed.' },
+    customer_payment_overdue: { subject: 'Invoice {invoice} is past due', body: 'Invoice {invoice} from {business} for order {reference} ({location}) is past due. If it is already paid, please disregard this message.' },
+    customer_payment_still_overdue: { subject: 'Invoice {invoice} is still past due', body: 'Invoice {invoice} from {business} for order {reference} ({location}) is still past due. If it is already paid, please disregard this message.' },
   },
   es: {
     order_confirmed: { subject: 'Pedido {reference} confirmado', body: '{business} confirmó el pedido {reference} para el {date}.{invoiceLine}' },
@@ -150,6 +157,13 @@ const wording: Record<Language, Wording> = {
     customer_payment_taken_off: { subject: 'Pago quitado · factura {invoice}', body: '{business} quitó un pago de la factura {invoice} del pedido {reference}.' },
     customer_credit: { subject: 'Crédito · factura {invoice}', body: '{business} emitió una nota de crédito en la factura {invoice} del pedido {reference}.' },
     'customer_credit.voided': { subject: 'Crédito anulado · factura {invoice}', body: '{business} anuló una nota de crédito de la factura {invoice} del pedido {reference}.' },
+    delivery_late: { subject: 'Pedido {reference} sin entregar', body: 'El pedido {reference} de {location} para el {date} no está marcado como entregado.' },
+    driver_delivery_late: { subject: 'Pedido {reference} sin entregar', body: 'El pedido {reference} de {location} para el {date} no está marcado como entregado.' },
+    customer_delivery_late: { subject: 'Pedido {reference} aún sin entregar', body: 'El pedido {reference} para el {date} aún no se ha entregado.' },
+    payment_overdue: { subject: 'Factura {invoice} vencida', body: 'La factura {invoice} del pedido {reference} ({location}) está vencida y sin pagar.' },
+    payment_still_overdue: { subject: 'Factura {invoice} sigue vencida', body: 'La factura {invoice} del pedido {reference} ({location}) sigue vencida y sin pagar.' },
+    customer_payment_overdue: { subject: 'La factura {invoice} está vencida', body: 'La factura {invoice} de {business} del pedido {reference} ({location}) está vencida. Si ya la pagó, ignore este mensaje.' },
+    customer_payment_still_overdue: { subject: 'La factura {invoice} sigue vencida', body: 'La factura {invoice} de {business} del pedido {reference} ({location}) sigue vencida. Si ya la pagó, ignore este mensaje.' },
   },
 }
 

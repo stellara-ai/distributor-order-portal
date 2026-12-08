@@ -1,14 +1,15 @@
 /**
  * What the clock does every minute for notifications: turns each waiting order event into one
  * notification per person and channel (worded in the reader's language), adds the orders still
- * not invoiced after their cutoff, then sends what is due. In-app notifications are in the list
+ * not invoiced after their cutoff, the orders not delivered by their day's end and the invoices
+ * overdue, then sends what is due. In-app notifications are in the list
  * as soon as they are made; the other channels go through their adapter, and a failed one is
  * tried again later. Each notification's key is unique, so nothing is made or sent twice.
  */
 
 import { type IsoDate, type Weekday } from '../core/ordering.ts'
 import { noticeDay } from '../core/favorites.ts'
-import { type Audience, type Channel, type ChannelOpen, type CustomerAskedEvent, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
+import { type Audience, type Channel, type ChannelOpen, type CustomerAskedEvent, dedupeKey, deliveryDayOver, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, overdueNotice, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, orderButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 
 export interface EventSource {
@@ -81,6 +82,23 @@ export interface LateCandidate {
   timeZone: string
 }
 
+/** An order not yet delivered or canceled whose delivery day is about now, with where its business is. */
+export interface UndeliveredCandidate {
+  orderId: string
+  businessId: string
+  deliveryDate: string
+  timeZone: string
+}
+
+/** An invoice still owed past its due day, with its order and where its business is. */
+export interface OverdueCandidate {
+  invoiceId: string
+  orderId: string
+  businessId: string
+  daysOverdue: number
+  timeZone: string
+}
+
 export interface Claimed {
   id: string
   /** Whose message it is: it goes out with that business's own sender. */
@@ -129,6 +147,14 @@ export interface NotifyStore {
   markExpanded(ids: number[]): Promise<void>
   /** Orders still not invoiced whose business has a cutoff, not yet told about. */
   lateCandidates(): Promise<LateCandidate[]>
+  /** Orders not delivered or canceled whose delivery day is yesterday, today or tomorrow. */
+  undeliveredCandidates(): Promise<UndeliveredCandidate[]>
+  /** Invoices still owed past their due day, the newest overdue first. */
+  overdueCandidates(): Promise<OverdueCandidate[]>
+  /** Which of these keys the clock already looked at. */
+  checked(keys: readonly string[]): Promise<Set<string>>
+  /** The clock looked at this key, whether or not anyone was told. */
+  markChecked(businessId: string, key: string): Promise<void>
   /** What is due to be sent (never in-app); no other run gets the same ones. */
   claim(): Promise<Claimed[]>
   /** Every reminder, and every favorite with days. */
@@ -270,6 +296,38 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
     for (const late of await store.lateCandidates()) {
       if (!pastCutoff(late.deliveryDate, late.cutoff, late.timeZone, now())) continue
       await step('late order', () => make({ event: 'order_not_invoiced', orderId: late.orderId, actorMembershipId: null, details: {} }, `late:${late.orderId}:${late.deliveryDate}`))
+    }
+  })
+  // Not delivered once the day is over: the office, the drivers and the customers, each their own words.
+  await step('undelivered', async () => {
+    const due = (await store.undeliveredCandidates()).filter((order) => deliveryDayOver(order.deliveryDate, order.timeZone, now()))
+    const keyOf = (order: UndeliveredCandidate) => `delivery_late:${order.orderId}:${order.deliveryDate}`
+    const done = await store.checked(due.map(keyOf))
+    for (const order of due) {
+      if (done.has(keyOf(order))) continue
+      await step('undelivered order', async () => {
+        for (const event of ['delivery_late', 'driver_delivery_late', 'customer_delivery_late'] as const) {
+          await make({ event, orderId: order.orderId, actorMembershipId: null, details: {} }, `${event}:${order.orderId}:${order.deliveryDate}`)
+        }
+        await store.markChecked(order.businessId, keyOf(order))
+      })
+    }
+  })
+  // Overdue in its first week, then still overdue each week: the office, and the client's billing contacts.
+  await step('overdue', async () => {
+    const due = (await store.overdueCandidates()).flatMap((invoice) => {
+      const notice = overdueNotice(invoice.daysOverdue, invoice.timeZone, now())
+      return notice ? [{ invoice, notice, key: `${notice.key}:${invoice.invoiceId}` }] : []
+    })
+    const done = await store.checked(due.map((item) => item.key))
+    for (const { invoice, notice, key } of due) {
+      if (done.has(key)) continue
+      await step('overdue invoice', async () => {
+        for (const event of [notice.event, `customer_${notice.event}` as const]) {
+          await make({ event, orderId: invoice.orderId, actorMembershipId: null, details: { invoice: invoice.invoiceId } }, `${event}:${invoice.invoiceId}:${key}`)
+        }
+        await store.markChecked(invoice.businessId, key)
+      })
     }
   })
   // Within two hours of its time, on its day, once, and only while the location has not ordered that day.

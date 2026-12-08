@@ -134,3 +134,11 @@ describe("a person's events", () => {
     expect(personEvents('customers', undefined, [off, on], []).find((row) => row.event === 'delivered')?.channels.find((channel) => channel.channel === 'email')?.on).toBe(true)
   })
 })
+
+describe('notices to billing contacts', () => {
+  it('never lists an invoice’s notice in a customer’s own choices, even with its channels on', () => {
+    const chain = [{ level: 'business' as const, values: [{ side: 'customers' as const, event: 'payment_overdue' as const, setting: 'email' as const, value: true }] }]
+    expect(personEvents('customers', undefined, [chain], []).map((row) => row.event)).not.toContain('payment_overdue')
+    expect(personEvents('team', 'office', [chain], []).map((row) => row.event)).toContain('payment_overdue')
+  })
+})

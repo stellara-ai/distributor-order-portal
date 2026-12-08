@@ -2,7 +2,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { allEvents, alsoOtherGroup, channels, isCustomerEvent, orderEventOf, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
+import { allEvents, alsoOtherGroup, channels, isBillingEvent, isCustomerEvent, orderEventOf, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { AskedCandidate, Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { appLink, orderLinks } from '../core/appLink.ts'
 import { orderedOn } from '../core/favorites.ts'
@@ -29,7 +29,7 @@ const pendingRows = z.array(z.object({
 }))
 const orderRow = z.object({ id: z.string(), business_id: z.string(), location_id: z.string(), reference: z.string(), delivery_date: z.string(), placed_by: z.string().nullable(), note: z.string() })
 const locationRow = z.object({ name: z.string(), client_id: z.string(), client_notify_everyone: z.boolean().nullable(), clients: z.object({ client_notify_everyone: z.boolean().nullable() }).nullable() })
-const businessRow = z.object({ name: z.string(), client_notify_everyone: z.boolean(), time_zone: z.string() })
+const businessRow = z.object({ name: z.string(), client_notify_everyone: z.boolean(), time_zone: z.string(), default_document_language: language.nullable() })
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
 const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
@@ -124,6 +124,19 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     }
   }
 
+  /**
+   * An invoice's notice to the client: its billing contacts who receive statements, by email, in the
+   * client's document language. They have no account: no person, and no link to open.
+   */
+  async function billingContactsOf(clientId: string, fallback: 'en' | 'es') {
+    const [contacts, clients] = await Promise.all([
+      read('the billing contacts', z.array(z.object({ email: z.string().nullable() })), asServer.from('client_billing_contacts').select('email').eq('client_id', clientId).eq('active', true).eq('receives_statements', true)),
+      read('the client’s language', z.array(z.object({ document_language: language.nullable() })), asServer.from('clients').select('document_language').eq('id', clientId)),
+    ])
+    const spoken = clients[0]?.document_language ?? fallback
+    return contacts.flatMap((contact) => (contact.email?.trim() ? [{ channel: 'email' as const, address: contact.email.trim(), language: spoken }] : []))
+  }
+
   /** The business's routes, their stops, and the day's changes. */
   async function routingOf(businessId: string): Promise<Routing> {
     const [routes, stops, dayDrivers, dayStops] = await Promise.all([
@@ -177,10 +190,14 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const businessId = order.business_id
       const [location, business, host, invoices] = await Promise.all([
         read('the location', locationRow, asServer.from('locations').select('name, client_id, client_notify_everyone, clients (client_notify_everyone)').eq('id', order.location_id).single()),
-        read('the business', businessRow, asServer.from('businesses').select('name, client_notify_everyone, time_zone').eq('id', businessId).single()),
+        read('the business', businessRow, asServer.from('businesses').select('name, client_notify_everyone, time_zone, default_document_language').eq('id', businessId).single()),
         loadAppHost(asServer, businessId),
-        read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('order_id', source.orderId).eq('status', 'issued').order('revision', { ascending: false }).limit(1)),
+        // An overdue notice names its own invoice; any other the order's latest issued one.
+        typeof source.details.invoice === 'string'
+          ? read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('id', source.details.invoice).eq('order_id', source.orderId))
+          : read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('order_id', source.orderId).eq('status', 'issued').order('revision', { ascending: false }).limit(1)),
       ])
+      const billing = isBillingEvent(source.event)
 
       const chef = isCustomerEvent(source.event)
       const driver = isDriverEvent(source.event)
@@ -200,7 +217,9 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       }
       const people = signedFor
         ? signedFor.people
-        : chef
+        : billing
+          ? []
+          : chef
           ? await customersTold(order, location, location.client_notify_everyone ?? location.clients?.client_notify_everyone ?? business.client_notify_everyone)
           : await team()
       const ids = people.map((person) => person.id)
@@ -211,6 +230,8 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         readEventChoices(asServer, ids),
         signedFor
           ? signedFor.addresses
+          : billing
+          ? billingContactsOf(location.client_id, business.default_document_language ?? 'en')
           : chef
           ? read('the location’s addresses', z.array(z.object({ channel: z.enum(['email', 'sms', 'whatsapp']), address: z.string(), language })), asServer.from('location_notification_addresses').select('channel, address, language').eq('location_id', order.location_id))
           : [],
@@ -244,7 +265,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}), ...(source.event === 'driver_order_changed' && driving.changes ? { changes: driving.changes } : {}) } : {}),
         },
         templates,
-        links: host ? orderLinks(host, { reference: order.reference, locationId: order.location_id, day: order.delivery_date }, source.event !== 'driver_order_canceled') : {},
+        links: host && !billing ? orderLinks(host, { reference: order.reference, locationId: order.location_id, day: order.delivery_date }, source.event !== 'driver_order_canceled') : {},
         ...(signedFor && typeof source.details.delivery === 'string' ? { signedCopy: source.details.delivery } : {}),
         ...(driving ? { driving: { days: driving.days, timeZone: driving.timeZone, truck: driving.truck, ...(driving.lastTold ? { lastTold: driving.lastTold } : {}) } } : {}),
       }
@@ -294,6 +315,41 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         if (!owner || keys.some((key) => key.startsWith(`late:${order.id}:${order.delivery_date}:`))) return []
         return [{ orderId: order.id, deliveryDate: order.delivery_date, cutoff: owner.order_cutoff, timeZone: owner.time_zone }]
       })
+    },
+
+    async undeliveredCandidates() {
+      // Yesterday to tomorrow covers every time zone; the worker checks each day's end where its business is.
+      const from = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
+      const until = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
+      const rows = await read('the orders not delivered', z.array(z.object({ id: z.string(), business_id: z.string(), delivery_date: z.string(), businesses: z.object({ time_zone: z.string() }) })), asServer.from('orders').select('id, business_id, delivery_date, businesses (time_zone)').in('status', ['sent', 'confirmed']).gte('delivery_date', from).lte('delivery_date', until).limit(1000))
+      return rows.map((row) => ({ orderId: row.id, businessId: row.business_id, deliveryDate: row.delivery_date, timeZone: row.businesses.time_zone }))
+    },
+
+    async overdueCandidates() {
+      const rows = await read('the overdue invoices', z.array(z.object({ id: z.string(), business_id: z.string(), order_id: z.string().nullable(), days_overdue: z.number() })), asServer.from('invoice_balances').select('id, business_id, order_id, days_overdue').gt('owed_cents', 0).gt('days_overdue', 0).order('days_overdue').limit(1000))
+      const owners = [...new Set(rows.map((row) => row.business_id))]
+      if (owners.length === 0) return []
+      const zones = await read('the time zones', z.array(z.object({ id: z.string(), time_zone: z.string() })), asServer.from('businesses').select('id, time_zone').in('id', owners))
+      return rows.flatMap((row) => {
+        const zone = zones.find((value) => value.id === row.business_id)?.time_zone
+        return row.order_id && zone ? [{ invoiceId: row.id, orderId: row.order_id, businessId: row.business_id, daysOverdue: row.days_overdue, timeZone: zone }] : []
+      })
+    },
+
+    async checked(keys) {
+      if (keys.length === 0) return new Set<string>()
+      const found = new Set<string>()
+      // In batches, so a long list never makes too long an address.
+      for (let at = 0; at < keys.length; at += 200) {
+        const rows = await read('what the clock looked at', z.array(z.object({ key: z.string() })), asServer.from('notification_checks').select('key').in('key', keys.slice(at, at + 200)))
+        for (const row of rows) found.add(row.key)
+      }
+      return found
+    },
+
+    async markChecked(businessId, key) {
+      const { error } = await asServer.from('notification_checks').upsert({ key, business_id: businessId }, { onConflict: 'key', ignoreDuplicates: true })
+      if (error) throw new Error(`Recording what the clock looked at failed: ${error.code}`)
     },
 
     async askedCandidates() {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { EventValue } from '../events.ts'
-import { alsoOtherGroup, type Audience, dedupeKey, inDriverWindow, orderEventOf, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
+import { alsoOtherGroup, type Audience, dedupeKey, deliveryDayOver, inDriverWindow, orderEventOf, overdueNotice, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
 
 const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null })
 const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100' }
@@ -235,5 +235,36 @@ describe('an invoice signed in someone’s name', () => {
   it('tells nobody where the location turned it off', () => {
     const off = (['in_app', 'email'] as const).map((setting): EventValue => ({ side: 'customers', event: 'signed_for_you', setting, value: false }))
     expect(recipientsOf(audience({ event: 'signed_for_you', people: [signer], chain: set([], off) }))).toEqual([])
+  })
+})
+
+describe('the clock’s notices', () => {
+  const zone = 'America/New_York'
+
+  it('counts a delivery day over at 8 pm where the business is', () => {
+    expect(deliveryDayOver('2026-12-08', zone, new Date('2026-12-09T00:59:00Z'))).toBe(false)
+    expect(deliveryDayOver('2026-12-08', zone, new Date('2026-12-09T01:00:00Z'))).toBe(true)
+    expect(deliveryDayOver('2026-12-07', zone, new Date('2026-12-08T14:00:00Z'))).toBe(true)
+    expect(deliveryDayOver('2026-12-09', zone, new Date('2026-12-09T01:00:00Z'))).toBe(false)
+  })
+
+  it('tells of an invoice the first week it is overdue, then on each week’s day, from 9 am', () => {
+    const morning = new Date('2026-12-08T14:00:00Z')
+    expect(overdueNotice(0, zone, morning)).toBeUndefined()
+    expect(overdueNotice(1, zone, morning)).toEqual({ event: 'payment_overdue', key: 'payment_overdue' })
+    expect(overdueNotice(7, zone, morning)).toEqual({ event: 'payment_overdue', key: 'payment_overdue' })
+    expect(overdueNotice(8, zone, morning)).toEqual({ event: 'payment_still_overdue', key: 'payment_still_overdue:1' })
+    expect(overdueNotice(9, zone, morning)).toBeUndefined()
+    expect(overdueNotice(15, zone, morning)).toEqual({ event: 'payment_still_overdue', key: 'payment_still_overdue:2' })
+    // Before 9 in the morning where the business is: not yet.
+    expect(overdueNotice(1, zone, new Date('2026-12-08T13:59:00Z'))).toBeUndefined()
+  })
+
+  it('tells of each with the words of the event it belongs to', () => {
+    expect(orderEventOf('driver_delivery_late')).toBe('delivery_late')
+    expect(orderEventOf('customer_delivery_late')).toBe('delivery_late')
+    expect(orderEventOf('customer_payment_still_overdue')).toBe('payment_still_overdue')
+    expect(alsoOtherGroup('delivery_late')).toBe(false)
+    expect(alsoOtherGroup('payment_overdue')).toBe(true)
   })
 })
