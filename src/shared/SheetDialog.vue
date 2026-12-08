@@ -4,7 +4,6 @@ import { useI18n } from 'vue-i18n'
 import { DrawerContent, DrawerHandle, DrawerOverlay, DrawerPortal, DrawerRoot, DrawerTitle } from 'vaul-vue'
 
 import AppIcon from '@/shared/AppIcon.vue'
-import { TYPED } from '@/shared/keepFocusedVisible'
 
 /**
  * The app's one sheet. On a phone it rises from the bottom as the phone's own sheets do (Vaul, Emil
@@ -37,19 +36,7 @@ const isOpen = ref(false)
 watch(isOpen, (open, was) => {
   if (was && !open) emit('close')
   if (open) scrolled.value = false
-  if (!open) raised.value = false
 })
-
-/**
- * While a field in the sheet is typed into, the keyboard lifts the sheet; the sheet then reaches on
- * down behind the keyboard as if it were longer (owner, 2026-12-07): its own glass, tint and blur,
- * never the page showing through. A search sheet already fills the screen.
- */
-const raised = ref(false)
-const onFocusIn = (event: FocusEvent) => (raised.value = !props.search && event.target instanceof Element && event.target.matches(TYPED))
-const onFocusOut = (event: FocusEvent) => {
-  if (!(event.relatedTarget instanceof Element && event.relatedTarget.matches(TYPED))) raised.value = false
-}
 
 /**
  * The line under the heading shows only once something has scrolled under it, as a phone's own
@@ -91,10 +78,7 @@ defineExpose({
         :class="fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[28px]'"
         :data-surface="surface"
         :data-keyboard="search ? 'own' : undefined"
-        :data-raised="raised || undefined"
         :aria-describedby="undefined"
-        @focusin="onFocusIn"
-        @focusout="onFocusOut"
       >
         <DrawerHandle class="mx-auto mt-2 mb-1 h-1.5 w-10 shrink-0 rounded-full bg-tap" />
         <div class="shrink-0" :class="[edge, scrolled ? 'border-line' : 'border-transparent']">
