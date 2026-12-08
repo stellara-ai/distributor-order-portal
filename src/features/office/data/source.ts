@@ -9,6 +9,7 @@ import type { OrderSearch } from '@core/orderSearch'
 import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
 import type { ClientSettings, LocationAnswers } from '@core/clientSettings'
+import type { EventChange, EventLevelView, EventPlace } from '@core/events'
 import type { SigningChoices } from '@core/signing'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
 import type { SiteBrand } from '@core/brandFromSite'
@@ -135,6 +136,12 @@ export interface OfficeSource {
   saveLocationSettings(locationId: string, own: LocationAnswers): Promise<void>
   /** How a client's invoices are signed, or one location's (`locationId`); what is left out is the level above's. */
   saveSigningChoices(clientId: string, locationId: string | null, own: SigningChoices): Promise<void>
+  /** The business's events, a client's or a location's: each level's own answers from the business down. Throws `not_allowed` for one not the business's. */
+  readEventSettings(place: EventPlace): Promise<EventLevelView>
+  /** A level's own answers; null follows the level above again. */
+  saveEventSettings(place: EventPlace, changes: readonly EventChange[]): Promise<void>
+  /** Whether everyone at a client's locations, or one location, is told; null follows the level above. */
+  saveTellEveryone(place: EventPlace, everyone: boolean | null): Promise<void>
   /** Records that the office looks at a location as its people see it, and names it. Throws `not_allowed` for one not the business's. */
   seeAsCustomer(locationId: string): Promise<{ locationId: string; locationName: string; clientId: string; clientName: string }>
   /** Google's suggestions for an address being typed, in one search's session. Past the day's cap or when Google does not answer, nothing to suggest: the address is typed by hand. */

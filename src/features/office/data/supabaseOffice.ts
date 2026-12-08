@@ -6,6 +6,7 @@ import type { SiteBrand } from '@core/brandFromSite'
 import { StaleOrderError } from '@core/chefChanges'
 import { deliverySetting } from '@core/deliverySetting'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
+import { eventSettings, levels, orderEvents, sides } from '@core/events'
 import { personChannels } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import type { IsoDate } from '@core/ordering'
@@ -34,6 +35,14 @@ import { exportInvoicePdfs, exportInvoiceSheet, exportOrderSheet } from './invoi
 import type { OfficeSource } from './source'
 import { searchArgs } from './searchArgs'
 import type { SavedView } from '../model/savedViews'
+
+
+/** A level's events as the server reads them: each level's own answers, business first. */
+const eventLevelView = z.object({
+  level: z.enum(levels),
+  chain: z.array(z.object({ level: z.enum(levels), values: z.array(z.object({ side: z.enum(sides), event: z.enum(orderEvents), setting: z.enum(eventSettings), value: z.boolean() })) })),
+  everyone: z.object({ own: z.boolean().nullable(), inherited: z.boolean() }),
+})
 
 const locationColumns = 'locations (id, name, clients (name), location_contacts (role, email, phone, active))'
 const alertColumns = 'office_alerts (kind, details, resolved_at, resolver:memberships!office_alerts_resolved_by_business_id_fkey (name))'
@@ -593,6 +602,13 @@ export function createSupabaseOffice(): OfficeSource {
     seeAsCustomer: async (locationId) => z.object({ locationId: z.string(), locationName: z.string(), clientId: z.string(), clientName: z.string() }).parse(await callUseCase('settings', 'seeAsCustomer', { locationId })),
     async saveSigningChoices(clientId, locationId, signing) {
       await callUseCase('settings', 'saveSigningChoices', { clientId, locationId, signing })
+    },
+    readEventSettings: async (place) => eventLevelView.parse(await callUseCase('settings', 'readEventSettings', place)),
+    async saveEventSettings(place, changes) {
+      await callUseCase('settings', 'saveEventSettings', { place, changes })
+    },
+    async saveTellEveryone(place, everyone) {
+      await callUseCase('settings', 'saveTellEveryone', { place, everyone })
     },
     async saveLocationSettings(locationId, own) {
       await callUseCase('settings', 'saveLocationSettings', { locationId, ...own })

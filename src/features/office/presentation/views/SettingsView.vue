@@ -19,6 +19,7 @@ import ConfirmChange from '../components/settings/ConfirmChange.vue'
 import CustomersSeeSettings from '../components/settings/CustomersSeeSettings.vue'
 import DeliverySettings from '../components/settings/DeliverySettings.vue'
 import DriverSettings from '../components/settings/DriverSettings.vue'
+import EventsPane from './EventsPane.vue'
 import OrderSettings from '../components/settings/OrderSettings.vue'
 import InvoiceSettings from '../components/settings/InvoiceSettings.vue'
 import NoticeSettings from '../components/settings/NoticeSettings.vue'
@@ -56,7 +57,7 @@ const words = useSettingWords()
 /** The sections built so far, in the order they are listed. */
 const office = useOfficeSessionQuery()
 /** Those the person may open: each asks its own permission. */
-const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'clientsSee', 'signing', 'drivers'], office.data.value?.permissions ?? []))
+const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'notices', 'clientsSee', 'signing', 'drivers'], office.data.value?.permissions ?? []))
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
@@ -176,7 +177,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
             <SettingsNav :items="items" :current="desk ? current : undefined" />
           </div>
 
-          <section v-if="current" class="@container/settings max-w-[44rem]" :aria-labelledby="`settings-${current}`">
+          <section v-if="current" class="@container/settings" :class="current === 'events' ? 'max-w-[56rem]' : 'max-w-[44rem]'" :aria-labelledby="`settings-${current}`">
             <header class="mb-3 desk:mb-4">
               <h2 :id="`settings-${current}`" class="text-xl font-bold max-desk:sr-only">{{ words.section(current) }}</h2>
               <p class="mt-0.5 text-muted">{{ words.about(current) }}</p>
@@ -195,6 +196,7 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <ProductsPane v-else-if="current === 'products'" />
               <PricesPane v-else-if="current === 'prices'" />
               <PrintersPane v-else-if="current === 'printers'" :get="get" :saved="saved" @save="save" />
+              <EventsPane v-else-if="current === 'events'" :place="{}" />
               <NoticeSettings v-else-if="current === 'notices'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <CustomersSeeSettings v-else-if="current === 'clientsSee'" :get="get" :saved="saved" :errors="errors" @save="save" />
               <SigningSettings v-else-if="current === 'signing'" :get="get" :saved="saved" :errors="errors" @save="save" />

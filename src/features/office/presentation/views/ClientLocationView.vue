@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { RefusedError } from '@core/orderInput'
 import AsyncButton from '@/shared/AsyncButton.vue'
@@ -103,6 +103,13 @@ const title = computed(() => (isNew.value ? t('businessSettings.clients.location
             <SigningChoices :above="clientSigning" :own="ownLocation.signing" :disabled="saveSigning.isPending.value" @change="keepSigning" />
             <p v-if="signingError" class="text-sm font-semibold text-problem" role="alert">{{ signingError }}</p>
           </section>
+          <RouterLink v-if="location" :to="{ name: 'office-location-events', params: { clientId, locationId: location.id } }" class="ui-card pressable mt-4 flex min-h-14 w-full items-center gap-3 rounded-lg px-4 py-2 text-left active:bg-tap">
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold">{{ t('events.open') }}</span>
+              <span class="block text-sm text-muted">{{ t('events.openHint') }}</span>
+            </span>
+            <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
+          </RouterLink>
           <section v-if="location" class="ui-card mt-4 rounded-lg p-4 desk:p-5">
             <p class="font-semibold">{{ t('customerView.title') }}</p>
             <p class="mt-0.5 text-sm text-muted">{{ t('customerView.about') }}</p>

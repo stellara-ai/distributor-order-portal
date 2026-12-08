@@ -130,6 +130,14 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
             <p v-if="ownError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
           </section>
 
+          <RouterLink :to="{ name: 'office-client-events', params: { clientId } }" class="ui-card pressable mt-3 flex min-h-14 w-full items-center gap-3 rounded-lg px-4 py-2 text-left active:bg-tap">
+            <span class="min-w-0 flex-1">
+              <span class="block font-semibold">{{ t('events.open') }}</span>
+              <span class="block text-sm text-muted">{{ t('events.openHint') }}</span>
+            </span>
+            <AppIcon name="chevron-right" :size="18" class="shrink-0 text-muted" />
+          </RouterLink>
+
           <h2 class="quiet-label mt-6 mb-2">{{ t('office.clientMoney.title') }}</h2>
           <RouterLink v-if="balance.data.value" :to="{ name: 'office-payments-client', params: { clientId } }" class="ui-card pressable mb-3 flex min-h-14 w-full items-center gap-3 rounded-lg px-4 py-2 text-left active:bg-tap">
             <span class="tabular min-w-0 flex-1">

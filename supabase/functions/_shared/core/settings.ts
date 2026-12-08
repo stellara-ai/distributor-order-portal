@@ -24,7 +24,7 @@ import { type Channel, chefEvents } from './notifications.ts'
 import { isTerms, paymentDefaults, paymentMethods, statementAttachments, statementCopies, statementGroupings, statementIncludes, statementSendings, usualStatementCopies } from './payments.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
-export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'notices', 'signing', 'clientsSee', 'drivers'] as const
+export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'notices', 'signing', 'clientsSee', 'drivers'] as const
 export type SectionId = (typeof sectionIds)[number]
 
 /** Where a value may be set; a narrower one wins over a wider one. */

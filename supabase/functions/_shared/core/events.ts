@@ -163,6 +163,28 @@ export interface Cell {
   value: boolean
 }
 
+/** Whom a level is for: the business's own, a client's, or one location's. */
+export interface EventPlace {
+  clientId?: string
+  locationId?: string
+}
+
+/** "Tell everyone at the location": the level's own answer and what it follows. */
+export interface TellEveryone {
+  own: boolean | null
+  inherited: boolean
+}
+
+export interface EventLevelView {
+  level: Level
+  /** The levels from the business down to the one asked, nearest last. */
+  chain: EventChain
+  everyone: TellEveryone
+}
+
+/** A level's own answer changed, or cleared with null to follow the level above again. */
+export type EventChange = Omit<EventValue, 'value'> & { value: boolean | null }
+
 /** A screen's cell: the level's own answer over what the levels above it give. The chain ends with the level shown. */
 export function cellOf(chain: EventChain, side: Side, event: OrderEvent, setting: EventSetting): Cell {
   const inherited = resolve(chain.slice(0, -1), side, event, setting)

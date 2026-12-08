@@ -14,6 +14,7 @@ import { type BrandImage, planChange, type SettingValues } from '@core/settings'
 import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable, canBeIssued } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
+import type { EventChain, EventValue, Level } from '@core/events'
 import type { ChefEvent } from '@core/notifications'
 import { editLine, orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
@@ -315,6 +316,14 @@ export function createOfficePrototypeSource(
     return undefined
   }
   // A demo client's and its locations' own settings, kept in this tab.
+  /** Each level's own event answers, by 'business', a client's id or a location's; and its own "tell everyone". */
+  const ownEvents = new Map<string, EventValue[]>()
+  const ownEveryone = new Map<string, boolean>()
+  function eventLevels(place: { clientId?: string; locationId?: string }): { level: Level; id: string }[] {
+    const clientId = place.clientId ?? clientBook.find((entry) => entry.locations.some((location) => location.id === place.locationId))?.client.id
+    if ((place.clientId || place.locationId) && !clientId) throw new RefusedError('not_allowed')
+    return [{ level: 'business', id: 'business' }, ...(clientId ? [{ level: 'client' as const, id: clientId }] : []), ...(place.locationId ? [{ level: 'location' as const, id: place.locationId }] : [])]
+  }
   const ownSettings = { clients: new Map<string, boolean>(), seesChanges: new Map<string, boolean>(), everyone: new Map<string, boolean>(), tellSigner: new Map<string, boolean>(), allowances: new Map<string, Partial<Record<ChefEvent, boolean>>>(), signing: new Map<string, SigningChoices>() }
   const clientNamesOf = () => [...new Set(kitchens.map((location) => location.clientName))]
   // The demo's price lists: one, priced from the first client's catalog, used by every client.
@@ -688,6 +697,27 @@ export function createOfficePrototypeSource(
           locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, tellSigner: ownSettings.tellSigner.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) }, signing: ownSettings.signing.get(location.id) ?? {} })),
         }
       }),
+    readEventSettings: (place) =>
+      call(() => {
+        const found = eventLevels(place)
+        const chain: EventChain = found.map(({ level, id }) => ({ level, values: ownEvents.get(id) ?? [] }))
+        const above = found.slice(0, -1).reverse().find(({ id }) => ownEveryone.has(id))
+        const own = found.length > 1 ? (ownEveryone.get(found.at(-1)?.id ?? '') ?? null) : null
+        return { level: found.at(-1)?.level ?? 'business', chain, everyone: { own, inherited: above ? ownEveryone.get(above.id) === true : settings['notices.everyoneAtLocation'] === true } }
+      }),
+    saveEventSettings: (place, changes) =>
+      call(() => {
+        const id = eventLevels(place).at(-1)?.id ?? 'business'
+        const same = (a: Omit<EventValue, 'value'>, b: Omit<EventValue, 'value'>) => a.side === b.side && a.event === b.event && a.setting === b.setting
+        const kept = (ownEvents.get(id) ?? []).filter((value) => !changes.some((change) => same(value, change)))
+        ownEvents.set(id, [...kept, ...changes.flatMap(({ value, ...rest }) => (value === null ? [] : [{ ...rest, value }]))])
+      }, 300),
+    saveTellEveryone: (place, everyone) =>
+      call(() => {
+        const id = eventLevels(place).at(-1)?.id ?? 'business'
+        if (everyone === null) ownEveryone.delete(id)
+        else ownEveryone.set(id, everyone)
+      }, 300),
     seeAsCustomer: (locationId) =>
       call(() => {
         const client = clientBook.find((entry) => entry.locations.some((place) => place.id === locationId))

@@ -7,37 +7,20 @@
  */
 import * as z from 'zod'
 
-import { type EventChain, eventSettings, type EventValue, type Level, orderEvents, sides } from '../core/events.ts'
+import { type EventChange, type EventLevelView, type EventPlace, eventSettings, orderEvents, sides } from '../core/events.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
-
-/** Whom a level is for: the business's own, a client's, or one location's. */
-export interface EventPlace {
-  clientId?: string
-  locationId?: string
-}
-
-/** "Tell everyone at the location": the level's own answer and what it follows. */
-export interface TellEveryone {
-  own: boolean | null
-  inherited: boolean
-}
-
-export interface EventLevelView {
-  level: Level
-  /** The levels from the business down to the one asked, nearest last. */
-  chain: EventChain
-  everyone: TellEveryone
-}
 
 export interface EventSettingsStore {
   /** None when the client or the location is not the business's. */
   read(place: EventPlace): Promise<EventLevelView | undefined>
-  save(place: EventPlace, changes: readonly (Omit<EventValue, 'value'> & { value: boolean | null })[]): Promise<void>
+  save(place: EventPlace, changes: readonly EventChange[]): Promise<void>
   saveEveryone(place: EventPlace, everyone: boolean | null): Promise<void>
 }
 
 const id = z.uuid()
+export type { EventLevelView, EventPlace }
+
 const placeInput = z.object({ clientId: id.optional(), locationId: id.optional() }).refine((place) => !(place.clientId && place.locationId), { message: 'one level' })
 const change = z.object({ side: z.enum(sides), event: z.enum(orderEvents), setting: z.enum(eventSettings), value: z.boolean().nullable() })
 const saveInput = z.object({ place: placeInput, changes: z.array(change).min(1).max(400) })

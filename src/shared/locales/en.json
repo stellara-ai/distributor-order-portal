@@ -2364,5 +2364,86 @@
     "kindOf": "What {reason} means",
     "newKind": "What the new reason means",
     "chooseKind": "Choose All good or Needs a look."
+  },
+  "events": {
+    "title": "Notifications and events",
+    "about": "What shows on the order page, and who is told how.",
+    "aboutBelow": "Each answer follows the level above until changed here.",
+    "open": "Notifications and events",
+    "openHint": "What shows on its orders, and who is told.",
+    "sides": {
+      "team": "Your team",
+      "customers": "Customers"
+    },
+    "columns": {
+      "page": "Order page",
+      "who": "Show who",
+      "office": "Office",
+      "drivers": "Drivers",
+      "in_app": "In-app",
+      "email": "Email",
+      "sms": "Texts",
+      "whatsapp": "WhatsApp",
+      "push": "Alerts"
+    },
+    "hints": {
+      "page": "Shows in the order’s history.",
+      "who": "Names who did it. Off, it shows your business’s name.",
+      "office": "The office is told.",
+      "drivers": "Drivers are told.",
+      "in_app": "In the app’s bell.",
+      "email": "By email.",
+      "sms": "By text. Paid per message.",
+      "whatsapp": "By WhatsApp. Paid per message.",
+      "push": "On the phone, even with the app closed."
+    },
+    "groups": {
+      "goesTo": "Goes to",
+      "tellBy": "Tell by"
+    },
+    "event": "Event",
+    "names": {
+      "ordered": "Ordered",
+      "changed": "Changed",
+      "products_changed": "Products changed",
+      "day_changed": "Day changed",
+      "cancel_asked": "Cancellation asked",
+      "kept": "Order kept",
+      "canceled": "Cancellation approved",
+      "canceled_by_business": "Canceled",
+      "invoiced": "Invoiced",
+      "invoice_undone": "Invoice undone",
+      "invoice_corrected": "Invoice corrected",
+      "delivered": "Delivered",
+      "signed_for_you": "Signed in your name",
+      "payment": "Payment",
+      "payment_taken_off": "Payment taken off",
+      "credit": "Credit memo",
+      "not_invoiced": "Not invoiced yet",
+      "order_reminder": "Order reminder",
+      "favorite_ready": "Favorite ready"
+    },
+    "from": {
+      "app": "Starting value",
+      "business": "From the business",
+      "client": "From the client",
+      "location": "From the location"
+    },
+    "own": "Set here",
+    "reset": "Reset",
+    "soon": "Soon",
+    "off": "Off",
+    "on": "On",
+    "tell": {
+      "label": "Tell",
+      "hint": "Who at the location hears of each order.",
+      "placer": "Whoever ordered",
+      "everyone": "Everyone there",
+      "follow": "Default ({value})"
+    },
+    "saved": "Saved",
+    "notSaved": "Not saved. Try again.",
+    "showAll": "Show all steps ({n} more)",
+    "showFewer": "Show fewer steps"
   }
 }

@@ -2364,5 +2364,86 @@
     "kindOf": "Qué significa {reason}",
     "newKind": "Qué significa el motivo nuevo",
     "chooseKind": "Elija Todo bien o Por atender."
+  },
+  "events": {
+    "title": "Avisos y eventos",
+    "about": "Lo que se ve en el pedido, y a quién se avisa y cómo.",
+    "aboutBelow": "Cada respuesta sigue al nivel de arriba hasta que se cambie aquí.",
+    "open": "Avisos y eventos",
+    "openHint": "Lo que se ve en sus pedidos, y a quién se avisa.",
+    "sides": {
+      "team": "Su equipo",
+      "customers": "Clientes"
+    },
+    "columns": {
+      "page": "En el pedido",
+      "who": "Mostrar quién",
+      "office": "Oficina",
+      "drivers": "Choferes",
+      "in_app": "En la app",
+      "email": "Correo",
+      "sms": "Textos",
+      "whatsapp": "WhatsApp",
+      "push": "Alertas"
+    },
+    "hints": {
+      "page": "Se ve en el historial del pedido.",
+      "who": "Nombra a quien lo hizo. Apagado, muestra el nombre de su negocio.",
+      "office": "Se avisa a la oficina.",
+      "drivers": "Se avisa a los choferes.",
+      "in_app": "En la campana de la app.",
+      "email": "Por correo.",
+      "sms": "Por texto. Se paga por mensaje.",
+      "whatsapp": "Por WhatsApp. Se paga por mensaje.",
+      "push": "En el teléfono, aun con la app cerrada."
+    },
+    "groups": {
+      "goesTo": "Va a",
+      "tellBy": "Avisar por"
+    },
+    "event": "Evento",
+    "names": {
+      "ordered": "Pedido",
+      "changed": "Cambiado",
+      "products_changed": "Productos cambiados",
+      "day_changed": "Día cambiado",
+      "cancel_asked": "Cancelación pedida",
+      "kept": "Pedido mantenido",
+      "canceled": "Cancelación aprobada",
+      "canceled_by_business": "Cancelado",
+      "invoiced": "Facturado",
+      "invoice_undone": "Factura deshecha",
+      "invoice_corrected": "Factura corregida",
+      "delivered": "Entregado",
+      "signed_for_you": "Firmado a su nombre",
+      "payment": "Pago",
+      "payment_taken_off": "Pago retirado",
+      "credit": "Nota de crédito",
+      "not_invoiced": "Sin facturar aún",
+      "order_reminder": "Recordatorio de pedido",
+      "favorite_ready": "Favorito listo"
+    },
+    "from": {
+      "app": "Valor inicial",
+      "business": "Del negocio",
+      "client": "Del cliente",
+      "location": "Del local"
+    },
+    "own": "Fijado aquí",
+    "reset": "Restablecer",
+    "soon": "Pronto",
+    "off": "Apagado",
+    "on": "Encendido",
+    "tell": {
+      "label": "Avisar a",
+      "hint": "Quién en el local se entera de cada pedido.",
+      "placer": "Quien pidió",
+      "everyone": "Todos en el local",
+      "follow": "Por defecto ({value})"
+    },
+    "saved": "Guardado",
+    "notSaved": "No se guardó. Inténtelo de nuevo.",
+    "showAll": "Ver todos los pasos ({n} más)",
+    "showFewer": "Ver menos pasos"
   }
 }
