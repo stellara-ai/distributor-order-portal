@@ -600,7 +600,7 @@
       "making": "Creando factura…",
       "failed": "Factura no disponible."
     },
-    "driverScreen": "Pantalla del chofer",
+    "driverScreen": "Pantallas de entrega",
     "queueCount": "{at} / {total}",
     "queueSpoken": "Pedido {at} de {total} por facturar",
     "withoutPrice": {
@@ -610,7 +610,7 @@
     },
     "businessCancel": {
       "title": "¿Cancelar el pedido {reference}?",
-      "body": "Se le avisa al cliente y al chofer.",
+      "body": "Se le avisa al cliente y al repartidor.",
       "reason": "Motivo",
       "reasonOptional": "Motivo (opcional)",
       "otherPlaceholder": "Diga por qué",
@@ -1081,7 +1081,7 @@
   "session": {
     "roles": {
       "admin": "Oficina",
-      "driver": "Chofer",
+      "driver": "Repartidor",
       "client": "Cliente"
     },
     "loading": "Cargando…",
@@ -1100,7 +1100,7 @@
     "today": "Hoy",
     "tomorrow": "Mañana",
     "day": "Día",
-    "tabs": "Chofer",
+    "tabs": "Entregas",
     "load": {
       "tab": "Cargar",
       "title": "Cargar",
@@ -1196,7 +1196,7 @@
       "users": "Usuarios",
       "printers": "Impresoras",
       "signing": "Firma",
-      "drivers": "Choferes",
+      "drivers": "Repartidores",
       "routes": "Rutas",
       "products": "Productos",
       "prices": "Precios",
@@ -1211,13 +1211,13 @@
       "users": "Quién trabaja en su oficina y quién reparte.",
       "printers": "Dónde se imprimen las facturas, por correo.",
       "brand": "Sus colores, logo e ícono de la app.",
-      "routes": "Cada ruta es los locales a los que entrega un chofer. Cada chofer ve y recibe avisos de los pedidos de su ruta.",
+      "routes": "Cada ruta es los locales a los que entrega un repartidor. Ve y recibe avisos de los pedidos de su ruta.",
       "products": "Códigos, nombres, unidades y categorías.",
       "prices": "Lo que paga cada cliente, por lista.",
       "clients": "Cada cliente, sus locales y las personas que piden por ellos.",
       "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
       "signing": "Cómo se firman las facturas. Un cliente o local puede ser distinto.",
-      "drivers": "Lo que pueden hacer los choferes en la ruta.",
+      "drivers": "Lo que pueden hacer los repartidores en la ruta.",
       "orders": "Numeración y por qué se puede cancelar un pedido."
     },
     "summary": {
@@ -1313,9 +1313,9 @@
       "phone": "Teléfono",
       "role": "Función",
       "office": "Oficina",
-      "driver": "Chofer",
-      "officeHint": "Pedidos, facturas, ajustes y la pantalla del chofer.",
-      "driverHint": "Solo la pantalla del chofer.",
+      "driver": "Repartidor",
+      "officeHint": "Pedidos, facturas, ajustes y las pantallas de entrega.",
+      "driverHint": "Solo las pantallas de entrega.",
       "language": "Idioma",
       "save": "Guardar",
       "remove": "Quitar del negocio",
@@ -1431,7 +1431,7 @@
       "sampleOtherTab": "Todo",
       "sampleLink": "Ver factura",
       "productPhotos": "Fotos de productos",
-      "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, el chofer y el cliente.",
+      "productPhotosHint": "Una foto pequeña junto a cada producto en las pantallas de la oficina, de entrega y del cliente.",
       "glass": {
         "top": "Barra de arriba",
         "topHint": "Esmerilada cuando la pantalla pasa por debajo.",
@@ -1551,13 +1551,13 @@
     "routes": {
       "add": "Agregar ruta",
       "name": "Nombre",
-      "driver": "Chofer",
-      "noDriver": "Sin chofer",
+      "driver": "Repartidor",
+      "noDriver": "Sin repartidor",
       "stopsCount": "{n} parada | {n} paradas",
       "unroutedTitle": "Sin ruta",
-      "unroutedHint": "Todos los choferes ven los pedidos de estos locales hasta que estén en una ruta.",
+      "unroutedHint": "Todos los asignables a rutas ven los pedidos de estos locales hasta que estén en una ruta.",
       "addToRoute": "Agregar a una ruta",
-      "empty": "Aún no hay rutas. Todos los choferes ven todos los pedidos.",
+      "empty": "Aún no hay rutas. Todos los asignables a rutas ven todos los pedidos.",
       "summary": "{routes} rutas · {unrouted} sin ruta",
       "summaryDone": "{routes} rutas",
       "summaryNone": "Sin rutas",
@@ -1567,7 +1567,7 @@
       "onRoute": "En {route}",
       "noStops": "Aún no hay paradas.",
       "forADay": "Por un día",
-      "otherDriver": "Otro chofer por un día",
+      "otherDriver": "Otro repartidor por un día",
       "moveStop": "Mover por un día",
       "removeStop": "Quitar de la ruta",
       "day": "Día",
@@ -1587,7 +1587,7 @@
       "edit": "Editar ruta",
       "whichRoute": "¿Qué ruta?",
       "back": "Rutas",
-      "editHint": "Cambie el nombre, el chofer o elimínela.",
+      "editHint": "Cambie el nombre, el repartidor o elimínela.",
       "searchLocations": "Buscar locales",
       "allOnRoute": "Todos los locales están en esta ruta."
     },
@@ -1788,7 +1788,7 @@
       "ready": {
         "admin": "Administrador",
         "billing": "Facturación",
-        "driver": "Chofer",
+        "driver": "Repartidor",
         "customer": "Cliente",
         "customer_view": "Cliente, solo ver"
       },
@@ -1801,14 +1801,15 @@
       "permissions": {
         "office_open": {
           "label": "Abrir la oficina",
-          "hint": "Ver pedidos y facturas"
+          "hint": "Ver todos los pedidos y facturas"
         },
         "orders_edit": {
           "label": "Cambiar pedidos",
-          "hint": "Líneas, día, pedidos de cancelar"
+          "hint": "Cambiar productos, cantidades y día de entrega; responder pedidos de cancelar"
         },
         "orders_invoice": {
-          "label": "Facturar"
+          "label": "Facturar",
+          "hint": "Confirmar pedidos, emitir y corregir facturas"
         },
         "prices_set": {
           "label": "Poner precios",
@@ -1820,41 +1821,51 @@
         },
         "payments_manage": {
           "label": "Pagos",
-          "hint": "Registrar pagos, enviar estados de cuenta"
+          "hint": "Registrar pagos y créditos, enviar estados de cuenta"
         },
         "settings_manage": {
           "label": "Ajustes",
           "hint": "Datos del negocio, facturas, entregas, aspecto"
         },
         "team_manage": {
-          "label": "Personas y roles"
+          "label": "Personas y roles",
+          "hint": "Invitar a su equipo, elegir el rol de cada persona, crear y cambiar roles"
         },
         "clients_manage": {
           "label": "Clientes",
-          "hint": "Clientes, locales y sus personas"
+          "hint": "Agregar y cambiar clientes, sus locales y su personal"
         },
         "routes_manage": {
-          "label": "Rutas"
+          "label": "Rutas",
+          "hint": "Crear rutas, elegir sus paradas y quién las lleva"
         },
         "printing_manage": {
-          "label": "Impresoras"
+          "label": "Impresoras",
+          "hint": "Agregar y cambiar las impresoras de facturas"
         },
         "drive_open": {
-          "label": "Pantallas del chofer",
-          "hint": "Cargar y entregar"
+          "label": "Pantallas de entrega",
+          "hint": "Ver las paradas del día y qué cargar. Solo ver, salvo con Cargar o Registrar entregas"
+        },
+        "routes_assignable": {
+          "label": "Asignable a rutas",
+          "hint": "Puede llevar una ruta: ve sus paradas y recibe los avisos de reparto"
         },
         "loading_mark": {
-          "label": "Cargar"
+          "label": "Cargar",
+          "hint": "Marcar los productos al subirlos al camión"
         },
         "deliveries_record": {
-          "label": "Registrar entregas"
+          "label": "Registrar entregas",
+          "hint": "Marcar pedidos entregados y tomar la firma del cliente"
         },
         "order_open": {
           "label": "Abrir pedidos",
-          "hint": "Solo en los locales de su cliente"
+          "hint": "Ver sus pedidos y productos, solo en los locales de su cliente"
         },
         "orders_place": {
-          "label": "Hacer pedidos"
+          "label": "Hacer pedidos",
+          "hint": "Enviar pedidos nuevos"
         },
         "orders_change": {
           "label": "Cambiar pedidos",
@@ -1885,9 +1896,9 @@
       "back": "Roles",
       "saved": "Guardado",
       "readyAbout": {
-        "admin": "Puede hacerlo todo.",
+        "admin": "Todo, menos llevar una ruta.",
         "billing": "Pedidos, facturas, precios y pagos.",
-        "driver": "Carga el camión y entrega.",
+        "driver": "Lleva una ruta, carga y entrega.",
         "customer": "Pide para sus locales y firma.",
         "customer_view": "Ve sus pedidos. No puede pedir."
       },
@@ -1907,10 +1918,12 @@
         "customer": "Clientes"
       },
       "kindHints": {
-        "team": "Su oficina y choferes. No piden por un cliente.",
+        "team": "Su oficina y repartidores. No piden por un cliente.",
         "customer": "La gente de un cliente. Solo piden; nada de su oficina."
       },
-      "wrongKind": "Un rol es para su equipo o para clientes, no ambos. Quien lo tiene quedaría del lado equivocado."
+      "wrongKind": "Un rol es para su equipo o para clientes, no ambos. Quien lo tiene quedaría del lado equivocado.",
+      "broughtBy": "Activo mientras {permission} esté activo",
+      "drivesRoute": "Quien lleva una ruta necesita Asignable a rutas. Primero dé la ruta a otra persona."
     },
     "own": {
       "clientSigns": "Los clientes firman en su equipo",
@@ -1930,8 +1943,8 @@
     },
     "switches": {
       "clientSignsHint": "En su propio teléfono o computadora.",
-      "mayInvoice": "Los choferes pueden facturar",
-      "mayInvoiceHint": "Cambia el rol Chofer."
+      "mayInvoice": "Los repartidores pueden facturar",
+      "mayInvoiceHint": "Cambia el rol Repartidor."
     },
     "reasons": {
       "hint": "En este orden, Otro al final.",
@@ -2331,7 +2344,7 @@
       "page": "En el pedido",
       "who": "Mostrar quién",
       "office": "Oficina",
-      "drivers": "Choferes",
+      "drivers": "Reparto",
       "in_app": "En la app",
       "email": "Correo",
       "sms": "Textos",
@@ -2342,7 +2355,7 @@
       "page": "Se ve en el historial del pedido.",
       "who": "Nombra a quien lo hizo. Apagado, muestra el nombre de su negocio.",
       "office": "Se avisa a la oficina.",
-      "drivers": "Se avisa a los choferes.",
+      "drivers": "Se avisa a los repartidores.",
       "in_app": "En la campana de la app.",
       "email": "Por correo.",
       "sms": "Por texto. Se paga por mensaje.",

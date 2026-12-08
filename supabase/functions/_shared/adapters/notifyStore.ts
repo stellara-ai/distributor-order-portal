@@ -7,7 +7,7 @@ import type { AskedCandidate, Claimed, EventContext, NotifyStore } from '../use-
 import { appLink, orderLinks } from '../core/appLink.ts'
 import { orderedOn } from '../core/favorites.ts'
 import type { Weekday } from '../core/ordering.ts'
-import { audienceOf } from '../core/permissions.ts'
+import { audienceOf, mayDrive } from '../core/permissions.ts'
 import { driversHearing, type Routing } from '../core/routes.ts'
 import { readEventBook, readEventChoices } from './eventChains.ts'
 import { loadAppHost, loadChannelSwitches } from './messagingStore.ts'
@@ -33,7 +33,7 @@ const businessRow = z.object({ name: z.string(), client_notify_everyone: z.boole
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
 const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
-  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
+  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions), mayDrive: mayDrive(person.client_id, roles.permissions) })))
 const whatsapp = z.object({ template: z.string(), language, params: z.array(z.string()), text: z.string() })
 const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional(), open: z.string().optional(), attachment: z.object({ delivery: z.string() }).optional(), whatsapp: whatsapp.optional() })
 const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
@@ -63,19 +63,17 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
 
   /**
    * The drivers who hear of an order: the driver of its kitchen's route on its day (and on the day
-   * it moved from), or every driver when the kitchen is on no route or the business has no routes.
-   * Someone in the office who drives a route hears as a driver.
+   * it moved from), or everyone who may drive when the kitchen is on no route or the business has
+   * no routes. Whoever may drive hears as a driver, someone in the office too.
    */
   async function driversFor(businessId: string, locationId: string, days: readonly (string | undefined)[]) {
     const [staff, routing] = await Promise.all([
       read('the drivers', memberRows, asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('client_id', null).is('removed_at', null)),
       routingOf(businessId),
     ])
-    const drivers = staff.filter((person) => person.role === 'driver')
+    const drivers = staff.filter((person) => person.mayDrive)
     const hearing = new Set(days.flatMap((day) => (day ? driversHearing(locationId, day, routing, drivers.map((driver) => driver.id)) : [])))
-    const others = [...hearing].filter((id) => !drivers.some((driver) => driver.id === id))
-    const office = others.length === 0 ? [] : await read('the office who drive', memberRows, asServer.from('memberships').select(memberColumns).in('id', others).is('removed_at', null))
-    return [...drivers, ...office].filter((person) => hearing.has(person.id)).map((person) => ({ ...person, role: 'driver' as const }))
+    return drivers.filter((person) => hearing.has(person.id)).map((person) => ({ ...person, role: 'driver' as const }))
   }
 
   /**

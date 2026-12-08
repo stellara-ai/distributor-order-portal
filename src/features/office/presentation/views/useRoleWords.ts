@@ -29,16 +29,25 @@ export function useRoleWords() {
     delivery: () => t('businessSettings.roles.groups.delivery'),
     ordering: () => t('businessSettings.roles.groups.ordering'),
   }
-  const hints: Partial<Record<Permission, () => string>> = {
+  /** What each permission lets someone do, said under its name: nobody should have to guess. */
+  const hints: Record<Permission, () => string> = {
+    'office.open': () => t('businessSettings.roles.permissions.office_open.hint'),
+    'orders.edit': () => t('businessSettings.roles.permissions.orders_edit.hint'),
+    'orders.invoice': () => t('businessSettings.roles.permissions.orders_invoice.hint'),
     'prices.set': () => t('businessSettings.roles.permissions.prices_set.hint'),
     'products.manage': () => t('businessSettings.roles.permissions.products_manage.hint'),
     'payments.manage': () => t('businessSettings.roles.permissions.payments_manage.hint'),
-    'office.open': () => t('businessSettings.roles.permissions.office_open.hint'),
-    'orders.edit': () => t('businessSettings.roles.permissions.orders_edit.hint'),
     'settings.manage': () => t('businessSettings.roles.permissions.settings_manage.hint'),
+    'team.manage': () => t('businessSettings.roles.permissions.team_manage.hint'),
     'clients.manage': () => t('businessSettings.roles.permissions.clients_manage.hint'),
+    'routes.manage': () => t('businessSettings.roles.permissions.routes_manage.hint'),
+    'printing.manage': () => t('businessSettings.roles.permissions.printing_manage.hint'),
     'drive.open': () => t('businessSettings.roles.permissions.drive_open.hint'),
+    'routes.assignable': () => t('businessSettings.roles.permissions.routes_assignable.hint'),
+    'loading.mark': () => t('businessSettings.roles.permissions.loading_mark.hint'),
+    'deliveries.record': () => t('businessSettings.roles.permissions.deliveries_record.hint'),
     'order.open': () => t('businessSettings.roles.permissions.order_open.hint'),
+    'orders.place': () => t('businessSettings.roles.permissions.orders_place.hint'),
     'orders.change': () => t('businessSettings.roles.permissions.orders_change.hint'),
     'deliveries.sign': () => t('businessSettings.roles.permissions.deliveries_sign.hint'),
   }
@@ -51,6 +60,6 @@ export function useRoleWords() {
     readyAbout: (role: { ready?: ReadyRole }) => (role.ready ? about[role.ready]() : ''),
     group: (id: PermissionGroup) => groups[id](),
     label: permissionWords.label,
-    hint: (permission: Permission) => hints[permission]?.() ?? '',
+    hint: (permission: Permission) => hints[permission](),
   }
 }

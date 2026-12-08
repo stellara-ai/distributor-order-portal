@@ -11,11 +11,13 @@ A role is what a person may do. The business makes its own roles, changes what e
 
 ## Rules
 
-- **Two kinds, never both.** A role is for your **Team** (office and drivers) or for **Customers** (a customer's people). A team role holds only office, business and delivery permissions. A customer role always holds **Open ordering** and only ordering permissions. A role that mixes them is refused, on screen, in the use case and in the database.
+- **Two kinds, never both.** A role is for your **Team** (office and delivery people) or for **Customers** (a customer's people). A team role holds only office, business and delivery permissions. A customer role always holds **Open ordering** and only ordering permissions. A role that mixes them is refused, on screen, in the use case and in the database.
 - A team member holds only a team role; a customer's person holds only a customer role, at their own level and at each location.
 - A role's kind is set when it is made and never changes. To have the other kind, make a new role.
 - Names are unique in the business, at most 60 characters; the description at most 200.
-- The ready-made roles stay: **Administrator**, **Billing**, **Driver**, **Customer**, **Customer, view only**. They can be renamed and changed, never removed. **Administrator** can always do everything.
+- The ready-made roles stay: **Administrator**, **Billing**, **Delivery person**, **Customer**, **Customer, view only**. They can be renamed and changed, never removed. **Administrator** can always do everything except drive a route.
+- **Assignable to routes** (`routes.assignable`) says who may drive. Only a person whose role holds it can be put on a route, and only they get the delivery notifications: for the orders on their route that day, and for locations on no route. It brings **Delivery screens** with it, kept on while it is on. **Delivery screens** alone is view only; **Load** and **Record deliveries** add those actions. A role change that would take it from someone driving a route is refused: give the route to someone else first.
+- Every permission says under its name what it lets someone do.
 - A role somebody holds cannot be removed. Give them another first.
 - The business always keeps someone who may manage people and roles. A change that would leave nobody is refused.
 - Changes to a role are saved together with **Save changes**, so a half-made change never takes anyone's access away.

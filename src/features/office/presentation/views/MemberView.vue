@@ -39,6 +39,8 @@ function failed(failure: unknown) {
     ? t('common.notAllowed')
     : refusal === 'last_office_member' || refusal === 'last_manager'
       ? t('businessSettings.roles.lastManager')
+      : refusal === 'drives_route'
+        ? t('businessSettings.roles.drivesRoute')
       : refusal === 'invalid' && failure instanceof RefusedError && failure.message === 'already_member'
         ? t('businessSettings.users.already')
         : refusal === 'invalid'

@@ -18,6 +18,7 @@ export function usePermissionWords() {
     'routes.manage': () => t('businessSettings.roles.permissions.routes_manage.label'),
     'printing.manage': () => t('businessSettings.roles.permissions.printing_manage.label'),
     'drive.open': () => t('businessSettings.roles.permissions.drive_open.label'),
+    'routes.assignable': () => t('businessSettings.roles.permissions.routes_assignable.label'),
     'loading.mark': () => t('businessSettings.roles.permissions.loading_mark.label'),
     'deliveries.record': () => t('businessSettings.roles.permissions.deliveries_record.label'),
     'order.open': () => t('businessSettings.roles.permissions.order_open.label'),

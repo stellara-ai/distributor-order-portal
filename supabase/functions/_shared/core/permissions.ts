@@ -10,7 +10,7 @@
 export const permissionGroups = {
   office: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set', 'products.manage', 'payments.manage'],
   business: ['settings.manage', 'team.manage', 'clients.manage', 'routes.manage', 'printing.manage'],
-  delivery: ['drive.open', 'loading.mark', 'deliveries.record'],
+  delivery: ['drive.open', 'routes.assignable', 'loading.mark', 'deliveries.record'],
   ordering: ['order.open', 'orders.place', 'orders.change', 'deliveries.sign'],
 } as const
 
@@ -20,16 +20,33 @@ export const permissions: readonly Permission[] = Object.values(permissionGroups
 
 export const isPermission = (value: string): value is Permission => (permissions as readonly string[]).includes(value)
 
-/** The ready-made roles every business starts with, by their key; each is named in the reader's language on screen. */
+/**
+ * The ready-made roles every business starts with, by their key; each is named in the reader's
+ * language on screen. Administrador may open the delivery screens but drives no route (owner,
+ * 2026-12-08): only a role assignable to routes does.
+ */
 export const readyRoles = {
-  admin: [...permissionGroups.office, ...permissionGroups.business, ...permissionGroups.delivery],
+  admin: [...permissionGroups.office, ...permissionGroups.business, 'drive.open', 'loading.mark', 'deliveries.record'],
   billing: ['office.open', 'orders.edit', 'orders.invoice', 'prices.set', 'payments.manage'],
-  driver: ['drive.open', 'loading.mark', 'deliveries.record', 'orders.invoice'],
+  driver: ['drive.open', 'routes.assignable', 'loading.mark', 'deliveries.record', 'orders.invoice'],
   customer: ['order.open', 'orders.place', 'orders.change', 'deliveries.sign'],
   customer_view: ['order.open'],
 } as const satisfies Record<string, readonly Permission[]>
 
 export type ReadyRole = keyof typeof readyRoles
+
+/**
+ * Permissions that bring others with them: someone who may drive a route sees the delivery
+ * screens, where their stops are. The database holds the same rule (`save_role`).
+ */
+export const brings: Partial<Record<Permission, readonly Permission[]>> = { 'routes.assignable': ['drive.open'] }
+
+/** A role's permissions with what they bring. */
+export const withBrought = (held: readonly Permission[]): Permission[] => [...new Set([...held, ...held.flatMap((permission) => brings[permission] ?? [])])]
+
+/** The permission that keeps this one on, if any: it may not be turned off while that one is on. */
+export const broughtBy = (held: readonly Permission[], permission: Permission): Permission | undefined =>
+  held.find((other) => other !== permission && (brings[other] ?? []).includes(permission))
 
 /** Ordering permissions need a client: someone holding them without one would have powers over nothing. */
 export const needsClient = (held: readonly Permission[]): boolean => held.some((permission) => (permissionGroups.ordering as readonly string[]).includes(permission))
@@ -84,10 +101,14 @@ export function startingPart(held: readonly Permission[]): AppPart | undefined {
 
 /**
  * Who a person is to the notifications and the business's lists: one of a client's people
- * (`client`), the office (`admin`: their role opens the office's orders), or one of the business's
- * other people, its drivers (`driver`).
+ * (`client`), a driver (`driver`: their role may be put on a route, and does not open the office),
+ * or else the office (`admin`). Said by the role, never guessed from the delivery screens (owner,
+ * 2026-12-08). Someone in the office who may drive also hears as a driver (`mayDrive`).
  */
 export function audienceOf(clientId: string | null, held: readonly string[]): 'admin' | 'driver' | 'client' {
   if (clientId !== null) return 'client'
-  return held.includes('office.open') ? 'admin' : 'driver'
+  return held.includes('routes.assignable') && !held.includes('office.open') ? 'driver' : 'admin'
 }
+
+/** Whether someone may be put on a route as its driver, and so hears what drivers hear. */
+export const mayDrive = (clientId: string | null, held: readonly string[]): boolean => clientId === null && held.includes('routes.assignable')

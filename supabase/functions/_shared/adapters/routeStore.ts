@@ -52,9 +52,9 @@ export function createRouteStore({ asPerson, asServer, userId, via }: { asPerson
         })),
         dayDrivers: rowsOf('the day’s drivers', dayDriverRows, dayDrivers).map((row) => ({ routeId: row.route_id, day: row.day, driverId: row.driver_id })),
         dayStops: rowsOf('the day’s stops', dayStopRows, dayStops).map((row) => ({ locationId: row.location_id, day: row.day, routeId: row.route_id })),
-        // Whoever's role opens the driver's screens: drivers first, then the office, who may also drive.
+        // Whoever's role is assignable to routes: drivers first, then the office, who may also drive.
         drivers: rowsOf('who may drive', personRows, people)
-          .filter((person) => person.roles.permissions.includes('drive.open'))
+          .filter((person) => person.roles.permissions.includes('routes.assignable'))
           .sort((one, other) => Number(one.roles.permissions.includes('office.open')) - Number(other.roles.permissions.includes('office.open')))
           .map(({ id: person, name }) => ({ id: person, name })),
         locations: rowsOf('the kitchens', locationRows, locations).map((row) => ({ id: row.id, name: row.name, clientName: row.clients?.name ?? '' })),

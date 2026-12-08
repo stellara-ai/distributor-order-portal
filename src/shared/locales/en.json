@@ -600,7 +600,7 @@
       "making": "Making invoice…",
       "failed": "Invoice not ready."
     },
-    "driverScreen": "Driver screen",
+    "driverScreen": "Delivery screens",
     "queueCount": "{at} / {total}",
     "queueSpoken": "Order {at} of {total} to invoice",
     "withoutPrice": {
@@ -610,7 +610,7 @@
     },
     "businessCancel": {
       "title": "Cancel order {reference}?",
-      "body": "The customer and the driver are told.",
+      "body": "The customer and the delivery person are told.",
       "reason": "Reason",
       "reasonOptional": "Reason (optional)",
       "otherPlaceholder": "Say why",
@@ -643,7 +643,7 @@
       "needReason": "Say what's wrong.",
       "willVoid": "Invoice {number} is voided now and the order goes back to To invoice. Invoicing it gives a new number.",
       "willRevise": "The order goes back to To invoice. Invoicing it again issues invoice {number}, revised.",
-      "willCancel": "Invoice {number} is voided and the order canceled. The customer and the driver are told, with the reason.",
+      "willCancel": "Invoice {number} is voided and the order canceled. The customer and the delivery person are told, with the reason.",
       "signed": "{name} signed it. The signature stays with this invoice; any new one is signed again.",
       "paidVoid": "{amount} paid on it goes back to {client}'s credit, to apply to the new invoice.",
       "paidRevise": "If the new total is under the {amount} paid, the difference goes to {client}'s credit.",
@@ -1081,7 +1081,7 @@
   "session": {
     "roles": {
       "admin": "Office",
-      "driver": "Driver",
+      "driver": "Delivery person",
       "client": "Customer"
     },
     "loading": "Loading…",
@@ -1100,7 +1100,7 @@
     "today": "Today",
     "tomorrow": "Tomorrow",
     "day": "Day",
-    "tabs": "Driver",
+    "tabs": "Deliveries",
     "load": {
       "tab": "Load",
       "title": "Load",
@@ -1196,7 +1196,7 @@
       "users": "Users",
       "printers": "Printers",
       "signing": "Signing",
-      "drivers": "Drivers",
+      "drivers": "Delivery people",
       "routes": "Routes",
       "products": "Products",
       "prices": "Prices",
@@ -1211,13 +1211,13 @@
       "users": "Who works in your office and who drives.",
       "printers": "Where invoices print, by email.",
       "brand": "Your colors, logo and app icon.",
-      "routes": "Each route is the locations one driver delivers to. A driver sees and hears of their route's orders.",
+      "routes": "Each route is the locations one delivery person delivers to. They see and hear of their route's orders.",
       "products": "Item codes, names, units and categories.",
       "prices": "What each client pays, by price list.",
       "clients": "Each client, its locations, and the people who order for them.",
       "roles": "Each role is what people may do. Give each person one.",
       "signing": "How invoices are signed. A client or location may differ.",
-      "drivers": "What drivers may do on the road.",
+      "drivers": "What delivery people may do on the road.",
       "orders": "Numbering and why an order may be canceled."
     },
     "summary": {
@@ -1313,9 +1313,9 @@
       "phone": "Phone",
       "role": "Role",
       "office": "Office",
-      "driver": "Driver",
-      "officeHint": "Orders, invoices, settings, and the driver screen.",
-      "driverHint": "Only the driver screen.",
+      "driver": "Delivery person",
+      "officeHint": "Orders, invoices, settings, and the delivery screens.",
+      "driverHint": "Only the delivery screens.",
       "language": "Language",
       "save": "Save",
       "remove": "Remove from the business",
@@ -1431,7 +1431,7 @@
       "sampleOtherTab": "All",
       "sampleLink": "View invoice",
       "productPhotos": "Product photos",
-      "productPhotosHint": "A small photo beside each product on the office, driver and customer screens.",
+      "productPhotosHint": "A small photo beside each product on the office, delivery and customer screens.",
       "glass": {
         "top": "Top bar",
         "topHint": "Frosted while the screen scrolls under it.",
@@ -1551,13 +1551,13 @@
     "routes": {
       "add": "Add route",
       "name": "Name",
-      "driver": "Driver",
-      "noDriver": "No driver",
+      "driver": "Delivery person",
+      "noDriver": "No delivery person",
       "stopsCount": "{n} stop | {n} stops",
       "unroutedTitle": "On no route",
-      "unroutedHint": "Every driver sees these locations' orders until they're on a route.",
+      "unroutedHint": "Everyone assignable to routes sees these locations' orders until they're on a route.",
       "addToRoute": "Add to a route",
-      "empty": "No routes yet. Every driver sees every order.",
+      "empty": "No routes yet. Everyone assignable to routes sees every order.",
       "summary": "{routes} routes · {unrouted} on no route",
       "summaryDone": "{routes} routes",
       "summaryNone": "No routes",
@@ -1567,7 +1567,7 @@
       "onRoute": "On {route}",
       "noStops": "No stops yet.",
       "forADay": "For one day",
-      "otherDriver": "Other driver for a day",
+      "otherDriver": "Other delivery person for a day",
       "moveStop": "Move for a day",
       "removeStop": "Remove from route",
       "day": "Day",
@@ -1587,7 +1587,7 @@
       "edit": "Edit route",
       "whichRoute": "Which route?",
       "back": "Routes",
-      "editHint": "Rename it, change its driver, or delete it.",
+      "editHint": "Rename it, change its delivery person, or delete it.",
       "searchLocations": "Search locations",
       "allOnRoute": "Every location is on this route."
     },
@@ -1788,7 +1788,7 @@
       "ready": {
         "admin": "Administrator",
         "billing": "Billing",
-        "driver": "Driver",
+        "driver": "Delivery person",
         "customer": "Customer",
         "customer_view": "Customer, view only"
       },
@@ -1801,14 +1801,15 @@
       "permissions": {
         "office_open": {
           "label": "Open the office",
-          "hint": "See orders and invoices"
+          "hint": "See every order and invoice"
         },
         "orders_edit": {
           "label": "Change orders",
-          "hint": "Lines, day, cancel requests"
+          "hint": "Change products, quantities and delivery day; answer cancel requests"
         },
         "orders_invoice": {
-          "label": "Invoice"
+          "label": "Invoice",
+          "hint": "Confirm orders, issue and correct invoices"
         },
         "prices_set": {
           "label": "Set prices",
@@ -1820,41 +1821,51 @@
         },
         "payments_manage": {
           "label": "Payments",
-          "hint": "Record payments, send statements"
+          "hint": "Record payments and credits, send statements"
         },
         "settings_manage": {
           "label": "Settings",
           "hint": "Business details, invoices, deliveries, look"
         },
         "team_manage": {
-          "label": "People and roles"
+          "label": "People and roles",
+          "hint": "Invite your team, choose each person's role, create and change roles"
         },
         "clients_manage": {
           "label": "Clients",
-          "hint": "Clients, locations and their people"
+          "hint": "Add and change clients, their locations and their people"
         },
         "routes_manage": {
-          "label": "Routes"
+          "label": "Routes",
+          "hint": "Create routes, choose their stops and who drives them"
         },
         "printing_manage": {
-          "label": "Printers"
+          "label": "Printers",
+          "hint": "Add and change the printers invoices go to"
         },
         "drive_open": {
-          "label": "Driver screens",
-          "hint": "Load and deliver"
+          "label": "Delivery screens",
+          "hint": "See the day's stops and what to load. View only, unless Load or Record deliveries is on"
+        },
+        "routes_assignable": {
+          "label": "Assignable to routes",
+          "hint": "Can drive a route: sees its stops and gets the delivery notifications"
         },
         "loading_mark": {
-          "label": "Load"
+          "label": "Load",
+          "hint": "Check off products as they go on the truck"
         },
         "deliveries_record": {
-          "label": "Record deliveries"
+          "label": "Record deliveries",
+          "hint": "Mark orders delivered and take the customer's signature"
         },
         "order_open": {
           "label": "Open ordering",
-          "hint": "Only at their client's locations"
+          "hint": "See their orders and products, only at their client's locations"
         },
         "orders_place": {
-          "label": "Place orders"
+          "label": "Place orders",
+          "hint": "Send new orders"
         },
         "orders_change": {
           "label": "Change orders",
@@ -1885,9 +1896,9 @@
       "back": "Roles",
       "saved": "Saved",
       "readyAbout": {
-        "admin": "Can do everything.",
+        "admin": "Everything except driving a route.",
         "billing": "Orders, invoices, prices and payments.",
-        "driver": "Loads the truck and delivers.",
+        "driver": "Drives a route, loads and delivers.",
         "customer": "Orders for their locations and signs.",
         "customer_view": "Sees their orders. Cannot order."
       },
@@ -1907,10 +1918,12 @@
         "customer": "Customers"
       },
       "kindHints": {
-        "team": "Your office and drivers. Cannot order for a customer.",
+        "team": "Your office and delivery people. Cannot order for a customer.",
         "customer": "A customer’s people. Order only; nothing in your office."
       },
-      "wrongKind": "A role is for your team or for customers, not both. Someone holding it would end up on the wrong side."
+      "wrongKind": "A role is for your team or for customers, not both. Someone holding it would end up on the wrong side.",
+      "broughtBy": "On while {permission} is on",
+      "drivesRoute": "Whoever drives a route needs Assignable to routes. Give the route to someone else first."
     },
     "own": {
       "clientSigns": "Customers sign on their own device",
@@ -1930,8 +1943,8 @@
     },
     "switches": {
       "clientSignsHint": "On their own phone or computer.",
-      "mayInvoice": "Drivers may invoice",
-      "mayInvoiceHint": "Changes the Driver role."
+      "mayInvoice": "Delivery people may invoice",
+      "mayInvoiceHint": "Changes the Delivery person role."
     },
     "reasons": {
       "hint": "Offered in this order, Other last.",
@@ -2331,7 +2344,7 @@
       "page": "Order page",
       "who": "Show who",
       "office": "Office",
-      "drivers": "Drivers",
+      "drivers": "Delivery",
       "in_app": "In-app",
       "email": "Email",
       "sms": "Texts",
@@ -2342,7 +2355,7 @@
       "page": "Shows in the order’s history.",
       "who": "Names who did it. Off, it shows your business’s name.",
       "office": "The office is told.",
-      "drivers": "Drivers are told.",
+      "drivers": "Delivery people are told.",
       "in_app": "In the app’s bell.",
       "email": "By email.",
       "sms": "By text. Paid per message.",

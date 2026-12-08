@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { onBeforeRouteLeave, onBeforeRouteUpdate, type RouteLocationRaw, useRouter } from 'vue-router'
 
 import { RefusedError } from '@core/orderInput'
-import { customerBase, kindGroups, type Permission, permissionGroups, type PermissionGroup as Group, roleKindOf } from '@core/permissions'
+import { broughtBy, customerBase, kindGroups, type Permission, permissionGroups, type PermissionGroup as Group, roleKindOf, withBrought } from '@core/permissions'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -45,7 +45,13 @@ const locked = computed(() => role.value?.ready === 'admin')
 const kind = computed(() => roleKindOf(role.value?.permissions ?? []))
 const groups = computed(() => kindGroups[kind.value].map((group) => [group, permissionGroups[group]] as [Group, readonly Permission[]]))
 /** What a customer role always holds, shown on and fixed. */
-const fixed = (permission: Permission) => kind.value === 'customer' && customerBase.includes(permission)
+/** Kept on: a customer role always opens ordering; a permission another one brings stays while that one is on. */
+const fixed = (permission: Permission) => (kind.value === 'customer' && customerBase.includes(permission)) || broughtBy(shown.value?.permissions ?? [], permission) !== undefined
+/** Why a permission is kept on, said under it. */
+const hintOf = (permission: Permission) => {
+  const by = broughtBy(shown.value?.permissions ?? [], permission)
+  return by ? t('businessSettings.roles.broughtBy', { permission: words.label(by) }) : words.hint(permission)
+}
 
 /** The changes not saved yet; none while the role is as saved. */
 const draft = ref<{ name: string; description: string; permissions: Permission[] }>()
@@ -64,7 +70,7 @@ const name = computed({ get: () => shown.value?.name ?? '', set: (value) => edit
 const description = computed({ get: () => shown.value?.description ?? '', set: (value) => edit({ description: value }) })
 function flip(permission: Permission) {
   const held = shown.value?.permissions ?? []
-  edit({ permissions: held.includes(permission) ? held.filter((item) => item !== permission) : [...held, permission] })
+  edit({ permissions: held.includes(permission) ? held.filter((item) => item !== permission) : withBrought([...held, permission]) })
 }
 function discard() {
   draft.value = undefined
@@ -82,6 +88,8 @@ function failed(failure: unknown) {
         ? t('businessSettings.roles.inUse')
         : refusal === 'role_kind'
           ? t('businessSettings.roles.wrongKind')
+          : refusal === 'drives_route'
+          ? t('businessSettings.roles.drivesRoute')
           : refusal === 'invalid'
           ? t('businessSettings.roles.nameTaken')
           : t('businessSettings.roles.notSaved')
@@ -168,7 +176,7 @@ const field = 'mt-1 w-full ui-field px-3 text-base'
                 :count="t('businessSettings.roles.count', { on: permissions.filter((item) => shown?.permissions.includes(item)).length, all: permissions.length })"
               >
                 <li v-for="permission in permissions" :key="permission">
-                  <ToggleSwitch :label="words.label(permission)" :hint="words.hint(permission)" :on="shown?.permissions.includes(permission) ?? false" :disabled="locked || fixed(permission) || change.isPending.value" @flip="flip(permission)" />
+                  <ToggleSwitch :label="words.label(permission)" :hint="hintOf(permission)" :on="shown?.permissions.includes(permission) ?? false" :disabled="locked || fixed(permission) || change.isPending.value" @flip="flip(permission)" />
                 </li>
               </PermissionGroup>
 
