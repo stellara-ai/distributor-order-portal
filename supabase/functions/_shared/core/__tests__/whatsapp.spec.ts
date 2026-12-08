@@ -27,7 +27,7 @@ describe('a WhatsApp notice', () => {
         template: 'driver_order_new',
         language: 'en',
         params: ['1052', 'Sample Kitchen', 'Wed, Dec 9', '6 Case Roma tomatoes · 2 Sack Yellow onions · 0.5 Case Cilantro · Note: Back door', 'drive?day=2026-12-09'],
-        text: 'New order 1052 - Sample Kitchen - delivery Wed, Dec 9\n\nItems: 6 Case Roma tomatoes · 2 Sack Yellow onions · 0.5 Case Cilantro · Note: Back door\n\nTap Open order below to see it in the app.',
+        text: 'New order 1052 - Sample Kitchen - delivery Wed, Dec 9\n\nItems: 6 Case Roma tomatoes · 2 Sack Yellow onions · 0.5 Case Cilantro · Note: Back door\n\nTap See the load below to see it in the app.',
       },
     })
   })

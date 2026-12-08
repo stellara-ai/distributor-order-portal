@@ -51,8 +51,8 @@ const templates: Partial<Record<NotificationEvent, TemplateText>> = {
     name: 'driver_order_new',
     languages: ['en'],
     body: {
-      en: 'New order {{1}} - {{2}} - delivery {{3}}\n\nItems: {{4}}\n\nTap Open order below to see it in the app.',
-      es: 'Pedido nuevo {{1}} - {{2}} - entrega {{3}}\n\nProductos: {{4}}\n\nToque Abrir pedido abajo para verlo en la app.',
+      en: 'New order {{1}} - {{2}} - delivery {{3}}\n\nItems: {{4}}\n\nTap See the load below to see it in the app.',
+      es: 'Pedido nuevo {{1}} - {{2}} - entrega {{3}}\n\nProductos: {{4}}\n\nToque Ver la carga abajo para verla en la app.',
     },
     blanks: (facts, language) => [facts.reference, facts.location, sayDate(facts.date, language), itemsLine(facts.lines ?? [], facts.note, language)].map(oneLine),
     button: true,
