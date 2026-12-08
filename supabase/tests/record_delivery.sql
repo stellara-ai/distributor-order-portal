@@ -111,11 +111,6 @@ update public.orders set confirmed_at = now() + interval '1 minute' where refere
 select pg_temp.expect('signed again for the invoice issued now', pg_temp.sign(3, '1006', 50, 'signed_early'), 'saved');
 select pg_temp.expect('signing as themselves, they are told too',
   (select count(*) from public.notification_events where order_id = '00000000-0000-4000-f000-000000000006' and event = 'signed_for_you'), 2::bigint);
-update public.locations set tell_signer = false where id = '00000000-0000-4000-d000-0000000000a1';
-select pg_temp.expect('what arrived, on its day', pg_temp.sign(3, '1006', 48, 'all_received'), 'saved');
-select pg_temp.expect('a location that does not tell the signer',
-  (select count(*) from public.notification_events where order_id = '00000000-0000-4000-f000-000000000006' and event = 'signed_for_you'), 2::bigint);
-update public.locations set tell_signer = null where id = '00000000-0000-4000-d000-0000000000a1';
 update public.clients set client_signing = false where id = '00000000-0000-4000-c000-0000000000a1';
 select pg_temp.expect('a client that does not sign', pg_temp.sign(3, '1004', 49, 'all_received'), 'not_allowed');
 

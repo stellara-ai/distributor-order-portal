@@ -65,13 +65,6 @@ select pg_temp.expect('a chef of another location', pg_temp.history(4, 'a1'), ''
 select pg_temp.expect('a stranger', pg_temp.history(5, 'a1'), '');
 select pg_temp.expect('asked through another location', pg_temp.history(4, 'a2'), '');
 
-update public.locations set client_sees_changes = false where id = '00000000-0000-4000-d000-0000000000a1';
-select pg_temp.expect('a location that does not show changes: the chef''s own steps only', pg_temp.history(2, 'a1'), 'submit_order:Chef:2000');
-select pg_temp.expect('the office still reads it', pg_temp.history(1, 'a1'), 'submit_order:Chef:2000,edit_line:Olga:3000');
-update public.locations set client_sees_changes = null where id = '00000000-0000-4000-d000-0000000000a1';
-update public.businesses set client_sees_changes = false where id = '00000000-0000-4000-b000-00000000000a';
-select pg_temp.expect('the business turned it off', pg_temp.history(2, 'a1'), 'submit_order:Chef:2000');
-update public.businesses set client_sees_changes = true where id = '00000000-0000-4000-b000-00000000000a';
 
 -- The office corrects a price, confirms, undoes the confirmation and confirms again.
 update public.order_items set unit_price_cents = 1250 where order_id = '00000000-0000-4000-f000-000000000001';

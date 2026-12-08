@@ -85,6 +85,5 @@ events, tell signer, everyone at the location, customers see balances, each pers
 ## Progress
 
 - Stages 1 to 7 built and checked on `main` (2026-12-07), not yet shipped.
-- Left for after shipping: a migration that drops the old columns and tables
-  (`notification_allowances`, `notification_preferences`, `client_sees_changes`, `tell_signer`,
-  `memberships.channels`, and the functions `save_location_settings` and `set_notification_choice`).
+- Shipped 2026-12-08. The old columns, tables and functions were dropped the same day
+  (`20261208140000_old_notices_gone`).

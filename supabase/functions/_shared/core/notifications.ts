@@ -9,7 +9,7 @@ import { type EventChain, type EventChannel, type EventChoice, eventOfStep, type
  * Pure, no I/O: the sender reads the data and calls `recipientsOf`.
  */
 
-/** A customer's events the business may turn off per location (`notification_allowances`). */
+/** A customer's events about their own orders. */
 export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected'] as const
 /** A customer's events that always reach them: the business canceling their order. */
 export const chefAlwaysEvents = ['order_canceled_by_office'] as const
@@ -21,7 +21,7 @@ export const customerAskedEvents = ['order_reminder', 'favorite_ready'] as const
 /**
  * What only the person named as the signer hears: every invoice signed in their name, on any
  * device, their own included, as a guard against signing in someone's name (owner, 2026-12-04).
- * The business, or a location, may turn it off (`notices.tellSigner`); a person may not.
+ * A level may turn it off in Notifications and events.
  */
 export const signerEvents = ['signed_for_you'] as const
 /**
