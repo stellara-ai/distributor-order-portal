@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import type { IsoDate } from '@core/ordering'
-import { type OrderSearch, type Suggestion, queryOf, suggestionsFor, withSuggestion } from '@core/orderSearch'
+import { type OrderSearch, queryOf, suggestionsFor, withSuggestion } from '@core/orderSearch'
 
 import { useOrdersByNumber } from '../../data/queries'
 
@@ -35,30 +35,5 @@ export function useJumpToOrder(today: () => IsoDate | undefined) {
     }
   }
 
-  /**
-   * One meaning picked from the search drawer. An order or an invoice that names one order opens
-   * it; otherwise the number is tried both ways, as typed. Words open All with them.
-   */
-  async function jumpTo(picked: Suggestion): Promise<boolean> {
-    const day = today()
-    if (!day) return false
-    if (picked.kind !== 'order' && picked.kind !== 'invoice') {
-      await router.push({ name: 'office-all', query: { view: 'all', ...queryOf(withSuggestion(plain, picked)) } })
-      return true
-    }
-    failed.value = false
-    try {
-      const references = await finding.mutateAsync({ searches: [withSuggestion(plain, picked)], today: day })
-      if (references.length === 1) {
-        await router.push({ name: 'office-order', params: { reference: references[0] } })
-        return true
-      }
-    } catch {
-      failed.value = true
-      return false
-    }
-    return jump(picked.number)
-  }
-
-  return { jump, jumpTo, busy: finding.isPending, failed }
+  return { jump, busy: finding.isPending, failed }
 }

@@ -28,7 +28,6 @@ import { useSavedViews } from './useSavedViews'
 import { useViewActions } from './useViewActions'
 import { useExporting } from './useExporting'
 import { useViewPages } from './useViewPages'
-import ActionFind from './ActionFind.vue'
 import ActionSearch from './ActionSearch.vue'
 
 /**
@@ -139,7 +138,6 @@ function pickTool(key: string) {
     <template #actions>
       <BarTools :lead="searchTool" :tools="listTools" :title="title" @use="pickTool">
         <template #search="{ close }"><ActionSearch @done="close" /></template>
-        <template #beside><ActionFind /></template>
       </BarTools>
     </template>
     <div class="px-4 pt-4 pb-2 max-sm:px-2">
