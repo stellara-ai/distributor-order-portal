@@ -77,7 +77,7 @@ export const eventDefinitions: readonly EventDefinition[] = [
   { key: 'changed', steps: ['change_order'], team: { page, office: true, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
   { key: 'products_changed', steps: ['edit_line', 'add_line'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
   { key: 'day_changed', steps: ['move_delivery'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
-  { key: 'cancel_asked', steps: ['ask_to_cancel'], team: { page, office: true, drivers: false, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
+  { key: 'cancel_asked', steps: ['ask_to_cancel', 'withdraw_cancel'], team: { page, office: true, drivers: false, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
   { key: 'kept', steps: ['keep_order'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page, who: false, channels: notify } },
   { key: 'canceled', steps: ['cancel_order'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
   { key: 'canceled_by_business', steps: ['office_cancel'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
