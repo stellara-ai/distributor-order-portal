@@ -53,7 +53,7 @@ Deno.serve(async (request) => {
       ? async ({ businessId, address, payload }: { businessId: string; address: string | null; payload: { whatsapp?: Parameters<typeof sendWhatsApp>[2] } }) => {
           if (!address) throw new UndeliverableError('No phone number')
           if (!payload.whatsapp) throw new UndeliverableError('No WhatsApp template for this notice')
-          if (!whatsappOf.has(businessId)) whatsappOf.set(businessId, loadBusinessWhatsApp(asServer, businessId, apiHost))
+          if (!whatsappOf.has(businessId)) whatsappOf.set(businessId, loadBusinessWhatsApp(asServer, businessId, apiHost, Deno.env.get('VOTEL_API_KEY')))
           const config = await whatsappOf.get(businessId)
           if (!config) throw new UndeliverableError('The business has no WhatsApp channel')
           try {

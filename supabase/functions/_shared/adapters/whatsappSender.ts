@@ -68,10 +68,10 @@ export async function sendWhatsApp(config: WhatsAppConfig, phone: string, messag
 const settings = z.object({ provider_settings: z.object({ whatsapp_channel_id: z.uuid().optional().catch(undefined) }).catch({}) }).nullable()
 
 /**
- * The business's WhatsApp sending: its channel and its own Votel key (the channel lives in its
- * account), else undefined: then nothing goes out on WhatsApp for it.
+ * The business's WhatsApp sending: its channel, with its own Votel key, else the project's (as its
+ * emails do); undefined without a channel or any key: then nothing goes out on WhatsApp for it.
  */
-export async function loadBusinessWhatsApp(asServer: SupabaseClient, businessId: string, apiHost: string): Promise<WhatsAppConfig | undefined> {
+export async function loadBusinessWhatsApp(asServer: SupabaseClient, businessId: string, apiHost: string, projectKey?: string): Promise<WhatsAppConfig | undefined> {
   const [row, key] = await Promise.all([
     asServer.from('business_messaging').select('provider_settings').eq('business_id', businessId).maybeSingle(),
     asServer.rpc('business_secret', { p_business: businessId, p_kind: 'votel_api_key' }),
@@ -79,6 +79,6 @@ export async function loadBusinessWhatsApp(asServer: SupabaseClient, businessId:
   if (row.error) throw new Error(`Reading the business's messaging failed: ${row.error.code}`)
   if (key.error) throw new Error(`Reading the business's key failed: ${key.error.code}`)
   const channelId = settings.parse(row.data)?.provider_settings.whatsapp_channel_id
-  const apiKey = typeof key.data === 'string' ? key.data : undefined
+  const apiKey = typeof key.data === 'string' ? key.data : projectKey
   return channelId && apiKey ? { apiHost, apiKey, channelId } : undefined
 }
