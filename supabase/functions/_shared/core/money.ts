@@ -31,6 +31,11 @@ export function parseQuantity(text: string): Thousandths {
   return Number(whole) * 1000 + Number(fraction.padEnd(3, '0'))
 }
 
+/** A quantity as people read it, in whole units: 5000 is "5", 500 is "0.5", 12375 is "12.375". */
+export function sayQuantity(quantity: Thousandths): string {
+  return String(Math.round(quantity) / 1000)
+}
+
 /** Unit price times quantity, rounded to the nearest cent with halves away from zero. */
 export function lineAmount(unitPrice: Cents, quantity: Thousandths): Cents {
   if (!Number.isSafeInteger(unitPrice)) throw new RangeError('Unit price must be whole cents')

@@ -1,3 +1,4 @@
+import type { Thousandths } from './money.ts'
 import { type EventChain, type EventChannel, type EventChoice, eventOfStep, type OrderEvent, personHears, resolve, type Side, type TeamGroup } from './events.ts'
 
 /**
@@ -380,7 +381,8 @@ export function inDriverWindow(days: readonly (string | undefined)[], timeZone: 
 /** A line as it goes on the truck: how many, of what. Prices never. */
 export interface TruckLine {
   productId: string | null
-  quantity: number
+  /** Thousandths, as stored: 1 case is 1000. */
+  quantity: Thousandths
   name: { en: string; es: string }
   unit: { en: string; es: string }
 }
@@ -397,8 +399,9 @@ export const truckKey = (lines: readonly TruckLine[]): string =>
 export interface TruckChange {
   name: { en: string; es: string }
   unit: { en: string; es: string }
-  from: number
-  to: number
+  /** Thousandths, as stored. */
+  from: Thousandths
+  to: Thousandths
 }
 
 /**

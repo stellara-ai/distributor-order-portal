@@ -8,6 +8,7 @@
  * Pure, no I/O. Shared by the worker that makes the notices and the screen that offers the way.
  */
 
+import { sayQuantity } from './money.ts'
 import { sayDate } from './notificationWords.ts'
 import type { MessageFacts } from './notificationWords.ts'
 import { type Language, type NotificationEvent, orderEventOf, type TruckLine } from './notifications.ts'
@@ -39,7 +40,7 @@ const noteWord: Record<Language, string> = { en: 'Note', es: 'Nota' }
 
 /** What goes on the truck, on one line: "6 Case Roma tomatoes · 2 Sack Yellow onions · Note: Back door". */
 export function itemsLine(lines: readonly TruckLine[], note: string | undefined, language: Language): string {
-  const items = lines.filter((line) => line.quantity > 0).map((line) => oneLine(`${line.quantity} ${line.unit[language]} ${line.name[language]}`))
+  const items = lines.filter((line) => line.quantity > 0).map((line) => oneLine(`${sayQuantity(line.quantity)} ${line.unit[language]} ${line.name[language]}`))
   const said = note && oneLine(note) ? [...items, `${noteWord[language]}: ${oneLine(note)}`] : items
   return said.join(' · ')
 }

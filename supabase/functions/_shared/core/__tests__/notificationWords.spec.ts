@@ -46,9 +46,9 @@ describe('what a notification says', () => {
 
   it('gives a driver the order’s lines in their language, its note, and never a price', () => {
     const lines = [
-      { productId: 'a', quantity: 3, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } },
+      { productId: 'a', quantity: 3000, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } },
       { productId: 'b', quantity: 0, name: { en: 'Lemons', es: 'Limones' }, unit: { en: 'Case', es: 'Caja' } },
-      { productId: 'c', quantity: 2, name: { en: 'Yellow onions', es: 'Cebollas amarillas' }, unit: { en: 'Sack', es: 'Saco' } },
+      { productId: 'c', quantity: 2000, name: { en: 'Yellow onions', es: 'Cebollas amarillas' }, unit: { en: 'Sack', es: 'Saco' } },
     ]
     const driving = { ...facts, invoice: undefined, lines, note: 'Back door' }
     expect(wordsFor('driver_order_new', 'in_app', 'en', driving)).toEqual({
@@ -66,27 +66,27 @@ describe('what a notification says', () => {
 })
 
 describe('telling a driver what changed', () => {
-  const tomatoes = { productId: 'a', quantity: 5, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } }
-  const romaine = { productId: 'b', quantity: 2, name: { en: 'Romaine hearts', es: 'Corazones de lechuga' }, unit: { en: 'Case', es: 'Caja' } }
+  const tomatoes = { productId: 'a', quantity: 5000, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } }
+  const romaine = { productId: 'b', quantity: 2500, name: { en: 'Romaine hearts', es: 'Corazones de lechuga' }, unit: { en: 'Case', es: 'Caja' } }
   const eggs = { name: { en: 'Large eggs', es: 'Huevos grandes' }, unit: { en: 'Case', es: 'Caja' } }
 
   it('lists a quantity changed, a line added and one taken off, then the whole truck', () => {
-    const changes = truckChanges('a:3|c:1', [tomatoes, romaine], (key) => (key === 'c' ? eggs : undefined))
+    const changes = truckChanges('a:3000|c:1000', [tomatoes, romaine], (key) => (key === 'c' ? eggs : undefined))
     const words = wordsFor('driver_order_changed', 'push', 'en', { business: 'Fresh Co', reference: '1052', location: 'Main Kitchen', date: '2026-12-03', lines: [tomatoes, romaine], changes })
     expect(words).toEqual({
       title: 'Order 1052 changed · Main Kitchen',
-      body: 'Main Kitchen, Thu, Dec 3.\nChanged:\nRoma tomatoes: 3 → 5\n+ 2 Case · Romaine hearts\n− Large eggs\nNow:\n5 Case · Roma tomatoes\n2 Case · Romaine hearts',
+      body: 'Main Kitchen, Thu, Dec 3.\nChanged:\nRoma tomatoes: 3 → 5\n+ 2.5 Case · Romaine hearts\n− Large eggs\nNow:\n5 Case · Roma tomatoes\n2.5 Case · Romaine hearts',
     })
   })
 
   it('in Spanish too, and says nothing of changes it cannot know', () => {
-    const changes = truckChanges('a:3', [tomatoes], () => undefined)
+    const changes = truckChanges('a:3000', [tomatoes], () => undefined)
     expect(sayChanges(changes, 'es')).toBe('Tomates roma: 3 → 5')
     expect(wordsFor('driver_order_changed', 'push', 'es', { business: 'Fresh Co', reference: '1052', location: 'Main Kitchen', date: '2026-12-03', lines: [tomatoes] }).body).toBe('Main Kitchen, jue, 3 de dic.\nAhora:\n5 Caja · Tomates roma')
   })
 
   it('names a line with no product by its own name when it is taken off', () => {
-    expect(truckChanges('Special bread:2', [], () => undefined)).toEqual([{ name: { en: 'Special bread', es: 'Special bread' }, unit: { en: '', es: '' }, from: 2, to: 0 }])
+    expect(truckChanges('Special bread:2000', [], () => undefined)).toEqual([{ name: { en: 'Special bread', es: 'Special bread' }, unit: { en: '', es: '' }, from: 2000, to: 0 }])
   })
 })
 

@@ -13,6 +13,7 @@
  * the in-app list show the same words.
  */
 
+import { sayQuantity } from './money.ts'
 import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
 
 /**
@@ -178,8 +179,8 @@ export const sayChanges = (changes: readonly TruckChange[], language: Language):
       change.to === 0
         ? `− ${change.name[language]}`
         : change.from === 0
-          ? `+ ${`${change.to} ${change.unit[language]}`.trim()} · ${change.name[language]}`
-          : `${change.name[language]}: ${change.from} → ${change.to}`,
+          ? `+ ${`${sayQuantity(change.to)} ${change.unit[language]}`.trim()} · ${change.name[language]}`
+          : `${change.name[language]}: ${sayQuantity(change.from)} → ${sayQuantity(change.to)}`,
     )
     .join('\n')
 const noteWord: Record<Language, string> = { en: 'Note', es: 'Nota' }
@@ -188,7 +189,7 @@ const noteWord: Record<Language, string> = { en: 'Note', es: 'Nota' }
 export const sayLines = (lines: readonly TruckLine[], language: Language): string =>
   lines
     .filter((line) => line.quantity > 0)
-    .map((line) => `${line.quantity} ${line.unit[language]} · ${line.name[language]}`)
+    .map((line) => `${sayQuantity(line.quantity)} ${line.unit[language]} · ${line.name[language]}`)
     .join('\n')
 
 /** The button of an email that leads to ordering, not to an order. */

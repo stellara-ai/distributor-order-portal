@@ -255,12 +255,12 @@ describe('the business’s channel switches', () => {
 })
 
 describe('telling drivers', () => {
-  const lines = [{ productId: 'a', quantity: 3, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } }]
+  const lines = [{ productId: 'a', quantity: 3000, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } }]
   const driverContext = (driving: Partial<NonNullable<EventContext['driving']>> = {}): EventContext => ({
     ...context({ people: [{ membershipId: 'driver', role: 'driver', language: 'es', email: 'driver@example.com', phone: null }] }),
     facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', lines },
     links: { driver: 'https://order.example.com/drive' },
-    driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3', ...driving },
+    driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3000', ...driving },
   })
   const pending = (event: string) => async () => [{ id: 20, event: event as 'driver_order_new', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'chef', details: {} }]
 
@@ -269,7 +269,7 @@ describe('telling drivers', () => {
     store.contextOf = async () => driverContext()
     await run()
     expect(added.map((row) => [row.membershipId, row.channel])).toEqual([['driver', 'in_app']])
-    expect(added[0]?.payload).toMatchObject({ title: 'Pedido nuevo 1035 · Main Kitchen · sáb, 28 de nov', body: 'Main Kitchen, sáb, 28 de nov:\n3 Caja · Tomates roma', link: 'https://order.example.com/drive', truck: 'a:3' })
+    expect(added[0]?.payload).toMatchObject({ title: 'Pedido nuevo 1035 · Main Kitchen · sáb, 28 de nov', body: 'Main Kitchen, sáb, 28 de nov:\n3 Caja · Tomates roma', link: 'https://order.example.com/drive', truck: 'a:3000' })
     expect(expanded).toEqual([20])
   })
 
@@ -304,17 +304,17 @@ describe('telling drivers', () => {
     // No template tells of a change yet: no WhatsApp notice is made for it.
     added = []
     store.pendingEvents = pending('driver_order_changed')
-    store.contextOf = async () => ({ ...withWhatsApp('changed'), driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3', lastTold: 'a:2' } })
+    store.contextOf = async () => ({ ...withWhatsApp('changed'), driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3000', lastTold: 'a:2000' } })
     await runNotifyWorker({ store, senders: { email, whatsapp }, now: () => now })
     expect(added.map((row) => row.channel)).toEqual(['in_app'])
   })
 
   it('tells them nothing when a change leaves the truck as they were told, such as a price', async () => {
     store.pendingEvents = pending('driver_order_changed')
-    store.contextOf = async () => driverContext({ lastTold: 'a:3' })
+    store.contextOf = async () => driverContext({ lastTold: 'a:3000' })
     await run()
     expect(added).toEqual([])
-    store.contextOf = async () => driverContext({ lastTold: 'a:2' })
+    store.contextOf = async () => driverContext({ lastTold: 'a:2000' })
     await run()
     expect(added.map((row) => row.event)).toEqual(['driver_order_changed'])
   })
