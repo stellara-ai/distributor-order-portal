@@ -8,6 +8,7 @@ import * as z from 'zod'
 import { allEvents, channels, chefEvents } from '../core/notifications.ts'
 import { audienceOf } from '../core/permissions.ts'
 import type { ChoiceContext, NotificationStore } from '../use-cases/notifications.ts'
+import { readEventBook, readEventChoices } from './eventChains.ts'
 import { loadChannelSwitches } from './messagingStore.ts'
 import { rowsOf } from './orderTables.ts'
 
@@ -79,6 +80,27 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
       }
     },
 
+    async eventContext() {
+      const mine = await membership()
+      if (!mine) return undefined
+      const business = mine.business_id
+      const [book, choices, channelSwitches, places] = await Promise.all([
+        readEventBook(asServer, business),
+        readEventChoices(asServer, [mine.id]),
+        loadChannelSwitches(asServer, business),
+        mine.role === 'client' && mine.client_id ? locationsOf(mine.client_id, mine.all_locations ? undefined : mine.membership_locations.map((row) => row.location_id)) : Promise.resolve([]),
+      ])
+      if (mine.role === 'client') return { side: 'customers' as const, chains: places.map((place) => book.location(place, mine.client_id as string)), choices, channels: channelSwitches }
+      return { side: 'team' as const, group: mine.role === 'driver' ? ('drivers' as const) : ('office' as const), chains: [book.business], choices, channels: channelSwitches }
+    },
+
+    async setEventChoice({ event: chosen, channel: on, value }) {
+      const mine = await membership()
+      if (!mine) throw new Error('Saving the choice failed: no membership')
+      const { error } = await asServer.rpc('set_event_choice', { p_user: userId, p_business: mine.business_id, p_event: chosen, p_channel: on, p_value: value })
+      if (error) throw new Error(`Saving the choice failed: ${error.code}`)
+    },
+
     async setChoice({ event: chosen, channel: on, enabled }) {
       const mine = await membership()
       if (!mine) throw new Error('Saving the choice failed: no membership')
@@ -91,6 +113,13 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
       if (error) throw new Error(`Saving the language failed: ${error.code}`)
       return data.length
     },
+  }
+
+  /** A customer's active locations: all their client's, or those listed. */
+  async function locationsOf(clientId: string, listed: string[] | undefined): Promise<string[]> {
+    let query = asServer.from('locations').select('id').eq('client_id', clientId).eq('active', true)
+    if (listed) query = query.in('id', listed)
+    return (await read('the locations', z.array(z.object({ id: z.string() })), query)).map((row) => row.id)
   }
 
   /** A chef's locations (all their client's, or those listed), each with whether it shows changes. */

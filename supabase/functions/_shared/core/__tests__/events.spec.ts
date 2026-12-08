@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { appStart, cellOf, type EventChain, eventDefinitions, eventOfStep, eventsOf, hasSetting, orderEvents, personHears, resolve } from '../events'
+import { appStart, cellOf, type EventChain, eventDefinitions, eventOfStep, eventsOf, hasSetting, orderEvents, personEvents, personHears, resolve } from '../events'
 
 describe('the events', () => {
   it('lists every event once, in order', () => {
@@ -107,5 +107,30 @@ describe('the database agrees', () => {
     expect(teamPages.every((definition) => appStart(definition.key, 'team', 'page'))).toBe(true)
     expect(eventDefinitions.some((definition) => appStart(definition.key, 'customers', 'who'))).toBe(false)
     for (const definition of eventDefinitions) for (const step of definition.steps) expect(sql).toMatch(new RegExp(`'${step}'[^\\n]*then '${definition.key}'`))
+  })
+})
+
+describe("a person's events", () => {
+  it('lists only the events with a channel on, and how each stands', () => {
+    const rows = personEvents('team', 'drivers', [[{ level: 'business', values: [] }]], [{ event: 'ordered', channel: 'push', on: true }])
+    const ordered = rows.find((row) => row.event === 'ordered')
+    expect(ordered?.goesToYou).toBe(true)
+    expect(ordered?.channels.find((channel) => channel.channel === 'push')).toEqual({ channel: 'push', allowed: true, on: true, own: true })
+    expect(ordered?.channels.find((channel) => channel.channel === 'email')).toEqual({ channel: 'email', allowed: false, on: false })
+    expect(rows.map((row) => row.event)).not.toContain('payment')
+  })
+
+  it('lets a person see an event that does not go to their group', () => {
+    const rows = personEvents('team', 'office', [[{ level: 'business', values: [] }]], [])
+    const moved = rows.find((row) => row.event === 'day_changed')
+    expect(moved?.goesToYou).toBe(false)
+    expect(moved?.channels.every((channel) => !channel.on)).toBe(true)
+  })
+
+  it('takes an event on at any of a customer’s locations', () => {
+    const off: EventChain = [{ level: 'business', values: [{ side: 'customers', event: 'delivered', setting: 'email', value: false }] }]
+    const on: EventChain = [...off, { level: 'location', values: [{ side: 'customers', event: 'delivered', setting: 'email', value: true }] }]
+    expect(personEvents('customers', undefined, [off], []).find((row) => row.event === 'delivered')?.channels.find((channel) => channel.channel === 'email')?.on).toBe(false)
+    expect(personEvents('customers', undefined, [off, on], []).find((row) => row.event === 'delivered')?.channels.find((channel) => channel.channel === 'email')?.on).toBe(true)
   })
 })

@@ -188,3 +188,38 @@ export function personHears(levelOn: boolean, channel: EventChannel, goesToThem:
   if (!levelOn) return false
   return choice ?? (goesToThem && !optInChannels.includes(channel))
 }
+
+/** One channel of an event as a person sees it in their Preferences. */
+export interface PersonChannel {
+  channel: EventChannel
+  /** The level has it on: the person may hear it there. */
+  allowed: boolean
+  /** Whether they hear it now. */
+  on: boolean
+  /** Their own choice, if they made one. */
+  own?: boolean
+}
+
+export interface PersonEvent {
+  event: OrderEvent
+  /** It goes to them without their asking: their team group, or a customer's own location. */
+  goesToYou: boolean
+  channels: PersonChannel[]
+}
+
+/**
+ * What a person may choose: each event of their side with a channel on at one of their levels at
+ * least (a customer's locations, each through its client and the business), and how each stands
+ * for them now. A team person's group is the office or the drivers.
+ */
+export function personEvents(side: Side, group: TeamGroup | undefined, chains: readonly EventChain[], choices: readonly EventChoice[]): PersonEvent[] {
+  return eventsOf(side).flatMap(({ key }) => {
+    const goesToYou = side === 'customers' ? true : chains.some((chain) => group !== undefined && resolve(chain, side, key, group).value)
+    const channels = eventChannels.map((channel) => {
+      const allowed = chains.some((chain) => resolve(chain, side, key, channel).value)
+      const own = choices.find((choice) => choice.event === key && choice.channel === channel)?.on
+      return { channel, allowed, on: personHears(allowed, channel, goesToYou, own), ...(own === undefined ? {} : { own }) }
+    })
+    return channels.some((channel) => channel.allowed) ? [{ event: key, goesToYou, channels }] : []
+  })
+}

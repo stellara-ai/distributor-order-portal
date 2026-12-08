@@ -4,6 +4,7 @@ import { createSettingsStore } from '../_shared/adapters/settingsStore.ts'
 import { createSiteReader } from '../_shared/adapters/siteReader.ts'
 import { createClientSettingsStore } from '../_shared/adapters/clientSettingsStore.ts'
 import { createClientStore } from '../_shared/adapters/clientStore.ts'
+import { createEventSettingsStore } from '../_shared/adapters/eventSettingsStore.ts'
 import { createCustomerViewStore } from '../_shared/adapters/customerViewStore.ts'
 import { createPhotoGeneration } from '../_shared/adapters/photoStore.ts'
 import { createPersonChannelStore } from '../_shared/adapters/personChannelStore.ts'
@@ -17,6 +18,7 @@ import { readBrandFromWebsite } from '../_shared/use-cases/brandFromSite.ts'
 import { type AddressLookup, checkAddress, type LookupAllowance, pickAddress, suggestAddresses } from '../_shared/use-cases/addresses.ts'
 import { clientSettings, type ClientSettingsStore, saveClientPayments, saveClientSettings, saveLocationSettings, saveSigningChoices } from '../_shared/use-cases/clientSettings.ts'
 import { type CustomerViewStore, seeAsCustomer } from '../_shared/use-cases/customerView.ts'
+import { type EventSettingsStore, readEventSettings, saveEventSettings, saveTellEveryone } from '../_shared/use-cases/eventSettings.ts'
 import { changeCustomer, clientDetail, type ClientStore, inviteCustomer, listClients, saveClient, saveLocation } from '../_shared/use-cases/clients.ts'
 import { type PersonChannelStore, setPersonChannels } from '../_shared/use-cases/personChannels.ts'
 import { assignPriceList, importPrices, listPriceLists, priceListDetail, type PriceStore, removePriceList, savePriceList, setPrices } from '../_shared/use-cases/priceLists.ts'
@@ -33,6 +35,7 @@ const products = (run: (store: ProductStore, input: unknown) => Promise<unknown>
 const photos = (run: (store: PhotoGeneration, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createPhotoGeneration(caller), input)
 const prices = (run: (store: PriceStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createPriceStore(caller), input)
 const ownSettings = (run: (store: ClientSettingsStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createClientSettingsStore(caller), input)
+const events = (run: (store: EventSettingsStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createEventSettingsStore(caller), input)
 const customerViews = (run: (store: CustomerViewStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createCustomerViewStore(caller), input)
 const roles = (run: (store: RoleStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRoleStore(caller), input)
 const routes = (run: (store: RouteStore, input: unknown) => Promise<unknown>): Action => (caller: Caller, input) => run(createRouteStore(caller), input)
@@ -70,6 +73,9 @@ serveUseCases('settings', {
   saveLocationSettings: ownSettings(saveLocationSettings),
   saveSigningChoices: ownSettings(saveSigningChoices),
   saveClientPayments: ownSettings(saveClientPayments),
+  readEventSettings: events(readEventSettings),
+  saveEventSettings: events(saveEventSettings),
+  saveTellEveryone: events(saveTellEveryone),
   listRoles: roles((store) => listRoles(store)),
   saveRole: roles(saveRole),
   removeRole: roles(removeRole),

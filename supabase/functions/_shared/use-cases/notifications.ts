@@ -8,6 +8,7 @@
 import * as z from 'zod'
 
 import { allEvents, type Allowance, type BusinessDefault, type Channel, type ChannelOpen, channels, type ChefPlace, type Choice, choicesFor, offeredChannelsFor, type Preference, type Role } from '../core/notifications.ts'
+import { type EventChain, type EventChannel, eventChannels, type EventChoice, orderEvents, type PersonEvent, personEvents, type Side, type TeamGroup } from '../core/events.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -25,7 +26,22 @@ export interface ChoiceContext {
   offered: readonly Channel[]
 }
 
+/** What decides a person's events (docs/events-plan.md): their side, their team group, the settings of each of their levels, their own choices. */
+export interface EventChoiceContext {
+  side: Side
+  group?: TeamGroup
+  /** The business's chain for its team; one chain per location for a customer. */
+  chains: EventChain[]
+  choices: EventChoice[]
+  /** The business's channel switches: a channel it has off is not offered. */
+  channels: ChannelOpen
+}
+
 export interface NotificationStore {
+  /** The caller's own events, in their business; none for someone who is no longer a member. */
+  eventContext(): Promise<EventChoiceContext | undefined>
+  /** Keeps the caller's own choice; null follows the event again. */
+  setEventChoice(choice: { event: EventChoice['event']; channel: EventChannel; value: boolean | null }): Promise<void>
   /** Marks the caller's own unread in-app notifications read: these, or all. Gives how many changed. */
   markRead(which: string[] | 'all'): Promise<number>
   /** The caller's own, in their business; none for someone who is no longer a member. */
@@ -73,4 +89,27 @@ export async function setMyLanguage(store: NotificationStore, raw: unknown): Pro
   const { language } = parsed(languageInput, raw)
   if ((await store.setLanguage(language)) === 0) throw new RefusedError('not_allowed')
   return { language }
+}
+
+/** The caller's events: each with a channel on for them somewhere, how each channel stands, and the channels the app sends on now. */
+export async function myEvents(store: NotificationStore): Promise<{ events: PersonEvent[]; sendable: EventChannel[] }> {
+  const context = await store.eventContext()
+  if (!context) throw new RefusedError('not_allowed')
+  const sendable = offeredChannelsFor(context.channels, eventChannels).filter((channel): channel is EventChannel => (eventChannels as readonly string[]).includes(channel))
+  return { events: personEvents(context.side, context.group, context.chains, context.choices), sendable }
+}
+
+const eventChoiceInput = z.object({ event: z.enum(orderEvents), channel: z.enum(eventChannels), on: z.boolean().nullable() })
+
+/**
+ * Turns one of the caller's events on or off on one channel, for them only; null follows the event
+ * again. Only a channel the level has on for them.
+ */
+export async function setMyEvent(store: NotificationStore, raw: unknown): Promise<{ events: PersonEvent[]; sendable: EventChannel[] }> {
+  const asked = parsed(eventChoiceInput, raw)
+  const { events } = await myEvents(store)
+  const shown = events.find((row) => row.event === asked.event)?.channels.find((channel) => channel.channel === asked.channel)
+  if (!shown?.allowed) throw new RefusedError('not_allowed')
+  await store.setEventChoice({ event: asked.event, channel: asked.channel, value: asked.on })
+  return myEvents(store)
 }

@@ -220,23 +220,34 @@ $$;
 revoke all on function public.save_event_settings(uuid, text, uuid, uuid, uuid, jsonb) from public, anon, authenticated;
 grant execute on function public.save_event_settings(uuid, text, uuid, uuid, uuid, jsonb) to service_role;
 
--- Telling everyone at the location, at the client's level.
-create function public.save_client_everyone(p_user uuid, p_via text, p_business uuid, p_client uuid, p_everyone boolean)
+-- Telling everyone at the location, or only whoever placed the order: the business's, a client's
+-- or a location's answer; null follows the level above. The business's: settings.manage.
+create function public.save_tell_everyone(p_user uuid, p_via text, p_business uuid, p_client uuid, p_location uuid, p_everyone boolean)
 returns void
 language plpgsql
 set search_path = ''
 as $$
 declare
-  who uuid := private.require(p_user, p_business, 'clients.manage');
+  who uuid;
 begin
-  update public.clients c set client_notify_everyone = p_everyone where c.id = p_client and c.business_id = p_business;
+  if p_client is not null and p_location is not null then raise exception 'invalid' using errcode = 'P0001'; end if;
+  who := private.require(p_user, p_business, case when p_client is null and p_location is null then 'settings.manage' else 'clients.manage' end);
+  if p_location is not null then
+    update public.locations l set client_notify_everyone = p_everyone where l.id = p_location and l.business_id = p_business;
+  elsif p_client is not null then
+    update public.clients c set client_notify_everyone = p_everyone where c.id = p_client and c.business_id = p_business;
+  else
+    if p_everyone is null then raise exception 'invalid' using errcode = 'P0001'; end if;
+    update public.businesses b set client_notify_everyone = p_everyone where b.id = p_business;
+  end if;
   if not found then raise exception 'not_allowed' using errcode = 'P0001'; end if;
   insert into public.audit_log (business_id, membership_id, via, action, entity, entity_id, details)
-  values (p_business, who, p_via, 'save_client_everyone', 'client', p_client, jsonb_build_object('everyone', p_everyone));
+  values (p_business, who, p_via, 'save_tell_everyone', case when p_location is not null then 'location' when p_client is not null then 'client' else 'business' end,
+    coalesce(p_location, p_client, p_business), jsonb_build_object('everyone', p_everyone));
 end;
 $$;
-revoke all on function public.save_client_everyone(uuid, text, uuid, uuid, boolean) from public, anon, authenticated;
-grant execute on function public.save_client_everyone(uuid, text, uuid, uuid, boolean) to service_role;
+revoke all on function public.save_tell_everyone(uuid, text, uuid, uuid, uuid, boolean) from public, anon, authenticated;
+grant execute on function public.save_tell_everyone(uuid, text, uuid, uuid, uuid, boolean) to service_role;
 
 -- A person's own choice, null to follow the event again. Only their own membership.
 create function public.set_event_choice(p_user uuid, p_business uuid, p_event text, p_channel text, p_value boolean)
