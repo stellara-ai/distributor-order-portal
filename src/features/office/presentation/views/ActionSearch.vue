@@ -4,19 +4,29 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import LoadingSpinner from '@/shared/LoadingSpinner.vue'
+import SearchField from '@/shared/SearchField.vue'
 import { useOfficeSessionQuery } from '../../data/queries'
+import { askFind } from './actionFind'
 import { useJumpToOrder } from './useJumpToOrder'
 
 /**
  * At the top of the office's Action Center: an order or invoice number. One that names a single
  * order opens it; anything else opens All, searched for what was typed. The sheet closes once the
- * screen has moved.
+ * screen has moved. On a touch screen the field only opens the full-screen search drawer
+ * (`ActionFind`), as All's does: typing in the sheet would have the keyboard lift it off the bottom.
  */
 const emit = defineEmits<{ done: [] }>()
 const { t } = useI18n()
 const typed = ref('')
 const session = useOfficeSessionQuery()
 const { jump, busy, failed } = useJumpToOrder(() => session.data.value?.today)
+/** Read once: a device does not change its kind of screen while the sheet is open. */
+const touch = Boolean(globalThis.matchMedia?.('(pointer: coarse)').matches)
+
+function openFind() {
+  emit('done')
+  askFind()
+}
 
 async function go() {
   if (busy.value) return
@@ -28,7 +38,10 @@ async function go() {
 </script>
 
 <template>
-  <form class="px-1 pb-4" role="search" novalidate data-vaul-no-drag @submit.prevent="go">
+  <div v-if="touch" class="px-1 pb-4" data-vaul-no-drag>
+    <SearchField model-value="" opens :label="t('office.actionSearch.label')" :placeholder="t('office.actionSearch.placeholder')" @open="openFind" />
+  </div>
+  <form v-else class="px-1 pb-4" role="search" novalidate data-vaul-no-drag @submit.prevent="go">
     <label class="relative block">
       <span class="sr-only">{{ t('office.actionSearch.label') }}</span>
       <AppIcon name="search" :size="18" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" aria-hidden="true" />

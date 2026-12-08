@@ -18,6 +18,7 @@ import { useActionReasons } from './useActionReasons'
 import type { useOffice } from './useOffice'
 import { useOrderBar } from './useOrderBar'
 import type { useOrderTools } from './useOrderTools'
+import ActionFind from './ActionFind.vue'
 import ActionSearch from './ActionSearch.vue'
 
 /**
@@ -89,6 +90,7 @@ async function cancelIt(pick: ReasonPick) {
 <template>
   <BarTools :lead="lead" :tools="barTools" :title="t('office.orderRef', { reference: order.reference })" :detail="detail" @use="pick">
     <template #search="{ close }"><ActionSearch @done="close" /></template>
+    <template #beside><ActionFind /></template>
   </BarTools>
   <InvoicePrinting v-if="invoice" :key="order.reference" ref="printer" :reference="order.reference" :number="invoice.number" :url="invoice.url" />
   <RecordPaymentSheet

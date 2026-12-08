@@ -23,6 +23,7 @@ import PaymentsDeskPane from './PaymentsDeskPane.vue'
 import { usePrepareFor } from './usePrepareFor'
 import { usePaymentsFind } from './usePaymentsFind'
 import { useRecordPayment } from './useRecordPayment'
+import ActionFind from './ActionFind.vue'
 import ActionSearch from './ActionSearch.vue'
 
 /**
@@ -141,6 +142,7 @@ function pick(key: string) {
     <template #actions>
       <BarTools :lead="lead" :tools="tools" :title="barTitle" @use="pick">
         <template #search="{ close }"><ActionSearch @done="close" /></template>
+        <template #beside><ActionFind /></template>
       </BarTools>
     </template>
     <div class="mx-auto w-full max-w-[44rem] px-4 pt-4 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] desk:grid desk:max-w-6xl desk:grid-cols-[minmax(0,26rem)_minmax(0,1fr)] desk:items-start desk:gap-6 desk:px-6 desk:pt-6">

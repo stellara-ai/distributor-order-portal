@@ -216,5 +216,7 @@ function choose(tool: BarTool) {
         </ul>
       </div>
     </SheetDialog>
+    <!-- What a screen opens from its Action Center once it has closed (the office's search drawer). -->
+    <slot name="beside" />
   </template>
 </template>
