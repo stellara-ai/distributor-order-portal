@@ -16,10 +16,8 @@ const context = (overrides: Partial<EventContext['audience']> = {}): EventContex
     ],
     addresses: [],
     locationId: 'loc',
-    clientSeesChanges: true,
-    businessDefaults: [],
-    preferences: [],
-    allowances: [],
+    chain: [{ level: 'business', values: [] }],
+    choices: [],
     ...overrides,
   },
   facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-29', invoice: '33' },
@@ -135,7 +133,7 @@ describe('the notification worker', () => {
 
   it('marks an event done even when it tells nobody', async () => {
     store.pendingEvents = async () => [{ id: 9, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: null, details: {} }]
-    store.contextOf = async () => context({ allowances: [{ locationId: null, event: 'order_confirmed', allowed: false }] })
+    store.contextOf = async () => context({ chain: [{ level: 'business', values: (['in_app', 'email'] as const).map((setting) => ({ side: 'customers' as const, event: 'invoiced' as const, setting, value: false })) }] })
     await run()
     expect(added).toEqual([])
     expect(expanded).toEqual([9])
@@ -212,14 +210,6 @@ describe('the business’s channel switches', () => {
   it('sends nothing on a channel the business has off, and keeps in-app', async () => {
     store.pendingEvents = confirmed
     store.contextOf = async () => ({ ...context(), channels: channelSwitchesOf({ business: { 'channels.email': false } }) })
-    await run()
-    expect(added.map((row) => row.channel)).toEqual(['in_app'])
-  })
-
-  it('sends nothing on a channel the office has not offered the person', async () => {
-    store.pendingEvents = confirmed
-    const base = context()
-    store.contextOf = async () => ({ ...base, audience: { ...base.audience, people: base.audience.people.map((person) => ({ ...person, channels: ['push'] })) } })
     await run()
     expect(added.map((row) => row.channel)).toEqual(['in_app'])
   })

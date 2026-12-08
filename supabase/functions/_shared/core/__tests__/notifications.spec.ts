@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
-import { type Audience, chefMayHear, choicesFor, dedupeKey, inDriverWindow, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
+import type { EventValue } from '../events.ts'
+import { alsoOtherGroup, type Audience, chefMayHear, choicesFor, dedupeKey, inDriverWindow, orderEventOf, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
 
 const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] })
 const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100', channels: ['email', 'push', 'sms', 'whatsapp'] }
+const driver = (id: string): Person => ({ ...office(id), role: 'driver' })
+
+/** The business's own answers, then a location's. */
+const set = (business: readonly EventValue[], location: readonly EventValue[] = []): Audience['chain'] => [
+  { level: 'business', values: business },
+  { level: 'client', values: [] },
+  { level: 'location', values: location },
+]
 
 const audience = (overrides: Partial<Audience>): Audience => ({
   event: 'order_new',
@@ -11,17 +20,30 @@ const audience = (overrides: Partial<Audience>): Audience => ({
   people: [],
   addresses: [],
   locationId: 'loc',
-  clientSeesChanges: true,
-  businessDefaults: [],
-  preferences: [],
-  allowances: [],
+  chain: set([]),
+  choices: [],
   available: ['in_app', 'email'],
   ...overrides,
 })
 
-describe('who hears an office event', () => {
-  it('tells every office person in the list, and by the app’s default channels', () => {
-    const told = recipientsOf(audience({ event: 'order_new', people: [office('a'), office('b', 'es')] }))
+describe('the event a notification tells of', () => {
+  it('is its step’s, else its own', () => {
+    expect(orderEventOf('driver_order_changed', 'edit_line')).toBe('products_changed')
+    expect(orderEventOf('driver_order_changed', 'change_order')).toBe('changed')
+    expect(orderEventOf('invoice_issued', 'reissue_invoice')).toBe('invoice_corrected')
+    expect(orderEventOf('order_not_invoiced')).toBe('not_invoiced')
+  })
+
+  it('reaches the other team group only where that group has no words of its own', () => {
+    expect(alsoOtherGroup('order_new', 'submit_order')).toBe(false)
+    expect(alsoOtherGroup('driver_order_changed', 'edit_line')).toBe(true)
+    expect(alsoOtherGroup('cancel_requested', 'ask_to_cancel')).toBe(true)
+  })
+})
+
+describe('who hears a team event', () => {
+  it('tells every office person in the list, in the app as the event starts', () => {
+    const told = recipientsOf(audience({ event: 'order_new', action: 'submit_order', people: [office('a'), office('b', 'es')] }))
     expect(told).toEqual([
       { membershipId: 'a', channel: 'in_app', language: 'en' },
       { membershipId: 'b', channel: 'in_app', language: 'es' },
@@ -29,40 +51,46 @@ describe('who hears an office event', () => {
   })
 
   it('never tells the person who did it', () => {
-    expect(recipientsOf(audience({ event: 'order_changed_by_chef', actorMembershipId: 'a', people: [office('a'), office('b')] }))).toEqual([{ membershipId: 'b', channel: 'in_app', language: 'en' }])
+    expect(recipientsOf(audience({ event: 'order_changed_by_chef', action: 'change_order', actorMembershipId: 'a', people: [office('a'), office('b')] }))).toEqual([{ membershipId: 'b', channel: 'in_app', language: 'en' }])
   })
 
-  it('keeps every office event in the list, whatever a person turned off', () => {
-    const told = recipientsOf(audience({ people: [office('a')], preferences: [{ membershipId: 'a', event: 'order_new', channel: 'in_app', enabled: false }] }))
-    expect(told).toEqual([{ membershipId: 'a', channel: 'in_app', language: 'en' }])
+  it('lets a person turn the app off, and Email on where the business has it on', () => {
+    const email: EventValue = { side: 'team', event: 'ordered', setting: 'email', value: true }
+    const told = recipientsOf(audience({ people: [office('a'), office('b')], chain: set([email]), choices: [{ membershipId: 'a', event: 'ordered', channel: 'in_app', on: false }, { membershipId: 'b', event: 'ordered', channel: 'email', on: false }] }))
+    expect(told).toEqual([
+      { membershipId: 'a', address: 'a@example.com', channel: 'email', language: 'en' },
+      { membershipId: 'b', channel: 'in_app', language: 'en' },
+    ])
   })
 
-  it('adds a channel a person turned on, and one the business turned on for everyone', () => {
-    const told = recipientsOf(audience({
-      people: [office('a'), office('b')],
-      preferences: [{ membershipId: 'a', event: 'order_new', channel: 'email', enabled: true }],
-    }))
-    expect(told).toContainEqual({ membershipId: 'a', address: 'a@example.com', channel: 'email', language: 'en' })
-    expect(told.filter((recipient) => recipient.channel === 'email')).toHaveLength(1)
-
-    const everyone = recipientsOf(audience({ people: [office('a'), office('b')], businessDefaults: [{ event: 'order_new', role: 'admin', channel: 'email', enabled: true }] }))
-    expect(everyone.filter((recipient) => recipient.channel === 'email')).toHaveLength(2)
+  it('sends Push only to whoever turned it on', () => {
+    const told = recipientsOf(audience({ event: 'cancel_requested', people: [office('a'), office('b')], available: ['in_app', 'push'], choices: [{ membershipId: 'a', event: 'cancel_asked', channel: 'push', on: true }] }))
+    expect(told.filter((recipient) => recipient.channel === 'push')).toEqual([{ membershipId: 'a', channel: 'push', language: 'en' }])
   })
 
-  it('sends only on channels the sender has', () => {
-    const told = recipientsOf(audience({ event: 'cancel_requested', people: [office('a')] }))
-    expect(told.map((recipient) => recipient.channel)).toEqual(['in_app'])
-    const withPush = recipientsOf(audience({ event: 'cancel_requested', people: [office('a')], available: ['in_app', 'push'] }))
-    expect(withPush.map((recipient) => recipient.channel)).toEqual(['in_app', 'push'])
+  it('tells nobody on a channel the business turned off, whatever a person chose', () => {
+    const off: EventValue = { side: 'team', event: 'ordered', setting: 'in_app', value: false }
+    expect(recipientsOf(audience({ people: [office('a')], chain: set([off]), choices: [{ membershipId: 'a', event: 'ordered', channel: 'in_app', on: true }] }))).toEqual([])
   })
 
-  it('tells no driver or chef of an office event', () => {
-    expect(recipientsOf(audience({ people: [chef, { ...office('d'), role: 'driver' }] }))).toEqual([])
+  it('reaches a group the event does not go to only once its people ask', () => {
+    const changed = audience({ event: 'driver_order_changed', action: 'edit_line', people: [driver('d'), office('o')] })
+    expect(recipientsOf(changed)).toEqual([{ membershipId: 'd', channel: 'in_app', language: 'en' }])
+    expect(recipientsOf({ ...changed, choices: [{ membershipId: 'o', event: 'products_changed', channel: 'in_app', on: true }] })).toHaveLength(2)
+  })
+
+  it('reaches the office where the business sends it there', () => {
+    const toOffice: EventValue = { side: 'team', event: 'products_changed', setting: 'office', value: true }
+    expect(recipientsOf(audience({ event: 'driver_order_changed', action: 'edit_line', people: [office('o')], chain: set([toOffice]) }))).toEqual([{ membershipId: 'o', channel: 'in_app', language: 'en' }])
+  })
+
+  it('tells no customer of a team event', () => {
+    expect(recipientsOf(audience({ people: [chef] }))).toEqual([])
   })
 })
 
-describe('who hears a chef event', () => {
-  const confirmed = (overrides: Partial<Audience> = {}) => audience({ event: 'order_confirmed', people: [chef], ...overrides })
+describe('who hears a customer event', () => {
+  const confirmed = (overrides: Partial<Audience> = {}) => audience({ event: 'order_confirmed', action: 'issue_invoice', people: [chef], ...overrides })
 
   it('tells the chef who placed it, in their language, in the list and by email', () => {
     expect(recipientsOf(confirmed())).toEqual([
@@ -72,32 +100,29 @@ describe('who hears a chef event', () => {
   })
 
   it('tells everyone it is given, each marked when they have several locations', () => {
-    const cook: Person = { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'], manyPlaces: true }
+    const cook: Person = { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: [], manyPlaces: true }
     expect(recipientsOf(confirmed({ people: [chef, cook] })).filter((recipient) => recipient.channel === 'in_app')).toEqual([
       { membershipId: 'chef', channel: 'in_app', language: 'es' },
       { membershipId: 'cook', channel: 'in_app', language: 'en', manyPlaces: true },
     ])
   })
 
-  it('lets the chef unsubscribe a channel', () => {
-    const told = recipientsOf(confirmed({ preferences: [{ membershipId: 'chef', event: 'order_confirmed', channel: 'email', enabled: false }] }))
+  it('lets the chef turn a channel off', () => {
+    const told = recipientsOf(confirmed({ choices: [{ membershipId: 'chef', event: 'invoiced', channel: 'email', on: false }] }))
     expect(told.map((recipient) => recipient.channel)).toEqual(['in_app'])
   })
 
-  it('tells nobody of an event the business does not allow, the location’s answer winning', () => {
-    expect(recipientsOf(confirmed({ allowances: [{ locationId: null, event: 'order_confirmed', allowed: false }] }))).toEqual([])
-    const allowedHere = confirmed({ allowances: [{ locationId: null, event: 'order_confirmed', allowed: false }, { locationId: 'loc', event: 'order_confirmed', allowed: true }] })
-    expect(recipientsOf(allowedHere)).toHaveLength(2)
-    expect(recipientsOf(confirmed({ allowances: [{ locationId: 'loc', event: 'order_confirmed', allowed: false }] }))).toEqual([])
+  it('follows the location over the business', () => {
+    const off: EventValue = { side: 'customers', event: 'invoiced', setting: 'email', value: false }
+    expect(recipientsOf(confirmed({ chain: set([off]) })).map((recipient) => recipient.channel)).toEqual(['in_app'])
+    expect(recipientsOf(confirmed({ chain: set([off], [{ ...off, value: true }]) })).map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
   })
 
-  it('never offers "changed by the office" where the location hides changes', () => {
+  it('keeps chefMayHear for the old Preferences until they go', () => {
     expect(chefMayHear('order_changed_by_office', 'loc', [], false)).toBe(false)
-    expect(chefMayHear('order_changed_by_office', 'loc', [], true)).toBe(true)
-    expect(chefMayHear('order_confirmed', 'loc', [], false)).toBe(true)
   })
 
-  it('also tells the location’s addresses on the channels on by default, each in its language, once', () => {
+  it('also tells the location’s addresses on the channels on, each in its language, once', () => {
     const told = recipientsOf(confirmed({
       addresses: [
         { channel: 'email', address: 'Kitchen@Example.com', language: 'en' },
@@ -113,7 +138,8 @@ describe('who hears a chef event', () => {
   })
 
   it('skips a channel with nowhere to send it', () => {
-    const told = recipientsOf(confirmed({ people: [{ ...chef, phone: null }], available: ['sms'], businessDefaults: [{ event: 'order_confirmed', role: 'client', channel: 'sms', enabled: true }] }))
+    const sms: EventValue = { side: 'customers', event: 'invoiced', setting: 'sms', value: true }
+    const told = recipientsOf(confirmed({ people: [{ ...chef, phone: null }], available: ['sms'], chain: set([sms]), choices: [{ membershipId: 'chef', event: 'invoiced', channel: 'sms', on: true }] }))
     expect(told).toEqual([])
   })
 })
@@ -202,16 +228,6 @@ describe('a person’s own choices', () => {
   })
 })
 
-describe('the channels the office offers a person', () => {
-  it('tells them only on those, and in the app always', () => {
-    const offeredPush: Person = { ...office('o'), channels: ['push'] }
-    const told = recipientsOf(audience({ people: [offeredPush], available: ['in_app', 'email', 'push'], businessDefaults: [{ event: 'order_new', role: 'admin', channel: 'email', enabled: true }] }))
-    expect(told.map((recipient) => recipient.channel)).toEqual(['in_app'])
-    const offeredEmail: Person = { ...office('o'), channels: ['email'] }
-    expect(recipientsOf(audience({ people: [offeredEmail], available: ['in_app', 'email'], businessDefaults: [{ event: 'order_new', role: 'admin', channel: 'email', enabled: true }] })).map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
-  })
-})
-
 describe('what drivers hear of', () => {
   const zone = 'America/New_York'
   // Ten at night of the 28th in New York: today is the 28th, tomorrow the 29th.
@@ -249,46 +265,21 @@ describe('what drivers hear of', () => {
   })
 })
 
-describe('the business canceling an order', () => {
-  it('always reaches the customer, even where the business turned its other notices off', () => {
-    const allowances = [{ locationId: null, event: 'cancel_answered' as const, allowed: false }]
-    const told = recipientsOf(audience({ event: 'order_canceled_by_office', people: [chef], allowances, available: ['in_app', 'email'] }))
-    expect(told.map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
-  })
-})
-
 describe('an invoice signed in someone’s name', () => {
-  it('tells only that person, whatever the location allows, and never whoever held the device', () => {
-    const signer = { membershipId: 'ana', role: 'client' as const, language: 'es' as const, email: 'ana@example.com', phone: null, channels: ['email', 'push'] as const }
-    const recipients = recipientsOf({
-      event: 'signed_for_you',
-      actorMembershipId: 'driver',
-      people: [signer],
-      addresses: [],
-      locationId: 'loc',
-      clientSeesChanges: false,
-      businessDefaults: [],
-      preferences: [],
-      allowances: [{ locationId: null, event: 'order_delivered', allowed: false }],
-      available: ['in_app', 'email', 'push'],
-    })
-    expect(recipients.map((recipient) => recipient.channel)).toEqual(['in_app', 'email', 'push'])
+  const signer: Person = { membershipId: 'ana', role: 'client', language: 'es', email: 'ana@example.com', phone: null, channels: [] }
+
+  it('tells only that person, on what the event has on, and never whoever held the device', () => {
+    const recipients = recipientsOf(audience({ event: 'signed_for_you', actorMembershipId: 'driver', people: [signer], available: ['in_app', 'email', 'push'] }))
+    expect(recipients.map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
   })
 
   it('tells them even when they signed on their own device', () => {
-    const signer = { membershipId: 'ana', role: 'client' as const, language: 'es' as const, email: 'ana@example.com', phone: null, channels: ['email'] as const }
-    const recipients = recipientsOf({
-      event: 'signed_for_you',
-      actorMembershipId: 'ana',
-      people: [signer],
-      addresses: [],
-      locationId: 'loc',
-      clientSeesChanges: false,
-      businessDefaults: [],
-      preferences: [],
-      allowances: [],
-      available: ['in_app', 'email'],
-    })
+    const recipients = recipientsOf(audience({ event: 'signed_for_you', actorMembershipId: 'ana', people: [signer] }))
     expect(recipients.map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
+  })
+
+  it('tells nobody where the location turned it off', () => {
+    const off = (['in_app', 'email'] as const).map((setting): EventValue => ({ side: 'customers', event: 'signed_for_you', setting, value: false }))
+    expect(recipientsOf(audience({ event: 'signed_for_you', people: [signer], chain: set([], off) }))).toEqual([])
   })
 })

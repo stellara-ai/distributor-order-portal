@@ -1,3 +1,5 @@
+import { type EventChain, type EventChannel, type EventChoice, eventOfStep, type OrderEvent, personHears, resolve, type Side, type TeamGroup } from './events.ts'
+
 /**
  * Who is told of an order's event, on which channels and in which language. The app's defaults
  * live here; a business may change its defaults, which chef events its chefs may hear (per
@@ -116,18 +118,23 @@ export interface LocationAddress {
 
 export interface Audience {
   event: NotificationEvent
+  /** The step it tells of (the audit action), when an order's step made it. */
+  action?: string
   /** Who did the step: never told of their own step, but for an invoice signed in their name. */
   actorMembershipId: string | null
-  /** For an office event, the office; for a chef event, the person who placed the order, or everyone at the location where it says so (each while they may open it). */
+  /**
+   * Who may be told: for a team event, its group's people (and the other group's, where that group
+   * has no words of its own for the event); for a customer's, the person who placed the order, or
+   * everyone at the location where it says so (each while they may open it).
+   */
   people: readonly Person[]
-  /** A chef event's location addresses. */
+  /** A customer event's location addresses. */
   addresses: readonly LocationAddress[]
   locationId: string
-  /** Whether the location shows its chefs the history of changes. */
-  clientSeesChanges: boolean
-  businessDefaults: readonly BusinessDefault[]
-  preferences: readonly Preference[]
-  allowances: readonly Allowance[]
+  /** The order's location's settings: the business's, its client's, its own (core/events.ts). */
+  chain: EventChain
+  /** The people's own choices. */
+  choices: readonly (EventChoice & { membershipId: string })[]
   /** The channels the sender can send on now (an adapter and, for texts, a sending number). */
   available: readonly Channel[]
 }
@@ -224,11 +231,78 @@ export function choicesFor(
 const where = (person: Person, channel: Channel): string | undefined | null =>
   channel === 'email' ? person.email : channel === 'sms' || channel === 'whatsapp' ? person.phone : undefined
 
-/** Everyone told of the event, once per channel each, in their own language. */
+/**
+ * The event of the history a notification tells of: its step's, else the notification's own. The
+ * office and the drivers each have their words for an order's step; a customer theirs.
+ */
+export function orderEventOf(event: NotificationEvent, action?: string): OrderEvent {
+  const stepped = action ? eventOfStep(action) : undefined
+  if (stepped) return stepped
+  const own: Partial<Record<NotificationEvent, OrderEvent>> = {
+    order_not_invoiced: 'not_invoiced',
+    order_reminder: 'order_reminder',
+    favorite_ready: 'favorite_ready',
+    signed_for_you: 'signed_for_you',
+    order_new: 'ordered',
+    driver_order_new: 'ordered',
+    order_changed_by_chef: 'changed',
+    driver_order_changed: 'changed',
+    order_changed_by_office: 'products_changed',
+    delivery_moved: 'day_changed',
+    driver_delivery_moved: 'day_changed',
+    cancel_requested: 'cancel_asked',
+    cancel_answered: 'canceled',
+    driver_order_canceled: 'canceled',
+    order_canceled_by_office: 'canceled_by_business',
+    order_confirmed: 'invoiced',
+    invoice_issued: 'invoiced',
+    invoice_corrected: 'invoice_corrected',
+    order_delivered: 'delivered',
+    delivery_signed: 'delivered',
+  }
+  return own[event] ?? 'ordered'
+}
+
+/**
+ * The team's words for each event of the history: the office's and the drivers'. A group without
+ * its own hears the other's, when its people ask for it or the business sends it to them.
+ */
+export const teamWords: Partial<Record<OrderEvent, { office?: NotificationEvent; drivers?: NotificationEvent }>> = {
+  ordered: { office: 'order_new', drivers: 'driver_order_new' },
+  changed: { office: 'order_changed_by_chef', drivers: 'driver_order_changed' },
+  products_changed: { drivers: 'driver_order_changed' },
+  day_changed: { drivers: 'driver_delivery_moved' },
+  cancel_asked: { office: 'cancel_requested' },
+  canceled: { drivers: 'driver_order_canceled' },
+  canceled_by_business: { drivers: 'driver_order_canceled' },
+  invoiced: { office: 'invoice_issued' },
+  invoice_corrected: { office: 'invoice_issued' },
+  delivered: { office: 'delivery_signed' },
+  not_invoiced: { office: 'order_not_invoiced' },
+}
+
+/** Whether a team notification also goes to the other group's people: that group has no words of its own for the event. */
+export function alsoOtherGroup(event: NotificationEvent, action?: string): boolean {
+  const words = teamWords[orderEventOf(event, action)]
+  return isDriverEvent(event) ? words?.office === undefined : words?.drivers === undefined
+}
+
+/** A person's group on the team. */
+const groupOf = (role: Role): TeamGroup => (role === 'driver' ? 'drivers' : 'office')
+
+/**
+ * Everyone told of the event, once per channel each, in their own language. The event's settings
+ * for the order's location decide the channels; then each person's own choice: In-app and Email
+ * reach them when it goes to them, until they turn them off; SMS, WhatsApp and Push once they turn
+ * them on (core/events.ts).
+ */
 export function recipientsOf(audience: Audience): Recipient[] {
   const { event } = audience
-  const role = roleOf(event)
-  if (isChefEvent(event) && !chefMayHear(event, audience.locationId, audience.allowances, audience.clientSeesChanges)) return []
+  const side: Side = isCustomerEvent(event) ? 'customers' : 'team'
+  const happened = orderEventOf(event, audience.action)
+  // The team's settings are the business's own: the first of the chain.
+  const chain: EventChain = side === 'team' ? audience.chain.slice(0, 1) : audience.chain
+  const levelOn = (channel: Channel) => resolve(chain, side, happened, channel as EventChannel).value
 
   const recipients: Recipient[] = []
   const seen = new Set<string>()
@@ -240,19 +314,21 @@ export function recipientsOf(audience: Audience): Recipient[] {
   }
 
   for (const person of audience.people) {
+    if ((person.role === 'client') !== (side === 'customers')) continue
     // Never told of their own step, but for signing: the signer is told, whoever saved it.
-    if (person.role !== role || (person.membershipId === audience.actorMembershipId && event !== 'signed_for_you')) continue
+    if (person.membershipId === audience.actorMembershipId && event !== 'signed_for_you') continue
+    const goesToThem = side === 'customers' || resolve(chain, 'team', happened, groupOf(person.role)).value
     for (const channel of audience.available) {
-      if (channel !== 'in_app' && !person.channels.includes(channel)) continue
-      if (!channelOn(person, event, channel, audience.businessDefaults, audience.preferences)) continue
+      const choice = audience.choices.find((value) => value.membershipId === person.membershipId && value.event === happened && value.channel === channel)?.on
+      if (!personHears(levelOn(channel), channel as EventChannel, goesToThem, choice)) continue
       const address = where(person, channel)
       if (address === null || address === '') continue
       add({ membershipId: person.membershipId, ...(address ? { address } : {}), channel, language: person.language, ...(person.manyPlaces ? { manyPlaces: true } : {}) })
     }
   }
-  if (isCustomerEvent(event)) {
+  if (side === 'customers') {
     for (const { channel, address, language } of audience.addresses) {
-      if (audience.available.includes(channel) && onByDefault(event, 'client', channel, audience.businessDefaults)) add({ address, channel, language })
+      if (audience.available.includes(channel) && levelOn(channel)) add({ address, channel, language })
     }
   }
   return recipients

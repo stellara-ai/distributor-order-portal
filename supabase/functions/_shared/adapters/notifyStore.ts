@@ -2,20 +2,20 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { allEvents, chefEvents, channels, type ChefEvent, isCustomerEvent, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
+import { allEvents, alsoOtherGroup, channels, isCustomerEvent, orderEventOf, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { AskedCandidate, Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { appLink, orderLinks } from '../core/appLink.ts'
 import { orderedOn } from '../core/favorites.ts'
 import type { Weekday } from '../core/ordering.ts'
 import { audienceOf } from '../core/permissions.ts'
 import { driversHearing, type Routing } from '../core/routes.ts'
+import { readEventBook, readEventChoices } from './eventChains.ts'
 import { loadAppHost, loadChannelSwitches } from './messagingStore.ts'
 import { rowsOf } from './orderTables.ts'
 
 const event = z.enum(allEvents)
 const channel = z.enum(channels)
 const language = z.enum(['en', 'es'])
-const role = z.enum(['admin', 'driver', 'client'])
 // Each link to roles named: memberships reach roles directly and through their locations.
 const memberColumns = 'id, client_id, language, email, phone, channels, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)'
 
@@ -28,8 +28,8 @@ const pendingRows = z.array(z.object({
   details: z.record(z.string(), z.unknown()),
 }))
 const orderRow = z.object({ id: z.string(), business_id: z.string(), location_id: z.string(), reference: z.string(), delivery_date: z.string(), placed_by: z.string().nullable(), note: z.string() })
-const locationRow = z.object({ name: z.string(), client_id: z.string(), client_sees_changes: z.boolean().nullable(), client_notify_everyone: z.boolean().nullable() })
-const businessRow = z.object({ name: z.string(), client_sees_changes: z.boolean(), client_notify_everyone: z.boolean(), time_zone: z.string() })
+const locationRow = z.object({ name: z.string(), client_id: z.string(), client_notify_everyone: z.boolean().nullable(), clients: z.object({ client_notify_everyone: z.boolean().nullable() }).nullable() })
+const businessRow = z.object({ name: z.string(), client_notify_everyone: z.boolean(), time_zone: z.string() })
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
 const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), channels: z.array(channel), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
@@ -176,8 +176,8 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const order = await read('the order', orderRow, asServer.from('orders').select('id, business_id, location_id, reference, delivery_date, placed_by, note').eq('id', source.orderId).single())
       const businessId = order.business_id
       const [location, business, host, invoices] = await Promise.all([
-        read('the location', locationRow, asServer.from('locations').select('name, client_id, client_sees_changes, client_notify_everyone').eq('id', order.location_id).single()),
-        read('the business', businessRow, asServer.from('businesses').select('name, client_sees_changes, client_notify_everyone, time_zone').eq('id', businessId).single()),
+        read('the location', locationRow, asServer.from('locations').select('name, client_id, client_notify_everyone, clients (client_notify_everyone)').eq('id', order.location_id).single()),
+        read('the business', businessRow, asServer.from('businesses').select('name, client_notify_everyone, time_zone').eq('id', businessId).single()),
         loadAppHost(asServer, businessId),
         read('the invoice', z.array(z.object({ number: z.string() })), asServer.from('invoices').select('number').eq('order_id', source.orderId).eq('status', 'issued').order('revision', { ascending: false }).limit(1)),
       ])
@@ -187,23 +187,28 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const members = asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('removed_at', null)
       // Signed in someone's name: only that person hears of it.
       const signedFor = source.event === 'signed_for_you' ? await signerOf(order, location, source.details, source.actorMembershipId) : undefined
+      const action = typeof source.details.action === 'string' ? source.details.action : undefined
+      const days = [order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined]
+      const office = async () => (await read('the office', memberRows, members.is('client_id', null))).filter((person) => person.role === 'admin')
+      // A team notification reaches its group; and the other group too where that group has no words of its own for the event.
+      const team = async () => {
+        const [own, other] = await Promise.all([
+          driver ? driversFor(businessId, order.location_id, days) : office(),
+          alsoOtherGroup(source.event, action) ? (driver ? office() : driversFor(businessId, order.location_id, days)) : Promise.resolve([]),
+        ])
+        return [...own, ...other.filter((person) => !own.some((known) => known.id === person.id))]
+      }
       const people = signedFor
         ? signedFor.people
         : chef
-        ? await customersTold(order, location, location.client_notify_everyone ?? business.client_notify_everyone)
-        : driver
-          ? await driversFor(businessId, order.location_id, [order.delivery_date, typeof source.details.was_delivery_date === 'string' ? source.details.was_delivery_date : undefined])
-          : (await read('the office', memberRows, members.is('client_id', null))).filter((person) => person.role === 'admin')
+          ? await customersTold(order, location, location.client_notify_everyone ?? location.clients?.client_notify_everyone ?? business.client_notify_everyone)
+          : await team()
       const ids = people.map((person) => person.id)
+      const happened = orderEventOf(source.event, action)
 
-      const [defaults, preferences, allowances, addresses, templates, channelSwitches] = await Promise.all([
-        read('the defaults', z.array(z.object({ event, role, channel, enabled: z.boolean() })), asServer.from('notification_defaults').select('event, role, channel, enabled').eq('business_id', businessId).eq('event', source.event)),
-        ids.length === 0
-          ? []
-          : read('the choices', z.array(z.object({ membership_id: z.string(), event, channel, enabled: z.boolean() })), asServer.from('notification_preferences').select('membership_id, event, channel, enabled').in('membership_id', ids).eq('event', source.event)),
-        chef
-          ? read('the allowances', z.array(z.object({ location_id: z.string().nullable(), event: z.enum(chefEvents), allowed: z.boolean() })), asServer.from('notification_allowances').select('location_id, event, allowed').eq('business_id', businessId).eq('event', source.event).or(`location_id.is.null,location_id.eq.${order.location_id}`))
-          : [],
+      const [book, choices, addresses, templates, channelSwitches] = await Promise.all([
+        readEventBook(asServer, businessId),
+        readEventChoices(asServer, ids),
         signedFor
           ? signedFor.addresses
           : chef
@@ -222,10 +227,9 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, channels: person.channels, ...('manyPlaces' in person && person.manyPlaces ? { manyPlaces: true } : {}) })),
           addresses,
           locationId: order.location_id,
-          clientSeesChanges: location.client_sees_changes ?? business.client_sees_changes,
-          businessDefaults: defaults,
-          preferences: preferences.map((value) => ({ membershipId: value.membership_id, event: value.event, channel: value.channel, enabled: value.enabled })),
-          allowances: allowances.map((value) => ({ locationId: value.location_id, event: value.event as ChefEvent, allowed: value.allowed })),
+          ...(action ? { action } : {}),
+          chain: book.location(order.location_id, location.client_id),
+          choices: choices.filter((choice) => choice.event === happened),
         },
         facts: {
           business: business.name,
@@ -331,11 +335,9 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       // Each while they may still open the location.
       const people = found.filter((member) => member.role === 'client' && (member.all_locations || member.membership_locations.some((place) => place.location_id === locationId)))
       const ids = people.map((person) => person.id)
-      const [defaults, preferences, templates, channelSwitches] = await Promise.all([
-        read('the defaults', z.array(z.object({ event, role, channel, enabled: z.boolean() })), asServer.from('notification_defaults').select('event, role, channel, enabled').eq('business_id', businessId).eq('event', asked)),
-        ids.length === 0
-          ? []
-          : read('the choices', z.array(z.object({ membership_id: z.string(), event, channel, enabled: z.boolean() })), asServer.from('notification_preferences').select('membership_id, event, channel, enabled').in('membership_id', ids).eq('event', asked)),
+      const [book, choices, templates, channelSwitches] = await Promise.all([
+        readEventBook(asServer, businessId),
+        readEventChoices(asServer, ids),
         read('the wording', z.array(z.object({ event, channel, language, subject: z.string().nullable(), body: z.string() })), asServer.from('notification_templates').select('event, channel, language, subject, body').eq('business_id', businessId).eq('event', asked)),
         loadChannelSwitches(asServer, businessId),
       ])
@@ -347,10 +349,8 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           // A location's own addresses hear of orders, not of reminders.
           addresses: [],
           locationId,
-          clientSeesChanges: false,
-          businessDefaults: defaults,
-          preferences: preferences.map((value) => ({ membershipId: value.membership_id, event: value.event, channel: value.channel, enabled: value.enabled })),
-          allowances: [],
+          chain: book.location(locationId, location.client_id),
+          choices: choices.filter((choice) => choice.event === asked),
         },
         facts: { business: business.name, reference: '', location: location.name, date: '', ...(candidate.event === 'favorite_ready' ? { favorite: candidate.name } : {}) },
         templates,
