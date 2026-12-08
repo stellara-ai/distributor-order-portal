@@ -276,7 +276,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           ...(driving ? { lines: driving.lines, ...(order.note ? { note: order.note } : {}), ...(driving.days[1] ? { previousDate: driving.days[1] } : {}), ...(source.event === 'driver_order_changed' && driving.changes ? { changes: driving.changes } : {}) } : {}),
         },
         templates,
-        links: host && !billing ? orderLinks(host, { reference: order.reference, locationId: order.location_id, day: order.delivery_date }, source.event !== 'driver_order_canceled') : {},
+        links: host && !billing ? orderLinks(host, { reference: order.reference, day: order.delivery_date }) : {},
         ...(signedFor && typeof source.details.delivery === 'string' ? { signedCopy: source.details.delivery } : {}),
         ...(driving ? { driving: { days: driving.days, timeZone: driving.timeZone, truck: driving.truck, ...(driving.lastTold ? { lastTold: driving.lastTold } : {}) } } : {}),
       }

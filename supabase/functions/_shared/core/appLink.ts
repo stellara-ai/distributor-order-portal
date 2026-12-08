@@ -16,15 +16,15 @@ export function appLink(host: string, path: string): string {
 
 /**
  * An order's page for each of its readers: the customer's history of it, the office's order, and
- * for a driver its stop on its delivery day (or that day's list, for an order canceled and no
- * longer a stop).
+ * for a delivery person Load on its delivery day, where every order of that day is (owner,
+ * 2026-12-08).
  */
-export function orderLinks(host: string, order: { reference: string; locationId: string; day: string }, stop = true): { chef: string; office: string; driver: string } {
+export function orderLinks(host: string, order: { reference: string; day: string }): { chef: string; office: string; driver: string } {
   const reference = encodeURIComponent(order.reference)
   const day = encodeURIComponent(order.day)
   return {
     chef: appLink(host, `/order/history?order=${reference}`),
     office: appLink(host, `/office/orders/${reference}`),
-    driver: appLink(host, stop ? `/drive/stops/${encodeURIComponent(order.locationId)}?day=${day}` : `/drive?day=${day}`),
+    driver: appLink(host, `/drive?day=${day}`),
   }
 }

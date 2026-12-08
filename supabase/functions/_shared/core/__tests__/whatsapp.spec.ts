@@ -5,7 +5,7 @@ import { itemsLine, oneLine, WHATSAPP_LIMIT, whatsappMessageOf, whatsappReady, w
 
 const line = (quantity: number, name: string, unit = 'Case'): TruckLine => ({ productId: name, quantity, name: { en: name, es: `${name} es` }, unit: { en: unit, es: 'Caja' } })
 const facts = { business: 'Fresh Co', reference: '1052', location: 'Sample Kitchen', date: '2026-12-09', lines: [line(6000, 'Roma tomatoes'), line(2000, 'Yellow onions', 'Sack'), line(500, 'Cilantro')], note: 'Back door' }
-const link = 'https://portal.example.com/drive/stops/loc-1?day=2026-12-09'
+const link = 'https://portal.example.com/drive?day=2026-12-09'
 
 describe('a WhatsApp notice', () => {
   it('puts every item on one line, with the note last', () => {
@@ -26,7 +26,7 @@ describe('a WhatsApp notice', () => {
       message: {
         template: 'driver_order_new',
         language: 'en',
-        params: ['1052', 'Sample Kitchen', 'Wed, Dec 9', '6 Case Roma tomatoes · 2 Sack Yellow onions · 0.5 Case Cilantro · Note: Back door', 'drive/stops/loc-1?day=2026-12-09'],
+        params: ['1052', 'Sample Kitchen', 'Wed, Dec 9', '6 Case Roma tomatoes · 2 Sack Yellow onions · 0.5 Case Cilantro · Note: Back door', 'drive?day=2026-12-09'],
         text: 'New order 1052 - Sample Kitchen - delivery Wed, Dec 9\n\nItems: 6 Case Roma tomatoes · 2 Sack Yellow onions · 0.5 Case Cilantro · Note: Back door\n\nTap Open order below to see it in the app.',
       },
     })
