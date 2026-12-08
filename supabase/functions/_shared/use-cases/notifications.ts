@@ -66,13 +66,14 @@ const eventChoiceInput = z.object({ event: z.enum(orderEvents), channel: z.enum(
 
 /**
  * Turns one of the caller's events on or off on one channel, for them only; null follows the event
- * again. Only a channel the level has on for them.
+ * again. Only a channel the level has on for them; a choice may always be cleared, even on a
+ * channel the business has since turned off.
  */
 export async function setMyEvent(store: NotificationStore, raw: unknown): Promise<{ events: PersonEvent[]; sendable: EventChannel[] }> {
   const asked = parsed(eventChoiceInput, raw)
   const { events } = await myEvents(store)
   const shown = events.find((row) => row.event === asked.event)?.channels.find((channel) => channel.channel === asked.channel)
-  if (!shown?.allowed) throw new RefusedError('not_allowed')
+  if (asked.on !== null && !shown?.allowed) throw new RefusedError('not_allowed')
   await store.setEventChoice({ event: asked.event, channel: asked.channel, value: asked.on })
   return myEvents(store)
 }

@@ -72,6 +72,12 @@ describe("one's own events", () => {
     expect(store.setEventChoice).not.toHaveBeenCalled()
   })
 
+  it('lets a person clear their own choice on a channel the business has off, so Reset always works', async () => {
+    const store = eventStore(driver())
+    await setMyEvent(store, { event: 'ordered', channel: 'email', on: null })
+    expect(store.setEventChoice).toHaveBeenCalledWith({ event: 'ordered', channel: 'email', value: null })
+  })
+
   it('refuses someone who is no longer a member', async () => {
     await expect(myEvents(eventStore(undefined))).rejects.toBeInstanceOf(RefusedError)
   })
