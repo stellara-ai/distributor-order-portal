@@ -21,7 +21,7 @@ const smsConsent = z.object({ phone: z.string().optional(), orders: z.boolean(),
 
 const channel = z.enum(eventChannels)
 const myEvents = z.object({
-  events: z.array(z.object({ event: z.enum(orderEvents), goesToYou: z.boolean(), channels: z.array(z.object({ channel, allowed: z.boolean(), on: z.boolean(), own: z.boolean().optional() })) })),
+  events: z.array(z.object({ event: z.enum(orderEvents), goesToYou: z.boolean(), channels: z.array(z.object({ channel, allowed: z.boolean(), on: z.boolean(), own: z.boolean().optional() })), soon: z.array(channel).optional() })),
   sendable: z.array(channel),
   othersOrders: z.object({ on: z.boolean() }).optional(),
 })

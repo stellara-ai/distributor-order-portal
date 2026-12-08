@@ -281,6 +281,34 @@ describe('telling drivers', () => {
     expect(expanded).toEqual([20])
   })
 
+  it('sends a driver who turned WhatsApp on the approved template, items on one line, its button to their screen', async () => {
+    const whatsapp = vi.fn(async (message: Claimed) => void message)
+    const withWhatsApp = (event: 'ordered' | 'changed'): EventContext => {
+      const base = driverContext()
+      return {
+        ...base,
+        audience: {
+          ...base.audience,
+          people: [{ membershipId: 'driver', role: 'driver', language: 'en', email: 'driver@example.com', phone: '+15555550123' }],
+          chain: [{ level: 'business', values: [{ side: 'team', event, setting: 'whatsapp', value: true }] }],
+          choices: [{ membershipId: 'driver', event, channel: 'whatsapp', on: true }],
+        },
+      }
+    }
+    store.pendingEvents = pending('driver_order_new')
+    store.contextOf = async () => withWhatsApp('ordered')
+    await runNotifyWorker({ store, senders: { email, whatsapp }, now: () => now })
+    const sent = added.find((row) => row.channel === 'whatsapp')
+    expect(sent).toMatchObject({ address: '+15555550123', payload: { whatsapp: { template: 'driver_order_new', language: 'en', params: ['1035', 'Main Kitchen', 'Sat, Nov 28', '3 Case Roma tomatoes', 'drive'] } } })
+
+    // No template tells of a change yet: no WhatsApp notice is made for it.
+    added = []
+    store.pendingEvents = pending('driver_order_changed')
+    store.contextOf = async () => ({ ...withWhatsApp('changed'), driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3', lastTold: 'a:2' } })
+    await runNotifyWorker({ store, senders: { email, whatsapp }, now: () => now })
+    expect(added.map((row) => row.channel)).toEqual(['in_app'])
+  })
+
   it('tells them nothing when a change leaves the truck as they were told, such as a price', async () => {
     store.pendingEvents = pending('driver_order_changed')
     store.contextOf = async () => driverContext({ lastTold: 'a:3' })

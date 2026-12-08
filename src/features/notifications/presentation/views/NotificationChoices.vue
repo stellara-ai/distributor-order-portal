@@ -43,13 +43,13 @@ const alertsHint = computed(() => {
 
 /** Why a way cannot reach the person: the app does not send on it yet, the business has it off, or not for this event. */
 type Closed = 'soon' | 'off' | 'event'
-const closedOf = (chip: PersonChannel): Closed | undefined => {
-  if (!offeredChannels.includes(chip.channel)) return 'soon'
+const closedOf = (chip: PersonChannel, soon: readonly EventChannel[] = []): Closed | undefined => {
+  if (!offeredChannels.includes(chip.channel) || soon.includes(chip.channel)) return 'soon'
   if (!(mine.data.value?.sendable ?? []).includes(chip.channel)) return 'off'
   return chip.allowed ? undefined : 'event'
 }
 /** Each event with every way, each saying whether it can reach the person. */
-const events = computed(() => (mine.data.value?.events ?? []).map((row) => ({ ...row, chips: row.channels.map((chip) => ({ ...chip, closed: closedOf(chip) })) })))
+const events = computed(() => (mine.data.value?.events ?? []).map((row) => ({ ...row, chips: row.channels.map((chip) => ({ ...chip, closed: closedOf(chip, row.soon) })) })))
 const offersAlerts = computed(() => events.value.some((row) => row.chips.some((chip) => chip.channel === 'push' && !chip.closed)))
 
 /** The event whose choice could not be saved, or whose faint way was tapped, said beside it. */

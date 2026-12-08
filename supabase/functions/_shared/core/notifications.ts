@@ -127,8 +127,8 @@ export interface Recipient {
   manyPlaces?: boolean
 }
 
-/** The channels the app can send on now. Texts and WhatsApp join as their senders do. */
-export const offeredChannels: readonly Channel[] = ['in_app', 'email', 'push']
+/** The channels the app can send on now: WhatsApp for the events with an approved template (core/whatsapp.ts). Texts join once their sender does. */
+export const offeredChannels: readonly Channel[] = ['in_app', 'email', 'push', 'whatsapp']
 
 /** Whether the business sends on each channel. In-app has no switch: always on. */
 export type ChannelOpen = Partial<Record<Channel, boolean>>

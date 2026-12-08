@@ -7,7 +7,8 @@
 
 import * as z from 'zod'
 
-import { type ChannelOpen, offeredChannelsFor } from '../core/notifications.ts'
+import { type ChannelOpen, customerEvents, driverEvents, type NotificationEvent, offeredChannelsFor, officeEvents } from '../core/notifications.ts'
+import { whatsappReadyFor } from '../core/whatsapp.ts'
 import { type EventChain, type EventChannel, eventChannels, type EventChoice, orderEvents, type PersonEvent, personEvents, type Side, type TeamGroup } from '../core/events.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
@@ -63,7 +64,8 @@ export async function setMyLanguage(store: NotificationStore, raw: unknown): Pro
 
 /** What a person's Preferences show of their events. `othersOrders` only where it is offered. */
 export interface MyEvents {
-  events: PersonEvent[]
+  /** `soon`: the ways the app cannot send this event on yet (WhatsApp, until Meta approves its template). */
+  events: (PersonEvent & { soon?: EventChannel[] })[]
   sendable: EventChannel[]
   othersOrders?: { on: boolean }
 }
@@ -78,7 +80,9 @@ export async function myEvents(store: NotificationStore): Promise<MyEvents> {
   const context = await store.eventContext()
   if (!context) throw new RefusedError('not_allowed')
   const sendable = offeredChannelsFor(context.channels, eventChannels).filter((channel): channel is EventChannel => (eventChannels as readonly string[]).includes(channel))
-  return { events: personEvents(context.side, context.group, context.chains, context.choices), sendable, ...(context.othersOrders ? { othersOrders: context.othersOrders } : {}) }
+  const heard: readonly NotificationEvent[] = context.side === 'customers' ? customerEvents : context.group === 'drivers' ? driverEvents : officeEvents
+  const events = personEvents(context.side, context.group, context.chains, context.choices).map((row) => (whatsappReadyFor(row.event, heard) ? row : { ...row, soon: ['whatsapp' as const] }))
+  return { events, sendable, ...(context.othersOrders ? { othersOrders: context.othersOrders } : {}) }
 }
 
 const eventChoiceInput = z.object({ event: z.enum(orderEvents), channel: z.enum(eventChannels), on: z.boolean().nullable() })

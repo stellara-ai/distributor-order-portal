@@ -2,20 +2,20 @@
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { EventChange, OrderEvent, Side } from '@core/events'
+import type { EventChange, EventSetting, OrderEvent, Side } from '@core/events'
 import AppIcon from '@/shared/AppIcon.vue'
 import { eventMarks, useEventWords } from '@/shared/eventWords'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import { vListKeys } from '@/shared/listKeys'
-import type { ClosedReason, EventCell, EventRow } from '../../../model/events'
+import { type ClosedReason, closedAt, type EventCell, type EventRow } from '../../../model/events'
 
 /**
  * A level's events on a phone: one row per event, as the order history shows it, saying what is on;
  * tapping one opens its settings in a sheet, each a switch with where its answer comes from, and
  * Reset where the level answers for itself.
  */
-const props = defineProps<{ rows: readonly EventRow[]; side: Side; closed: Partial<Record<string, ClosedReason>>; disabled?: boolean }>()
+const props = defineProps<{ rows: readonly EventRow[]; side: Side; closed: Partial<Record<EventSetting, ClosedReason>>; disabled?: boolean }>()
 const emit = defineEmits<{ change: [changes: EventChange[]]; reset: [row: EventRow] }>()
 const { t } = useI18n()
 const words = useEventWords()
@@ -24,11 +24,11 @@ const openEvent = ref<OrderEvent>()
 const open = computed(() => props.rows.find((row) => row.event === openEvent.value))
 
 const summary = (row: EventRow) => {
-  const on = row.cells.filter((cell) => cell.value && !props.closed[cell.setting]).map((cell) => words.column(cell.setting))
+  const on = row.cells.filter((cell) => cell.value && !closedAt(props.closed, row, cell.setting)).map((cell) => words.column(cell.setting))
   return on.length === 0 ? t('events.off') : on.join(' · ')
 }
-const hintOf = (cell: EventCell) => {
-  const reason = props.closed[cell.setting]
+const hintOf = (row: EventRow, cell: EventCell) => {
+  const reason = closedAt(props.closed, row, cell.setting)
   if (reason) return words.closed(reason, cell.setting)
   return [words.hint(cell.setting), cell.own === undefined ? words.from(cell.from) : t('events.own')].join(' · ')
 }
@@ -59,9 +59,9 @@ function show(row: EventRow) {
         v-for="cell in open.cells"
         :key="cell.setting"
         :label="words.column(cell.setting)"
-        :hint="hintOf(cell)"
-        :on="cell.value && !closed[cell.setting]"
-        :disabled="disabled || Boolean(closed[cell.setting])"
+        :hint="hintOf(open, cell)"
+        :on="cell.value && !closedAt(closed, open, cell.setting)"
+        :disabled="disabled || Boolean(closedAt(closed, open, cell.setting))"
         @flip="emit('change', [{ side, event: open.event, setting: cell.setting, value: !cell.value }])"
       />
       <div v-if="open.own" class="px-4 pt-3">

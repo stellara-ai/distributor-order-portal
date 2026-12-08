@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { businessEmailSenders, loadAppHost } from '../_shared/adapters/messagingStore.ts'
 import { createNotifyStore, signedCopyLink } from '../_shared/adapters/notifyStore.ts'
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
+import { loadBusinessWhatsApp, sendWhatsApp, type WhatsAppConfig, WhatsAppSendError } from '../_shared/adapters/whatsappSender.ts'
 import { emailWordsFor } from '../_shared/core/notificationWords.ts'
 import { projectKey } from '../_shared/server.ts'
 import { runNotifyWorker, UndeliverableError } from '../_shared/use-cases/notifyWorker.ts'
@@ -45,6 +46,24 @@ Deno.serve(async (request) => {
       }
       return names.get(businessId) as Promise<string>
     }
+    // WhatsApp through each business's own channel in Votel, once it has one.
+    const apiHost = Deno.env.get('VOTEL_API_HOST')
+    const whatsappOf = new Map<string, Promise<WhatsAppConfig | undefined>>()
+    const whatsapp = apiHost
+      ? async ({ businessId, address, payload }: { businessId: string; address: string | null; payload: { whatsapp?: Parameters<typeof sendWhatsApp>[2] } }) => {
+          if (!address) throw new UndeliverableError('No phone number')
+          if (!payload.whatsapp) throw new UndeliverableError('No WhatsApp template for this notice')
+          if (!whatsappOf.has(businessId)) whatsappOf.set(businessId, loadBusinessWhatsApp(asServer, businessId, apiHost))
+          const config = await whatsappOf.get(businessId)
+          if (!config) throw new UndeliverableError('The business has no WhatsApp channel')
+          try {
+            await sendWhatsApp(config, address, payload.whatsapp)
+          } catch (error) {
+            if (error instanceof WhatsAppSendError && error.invalid) throw new UndeliverableError(error.message)
+            throw error
+          }
+        }
+      : undefined
     const { made, sent, failed, problems } = await runNotifyWorker({
       store: createNotifyStore(asServer),
       senders: {
@@ -57,6 +76,7 @@ Deno.serve(async (request) => {
           await (await emails.forBusiness(businessId)).sendNotification(address, { ...payload, ...words, ...(payload.open ? { open: payload.open } : {}), ...(attachment ? { attachment } : {}) })
         },
         ...(push ? { push } : {}),
+        ...(whatsapp ? { whatsapp } : {}),
       },
     })
     for (const problem of problems) console.error(`notify: ${problem}`)

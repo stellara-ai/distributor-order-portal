@@ -11,6 +11,7 @@ import { type IsoDate, type Weekday } from '../core/ordering.ts'
 import { noticeDay } from '../core/favorites.ts'
 import { type Audience, type Channel, type ChannelOpen, type CustomerAskedEvent, dedupeKey, deliveryDayOver, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, overdueNotice, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, orderButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
+import { type WhatsAppMessage, whatsappMessageOf, whatsappReady } from '../core/whatsapp.ts'
 
 export interface EventSource {
   event: NotificationEvent
@@ -60,6 +61,8 @@ export interface Payload {
   open?: string
   /** The signed copy of this delivery, attached to the email (for someone with no account). */
   attachment?: { delivery: string }
+  /** A WhatsApp notice's approved template and its blanks. */
+  whatsapp?: WhatsAppMessage
 }
 
 export interface Outgoing {
@@ -207,11 +210,14 @@ export function notificationsOf(source: EventSource, key: string, context: Event
   const facts: MessageFacts = { ...context.facts, ...(variant ? { variant } : {}) }
   const link = isCustomerEvent(source.event) ? context.links.chef : isDriverEvent(source.event) ? context.links.driver : context.links.office
   const truck = (source.event === 'driver_order_new' || source.event === 'driver_order_changed') && context.driving ? { truck: context.driving.truck } : {}
-  return recipients.map((recipient) => {
+  return recipients.flatMap((recipient): Outgoing[] => {
     // Someone with no account gets the signed copy itself, not a link they could not open.
     const attached = context.signedCopy && !recipient.membershipId && recipient.channel === 'email' ? context.signedCopy : undefined
     const said: MessageFacts = attached ? { ...facts, variant: 'attached' } : othersTold(source.event, source.details, recipient) ? { ...facts, variant: 'others' } : facts
-    return {
+    // WhatsApp only with the event's approved template, and only what fits one message.
+    const whatsapp = recipient.channel === 'whatsapp' ? whatsappMessageOf(source.event, recipient.language, said, link) : undefined
+    if (whatsapp && !('message' in whatsapp)) return []
+    return [{
     businessId: context.businessId,
     ...(recipient.membershipId ? { membershipId: recipient.membershipId } : {}),
     ...(recipient.address ? { address: recipient.address } : {}),
@@ -226,15 +232,17 @@ export function notificationsOf(source: EventSource, key: string, context: Event
       ...truck,
       // Which of their locations, for a customer with several.
       ...(recipient.manyPlaces ? { place: context.facts.location } : {}),
+      ...(whatsapp && 'message' in whatsapp ? { whatsapp: whatsapp.message } : {}),
     },
     dedupeKey: dedupeKey(key, recipient),
-    }
+    }]
   })
 }
 
 /** A reminder's or a ready favorite's notices: one per reader and channel, leading to ordering. */
 export function askedNotificationsOf(event: CustomerAskedEvent, key: string, context: AskedContext, available: readonly Channel[]): Outgoing[] {
-  const recipients = recipientsOf({ ...context.audience, event, actorMembershipId: null, available })
+  // No WhatsApp template tells of a reminder or a favorite yet.
+  const recipients = recipientsOf({ ...context.audience, event, actorMembershipId: null, available }).filter((recipient) => recipient.channel !== 'whatsapp' || whatsappReady(event))
   return recipients.map((recipient) => ({
     businessId: context.businessId,
     ...(recipient.membershipId ? { membershipId: recipient.membershipId } : {}),

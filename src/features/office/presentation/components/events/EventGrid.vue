@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import type { EventChange, EventSetting, Level, Side } from '@core/events'
 import AppIcon from '@/shared/AppIcon.vue'
 import { eventMarks, useEventWords } from '@/shared/eventWords'
-import type { ClosedReason, EventCell, EventRow } from '../../../model/events'
+import { type ClosedReason, closedAt, type EventCell, type EventRow } from '../../../model/events'
 
 /**
  * A level's events on a desk: one row per event, as the order history shows it, and one column per
@@ -33,12 +33,12 @@ const groups = computed(() => {
   return spans
 })
 function flip(row: EventRow, cell: EventCell) {
-  const reason = props.closed[cell.setting]
+  const reason = closedAt(props.closed, row, cell.setting)
   if (reason) emit('why', words.closed(reason, cell.setting))
   else emit('change', [{ side: props.side, event: row.event, setting: cell.setting, value: !cell.value }])
 }
-const toneOf = (cell: EventCell) =>
-  props.closed[cell.setting]
+const toneOf = (row: EventRow, cell: EventCell) =>
+  closedAt(props.closed, row, cell.setting)
     ? 'border border-dashed border-line bg-ground text-faint'
     : cell.own !== undefined
       ? cell.value
@@ -89,9 +89,9 @@ const sourceOf = (row: EventRow) => (row.own ? t('events.own') : differs(row) ? 
             v-if="cellOf(row, setting)"
             type="button"
             class="pressable mx-auto flex size-11 items-center justify-center rounded-lg disabled:opacity-60"
-            :class="toneOf(cellOf(row, setting) as EventCell)"
+            :class="toneOf(row, cellOf(row, setting) as EventCell)"
             :aria-pressed="cellOf(row, setting)?.value"
-            :aria-disabled="closed[setting] ? true : undefined"
+            :aria-disabled="closedAt(closed, row, setting) ? true : undefined"
             :aria-label="`${words.name(row.event)}, ${words.column(setting)}`"
             :disabled="disabled"
             @click="flip(row, cellOf(row, setting) as EventCell)"

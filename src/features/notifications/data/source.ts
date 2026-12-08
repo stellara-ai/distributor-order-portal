@@ -5,7 +5,8 @@ import type { EventChannel, OrderEvent, PersonEvent } from '@core/events'
 import type { AppNotification, DeviceAlerts, SmsConsent, SmsConsentChange } from '../model'
 
 export interface MyEvents {
-  events: PersonEvent[]
+  /** `soon`: the ways the app cannot send this event on yet. */
+  events: (PersonEvent & { soon?: EventChannel[] })[]
   sendable: EventChannel[]
   /** "Orders others place", only for a customer with a location that tells whoever ordered. */
   othersOrders?: { on: boolean }

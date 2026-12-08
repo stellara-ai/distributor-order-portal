@@ -1,4 +1,5 @@
-import type { Channel } from '@core/notifications'
+import { type Channel, customerEvents, driverEvents, officeEvents } from '@core/notifications'
+import { whatsappReadyFor } from '@core/whatsapp'
 import type { SwitchableChannel } from '@core/settings'
 import { cellOf, eventChannels, type EventChange, type EventLevelView, eventsOf, type EventSetting, hasSetting, type Level, type OrderEvent, type Side } from '@core/events'
 
@@ -19,7 +20,13 @@ export interface EventRow {
   own: boolean
   /** Where the answers it follows come from, nearest first. */
   from: ('app' | Level)[]
+  /** The ways the app cannot send this event on yet: WhatsApp until Meta approves its template. */
+  soon?: EventSetting[]
 }
+
+/** A cell's reason to be closed: its whole column's, else not sending this event yet. */
+export const closedAt = (closed: Partial<Record<EventSetting, ClosedReason>>, row: EventRow, setting: EventSetting): ClosedReason | undefined =>
+  closed[setting] ?? (row.soon?.includes(setting) ? 'soon' : undefined)
 
 const order: readonly ('app' | Level)[] = ['location', 'client', 'business', 'app']
 
@@ -38,7 +45,8 @@ export function eventRows(view: EventLevelView, side: Side): EventRow[] {
         return { setting, value: cell.value, ...(cell.own === undefined ? {} : { own: cell.own }), from: cell.inherited.from }
       })
     const from = order.filter((level) => cells.some((cell) => cell.own === undefined && cell.from === level))
-    return { event: key, cells, own: cells.some((cell) => cell.own !== undefined), from }
+    const heard = side === 'team' ? [...officeEvents, ...driverEvents] : customerEvents
+    return { event: key, cells, own: cells.some((cell) => cell.own !== undefined), from, ...(whatsappReadyFor(key, heard) ? {} : { soon: ['whatsapp' as const] }) }
   })
 }
 
