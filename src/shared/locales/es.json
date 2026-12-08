@@ -2040,12 +2040,6 @@
     "choices": {
       "title": "Avisos",
       "failed": "No se guardó. Intente de nuevo.",
-      "channels": {
-        "email": "Correo",
-        "push": "Alertas",
-        "sms": "Texto",
-        "whatsapp": "WhatsApp"
-      },
       "events": {
         "order_new": "Pedido nuevo",
         "order_changed_by_chef": "Cambio del cliente",
@@ -2067,9 +2061,7 @@
         "order_reminder": "Aviso para pedir",
         "favorite_ready": "Favorito listo para enviar",
         "signed_for_you": "Factura firmada a su nombre"
-      },
-      "driverHint": "De pedidos para hoy o mañana.",
-      "bell": "La campana siempre muestra todos los avisos."
+      }
     },
     "sms": {
       "title": "Mensajes de texto",
@@ -2444,6 +2436,9 @@
     "saved": "Guardado",
     "notSaved": "No se guardó. Inténtelo de nuevo.",
     "showAll": "Ver todos los pasos ({n} más)",
-    "showFewer": "Ver menos pasos"
+    "showFewer": "Ver menos pasos",
+    "mine": {
+      "hint": "Toque una forma para activarla o desactivarla. Textos, WhatsApp y Alertas empiezan apagados."
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { eventChannels, orderEvents } from '@core/events'
 import { api } from '@/shared/api/client'
 import { onRowsChanged } from '@/shared/api/live'
 import { callUseCase } from '@/shared/api/useCase'
@@ -18,7 +19,11 @@ const rows = z.array(
 
 const smsConsent = z.object({ phone: z.string().optional(), orders: z.boolean(), marketing: z.boolean(), business: z.string(), answered: z.boolean() }).transform(({ phone, ...rest }) => ({ phone, ...rest }))
 
-const choices = z.object({ choices: z.array(z.object({ event: z.string(), channel: z.string(), on: z.boolean(), locked: z.boolean() })) })
+const channel = z.enum(eventChannels)
+const myEvents = z.object({
+  events: z.array(z.object({ event: z.enum(orderEvents), goesToYou: z.boolean(), channels: z.array(z.object({ channel, allowed: z.boolean(), on: z.boolean(), own: z.boolean().optional() })) })),
+  sendable: z.array(channel),
+})
 
 /** Reads through row-level security, which shows each person only their own; marks read through the use case. */
 export function createSupabaseNotifications(): NotificationsSource {
@@ -40,12 +45,8 @@ export function createSupabaseNotifications(): NotificationsSource {
     async markRead(which) {
       await callUseCase('notifications', 'markRead', which === 'all' ? { all: true } : { ids: which })
     },
-    async myChoices() {
-      return choices.parse(await callUseCase('notifications', 'myChoices', {})).choices
-    },
-    async setChoice(choice) {
-      return choices.parse(await callUseCase('notifications', 'setChoice', choice)).choices
-    },
+    myEvents: async () => myEvents.parse(await callUseCase('notifications', 'myEvents', {})),
+    setMyEvent: async (choice) => myEvents.parse(await callUseCase('notifications', 'setMyEvent', choice)),
     async mySmsConsent() {
       return smsConsent.parse(await callUseCase('notifications', 'mySmsConsent', {}))
     },

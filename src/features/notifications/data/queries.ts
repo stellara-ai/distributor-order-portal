@@ -4,8 +4,10 @@ import { onScopeDispose, type Ref } from 'vue'
 import { readBusinessFront } from '@/shared/api/businessFront'
 import { type OptIn, sendOptIn } from '@/shared/api/smsOptIn'
 
-import type { AppNotification, NotificationChoice, SmsConsentChange } from '../model'
-import { useNotificationsSource } from './source'
+import type { EventChannel, OrderEvent } from '@core/events'
+
+import type { AppNotification, SmsConsentChange } from '../model'
+import { type MyEvents, useNotificationsSource } from './source'
 
 const root = 'notifications'
 
@@ -52,30 +54,36 @@ export function useMarkRead() {
   })
 }
 
-/** The person's own switches, read when Preferences opens. */
-export function useChoicesQuery() {
+/** The events the person may hear of and how, read when Preferences opens. */
+export function useMyEventsQuery() {
   const source = useNotificationsSource()
-  return useQuery({ queryKey: [root, source.key, 'choices'], queryFn: () => source.myChoices() })
+  return useQuery({ queryKey: [root, source.key, 'events'], queryFn: () => source.myEvents() })
 }
 
-/** A switch flips at once on the screen; the server's answer settles it, and a refusal puts it back. */
-export function useSetChoice() {
+/** A chip flips at once on the screen; the server's answer settles it, and a refusal puts it back. */
+export function useSetMyEvent() {
   const source = useNotificationsSource()
   const queryClient = useQueryClient()
-  const key = [root, source.key, 'choices']
+  const key = [root, source.key, 'events']
   return useMutation({
-    mutationFn: (choice: { event: string; channel: string; enabled: boolean }) => source.setChoice(choice),
+    mutationFn: (choice: { event: OrderEvent; channel: EventChannel; on: boolean | null }) => source.setMyEvent(choice),
     onMutate: async (choice) => {
       await queryClient.cancelQueries({ queryKey: key })
-      const before = queryClient.getQueryData<NotificationChoice[]>(key)
-      queryClient.setQueryData<NotificationChoice[]>(key, before?.map((row) => (row.event === choice.event && row.channel === choice.channel ? { ...row, on: choice.enabled } : row)))
+      const before = queryClient.getQueryData<MyEvents>(key)
+      if (before && choice.on !== null) {
+        const on = choice.on
+        queryClient.setQueryData<MyEvents>(key, {
+          ...before,
+          events: before.events.map((row) => (row.event === choice.event ? { ...row, channels: row.channels.map((item) => (item.channel === choice.channel ? { ...item, on, own: on } : item)) } : row)),
+        })
+      }
       return { before }
     },
     onError: (error, _choice, context) => {
       console.error('Saving a notification choice failed', error)
       queryClient.setQueryData(key, context?.before)
     },
-    onSuccess: (choices) => queryClient.setQueryData(key, choices),
+    onSuccess: (mine) => queryClient.setQueryData(key, mine),
   })
 }
 

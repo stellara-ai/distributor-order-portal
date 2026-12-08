@@ -1,4 +1,5 @@
-import { type Channel, choicesFor, type NotificationEvent, type Preference, type Role } from '@core/notifications'
+import { type EventChoice, personEvents } from '@core/events'
+import type { Role } from '@core/notifications'
 
 import type { NotificationsSource } from '../data/source'
 import type { AppNotification, DeviceAlerts, SmsConsent } from '../model'
@@ -14,11 +15,13 @@ function demoRole(): Role {
 
 /** Invented notifications for the demo, kept in memory: no real business, person or order. */
 export function createNotificationsPrototypeSource(): NotificationsSource {
-  let preferences: Preference[] = []
+  let eventChoices: EventChoice[] = []
   let alerts: DeviceAlerts = 'off'
-  const choices = () => {
-    const person = { membershipId: 'demo', role: demoRole() }
-    return choicesFor(person, [{ id: 'demo-location', seesChanges: true }], [], [], preferences)
+  /** The demo's person under the app's starting values: a customer, the office or a driver. */
+  const mine = () => {
+    const role = demoRole()
+    const side = role === 'client' ? 'customers' : 'team'
+    return { events: personEvents(side, role === 'driver' ? 'drivers' : role === 'client' ? undefined : 'office', [[{ level: 'business', values: [] }]], eventChoices), sendable: ['in_app' as const, 'email' as const, 'push' as const] }
   }
   // A customer's own notices, in the screen's language as a real customer's would be.
   const spanish = (globalThis.document?.documentElement.lang ?? '').startsWith('es')
@@ -54,12 +57,10 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
     async markRead(which) {
       notifications = notifications.map((notification) => (which === 'all' || which.includes(notification.id) ? { ...notification, read: true } : notification))
     },
-    myChoices: async () => choices(),
-    async setChoice({ event, channel, enabled }) {
-      const shown = choices().find((choice) => choice.event === event && choice.channel === channel)
-      if (!shown || shown.locked) throw new Error('This switch cannot be changed.')
-      preferences = [...preferences.filter((row) => !(row.event === event && row.channel === channel)), { membershipId: 'demo', event: event as NotificationEvent, channel: channel as Channel, enabled }]
-      return choices()
+    myEvents: async () => mine(),
+    async setMyEvent({ event, channel, on }) {
+      eventChoices = [...eventChoices.filter((choice) => !(choice.event === event && choice.channel === channel)), ...(on === null ? [] : [{ event, channel, on }])]
+      return mine()
     },
     mySmsConsent: async () => ({ ...sms }),
     async setMySmsConsent({ phone, kind, granted }) {

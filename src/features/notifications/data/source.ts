@@ -1,6 +1,13 @@
 import { inject, type InjectionKey } from 'vue'
 
-import type { AppNotification, DeviceAlerts, NotificationChoice, SmsConsent, SmsConsentChange } from '../model'
+import type { EventChannel, OrderEvent, PersonEvent } from '@core/events'
+
+import type { AppNotification, DeviceAlerts, SmsConsent, SmsConsentChange } from '../model'
+
+export interface MyEvents {
+  events: PersonEvent[]
+  sendable: EventChannel[]
+}
 
 /** The person's in-app notifications: from Supabase in the app, invented ones in the demo. */
 export interface NotificationsSource {
@@ -11,10 +18,10 @@ export interface NotificationsSource {
   countUnread(): Promise<number>
   /** Safe to call again: one already read stays as it was. */
   markRead(which: string[] | 'all'): Promise<void>
-  /** The person's own switches: the events they may hear, on each channel offered. */
-  myChoices(): Promise<NotificationChoice[]>
-  /** Turns one on or off; gives back how they all stand. */
-  setChoice(choice: { event: string; channel: string; enabled: boolean }): Promise<NotificationChoice[]>
+  /** The events the person may hear of, how each channel stands for them, and the channels the app sends on. */
+  myEvents(): Promise<MyEvents>
+  /** Turns one channel of one event on or off for them, or back to the business's answer with null; gives back how they all stand. */
+  setMyEvent(choice: { event: OrderEvent; channel: EventChannel; on: boolean | null }): Promise<MyEvents>
   /** How the person's agreement to text messages stands. */
   mySmsConsent(): Promise<SmsConsent>
   /** Agrees or withdraws for one kind of text, for this number; gives how it stands after. */

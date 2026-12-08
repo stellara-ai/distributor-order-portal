@@ -28,14 +28,6 @@ export function pathOf(link: string | undefined): string | undefined {
   }
 }
 
-/** One switch in Preferences: an event on a channel, on or off for this person, and whether it is theirs to change. */
-export interface NotificationChoice {
-  event: string
-  channel: string
-  on: boolean
-  locked: boolean
-}
-
 /** How a person's agreement to text messages stands, for the number it is for. */
 export interface SmsConsent {
   /** The number the answers are for, as texts are sent (+1 and ten digits); none yet. */

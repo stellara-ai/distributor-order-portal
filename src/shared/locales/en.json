@@ -2040,12 +2040,6 @@
     "choices": {
       "title": "Notifications",
       "failed": "Not saved. Try again.",
-      "channels": {
-        "email": "Email",
-        "push": "Alerts",
-        "sms": "Text",
-        "whatsapp": "WhatsApp"
-      },
       "events": {
         "order_new": "New order",
         "order_changed_by_chef": "Customer's change",
@@ -2067,9 +2061,7 @@
         "order_reminder": "Reminder to order",
         "favorite_ready": "Favorite ready to send",
         "signed_for_you": "Invoice signed in your name"
-      },
-      "driverHint": "For orders delivering today or tomorrow.",
-      "bell": "The bell always lists every notice."
+      }
     },
     "sms": {
       "title": "Text messages",
@@ -2444,6 +2436,9 @@
     "saved": "Saved",
     "notSaved": "Not saved. Try again.",
     "showAll": "Show all steps ({n} more)",
-    "showFewer": "Show fewer steps"
+    "showFewer": "Show fewer steps",
+    "mine": {
+      "hint": "Tap a way to turn it on or off. Texts, WhatsApp and Alerts start off."
+    }
   }
 }
