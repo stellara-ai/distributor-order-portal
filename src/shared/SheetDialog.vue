@@ -70,8 +70,9 @@ defineExpose({
 <template>
   <DrawerRoot v-if="phone" v-model:open="isOpen" should-scale-background :handle-only="fills">
     <DrawerPortal>
-      <!-- Above the side drawers (z-50): a sheet can open from one, never the other way round. -->
-      <DrawerOverlay class="fixed inset-0 z-[60] bg-scrim" />
+      <!-- Above the side drawers (z-50): a sheet can open from one, never the other way round. It reaches
+           below the screen, so the page behind the keyboard's bar is dimmed too. -->
+      <DrawerOverlay class="fixed inset-x-0 top-0 -bottom-[100lvh] z-[60] bg-scrim" />
       <DrawerContent
         class="fixed inset-x-0 bottom-0 z-[60] flex flex-col ui-sheet text-ink shadow-float outline-none"
         :class="fills ? 'h-dvh pt-[env(safe-area-inset-top,0px)]' : 'max-h-[90dvh] rounded-t-[28px]'"
