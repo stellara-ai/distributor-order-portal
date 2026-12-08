@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { EventValue } from '../events.ts'
-import { alsoOtherGroup, type Audience, chefMayHear, choicesFor, dedupeKey, inDriverWindow, orderEventOf, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
+import { alsoOtherGroup, type Audience, dedupeKey, inDriverWindow, orderEventOf, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
 
 const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] })
 const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100', channels: ['email', 'push', 'sms', 'whatsapp'] }
@@ -118,10 +118,6 @@ describe('who hears a customer event', () => {
     expect(recipientsOf(confirmed({ chain: set([off], [{ ...off, value: true }]) })).map((recipient) => recipient.channel)).toEqual(['in_app', 'email'])
   })
 
-  it('keeps chefMayHear for the old Preferences until they go', () => {
-    expect(chefMayHear('order_changed_by_office', 'loc', [], false)).toBe(false)
-  })
-
   it('also tells the location’s addresses on the channels on, each in its language, once', () => {
     const told = recipientsOf(confirmed({
       addresses: [
@@ -183,48 +179,6 @@ describe('an order past its cutoff', () => {
     expect(pastCutoff('2026-11-28', '15:00:00', zone, new Date('2026-11-27T20:00:00Z'))).toBe(true)
     expect(pastCutoff('2026-11-28', '15:00', zone, new Date('2026-11-28T06:00:00Z'))).toBe(true)
     expect(pastCutoff('2026-11-30', '15:00', zone, new Date('2026-11-28T23:00:00Z'))).toBe(false)
-  })
-})
-
-describe('a person’s own choices', () => {
-  const on = (choices: ReturnType<typeof choicesFor>, event: string, channel: string) => choices.find((choice) => choice.event === event && choice.channel === channel)
-
-  it('give the office every office event, in-app locked on and email theirs to choose', () => {
-    const choices = choicesFor({ membershipId: 'o', role: 'admin' }, [], [], [], [])
-    expect(new Set(choices.map((choice) => choice.event)).size).toBe(6)
-    expect(on(choices, 'order_new', 'in_app')).toMatchObject({ on: true, locked: true })
-    expect(on(choices, 'order_new', 'email')).toMatchObject({ on: false, locked: false })
-    expect(on(choices, 'cancel_requested', 'email')).toMatchObject({ on: false })
-  })
-
-  it('give a chef the chef events, on by the app’s defaults', () => {
-    const choices = choicesFor({ membershipId: 'c', role: 'client' }, [{ id: 'loc', seesChanges: true }], [], [], [])
-    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected', 'order_canceled_by_office', 'order_reminder', 'favorite_ready', 'signed_for_you']))
-    expect(on(choices, 'order_confirmed', 'email')).toMatchObject({ on: true, locked: false })
-    expect(on(choices, 'order_confirmed', 'in_app')).toMatchObject({ on: true, locked: true })
-  })
-
-  it('leave out what a chef’s business does not allow at any of their locations, and changes where they are hidden', () => {
-    const allowances = [{ locationId: null, event: 'order_delivered' as const, allowed: false }, { locationId: 'b', event: 'delivery_moved' as const, allowed: false }]
-    const choices = choicesFor({ membershipId: 'c', role: 'client' }, [{ id: 'a', seesChanges: false }, { id: 'b', seesChanges: false }], allowances, [], [])
-    const events = new Set(choices.map((choice) => choice.event))
-    expect(events.has('order_delivered')).toBe(false)
-    expect(events.has('order_changed_by_office')).toBe(false)
-    expect(events.has('delivery_moved')).toBe(true)
-  })
-
-  it('show a person’s own choice over the business’s default, and the business’s over the app’s', () => {
-    const defaults = [{ event: 'order_new' as const, role: 'admin' as const, channel: 'email' as const, enabled: true }]
-    expect(on(choicesFor({ membershipId: 'o', role: 'admin' }, [], [], defaults, []), 'order_new', 'email')?.on).toBe(true)
-    const mine = [{ membershipId: 'o', event: 'order_new' as const, channel: 'email' as const, enabled: false }]
-    expect(on(choicesFor({ membershipId: 'o', role: 'admin' }, [], [], defaults, mine), 'order_new', 'email')?.on).toBe(false)
-  })
-
-  it('give a driver the driver events, in the app always', () => {
-    const choices = choicesFor({ membershipId: 'd', role: 'driver' }, [], [], [], [])
-    expect(new Set(choices.map((choice) => choice.event))).toEqual(new Set(['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved']))
-    expect(on(choices, 'driver_order_new', 'in_app')).toMatchObject({ on: true, locked: true })
-    expect(on(choices, 'driver_order_new', 'email')).toMatchObject({ on: false, locked: false })
   })
 })
 

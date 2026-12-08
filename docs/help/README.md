@@ -73,10 +73,8 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `printInvoice` | print | waiting: print-an-invoice.md |
 | `recordDelivery` | signing | [sign-invoice.md](sign-invoice.md) |
 | `markRead` | notifications | waiting: notifications.md |
-| `myChoices` | notifications | waiting: notifications.md |
 | `myEvents` | notifications | [notifications-and-events.md](notifications-and-events.md) |
 | `setMyEvent` | notifications | [notifications-and-events.md](notifications-and-events.md) |
-| `setChoice` | notifications | waiting: notifications.md |
 | `setMyLanguage` | notifications | waiting: notifications.md |
 | `mySmsConsent` | notifications | waiting: notifications.md |
 | `setMySmsConsent` | notifications | waiting: notifications.md |

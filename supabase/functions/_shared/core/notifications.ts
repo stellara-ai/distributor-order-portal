@@ -61,72 +61,10 @@ export type Channel = (typeof channels)[number]
 export type Language = 'en' | 'es'
 export type Role = 'admin' | 'driver' | 'client'
 
-export const isChefEvent = (event: NotificationEvent): event is ChefEvent => (chefEvents as readonly string[]).includes(event)
 /** Any event a customer hears of, those the business may not turn off included. */
 export const isCustomerEvent = (event: NotificationEvent): event is CustomerEvent => (customerEvents as readonly string[]).includes(event)
-const isStepEvent = (event: NotificationEvent): boolean => (customerStepEvents as readonly string[]).includes(event)
 export const isOfficeEvent = (event: NotificationEvent): event is OfficeEvent => (officeEvents as readonly string[]).includes(event)
 export const isDriverEvent = (event: NotificationEvent): event is DriverEvent => (driverEvents as readonly string[]).includes(event)
-
-/** The role an event is for: chef events go to clients' people, office events to the office, driver events to drivers. */
-export const roleOf = (event: NotificationEvent): Role => (isCustomerEvent(event) ? 'client' : isDriverEvent(event) ? 'driver' : 'admin')
-
-/** The app's own default channels per event, for the role it is for (plan, 2026-11-27). */
-export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
-  order_confirmed: ['in_app', 'email', 'push'],
-  order_changed_by_office: ['in_app', 'email', 'push'],
-  delivery_moved: ['in_app', 'email', 'push'],
-  order_delivered: ['in_app', 'email'],
-  cancel_answered: ['in_app', 'email', 'push'],
-  order_canceled_by_office: ['in_app', 'email', 'push'],
-  invoice_corrected: ['in_app', 'email', 'push'],
-  order_reminder: ['in_app', 'email', 'push'],
-  favorite_ready: ['in_app', 'push'],
-  signed_for_you: ['in_app', 'email', 'push'],
-  order_new: ['in_app'],
-  order_changed_by_chef: ['in_app'],
-  cancel_requested: ['in_app', 'push'],
-  order_not_invoiced: ['in_app'],
-  delivery_signed: ['in_app'],
-  invoice_issued: ['in_app'],
-  driver_order_new: ['in_app', 'push'],
-  driver_order_changed: ['in_app', 'push'],
-  driver_order_canceled: ['in_app', 'push'],
-  driver_delivery_moved: ['in_app', 'push'],
-  order_kept: [],
-  invoice_taken_back: [],
-  payment_recorded: [],
-  payment_reversed: [],
-  credit_changed: [],
-  colleague_ordered: [],
-  colleague_changed: [],
-  colleague_cancel_asked: [],
-  customer_invoice_taken_back: [],
-  customer_payment: [],
-  customer_payment_taken_off: [],
-  customer_credit: [],
-}
-
-export interface BusinessDefault {
-  event: NotificationEvent
-  role: Role
-  channel: Channel
-  enabled: boolean
-}
-
-export interface Preference {
-  membershipId: string
-  event: NotificationEvent
-  channel: Channel
-  enabled: boolean
-}
-
-/** Location null: the whole business. */
-export interface Allowance {
-  locationId: string | null
-  event: ChefEvent
-  allowed: boolean
-}
 
 export interface Person {
   membershipId: string
@@ -180,27 +118,6 @@ export interface Recipient {
   manyPlaces?: boolean
 }
 
-/** A chef event is heard only where the business allows it: the location's answer, else the business's, else yes. */
-export function chefMayHear(event: ChefEvent, locationId: string, allowances: readonly Allowance[], clientSeesChanges: boolean): boolean {
-  if (event === 'order_changed_by_office' && !clientSeesChanges) return false
-  const own = allowances.find((allowance) => allowance.event === event && allowance.locationId === locationId)
-  const business = allowances.find((allowance) => allowance.event === event && allowance.locationId === null)
-  return (own ?? business)?.allowed ?? true
-}
-
-/** Whether a role hears an event on a channel by default: the business's answer, else the app's. */
-export function onByDefault(event: NotificationEvent, role: Role, channel: Channel, defaults: readonly BusinessDefault[]): boolean {
-  const own = defaults.find((value) => value.event === event && value.role === role && value.channel === channel)
-  return own?.enabled ?? appDefaults[event].includes(channel)
-}
-
-/** A person's channel: their own choice, else the default. The in-app list always has every event they hear: it cannot be silenced. */
-export function channelOn(person: Pick<Person, 'membershipId' | 'role'>, event: NotificationEvent, channel: Channel, defaults: readonly BusinessDefault[], preferences: readonly Preference[]): boolean {
-  if (channel === 'in_app') return true
-  const own = preferences.find((value) => value.membershipId === person.membershipId && value.event === event && value.channel === channel)
-  return own?.enabled ?? onByDefault(event, person.role, channel, defaults)
-}
-
 /** The channels the app can send on now. Texts and WhatsApp join as their senders do. */
 export const offeredChannels: readonly Channel[] = ['in_app', 'email', 'push']
 
@@ -219,44 +136,6 @@ export type ChannelOpen = Partial<Record<Channel, boolean>>
  */
 export function offeredChannelsFor(open: ChannelOpen, offered: readonly Channel[], sendable: readonly Channel[] = offeredChannels): Channel[] {
   return sendable.filter((channel) => channel === 'in_app' || (open[channel] === true && offered.includes(channel)))
-}
-
-/** One switch a person sees: an event on a channel, on or off for them, and whether it is theirs to change. */
-export interface Choice {
-  event: NotificationEvent
-  channel: Channel
-  on: boolean
-  /** The in-app list always has every event: it cannot be silenced. Every other channel can. */
-  locked: boolean
-}
-
-/** A chef's location, and whether it shows its chefs the history of changes. */
-export interface ChefPlace {
-  id: string
-  seesChanges: boolean
-}
-
-/**
- * What a person may choose, and how each stands for them now: the office every office event; a chef
- * the chef events the business allows at one of their locations at least; a driver nothing yet.
- */
-export function choicesFor(
-  person: Pick<Person, 'membershipId' | 'role'>,
-  places: readonly ChefPlace[],
-  allowances: readonly Allowance[],
-  defaults: readonly BusinessDefault[],
-  preferences: readonly Preference[],
-  offered: readonly Channel[] = offeredChannels,
-): Choice[] {
-  const events: readonly NotificationEvent[] =
-    person.role === 'admin'
-      ? officeEvents.slice(0, 6)
-      : person.role === 'client'
-        ? customerEvents.filter((event) => !isStepEvent(event) && (!isChefEvent(event) || places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges))))
-        : driverEvents
-  return events.flatMap((event) =>
-    offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' })),
-  )
 }
 
 const where = (person: Person, channel: Channel): string | undefined | null =>
