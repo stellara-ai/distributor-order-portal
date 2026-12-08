@@ -2,19 +2,20 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { EventChange, EventSetting, Side } from '@core/events'
+import type { EventChange, EventSetting, Level, Side } from '@core/events'
 import AppIcon from '@/shared/AppIcon.vue'
 import { eventMarks, useEventWords } from '@/shared/eventWords'
-import type { EventCell, EventRow } from '../../../model/events'
+import type { ClosedReason, EventCell, EventRow } from '../../../model/events'
 
 /**
  * A level's events on a desk: one row per event, as the order history shows it, and one column per
  * setting, each a chip turned on or off where it is tapped. A level's own answer is solid; what it
- * follows from above is tinted with a dashed edge, its source named under the event, and Reset
- * sends the row back to it. Nothing is locked.
+ * follows from above is tinted with a dashed edge. The source most rows follow is said once above;
+ * a row names its own only where it differs, and Reset sends the row back to it. A channel that is
+ * closed (not sending yet, or off for the business) is faint and says why when tapped.
  */
-const props = defineProps<{ rows: readonly EventRow[]; columns: readonly EventSetting[]; side: Side; soon: readonly EventSetting[]; disabled?: boolean }>()
-const emit = defineEmits<{ change: [changes: EventChange[]]; reset: [row: EventRow] }>()
+const props = defineProps<{ rows: readonly EventRow[]; columns: readonly EventSetting[]; side: Side; closed: Partial<Record<EventSetting, ClosedReason>>; usual: readonly ('app' | Level)[]; disabled?: boolean }>()
+const emit = defineEmits<{ change: [changes: EventChange[]]; reset: [row: EventRow]; why: [message: string] }>()
 const { t } = useI18n()
 const words = useEventWords()
 
@@ -31,16 +32,23 @@ const groups = computed(() => {
   }
   return spans
 })
-const flip = (row: EventRow, cell: EventCell) => emit('change', [{ side: props.side, event: row.event, setting: cell.setting, value: !cell.value }])
+function flip(row: EventRow, cell: EventCell) {
+  const reason = props.closed[cell.setting]
+  if (reason) emit('why', words.closed(reason, cell.setting))
+  else emit('change', [{ side: props.side, event: row.event, setting: cell.setting, value: !cell.value }])
+}
 const toneOf = (cell: EventCell) =>
-  cell.own !== undefined
-    ? cell.value
-      ? 'bg-brand text-on-brand border border-brand'
-      : 'raised border border-key-edge bg-key'
-    : cell.value
-      ? 'border border-dashed border-brand-edge bg-brand-tint text-brand-text'
-      : 'border border-dashed border-line-strong bg-ground'
-const sourceOf = (row: EventRow) => row.from.map((level) => words.from(level)).join(' · ')
+  props.closed[cell.setting]
+    ? 'border border-dashed border-line bg-ground text-faint'
+    : cell.own !== undefined
+      ? cell.value
+        ? 'bg-brand text-on-brand border border-brand'
+        : 'raised border border-key-edge bg-key'
+      : cell.value
+        ? 'border-2 border-dashed border-brand bg-brand/15 text-brand-text'
+        : 'border border-dashed border-line bg-ground'
+const differs = (row: EventRow) => row.from.length !== props.usual.length || row.from.some((level, index) => level !== props.usual[index])
+const sourceOf = (row: EventRow) => (row.own ? t('events.own') : differs(row) ? row.from.map((level) => words.from(level)).join(' · ') : '')
 </script>
 
 <template>
@@ -56,7 +64,7 @@ const sourceOf = (row: EventRow) => row.from.map((level) => words.from(level)).j
         <th scope="col" class="px-4 py-2 text-left align-bottom font-semibold text-muted">{{ t('events.event') }}</th>
         <th v-for="setting in columns" :key="setting" scope="col" class="w-14 px-1 py-2 text-center align-bottom text-xs font-semibold text-muted">
           <span class="block leading-tight">{{ words.column(setting) }}</span>
-          <span v-if="soon.includes(setting)" class="block text-[0.6875rem] leading-tight text-waiting">{{ t('events.soon') }}</span>
+          <span v-if="closed[setting]" class="block text-[0.6875rem] leading-tight" :class="closed[setting] === 'soon' ? 'text-waiting' : 'text-muted'">{{ words.closedShort(closed[setting]) }}</span>
         </th>
       </tr>
     </thead>
@@ -69,7 +77,7 @@ const sourceOf = (row: EventRow) => row.from.map((level) => words.from(level)).j
             </span>
             <span class="min-w-0 flex-1">
               <span class="block font-semibold [overflow-wrap:anywhere]">{{ words.name(row.event) }}</span>
-              <span class="block text-xs text-muted [overflow-wrap:anywhere]">{{ row.own ? t('events.own') : sourceOf(row) }}</span>
+              <span v-if="sourceOf(row)" class="block text-xs text-muted [overflow-wrap:anywhere]">{{ sourceOf(row) }}</span>
             </span>
             <button v-if="row.own" type="button" class="pressable min-h-11 shrink-0 rounded-lg px-2 text-sm font-semibold text-secondary-text active:bg-tap disabled:opacity-60" :disabled="disabled" @click="emit('reset', row)">
               {{ t('events.reset') }}
@@ -83,6 +91,7 @@ const sourceOf = (row: EventRow) => row.from.map((level) => words.from(level)).j
             class="pressable mx-auto flex size-11 items-center justify-center rounded-lg disabled:opacity-60"
             :class="toneOf(cellOf(row, setting) as EventCell)"
             :aria-pressed="cellOf(row, setting)?.value"
+            :aria-disabled="closed[setting] ? true : undefined"
             :aria-label="`${words.name(row.event)}, ${words.column(setting)}`"
             :disabled="disabled"
             @click="flip(row, cellOf(row, setting) as EventCell)"

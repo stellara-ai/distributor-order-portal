@@ -1195,7 +1195,6 @@
       "deliveries": "Deliveries",
       "users": "Users",
       "printers": "Printers",
-      "notices": "Notices",
       "signing": "Signing",
       "drivers": "Drivers",
       "routes": "Routes",
@@ -1217,7 +1216,6 @@
       "prices": "What each client pays, by price list.",
       "clients": "Each client, its locations, and the people who order for them.",
       "roles": "Each role is what people may do. Give each person one.",
-      "notices": "How the app tells people of orders. Texts and WhatsApp cost you per message.",
       "signing": "How invoices are signed. A client or location may differ.",
       "drivers": "What drivers may do on the road.",
       "orders": "Numbering and why an order may be canceled."
@@ -1925,13 +1923,9 @@
     },
     "notices": {
       "email": "Email",
-      "push": "App alerts",
+      "push": "Alerts",
       "sms": "Texts",
       "whatsapp": "WhatsApp",
-      "soon": "Not sending yet",
-      "paid": "Paid per message",
-      "paidSoon": "Paid per message · not sending yet",
-      "inApp": "In the app, always on. Which events go out on each, and to whom, is set in Notifications and events.",
       "off": "Off"
     },
     "switches": {
@@ -2400,6 +2394,20 @@
     "showFewer": "Show fewer steps",
     "mine": {
       "hint": "Tap a way to turn it on or off. Texts, WhatsApp and Alerts start off."
-    }
+    },
+    "channels": {
+      "label": "Ways to tell",
+      "hint": "For the whole business. Texts and WhatsApp cost per message."
+    },
+    "closed": {
+      "soon": "{channel} is not sending yet.",
+      "off": "{channel} is off for the whole business.",
+      "inApp": "In-app is always on."
+    },
+    "closedShort": {
+      "soon": "Soon",
+      "off": "Off"
+    },
+    "usual": "Tinted answers: {from}"
   }
 }

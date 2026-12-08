@@ -87,5 +87,9 @@ export function useEventWords() {
     column: (setting: EventSetting) => columns[setting](),
     hint: (setting: EventSetting) => hints[setting](),
     from: (level: 'app' | Level) => sources[level](),
+    /** Why a channel's column cannot be set, in a sentence naming it, or in a word under its heading. */
+    closed: (reason: 'soon' | 'off', setting: EventSetting) =>
+      reason === 'soon' ? t('events.closed.soon', { channel: columns[setting]() }) : t('events.closed.off', { channel: columns[setting]() }),
+    closedShort: (reason: 'soon' | 'off') => (reason === 'soon' ? t('events.closedShort.soon') : t('events.closedShort.off')),
   }
 }

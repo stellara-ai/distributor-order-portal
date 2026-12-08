@@ -1,3 +1,5 @@
+import type { Channel } from '@core/notifications'
+import type { SwitchableChannel } from '@core/settings'
 import { cellOf, eventChannels, type EventChange, type EventLevelView, eventsOf, type EventSetting, hasSetting, type Level, type OrderEvent, type Side } from '@core/events'
 
 /** One setting of an event as a level's screen shows it. */
@@ -43,4 +45,30 @@ export function eventRows(view: EventLevelView, side: Side): EventRow[] {
 /** The changes that send a row's own answers back to the level above. */
 export function resetOf(row: EventRow, side: Side): EventChange[] {
   return row.cells.filter((cell) => cell.own !== undefined).map((cell) => ({ side, event: row.event, setting: cell.setting, value: null }))
+}
+
+const sameFrom = (a: readonly ('app' | Level)[], b: readonly ('app' | Level)[]) => a.length === b.length && a.every((level, index) => level === b[index])
+
+/** The source most rows follow: said once above the grid, so each row names only a different one. */
+export function usualFrom(rows: readonly EventRow[]): ('app' | Level)[] {
+  let best: ('app' | Level)[] = []
+  let most = 0
+  for (const row of rows) {
+    const count = rows.filter((other) => sameFrom(other.from, row.from)).length
+    if (count > most) [best, most] = [row.from, count]
+  }
+  return best
+}
+
+/** Why a channel's column cannot be set: the app cannot send on it yet, or the business has it off. */
+export type ClosedReason = 'soon' | 'off'
+
+/** The channels closed for now, and why: not sending yet comes first, then the business's own switch. */
+export function closedChannels(on: Partial<Record<SwitchableChannel, boolean>>, sending: readonly Channel[]): Partial<Record<EventSetting, ClosedReason>> {
+  const closed: Partial<Record<EventSetting, ClosedReason>> = {}
+  for (const channel of ['email', 'push', 'sms', 'whatsapp'] as const) {
+    if (!sending.includes(channel)) closed[channel] = 'soon'
+    else if (on[channel] !== true) closed[channel] = 'off'
+  }
+  return closed
 }

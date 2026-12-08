@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import type { EventLevelView } from '@core/events'
 
-import { columnsOf, eventRows, resetOf } from '../events'
+import { closedChannels, columnsOf, eventRows, resetOf, usualFrom } from '../events'
 
 const business: EventLevelView = { level: 'business', chain: [{ level: 'business', values: [] }], everyone: { own: null, inherited: false } }
 
@@ -45,5 +45,21 @@ describe('the events grid', () => {
     const view: EventLevelView = { ...business, chain: [{ level: 'business', values: [{ side: 'team', event: 'ordered', setting: 'push', value: false }, { side: 'customers', event: 'ordered', setting: 'push', value: true }] }] }
     const row = eventRows(view, 'team').find((item) => item.event === 'ordered')
     expect(row && resetOf(row, 'team')).toEqual([{ side: 'team', event: 'ordered', setting: 'push', value: null }])
+  })
+})
+
+describe('what the grid says once', () => {
+  it('names once the source most rows follow, so only the others say theirs', () => {
+    const rows = eventRows(business, 'customers')
+    expect(usualFrom(rows)).toEqual(['app'])
+    const own = eventRows({ ...business, chain: [{ level: 'business', values: [{ side: 'customers', event: 'ordered', setting: 'email', value: true }] }] }, 'customers')
+    // A row answering for itself still follows the app on its other cells; the usual source stays the app's.
+    expect(usualFrom(own)).toEqual(['app'])
+    expect(usualFrom([])).toEqual([])
+  })
+
+  it('closes a channel the app cannot send on yet, and one the business has off', () => {
+    expect(closedChannels({ email: true, push: false, sms: true, whatsapp: true }, ['in_app', 'email', 'push'])).toEqual({ push: 'off', sms: 'soon', whatsapp: 'soon' })
+    expect(closedChannels({ email: true, push: true, sms: false, whatsapp: true }, ['in_app', 'email', 'push', 'sms', 'whatsapp'])).toEqual({ sms: 'off' })
   })
 })

@@ -1,5 +1,6 @@
 import { useI18n } from 'vue-i18n'
 
+import { offeredChannels } from '@core/notifications'
 import { paymentDefaults } from '@core/payments'
 import { type SectionId, type SettingKey, switchableChannels } from '@core/settings'
 import { arrivals, usualSigning } from '@core/signing'
@@ -30,7 +31,6 @@ export function useSettingWords() {
     products: () => t('businessSettings.sections.products'),
     prices: () => t('businessSettings.sections.prices'),
     printers: () => t('businessSettings.sections.printers'),
-    notices: () => t('businessSettings.sections.notices'),
     events: () => t('events.title'),
     signing: () => t('businessSettings.sections.signing'),
     drivers: () => t('businessSettings.sections.drivers'),
@@ -49,7 +49,6 @@ export function useSettingWords() {
     products: () => t('businessSettings.about.products'),
     prices: () => t('businessSettings.about.prices'),
     printers: () => t('businessSettings.about.printers'),
-    notices: () => t('businessSettings.about.notices'),
     events: () => t('events.about'),
     signing: () => t('businessSettings.about.signing'),
     drivers: () => t('businessSettings.about.drivers'),
@@ -145,8 +144,9 @@ export function useSettingWords() {
       if (routes.count === 0) return t('businessSettings.routes.summaryNone')
       return routes.unrouted > 0 ? t('businessSettings.routes.summary', { routes: routes.count, unrouted: routes.unrouted }) : t('businessSettings.routes.summaryDone', { routes: routes.count })
     }
-    if (id === 'notices') {
-      const on = switchableChannels.filter((channel) => get(`channels.${channel}`) === true).map((channel) => settings[`channels.${channel}`]?.() ?? channel)
+    if (id === 'events') {
+      // The channels people are told on now: those the business has on that the app can send on.
+      const on = switchableChannels.filter((channel) => offeredChannels.includes(channel) && get(`channels.${channel}`) === true).map((channel) => settings[`channels.${channel}`]?.() ?? channel)
       return on.length === 0 ? t('businessSettings.notices.off') : on.join(', ')
     }
     if (id === 'signing') return arrivalWord(arrivals.find((arrival) => arrival === get('signing.arrival')) ?? usualSigning.arrival)

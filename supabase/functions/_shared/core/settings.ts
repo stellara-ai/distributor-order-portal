@@ -24,7 +24,7 @@ import type { Channel } from './notifications.ts'
 import { isTerms, paymentDefaults, paymentMethods, statementAttachments, statementCopies, statementGroupings, statementIncludes, statementSendings, usualStatementCopies } from './payments.ts'
 
 /** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
-export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'notices', 'signing', 'drivers'] as const
+export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'signing', 'drivers'] as const
 export type SectionId = (typeof sectionIds)[number]
 
 /** Where a value may be set; a narrower one wins over a wider one. */
@@ -182,10 +182,10 @@ const specs = {
   'drivers.mayInvoice': { section: 'drivers', schema: z.boolean(), default: true, levels: business, editors: office },
 
   // Which channels the business sends on at all: it pays for texts and WhatsApp. In-app is always on; each person's own are set on them.
-  'channels.email': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
-  'channels.push': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
-  'channels.sms': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
-  'channels.whatsapp': { section: 'notices', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.email': { section: 'events', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.push': { section: 'events', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.sms': { section: 'events', schema: z.boolean(), default: true, levels: business, editors: office },
+  'channels.whatsapp': { section: 'events', schema: z.boolean(), default: true, levels: business, editors: office },
 } satisfies Record<string, Spec>
 
 export type SettingKey = keyof typeof specs
