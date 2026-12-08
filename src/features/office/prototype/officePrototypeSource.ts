@@ -15,7 +15,6 @@ import { moveDelivery } from '@core/deliveryMove'
 import { assertInvoiceable, canBeIssued } from '@core/invoicing'
 import { addOfficeLine } from '@core/officeLines'
 import type { EventChain, EventValue, Level } from '@core/events'
-import type { ChefEvent } from '@core/notifications'
 import { editLine, orderHasChanges } from '@core/orderChanges'
 import type { IsoDate } from '@core/ordering'
 import { agingOrder, agingTotals, balanceOf, isTerms, paymentDefaults, paymentSettingsOf } from '@core/payments'
@@ -324,7 +323,7 @@ export function createOfficePrototypeSource(
     if ((place.clientId || place.locationId) && !clientId) throw new RefusedError('not_allowed')
     return [{ level: 'business', id: 'business' }, ...(clientId ? [{ level: 'client' as const, id: clientId }] : []), ...(place.locationId ? [{ level: 'location' as const, id: place.locationId }] : [])]
   }
-  const ownSettings = { clients: new Map<string, boolean>(), seesChanges: new Map<string, boolean>(), everyone: new Map<string, boolean>(), tellSigner: new Map<string, boolean>(), allowances: new Map<string, Partial<Record<ChefEvent, boolean>>>(), signing: new Map<string, SigningChoices>() }
+  const ownSettings = { clients: new Map<string, boolean>(), signing: new Map<string, SigningChoices>() }
   const clientNamesOf = () => [...new Set(kitchens.map((location) => location.clientName))]
   // The demo's price lists: one, priced from the first client's catalog, used by every client.
   const firstCatalog = clientNamesOf().length > 0 ? book.catalogFor(clientNamesOf()[0] ?? '').products : []
@@ -692,9 +691,9 @@ export function createOfficePrototypeSource(
         const found = clientBook.find((entry) => entry.client.id === clientId)
         if (!found) throw new RefusedError('not_allowed')
         return {
-          defaults: { clientSigns: true, seesChanges: true, everyone: false, tellSigner: true, allowances: { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true }, signing: usualSigning, payments: { terms: businessTerms(), grouping: settings['statements.grouping'] === 'location' ? 'location' : 'client', receipts: settings['payments.receipts'] !== false, customersSee: settings['payments.customersSee'] === true } },
+          defaults: { clientSigns: true, signing: usualSigning, payments: { terms: businessTerms(), grouping: settings['statements.grouping'] === 'location' ? 'location' : 'client', receipts: settings['payments.receipts'] !== false, customersSee: settings['payments.customersSee'] === true } },
           client: { clientSigns: ownSettings.clients.get(clientId) ?? null, signing: ownSettings.signing.get(clientId) ?? {}, payments: Object.fromEntries(Object.entries(ownPayments.get(clientId) ?? {}).filter(([, value]) => value !== null)) },
-          locations: found.locations.map((location) => ({ id: location.id, seesChanges: ownSettings.seesChanges.get(location.id) ?? null, everyone: ownSettings.everyone.get(location.id) ?? null, tellSigner: ownSettings.tellSigner.get(location.id) ?? null, allowances: { ...ownSettings.allowances.get(location.id) }, signing: ownSettings.signing.get(location.id) ?? {} })),
+          locations: found.locations.map((location) => ({ id: location.id, signing: ownSettings.signing.get(location.id) ?? {} })),
         }
       }),
     readEventSettings: (place) =>
@@ -702,8 +701,8 @@ export function createOfficePrototypeSource(
         const found = eventLevels(place)
         const chain: EventChain = found.map(({ level, id }) => ({ level, values: ownEvents.get(id) ?? [] }))
         const above = found.slice(0, -1).reverse().find(({ id }) => ownEveryone.has(id))
-        const own = found.length > 1 ? (ownEveryone.get(found.at(-1)?.id ?? '') ?? null) : null
-        return { level: found.at(-1)?.level ?? 'business', chain, everyone: { own, inherited: above ? ownEveryone.get(above.id) === true : settings['notices.everyoneAtLocation'] === true } }
+        const own = found.length > 1 ? (ownEveryone.get(found.at(-1)?.id ?? '') ?? null) : (ownEveryone.get('business') ?? false)
+        return { level: found.at(-1)?.level ?? 'business', chain, everyone: { own, inherited: above ? ownEveryone.get(above.id) === true : false } }
       }),
     saveEventSettings: (place, changes) =>
       call(() => {
@@ -728,16 +727,6 @@ export function createOfficePrototypeSource(
     saveClientSettings: (clientId, clientSigns) =>
       call(() => void (clientSigns === null ? ownSettings.clients.delete(clientId) : ownSettings.clients.set(clientId, clientSigns)), 300),
     saveSigningChoices: (clientId, locationId, own) => call(() => void ownSettings.signing.set(locationId ?? clientId, own), 300),
-    saveLocationSettings: (locationId, { seesChanges, everyone, tellSigner, allowances }) =>
-      call(() => {
-        if (seesChanges === null) ownSettings.seesChanges.delete(locationId)
-        else ownSettings.seesChanges.set(locationId, seesChanges)
-        if (everyone === null) ownSettings.everyone.delete(locationId)
-        else ownSettings.everyone.set(locationId, everyone)
-        if (tellSigner === null) ownSettings.tellSigner.delete(locationId)
-        else ownSettings.tellSigner.set(locationId, tellSigner)
-        ownSettings.allowances.set(locationId, Object.fromEntries(Object.entries(allowances).filter(([, allowed]) => allowed !== null)) as Partial<Record<ChefEvent, boolean>>)
-      }, 300),
     listOwedInvoices: (clientId) => call(() => ({ ...payments.owed(ledgerKey(clientId)), methods: paymentSettingsOf({ methods: settings['payments.methods'] }).methods })),
     clientBalance: (clientId) =>
       call(() => {

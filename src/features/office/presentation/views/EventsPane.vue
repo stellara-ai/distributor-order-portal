@@ -58,6 +58,12 @@ const reset = (row: EventRow) => change(resetOf(row, side.value))
 
 const everyone = computed(() => query.data.value?.everyone)
 const tellWord = (all: boolean) => (all ? t('events.tell.everyone') : t('events.tell.placer'))
+/** The business answers for itself; a client or a location may follow the level above. */
+const tellOptions = computed(() => [
+  ...(below.value && everyone.value ? [{ value: 'follow' as const, label: t('events.tell.follow', { value: tellWord(everyone.value.inherited) }) }] : []),
+  { value: 'placer' as const, label: t('events.tell.placer') },
+  { value: 'everyone' as const, label: t('events.tell.everyone') },
+])
 const tellChoice = computed(() => (everyone.value?.own === null ? 'follow' : everyone.value?.own ? 'everyone' : 'placer'))
 function tell(choice: 'follow' | 'placer' | 'everyone') {
   error.value = undefined
@@ -79,19 +85,10 @@ const busy = computed(() => telling.isPending.value)
         :value="chosenSide"
         @choose="chosenSide = $event"
       />
-      <div v-else-if="everyone">
+      <div v-if="everyone && side === 'customers'">
         <p class="font-semibold">{{ t('events.tell.label') }}</p>
         <p class="mb-1.5 text-sm text-muted">{{ t('events.tell.hint') }}</p>
-        <SettingChoice
-          :label="t('events.tell.label')"
-          :options="[
-            { value: 'follow', label: t('events.tell.follow', { value: tellWord(everyone.inherited) }) },
-            { value: 'placer', label: t('events.tell.placer') },
-            { value: 'everyone', label: t('events.tell.everyone') },
-          ]"
-          :value="tellChoice"
-          @choose="tell"
-        />
+        <SettingChoice :label="t('events.tell.label')" :options="tellOptions" :value="tellChoice" @choose="tell" />
       </div>
       <p v-if="below" class="text-sm text-muted">{{ t('events.aboutBelow') }}</p>
       <!-- Its room kept, so the grid never moves when Saved shows. -->

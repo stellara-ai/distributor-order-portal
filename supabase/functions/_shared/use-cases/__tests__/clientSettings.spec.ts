@@ -1,18 +1,16 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
-import { type ClientSettingsStore, clientSettings, saveClientPayments, saveClientSettings, saveLocationSettings, saveSigningChoices } from '../clientSettings.ts'
+import { type ClientSettingsStore, clientSettings, saveClientPayments, saveClientSettings, saveSigningChoices } from '../clientSettings.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const location = '3f1d2c4e-1111-4c51-9b8b-1f0e8f8f2a11'
 const refusal = (failure: unknown) => (failure instanceof RefusedError ? failure.refusal : failure)
-const none = { order_confirmed: null, order_changed_by_office: null, delivery_moved: null, order_delivered: null, cancel_answered: null, invoice_corrected: null }
 
 function store(overrides: Partial<ClientSettingsStore> = {}): ClientSettingsStore {
   return {
     settings: vi.fn(async () => undefined),
     saveClient: vi.fn(async () => undefined),
-    saveLocation: vi.fn(async () => undefined),
     saveSigning: vi.fn(async () => undefined),
     savePayments: vi.fn(async () => undefined),
     ...overrides,
@@ -26,16 +24,6 @@ describe('a client’s own settings', () => {
     await saveClientSettings(settings, { clientId: client, clientSigns: null })
     expect(settings.saveClient).toHaveBeenNthCalledWith(1, client, false)
     expect(settings.saveClient).toHaveBeenNthCalledWith(2, client, null)
-  })
-
-  it('sets a location’s answers, every customer notification named, each yes, no or the business’s', async () => {
-    const settings = store()
-    await saveLocationSettings(settings, { locationId: location, seesChanges: false, allowances: { ...none, order_delivered: false } })
-    expect(settings.saveLocation).toHaveBeenCalledWith(location, { seesChanges: false, everyone: null, tellSigner: null, allowances: { ...none, order_delivered: false } })
-    await saveLocationSettings(settings, { locationId: location, seesChanges: null, everyone: true, tellSigner: false, allowances: none })
-    expect(settings.saveLocation).toHaveBeenLastCalledWith(location, { seesChanges: null, everyone: true, tellSigner: false, allowances: none })
-    expect(await saveLocationSettings(settings, { locationId: location, seesChanges: null, allowances: { ...none, order_new: true } }).catch(refusal)).toBe('invalid')
-    expect(await saveLocationSettings(settings, { locationId: location, seesChanges: null, allowances: { order_delivered: true } }).catch(refusal)).toBe('invalid')
   })
 
   it('sets how a client or one location signs, leaving out what follows the level above', async () => {

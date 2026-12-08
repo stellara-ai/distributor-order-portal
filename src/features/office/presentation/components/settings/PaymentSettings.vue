@@ -31,6 +31,7 @@ const format = useFormat()
 const terms = computed(() => props.get('payments.terms') as number)
 const methods = computed(() => (Array.isArray(props.get('payments.methods')) ? (props.get('payments.methods') as PaymentMethod[]) : [...paymentDefaults.methods]))
 const receipts = computed(() => props.get('payments.receipts') !== false)
+const balances = computed(() => props.get('payments.customersSee') === true)
 const termsOptions = computed(() => termsChoices.map((days) => ({ value: days as number, label: termsWord(days) })))
 
 /** On or off; the last one on stays. Kept in the order they are offered. */
@@ -63,6 +64,7 @@ function flip(method: PaymentMethod) {
       </div>
     </SettingRow>
     <SettingSwitchRow :label="t('businessSettings.payments.receipts')" :hint="t('businessSettings.payments.receiptsHint')" :on="receipts" :saved="saved === 'payments.receipts'" :error="errors['payments.receipts']" @flip="emit('save', [{ key: 'payments.receipts', value: !receipts }])" />
+    <SettingSwitchRow :label="t('businessSettings.own.balances')" :hint="t('businessSettings.own.balancesHint')" :on="balances" :saved="saved === 'payments.customersSee'" :error="errors['payments.customersSee']" @flip="emit('save', [{ key: 'payments.customersSee', value: !balances }])" />
     <SettingRow :label="t('businessSettings.payments.opening')" :hint="t('businessSettings.payments.openingHint')">
       <RouterLink v-if="mayOpening" :to="{ name: 'office-opening-balance' }" class="raised pressable flex min-h-12 items-center justify-between gap-2 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap">
         <span>{{ opening ? t('businessSettings.payments.openingSet', { date: format.day(opening.asOf) }) : t('businessSettings.payments.openingGo') }}</span>

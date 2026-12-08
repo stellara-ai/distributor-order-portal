@@ -16,13 +16,13 @@ describe('the value in force', () => {
   it('is the location’s, else the client’s, else the business’s, else the default', () => {
     expect(resolve({ business: {} }, 'invoices.waitMinutes')).toBe(2)
     expect(resolve({ business: { 'invoices.waitMinutes': 0 } }, 'invoices.waitMinutes')).toBe(0)
-    expect(resolve({ business: { 'history.clientSeesChanges': true }, location: { 'history.clientSeesChanges': false } }, 'history.clientSeesChanges')).toBe(false)
+    expect(resolve({ business: { 'signing.checkItems': true }, client: { 'signing.checkItems': true }, location: { 'signing.checkItems': false } }, 'signing.checkItems')).toBe(false)
     expect(resolve({ business: { 'signing.clientSigns': false }, client: { 'signing.clientSigns': true } }, 'signing.clientSigns')).toBe(true)
   })
 
   it('ignores a level the setting cannot be set at', () => {
-    // Clients see changes is set per location, never per client.
-    expect(resolve({ business: { 'history.clientSeesChanges': true }, client: { 'history.clientSeesChanges': false } }, 'history.clientSeesChanges')).toBe(true)
+    // Whether customers sign on their own device is set per client, never per location.
+    expect(resolve({ business: { 'signing.clientSigns': true }, location: { 'signing.clientSigns': false } }, 'signing.clientSigns')).toBe(true)
   })
 })
 
@@ -91,7 +91,7 @@ describe('a proposed change', () => {
 
   it('trims what is typed, and lets a location differ from its business', () => {
     expect(planChange(values, { key: 'business.name', value: '  Mercado Foods  ' }, 'admin')).toMatchObject({ ok: true, to: 'Mercado Foods' })
-    expect(planChange(values, { key: 'history.clientSeesChanges', value: false, level: 'location' }, 'admin')).toMatchObject({ ok: true, level: 'location', from: undefined, to: false })
+    expect(planChange(values, { key: 'signing.checkItems', value: false, level: 'location' }, 'admin')).toMatchObject({ ok: true, level: 'location', from: undefined, to: false })
   })
 })
 
@@ -113,19 +113,5 @@ describe('offering channels', () => {
     expect(offeredChannelsFor(open, [])).toEqual(['in_app'])
     expect(offeredChannelsFor(open, ['email', 'push', 'sms'], ['in_app', 'email', 'push', 'sms'])).toEqual(['in_app', 'email', 'sms'])
     expect(offeredChannelsFor({}, ['email'], ['in_app', 'email'])).toEqual(['in_app'])
-  })
-})
-
-describe('the customer notifications the business allows', () => {
-  const all = { order_confirmed: true, order_changed_by_office: true, delivery_moved: true, order_delivered: true, cancel_answered: true, invoice_corrected: true }
-
-  it('allows every one until the business says otherwise', () => {
-    expect(resolve({ business: {} }, 'notices.allowances')).toEqual(all)
-  })
-
-  it('takes an answer for every notification, and nothing else', () => {
-    expect(planChange({ business: {} }, { key: 'notices.allowances', value: { ...all, invoice_corrected: false } }, 'admin')).toMatchObject({ ok: true, to: { ...all, invoice_corrected: false } })
-    expect(planChange({ business: {} }, { key: 'notices.allowances', value: { ...all, invoice_paid: true } }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
-    expect(planChange({ business: {} }, { key: 'notices.allowances', value: { order_confirmed: false } }, 'admin')).toEqual({ ok: false, refusal: 'invalid' })
   })
 })

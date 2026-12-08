@@ -269,14 +269,13 @@ const imported = z.object({ added: z.number(), changed: z.number(), same: z.numb
 const priceListSummaries = z.array(
   z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), priced: z.number(), clients: z.array(z.object({ id: z.string(), name: z.string() })), locations: z.array(z.object({ id: z.string(), name: z.string(), clientName: z.string() })) }),
 )
-const flags = z.object({ order_confirmed: z.boolean(), order_changed_by_office: z.boolean(), delivery_moved: z.boolean(), order_delivered: z.boolean(), cancel_answered: z.boolean(), invoice_corrected: z.boolean().default(true) })
 const signingChoices = z.object({ arrival: z.enum(arrivals).optional(), reasons: keptReasons.optional(), checkItems: z.boolean().optional() }).default({})
 const terms = z.number().refine(isTerms)
 const clientPayments = z.object({ terms, grouping: z.enum(statementGroupings), receipts: z.boolean(), customersSee: z.boolean() })
 const clientSettings = z.object({
-  defaults: z.object({ clientSigns: z.boolean(), seesChanges: z.boolean(), everyone: z.boolean(), tellSigner: z.boolean().default(true), allowances: flags, signing: z.object({ arrival: z.enum(arrivals), reasons: keptReasons, checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning), payments: clientPayments }),
+  defaults: z.object({ clientSigns: z.boolean(), signing: z.object({ arrival: z.enum(arrivals), reasons: keptReasons, checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning), payments: clientPayments }),
   client: z.object({ clientSigns: z.boolean().nullable(), signing: signingChoices, payments: clientPayments.partial().default({}) }),
-  locations: z.array(z.object({ id: z.string(), seesChanges: z.boolean().nullable(), everyone: z.boolean().nullable(), tellSigner: z.boolean().nullable().default(null), allowances: flags.partial(), signing: signingChoices })),
+  locations: z.array(z.object({ id: z.string(), signing: signingChoices })),
 })
 const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), prices: z.record(z.string(), z.number()) })
 const photoRequestRows = z.array(
@@ -609,9 +608,6 @@ export function createSupabaseOffice(): OfficeSource {
     },
     async saveTellEveryone(place, everyone) {
       await callUseCase('settings', 'saveTellEveryone', { place, everyone })
-    },
-    async saveLocationSettings(locationId, own) {
-      await callUseCase('settings', 'saveLocationSettings', { locationId, ...own })
     },
     listPriceLists: async () => priceListSummaries.parse(await callUseCase('settings', 'listPriceLists', {})),
     getPriceList: async (id) => priceListDetail.parse(await callUseCase('settings', 'priceListDetail', { id })),

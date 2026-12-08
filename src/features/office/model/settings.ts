@@ -11,7 +11,6 @@ export const sectionNeeds: Partial<Record<SectionId, Permission>> = {
   payments: 'settings.manage',
   deliveries: 'settings.manage',
   signing: 'settings.manage',
-  clientsSee: 'settings.manage',
   drivers: 'settings.manage',
   users: 'team.manage',
   roles: 'team.manage',

@@ -1197,7 +1197,6 @@
       "printers": "Printers",
       "notices": "Notices",
       "signing": "Signing",
-      "clientsSee": "What customers see",
       "drivers": "Drivers",
       "routes": "Routes",
       "products": "Products",
@@ -1220,7 +1219,6 @@
       "roles": "Each role is what people may do. Give each person one.",
       "notices": "How the app tells people of orders. Texts and WhatsApp cost you per message.",
       "signing": "How invoices are signed. A client or location may differ.",
-      "clientsSee": "What customers see and hear of their orders. A location may differ.",
       "drivers": "What drivers may do on the road.",
       "orders": "Numbering and why an order may be canceled."
     },
@@ -1924,15 +1922,6 @@
       "asBusiness": "Default ({value})",
       "yes": "Yes",
       "no": "No",
-      "locationTitle": "This location",
-      "seesChanges": "Customers see the office's changes",
-      "seesChangesHint": "In their order history. Default: Business → What customers see.",
-      "everyone": "Tell everyone at this location",
-      "everyoneHint": "Of each order, not only the person who placed it.",
-      "tellSigner": "Tell the person who signs",
-      "tellSignerHint": "Each invoice signed in their name. Default: Business → Notices.",
-      "notifications": "Notifications customers may get",
-      "notificationsHint": "Each person still picks their own.",
       "balances": "Balances",
       "balancesHint": "Each location sees what it owes, and whether each invoice is paid, due or overdue."
     },
@@ -1941,18 +1930,14 @@
       "push": "App alerts",
       "sms": "Texts",
       "whatsapp": "WhatsApp",
-      "tellSigner": "Tell the person who signs",
-      "tellSignerHint": "Each invoice signed in their name, even on their own phone, so nobody signs for them unseen. A location may differ.",
       "soon": "Not sending yet",
       "paid": "Paid per message",
       "paidSoon": "Paid per message · not sending yet",
-      "inApp": "In the app, always on. Each person gets the channels set on them, and may silence any.",
+      "inApp": "In the app, always on. Which events go out on each, and to whom, is set in Notifications and events.",
       "off": "Off"
     },
     "switches": {
       "clientSignsHint": "On their own phone or computer.",
-      "seesChangesHint": "In their order history.",
-      "everyone": "Tell everyone at a location",
       "mayInvoice": "Drivers may invoice",
       "mayInvoiceHint": "Changes the Driver role."
     },
@@ -2039,29 +2024,7 @@
     "many": "9+",
     "choices": {
       "title": "Notifications",
-      "failed": "Not saved. Try again.",
-      "events": {
-        "order_new": "New order",
-        "order_changed_by_chef": "Customer's change",
-        "cancel_requested": "Cancel asked",
-        "order_not_invoiced": "Not invoiced in time",
-        "delivery_signed": "Delivery signed",
-        "order_confirmed": "Order confirmed",
-        "order_changed_by_office": "Office's change",
-        "delivery_moved": "Delivery day moved",
-        "order_delivered": "Delivered",
-        "cancel_answered": "Cancel answered",
-        "driver_order_new": "New order",
-        "driver_order_changed": "Order changed",
-        "driver_order_canceled": "Order canceled",
-        "driver_delivery_moved": "Day moved",
-        "order_canceled_by_office": "Order canceled",
-        "invoice_issued": "Invoice issued",
-        "invoice_corrected": "Invoice corrected",
-        "order_reminder": "Reminder to order",
-        "favorite_ready": "Favorite ready to send",
-        "signed_for_you": "Invoice signed in your name"
-      }
+      "failed": "Not saved. Try again."
     },
     "sms": {
       "title": "Text messages",

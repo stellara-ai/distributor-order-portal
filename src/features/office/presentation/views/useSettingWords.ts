@@ -33,7 +33,6 @@ export function useSettingWords() {
     notices: () => t('businessSettings.sections.notices'),
     events: () => t('events.title'),
     signing: () => t('businessSettings.sections.signing'),
-    clientsSee: () => t('businessSettings.sections.clientsSee'),
     drivers: () => t('businessSettings.sections.drivers'),
   }
   const abouts: Partial<Record<SectionId, () => string>> = {
@@ -53,7 +52,6 @@ export function useSettingWords() {
     notices: () => t('businessSettings.about.notices'),
     events: () => t('events.about'),
     signing: () => t('businessSettings.about.signing'),
-    clientsSee: () => t('businessSettings.about.clientsSee'),
     drivers: () => t('businessSettings.about.drivers'),
   }
   const settings: Partial<Record<SettingKey, () => string>> = {
@@ -85,15 +83,11 @@ export function useSettingWords() {
     'channels.push': () => t('businessSettings.notices.push'),
     'channels.sms': () => t('businessSettings.notices.sms'),
     'channels.whatsapp': () => t('businessSettings.notices.whatsapp'),
-    'notices.tellSigner': () => t('businessSettings.notices.tellSigner'),
     'signing.clientSigns': () => t('businessSettings.own.clientSigns'),
     'signing.arrival': () => t('signingSettings.question'),
     'signing.reasons': () => t('signingSettings.reasons'),
     'signing.checkItems': () => t('signingSettings.checkItems'),
     'signing.problemTypes': () => t('signingSettings.problemTypes'),
-    'history.clientSeesChanges': () => t('businessSettings.own.seesChanges'),
-    'notices.everyoneAtLocation': () => t('businessSettings.switches.everyone'),
-    'notices.allowances': () => t('businessSettings.own.notifications'),
     'drivers.mayInvoice': () => t('businessSettings.switches.mayInvoice'),
   }
   const choices: Record<string, () => string> = {

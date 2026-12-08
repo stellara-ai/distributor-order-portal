@@ -5,7 +5,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { type ChefEvent, chefEvents } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { isTerms, paymentSettingsOf, statementGroupings } from '../core/payments.ts'
 import { arrivals, keptReasons, signingRules } from '../core/signing.ts'
@@ -18,9 +17,6 @@ const choices = signing.transform(({ arrival, reasons, checkItems }) => ({ ...(a
 const kept = z.record(z.string(), z.unknown()).catch({})
 const businessRow = z.object({
   client_signing: z.boolean(),
-  client_sees_changes: z.boolean(),
-  client_notify_everyone: z.boolean(),
-  tell_signer: z.boolean(),
   signing,
   business_settings: z.union([z.object({ payments: kept }), z.array(z.object({ payments: kept })).transform((rows) => rows[0] ?? null)]).nullable(),
 })
@@ -45,9 +41,7 @@ function ownPaymentsOf(saved: Record<string, unknown>) {
   }
 }
 const clientRow = z.object({ client_signing: z.boolean().nullable(), signing: choices }).nullable()
-const locationRows = z.array(z.object({ id: z.string(), client_sees_changes: z.boolean().nullable(), client_notify_everyone: z.boolean().nullable(), tell_signer: z.boolean().nullable(), signing: choices }))
-const allowanceRows = z.array(z.object({ location_id: z.string().nullable(), event: z.string(), allowed: z.boolean() }))
-const isChefEvent = (event: string): event is ChefEvent => (chefEvents as readonly string[]).includes(event)
+const locationRows = z.array(z.object({ id: z.string(), signing: choices }))
 
 export function createClientSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): ClientSettingsStore {
   async function business(): Promise<string> {
@@ -64,27 +58,17 @@ export function createClientSettingsStore({ asPerson, asServer, userId, via }: {
       const found = rowsOf('the client', clientRow, await asPerson.from('clients').select('client_signing, signing').eq('business_id', id).eq('id', clientId).maybeSingle())
       if (!found) return undefined
       const [place, locations, ownPayments] = await Promise.all([
-        asPerson.from('businesses').select('client_signing, client_sees_changes, client_notify_everyone, tell_signer, signing, business_settings (payments)').eq('id', id).single(),
-        asPerson.from('locations').select('id, client_sees_changes, client_notify_everyone, tell_signer, signing').eq('client_id', clientId).order('name'),
+        asPerson.from('businesses').select('client_signing, signing, business_settings (payments)').eq('id', id).single(),
+        asPerson.from('locations').select('id, signing').eq('client_id', clientId).order('name'),
         asPerson.from('client_settings').select('payments').eq('client_id', clientId).maybeSingle(),
       ])
       const clientPayments = rowsOf('the client’s payment settings', z.object({ payments: kept }).nullable(), ownPayments)
       const own = rowsOf('the locations', locationRows, locations)
-      // The server reads the allowances: they belong to the business's settings, not to any one person.
-      const allowances = rowsOf('the allowances', allowanceRows, await asServer.from('notification_allowances').select('location_id, event, allowed').eq('business_id', id))
       const usual = rowsOf('the business', businessRow, place)
-      const defaults = Object.fromEntries(chefEvents.map((event) => [event, allowances.find((row) => row.location_id === null && row.event === event)?.allowed ?? true])) as Record<ChefEvent, boolean>
       return {
-        defaults: { clientSigns: usual.client_signing, seesChanges: usual.client_sees_changes, everyone: usual.client_notify_everyone, tellSigner: usual.tell_signer, allowances: defaults, signing: signingRules(usual.signing), payments: paymentDefaultsOf(usual.business_settings?.payments ?? {}) },
+        defaults: { clientSigns: usual.client_signing, signing: signingRules(usual.signing), payments: paymentDefaultsOf(usual.business_settings?.payments ?? {}) },
         client: { clientSigns: found.client_signing, signing: found.signing, payments: ownPaymentsOf(clientPayments?.payments ?? {}) },
-        locations: own.map((location) => ({
-          id: location.id,
-          seesChanges: location.client_sees_changes,
-          everyone: location.client_notify_everyone,
-          tellSigner: location.tell_signer,
-          allowances: Object.fromEntries(allowances.filter((row) => row.location_id === location.id && isChefEvent(row.event)).map((row) => [row.event, row.allowed])),
-          signing: location.signing,
-        })),
+        locations: own.map((location) => ({ id: location.id, signing: location.signing })),
       }
     },
     async saveClient(clientId, clientSigns) {
@@ -95,9 +79,6 @@ export function createClientSettingsStore({ asPerson, asServer, userId, via }: {
     },
     async saveSigning(clientId, locationId, own) {
       savedBy('Saving how invoices are signed', await asServer.rpc('save_signing_choices', { ...(await who()), p_client: clientId, p_location: locationId, p_signing: own }))
-    },
-    async saveLocation(locationId, { seesChanges, everyone, tellSigner, allowances }) {
-      savedBy('Saving the location’s settings', await asServer.rpc('save_location_settings', { ...(await who()), p_location: locationId, p_sees_changes: seesChanges, p_everyone: everyone, p_tell_signer: tellSigner, p_allowances: allowances }))
     },
   }
 }

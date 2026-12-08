@@ -21,7 +21,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Set the business's brand | [brand.md](brand.md) | `changeSettings` (function `settings`) |
 | Manage roles | [roles.md](roles.md) | `listRoles`, `saveRole`, `removeRole`, `setMemberRole`, `setLocationRole` (function `settings`) |
 | See as customer | [see-as-customer.md](see-as-customer.md) | `seeAsCustomer` (function `settings`) |
-| Set what customers see, signing and drivers | [customers-see.md](customers-see.md) | `changeSettings`, `saveSigningChoices` (function `settings`) |
+| Set signing and drivers | [customers-see.md](customers-see.md) | `changeSettings`, `saveSigningChoices` (function `settings`) |
 | Handle an order that needs a look | [needs-a-look.md](needs-a-look.md) | `handleLook` (function `orders`) |
 | Give a reason to cancel an order or void an invoice | [cancel-and-void-reasons.md](cancel-and-void-reasons.md) | `cancelOrderByBusiness`, `correctInvoice` (function `orders`); the lists through `changeSettings` (function `settings`) |
 | Set the next order number | [order-number.md](order-number.md) | `changeSettings` (function `settings`), setting `orders.nextNumber` |
@@ -119,7 +119,6 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `changeCustomer` | settings | waiting: customers.md |
 | `clientSettings` | settings | waiting: customer-settings.md |
 | `saveClientSettings` | settings | waiting: customer-settings.md |
-| `saveLocationSettings` | settings | waiting: customer-settings.md |
 | `suggestAddresses` | settings | waiting: addresses.md |
 | `pickAddress` | settings | waiting: addresses.md |
 | `checkAddress` | settings | waiting: addresses.md |

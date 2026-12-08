@@ -12,12 +12,11 @@ import { isNotAllowed } from '@/shared/notAllowed'
 import { useRegion } from '@/shared/region'
 import { useAddressFinder } from '../../data/addressFinder'
 import { signingRules } from '@core/signing'
-import { useClientSettingsQuery, useSaveClientSettings, useSaveSigningChoices } from '../../data/clientSettingsQueries'
+import { useClientSettingsQuery, useSaveSigningChoices } from '../../data/clientSettingsQueries'
 import { useAssignPriceList, usePriceListsQuery } from '../../data/priceQueries'
 import { useClientChange, useClientQuery, useSeeAsCustomer } from '../../data/queries'
 import type { ClientChange } from '../../model/clients'
 import LocationForm from '../components/clients/LocationForm.vue'
-import LocationSettings from '../components/clients/LocationSettings.vue'
 import SigningChoices from '../components/settings/SigningChoices.vue'
 import OfficeLayout from './OfficeLayout.vue'
 
@@ -39,7 +38,6 @@ const priceLists = usePriceListsQuery()
 const lists = computed(() => (priceLists.data.value ?? []).map(({ id, name }) => ({ id, name })))
 const finder = useAddressFinder()
 const own = useClientSettingsQuery(computed(() => props.clientId))
-const saveOwn = useSaveClientSettings(computed(() => props.clientId))
 
 const isNew = computed(() => props.locationId === 'new')
 const location = computed(() => (isNew.value ? undefined : detail.data.value?.locations.find((item) => item.id === props.locationId)))
@@ -53,7 +51,6 @@ function keepSigning(choices: Parameters<typeof saveSigning.mutate>[0]['own']) {
   saveSigning.mutate({ locationId: props.locationId, own: choices }, { onError: (failure) => (signingError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.clients.notSaved')) })
 }
 const error = ref<string>()
-const ownError = ref<string>()
 const checking = ref(false)
 
 const back = computed(() => ({ name: 'office-client', params: { clientId: props.clientId }, query: location.value ? { chosen: location.value.id } : {} }))
@@ -69,10 +66,6 @@ async function save(place: Omit<Extract<ClientChange, { kind: 'location' }>, 'ki
   } catch (failure) {
     error.value = isNotAllowed(failure) ? t('common.notAllowed') : failure instanceof RefusedError && failure.refusal === 'invalid' ? t('businessSettings.clients.nameTaken') : t('businessSettings.clients.notSaved')
   }
-}
-function keepOwn(answers: Omit<Parameters<typeof saveOwn.mutate>[0], 'locationId'>) {
-  ownError.value = undefined
-  saveOwn.mutate({ locationId: props.locationId, ...answers } as Parameters<typeof saveOwn.mutate>[0], { onError: (failure) => (ownError.value = isNotAllowed(failure) ? t('common.notAllowed') : t('businessSettings.clients.notSaved')) })
 }
 const route = useRoute()
 const seeing = useSeeAsCustomer()
@@ -94,10 +87,6 @@ const title = computed(() => (isNew.value ? t('businessSettings.clients.location
         <p v-if="!isNew && !location" class="py-10 text-center text-muted">{{ t('businessSettings.clients.locationGone') }}</p>
         <template v-else>
           <LocationForm id="location-form" class="ui-card rounded-lg p-4 desk:p-5" :location="location" :lists="lists" :finder="finder" :error="error" @save="save" @checking="checking = $event" />
-          <!-- A location already saved has its own settings too, each saved as it is tapped. -->
-          <section v-if="location && own.data.value && ownLocation" class="ui-card mt-4 overflow-hidden rounded-lg p-4 desk:p-5">
-            <LocationSettings :defaults="own.data.value.defaults" :own="ownLocation" :saving="saveOwn.isPending.value" :error="ownError" @change="keepOwn" />
-          </section>
           <section v-if="location && ownLocation && clientSigning" class="ui-card mt-4 rounded-lg p-4 desk:p-5">
             <h3 class="quiet-label">{{ t('signingSettings.title') }}</h3>
             <SigningChoices :above="clientSigning" :own="ownLocation.signing" :disabled="saveSigning.isPending.value" @change="keepSigning" />

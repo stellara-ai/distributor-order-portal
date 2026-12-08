@@ -7,10 +7,10 @@ import type { SettingEdit } from '../../../model/settings'
 import SettingSwitchRow from './SettingSwitchRow.vue'
 
 /**
- * Whether whoever is named as the signer is told each time an invoice is signed in their name
- * (a location may differ, on its client's page). Which channels the business tells people on at all. In-app is always on. Texts and WhatsApp cost
- * the business per message. Which of these each person gets is set on the person, and they may
- * silence any. A channel the app cannot send on yet says so; its switch is kept for when it can.
+ * Which channels the business tells people on at all. In-app is always on. Texts and WhatsApp cost
+ * the business per message. Which events go out on each, and to whom, is set in Notifications and
+ * events; each person may turn their own off. A channel the app cannot send on yet says so; its
+ * switch is kept for when it can.
  */
 const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
@@ -34,22 +34,12 @@ function flip(channel: SwitchableChannel) {
   emit('save', [{ key: `channels.${channel}`, value: !isOn(channel) }])
 }
 
-const tellSigner = () => props.get('notices.tellSigner') !== false
-
 const errorOf = (channel: SwitchableChannel) => props.errors[`channels.${channel}`]
 const savedHere = (channel: SwitchableChannel) => props.saved === `channels.${channel}`
 </script>
 
 <template>
   <div class="divide-y divide-line">
-    <SettingSwitchRow
-      :label="t('businessSettings.notices.tellSigner')"
-      :hint="t('businessSettings.notices.tellSignerHint')"
-      :on="tellSigner()"
-      :saved="saved === 'notices.tellSigner'"
-      :error="errors['notices.tellSigner']"
-      @flip="emit('save', [{ key: 'notices.tellSigner', value: !tellSigner() }])"
-    />
     <p class="px-4 py-3 text-sm text-muted">{{ t('businessSettings.notices.inApp') }}</p>
     <SettingSwitchRow v-for="channel in switchableChannels" :key="channel" :label="names[channel]()" :hint="hint(channel)" :on="isOn(channel)" :saved="savedHere(channel)" :error="errorOf(channel)" @flip="flip(channel)" />
   </div>

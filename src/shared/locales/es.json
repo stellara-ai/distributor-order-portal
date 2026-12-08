@@ -1197,7 +1197,6 @@
       "printers": "Impresoras",
       "notices": "Avisos",
       "signing": "Firma",
-      "clientsSee": "Lo que ven los clientes",
       "drivers": "Choferes",
       "routes": "Rutas",
       "products": "Productos",
@@ -1220,7 +1219,6 @@
       "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
       "notices": "Cómo la app avisa de los pedidos. Textos y WhatsApp se pagan por mensaje.",
       "signing": "Cómo se firman las facturas. Un cliente o local puede ser distinto.",
-      "clientsSee": "Lo que ven y reciben los clientes de sus pedidos. Un local puede ser distinto.",
       "drivers": "Lo que pueden hacer los choferes en la ruta.",
       "orders": "Numeración y por qué se puede cancelar un pedido."
     },
@@ -1924,15 +1922,6 @@
       "asBusiness": "Por defecto ({value})",
       "yes": "Sí",
       "no": "No",
-      "locationTitle": "Este local",
-      "seesChanges": "Los clientes ven los cambios de la oficina",
-      "seesChangesHint": "En su historial de pedidos. Por defecto: Negocio → Lo que ven los clientes.",
-      "everyone": "Avisar a todos en este local",
-      "everyoneHint": "De cada pedido, no solo a quien lo hizo.",
-      "tellSigner": "Avisar a quien firma",
-      "tellSignerHint": "Cada factura firmada a su nombre. Por defecto: Negocio → Avisos.",
-      "notifications": "Avisos que pueden recibir los clientes",
-      "notificationsHint": "Cada persona elige los suyos.",
       "balances": "Saldos",
       "balancesHint": "Cada local ve lo que adeuda y si cada factura está pagada, por vencer o vencida."
     },
@@ -1941,18 +1930,14 @@
       "push": "Alertas de la app",
       "sms": "Textos",
       "whatsapp": "WhatsApp",
-      "tellSigner": "Avisar a quien firma",
-      "tellSignerHint": "Cada factura firmada a su nombre, aun en su propio teléfono, para que nadie firme por ellos sin saberlo. Un local puede ser distinto.",
       "soon": "Aún no envía",
       "paid": "Se paga por mensaje",
       "paidSoon": "Se paga por mensaje · aún no envía",
-      "inApp": "En la app, siempre activos. Cada persona recibe los canales que le asignan y puede silenciar cualquiera.",
+      "inApp": "En la app, siempre activos. Qué eventos se envían por cada uno, y a quién, se fija en Avisos y eventos.",
       "off": "Apagados"
     },
     "switches": {
       "clientSignsHint": "En su propio teléfono o computadora.",
-      "seesChangesHint": "En su historial de pedidos.",
-      "everyone": "Avisar a todos en el local",
       "mayInvoice": "Los choferes pueden facturar",
       "mayInvoiceHint": "Cambia el rol Chofer."
     },
@@ -2039,29 +2024,7 @@
     "many": "9+",
     "choices": {
       "title": "Avisos",
-      "failed": "No se guardó. Intente de nuevo.",
-      "events": {
-        "order_new": "Pedido nuevo",
-        "order_changed_by_chef": "Cambio del cliente",
-        "cancel_requested": "Pide cancelar",
-        "order_not_invoiced": "Sin facturar a tiempo",
-        "delivery_signed": "Entrega firmada",
-        "order_confirmed": "Pedido confirmado",
-        "order_changed_by_office": "Cambio de la oficina",
-        "delivery_moved": "Día de entrega cambiado",
-        "order_delivered": "Entregado",
-        "cancel_answered": "Respuesta a cancelar",
-        "driver_order_new": "Pedido nuevo",
-        "driver_order_changed": "Pedido cambiado",
-        "driver_order_canceled": "Pedido cancelado",
-        "driver_delivery_moved": "Día cambiado",
-        "order_canceled_by_office": "Pedido cancelado",
-        "invoice_issued": "Factura emitida",
-        "invoice_corrected": "Factura corregida",
-        "order_reminder": "Aviso para pedir",
-        "favorite_ready": "Favorito listo para enviar",
-        "signed_for_you": "Factura firmada a su nombre"
-      }
+      "failed": "No se guardó. Intente de nuevo."
     },
     "sms": {
       "title": "Mensajes de texto",

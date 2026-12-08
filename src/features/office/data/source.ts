@@ -8,7 +8,7 @@ import type { IsoDate } from '@core/ordering'
 import type { OrderSearch } from '@core/orderSearch'
 import type { ExportHeadings, OrderHeadings } from '@core/invoiceExport'
 import type { PriceListDetail, PriceListSummary } from '@core/priceLists'
-import type { ClientSettings, LocationAnswers } from '@core/clientSettings'
+import type { ClientSettings } from '@core/clientSettings'
 import type { EventChange, EventLevelView, EventPlace } from '@core/events'
 import type { SigningChoices } from '@core/signing'
 import type { PhotoRequest, ProductBook, ProductValues } from '@core/products'
@@ -132,8 +132,6 @@ export interface OfficeSource {
   getClientSettings(clientId: string): Promise<ClientSettings>
   /** Whether the client's people sign on their own device; null: as the business says. */
   saveClientSettings(clientId: string, clientSigns: boolean | null): Promise<void>
-  /** A location's own answers; null: as the business says. */
-  saveLocationSettings(locationId: string, own: LocationAnswers): Promise<void>
   /** How a client's invoices are signed, or one location's (`locationId`); what is left out is the level above's. */
   saveSigningChoices(clientId: string, locationId: string | null, own: SigningChoices): Promise<void>
   /** The business's events, a client's or a location's: each level's own answers from the business down. Throws `not_allowed` for one not the business's. */

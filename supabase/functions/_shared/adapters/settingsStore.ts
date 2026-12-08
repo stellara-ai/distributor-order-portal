@@ -8,7 +8,6 @@ import * as z from 'zod'
 
 import { keptActionReasons } from '../core/actionReasons.ts'
 import { checkedAddress } from '../core/address.ts'
-import { chefEvents } from '../core/notifications.ts'
 import { channelValuesFrom, type SettingKey, settingSpecs } from '../core/settings.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { arrivals, keptReasons } from '../core/signing.ts'
@@ -32,9 +31,6 @@ const businessRow = z.object({
   order_cutoff: z.string().nullable(),
   client_signing: z.boolean(),
   signing: z.object({ arrival: z.enum(arrivals).optional(), reasons: keptReasons.optional(), checkItems: z.boolean().optional(), problemTypes: z.boolean().optional() }).catch({}),
-  client_sees_changes: z.boolean(),
-  client_notify_everyone: z.boolean(),
-  tell_signer: z.boolean(),
   onboarded_at: z.string().nullable(),
   business_settings: z.object({
     numbering: z.string(),
@@ -69,7 +65,6 @@ function paymentValuesOf(kept: Record<string, unknown>): BusinessValues {
 /** An empty text is a setting not yet made, so the setup card can see it missing. */
 const given = (text: string) => (text.trim() === '' ? undefined : text)
 
-const allowanceRows = z.array(z.object({ event: z.string(), allowed: z.boolean() }))
 
 function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
   const settings = row.business_settings
@@ -126,9 +121,6 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'signing.reasons': row.signing.reasons,
     'signing.checkItems': row.signing.checkItems,
     'signing.problemTypes': row.signing.problemTypes,
-    'history.clientSeesChanges': row.client_sees_changes,
-    'notices.everyoneAtLocation': row.client_notify_everyone,
-    'notices.tellSigner': row.tell_signer,
     'drivers.mayInvoice': settings.drivers_may_invoice,
     ...paymentValuesOf(settings.payments),
     'accountant.email': settings.accountant.email,
@@ -137,7 +129,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
 }
 
 const columns =
-  'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, client_sees_changes, client_notify_everyone, tell_signer, onboarded_at, ' +
+  'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, onboarded_at, ' +
   'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options, reasons, payments, accountant)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
@@ -160,10 +152,7 @@ export function createSettingsStore({ asPerson, asServer, userId, via }: { asPer
       // The office: the business's own people whose role opens the office's orders.
       const staff = await asPerson.from('memberships').select('id, roles!memberships_role_id_business_id_fkey (permissions)').eq('business_id', id).is('client_id', null).is('removed_at', null)
       const officeUsers = rowsOf('the office', staffRows, staff).filter((person) => person.roles.permissions.includes('office.open')).length
-      // The business's answer for each customer notification: the allowances with no location, yes where none is kept.
-      const kept = rowsOf('the allowances', allowanceRows, await asServer.from('notification_allowances').select('event, allowed').eq('business_id', id).is('location_id', null))
-      const allowances = Object.fromEntries(chefEvents.map((event) => [event, kept.find((answer) => answer.event === event)?.allowed ?? true]))
-      return { values: { ...valuesOf(row), 'notices.allowances': allowances }, facts: { officeUsers }, onboarded: row.onboarded_at !== null }
+      return { values: valuesOf(row), facts: { officeUsers }, onboarded: row.onboarded_at !== null }
     },
     async may(permission) {
       const id = await business()
