@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { allEvents, truckChanges } from '../notifications.ts'
 import { sayChanges, sayDate, wordsFor } from '../notificationWords.ts'
 
+const moneyEvents = new Set<string>(['customer_payment', 'customer_payment_taken_off', 'customer_credit', 'payment_recorded', 'payment_reversed', 'credit_changed'])
 const facts = { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', invoice: '33', favorite: 'Weekend' }
 
 describe('what a notification says', () => {
@@ -12,7 +13,10 @@ describe('what a notification says', () => {
         const { title, body } = wordsFor(event, 'email', language, facts)
         expect(`${title} ${body}`).not.toMatch(/[{}]/)
         // A reminder and a ready favorite have no order behind them: they name the location.
-        expect(title).toContain(event === 'order_reminder' ? 'Main Kitchen' : event === 'favorite_ready' ? 'Weekend' : '1035')
+        // Money is told by its invoice; the body names the order.
+        const named = event === 'order_reminder' ? 'Main Kitchen' : event === 'favorite_ready' ? 'Weekend' : moneyEvents.has(event) ? '33' : '1035'
+        expect(title).toContain(named)
+        expect(moneyEvents.has(event) ? body.includes('1035') : true).toBe(true)
       }
     }
   })

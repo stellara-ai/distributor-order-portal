@@ -42,7 +42,7 @@ describe('the events', () => {
     expect(appStart('ordered', 'team', 'drivers')).toBe(true)
     expect(appStart('ordered', 'customers', 'in_app')).toBe(false)
     expect(appStart('invoiced', 'customers', 'email')).toBe(true)
-    expect(appStart('credit', 'customers', 'email')).toBe(true)
+    expect(appStart('credit', 'customers', 'email')).toBe(false)
     expect(appStart('payment', 'customers', 'page')).toBe(false)
     expect(appStart('ordered', 'customers', 'who')).toBe(false)
   })

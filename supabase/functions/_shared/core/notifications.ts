@@ -25,9 +25,27 @@ export const customerAskedEvents = ['order_reminder', 'favorite_ready'] as const
  * The business, or a location, may turn it off (`notices.tellSigner`); a person may not.
  */
 export const signerEvents = ['signed_for_you'] as const
+/**
+ * What a customer hears of that told nobody before the events (owner, 2026-12-07): a colleague's
+ * order, change or cancel request, an invoice taken back, payments and credits. Off until a level
+ * turns them on.
+ */
+export const customerStepEvents = ['colleague_ordered', 'colleague_changed', 'colleague_cancel_asked', 'customer_invoice_taken_back', 'customer_payment', 'customer_payment_taken_off', 'customer_credit'] as const
 /** Every event a customer hears of. */
-export const customerEvents = [...chefEvents, ...chefAlwaysEvents, ...customerAskedEvents, ...signerEvents] as const
-export const officeEvents = ['order_new', 'order_changed_by_chef', 'cancel_requested', 'order_not_invoiced', 'delivery_signed', 'invoice_issued'] as const
+export const customerEvents = [...chefEvents, ...chefAlwaysEvents, ...customerAskedEvents, ...signerEvents, ...customerStepEvents] as const
+export const officeEvents = [
+  'order_new',
+  'order_changed_by_chef',
+  'cancel_requested',
+  'order_not_invoiced',
+  'delivery_signed',
+  'invoice_issued',
+  'order_kept',
+  'invoice_taken_back',
+  'payment_recorded',
+  'payment_reversed',
+  'credit_changed',
+] as const
 /** What a driver needs on the road: a new order, its lines changed, canceled, or its day moved. */
 export const driverEvents = ['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved'] as const
 export const allEvents = [...customerEvents, ...officeEvents, ...driverEvents] as const
@@ -46,6 +64,7 @@ export type Role = 'admin' | 'driver' | 'client'
 export const isChefEvent = (event: NotificationEvent): event is ChefEvent => (chefEvents as readonly string[]).includes(event)
 /** Any event a customer hears of, those the business may not turn off included. */
 export const isCustomerEvent = (event: NotificationEvent): event is CustomerEvent => (customerEvents as readonly string[]).includes(event)
+const isStepEvent = (event: NotificationEvent): boolean => (customerStepEvents as readonly string[]).includes(event)
 export const isOfficeEvent = (event: NotificationEvent): event is OfficeEvent => (officeEvents as readonly string[]).includes(event)
 export const isDriverEvent = (event: NotificationEvent): event is DriverEvent => (driverEvents as readonly string[]).includes(event)
 
@@ -74,6 +93,18 @@ export const appDefaults: Record<NotificationEvent, readonly Channel[]> = {
   driver_order_changed: ['in_app', 'push'],
   driver_order_canceled: ['in_app', 'push'],
   driver_delivery_moved: ['in_app', 'push'],
+  order_kept: [],
+  invoice_taken_back: [],
+  payment_recorded: [],
+  payment_reversed: [],
+  credit_changed: [],
+  colleague_ordered: [],
+  colleague_changed: [],
+  colleague_cancel_asked: [],
+  customer_invoice_taken_back: [],
+  customer_payment: [],
+  customer_payment_taken_off: [],
+  customer_credit: [],
 }
 
 export interface BusinessDefault {
@@ -219,9 +250,9 @@ export function choicesFor(
 ): Choice[] {
   const events: readonly NotificationEvent[] =
     person.role === 'admin'
-      ? officeEvents
+      ? officeEvents.slice(0, 6)
       : person.role === 'client'
-        ? customerEvents.filter((event) => !isChefEvent(event) || places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges)))
+        ? customerEvents.filter((event) => !isStepEvent(event) && (!isChefEvent(event) || places.some((place) => chefMayHear(event, place.id, allowances, place.seesChanges))))
         : driverEvents
   return events.flatMap((event) =>
     offered.map((channel) => ({ event, channel, on: channelOn(person, event, channel, defaults, preferences), locked: channel === 'in_app' })),
@@ -259,6 +290,18 @@ export function orderEventOf(event: NotificationEvent, action?: string): OrderEv
     invoice_corrected: 'invoice_corrected',
     order_delivered: 'delivered',
     delivery_signed: 'delivered',
+    order_kept: 'kept',
+    invoice_taken_back: 'invoice_undone',
+    customer_invoice_taken_back: 'invoice_undone',
+    payment_recorded: 'payment',
+    customer_payment: 'payment',
+    payment_reversed: 'payment_taken_off',
+    customer_payment_taken_off: 'payment_taken_off',
+    credit_changed: 'credit',
+    customer_credit: 'credit',
+    colleague_ordered: 'ordered',
+    colleague_changed: 'changed',
+    colleague_cancel_asked: 'cancel_asked',
   }
   return own[event] ?? 'ordered'
 }
@@ -279,6 +322,11 @@ export const teamWords: Partial<Record<OrderEvent, { office?: NotificationEvent;
   invoice_corrected: { office: 'invoice_issued' },
   delivered: { office: 'delivery_signed' },
   not_invoiced: { office: 'order_not_invoiced' },
+  kept: { office: 'order_kept' },
+  invoice_undone: { office: 'invoice_taken_back' },
+  payment: { office: 'payment_recorded' },
+  payment_taken_off: { office: 'payment_reversed' },
+  credit: { office: 'credit_changed' },
 }
 
 /** Whether a team notification also goes to the other group's people: that group has no words of its own for the event. */

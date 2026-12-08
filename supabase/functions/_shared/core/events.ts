@@ -93,7 +93,7 @@ export const eventDefinitions: readonly EventDefinition[] = [
   { key: 'signed_for_you', steps: [], customers: { channels: notify } },
   { key: 'payment', steps: ['payment_applied'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
   { key: 'payment_taken_off', steps: ['payment_reversed'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
-  { key: 'credit', steps: ['credit_memo_issued', 'credit_memo_voided'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page, who: false, channels: ['email'] } },
+  { key: 'credit', steps: ['credit_memo_issued', 'credit_memo_voided'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page, who: false, channels: quiet } },
   { key: 'not_invoiced', steps: [], team: { office: true, drivers: false, channels: ['in_app'] } },
   { key: 'order_reminder', steps: [], customers: { channels: notify } },
   { key: 'favorite_ready', steps: [], customers: { channels: ['in_app', 'push'] } },

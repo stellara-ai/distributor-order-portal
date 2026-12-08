@@ -1,0 +1,91 @@
+# Notifications and events
+
+## What it does
+
+One screen for every event of an order, as its history shows them: whether it shows on the order page, who is told, and how (in the app, by email, text, WhatsApp or the phone's own notifications). The business sets it for its team and, as a start, for its customers; a client or a location may answer for itself; each person turns their own notifications off or on.
+
+## Who may
+
+- **The business's events** (Your team and Customers): whoever may change the business's settings (`settings.manage`). By default, **Administrator**.
+- **A client's or a location's**: whoever may manage clients (`clients.manage`). By default, **Administrator**.
+- **A person's own**: everyone, for themselves.
+
+## Rules
+
+- **The events** are the steps of the order history, with the same icon and word: ordered, changed, products changed, delivery day changed, cancel asked, kept, canceled, canceled by the business, invoiced, invoice taken back, invoice corrected, delivered, signed for you, payment, payment taken off, credit, not invoiced, order reminder and favorite ready.
+- **Each answer follows the level above it** until a level answers for itself: a location follows its client, a client the business, the business the app's starting values. A level's screen shows what it follows in grey with where it comes from (**From the client**), and **Reset** to follow it again. Nothing is locked.
+- **Your team** (the business only):
+  - **Order page**: whether the step shows in the office's order history. A step turned off is never lost: it waits under **Show all steps**.
+  - **Goes to**: **Office**, **Drivers**, or both. Anyone may take the drivers' events; by default they go to drivers only.
+  - **In-app, Email, SMS, WhatsApp, Push**: how the team is told.
+- **Customers** (the business, a client, a location):
+  - **Order page**: whether the step shows in the customer's order history.
+  - **Show who**: whether the customer sees the name of the business's person who did it. Off, they see the business's name.
+  - **In-app, Email, SMS, WhatsApp, Push**: how the customer is told.
+  - **Tell** (a client or a location): **Whoever placed the order** or **Everyone at the location**.
+- **A person's own**: In-app and Email reach them for every event that goes to them until they turn one off. SMS, WhatsApp and Push reach them only once they turn them on. A person is never told of what they did themselves.
+- **The signer** of an invoice is always kept on it.
+- Payments, payments taken off, credits, an invoice taken back and a colleague's order, change or cancel request tell nobody until a level turns them on.
+- Each change is saved as it is made and recorded in the audit log.
+
+## What follows
+
+- Levels and people that follow the changed answer follow the new one at once, for the next event.
+- Nobody is told of the change.
+
+## Steps on screen
+
+### English
+
+1. Open **Business** from your profile menu, then **Notifications and events**.
+2. Choose **Your team** or **Customers**.
+3. Tap a cell to turn it on or off. On a phone, tap an event to open its choices.
+4. For one client or location: open it under **Clients**, then **Notifications and events**. Grey answers come from above; change one to differ, or tap **Reset** to follow again.
+5. For yourself: open **Preferences** from your profile menu, then **Notifications**, and turn each way of being told on or off.
+
+### Español
+
+1. Abra **Negocio** desde su menú de perfil y luego **Avisos y eventos**.
+2. Elija **Su equipo** o **Clientes**.
+3. Toque una casilla para activarla o desactivarla. En un teléfono, toque un evento para abrir sus opciones.
+4. Para un cliente o un local: ábralo en **Clientes** y luego **Avisos y eventos**. Las respuestas en gris vienen de arriba; cambie una para que sea distinta, o toque **Restablecer** para seguir de nuevo.
+5. Para usted: abra **Preferencias** desde su menú de perfil, luego **Avisos**, y active o desactive cada forma de avisarle.
+
+## Tool for agents
+
+### `read_event_settings` (read)
+
+- **Told to the model:** "Reads the business's events, a client's or a location's: for each event, its own answers and those it follows from above, and whether everyone at the location is told."
+- **Input:** `{ clientId?, locationId? }`, neither for the business.
+- **Permission:** `settings.manage` for the business; `clients.manage` for a client or location.
+- **Use case:** `readEventSettings` (function `settings`).
+
+### `save_event_settings` (write)
+
+- **Told to the model:** "Changes how events show and who is told, for the business, a client or a location. A value of null follows the level above again. The team's answers are the business's alone. Say back what will change and ask the person to confirm before saving."
+- **Input:** `{ place: { clientId?, locationId? }, changes: [{ side, event, setting, value }] }`: `side` is `team` or `customers`; `setting` is `page`, `who` (customers), `office` or `drivers` (team), or a channel (`in_app`, `email`, `sms`, `whatsapp`, `push`); `value` is true, false or null.
+- **Permission:** `settings.manage` for the business; `clients.manage` for a client or location.
+- **Confirmation:** the person confirms what will change before it is saved.
+- **Use case:** `saveEventSettings` (function `settings`), checked again in `public.save_event_settings`.
+
+### `save_tell_everyone` (write)
+
+- **Told to the model:** "Sets whether everyone at a client's locations, or one location, is told of each order, or only whoever placed it. Null follows the level above again. Say back what will change and ask the person to confirm before saving."
+- **Input:** `{ place: { clientId?, locationId? }, everyone }`, true, false or null.
+- **Permission:** `clients.manage`.
+- **Confirmation:** the person confirms what will change before it is saved.
+- **Use case:** `saveTellEveryone` (function `settings`), checked again in `public.save_tell_everyone`.
+
+### `my_events` (read)
+
+- **Told to the model:** "Reads the events the signed-in person may be told of, and for each way of being told whether it is on and whether it is their own choice."
+- **Input:** none.
+- **Permission:** any signed-in person, for themselves.
+- **Use case:** `myEvents` (function `notifications`).
+
+### `set_my_event` (write)
+
+- **Told to the model:** "Turns one way of being told of one event on or off for the signed-in person; null goes back to the business's answer. Say back what will change before saving."
+- **Input:** `{ event, channel, on }`, `on` true, false or null.
+- **Permission:** any signed-in person, for themselves.
+- **Use case:** `setMyEvent` (function `notifications`), checked again in `public.set_event_choice`.

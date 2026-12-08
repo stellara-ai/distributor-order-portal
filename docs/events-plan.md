@@ -55,7 +55,7 @@ event does not apply to that side.
 | 13 | Signed in your name | the signer only | — | I E U (as "tell signer" today) |
 | 14 | Payment | payment put on the invoice | off | P as "customers see balances" today, off |
 | 15 | Payment taken off | a reversal | off | P as 14, off |
-| 16 | Credit | memo issued or voided | off | P: E (the memo's PDF, as today) |
+| 16 | Credit | memo issued or voided | off | P, off |
 | 17 | Not invoiced yet | (reminder) | Office: I | — |
 | 18 | Time to order | (reminder, only once asked) | — | I E U |
 | 19 | Favorite ready | (reminder, only once asked) | — | I U |
@@ -73,7 +73,7 @@ events, tell signer, everyone at the location, customers see balances, each pers
    use case with their permission. The order history reads Order page and Show who from it; the
    queue reads who to tell; Signed in your name replaces tell signer.
 3. New notifications, off at first: 10, 14, 15, 16 and the customers' copies of 1, 2, 5, 7, with
-   their words in English and Spanish; the credit memo's email becomes event 16's Email.
+   their words in English and Spanish. The credit memo's PDF to the client's billing contacts stays with the client's Receipts setting, as payment receipts do: it goes to billing contacts, not to a location's people.
 4. One shared screen: a grid on a desk; on a phone the list with one sheet per event. Business
    (Settings), client, location (inside its client), each person's Preferences.
 5. The order page: tucked steps for the team; customers' steps and Show who.

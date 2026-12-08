@@ -19,7 +19,7 @@ import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } fro
  * A case the event's words depend on: how a cancel request was answered, a delivery signed with
  * problems, an invoice signed on the signer's own device, or told to the location's other people.
  */
-export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others'
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others' | 'voided'
 
 export interface MessageFacts {
   business: string
@@ -93,6 +93,20 @@ const wording: Record<Language, Wording> = {
     'signed_for_you.attached': { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. The signed invoice is attached. If it was not you, tell {business}.' },
     'signed_for_you.self': { subject: 'You signed invoice {invoice} · order {reference}', body: 'You signed invoice {invoice} for order {reference} ({location}). Open it to see your signature. If it was not you, tell {business}.' },
     'signed_for_you.others': { subject: 'Invoice {invoice} signed by {signer} · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed by {signer} on {by}’s device. Open it to see the signature. If something is wrong, tell {business}.' },
+    order_kept: { subject: 'Order {reference} kept', body: 'The request to cancel order {reference} for {location} was declined. It goes out {date}.' },
+    invoice_taken_back: { subject: 'Invoice taken back · order {reference}', body: 'The invoice for order {reference} ({location}) was taken back. The order is open again.' },
+    payment_recorded: { subject: 'Payment on invoice {invoice}', body: 'A payment was put on invoice {invoice} for order {reference} ({location}).' },
+    payment_reversed: { subject: 'Payment taken off invoice {invoice}', body: 'A payment was taken off invoice {invoice} for order {reference} ({location}).' },
+    credit_changed: { subject: 'Credit memo on invoice {invoice}', body: 'A credit memo was issued on invoice {invoice} for order {reference} ({location}).' },
+    'credit_changed.voided': { subject: 'Credit memo voided · invoice {invoice}', body: 'A credit memo on invoice {invoice} for order {reference} ({location}) was voided.' },
+    colleague_ordered: { subject: 'Order {reference} sent · {location}', body: 'Order {reference} for {location} was sent for {date}.' },
+    colleague_changed: { subject: 'Order {reference} changed · {location}', body: 'Order {reference} for {location} on {date} was changed.' },
+    colleague_cancel_asked: { subject: 'Cancel asked · order {reference}', body: 'A cancel was asked for order {reference} ({location}, {date}).' },
+    customer_invoice_taken_back: { subject: 'Invoice taken back · order {reference}', body: '{business} took back the invoice for order {reference}. The order can change again.' },
+    customer_payment: { subject: 'Payment received · invoice {invoice}', body: '{business} put a payment on invoice {invoice} for order {reference}.' },
+    customer_payment_taken_off: { subject: 'Payment taken off · invoice {invoice}', body: '{business} took a payment off invoice {invoice} for order {reference}.' },
+    customer_credit: { subject: 'Credit · invoice {invoice}', body: '{business} issued a credit memo on invoice {invoice} for order {reference}.' },
+    'customer_credit.voided': { subject: 'Credit voided · invoice {invoice}', body: '{business} voided a credit memo on invoice {invoice} for order {reference}.' },
   },
   es: {
     order_confirmed: { subject: 'Pedido {reference} confirmado', body: '{business} confirmó el pedido {reference} para el {date}.{invoiceLine}' },
@@ -122,6 +136,20 @@ const wording: Record<Language, Wording> = {
     'signed_for_you.attached': { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Va adjunta la factura firmada. Si no fue usted, avise a {business}.' },
     'signed_for_you.self': { subject: 'Usted firmó la factura {invoice} · pedido {reference}', body: 'Usted firmó la factura {invoice} del pedido {reference} ({location}). Ábrala para ver su firma. Si no fue usted, avise a {business}.' },
     'signed_for_you.others': { subject: 'Factura {invoice} firmada por {signer} · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) la firmó {signer} en el equipo de {by}. Ábrala para ver la firma. Si algo no está bien, avise a {business}.' },
+    order_kept: { subject: 'Pedido {reference} se mantiene', body: 'Se rechazó cancelar el pedido {reference} de {location}. Sale el {date}.' },
+    invoice_taken_back: { subject: 'Factura retirada · pedido {reference}', body: 'Se retiró la factura del pedido {reference} ({location}). El pedido está abierto otra vez.' },
+    payment_recorded: { subject: 'Pago en la factura {invoice}', body: 'Se aplicó un pago a la factura {invoice} del pedido {reference} ({location}).' },
+    payment_reversed: { subject: 'Pago quitado de la factura {invoice}', body: 'Se quitó un pago de la factura {invoice} del pedido {reference} ({location}).' },
+    credit_changed: { subject: 'Nota de crédito en la factura {invoice}', body: 'Se emitió una nota de crédito en la factura {invoice} del pedido {reference} ({location}).' },
+    'credit_changed.voided': { subject: 'Nota de crédito anulada · factura {invoice}', body: 'Se anuló una nota de crédito de la factura {invoice} del pedido {reference} ({location}).' },
+    colleague_ordered: { subject: 'Pedido {reference} enviado · {location}', body: 'Se envió el pedido {reference} de {location} para el {date}.' },
+    colleague_changed: { subject: 'Pedido {reference} cambiado · {location}', body: 'Se cambió el pedido {reference} de {location} del {date}.' },
+    colleague_cancel_asked: { subject: 'Piden cancelar · pedido {reference}', body: 'Se pidió cancelar el pedido {reference} ({location}, {date}).' },
+    customer_invoice_taken_back: { subject: 'Factura retirada · pedido {reference}', body: '{business} retiró la factura del pedido {reference}. El pedido puede cambiar otra vez.' },
+    customer_payment: { subject: 'Pago recibido · factura {invoice}', body: '{business} aplicó un pago a la factura {invoice} del pedido {reference}.' },
+    customer_payment_taken_off: { subject: 'Pago quitado · factura {invoice}', body: '{business} quitó un pago de la factura {invoice} del pedido {reference}.' },
+    customer_credit: { subject: 'Crédito · factura {invoice}', body: '{business} emitió una nota de crédito en la factura {invoice} del pedido {reference}.' },
+    'customer_credit.voided': { subject: 'Crédito anulado · factura {invoice}', body: '{business} anuló una nota de crédito de la factura {invoice} del pedido {reference}.' },
   },
 }
 

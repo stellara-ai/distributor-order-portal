@@ -581,3 +581,112 @@ AS $function$
 $function$;
 revoke execute on function public.order_history(uuid, text) from public, anon;
 grant execute on function public.order_history(uuid, text) to authenticated, service_role;
+
+-- The notifications the events gained, off until a level turns them on (docs/events-plan.md, stage 3).
+create or replace function private.notification_event_ok(event text)
+returns boolean
+language sql
+immutable
+set search_path = ''
+as $$
+  select event in (
+    'order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'order_canceled_by_office',
+    'order_new', 'order_changed_by_chef', 'cancel_requested', 'order_not_invoiced', 'delivery_signed', 'invoice_issued', 'invoice_corrected',
+    'driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved',
+    'photo_ready', 'photo_failed',
+    'order_reminder', 'favorite_ready',
+    'signed_for_you',
+    'statements_ready', 'statements_sent', 'statement_failed',
+    'order_kept', 'invoice_taken_back', 'payment_recorded', 'payment_reversed', 'credit_changed',
+    'colleague_ordered', 'colleague_changed', 'colleague_cancel_asked',
+    'customer_invoice_taken_back', 'customer_payment', 'customer_payment_taken_off', 'customer_credit'
+  )
+$$;
+
+-- One payment can reach several orders: each order is told once.
+alter table public.notification_events drop constraint notification_events_audit_id_event_key;
+alter table public.notification_events add constraint notification_events_audit_id_event_order_key unique (audit_id, event, order_id);
+
+create or replace function private.queue_notification_events()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  the_order uuid := case when new.entity = 'order' then new.entity_id end;
+  events text[];
+begin
+  -- Money: each order a payment reached or left, and the order a credit memo is on. The ledger's
+  -- rows are written before the step is, in the same transaction, so they carry its time.
+  if new.action in ('record_payment', 'apply_payment') then
+    insert into public.notification_events (business_id, audit_id, event, order_id, actor_membership_id, details)
+    select new.business_id, new.id, e, i.order_id, new.membership_id, jsonb_build_object('action', 'payment_applied')
+    from public.payment_applications a
+    join public.invoices i on i.id = a.invoice_id
+    cross join unnest(array['payment_recorded', 'customer_payment']) as e
+    where a.business_id = new.business_id and a.applied_at = now()
+      and (new.action = 'apply_payment' or a.payment_id = new.entity_id)
+    group by i.order_id, e
+    on conflict (audit_id, event, order_id) do nothing;
+    return new;
+  end if;
+  if new.action in ('reverse_payment', 'reverse_application') then
+    insert into public.notification_events (business_id, audit_id, event, order_id, actor_membership_id, details)
+    select new.business_id, new.id, e, i.order_id, new.membership_id, jsonb_build_object('action', 'payment_reversed')
+    from public.payment_reversals r
+    join public.payment_applications a on a.id = r.application_id
+    join public.invoices i on i.id = a.invoice_id
+    cross join unnest(array['payment_reversed', 'customer_payment_taken_off']) as e
+    where r.business_id = new.business_id and r.reversed_at = now() and r.payment_id = new.entity_id
+    group by i.order_id, e
+    on conflict (audit_id, event, order_id) do nothing;
+    return new;
+  end if;
+  if new.entity = 'credit_memo' then
+    select i.order_id into the_order from public.credit_memos m join public.invoices i on i.id = m.invoice_id where m.id = new.entity_id;
+    if the_order is null then return new; end if;
+    insert into public.notification_events (business_id, audit_id, event, order_id, actor_membership_id, details)
+    select new.business_id, new.id, e, the_order, new.membership_id,
+      jsonb_build_object('action', case when new.action = 'void_credit_memo' then 'credit_memo_voided' else 'credit_memo_issued' end)
+    from unnest(array['credit_changed', 'customer_credit']) as e
+    on conflict (audit_id, event, order_id) do nothing;
+    return new;
+  end if;
+
+  if new.entity = 'invoice' then
+    select i.order_id into the_order from public.invoices i where i.id = new.entity_id;
+  end if;
+  if the_order is null then return new; end if;
+
+  events := case new.action
+    when 'submit_order' then array['order_new', 'driver_order_new', 'colleague_ordered']
+    when 'change_order' then array['order_changed_by_chef', 'driver_order_changed', 'colleague_changed']
+    when 'ask_to_cancel' then array['cancel_requested', 'colleague_cancel_asked']
+    when 'issue_invoice' then array['order_confirmed', 'invoice_issued']
+    when 'reissue_invoice' then array['invoice_corrected', 'invoice_issued']
+    when 'revise_invoice' then array['invoice_corrected', 'invoice_issued']
+    when 'edit_line' then array['order_changed_by_office', 'driver_order_changed']
+    when 'add_line' then array['order_changed_by_office', 'driver_order_changed']
+    when 'move_delivery' then array['delivery_moved', 'driver_delivery_moved']
+    when 'cancel_order' then array['cancel_answered', 'driver_order_canceled']
+    when 'office_cancel' then array['order_canceled_by_office', 'driver_order_canceled']
+    when 'keep_order' then array['cancel_answered', 'order_kept']
+    when 'undo_confirm' then array['invoice_taken_back', 'customer_invoice_taken_back']
+    -- Signed before delivery: nothing was delivered yet.
+    when 'record_delivery' then
+      case when new.details ->> 'outcome' = 'signed_early' then array['delivery_signed'] else array['order_delivered', 'delivery_signed'] end
+      || case when new.details ? 'signed_for' then array['signed_for_you'] else array[]::text[] end
+    else array[]::text[]
+  end;
+
+  insert into public.notification_events (business_id, audit_id, event, order_id, actor_membership_id, details)
+  select new.business_id, new.id, e, the_order, new.membership_id,
+    jsonb_build_object('action', new.action)
+      || (new.details - 'after' - 'before')
+      || jsonb_strip_nulls(jsonb_build_object('was_delivery_date', new.details -> 'before' ->> 'delivery_date'))
+  from unnest(events) as e
+  on conflict (audit_id, event, order_id) do nothing;
+  return new;
+end;
+$$;

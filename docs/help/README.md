@@ -35,6 +35,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | See a client's balance and the aging report | [client-balance.md](client-balance.md) | `clientBalance`, `agingReport` (function `payments`) |
 | Billing contacts | [billing-contacts.md](billing-contacts.md) | `saveBillingContacts` (function `payments`) |
 | Send a statement | [send-a-statement.md](send-a-statement.md) | `prepareStatement`, `sendStatement`, `cancelStatement`, `listStatements`, `getStatement` (function `payments`) |
+| Notifications and events | [notifications-and-events.md](notifications-and-events.md) | `readEventSettings`, `saveEventSettings`, `saveTellEveryone` (function `settings`); `myEvents`, `setMyEvent` (function `notifications`) |
 | Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
 
 ## Coverage of the whole app
@@ -73,6 +74,8 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `recordDelivery` | signing | [sign-invoice.md](sign-invoice.md) |
 | `markRead` | notifications | waiting: notifications.md |
 | `myChoices` | notifications | waiting: notifications.md |
+| `myEvents` | notifications | [notifications-and-events.md](notifications-and-events.md) |
+| `setMyEvent` | notifications | [notifications-and-events.md](notifications-and-events.md) |
 | `setChoice` | notifications | waiting: notifications.md |
 | `setMyLanguage` | notifications | waiting: notifications.md |
 | `mySmsConsent` | notifications | waiting: notifications.md |
@@ -86,6 +89,9 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `setBrandImage` | settings | waiting: brand-images.md |
 | `readBrandFromWebsite` | settings | [brand-from-website.md](brand-from-website.md) |
 | `saveSigningChoices` | settings | [customers-see.md](customers-see.md) |
+| `readEventSettings` | settings | [notifications-and-events.md](notifications-and-events.md) |
+| `saveEventSettings` | settings | [notifications-and-events.md](notifications-and-events.md) |
+| `saveTellEveryone` | settings | [notifications-and-events.md](notifications-and-events.md) |
 | `listRoles` | settings | [roles.md](roles.md) |
 | `saveRole` | settings | [roles.md](roles.md) |
 | `removeRole` | settings | [roles.md](roles.md) |
