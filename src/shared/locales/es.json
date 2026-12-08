@@ -2405,7 +2405,8 @@
     "closed": {
       "soon": "{channel} aún no envía.",
       "off": "{channel} está apagado para todo el negocio.",
-      "inApp": "En la app siempre está activo."
+      "inApp": "En la app siempre está activo.",
+      "event": "{channel} no se usa para este aviso."
     },
     "closedShort": {
       "soon": "Pronto",

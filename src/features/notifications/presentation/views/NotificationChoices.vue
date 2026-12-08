@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import type { EventChannel, OrderEvent, PersonChannel, PersonEvent } from '@core/events'
+import { offeredChannels } from '@core/notifications'
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { eventMarks, useEventWords } from '@/shared/eventWords'
@@ -15,8 +16,10 @@ import SmsChoices from './SmsChoices.vue'
  * The person's own notifications (owner, 2026-12-07): each event they may hear of, as the order
  * history shows it, with the ways the business tells it as chips. In-app and Email are on for what
  * goes to them until they turn one off; Texts, WhatsApp and Alerts wait for them to turn one on.
- * A way the app cannot send on yet is not shown. Reset goes back to the business's answer. Above
- * them, app alerts on this device; with alerts on no device at all, the Alerts chips are dimmed.
+ * Every way is shown: one that cannot reach them (the app does not send on it yet, the business has
+ * it off, or does not send this event on it) is faint and says why when tapped (owner, 2026-12-08).
+ * Reset goes back to the business's answer. Above them, app alerts on this device; with alerts on
+ * no device at all, the Alerts chips are dimmed.
  */
 const { t } = useI18n()
 const words = useEventWords()
@@ -33,23 +36,38 @@ const alertsHint = computed(() => {
   return alerts.data.value !== 'on' ? t('notifications.alerts.otherDevices') : undefined
 })
 
-/** Each event with the ways it may reach the person that the app sends on. */
-const events = computed(() => {
-  const sendable = mine.data.value?.sendable ?? []
-  return (mine.data.value?.events ?? [])
-    .map((row) => ({ ...row, chips: row.channels.filter((item) => item.allowed && sendable.includes(item.channel)) }))
-    .filter((row) => row.chips.length > 0)
-})
-const offersAlerts = computed(() => events.value.some((row) => row.chips.some((chip) => chip.channel === 'push')))
+/** Why a way cannot reach the person: the app does not send on it yet, the business has it off, or not for this event. */
+type Closed = 'soon' | 'off' | 'event'
+const closedOf = (chip: PersonChannel): Closed | undefined => {
+  if (!offeredChannels.includes(chip.channel)) return 'soon'
+  if (!(mine.data.value?.sendable ?? []).includes(chip.channel)) return 'off'
+  return chip.allowed ? undefined : 'event'
+}
+/** Each event with every way, each saying whether it can reach the person. */
+const events = computed(() => (mine.data.value?.events ?? []).map((row) => ({ ...row, chips: row.channels.map((chip) => ({ ...chip, closed: closedOf(chip) })) })))
+const offersAlerts = computed(() => events.value.some((row) => row.chips.some((chip) => chip.channel === 'push' && !chip.closed)))
 
-/** The event whose choice could not be saved, said beside it. */
+/** The event whose choice could not be saved, or whose faint way was tapped, said beside it. */
 const failed = ref<OrderEvent>()
+const why = ref<{ event: OrderEvent; text: string }>()
 const asleep = (chip: PersonChannel) => chip.channel === 'push' && noAlertDevice.value
 function set(event: OrderEvent, channel: EventChannel, on: boolean | null) {
   failed.value = undefined
+  why.value = undefined
   setMine.mutate({ event, channel, on }, { onError: () => (failed.value = event) })
 }
-function flip(row: PersonEvent, chip: PersonChannel) {
+function reason(closed: Closed, channel: EventChannel): string {
+  const name = words.column(channel)
+  if (closed === 'soon') return t('events.closed.soon', { channel: name })
+  if (closed === 'off') return t('events.closed.off', { channel: name })
+  return t('events.closed.event', { channel: name })
+}
+function flip(row: PersonEvent, chip: PersonChannel & { closed?: Closed }) {
+  if (chip.closed) {
+    failed.value = undefined
+    why.value = { event: row.event, text: reason(chip.closed, chip.channel) }
+    return
+  }
   if (asleep(chip)) return
   set(row.event, chip.channel, !chip.on)
 }
@@ -80,9 +98,9 @@ const reset = (row: PersonEvent) => row.channels.filter((chip) => chip.own !== u
               :key="chip.channel"
               type="button"
               class="pressable min-h-11 min-w-14 rounded-lg px-3 text-sm font-semibold"
-              :class="[chip.on ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key text-muted active:bg-tap', asleep(chip) ? 'opacity-40' : '']"
-              :aria-pressed="chip.on"
-              :aria-disabled="asleep(chip) || undefined"
+              :class="chip.closed ? 'border border-dashed border-line bg-ground text-faint' : [chip.on ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key text-muted active:bg-tap', asleep(chip) ? 'opacity-40' : '']"
+              :aria-pressed="!chip.closed && chip.on"
+              :aria-disabled="Boolean(chip.closed) || asleep(chip) || undefined"
               :aria-label="`${words.name(row.event)}: ${words.column(chip.channel)}`"
               @click="flip(row, chip)"
             >
@@ -90,6 +108,7 @@ const reset = (row: PersonEvent) => row.channels.filter((chip) => chip.own !== u
             </button>
           </div>
           <p v-if="failed === row.event" class="mt-1 pl-10 text-sm font-semibold text-problem" role="alert">{{ t('notifications.choices.failed') }}</p>
+          <p v-else-if="why?.event === row.event" class="mt-1 pl-10 text-sm text-muted" role="status">{{ why.text }}</p>
         </li>
       </ul>
     </AsyncRegion>

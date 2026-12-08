@@ -46,7 +46,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 2. Under **Notification channels**, turn each one on or off for the whole business. Then choose **Your team** or **Customers**.
 3. Tap a cell to turn it on or off. On a phone, tap an event to open its choices.
 4. For one client or location: open it under **Clients**, then **Notifications and events**. Tinted answers come from above; change one to differ, or tap **Reset** to follow again.
-5. For yourself: open **Preferences** from your profile menu, then **Notifications**, and turn each way of being told on or off.
+5. For yourself: open **Preferences** from your profile menu, then **Notifications**, and turn each way of being told on or off. A way that cannot reach you is faint; tap it to see why.
 
 ### Español
 
@@ -54,7 +54,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 2. En **Canales de aviso**, active o desactive cada uno para todo el negocio. Luego elija **Su equipo** o **Clientes**.
 3. Toque una casilla para activarla o desactivarla. En un teléfono, toque un evento para abrir sus opciones.
 4. Para un cliente o un local: ábralo en **Clientes** y luego **Avisos y eventos**. Las respuestas tenues vienen de arriba; cambie una para que sea distinta, o toque **Restablecer** para seguir de nuevo.
-5. Para usted: abra **Preferencias** desde su menú de perfil, luego **Avisos**, y active o desactive cada forma de avisarle.
+5. Para usted: abra **Preferencias** desde su menú de perfil, luego **Avisos**, y active o desactive cada forma de avisarle. Una forma que no puede llegarle se ve tenue; tóquela para ver por qué.
 
 ## Tool for agents
 
