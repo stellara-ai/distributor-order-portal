@@ -10,7 +10,6 @@ import * as z from 'zod'
 
 import { optionalPhone } from '../core/phone.ts'
 import { type CheckedAddress, checkedAddress } from '../core/address.ts'
-import type { PersonChannel } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -27,7 +26,7 @@ export interface ClientDetail {
   /** `billingPlace`, `addressPlace`: the address checked against Google, or null when typed by hand. */
   client: { id: string; name: string; billingAddress: string[]; billingPlace: CheckedAddress | null; language: 'en' | 'es' | null; active: boolean; priceListId: string | null }
   locations: { id: string; name: string; address: string[]; addressPlace: CheckedAddress | null; active: boolean; phone?: string; email?: string; notify: string[]; priceListId: string | null }[]
-  people: { id: string; name: string; email: string; phone?: string; language: 'en' | 'es'; channels: PersonChannel[]; all: boolean; locations: string[]; roleId: string; locationRoles: Record<string, string> }[]
+  people: { id: string; name: string; email: string; phone?: string; language: 'en' | 'es'; all: boolean; locations: string[]; roleId: string; locationRoles: Record<string, string> }[]
 }
 
 export interface ClientStore {

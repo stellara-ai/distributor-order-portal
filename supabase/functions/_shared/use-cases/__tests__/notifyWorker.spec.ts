@@ -11,8 +11,8 @@ const context = (overrides: Partial<EventContext['audience']> = {}): EventContex
   channels: channelSwitchesOf({ business: {} }),
   audience: {
     people: [
-      { membershipId: 'office', role: 'admin', language: 'en', email: 'office@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] },
-      { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] },
+      { membershipId: 'office', role: 'admin', language: 'en', email: 'office@example.com', phone: null },
+      { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null },
     ],
     addresses: [],
     locationId: 'loc',
@@ -93,8 +93,8 @@ describe('the notification worker', () => {
     store.contextOf = async () => ({
       ...context({
         people: [
-          { membershipId: 'chef', role: 'client', language: 'en', email: 'chef@example.com', phone: null, channels: [] },
-          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: [] },
+          { membershipId: 'chef', role: 'client', language: 'en', email: 'chef@example.com', phone: null },
+          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null },
         ],
       }),
       facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-29', invoice: '33', by: 'Luis', signer: 'Rosa' },
@@ -112,8 +112,8 @@ describe('the notification worker', () => {
     store.contextOf = async () =>
       context({
         people: [
-          { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'], manyPlaces: true },
-          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] },
+          { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: null, manyPlaces: true },
+          { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null },
         ],
       })
     store.pendingEvents = async () => [{ id: 9, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
@@ -218,7 +218,7 @@ describe('the business’s channel switches', () => {
 describe('telling drivers', () => {
   const lines = [{ productId: 'a', quantity: 3, name: { en: 'Roma tomatoes', es: 'Tomates roma' }, unit: { en: 'Case', es: 'Caja' } }]
   const driverContext = (driving: Partial<NonNullable<EventContext['driving']>> = {}): EventContext => ({
-    ...context({ people: [{ membershipId: 'driver', role: 'driver', language: 'es', email: 'driver@example.com', phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] }] }),
+    ...context({ people: [{ membershipId: 'driver', role: 'driver', language: 'es', email: 'driver@example.com', phone: null }] }),
     facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', lines },
     links: { driver: 'https://order.example.com/drive' },
     driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3', ...driving },

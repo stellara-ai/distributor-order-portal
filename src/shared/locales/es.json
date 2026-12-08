@@ -1327,9 +1327,7 @@
       "copied": "Copiado",
       "lastOffice": "La oficina necesita al menos una persona.",
       "already": "Esta persona ya está en el negocio con otra función.",
-      "chefsHint": "Las personas de cada cliente se agregan en la página de ese cliente.",
-      "channels": "Avisos por",
-      "channelsHint": "Puede apagar cualquiera. En la app, siempre."
+      "chefsHint": "Las personas de cada cliente se agregan en la página de ese cliente."
     },
     "brand": {
       "preview": "Vista previa",

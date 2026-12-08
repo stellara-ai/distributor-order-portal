@@ -3,7 +3,6 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import type { PersonChannel } from '@core/notifications'
 import { RefusedError } from '@core/orderInput'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
@@ -50,7 +49,7 @@ async function save(clientChange: ClientChange, roles: PersonRoleChoice) {
     error.value = isNotAllowed(failure) ? t('common.notAllowed') : refusal === 'last_manager' ? t('businessSettings.roles.lastManager') : refusal === 'invalid' && clientChange.kind === 'invite' ? t('businessSettings.clients.already') : t('businessSettings.clients.notSaved')
   }
 }
-function invite(values: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[]; channels: PersonChannel[] }, roles: PersonRoleChoice) {
+function invite(values: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }, roles: PersonRoleChoice) {
   void save({ kind: 'invite', clientId: props.clientId, ...values }, roles)
 }
 const title = computed(() => (isNew.value ? t('businessSettings.clients.personNew') : (person.value?.name ?? t('businessSettings.clients.personEdit'))))

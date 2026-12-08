@@ -108,10 +108,9 @@ describe('channel switches', () => {
 
 describe('offering channels', () => {
   const open = channelSwitchesOf({ business: { 'channels.push': false } })
-  it('offers in-app always, and a channel only where the business has it on, the office offers it, and the app can send', () => {
-    expect(offeredChannelsFor(open, ['email', 'push'])).toEqual(['in_app', 'email'])
-    expect(offeredChannelsFor(open, [])).toEqual(['in_app'])
-    expect(offeredChannelsFor(open, ['email', 'push', 'sms'], ['in_app', 'email', 'push', 'sms'])).toEqual(['in_app', 'email', 'sms'])
-    expect(offeredChannelsFor({}, ['email'], ['in_app', 'email'])).toEqual(['in_app'])
+  it('offers in-app always, and a channel only where the business has it on and the app can send', () => {
+    expect(offeredChannelsFor(open)).toEqual(['in_app', 'email'])
+    expect(offeredChannelsFor(open, ['in_app', 'email', 'push', 'sms'])).toEqual(['in_app', 'email', 'sms'])
+    expect(offeredChannelsFor({}, ['in_app', 'email'])).toEqual(['in_app'])
   })
 })

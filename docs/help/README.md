@@ -99,7 +99,6 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `listMembers` | settings | waiting: team.md |
 | `inviteMember` | settings | waiting: team.md |
 | `changeMember` | settings | waiting: team.md |
-| `setPersonChannels` | settings | waiting: team.md |
 | `listPrinters` | settings | waiting: printers.md |
 | `savePrinter` | settings | waiting: printers.md |
 | `removePrinter` | settings | waiting: printers.md |

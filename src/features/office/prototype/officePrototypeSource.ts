@@ -275,8 +275,8 @@ export function createOfficePrototypeSource(
 
   // The office's people and printers for this tab. Settings and the Print screen share the printers.
   let members: Member[] = [
-    { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, roleId: 'role-admin', channels: ['email', 'push'], you: true },
-    { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', roleId: 'role-driver', channels: ['email', 'push', 'sms'], you: false },
+    { id: 'luis', name: prototypeOfficePerson.name, email: prototypeOfficePerson.email, roleId: 'role-admin', you: true },
+    { id: 'marco', name: 'Marco Díaz', email: 'marco@mercado.example.com', phone: '+13055550144', roleId: 'role-driver', you: false },
   ]
   // Two invented routes over the demo's kitchens; the rest are on no route, as a new business's would be.
   const kitchens = book.dataset.officeLocations
@@ -340,7 +340,7 @@ export function createOfficePrototypeSource(
     return {
       client: { id, name: clientName, billingAddress: [], language: null, active: true },
       locations: locations.map((location) => ({ id: location.id, name: location.name, address: [], active: true, ...(location.phone ? { phone: location.phone } : {}), notify: [] })),
-      people: [{ id: `${id}-person`, name: index === 0 ? 'Ana Ruiz' : 'Sam Lee', email: `orders${index + 1}@client.example.com`, language: 'es', channels: ['email', 'push'], all: true, locations: [], roleId: 'role-customer', locationRoles: {} }],
+      people: [{ id: `${id}-person`, name: index === 0 ? 'Ana Ruiz' : 'Sam Lee', email: `orders${index + 1}@client.example.com`, language: 'es', all: true, locations: [], roleId: 'role-customer', locationRoles: {} }],
     }
   })
   /** What the use cases do: names unique, a person somewhere, one place per person. */
@@ -374,14 +374,14 @@ export function createOfficePrototypeSource(
       const known = entry.people.find((person) => person.email === email)
       if (known) return known.id
       const id = crypto.randomUUID()
-      entry.people = [...entry.people, { id, name: change.name.trim(), email, ...(change.phone ? { phone: change.phone } : {}), language: change.language, channels: change.channels, all: change.all, locations: change.locations, roleId: 'role-customer', locationRoles: {} }]
+      entry.people = [...entry.people, { id, name: change.name.trim(), email, ...(change.phone ? { phone: change.phone } : {}), language: change.language, all: change.all, locations: change.locations, roleId: 'role-customer', locationRoles: {} }]
       return id
     }
     if (!change.remove && !change.all && change.locations.length === 0) throw new RefusedError('invalid')
     for (const entry of clientBook) {
       entry.people = change.remove
         ? entry.people.filter((person) => person.id !== change.id)
-        : entry.people.map((person) => (person.id === change.id ? { ...person, name: change.name.trim(), ...(change.phone ? { phone: change.phone } : {}), all: change.all, locations: change.locations, channels: change.channels ?? person.channels } : person))
+        : entry.people.map((person) => (person.id === change.id ? { ...person, name: change.name.trim(), ...(change.phone ? { phone: change.phone } : {}), all: change.all, locations: change.locations } : person))
     }
     return undefined
   }
@@ -446,14 +446,14 @@ export function createOfficePrototypeSource(
     const known = members.find((item) => item.email === email)
     if (known) return known.id
     const id = crypto.randomUUID()
-    members = [...members, { id, name: member.name.trim(), email, ...(member.phone ? { phone: member.phone } : {}), roleId: member.roleId, channels: member.channels, you: false }]
+    members = [...members, { id, name: member.name.trim(), email, ...(member.phone ? { phone: member.phone } : {}), roleId: member.roleId, you: false }]
     return id
   }
   function changeMember(change: MemberChange) {
     const before = members
     members = change.remove
       ? members.filter((item) => item.id !== change.id)
-      : members.map((item) => (item.id === change.id ? { ...item, name: change.name.trim(), roleId: change.roleId ?? item.roleId, channels: change.channels ?? item.channels, ...(change.phone ? { phone: change.phone } : {}) } : item))
+      : members.map((item) => (item.id === change.id ? { ...item, name: change.name.trim(), roleId: change.roleId ?? item.roleId, ...(change.phone ? { phone: change.phone } : {}) } : item))
     const keepers = members.filter((member) => roles.find((role) => role.id === member.roleId)?.permissions.includes('team.manage'))
     if (keepers.length === 0) {
       members = before

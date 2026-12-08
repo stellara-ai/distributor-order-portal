@@ -17,7 +17,7 @@ const event = z.enum(allEvents)
 const channel = z.enum(channels)
 const language = z.enum(['en', 'es'])
 // Each link to roles named: memberships reach roles directly and through their locations.
-const memberColumns = 'id, client_id, language, email, phone, channels, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)'
+const memberColumns = 'id, client_id, language, email, phone, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)'
 
 const pendingRows = z.array(z.object({
   id: z.number(),
@@ -32,7 +32,7 @@ const locationRow = z.object({ name: z.string(), client_id: z.string(), client_n
 const businessRow = z.object({ name: z.string(), client_notify_everyone: z.boolean(), time_zone: z.string() })
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
 const memberRows = z
-  .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), channels: z.array(channel), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
+  .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
   .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
 const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional(), open: z.string().optional(), attachment: z.object({ delivery: z.string() }).optional() })
 const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
@@ -224,7 +224,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         businessId,
         channels: channelSwitches,
         audience: {
-          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, channels: person.channels, ...('manyPlaces' in person && person.manyPlaces ? { manyPlaces: true } : {}) })),
+          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, ...('manyPlaces' in person && person.manyPlaces ? { manyPlaces: true } : {}) })),
           addresses,
           locationId: order.location_id,
           ...(action ? { action } : {}),
@@ -345,7 +345,7 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         businessId,
         channels: channelSwitches,
         audience: {
-          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, channels: person.channels, ...((person.all_locations ? own : person.membership_locations.length) > 1 ? { manyPlaces: true } : {}) })),
+          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone, ...((person.all_locations ? own : person.membership_locations.length) > 1 ? { manyPlaces: true } : {}) })),
           // A location's own addresses hear of orders, not of reminders.
           addresses: [],
           locationId,

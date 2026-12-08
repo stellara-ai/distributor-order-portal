@@ -1,4 +1,3 @@
-import type { PersonChannel } from '@core/notifications'
 import type { Permission } from '@core/permissions'
 import type { Editor, SectionId, SettingFacts, SettingKey, SettingValues } from '@core/settings'
 
@@ -60,8 +59,6 @@ export interface Member {
   phone?: string
   /** Their role, which says what they may do. */
   roleId: string
-  /** The channels the office offers them; in-app is everyone's. */
-  channels: PersonChannel[]
   /** The person reading. */
   you: boolean
 }
@@ -73,7 +70,6 @@ export interface NewMember {
   /** Their role, which says what they may do. */
   roleId: string
   language: 'en' | 'es'
-  channels: PersonChannel[]
 }
 
 export interface MemberChange {
@@ -82,8 +78,6 @@ export interface MemberChange {
   phone: string
   /** Their role; none when taking them out. */
   roleId?: string
-  /** Kept as they are when taking them out. */
-  channels?: PersonChannel[]
   remove: boolean
 }
 

@@ -8,7 +8,6 @@
 import * as z from 'zod'
 
 import { optionalPhone } from '../core/phone.ts'
-import type { PersonChannel } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -19,8 +18,6 @@ export interface Member {
   phone?: string
   /** Their role, which says what they may do. */
   roleId: string
-  /** The channels the office offers them; in-app is everyone's. */
-  channels: PersonChannel[]
   /** The person asking. */
   you: boolean
 }

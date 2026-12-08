@@ -2,11 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { newPersonChannels, type PersonChannel } from '@core/notifications'
 import AppIcon from '@/shared/AppIcon.vue'
 import PhoneField from '@/shared/PhoneField.vue'
 import type { ClientPerson, PersonRoleChoice } from '../../../model/clients'
-import ChannelPicker from '../ChannelPicker.vue'
 import SettingChoice from '../settings/SettingChoice.vue'
 import PersonRoles from './PersonRoles.vue'
 
@@ -14,7 +12,7 @@ import PersonRoles from './PersonRoles.vue'
  * Adding one of a client's people, who signs in to order, or changing one: name, email (only when
  * adding), phone, the language of their emails (only when adding), and which of the client's
  * locations they order for: all, or the ones ticked; their role, and another at any of those
- * locations; the channels they are told on. Removing is at the bottom, in red, and takes a second
+ * locations. Removing is at the bottom, in red, and takes a second
  * tap. A form of its own page: the page's bar holds Save, which submits it by its id.
  */
 const props = defineProps<{
@@ -29,8 +27,8 @@ const props = defineProps<{
   error?: string
 }>()
 const emit = defineEmits<{
-  invite: [person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[]; channels: PersonChannel[] }, roles: PersonRoleChoice]
-  change: [change: { id: string; name: string; phone: string; all: boolean; locations: string[]; channels?: PersonChannel[]; remove: boolean }, roles: PersonRoleChoice]
+  invite: [person: { name: string; email: string; phone: string; language: 'en' | 'es'; all: boolean; locations: string[] }, roles: PersonRoleChoice]
+  change: [change: { id: string; name: string; phone: string; all: boolean; locations: string[]; remove: boolean }, roles: PersonRoleChoice]
 }>()
 const { t } = useI18n()
 
@@ -42,7 +40,6 @@ const language = ref<'en' | 'es'>('es')
 const all = ref(true)
 const chosen = ref<string[]>([])
 const removing = ref(false)
-const channels = ref<PersonChannel[]>([...newPersonChannels])
 const missing = ref(false)
 const roleId = ref('')
 const locationRoles = ref<Record<string, string>>({})
@@ -65,7 +62,6 @@ function fill(person?: ClientPerson) {
   chosen.value = [...(person?.locations ?? [])]
   roleId.value = person?.roleId ?? props.roles[0]?.id ?? ''
   locationRoles.value = { ...(person?.locationRoles ?? {}) }
-  channels.value = [...(person?.channels ?? newPersonChannels)]
   removing.value = false
   missing.value = false
 }
@@ -84,8 +80,8 @@ function submit() {
   const where = { all: all.value, locations: all.value ? [] : chosen.value }
   // Another role only where they still order.
   const roles = { roleId: roleId.value, locationRoles: Object.fromEntries(places.value.flatMap((place) => (locationRoles.value[place.id] ? [[place.id, locationRoles.value[place.id]!]] : []))) }
-  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, ...where, channels: channels.value, remove: false }, roles)
-  else emit('invite', { name: name.value, email: email.value, phone: phone.value, language: language.value, ...where, channels: channels.value }, roles)
+  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, ...where, remove: false }, roles)
+  else emit('invite', { name: name.value, email: email.value, phone: phone.value, language: language.value, ...where }, roles)
 }
 const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
 </script>
@@ -135,7 +131,6 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
         <p v-if="missing" class="mt-1.5 text-sm font-semibold text-problem" role="alert">{{ t('businessSettings.clients.chooseOne') }}</p>
       </div>
       <PersonRoles :key="editing?.id ?? 'new'" :roles="roles" :places="places" :role-id="roleId" :location-roles="locationRoles" @role="roleId = $event" @location-role="setLocationRole" />
-      <ChannelPicker :value="channels" @change="channels = $event" />
       <p v-if="error" class="text-sm font-semibold text-problem" role="alert">{{ error }}</p>
       <button
         v-if="editing"

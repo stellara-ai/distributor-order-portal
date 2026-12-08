@@ -1,11 +1,10 @@
 import { type EventChain, type EventChannel, type EventChoice, eventOfStep, type OrderEvent, personHears, resolve, type Side, type TeamGroup } from './events.ts'
 
 /**
- * Who is told of an order's event, on which channels and in which language. The app's defaults
- * live here; a business may change its defaults, which chef events its chefs may hear (per
- * location), and each person their own channels. The office hears every office event (each
- * person picks only the channels); a chef hears only the allowed events they are subscribed to;
- * drivers hear of orders that change what goes on the truck today or tomorrow.
+ * Who is told of an order's event, on which channels and in which language. Which events and
+ * channels reach whom follows Notifications and events (`./events.ts`): the app's start, the
+ * business, the client, the location, then each person's own choice. Drivers hear of orders that
+ * change what goes on the truck today or tomorrow.
  *
  * Pure, no I/O: the sender reads the data and calls `recipientsOf`.
  */
@@ -72,8 +71,6 @@ export interface Person {
   language: Language
   email: string
   phone: string | null
-  /** The channels the office offers them; in-app is everyone's. */
-  channels: readonly Channel[]
   /** A customer with more than one location: their notices name the order's. */
   manyPlaces?: boolean
 }
@@ -121,21 +118,12 @@ export interface Recipient {
 /** The channels the app can send on now. Texts and WhatsApp join as their senders do. */
 export const offeredChannels: readonly Channel[] = ['in_app', 'email', 'push']
 
-/** The channels the office may offer a person; in-app is everyone's, always. */
-export const personChannels = ['email', 'push', 'sms', 'whatsapp'] as const satisfies readonly Channel[]
-export type PersonChannel = (typeof personChannels)[number]
-/** A new person's channels until the office offers more: texts and WhatsApp cost the business per message. */
-export const newPersonChannels: readonly PersonChannel[] = ['email', 'push']
-
 /** Whether the business sends on each channel. In-app has no switch: always on. */
 export type ChannelOpen = Partial<Record<Channel, boolean>>
 
-/**
- * The channels a person hears on: those the app can send on, which the business has on and the
- * office offers them. In-app always. Their own choices are kept for a channel taken away.
- */
-export function offeredChannelsFor(open: ChannelOpen, offered: readonly Channel[], sendable: readonly Channel[] = offeredChannels): Channel[] {
-  return sendable.filter((channel) => channel === 'in_app' || (open[channel] === true && offered.includes(channel)))
+/** The channels anyone may hear on: those the app can send on that the business has on. In-app always. */
+export function offeredChannelsFor(open: ChannelOpen, sendable: readonly Channel[] = offeredChannels): Channel[] {
+  return sendable.filter((channel) => channel === 'in_app' || open[channel] === true)
 }
 
 const where = (person: Person, channel: Channel): string | undefined | null =>

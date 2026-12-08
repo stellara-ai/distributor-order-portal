@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { EventValue } from '../events.ts'
 import { alsoOtherGroup, type Audience, dedupeKey, inDriverWindow, orderEventOf, truckKey, nextTryAfterMs, pastCutoff, type Person, readyEvents, recipientsOf } from '../notifications.ts'
 
-const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null, channels: ['email', 'push', 'sms', 'whatsapp'] })
-const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100', channels: ['email', 'push', 'sms', 'whatsapp'] }
+const office = (id: string, language: 'en' | 'es' = 'en'): Person => ({ membershipId: id, role: 'admin', language, email: `${id}@example.com`, phone: null })
+const chef: Person = { membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100' }
 const driver = (id: string): Person => ({ ...office(id), role: 'driver' })
 
 /** The business's own answers, then a location's. */
@@ -100,7 +100,7 @@ describe('who hears a customer event', () => {
   })
 
   it('tells everyone it is given, each marked when they have several locations', () => {
-    const cook: Person = { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, channels: [], manyPlaces: true }
+    const cook: Person = { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null, manyPlaces: true }
     expect(recipientsOf(confirmed({ people: [chef, cook] })).filter((recipient) => recipient.channel === 'in_app')).toEqual([
       { membershipId: 'chef', channel: 'in_app', language: 'es' },
       { membershipId: 'cook', channel: 'in_app', language: 'en', manyPlaces: true },
@@ -220,7 +220,7 @@ describe('what drivers hear of', () => {
 })
 
 describe('an invoice signed in someone’s name', () => {
-  const signer: Person = { membershipId: 'ana', role: 'client', language: 'es', email: 'ana@example.com', phone: null, channels: [] }
+  const signer: Person = { membershipId: 'ana', role: 'client', language: 'es', email: 'ana@example.com', phone: null }
 
   it('tells only that person, on what the event has on, and never whoever held the device', () => {
     const recipients = recipientsOf(audience({ event: 'signed_for_you', actorMembershipId: 'driver', people: [signer], available: ['in_app', 'email', 'push'] }))

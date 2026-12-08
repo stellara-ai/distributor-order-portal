@@ -8,7 +8,7 @@
 
 import { type IsoDate, type Weekday } from '../core/ordering.ts'
 import { noticeDay } from '../core/favorites.ts'
-import { type Audience, type Channel, type ChannelOpen, channels, type CustomerAskedEvent, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
+import { type Audience, type Channel, type ChannelOpen, type CustomerAskedEvent, dedupeKey, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, orderButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 
 export interface EventSource {
@@ -251,7 +251,7 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
   const make = async (source: EventSource, key: string) => {
     const context = await store.contextOf(source)
     if (isDriverEvent(source.event) && !driversHear(source, context, now())) return
-    const made = notificationsOf(source, key, context, offeredChannelsFor(context.channels, channels, available))
+    const made = notificationsOf(source, key, context, offeredChannelsFor(context.channels, available))
     if (made.length > 0) await store.add(made)
     result.made += made.length
   }
@@ -281,7 +281,7 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
         const key = `${candidate.event}:${candidate.id}:${day}`
         if ((await store.told(key)) || (await store.orderedOn(candidate.locationId, day, candidate.timeZone))) return
         const context = await store.askedContext(candidate)
-        const made = askedNotificationsOf(candidate.event, key, context, offeredChannelsFor(context.channels, channels, available))
+        const made = askedNotificationsOf(candidate.event, key, context, offeredChannelsFor(context.channels, available))
         if (made.length > 0) await store.add(made)
         result.made += made.length
       })

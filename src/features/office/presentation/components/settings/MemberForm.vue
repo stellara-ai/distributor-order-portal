@@ -2,16 +2,13 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { newPersonChannels, type PersonChannel } from '@core/notifications'
 import PhoneField from '@/shared/PhoneField.vue'
 import type { Member, MemberChange, NewMember } from '../../../model/settings'
-import ChannelPicker from '../ChannelPicker.vue'
 import SettingChoice from './SettingChoice.vue'
 
 /**
  * Adding one of the business's people, or changing someone: name, email (only when adding), phone,
- * role, the channels they are told on, and the language their emails come in. Removing is at the
- * bottom, in red. A form of its own page: the page's bar holds Save, which submits it by its id.
+ * role, and the language their emails come in. Removing is at the bottom, in red. A form of its own page: the page's bar holds Save, which submits it by its id.
  */
 const emit = defineEmits<{ invite: [member: NewMember]; change: [change: MemberChange] }>()
 /** The roles they may hold; a new person starts on the first that does not open the office. */
@@ -26,7 +23,6 @@ const email = ref('')
 const phone = ref('')
 const roleId = ref('')
 const language = ref<'en' | 'es'>('es')
-const channels = ref<PersonChannel[]>([...newPersonChannels])
 
 function fill(member?: Member) {
   editing.value = member
@@ -34,15 +30,14 @@ function fill(member?: Member) {
   name.value = member?.name ?? ''
   email.value = member?.email ?? ''
   phone.value = member?.phone ?? ''
-  channels.value = [...(member?.channels ?? newPersonChannels)]
   roleId.value = member?.roleId ?? props.roles.find((item) => !item.office)?.id ?? props.roles[0]?.id ?? ''
 }
 // Filled once the person and the roles are read, and again only for another person.
 watch(() => [props.member?.id, props.roles.length] as const, () => fill(props.member), { immediate: true })
 
 function submit() {
-  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, roleId: roleId.value, channels: channels.value, remove: false })
-  else emit('invite', { name: name.value, email: email.value, phone: phone.value, roleId: roleId.value, language: language.value, channels: channels.value })
+  if (editing.value) emit('change', { id: editing.value.id, name: name.value, phone: phone.value, roleId: roleId.value, remove: false })
+  else emit('invite', { name: name.value, email: email.value, phone: phone.value, roleId: roleId.value, language: language.value })
 }
 
 const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
@@ -70,7 +65,6 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
           <option v-for="item in roles" :key="item.id" :value="item.id">{{ item.name }}</option>
         </select>
       </label>
-      <ChannelPicker :value="channels" @change="channels = $event" />
       <div v-if="!editing">
         <p class="mb-1 font-semibold">{{ t('businessSettings.users.language') }}</p>
         <SettingChoice

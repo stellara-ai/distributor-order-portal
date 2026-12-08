@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { RefusedError } from '../../core/orderInput.ts'
 import { changeMember, inviteMember, removePrinter, savePrinter, type TeamStore } from '../team.ts'
 
-const office = { id: '7f1c1f0e-1d2a-4c55-9a3e-2f0a6b8d9c01', name: 'Olga', email: 'olga@example.com', roleId: '2b6f1c1e-1d2a-4c55-9a3e-2f0a6b8d9c11', channels: [], you: true }
+const office = { id: '7f1c1f0e-1d2a-4c55-9a3e-2f0a6b8d9c01', name: 'Olga', email: 'olga@example.com', roleId: '2b6f1c1e-1d2a-4c55-9a3e-2f0a6b8d9c11', you: true }
 const printer = { id: '7f1c1f0e-1d2a-4c55-9a3e-2f0a6b8d9c09', name: 'Front desk', email: 'desk@print.example.com', isDefault: true }
 
 function storeWith(overrides: Partial<TeamStore> = {}) {

@@ -1327,9 +1327,7 @@
       "copied": "Copied",
       "lastOffice": "The office needs at least one person.",
       "already": "This person is already in the business with another role.",
-      "chefsHint": "Each client's people are added on that client's page.",
-      "channels": "Notices by",
-      "channelsHint": "They may turn any off. In the app, always."
+      "chefsHint": "Each client's people are added on that client's page."
     },
     "brand": {
       "preview": "Preview",
