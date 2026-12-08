@@ -17,6 +17,7 @@ const membershipRows = z
     business_id: z.string(),
     client_id: z.string().nullable(),
     all_locations: z.boolean(),
+    told_of_others_orders: z.boolean(),
     membership_locations: z.array(z.object({ location_id: z.string() })),
     roles: z.object({ permissions: z.array(z.string()) }),
   }))
@@ -28,7 +29,7 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
 
   /** The caller's membership; one business per person for now, so the first one. */
   const membership = async () =>
-    (await read('the membership', membershipRows, asServer.from('memberships').select('id, business_id, client_id, all_locations, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)))[0]
+    (await read('the membership', membershipRows, asServer.from('memberships').select('id, business_id, client_id, all_locations, told_of_others_orders, membership_locations (location_id), roles!memberships_role_id_business_id_fkey (permissions)').eq('user_id', userId).is('removed_at', null).order('created_at').limit(1)))[0]
 
   return {
     async markRead(which) {
@@ -54,9 +55,14 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
         readEventBook(asServer, business),
         readEventChoices(asServer, [mine.id]),
         loadChannelSwitches(asServer, business),
-        mine.role === 'client' && mine.client_id ? locationsOf(mine.client_id, mine.all_locations ? undefined : mine.membership_locations.map((row) => row.location_id)) : Promise.resolve([]),
+        mine.role === 'client' && mine.client_id ? locationsOf(mine.client_id, mine.all_locations ? undefined : mine.membership_locations.map((row) => row.location_id)) : Promise.resolve([] as { id: string; everyone: boolean }[]),
       ])
-      if (mine.role === 'client') return { side: 'customers' as const, chains: places.map((place) => book.location(place, mine.client_id as string)), choices, channels: channelSwitches }
+      if (mine.role === 'client') {
+        const chains = places.map((place) => book.location(place.id, mine.client_id as string))
+        // Offered where one of their locations tells only whoever ordered.
+        const othersOrders = places.some((place) => !place.everyone) ? { on: mine.told_of_others_orders } : undefined
+        return { side: 'customers' as const, chains, choices, channels: channelSwitches, ...(othersOrders ? { othersOrders } : {}) }
+      }
       return { side: 'team' as const, group: mine.role === 'driver' ? ('drivers' as const) : ('office' as const), chains: [book.business], choices, channels: channelSwitches }
     },
 
@@ -67,6 +73,13 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
       if (error) throw new Error(`Saving the choice failed: ${error.code}`)
     },
 
+    async setOthersOrders(on) {
+      const mine = await membership()
+      if (!mine) throw new Error('Saving the choice failed: no membership')
+      const { error } = await asServer.rpc('set_others_orders', { p_user: userId, p_business: mine.business_id, p_value: on })
+      if (error) throw new Error(`Saving the choice failed: ${error.code}`)
+    },
+
     async setLanguage(language) {
       const { data, error } = await asServer.from('memberships').update({ language }).eq('user_id', userId).is('removed_at', null).select('id')
       if (error) throw new Error(`Saving the language failed: ${error.code}`)
@@ -74,10 +87,15 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
     },
   }
 
-  /** A customer's active locations: all their client's, or those listed. */
-  async function locationsOf(clientId: string, listed: string[] | undefined): Promise<string[]> {
-    let query = asServer.from('locations').select('id').eq('client_id', clientId).eq('active', true)
+  /**
+   * A customer's active locations: all their client's, or those listed. Each with its Tell: whether
+   * it tells everyone there, from the location, else its client, else the business.
+   */
+  async function locationsOf(clientId: string, listed: string[] | undefined): Promise<{ id: string; everyone: boolean }[]> {
+    const tell = z.boolean().nullable()
+    let query = asServer.from('locations').select('id, client_notify_everyone, clients (client_notify_everyone, businesses (client_notify_everyone))').eq('client_id', clientId).eq('active', true)
     if (listed) query = query.in('id', listed)
-    return (await read('the locations', z.array(z.object({ id: z.string() })), query)).map((row) => row.id)
+    const rows = await read('the locations', z.array(z.object({ id: z.string(), client_notify_everyone: tell, clients: z.object({ client_notify_everyone: tell, businesses: z.object({ client_notify_everyone: z.boolean() }).nullable() }).nullable() })), query)
+    return rows.map((row) => ({ id: row.id, everyone: row.client_notify_everyone ?? row.clients?.client_notify_everyone ?? row.clients?.businesses?.client_notify_everyone ?? false }))
   }
 }

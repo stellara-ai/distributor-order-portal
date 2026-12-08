@@ -78,18 +78,19 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
   }
 
   /**
-   * The customers told of an order: the person who placed it, or, where the location says so,
-   * everyone at the client who may open the location. Each only while they may still open it. A
-   * person with more than one location is marked, so their notice names this one.
+   * The customers told of an order: the person who placed it, and those who turned on "Orders
+   * others place"; or, where the location says so, everyone at the client who may open the
+   * location. Each only while they may still open it. A person with more than one location is
+   * marked, so their notice names this one.
    */
   async function customersTold(order: z.infer<typeof orderRow>, location: z.infer<typeof locationRow>, everyone: boolean) {
-    const members = asServer.from('memberships').select(memberColumns).eq('business_id', order.business_id).is('removed_at', null)
+    const members = asServer.from('memberships').select(memberColumns).eq('business_id', order.business_id).eq('client_id', location.client_id).is('removed_at', null)
     const [found, places] = await Promise.all([
       everyone
-        ? read('the location’s people', memberRows, members.eq('client_id', location.client_id))
+        ? read('the location’s people', memberRows, members)
         : order.placed_by
-          ? read('the chef', memberRows, members.eq('id', order.placed_by).not('client_id', 'is', null))
-          : [],
+          ? read('the chef and who asked', memberRows, members.or(`id.eq.${order.placed_by},told_of_others_orders.eq.true`))
+          : read('who asked', memberRows, members.eq('told_of_others_orders', true)),
       read('the client’s locations', z.array(z.object({ id: z.string() })), asServer.from('locations').select('id').eq('client_id', location.client_id).eq('active', true)),
     ])
     return found

@@ -8,7 +8,8 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncRegion from '@/shared/AsyncRegion.vue'
 import { eventMarks, useEventWords } from '@/shared/eventWords'
 import { useRegion } from '@/shared/region'
-import { useAlertDevicesQuery, useDeviceAlertsQuery, useMyEventsQuery, useSetDeviceAlerts, useSetMyEvent } from '../../data/queries'
+import ToggleSwitch from '@/shared/ToggleSwitch.vue'
+import { useAlertDevicesQuery, useDeviceAlertsQuery, useMyEventsQuery, useSetDeviceAlerts, useSetMyEvent, useSetMyOthersOrders } from '../../data/queries'
 import DeviceAlertsSwitch from '../components/DeviceAlertsSwitch.vue'
 import SmsChoices from './SmsChoices.vue'
 
@@ -19,12 +20,16 @@ import SmsChoices from './SmsChoices.vue'
  * Every way is shown: one that cannot reach them (the app does not send on it yet, the business has
  * it off, or does not send this event on it) is faint and says why when tapped (owner, 2026-12-08).
  * Reset goes back to the business's answer. Above them, app alerts on this device; with alerts on
- * no device at all, the Alerts chips are dimmed.
+ * no device at all, the Alerts chips are dimmed. A customer's ways cover the orders they are told
+ * of: all at a location that tells everyone there, their own where it tells whoever ordered. There,
+ * "Orders others place" adds their colleagues' orders on the same ways (owner, 2026-12-08).
  */
 const { t } = useI18n()
 const words = useEventWords()
 const mine = useMyEventsQuery()
 const setMine = useSetMyEvent()
+const setOthers = useSetMyOthersOrders()
+const others = computed(() => mine.data.value?.othersOrders)
 const { region, retry } = useRegion(mine)
 const alerts = useDeviceAlertsQuery()
 const setAlerts = useSetDeviceAlerts()
@@ -81,6 +86,18 @@ const reset = (row: PersonEvent) => row.channels.filter((chip) => chip.own !== u
       <p class="mt-2 text-sm text-muted">{{ t('events.mine.hint') }}</p>
       <DeviceAlertsSwitch v-if="offersAlerts && alerts.data.value" class="mt-2" :state="alerts.data.value" :busy="setAlerts.isPending.value" :failed="setAlerts.isError.value" @set="setAlerts.mutate($event)" />
       <p v-if="offersAlerts && alertsHint" class="text-sm text-muted">{{ alertsHint }}</p>
+      <template v-if="others">
+        <ToggleSwitch
+          class="mt-2"
+          :label="t('notifications.choices.others.title')"
+          :hint="others.on ? t('notifications.choices.others.on') : t('notifications.choices.others.off')"
+          :on="others.on"
+          :disabled="setOthers.isPending.value"
+          flush
+          @flip="setOthers.mutate(!others.on)"
+        />
+        <p v-if="setOthers.isError.value" class="text-sm font-semibold text-problem" role="alert">{{ t('notifications.choices.failed') }}</p>
+      </template>
       <ul class="mt-2 divide-y divide-line">
         <li v-for="row in events" :key="row.event" class="py-3">
           <div class="flex items-center gap-3">

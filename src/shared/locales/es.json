@@ -2016,7 +2016,12 @@
     "many": "9+",
     "choices": {
       "title": "Avisos",
-      "failed": "No se guardó. Intente de nuevo."
+      "failed": "No se guardó. Intente de nuevo.",
+      "others": {
+        "title": "Pedidos de otros",
+        "on": "También los pedidos de sus compañeros, por las mismas vías.",
+        "off": "Solo los pedidos que usted hace."
+      }
     },
     "sms": {
       "title": "Mensajes de texto",

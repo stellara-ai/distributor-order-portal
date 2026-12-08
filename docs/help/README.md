@@ -35,7 +35,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | See a client's balance and the aging report | [client-balance.md](client-balance.md) | `clientBalance`, `agingReport` (function `payments`) |
 | Billing contacts | [billing-contacts.md](billing-contacts.md) | `saveBillingContacts` (function `payments`) |
 | Send a statement | [send-a-statement.md](send-a-statement.md) | `prepareStatement`, `sendStatement`, `cancelStatement`, `listStatements`, `getStatement` (function `payments`) |
-| Notifications and events | [notifications-and-events.md](notifications-and-events.md) | `readEventSettings`, `saveEventSettings`, `saveTellEveryone` (function `settings`); `myEvents`, `setMyEvent` (function `notifications`) |
+| Notifications and events | [notifications-and-events.md](notifications-and-events.md) | `readEventSettings`, `saveEventSettings`, `saveTellEveryone` (function `settings`); `myEvents`, `setMyEvent`, `setMyOthersOrders` (function `notifications`) |
 | Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
 
 ## Coverage of the whole app
@@ -75,6 +75,7 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `markRead` | notifications | waiting: notifications.md |
 | `myEvents` | notifications | [notifications-and-events.md](notifications-and-events.md) |
 | `setMyEvent` | notifications | [notifications-and-events.md](notifications-and-events.md) |
+| `setMyOthersOrders` | notifications | [notifications-and-events.md](notifications-and-events.md) |
 | `setMyLanguage` | notifications | waiting: notifications.md |
 | `mySmsConsent` | notifications | waiting: notifications.md |
 | `setMySmsConsent` | notifications | waiting: notifications.md |

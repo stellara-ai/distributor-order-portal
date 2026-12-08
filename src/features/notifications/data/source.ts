@@ -7,6 +7,8 @@ import type { AppNotification, DeviceAlerts, SmsConsent, SmsConsentChange } from
 export interface MyEvents {
   events: PersonEvent[]
   sendable: EventChannel[]
+  /** "Orders others place", only for a customer with a location that tells whoever ordered. */
+  othersOrders?: { on: boolean }
 }
 
 /** The person's in-app notifications: from Supabase in the app, invented ones in the demo. */
@@ -22,6 +24,8 @@ export interface NotificationsSource {
   myEvents(): Promise<MyEvents>
   /** Turns one channel of one event on or off for them, or back to the business's answer with null; gives back how they all stand. */
   setMyEvent(choice: { event: OrderEvent; channel: EventChannel; on: boolean | null }): Promise<MyEvents>
+  /** Turns "Orders others place" on or off for them; gives back how their events stand. */
+  setMyOthersOrders(on: boolean): Promise<MyEvents>
   /** How the person's agreement to text messages stands. */
   mySmsConsent(): Promise<SmsConsent>
   /** Agrees or withdraws for one kind of text, for this number; gives how it stands after. */

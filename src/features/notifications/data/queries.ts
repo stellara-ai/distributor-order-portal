@@ -87,6 +87,27 @@ export function useSetMyEvent() {
   })
 }
 
+/** "Orders others place" flips at once on the screen; the server's answer settles it, and a refusal puts it back. */
+export function useSetMyOthersOrders() {
+  const source = useNotificationsSource()
+  const queryClient = useQueryClient()
+  const key = [root, source.key, 'events']
+  return useMutation({
+    mutationFn: (on: boolean) => source.setMyOthersOrders(on),
+    onMutate: async (on) => {
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<MyEvents>(key)
+      if (before?.othersOrders) queryClient.setQueryData<MyEvents>(key, { ...before, othersOrders: { on } })
+      return { before }
+    },
+    onError: (error, _on, context) => {
+      console.error('Saving "Orders others place" failed', error)
+      queryClient.setQueryData(key, context?.before)
+    },
+    onSuccess: (mine) => queryClient.setQueryData(key, mine),
+  })
+}
+
 /** App alerts on this device: read when Preferences opens. */
 export function useDeviceAlertsQuery() {
   const source = useNotificationsSource()

@@ -16,12 +16,15 @@ function demoRole(): Role {
 /** Invented notifications for the demo, kept in memory: no real business, person or order. */
 export function createNotificationsPrototypeSource(): NotificationsSource {
   let eventChoices: EventChoice[] = []
+  /** The demo customer's location tells whoever ordered, so "Orders others place" is offered. */
+  let othersOrders = false
   let alerts: DeviceAlerts = 'off'
   /** The demo's person under the app's starting values: a customer, the office or a driver. */
   const mine = () => {
     const role = demoRole()
     const side = role === 'client' ? 'customers' : 'team'
-    return { events: personEvents(side, role === 'driver' ? 'drivers' : role === 'client' ? undefined : 'office', [[{ level: 'business', values: [] }]], eventChoices), sendable: ['in_app' as const, 'email' as const, 'push' as const] }
+    const events = personEvents(side, role === 'driver' ? 'drivers' : role === 'client' ? undefined : 'office', [[{ level: 'business', values: [] }]], eventChoices)
+    return { events, sendable: ['in_app' as const, 'email' as const, 'push' as const], ...(role === 'client' ? { othersOrders: { on: othersOrders } } : {}) }
   }
   // A customer's own notices, in the screen's language as a real customer's would be.
   const spanish = (globalThis.document?.documentElement.lang ?? '').startsWith('es')
@@ -60,6 +63,10 @@ export function createNotificationsPrototypeSource(): NotificationsSource {
     myEvents: async () => mine(),
     async setMyEvent({ event, channel, on }) {
       eventChoices = [...eventChoices.filter((choice) => !(choice.event === event && choice.channel === channel)), ...(on === null ? [] : [{ event, channel, on }])]
+      return mine()
+    },
+    async setMyOthersOrders(on) {
+      othersOrders = on
       return mine()
     },
     mySmsConsent: async () => ({ ...sms }),

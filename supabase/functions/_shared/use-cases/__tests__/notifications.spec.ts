@@ -2,10 +2,10 @@ import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
 import { channelSwitchesOf } from '../../core/settings.ts'
-import { type EventChoiceContext, markRead, myEvents, type NotificationStore, setMyEvent, setMyLanguage } from '../notifications.ts'
+import { type EventChoiceContext, markRead, myEvents, type NotificationStore, setMyEvent, setMyLanguage, setMyOthersOrders } from '../notifications.ts'
 
 const id = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
-const noChoices = { setLanguage: async () => 1, eventContext: async () => undefined, setEventChoice: async () => undefined }
+const noChoices = { setLanguage: async () => 1, eventContext: async () => undefined, setEventChoice: async () => undefined, setOthersOrders: async () => undefined }
 
 describe('marking notifications read', () => {
   it('marks the ones named, or all', async () => {
@@ -92,5 +92,53 @@ describe("one's own events", () => {
     const store = eventStore(driver())
     await expect(setMyEvent(store, input)).rejects.toBeInstanceOf(RefusedError)
     expect(store.eventContext).not.toHaveBeenCalled()
+  })
+})
+
+describe('orders others place', () => {
+  const customer = (othersOrders?: { on: boolean }): EventChoiceContext => ({
+    side: 'customers',
+    chains: [[{ level: 'business', values: [] }]],
+    choices: [],
+    channels: channelSwitchesOf({ business: {} }),
+    ...(othersOrders ? { othersOrders } : {}),
+  })
+  function store(context: EventChoiceContext | undefined) {
+    return {
+      ...noChoices,
+      markRead: async () => 0,
+      eventContext: vi.fn(async () => context),
+      setOthersOrders: vi.fn(async (on: boolean) => {
+        if (context?.othersOrders) context.othersOrders = { on }
+      }),
+    }
+  }
+
+  it('is offered only to a customer with a location that tells whoever ordered', async () => {
+    expect((await myEvents(store(customer({ on: false })))).othersOrders).toEqual({ on: false })
+    expect(await myEvents(store(customer()))).not.toHaveProperty('othersOrders')
+  })
+
+  it('turns on and off for the caller, safe to repeat', async () => {
+    const mine = store(customer({ on: false }))
+    expect((await setMyOthersOrders(mine, { on: true })).othersOrders).toEqual({ on: true })
+    expect((await setMyOthersOrders(mine, { on: true })).othersOrders).toEqual({ on: true })
+    expect((await setMyOthersOrders(mine, { on: false })).othersOrders).toEqual({ on: false })
+    expect(mine.setOthersOrders).toHaveBeenCalledTimes(3)
+  })
+
+  it('refuses where it is not offered: everyone there is told, the team, or no longer a member', async () => {
+    const driver: EventChoiceContext = { side: 'team', group: 'drivers', chains: [[{ level: 'business', values: [] }]], choices: [], channels: channelSwitchesOf({ business: {} }) }
+    for (const context of [customer(), driver, undefined]) {
+      const asked = store(context)
+      await expect(setMyOthersOrders(asked, { on: true })).rejects.toBeInstanceOf(RefusedError)
+      expect(asked.setOthersOrders).not.toHaveBeenCalled()
+    }
+  })
+
+  it.each([undefined, {}, { on: null }, { on: 'yes' }])('refuses %j before asking', async (input) => {
+    const asked = store(customer({ on: false }))
+    await expect(setMyOthersOrders(asked, input)).rejects.toBeInstanceOf(RefusedError)
+    expect(asked.eventContext).not.toHaveBeenCalled()
   })
 })

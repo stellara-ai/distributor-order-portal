@@ -2016,7 +2016,12 @@
     "many": "9+",
     "choices": {
       "title": "Notifications",
-      "failed": "Not saved. Try again."
+      "failed": "Not saved. Try again.",
+      "others": {
+        "title": "Orders others place",
+        "on": "Also your colleagues' orders, the same ways.",
+        "off": "Only orders you place."
+      }
     },
     "sms": {
       "title": "Text messages",

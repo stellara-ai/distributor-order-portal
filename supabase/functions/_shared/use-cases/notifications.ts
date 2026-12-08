@@ -21,6 +21,11 @@ export interface EventChoiceContext {
   choices: EventChoice[]
   /** The business's channel switches: a channel it has off is not offered. */
   channels: ChannelOpen
+  /**
+   * "Orders others place": only for a customer with a location that tells whoever ordered, not
+   * everyone there. On, they hear of their colleagues' orders there too, on the same channels.
+   */
+  othersOrders?: { on: boolean }
 }
 
 export interface NotificationStore {
@@ -28,6 +33,8 @@ export interface NotificationStore {
   eventContext(): Promise<EventChoiceContext | undefined>
   /** Keeps the caller's own choice; null follows the event again. */
   setEventChoice(choice: { event: EventChoice['event']; channel: EventChannel; value: boolean | null }): Promise<void>
+  /** Keeps whether the caller, one of a client's people, hears of orders others place. */
+  setOthersOrders(on: boolean): Promise<void>
   /** Marks the caller's own unread in-app notifications read: these, or all. Gives how many changed. */
   markRead(which: string[] | 'all'): Promise<number>
   /** Keeps the caller's language, which their notifications and emails are written in. Gives how many memberships changed. */
@@ -54,12 +61,24 @@ export async function setMyLanguage(store: NotificationStore, raw: unknown): Pro
   return { language }
 }
 
-/** The caller's events: each with a channel on for them somewhere, how each channel stands, and the channels the app sends on now. */
-export async function myEvents(store: NotificationStore): Promise<{ events: PersonEvent[]; sendable: EventChannel[] }> {
+/** What a person's Preferences show of their events. `othersOrders` only where it is offered. */
+export interface MyEvents {
+  events: PersonEvent[]
+  sendable: EventChannel[]
+  othersOrders?: { on: boolean }
+}
+
+/**
+ * The caller's events: each with a channel on for them somewhere, how each channel stands, and the
+ * channels the app sends on now. A customer's channels cover the orders they are told of: every
+ * order at a location that tells everyone there, their own at one that tells whoever ordered,
+ * unless they turned on "Orders others place".
+ */
+export async function myEvents(store: NotificationStore): Promise<MyEvents> {
   const context = await store.eventContext()
   if (!context) throw new RefusedError('not_allowed')
   const sendable = offeredChannelsFor(context.channels, eventChannels).filter((channel): channel is EventChannel => (eventChannels as readonly string[]).includes(channel))
-  return { events: personEvents(context.side, context.group, context.chains, context.choices), sendable }
+  return { events: personEvents(context.side, context.group, context.chains, context.choices), sendable, ...(context.othersOrders ? { othersOrders: context.othersOrders } : {}) }
 }
 
 const eventChoiceInput = z.object({ event: z.enum(orderEvents), channel: z.enum(eventChannels), on: z.boolean().nullable() })
@@ -69,11 +88,26 @@ const eventChoiceInput = z.object({ event: z.enum(orderEvents), channel: z.enum(
  * again. Only a channel the level has on for them; a choice may always be cleared, even on a
  * channel the business has since turned off.
  */
-export async function setMyEvent(store: NotificationStore, raw: unknown): Promise<{ events: PersonEvent[]; sendable: EventChannel[] }> {
+export async function setMyEvent(store: NotificationStore, raw: unknown): Promise<MyEvents> {
   const asked = parsed(eventChoiceInput, raw)
   const { events } = await myEvents(store)
   const shown = events.find((row) => row.event === asked.event)?.channels.find((channel) => channel.channel === asked.channel)
   if (asked.on !== null && !shown?.allowed) throw new RefusedError('not_allowed')
   await store.setEventChoice({ event: asked.event, channel: asked.channel, value: asked.on })
+  return myEvents(store)
+}
+
+const othersOrdersInput = z.object({ on: z.boolean() })
+
+/**
+ * "Orders others place": whether the caller hears of the orders their colleagues place at their
+ * locations that tell only whoever ordered, on the same channels as their own. Only a customer with
+ * such a location. Safe to call again.
+ */
+export async function setMyOthersOrders(store: NotificationStore, raw: unknown): Promise<MyEvents> {
+  const { on } = parsed(othersOrdersInput, raw)
+  const context = await store.eventContext()
+  if (!context?.othersOrders) throw new RefusedError('not_allowed')
+  await store.setOthersOrders(on)
   return myEvents(store)
 }

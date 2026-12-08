@@ -26,6 +26,8 @@ One screen for every event of an order, as its history shows them: whether it sh
   - **Notify by** (In-app, Email, Texts, WhatsApp, Alerts): how the customer is told.
   - **Tell** (a client or a location): **Whoever ordered** or **Everyone there**.
 - **A person's own**: In-app and Email reach them for every event that goes to them until they turn one off. Texts, WhatsApp and Alerts reach them only once they turn them on. A person is never told of what they did themselves.
+- **A customer's ways cover the orders they are told of**: every order at a location where everyone there is told; only their own where whoever ordered is told.
+- **Orders others place** (a customer's own Preferences, only where one of their locations tells whoever ordered): on, they are also told of the orders others place there, a colleague's or the business's, on the same ways as their own. Off at first.
 - **Not delivered by day's end**: an order not yet delivered or canceled at 8 pm on its delivery day, where the business is. Once per order. By default the office and the drivers are told (In-app and Alerts); customers are not until a level turns it on.
 - **Payment overdue**: an invoice still owed the day after its due day, once, from 9 am where the business is. **Still overdue (weekly)**: the same invoice again every 7 days while it is owed. By default the office hears Payment overdue in the app; Still overdue and the customers' copies start off.
 - **A customer's copy of an invoice's notice** goes by email to the client's billing contacts who receive statements, in the client's document language, not to the location's people. It is not in a customer's own Preferences.
@@ -46,7 +48,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 2. Under **Notification channels**, turn each one on or off for the whole business. Then choose **Your team** or **Customers**.
 3. Tap a cell to turn it on or off. On a phone, tap an event to open its choices.
 4. For one client or location: open it under **Clients**, then **Notifications and events**. Tinted answers come from above; change one to differ, or tap **Reset** to follow again.
-5. For yourself: open **Preferences** from your profile menu, then **Notifications**, and turn each way of being told on or off. A way that cannot reach you is faint; tap it to see why.
+5. For yourself: open **Preferences** from your profile menu, then **Notifications**, and turn each way of being told on or off. A way that cannot reach you is faint; tap it to see why. Where only whoever ordered is told, turn on **Orders others place** to hear of every order there.
 
 ### Español
 
@@ -54,7 +56,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 2. En **Canales de aviso**, active o desactive cada uno para todo el negocio. Luego elija **Su equipo** o **Clientes**.
 3. Toque una casilla para activarla o desactivarla. En un teléfono, toque un evento para abrir sus opciones.
 4. Para un cliente o un local: ábralo en **Clientes** y luego **Avisos y eventos**. Las respuestas tenues vienen de arriba; cambie una para que sea distinta, o toque **Restablecer** para seguir de nuevo.
-5. Para usted: abra **Preferencias** desde su menú de perfil, luego **Avisos**, y active o desactive cada forma de avisarle. Una forma que no puede llegarle se ve tenue; tóquela para ver por qué.
+5. Para usted: abra **Preferencias** desde su menú de perfil, luego **Avisos**, y active o desactive cada forma de avisarle. Una forma que no puede llegarle se ve tenue; tóquela para ver por qué. Donde solo se avisa a quien pidió, active **Pedidos de otros** para enterarse de todos los pedidos allí.
 
 ## Tool for agents
 
@@ -83,7 +85,7 @@ One screen for every event of an order, as its history shows them: whether it sh
 
 ### `my_events` (read)
 
-- **Told to the model:** "Reads the events the signed-in person may be told of, and for each way of being told whether it is on and whether it is their own choice."
+- **Told to the model:** "Reads the events the signed-in person may be told of, and for each way of being told whether it is on and whether it is their own choice. For a customer with a location that tells only whoever ordered, also whether 'Orders others place' is on."
 - **Input:** none.
 - **Permission:** any signed-in person, for themselves.
 - **Use case:** `myEvents` (function `notifications`).
@@ -94,3 +96,10 @@ One screen for every event of an order, as its history shows them: whether it sh
 - **Input:** `{ event, channel, on }`, `on` true, false or null.
 - **Permission:** any signed-in person, for themselves.
 - **Use case:** `setMyEvent` (function `notifications`), checked again in `public.set_event_choice`.
+
+### `set_my_others_orders` (write)
+
+- **Told to the model:** "Turns 'Orders others place' on or off for the signed-in customer: whether they are also told of orders others place at their locations that tell only whoever ordered, on the same ways as their own. Only offered where `my_events` gives `othersOrders`. Say back what will change before saving."
+- **Input:** `{ on }`, true or false.
+- **Permission:** a client's person, for themselves, with a location that tells whoever ordered.
+- **Use case:** `setMyOthersOrders` (function `notifications`), checked again in `public.set_others_orders`.

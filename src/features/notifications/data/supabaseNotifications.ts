@@ -23,6 +23,7 @@ const channel = z.enum(eventChannels)
 const myEvents = z.object({
   events: z.array(z.object({ event: z.enum(orderEvents), goesToYou: z.boolean(), channels: z.array(z.object({ channel, allowed: z.boolean(), on: z.boolean(), own: z.boolean().optional() })) })),
   sendable: z.array(channel),
+  othersOrders: z.object({ on: z.boolean() }).optional(),
 })
 
 /** Reads through row-level security, which shows each person only their own; marks read through the use case. */
@@ -47,6 +48,7 @@ export function createSupabaseNotifications(): NotificationsSource {
     },
     myEvents: async () => myEvents.parse(await callUseCase('notifications', 'myEvents', {})),
     setMyEvent: async (choice) => myEvents.parse(await callUseCase('notifications', 'setMyEvent', choice)),
+    setMyOthersOrders: async (on) => myEvents.parse(await callUseCase('notifications', 'setMyOthersOrders', { on })),
     async mySmsConsent() {
       return smsConsent.parse(await callUseCase('notifications', 'mySmsConsent', {}))
     },
