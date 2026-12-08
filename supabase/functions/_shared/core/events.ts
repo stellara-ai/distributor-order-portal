@@ -1,0 +1,190 @@
+/**
+ * Notifications and events (owner, 2026-12-07; `docs/events-plan.md`). The events as an order's
+ * history shows them, and for each what a level decides: whether it shows on the order page,
+ * whether a customer sees who did it, who on the business's team it goes to, and on which channels.
+ * A level that sets nothing follows the one above it: location, client, business, then the app's
+ * starting values here. Each person then opts out of In-app and Email, and in to SMS, WhatsApp and
+ * Push.
+ *
+ * Pure, no I/O.
+ */
+
+export const orderEvents = [
+  'ordered',
+  'changed',
+  'products_changed',
+  'day_changed',
+  'cancel_asked',
+  'kept',
+  'canceled',
+  'canceled_by_business',
+  'invoiced',
+  'invoice_undone',
+  'invoice_corrected',
+  'delivered',
+  'signed_for_you',
+  'payment',
+  'payment_taken_off',
+  'credit',
+  'not_invoiced',
+  'order_reminder',
+  'favorite_ready',
+] as const
+export type OrderEvent = (typeof orderEvents)[number]
+
+/** The business's own people, and its customers. */
+export const sides = ['team', 'customers'] as const
+export type Side = (typeof sides)[number]
+
+export const eventChannels = ['in_app', 'email', 'sms', 'whatsapp', 'push'] as const
+export type EventChannel = (typeof eventChannels)[number]
+
+/** In-app and Email reach a person unless they turn them off; the rest only once they turn them on. */
+export const optInChannels: readonly EventChannel[] = ['sms', 'whatsapp', 'push']
+
+/** The team's two groups an event goes to by default. */
+export const teamGroups = ['office', 'drivers'] as const
+export type TeamGroup = (typeof teamGroups)[number]
+
+/** Every answer a level gives for an event. `who` is the customers' only; `office` and `drivers` the team's. */
+export const eventSettings = ['page', 'who', 'office', 'drivers', ...eventChannels] as const
+export type EventSetting = (typeof eventSettings)[number]
+
+/** What a side decides, and the app's starting values for it. */
+export interface SideStart {
+  page?: boolean
+  who?: boolean
+  office?: boolean
+  drivers?: boolean
+  channels: readonly EventChannel[]
+}
+
+export interface EventDefinition {
+  key: OrderEvent
+  /** The audit actions it covers. Empty for a reminder, which no step in the history shows. */
+  steps: readonly string[]
+  team?: SideStart
+  customers?: SideStart
+}
+
+const page = true
+const notify: readonly EventChannel[] = ['in_app', 'email', 'push']
+const quiet: readonly EventChannel[] = []
+
+/** The events, in the order every screen lists them. */
+export const eventDefinitions: readonly EventDefinition[] = [
+  { key: 'ordered', steps: ['submit_order'], team: { page, office: true, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
+  { key: 'changed', steps: ['change_order'], team: { page, office: true, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
+  { key: 'products_changed', steps: ['edit_line', 'add_line'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
+  { key: 'day_changed', steps: ['move_delivery'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
+  { key: 'cancel_asked', steps: ['ask_to_cancel'], team: { page, office: true, drivers: false, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
+  { key: 'kept', steps: ['keep_order'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page, who: false, channels: notify } },
+  { key: 'canceled', steps: ['cancel_order'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
+  { key: 'canceled_by_business', steps: ['office_cancel'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
+  { key: 'invoiced', steps: ['confirm_order', 'issue_invoice'], team: { page, office: true, drivers: false, channels: ['in_app'] }, customers: { page, who: false, channels: notify } },
+  { key: 'invoice_undone', steps: ['undo_confirm'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
+  {
+    key: 'invoice_corrected',
+    steps: ['void_invoice', 'open_revision', 'reissue_invoice', 'revise_invoice'],
+    team: { page, office: true, drivers: false, channels: ['in_app'] },
+    customers: { page, who: false, channels: notify },
+  },
+  { key: 'delivered', steps: ['record_delivery'], team: { page, office: true, drivers: false, channels: ['in_app'] }, customers: { page, who: false, channels: ['in_app', 'email'] } },
+  { key: 'signed_for_you', steps: [], customers: { channels: notify } },
+  { key: 'payment', steps: ['payment_applied'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
+  { key: 'payment_taken_off', steps: ['payment_reversed'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
+  { key: 'credit', steps: ['credit_memo_issued', 'credit_memo_voided'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page, who: false, channels: ['email'] } },
+  { key: 'not_invoiced', steps: [], team: { office: true, drivers: false, channels: ['in_app'] } },
+  { key: 'order_reminder', steps: [], customers: { channels: notify } },
+  { key: 'favorite_ready', steps: [], customers: { channels: ['in_app', 'push'] } },
+]
+
+const byKey = new Map(eventDefinitions.map((definition) => [definition.key, definition]))
+const byStep = new Map(eventDefinitions.flatMap((definition) => definition.steps.map((step) => [step, definition.key] as const)))
+
+export const definitionOf = (event: OrderEvent): EventDefinition => byKey.get(event) as EventDefinition
+/** The event an audit action belongs to, if any. */
+export const eventOfStep = (action: string): OrderEvent | undefined => byStep.get(action)
+/** The events a side lists, in order. */
+export const eventsOf = (side: Side): EventDefinition[] => eventDefinitions.filter((definition) => definition[side] !== undefined)
+
+/** Whether a setting is one a side's event has: a reminder has no order page, the team no Show who. */
+export function hasSetting(event: OrderEvent, side: Side, setting: EventSetting): boolean {
+  const start = definitionOf(event)[side]
+  if (!start) return false
+  if (setting === 'page') return start.page !== undefined
+  if (setting === 'who') return side === 'customers' && start.who !== undefined
+  if (setting === 'office' || setting === 'drivers') return side === 'team'
+  return true
+}
+
+/** The app's starting value for one setting. */
+export function appStart(event: OrderEvent, side: Side, setting: EventSetting): boolean {
+  const start = definitionOf(event)[side]
+  if (!start) return false
+  if (setting === 'page' || setting === 'who' || setting === 'office' || setting === 'drivers') return start[setting] ?? false
+  return start.channels.includes(setting)
+}
+
+export const levels = ['business', 'client', 'location'] as const
+export type Level = (typeof levels)[number]
+
+/** One answer a level gives. */
+export interface EventValue {
+  side: Side
+  event: OrderEvent
+  setting: EventSetting
+  value: boolean
+}
+
+/** The answers of each level above and at the one asked, nearest last: business, then client, then location. */
+export type EventChain = readonly { level: Level; values: readonly EventValue[] }[]
+
+export interface Resolved {
+  value: boolean
+  /** Where it comes from: the app's starting value, or the level that set it. */
+  from: 'app' | Level
+}
+
+/** One setting, through the chain: the nearest level that set it, else the app's starting value. */
+export function resolve(chain: EventChain, side: Side, event: OrderEvent, setting: EventSetting): Resolved {
+  for (let index = chain.length - 1; index >= 0; index -= 1) {
+    const step = chain[index] as EventChain[number]
+    const own = step.values.find((value) => value.side === side && value.event === event && value.setting === setting)
+    if (own) return { value: own.value, from: step.level }
+  }
+  return { value: appStart(event, side, setting), from: 'app' }
+}
+
+/** What a level shows for a setting: its own answer, if it gave one, and what it would follow without it. */
+export interface Cell {
+  own?: boolean
+  inherited: Resolved
+  value: boolean
+}
+
+/** A screen's cell: the level's own answer over what the levels above it give. The chain ends with the level shown. */
+export function cellOf(chain: EventChain, side: Side, event: OrderEvent, setting: EventSetting): Cell {
+  const inherited = resolve(chain.slice(0, -1), side, event, setting)
+  const shown = chain.at(-1)
+  const own = shown?.values.find((value) => value.side === side && value.event === event && value.setting === setting)?.value
+  return { ...(own === undefined ? {} : { own }), inherited, value: own ?? inherited.value }
+}
+
+/** One person's choice on a channel for an event. */
+export interface EventChoice {
+  event: OrderEvent
+  channel: EventChannel
+  on: boolean
+}
+
+/**
+ * Whether a person hears of an event on a channel. The level must have the channel on. Then their
+ * own choice, if they made one; else In-app and Email reach them when the event goes to them (the
+ * team's group, or a customer the location tells), and SMS, WhatsApp and Push wait for them to turn
+ * them on. A person may so take an event that does not go to them.
+ */
+export function personHears(levelOn: boolean, channel: EventChannel, goesToThem: boolean, choice?: boolean): boolean {
+  if (!levelOn) return false
+  return choice ?? (goesToThem && !optInChannels.includes(channel))
+}
