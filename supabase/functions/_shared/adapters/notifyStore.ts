@@ -137,6 +137,17 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     return contacts.flatMap((contact) => (contact.email?.trim() ? [{ channel: 'email' as const, address: contact.email.trim(), language: spoken }] : []))
   }
 
+  /** Each row with its business's time zone, read once per business. */
+  async function withZones<T extends { business_id: string }, U>(rows: readonly T[], make: (row: T, timeZone: string) => U): Promise<U[]> {
+    const owners = [...new Set(rows.map((row) => row.business_id))]
+    if (owners.length === 0) return []
+    const zones = await read('the time zones', z.array(z.object({ id: z.string(), time_zone: z.string() })), asServer.from('businesses').select('id, time_zone').in('id', owners))
+    return rows.flatMap((row) => {
+      const zone = zones.find((value) => value.id === row.business_id)?.time_zone
+      return zone ? [make(row, zone)] : []
+    })
+  }
+
   /** The business's routes, their stops, and the day's changes. */
   async function routingOf(businessId: string): Promise<Routing> {
     const [routes, stops, dayDrivers, dayStops] = await Promise.all([
@@ -321,19 +332,14 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       // Yesterday to tomorrow covers every time zone; the worker checks each day's end where its business is.
       const from = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10)
       const until = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10)
-      const rows = await read('the orders not delivered', z.array(z.object({ id: z.string(), business_id: z.string(), delivery_date: z.string(), businesses: z.object({ time_zone: z.string() }) })), asServer.from('orders').select('id, business_id, delivery_date, businesses (time_zone)').in('status', ['sent', 'confirmed']).gte('delivery_date', from).lte('delivery_date', until).limit(1000))
-      return rows.map((row) => ({ orderId: row.id, businessId: row.business_id, deliveryDate: row.delivery_date, timeZone: row.businesses.time_zone }))
+      const rows = await read('the orders not delivered', z.array(z.object({ id: z.string(), business_id: z.string(), delivery_date: z.string() })), asServer.from('orders').select('id, business_id, delivery_date').in('status', ['sent', 'confirmed']).gte('delivery_date', from).lte('delivery_date', until).limit(1000))
+      return withZones(rows, (row, timeZone) => ({ orderId: row.id, businessId: row.business_id, deliveryDate: row.delivery_date, timeZone }))
     },
 
     async overdueCandidates() {
       const rows = await read('the overdue invoices', z.array(z.object({ id: z.string(), business_id: z.string(), order_id: z.string().nullable(), days_overdue: z.number() })), asServer.from('invoice_balances').select('id, business_id, order_id, days_overdue').gt('owed_cents', 0).gt('days_overdue', 0).order('days_overdue').limit(1000))
-      const owners = [...new Set(rows.map((row) => row.business_id))]
-      if (owners.length === 0) return []
-      const zones = await read('the time zones', z.array(z.object({ id: z.string(), time_zone: z.string() })), asServer.from('businesses').select('id, time_zone').in('id', owners))
-      return rows.flatMap((row) => {
-        const zone = zones.find((value) => value.id === row.business_id)?.time_zone
-        return row.order_id && zone ? [{ invoiceId: row.id, orderId: row.order_id, businessId: row.business_id, daysOverdue: row.days_overdue, timeZone: zone }] : []
-      })
+      const owned = await withZones(rows, (row, timeZone) => (row.order_id ? { invoiceId: row.id, orderId: row.order_id, businessId: row.business_id, daysOverdue: row.days_overdue, timeZone } : undefined))
+      return owned.filter((item) => item !== undefined)
     },
 
     async checked(keys) {
