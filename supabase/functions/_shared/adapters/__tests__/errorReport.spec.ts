@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { createErrorReport, parseDsn } from '../errorReport.ts'
+import { createCheckIn, createErrorReport, parseDsn } from '../errorReport.ts'
 
 const DSN = 'https://abc123@o42.ingest.us.sentry.io/4507'
 const at = new Date('2026-12-08T15:00:00Z')
@@ -63,6 +63,64 @@ describe('reporting a problem to the error tracker', () => {
   it('does nothing without a DSN', async () => {
     const send = vi.fn<typeof fetch>()
     await createErrorReport({ dsn: undefined, environment: 'staging', send })({ fn: 'orders', what: 'x' })
+    expect(send).not.toHaveBeenCalled()
+  })
+})
+
+describe('telling the error tracker a scheduled run happened', () => {
+  const monitor = { slug: 'notify-worker', crontab: '* * * * *', missedAfter: 5 }
+
+  function checkIns(answer: Response | Error = new Response(null, { status: 200 })) {
+    const send = vi.fn<typeof fetch>(async () => {
+      if (answer instanceof Error) throw answer
+      return answer
+    })
+    const checkIn = createCheckIn({ dsn: DSN, environment: 'staging', send, now: () => at, newId: () => 'c'.repeat(32) })
+    const sent = () => {
+      const [url, init] = send.mock.calls[0] ?? []
+      const [envelope, item, body] = String(init?.body).split('\n').map((line) => JSON.parse(line))
+      return { url, envelope, item, body }
+    }
+    return { checkIn, send, sent }
+  }
+
+  it('sends one check-in that also sets up the monitor and its schedule', async () => {
+    const { checkIn, sent } = checkIns()
+    await checkIn(monitor, 'ok', 1.25)
+    const { url, envelope, item, body } = sent()
+    expect(url).toBe('https://o42.ingest.us.sentry.io/api/4507/envelope/')
+    expect(envelope).toEqual({ dsn: DSN, sent_at: at.toISOString() })
+    expect(item).toEqual({ type: 'check_in' })
+    expect(body).toEqual({
+      check_in_id: 'c'.repeat(32),
+      monitor_slug: 'notify-worker',
+      status: 'ok',
+      duration: 1.25,
+      environment: 'staging',
+      monitor_config: {
+        schedule: { type: 'crontab', value: '* * * * *' },
+        checkin_margin: 1,
+        max_runtime: 5,
+        failure_issue_threshold: 5,
+        recovery_threshold: 1,
+        timezone: 'UTC',
+      },
+    })
+  })
+
+  it('reports a failed run as an error', async () => {
+    const { checkIn, sent } = checkIns()
+    await checkIn(monitor, 'error', 0.5)
+    expect(sent().body.status).toBe('error')
+  })
+
+  it('never throws, and does nothing without a DSN', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await expect(checkIns(new Error('offline')).checkIn(monitor, 'ok', 1)).resolves.toBeUndefined()
+    expect(quiet).toHaveBeenCalledTimes(1)
+    quiet.mockRestore()
+    const send = vi.fn<typeof fetch>()
+    await createCheckIn({ dsn: undefined, environment: 'staging', send })(monitor, 'ok', 1)
     expect(send).not.toHaveBeenCalled()
   })
 })

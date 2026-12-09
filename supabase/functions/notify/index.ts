@@ -6,11 +6,16 @@ import { createNotifyStore, signedCopyLink } from '../_shared/adapters/notifySto
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
 import { loadBusinessWhatsApp, sendWhatsApp, type WhatsAppConfig, WhatsAppSendError } from '../_shared/adapters/whatsappSender.ts'
 import { emailWordsFor } from '../_shared/core/notificationWords.ts'
-import { projectKey, reportProblem, reportProblems } from '../_shared/server.ts'
+import { checkIn, projectKey, reportProblem, reportProblems } from '../_shared/server.ts'
 import { runNotifyWorker, UndeliverableError } from '../_shared/use-cases/notifyWorker.ts'
 import { pushToPerson } from '../_shared/use-cases/pushDevices.ts'
 
+// pg_cron's 'send-notifications' job (UTC). Five missed or failed minutes in a row and Sentry emails the owner.
+const monitor = { slug: 'notify-worker', crontab: '* * * * *', missedAfter: 5 }
+
 Deno.serve(async (request) => {
+  const started = performance.now()
+  const seconds = () => (performance.now() - started) / 1000
   const secret = request.headers.get('x-worker-secret')
   if (request.method !== 'POST' || !secret) return new Response(null, { status: 401 })
   try {
@@ -83,10 +88,11 @@ Deno.serve(async (request) => {
     // A send that failed is tried again later: only one that used its last try is reported.
     await reportProblems('notify', [...problems.filter((problem) => !problem.startsWith('message: ')), ...gaveUp.map((send) => `gave up ${send}`)])
     if (made + sent + failed > 0) console.log(`notify: made ${made}, sent ${sent}, failed ${failed}`)
+    await checkIn(monitor, 'ok', seconds())
     return Response.json({ made, sent, failed, problems: problems.length })
   } catch (error) {
     console.error(`notify: ${error instanceof Error ? error.message : 'unknown'}`)
-    await reportProblem({ fn: 'notify', what: 'run failed', error })
+    await Promise.all([reportProblem({ fn: 'notify', what: 'run failed', error }), checkIn(monitor, 'error', seconds())])
     return new Response(null, { status: 500 })
   }
 })

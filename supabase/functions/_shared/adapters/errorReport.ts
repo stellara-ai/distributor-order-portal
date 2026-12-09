@@ -2,6 +2,7 @@
  * Tells the error tracker (Sentry) that something failed on the server, through its envelope
  * endpoint: no SDK, so nothing is shared between the requests one function serves, and nothing
  * loads at a cold start. Text is scrubbed of email addresses and phone numbers before it leaves.
+ * It also sends each scheduled run's check-in, so a job that stops running is noticed.
  * Without a DSN it does nothing. It never throws: a report that cannot be sent is only logged.
  */
 import { scrubErrorText } from '../core/errorText.ts'
@@ -70,24 +71,79 @@ export function envelopeOf(problem: Problem, dsn: Dsn, environment: string, at: 
   ].join('\n')
 }
 
-export function createErrorReport(config: ErrorReportConfig): ReportProblem {
-  const dsn = config.dsn ? parseDsn(config.dsn) : undefined
-  if (config.dsn && !dsn) console.error('errorReport: SENTRY_DSN is not a DSN; problems are only logged')
-  if (!dsn) return async () => {}
-  const send = config.send ?? fetch
-  const now = config.now ?? (() => new Date())
-  const newId = config.newId ?? (() => crypto.randomUUID().replaceAll('-', ''))
-  return async (problem) => {
+/** Posts one envelope; never throws. */
+function poster(dsn: Dsn, send: typeof fetch, label: string) {
+  return async (body: string) => {
     try {
       const response = await send(dsn.endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-sentry-envelope', 'X-Sentry-Auth': `Sentry sentry_version=7, sentry_client=order-portal/1, sentry_key=${dsn.key}` },
-        body: envelopeOf(problem, dsn, config.environment, now(), newId()),
+        body,
         signal: AbortSignal.timeout(3000),
       })
-      if (!response.ok) console.error(`errorReport: the tracker answered ${response.status}`)
+      if (!response.ok) console.error(`${label}: the tracker answered ${response.status}`)
     } catch (error) {
-      console.error(`errorReport: not sent: ${error instanceof Error ? error.message : 'unknown'}`)
+      console.error(`${label}: not sent: ${error instanceof Error ? error.message : 'unknown'}`)
     }
   }
+}
+
+function readDsn(raw: string | undefined): Dsn | undefined {
+  const dsn = raw ? parseDsn(raw) : undefined
+  if (raw && !dsn) console.error('errorReport: SENTRY_DSN is not a DSN; problems are only logged')
+  return dsn
+}
+
+const newEventId = () => crypto.randomUUID().replaceAll('-', '')
+
+export function createErrorReport(config: ErrorReportConfig): ReportProblem {
+  const dsn = readDsn(config.dsn)
+  if (!dsn) return async () => {}
+  const post = poster(dsn, config.send ?? fetch, 'errorReport')
+  const now = config.now ?? (() => new Date())
+  const newId = config.newId ?? newEventId
+  return (problem) => post(envelopeOf(problem, dsn, config.environment, now(), newId()))
+}
+
+/** A job the database's clock runs; the tracker raises an issue when its runs stop or keep failing. */
+export interface Monitor {
+  slug: string
+  /** The job's schedule in UTC, as pg_cron has it. */
+  crontab: string
+  /** How many runs in a row may be missed or fail before the owner hears of it. */
+  missedAfter: number
+}
+
+export type CheckIn = (monitor: Monitor, status: 'ok' | 'error', seconds: number) => Promise<void>
+
+/** One run's check-in. It carries the monitor's settings, so the first one sets the monitor up. */
+export function checkInEnvelopeOf(monitor: Monitor, status: 'ok' | 'error', seconds: number, dsn: Dsn, environment: string, at: Date, checkInId: string): string {
+  return [
+    JSON.stringify({ dsn: dsn.raw, sent_at: at.toISOString() }),
+    JSON.stringify({ type: 'check_in' }),
+    JSON.stringify({
+      check_in_id: checkInId,
+      monitor_slug: monitor.slug,
+      status,
+      duration: seconds,
+      environment,
+      monitor_config: {
+        schedule: { type: 'crontab', value: monitor.crontab },
+        checkin_margin: 1,
+        max_runtime: 5,
+        failure_issue_threshold: monitor.missedAfter,
+        recovery_threshold: 1,
+        timezone: 'UTC',
+      },
+    }),
+  ].join('\n')
+}
+
+export function createCheckIn(config: ErrorReportConfig): CheckIn {
+  const dsn = readDsn(config.dsn)
+  if (!dsn) return async () => {}
+  const post = poster(dsn, config.send ?? fetch, 'checkIn')
+  const now = config.now ?? (() => new Date())
+  const newId = config.newId ?? newEventId
+  return (monitor, status, seconds) => post(checkInEnvelopeOf(monitor, status, seconds, dsn, config.environment, now(), newId()))
 }

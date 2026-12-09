@@ -1,11 +1,14 @@
 /** What every function called by signed-in people does the same way: who is calling, and how it answers. */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
-import { createErrorReport } from './adapters/errorReport.ts'
+import { createCheckIn, createErrorReport } from './adapters/errorReport.ts'
 import { type Refusal, RefusedError } from './core/orderInput.ts'
 
 /** Tells Sentry what failed, once SENTRY_DSN is set; a staging project unless SENTRY_ENVIRONMENT says otherwise. */
-export const reportProblem = createErrorReport({ dsn: Deno.env.get('SENTRY_DSN'), environment: Deno.env.get('SENTRY_ENVIRONMENT') ?? 'staging' })
+const tracker = { dsn: Deno.env.get('SENTRY_DSN'), environment: Deno.env.get('SENTRY_ENVIRONMENT') ?? 'staging' }
+export const reportProblem = createErrorReport(tracker)
+/** Tells Sentry a worker's run happened, so runs that stop are noticed. */
+export const checkIn = createCheckIn(tracker)
 
 /** A worker's problems, each `step: what happened`, reported as one issue per step. */
 export async function reportProblems(fn: string, problems: readonly string[]): Promise<void> {
