@@ -36,7 +36,11 @@ begin
   perform pg_temp.expect('the driver keeps a role that may drive',
     pg_temp.refusal(format('select public.set_member_role(%L, %L, %L, %L, %L)', office, 'test', business, '00000000-0000-4000-e000-000000000002', billing_role)), 'drives_route');
 
+  -- As the server calls them, so every check they ask is one it may run.
+  set local role service_role;
   made := public.save_role(office, 'test', business, null, 'Helper', null, array['routes.assignable']);
+  perform public.set_member_role(office, 'test', business, '00000000-0000-4000-e000-000000000001', (select r.id from public.roles r where r.business_id = business and r.ready = 'admin'));
+  reset role;
   perform pg_temp.expect('assignable to routes brings the delivery screens', (select permissions from public.roles where id = made), array['drive.open', 'routes.assignable']);
 
   -- Once the route has no driver, the role may lose it.
