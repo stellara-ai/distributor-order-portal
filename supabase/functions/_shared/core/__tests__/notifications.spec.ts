@@ -34,6 +34,15 @@ describe('the event a notification tells of', () => {
     expect(orderEventOf('order_not_invoiced')).toBe('not_invoiced')
   })
 
+  it('tells a withdrawn cancel request, a voided invoice and a voided credit memo as events of their own', () => {
+    expect(orderEventOf('cancel_withdrawn', 'withdraw_cancel')).toBe('cancel_withdrawn')
+    expect(orderEventOf('colleague_cancel_withdrawn', 'withdraw_cancel')).toBe('cancel_withdrawn')
+    expect(orderEventOf('customer_invoice_voided', 'void_invoice')).toBe('invoice_voided')
+    expect(orderEventOf('credit_voided', 'credit_memo_voided')).toBe('credit_voided')
+    expect(orderEventOf('customer_credit', 'credit_memo_issued')).toBe('credit')
+    expect(alsoOtherGroup('cancel_withdrawn', 'withdraw_cancel')).toBe(true)
+  })
+
   it('reaches the other team group only where that group has no words of its own', () => {
     expect(alsoOtherGroup('order_new', 'submit_order')).toBe(false)
     expect(alsoOtherGroup('driver_order_changed', 'edit_line')).toBe(true)
@@ -168,6 +177,44 @@ describe('the office’s changes, told as one', () => {
     expect(ready.map((event) => event.id)).toEqual([2, 3])
     expect(replaced.map((event) => event.id)).toEqual([1])
     expect(waiting.map((event) => event.id)).toEqual([4])
+  })
+})
+
+describe('an invoice voided', () => {
+  const at = (minutes: number) => new Date(Date.UTC(2026, 10, 28, 10, minutes)).toISOString()
+  const now = new Date(Date.UTC(2026, 10, 28, 10, 12))
+
+  it('is told once a sitting passes with nothing after it', () => {
+    const { ready, waiting } = readyEvents(
+      [
+        { id: 1, event: 'invoice_voided' as const, orderId: 'o', createdAt: at(0) },
+        { id: 2, event: 'customer_invoice_voided' as const, orderId: 'o', createdAt: at(0) },
+        { id: 3, event: 'invoice_voided' as const, orderId: 'p', createdAt: at(10) },
+      ],
+      now,
+    )
+    expect(ready.map((event) => event.id)).toEqual([1, 2])
+    expect(waiting.map((event) => event.id)).toEqual([3])
+  })
+
+  it('is dropped when a reissue or a cancel of the same order follows it', () => {
+    const { ready, replaced } = readyEvents(
+      [
+        { id: 1, event: 'invoice_voided' as const, orderId: 'o', createdAt: at(0) },
+        { id: 2, event: 'customer_invoice_voided' as const, orderId: 'o', createdAt: at(0) },
+        { id: 3, event: 'invoice_corrected' as const, orderId: 'o', createdAt: at(3) },
+        { id: 4, event: 'invoice_issued' as const, orderId: 'o', createdAt: at(3) },
+        // Voided and canceled at once: one transaction, one time.
+        { id: 5, event: 'customer_invoice_voided' as const, orderId: 'q', createdAt: at(1) },
+        { id: 6, event: 'order_canceled_by_office' as const, orderId: 'q', createdAt: at(1) },
+        // Another order's reissue changes nothing.
+        { id: 7, event: 'invoice_voided' as const, orderId: 'p', createdAt: at(0) },
+        { id: 8, event: 'invoice_issued' as const, orderId: 'r', createdAt: at(4) },
+      ],
+      now,
+    )
+    expect(replaced.map((event) => event.id)).toEqual([1, 2, 5])
+    expect(ready.map((event) => event.id)).toEqual([3, 4, 6, 7, 8])
   })
 })
 

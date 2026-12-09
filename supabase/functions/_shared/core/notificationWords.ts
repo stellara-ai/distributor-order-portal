@@ -20,7 +20,7 @@ import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } fro
  * A case the event's words depend on: how a cancel request was answered, a delivery signed with
  * problems, an invoice signed on the signer's own device, or told to the location's other people.
  */
-export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others' | 'voided'
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others'
 
 export interface MessageFacts {
   business: string
@@ -99,7 +99,9 @@ const wording: Record<Language, Wording> = {
     payment_recorded: { subject: 'Payment on invoice {invoice}', body: 'A payment was put on invoice {invoice} for order {reference} ({location}).' },
     payment_reversed: { subject: 'Payment taken off invoice {invoice}', body: 'A payment was taken off invoice {invoice} for order {reference} ({location}).' },
     credit_changed: { subject: 'Credit memo on invoice {invoice}', body: 'A credit memo was issued on invoice {invoice} for order {reference} ({location}).' },
-    'credit_changed.voided': { subject: 'Credit memo voided · invoice {invoice}', body: 'A credit memo on invoice {invoice} for order {reference} ({location}) was voided.' },
+    credit_voided: { subject: 'Credit memo voided · invoice {invoice}', body: 'A credit memo on invoice {invoice} for order {reference} ({location}) was voided.' },
+    cancel_withdrawn: { subject: 'Cancel withdrawn: order {reference}', body: '{location} no longer asks to cancel order {reference}. It goes out {date}.' },
+    invoice_voided: { subject: 'Invoice {invoice} voided · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was voided and not replaced yet.{reasonLine}' },
     colleague_ordered: { subject: 'Order {reference} sent · {location}', body: 'Order {reference} for {location} was sent for {date}.' },
     colleague_changed: { subject: 'Order {reference} changed · {location}', body: 'Order {reference} for {location} on {date} was changed.' },
     colleague_cancel_asked: { subject: 'Cancel asked · order {reference}', body: 'A cancel was asked for order {reference} ({location}, {date}).' },
@@ -107,7 +109,9 @@ const wording: Record<Language, Wording> = {
     customer_payment: { subject: 'Payment received · invoice {invoice}', body: '{business} put a payment on invoice {invoice} for order {reference}.' },
     customer_payment_taken_off: { subject: 'Payment taken off · invoice {invoice}', body: '{business} took a payment off invoice {invoice} for order {reference}.' },
     customer_credit: { subject: 'Credit · invoice {invoice}', body: '{business} issued a credit memo on invoice {invoice} for order {reference}.' },
-    'customer_credit.voided': { subject: 'Credit voided · invoice {invoice}', body: '{business} voided a credit memo on invoice {invoice} for order {reference}.' },
+    customer_credit_voided: { subject: 'Credit voided · invoice {invoice}', body: '{business} voided a credit memo on invoice {invoice} for order {reference}.' },
+    colleague_cancel_withdrawn: { subject: 'Cancel withdrawn · order {reference}', body: 'The request to cancel order {reference} ({location}, {date}) was withdrawn.' },
+    customer_invoice_voided: { subject: 'Invoice {invoice} voided · order {reference}', body: '{business} voided invoice {invoice} for order {reference}.{reasonLine}' },
     delivery_late: { subject: 'Order {reference} not delivered', body: 'Order {reference} for {location} on {date} is not marked delivered.' },
     driver_delivery_late: { subject: 'Order {reference} not delivered', body: 'Order {reference} for {location} on {date} is not marked delivered.' },
     customer_delivery_late: { subject: 'Order {reference} not delivered yet', body: 'Order {reference} for {date} has not been delivered yet.' },
@@ -149,7 +153,9 @@ const wording: Record<Language, Wording> = {
     payment_recorded: { subject: 'Pago en la factura {invoice}', body: 'Se aplicó un pago a la factura {invoice} del pedido {reference} ({location}).' },
     payment_reversed: { subject: 'Pago quitado de la factura {invoice}', body: 'Se quitó un pago de la factura {invoice} del pedido {reference} ({location}).' },
     credit_changed: { subject: 'Nota de crédito en la factura {invoice}', body: 'Se emitió una nota de crédito en la factura {invoice} del pedido {reference} ({location}).' },
-    'credit_changed.voided': { subject: 'Nota de crédito anulada · factura {invoice}', body: 'Se anuló una nota de crédito de la factura {invoice} del pedido {reference} ({location}).' },
+    credit_voided: { subject: 'Nota de crédito anulada · factura {invoice}', body: 'Se anuló una nota de crédito de la factura {invoice} del pedido {reference} ({location}).' },
+    cancel_withdrawn: { subject: 'Ya no piden cancelar el pedido {reference}', body: '{location} ya no pide cancelar el pedido {reference}. Sale el {date}.' },
+    invoice_voided: { subject: 'Factura {invoice} anulada · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se anuló y aún no se reemplaza.{reasonLine}' },
     colleague_ordered: { subject: 'Pedido {reference} enviado · {location}', body: 'Se envió el pedido {reference} de {location} para el {date}.' },
     colleague_changed: { subject: 'Pedido {reference} cambiado · {location}', body: 'Se cambió el pedido {reference} de {location} del {date}.' },
     colleague_cancel_asked: { subject: 'Piden cancelar · pedido {reference}', body: 'Se pidió cancelar el pedido {reference} ({location}, {date}).' },
@@ -157,7 +163,9 @@ const wording: Record<Language, Wording> = {
     customer_payment: { subject: 'Pago recibido · factura {invoice}', body: '{business} aplicó un pago a la factura {invoice} del pedido {reference}.' },
     customer_payment_taken_off: { subject: 'Pago quitado · factura {invoice}', body: '{business} quitó un pago de la factura {invoice} del pedido {reference}.' },
     customer_credit: { subject: 'Crédito · factura {invoice}', body: '{business} emitió una nota de crédito en la factura {invoice} del pedido {reference}.' },
-    'customer_credit.voided': { subject: 'Crédito anulado · factura {invoice}', body: '{business} anuló una nota de crédito de la factura {invoice} del pedido {reference}.' },
+    customer_credit_voided: { subject: 'Crédito anulado · factura {invoice}', body: '{business} anuló una nota de crédito de la factura {invoice} del pedido {reference}.' },
+    colleague_cancel_withdrawn: { subject: 'Ya no piden cancelar · pedido {reference}', body: 'Se retiró la solicitud de cancelar el pedido {reference} ({location}, {date}).' },
+    customer_invoice_voided: { subject: 'Factura {invoice} anulada · pedido {reference}', body: '{business} anuló la factura {invoice} del pedido {reference}.{reasonLine}' },
     delivery_late: { subject: 'Pedido {reference} sin entregar', body: 'El pedido {reference} de {location} para el {date} no está marcado como entregado.' },
     driver_delivery_late: { subject: 'Pedido {reference} sin entregar', body: 'El pedido {reference} de {location} para el {date} no está marcado como entregado.' },
     customer_delivery_late: { subject: 'Pedido {reference} aún sin entregar', body: 'El pedido {reference} para el {date} aún no se ha entregado.' },

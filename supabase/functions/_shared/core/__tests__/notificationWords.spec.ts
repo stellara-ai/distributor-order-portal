@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { allEvents, truckChanges } from '../notifications.ts'
 import { emailWordsFor, sayChanges, sayDate, wordsFor } from '../notificationWords.ts'
 
-const moneyEvents = new Set<string>(['customer_payment', 'customer_payment_taken_off', 'customer_credit', 'payment_recorded', 'payment_reversed', 'credit_changed', 'payment_overdue', 'payment_still_overdue', 'customer_payment_overdue', 'customer_payment_still_overdue'])
+const moneyEvents = new Set<string>(['customer_payment', 'customer_payment_taken_off', 'customer_credit', 'payment_recorded', 'payment_reversed', 'credit_changed', 'credit_voided', 'customer_credit_voided', 'payment_overdue', 'payment_still_overdue', 'customer_payment_overdue', 'customer_payment_still_overdue'])
 const facts = { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-28', invoice: '33', favorite: 'Weekend' }
 
 describe('what a notification says', () => {

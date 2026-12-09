@@ -134,7 +134,7 @@ select pg_temp.expect('CM-1 for one damaged case',
 select pg_temp.expect('invoice 53 owes $2.00', pg_temp.state(3), 'unpaid 0 200');
 select pg_temp.expect('a retry answers the same memo', (pg_temp.run('4', pg_temp.memo(3, jsonb_build_array(pg_temp.cl(3, 1000, 'damaged')), '1'))::jsonb ->> 'number'), 'CM-1');
 select pg_temp.expect('and issues nothing new', (select count(*) from public.credit_memos where business_id = '00000000-0000-4000-b000-00000000000a'), 1::bigint);
-select pg_temp.expect('from the office, by Billing', (select source || ' ' || memo from public.credit_memos where number = 'CM-1'), 'office Wet boxes');
+select pg_temp.expect('from the office, by Billing', (select source || ' ' || memo from public.credit_memos where number = 'CM-1' and business_id = '00000000-0000-4000-b000-00000000000a'), 'office Wet boxes');
 
 -- Never beyond what was invoiced, counting memos before
 select pg_temp.run('1', pg_temp.memo(3, jsonb_build_array(pg_temp.cl(3, 2000, 'short')), '2'));
@@ -158,14 +158,17 @@ select pg_temp.expect('returned as a credit memo', (select kind || ' ' || reason
 select pg_temp.refused('without why', 'invalid', '1', pg_temp.void('CM-1', ' '));
 select pg_temp.refused('by a customer', 'not_allowed', '2', pg_temp.void('CM-1', 'Wrong'));
 select pg_temp.expect('voided', (pg_temp.run('1', pg_temp.void('CM-1', 'Wrong invoice'))::jsonb ->> 'voided'), 'true');
+select pg_temp.expect('a void is queued as its own event, for the office and the customer',
+  (select string_agg(e.event, ',' order by e.event) from public.notification_events e join public.audit_log a on a.id = e.audit_id
+   where a.action = 'void_credit_memo' and e.business_id = '00000000-0000-4000-b000-00000000000a'), 'credit_voided,customer_credit_voided');
 select pg_temp.expect('invoice 53 owes $1.00 again', pg_temp.state(3), 'unpaid 0 100');
 select pg_temp.expect('voided again: nothing', (pg_temp.run('1', pg_temp.void('CM-1', 'Wrong invoice'))::jsonb ->> 'voided'), 'false');
 select pg_temp.run('1', pg_temp.void('CM-5', 'Found the case'));
 select pg_temp.expect('invoice 52 owes $1.00 again, the credit stays', pg_temp.state(2) || ' ' || pg_temp.credit(), 'partly_paid 100 100 100');
 
 -- Never changed or taken away
-select pg_temp.refused('changing a memo', 'money_locked', '1', 'update public.credit_memos set total_cents = 1 where number = ''CM-2'' returning number');
-select pg_temp.refused('voided back', 'money_locked', '1', 'update public.credit_memos set status = ''issued'' where number = ''CM-1'' returning number');
+select pg_temp.refused('changing a memo', 'money_locked', '1', 'update public.credit_memos set total_cents = 1 where number = ''CM-2'' and business_id = ''00000000-0000-4000-b000-00000000000a'' returning number');
+select pg_temp.refused('voided back', 'money_locked', '1', 'update public.credit_memos set status = ''issued'' where number = ''CM-1'' and business_id = ''00000000-0000-4000-b000-00000000000a'' returning number');
 select pg_temp.expect('the server may not delete one', has_table_privilege('service_role', 'public.credit_memos', 'DELETE') or has_table_privilege('service_role', 'public.credit_memo_items', 'DELETE'), false);
 select pg_temp.refused('changing a line', 'money_locked', '1', 'update public.credit_memo_items set quantity = 1 returning quantity::text');
 
@@ -177,7 +180,7 @@ update public.credit_memo_notices set due_at = now() - interval '1 second' where
 grant execute on function pg_temp.expect(text, anyelement, anyelement) to service_role;
 set local role service_role;
 select pg_temp.expect('the facts of CM-2', (select public.credit_memo_notice_facts(n.id) ->> 'number' || ' ' || (public.credit_memo_notice_facts(n.id) -> 'lines' -> 0 ->> 'reason')
-  from public.credit_memo_notices n join public.credit_memos m on m.id = n.credit_memo_id where m.number = 'CM-2'), 'CM-2 short');
+  from public.credit_memo_notices n join public.credit_memos m on m.id = n.credit_memo_id where m.number = 'CM-2' and m.business_id = '00000000-0000-4000-b000-00000000000a'), 'CM-2 short');
 select public.finish_credit_memo_notice(c.id, true, null) from public.claim_credit_memo_notices(50) c;
 reset role;
 select pg_temp.run('1', pg_temp.void('CM-2', 'Wrong count'));

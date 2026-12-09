@@ -268,7 +268,12 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           reference: order.reference,
           location: location.name,
           date: order.delivery_date,
-          ...(invoices[0] ? { invoice: invoices[0].number } : {}),
+          // A voided invoice is no longer issued: its notice names it from the step.
+          ...(source.details.action === 'void_invoice' && typeof source.details.number === 'string'
+            ? { invoice: source.details.number }
+            : invoices[0]
+              ? { invoice: invoices[0].number }
+              : {}),
           ...(typeof source.details.reason === 'string' && source.details.reason ? { reason: source.details.reason } : {}),
           ...(typeof source.details.replaces === 'string' && source.details.replaces ? { replaces: source.details.replaces } : {}),
           ...(signedFor?.by ? { by: signedFor.by } : {}),

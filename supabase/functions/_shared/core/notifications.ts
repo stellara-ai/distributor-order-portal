@@ -11,7 +11,7 @@ import { type EventChain, type EventChannel, type EventChoice, eventOfStep, type
  */
 
 /** A customer's events about their own orders. */
-export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected'] as const
+export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delivery_moved', 'order_delivered', 'cancel_answered', 'invoice_corrected', 'customer_invoice_voided'] as const
 /** A customer's events that always reach them: the business canceling their order. */
 export const chefAlwaysEvents = ['order_canceled_by_office'] as const
 /**
@@ -27,10 +27,20 @@ export const customerAskedEvents = ['order_reminder', 'favorite_ready'] as const
 export const signerEvents = ['signed_for_you'] as const
 /**
  * What a customer hears of that told nobody before the events (owner, 2026-12-07): a colleague's
- * order, change or cancel request, an invoice taken back, payments and credits. Off until a level
- * turns them on.
+ * order, change or cancel request (and its withdrawal), an invoice taken back, payments and credits
+ * (and a credit voided). Off until a level turns them on.
  */
-export const customerStepEvents = ['colleague_ordered', 'colleague_changed', 'colleague_cancel_asked', 'customer_invoice_taken_back', 'customer_payment', 'customer_payment_taken_off', 'customer_credit'] as const
+export const customerStepEvents = [
+  'colleague_ordered',
+  'colleague_changed',
+  'colleague_cancel_asked',
+  'colleague_cancel_withdrawn',
+  'customer_invoice_taken_back',
+  'customer_payment',
+  'customer_payment_taken_off',
+  'customer_credit',
+  'customer_credit_voided',
+] as const
 /**
  * What the clock tells a customer of (owner, 2026-12-08), off until a level turns it on: an order not
  * delivered once its day is over, and an invoice overdue, then still overdue each week. The invoice's
@@ -44,14 +54,17 @@ export const officeEvents = [
   'order_new',
   'order_changed_by_chef',
   'cancel_requested',
+  'cancel_withdrawn',
   'order_not_invoiced',
   'delivery_signed',
   'invoice_issued',
+  'invoice_voided',
   'order_kept',
   'invoice_taken_back',
   'payment_recorded',
   'payment_reversed',
   'credit_changed',
+  'credit_voided',
   'delivery_late',
   'payment_overdue',
   'payment_still_overdue',
@@ -162,12 +175,16 @@ export function orderEventOf(event: NotificationEvent, action?: string): OrderEv
     delivery_moved: 'day_changed',
     driver_delivery_moved: 'day_changed',
     cancel_requested: 'cancel_asked',
+    cancel_withdrawn: 'cancel_withdrawn',
+    colleague_cancel_withdrawn: 'cancel_withdrawn',
     cancel_answered: 'canceled',
     driver_order_canceled: 'canceled',
     order_canceled_by_office: 'canceled_by_business',
     order_confirmed: 'invoiced',
     invoice_issued: 'invoiced',
     invoice_corrected: 'invoice_corrected',
+    invoice_voided: 'invoice_voided',
+    customer_invoice_voided: 'invoice_voided',
     order_delivered: 'delivered',
     delivery_signed: 'delivered',
     order_kept: 'kept',
@@ -179,6 +196,8 @@ export function orderEventOf(event: NotificationEvent, action?: string): OrderEv
     customer_payment_taken_off: 'payment_taken_off',
     credit_changed: 'credit',
     customer_credit: 'credit',
+    credit_voided: 'credit_voided',
+    customer_credit_voided: 'credit_voided',
     colleague_ordered: 'ordered',
     colleague_changed: 'changed',
     colleague_cancel_asked: 'cancel_asked',
@@ -203,9 +222,11 @@ export const teamWords: Partial<Record<OrderEvent, { office?: NotificationEvent;
   products_changed: { drivers: 'driver_order_changed' },
   day_changed: { drivers: 'driver_delivery_moved' },
   cancel_asked: { office: 'cancel_requested' },
+  cancel_withdrawn: { office: 'cancel_withdrawn' },
   canceled: { drivers: 'driver_order_canceled' },
   canceled_by_business: { drivers: 'driver_order_canceled' },
   invoiced: { office: 'invoice_issued' },
+  invoice_voided: { office: 'invoice_voided' },
   invoice_corrected: { office: 'invoice_issued' },
   delivered: { office: 'delivery_signed' },
   not_invoiced: { office: 'order_not_invoiced' },
@@ -214,6 +235,7 @@ export const teamWords: Partial<Record<OrderEvent, { office?: NotificationEvent;
   payment: { office: 'payment_recorded' },
   payment_taken_off: { office: 'payment_reversed' },
   credit: { office: 'credit_changed' },
+  credit_voided: { office: 'credit_voided' },
   delivery_late: { office: 'delivery_late', drivers: 'driver_delivery_late' },
   payment_overdue: { office: 'payment_overdue' },
   payment_still_overdue: { office: 'payment_still_overdue' },
@@ -289,9 +311,14 @@ export interface PendingEvent {
 /** Changes told once a sitting is over, as one: the office's to the chef, and anyone's to the drivers. */
 const bundled = (event: NotificationEvent) => event === 'order_changed_by_office' || event === 'driver_order_changed'
 
+/** An invoice voided waits a sitting: a reissue or a cancel that follows says it better. */
+const voided: readonly NotificationEvent[] = ['invoice_voided', 'customer_invoice_voided']
+const followsVoid: readonly NotificationEvent[] = ['invoice_corrected', 'invoice_issued', 'order_canceled_by_office', 'driver_order_canceled']
+
 /**
  * Which waiting events to send now and which a later one replaces. Changes to an order are told
- * once the sitting is over, as one: the last of them, five minutes after it.
+ * once the sitting is over, as one: the last of them, five minutes after it. An invoice voided is
+ * told only once a sitting passes with no reissue or cancel of the order after it.
  */
 export function readyEvents<T extends PendingEvent>(events: readonly T[], now: Date): { ready: T[]; replaced: T[]; waiting: T[] } {
   const latest = new Map<string, T>()
@@ -304,8 +331,13 @@ export function readyEvents<T extends PendingEvent>(events: readonly T[], now: D
   const ready: T[] = []
   const replaced: T[] = []
   const waiting: T[] = []
+  const later = (event: T, other: T) => other.orderId === event.orderId && (Date.parse(other.createdAt) > Date.parse(event.createdAt) || (other.createdAt === event.createdAt && other.id > event.id))
   for (const event of events) {
-    if (!bundled(event.event)) ready.push(event)
+    if (voided.includes(event.event)) {
+      if (events.some((other) => followsVoid.includes(other.event) && later(event, other))) replaced.push(event)
+      else if (now.getTime() - Date.parse(event.createdAt) >= SITTING_MS) ready.push(event)
+      else waiting.push(event)
+    } else if (!bundled(event.event)) ready.push(event)
     else if (latest.get(keyOf(event)) !== event) replaced.push(event)
     else if (now.getTime() - Date.parse(event.createdAt) >= SITTING_MS) ready.push(event)
     else waiting.push(event)

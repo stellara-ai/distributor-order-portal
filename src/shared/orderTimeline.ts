@@ -17,6 +17,7 @@ export type TimelineAction =
   | 'invoiceUndone'
   | 'changed'
   | 'cancelAsked'
+  | 'cancelWithdrawn'
   | 'cancelDeclined'
   | 'productsChanged'
   | 'dayChanged'
@@ -59,12 +60,13 @@ export const eventOfAction: Record<TimelineAction, OrderEvent> = {
   productsChanged: 'products_changed',
   dayChanged: 'day_changed',
   cancelAsked: 'cancel_asked',
+  cancelWithdrawn: 'cancel_withdrawn',
   cancelDeclined: 'kept',
   canceled: 'canceled',
   canceledByBusiness: 'canceled_by_business',
   invoiced: 'invoiced',
   invoiceUndone: 'invoice_undone',
-  invoiceVoided: 'invoice_corrected',
+  invoiceVoided: 'invoice_voided',
   invoiceCorrecting: 'invoice_corrected',
   invoiceReissued: 'invoice_corrected',
   invoiceRevised: 'invoice_corrected',
@@ -79,7 +81,7 @@ export const eventOfAction: Record<TimelineAction, OrderEvent> = {
   paidInFull: 'payment',
   paymentTakenOff: 'payment_taken_off',
   credited: 'credit',
-  creditVoided: 'credit',
+  creditVoided: 'credit_voided',
 }
 
 /** The events whose steps the reader's business tucks away: the office's, under Show all steps. */
@@ -216,6 +218,7 @@ const stepActions: Record<string, TimelineAction> = {
   add_line: 'productsChanged',
   move_delivery: 'dayChanged',
   ask_to_cancel: 'cancelAsked',
+  withdraw_cancel: 'cancelWithdrawn',
   keep_order: 'cancelDeclined',
   cancel_order: 'canceled',
   office_cancel: 'canceledByBusiness',

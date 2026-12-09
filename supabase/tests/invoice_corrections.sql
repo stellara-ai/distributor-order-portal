@@ -90,6 +90,9 @@ select pg_temp.expect('56 is void, with why', (select status || ' ' || void_reas
 select pg_temp.expect('it keeps its lines', (select count(*) from public.invoice_items i join public.invoices v on v.id = i.invoice_id where v.number = '56' and v.business_id = '00000000-0000-4000-b000-00000000000a'), 1::bigint);
 select pg_temp.expect('it counts as nothing', (select count(*) from public.billable_invoices where number = '56' and business_id = '00000000-0000-4000-b000-00000000000a'), 0::bigint);
 select pg_temp.expect('the order is back to be invoiced, tagged', (select status || ' ' || invoice_voided || ' ' || (confirmed_at is null) || ' ' || (correcting ->> 'method') from public.orders where reference = '1001' and business_id = '00000000-0000-4000-b000-00000000000a'), 'sent true true void_and_replace');
+select pg_temp.expect('the void is queued for the office and the customer, naming 56, once',
+  (select string_agg(e.event || ' ' || (e.details ->> 'number'), ',' order by e.event) from public.notification_events e
+   where e.event in ('invoice_voided', 'customer_invoice_voided') and e.business_id = '00000000-0000-4000-b000-00000000000a'), 'customer_invoice_voided 56,invoice_voided 56');
 select pg_temp.run('1', pg_temp.edit('1001', 3000));
 select pg_temp.invoice('1001');
 select pg_temp.expect('57 replaces 56, once', (select string_agg(n.number || '>' || r.number, ',') from public.invoices n join public.invoices r on r.id = n.replaces where n.business_id = '00000000-0000-4000-b000-00000000000a'), '57>56');

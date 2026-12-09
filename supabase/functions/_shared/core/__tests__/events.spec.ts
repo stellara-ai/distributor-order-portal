@@ -97,16 +97,22 @@ describe('the database agrees', () => {
   it('starts the order page and Show who as the app does, and maps the same steps', async () => {
     const { readFileSync, readdirSync } = await import('node:fs')
     const folder = new URL('../../../../migrations/', import.meta.url)
-    const file = readdirSync(folder).filter((name) => name.endsWith('_events.sql')).sort().at(-1) as string
-    const sql = readFileSync(new URL(file, folder), 'utf8')
+    // Each function as the newest migration that writes it.
+    const newest = (name: string) =>
+      readdirSync(folder)
+        .filter((file) => file.endsWith('.sql'))
+        .sort()
+        .map((file) => readFileSync(new URL(file, folder), 'utf8'))
+        .filter((text) => text.includes(`function private.${name}(`))
+        .at(-1) ?? ''
     // The order page is off for customers only for these; Show who is always off at first.
-    const off = /p_side = 'customers' and p_event in \(([^)]*)\) then false/.exec(sql)?.[1]?.match(/'([a-z_]+)'/g)?.map((word) => word.slice(1, -1))
+    const off = /p_side = 'customers' and p_event in \(([^)]*)\) then false/.exec(newest('event_start'))?.[1]?.match(/'([a-z_]+)'/g)?.map((word) => word.slice(1, -1))
     const customerPages = eventDefinitions.filter((definition) => hasSetting(definition.key, 'customers', 'page'))
     expect(customerPages.map((definition) => appStart(definition.key, 'customers', 'page'))).toEqual(customerPages.map((definition) => !off?.includes(definition.key)))
     const teamPages = eventDefinitions.filter((definition) => hasSetting(definition.key, 'team', 'page'))
     expect(teamPages.every((definition) => appStart(definition.key, 'team', 'page'))).toBe(true)
     expect(eventDefinitions.some((definition) => appStart(definition.key, 'customers', 'who'))).toBe(false)
-    for (const definition of eventDefinitions) for (const step of definition.steps) expect(sql).toMatch(new RegExp(`'${step}'[^\\n]*then '${definition.key}'`))
+    for (const definition of eventDefinitions) for (const step of definition.steps) expect(newest('event_of_step')).toMatch(new RegExp(`'${step}'[^\\n]*then '${definition.key}'`))
   })
 })
 
