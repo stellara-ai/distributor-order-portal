@@ -47,6 +47,7 @@ const businessRow = z.object({
   time_zone: z.string(),
   delivery_weekdays: z.array(z.custom<Weekday>((day) => Number.isInteger(day) && Number(day) >= 0 && Number(day) <= 6)),
   delivery_times: deliverySetting,
+  order_cutoff: z.string().nullable(),
   client_signing: z.boolean(),
 })
 const membershipRow = z.object({ name: z.string(), email: z.string(), client_id: z.string().nullable(), clients: z.object({ client_signing: z.boolean().nullable() }).nullable(), businesses: businessRow })
@@ -67,6 +68,8 @@ export interface Place {
     timeZone: string
     deliveryWeekdays: Weekday[]
     deliveryTimes: DeliveryTimeSetting
+    /** Orders for a delivery day are in by this time ("HH:MM") the day before; none when the business has no cutoff. */
+    cutoff: string | null
   }
 }
 
@@ -89,7 +92,7 @@ export async function placeOf(role: 'admin' | 'client' | 'staff'): Promise<Place
   if (!userId) throw new Error('Nobody is signed in.')
   const mine = api()
     .from('memberships')
-    .select('name, email, client_id, clients (client_signing), businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times, client_signing)')
+    .select('name, email, client_id, clients (client_signing), businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times, order_cutoff, client_signing)')
     .eq('user_id', userId)
   const { data, error } = await (role === 'client' ? mine.not('client_id', 'is', null) : mine.is('client_id', null))
     .is('removed_at', null)
@@ -113,6 +116,7 @@ export async function placeOf(role: 'admin' | 'client' | 'staff'): Promise<Place
       timeZone: row.businesses.time_zone,
       deliveryWeekdays: row.businesses.delivery_weekdays,
       deliveryTimes: row.businesses.delivery_times,
+      cutoff: row.businesses.order_cutoff?.slice(0, 5) ?? null,
     },
   }
 }

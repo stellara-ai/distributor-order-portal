@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DEFAULT_TIME, type Reminder } from '@core/favorites'
+import { DEFAULT_TIME, favoriteTimes, type Reminder } from '@core/favorites'
 import type { Weekday } from '@core/ordering'
 import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -169,6 +169,8 @@ function closeOffer() {
     :failed="failed"
     :locked="sendState.locked.value || !!order.change.value"
     :schedules="features.schedules"
+    :times="favoriteTimes(order.session.data.value?.cutoff)"
+    :cutoff="order.session.data.value?.cutoff ?? null"
     @use="use"
     @skip="skip"
     @remove="remove"

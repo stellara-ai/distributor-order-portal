@@ -72,7 +72,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
   return {
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
     getSession: () =>
-      call(() => ({ brand: prototypeBrand(), person: dataset.chef, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, deliveryTimes: book.deliveryTimes(), today, features: featuresInForce({}) })),
+      call(() => ({ brand: prototypeBrand(), person: dataset.chef, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, deliveryTimes: book.deliveryTimes(), today, cutoff: '18:00', features: featuresInForce({}) })),
     getCatalog: (locationId) => call(() => book.catalogFor(clientOf(locationId))),
     // Built from the location's history the way the server will: the last four weeks.
     getUsual: (locationId) =>

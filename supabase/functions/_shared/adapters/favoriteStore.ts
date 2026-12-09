@@ -26,9 +26,10 @@ export function createFavoriteStore({ asPerson, asServer, userId }: { asPerson: 
       return data === null ? undefined : featuresInForce(keptFeatures(data))
     },
     async favorite(id) {
-      const result = await asPerson.from('favorite_orders').select('location_id, days').eq('id', id).maybeSingle()
-      const found = rowsOf('the favorite', z.object({ location_id: z.string(), days: z.array(z.number()) }).nullable(), result)
-      return found ? { locationId: found.location_id, days: found.days as Weekday[] } : undefined
+      const result = await asPerson.from('favorite_orders').select('location_id, days, businesses (order_cutoff)').eq('id', id).maybeSingle()
+      const row = z.object({ location_id: z.string(), days: z.array(z.number()), businesses: z.object({ order_cutoff: z.string().nullable() }) }).nullable()
+      const found = rowsOf('the favorite', row, result)
+      return found ? { locationId: found.location_id, days: found.days as Weekday[], cutoff: found.businesses.order_cutoff } : undefined
     },
     async today(locationId) {
       const found = await location(locationId)

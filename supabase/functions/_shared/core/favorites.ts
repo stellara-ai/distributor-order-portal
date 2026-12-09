@@ -54,6 +54,17 @@ export interface Skip {
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 export const isClockTime = (text: string): boolean => TIME.test(text)
 
+/**
+ * A favorite's time is before the business's ordering cutoff (owner, 2026-12-09): a later one could never
+ * make that day's delivery. No cutoff, any time.
+ */
+export const beforeCutoff = (at: string, cutoff: string | null | undefined): boolean => !cutoff || at < cutoff.slice(0, 5)
+
+/** The times a favorite may be set to: every half hour of the day, ending before the cutoff. */
+export function favoriteTimes(cutoff: string | null | undefined): string[] {
+  return Array.from({ length: 48 }, (_, index) => `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 ? '30' : '00'}`).filter((at) => beforeCutoff(at, cutoff))
+}
+
 /** The day, its weekday and the time ("HH:MM") in a time zone. */
 export function clockAt(timeZone: string, now: Date): { day: IsoDate; weekday: Weekday; time: string } {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now)

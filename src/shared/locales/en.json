@@ -2302,6 +2302,7 @@
     "days": "Ready to send on",
     "daysHint": "Nothing sends by itself. You check it and send it.",
     "time": "From",
+    "timeBeforeCutoff": "Ordering closes at {time}, so later times are not offered.",
     "save": "Save",
     "failed": "Could not save. Try again.",
     "missing": "{n} product is no longer sold and is left out. | {n} products are no longer sold and are left out.",

@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import DayChips from './DayChips.vue'
+import { sayTime } from './scheduleWords'
 
 export interface FavoriteShown {
   id: string
@@ -31,10 +32,14 @@ const props = defineProps<{
   locked: boolean
   /** Whether the business lets a favorite have days; off, its days are kept but not shown or changed. */
   schedules: boolean
+  /** The times it may be set to, ending before the ordering cutoff. */
+  times: string[]
+  /** The ordering cutoff ("HH:MM"), or none. */
+  cutoff: string | null
 }>()
 const emit = defineEmits<{ use: []; skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const ids = useId()
 const sheet = useTemplateRef('sheet')
 const name = ref('')
@@ -47,7 +52,9 @@ watch(
   () => {
     name.value = props.favorite?.name ?? ''
     days.value = [...(props.favorite?.days ?? [])]
-    at.value = props.favorite?.at ?? DEFAULT_TIME
+    // A time kept from before the cutoff rule, or past a cutoff moved earlier, becomes the latest offered.
+    const kept = props.favorite?.at ?? DEFAULT_TIME
+    at.value = props.times.includes(kept) ? kept : (props.times.filter((time) => time < kept).at(-1) ?? props.times.at(-1) ?? DEFAULT_TIME)
     removing.value = false
   },
   { immediate: true },
@@ -56,7 +63,7 @@ watch(
 const changed = computed(
   () => !!props.favorite && (name.value.trim() !== props.favorite.name || days.value.join() !== props.favorite.days.join() || (days.value.length > 0 && at.value !== props.favorite.at)),
 )
-const valid = computed(() => name.value.trim().length > 0 && /^\d\d:\d\d$/.test(at.value))
+const valid = computed(() => name.value.trim().length > 0 && (days.value.length === 0 || props.times.includes(at.value)))
 
 defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close() })
 </script>
@@ -102,7 +109,10 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         </div>
         <label v-if="schedules && days.length > 0" class="flex flex-col gap-1">
           <span class="font-semibold">{{ t('favorites.time') }}</span>
-          <input v-model="at" type="time" step="1800" data-vaul-no-drag class="min-h-12 max-w-40 ui-field px-3 text-base" />
+          <select v-model="at" data-vaul-no-drag class="h-12 max-w-48 ui-field px-3 text-base">
+            <option v-for="time in times" :key="time" :value="time">{{ sayTime(time, locale) }}</option>
+          </select>
+          <span v-if="cutoff" class="text-sm text-muted">{{ t('favorites.timeBeforeCutoff', { time: sayTime(cutoff, locale) }) }}</span>
         </label>
         <AsyncButton
           v-if="changed"

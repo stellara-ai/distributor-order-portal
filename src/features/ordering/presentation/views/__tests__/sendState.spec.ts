@@ -88,6 +88,7 @@ async function openApp() {
       deliveryWeekdays: [0, 1, 2, 3, 4, 5, 6],
       deliveryTimes: noDeliveryTimes,
       today: '2026-11-25',
+      cutoff: null,
       features: featuresInForce({}),
     }),
     getCatalog: async () => ({

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { clockAt, dueDay, learnedPattern, noticeDay, orderedOn, readyFavorites } from '../favorites.ts'
+import { beforeCutoff, clockAt, dueDay, favoriteTimes, learnedPattern, noticeDay, orderedOn, readyFavorites } from '../favorites.ts'
 
 const zone = 'America/New_York'
 // Thursday 2026-12-03, 10:15 in New York (15:15 UTC).
@@ -84,5 +84,21 @@ describe('when a notice is told', () => {
   it('is not told two hours or more after its time, nor before it', () => {
     expect(noticeDay({ days: [4], at: '08:15' }, zone, thursdayMorning)).toBeUndefined()
     expect(noticeDay({ days: [4], at: '10:30' }, zone, thursdayMorning)).toBeUndefined()
+  })
+})
+
+describe('a favorite’s time and the ordering cutoff', () => {
+  it('offers every half hour before the cutoff, none at or after it', () => {
+    const times = favoriteTimes('18:00:00')
+    expect(times[0]).toBe('00:00')
+    expect(times.at(-1)).toBe('17:30')
+    expect(times).not.toContain('18:00')
+    expect(beforeCutoff('17:59', '18:00')).toBe(true)
+    expect(beforeCutoff('18:00', '18:00')).toBe(false)
+  })
+
+  it('offers the whole day where the business has no cutoff', () => {
+    expect(favoriteTimes(null)).toHaveLength(48)
+    expect(beforeCutoff('23:30', null)).toBe(true)
   })
 })

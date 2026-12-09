@@ -2302,6 +2302,7 @@
     "days": "Listo para enviar los",
     "daysHint": "Nada se envía solo. Usted lo revisa y lo envía.",
     "time": "Desde",
+    "timeBeforeCutoff": "Los pedidos cierran a las {time}; no se ofrecen horas más tarde.",
     "save": "Guardar",
     "failed": "No se pudo guardar. Intente de nuevo.",
     "missing": "{n} producto ya no se vende y se deja fuera. | {n} productos ya no se venden y se dejan fuera.",

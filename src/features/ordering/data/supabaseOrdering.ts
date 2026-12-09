@@ -123,6 +123,7 @@ export function createSupabaseOrdering(): OrderingSource {
         deliveryWeekdays: business.deliveryWeekdays,
         deliveryTimes: business.deliveryTimes,
         today: dayIn(new Date(), business.timeZone),
+        cutoff: business.cutoff,
         features: featuresInForce(keptFeatures(allowed.data)),
       }
     },

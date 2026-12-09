@@ -13,7 +13,7 @@ const gone = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a32'
 const store = (today: string | null = '2026-12-04', features: Partial<CustomerFeatures> = {}, keptDays: Weekday[] = []) => {
   const fake = {
     features: vi.fn(async () => (today === null ? undefined : featuresInForce(features))),
-    favorite: vi.fn(async () => ({ locationId, days: keptDays })),
+    favorite: vi.fn(async () => ({ locationId, days: keptDays, cutoff: '18:00:00' as string | null })),
     today: vi.fn(async () => today ?? undefined),
     listed: vi.fn(async (_location: string, ids: string[]) => ids.filter((product) => product !== gone)),
     save: vi.fn(async () => undefined),
@@ -69,6 +69,14 @@ describe('naming and scheduling a favorite', () => {
     const favorites = store()
     await expect(setFavorite(favorites, input)).rejects.toBeInstanceOf(RefusedError)
     expect(favorites.set).not.toHaveBeenCalled()
+  })
+
+  it('refuses a time at or after the ordering cutoff, but keeps a later time on a favorite with no days', async () => {
+    const favorites = store()
+    await expect(setFavorite(favorites, { id, name: 'Late', days: [5], at: '18:00' })).rejects.toBeInstanceOf(RefusedError)
+    await setFavorite(favorites, { id, name: 'Late', days: [5], at: '17:30' })
+    await setFavorite(favorites, { id, name: 'Kept', days: [], at: '20:00' })
+    expect(favorites.set).toHaveBeenCalledTimes(2)
   })
 })
 

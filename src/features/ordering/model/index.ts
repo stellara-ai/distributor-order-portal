@@ -34,6 +34,8 @@ export interface OrderingSession {
   deliveryTimes: DeliveryTimeSetting
   /** Today in the business's time zone. */
   today: IsoDate
+  /** The ordering cutoff ("HH:MM"), or none: a favorite's time is before it. */
+  cutoff: string | null
   /** What the business lets this client's people use beyond placing an order. */
   features: CustomerFeatures
 }

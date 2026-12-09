@@ -11,7 +11,7 @@
 import * as z from 'zod'
 
 import type { CustomerFeature, CustomerFeatures } from '../core/customerFeatures.ts'
-import { FAVORITE_LINES_MAX, FAVORITE_NAME_MAX, isClockTime } from '../core/favorites.ts'
+import { beforeCutoff, FAVORITE_LINES_MAX, FAVORITE_NAME_MAX, isClockTime } from '../core/favorites.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { IsoDate, Weekday } from '../core/ordering.ts'
 import { parsed } from './chefOrders.ts'
@@ -19,8 +19,8 @@ import { parsed } from './chefOrders.ts'
 export interface FavoriteStore {
   /** What the location's people may use, when the person may order there. */
   features(locationId: string): Promise<CustomerFeatures | undefined>
-  /** A favorite's location and its days as kept; none when it is gone or not the person's to see. */
-  favorite(id: string): Promise<{ locationId: string; days: Weekday[] } | undefined>
+  /** A favorite's location and its days as kept, and its business's ordering cutoff; none when it is gone or not the person's to see. */
+  favorite(id: string): Promise<{ locationId: string; days: Weekday[]; cutoff: string | null } | undefined>
   /** The business's today where the location is, when the person may order there. */
   today(locationId: string): Promise<IsoDate | undefined>
   /** Of these products, those the business still lists for the location. */
@@ -84,6 +84,7 @@ export async function setFavorite(store: FavoriteStore, raw: unknown): Promise<{
   if (!kept) throw new RefusedError('stale')
   // Days are a feature of their own: unchanged, they need only favorites.
   await mustAllow(store, kept.locationId, sameDays(kept.days, values.days) ? ['favorites'] : ['schedules'])
+  if (values.days.length > 0 && !beforeCutoff(values.at, kept.cutoff)) throw new RefusedError('invalid', 'Pick a time before the ordering cutoff.')
   await store.set(id, values)
   return { id }
 }
