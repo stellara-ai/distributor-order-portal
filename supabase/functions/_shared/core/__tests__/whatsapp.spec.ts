@@ -70,6 +70,61 @@ describe('a WhatsApp notice', () => {
     })
   })
 
+  it('tells the driver an order is not marked delivered', () => {
+    const result = whatsappMessageOf('driver_delivery_late', 'en', facts, link)
+    expect(result).toEqual({
+      message: {
+        template: 'driver_delivery_late',
+        language: 'en',
+        params: ['1052', 'Sample Kitchen', 'Wed, Dec 9', 'drive?day=2026-12-09'],
+        text: 'Order 1052 for Sample Kitchen on Wed, Dec 9 is not marked delivered.\n\nTap See the load below to see it in the app.',
+      },
+    })
+  })
+
+  it('answers a customer’s cancel request with the template for what was decided', () => {
+    const orderLink = 'https://portal.example.com/order/history?order=1052'
+    const canceled = whatsappMessageOf('cancel_answered', 'es', facts, orderLink)
+    expect(canceled).toEqual({
+      message: {
+        template: 'cancel_answered',
+        language: 'es',
+        params: ['1052', 'mié, 9 de dic', 'order/history?order=1052'],
+        text: 'Su pedido 1052 para el mié, 9 de dic se canceló, como pidió.\n\nToque Ver el pedido abajo para abrirlo en la app.',
+      },
+    })
+    const kept = whatsappMessageOf('cancel_answered', 'en', { ...facts, variant: 'kept' }, orderLink)
+    expect(kept).toEqual({
+      message: {
+        template: 'cancel_answered_kept',
+        language: 'en',
+        params: ['1052', 'Wed, Dec 9', 'order/history?order=1052'],
+        text: 'Your order 1052 could not be canceled. It still arrives Wed, Dec 9.\n\nTap See the order below to open it in the app.',
+      },
+    })
+  })
+
+  it('uses the event’s own template for a variant that has none', () => {
+    const result = whatsappMessageOf('cancel_answered', 'en', { ...facts, variant: 'others' }, undefined)
+    if (!('message' in result)) throw new Error('expected a message')
+    expect(result.message.template).toBe('cancel_answered')
+  })
+
+  it('tells a customer the business changed their order, and who', () => {
+    const result = whatsappMessageOf('order_changed_by_office', 'en', facts, 'https://portal.example.com/order/history?order=1052')
+    if (!('message' in result)) throw new Error('expected a message')
+    expect(result.message.params).toEqual(['1052', 'Wed, Dec 9', 'Fresh Co', 'order/history?order=1052'])
+    expect(result.message.text).toBe('Your order 1052 for Wed, Dec 9 was changed by Fresh Co. Open it to see what changed.\n\nTap See the order below to open it in the app.')
+  })
+
+  it('tells a customer the day their order now arrives', () => {
+    const result = whatsappMessageOf('delivery_moved', 'es', { ...facts, date: '2026-12-10', previousDate: '2026-12-09' }, 'https://portal.example.com/order/history?order=1052')
+    if (!('message' in result)) throw new Error('expected a message')
+    expect(result.message.template).toBe('delivery_moved')
+    expect(result.message.params).toEqual(['1052', 'Fresh Co', 'jue, 10 de dic', 'order/history?order=1052'])
+    expect(result.message.text).toBe('Su pedido 1052 de Fresh Co ahora llega el jue, 10 de dic.\n\nToque Ver el pedido abajo para abrirlo en la app.')
+  })
+
   it('is not sent for an order too long for one message', () => {
     const many = Array.from({ length: 60 }, (_, index) => line(index + 1, `Product with a long name ${index}`))
     expect(itemsLine(many, undefined, 'en').length).toBeGreaterThan(WHATSAPP_LIMIT)
@@ -80,6 +135,8 @@ describe('a WhatsApp notice', () => {
     expect(whatsappMessageOf('order_new', 'en', facts, link)).toEqual({ none: true })
     expect(whatsappReady('driver_order_new')).toBe(true)
     expect(whatsappReady('order_confirmed')).toBe(false)
+    expect(whatsappReady('order_delivered')).toBe(false)
+    for (const event of ['driver_delivery_late', 'cancel_answered', 'order_changed_by_office', 'delivery_moved'] as const) expect(whatsappReady(event)).toBe(true)
   })
 
   it('is offered for a step only to those whose notice of it has a template', () => {

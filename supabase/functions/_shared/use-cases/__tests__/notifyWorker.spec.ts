@@ -151,6 +151,21 @@ describe('the notification worker', () => {
     expect(added[0]?.payload.title).toBe('Pedido 1035 no cancelado')
   })
 
+  it('answers a kept order on WhatsApp with the not-canceled template, its button to the order', async () => {
+    const whatsapp = vi.fn(async (message: Claimed) => void message)
+    store.pendingEvents = async () => [{ id: 11, businessId: 'b', event: 'cancel_answered', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'keep_order' } }]
+    store.contextOf = async () =>
+      context({
+        people: [{ membershipId: 'chef', role: 'client', language: 'es', email: 'chef@example.com', phone: '+13055550100' }],
+        chain: [{ level: 'business', values: [{ side: 'customers', event: 'kept', setting: 'whatsapp', value: true }] }],
+        choices: [{ membershipId: 'chef', event: 'kept', channel: 'whatsapp', on: true }],
+        action: 'keep_order',
+      })
+    await runNotifyWorker({ store, senders: { email, whatsapp }, now: () => now })
+    const sent = added.find((row) => row.channel === 'whatsapp')
+    expect(sent).toMatchObject({ address: '+13055550100', payload: { whatsapp: { template: 'cancel_answered_kept', language: 'es', params: ['1035', 'dom, 29 de nov', 'order/history?order=1035'] } } })
+  })
+
   it('holds the office’s changes until the sitting is over, then tells the last only', async () => {
     store.pendingEvents = async () => [
       { id: 1, businessId: 'b', event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'office', details: {} },

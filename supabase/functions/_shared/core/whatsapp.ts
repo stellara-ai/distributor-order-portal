@@ -10,7 +10,7 @@
 
 import { sayQuantity } from './money.ts'
 import { sayChanges, sayDate } from './notificationWords.ts'
-import type { MessageFacts } from './notificationWords.ts'
+import type { MessageFacts, Variant } from './notificationWords.ts'
 import { type Language, type NotificationEvent, orderEventOf, type TruckChange, type TruckLine } from './notifications.ts'
 import type { OrderEvent } from './events.ts'
 
@@ -62,8 +62,12 @@ export function itemsLine(lines: readonly TruckLine[], note: string | undefined,
   return said.join(' · ')
 }
 
-/** Meta's approved templates, by the event they tell of. An event without one is not sent on WhatsApp. */
-const templates: Partial<Record<NotificationEvent, TemplateText>> = {
+/**
+ * Meta's approved templates, by the event they tell of, or by the event and its variant
+ * ("cancel_answered.kept") where the variant says something else. An event without one is not
+ * sent on WhatsApp.
+ */
+const templates: Partial<Record<NotificationEvent | `${NotificationEvent}.${Variant}`, TemplateText>> = {
   driver_order_new: {
     name: 'driver_order_new',
     languages: ['en', 'es'],
@@ -104,6 +108,41 @@ const templates: Partial<Record<NotificationEvent, TemplateText>> = {
     blanks: (facts, language) => [facts.reference, sayDate(facts.date, language), facts.business].map(oneLine),
     button: true,
   },
+  driver_delivery_late: {
+    name: 'driver_delivery_late',
+    languages: ['en', 'es'],
+    body: driverBody('Order {{1}} for {{2}} on {{3}} is not marked delivered.', 'El pedido {{1}} de {{2}} para el {{3}} no está marcado como entregado.'),
+    blanks: (facts, language) => [facts.reference, facts.location, sayDate(facts.date, language)].map(oneLine),
+    button: true,
+  },
+  cancel_answered: {
+    name: 'cancel_answered',
+    languages: ['en', 'es'],
+    body: customerBody('Your order {{1}} for {{2}} was canceled, as you asked.', 'Su pedido {{1}} para el {{2}} se canceló, como pidió.'),
+    blanks: (facts, language) => [facts.reference, sayDate(facts.date, language)].map(oneLine),
+    button: true,
+  },
+  'cancel_answered.kept': {
+    name: 'cancel_answered_kept',
+    languages: ['en', 'es'],
+    body: customerBody('Your order {{1}} could not be canceled. It still arrives {{2}}.', 'Su pedido {{1}} no se pudo cancelar. Sigue llegando el {{2}}.'),
+    blanks: (facts, language) => [facts.reference, sayDate(facts.date, language)].map(oneLine),
+    button: true,
+  },
+  order_changed_by_office: {
+    name: 'order_changed_by_office',
+    languages: ['en', 'es'],
+    body: customerBody('Your order {{1}} for {{2}} was changed by {{3}}. Open it to see what changed.', 'Su pedido {{1}} para el {{2}} fue cambiado por {{3}}. Ábralo para ver los cambios.'),
+    blanks: (facts, language) => [facts.reference, sayDate(facts.date, language), facts.business].map(oneLine),
+    button: true,
+  },
+  delivery_moved: {
+    name: 'delivery_moved',
+    languages: ['en', 'es'],
+    body: customerBody('Your order {{1}} from {{2}} now arrives {{3}}.', 'Su pedido {{1}} de {{2}} ahora llega el {{3}}.'),
+    blanks: (facts, language) => [facts.reference, facts.business, sayDate(facts.date, language)].map(oneLine),
+    button: true,
+  },
 }
 
 /** Whether WhatsApp can carry this event: Meta approved its template. */
@@ -131,7 +170,7 @@ export type WhatsAppResult = { message: WhatsAppMessage } | { tooLong: true } | 
  * the button carries what follows the address.
  */
 export function whatsappMessageOf(event: NotificationEvent, language: Language, facts: MessageFacts, link: string | undefined): WhatsAppResult {
-  const template = templates[event]
+  const template = (facts.variant && templates[`${event}.${facts.variant}`]) || templates[event]
   if (!template) return { none: true }
   const said = template.languages.includes(language) ? language : template.languages[0]
   const blanks = template.blanks(facts, said)
