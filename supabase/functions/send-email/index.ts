@@ -8,7 +8,7 @@ import { Webhook } from 'npm:standardwebhooks@1.0.0'
 
 import { createEmailSender, EmailSendError, type EmailSender } from '../_shared/adapters/emailSender.ts'
 import { businessEmailSenders, businessOfPerson } from '../_shared/adapters/messagingStore.ts'
-import { projectKey } from '../_shared/server.ts'
+import { projectKey, reportProblem } from '../_shared/server.ts'
 
 interface HookPayload {
   user: { id: string; email: string }
@@ -31,6 +31,7 @@ async function senderFor(userId: string): Promise<EmailSender> {
     if (business) return await businessEmailSenders(asServer, readEnv).forBusiness(business)
   } catch (error) {
     console.error(`send-email: using the project's sender: ${error instanceof Error ? error.message : 'unknown'}`)
+    await reportProblem({ fn: 'send-email', what: "business sender unavailable", error })
   }
   return createEmailSender(readEnv)
 }
@@ -45,6 +46,7 @@ Deno.serve(async (request) => {
   const secret = Deno.env.get('SEND_EMAIL_HOOK_SECRET')
   if (!secret) {
     console.error('send-email: the SEND_EMAIL_HOOK_SECRET secret is not set')
+    await reportProblem({ fn: 'send-email', what: 'hook secret missing' })
     return failure(500, 'The email hook is not configured')
   }
 
@@ -66,6 +68,8 @@ Deno.serve(async (request) => {
     await (await senderFor(payload.user.id)).sendSignInCode(payload.user.email, token)
   } catch (error) {
     console.error(`send-email: "${action}" failed: ${error instanceof EmailSendError ? error.message : 'unexpected error'}`)
+    // Only the sender's own words: anything else might hold the code.
+    await reportProblem({ fn: 'send-email', what: 'sign-in code not sent', error: new Error(error instanceof EmailSendError ? error.message : 'unexpected error'), tags: { action } })
     return failure(500, 'The sign-in email could not be sent')
   }
   console.log(`send-email: sent a code for "${action}"`)

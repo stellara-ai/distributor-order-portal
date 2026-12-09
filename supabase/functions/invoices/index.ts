@@ -4,7 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { businessEmailSenders } from '../_shared/adapters/messagingStore.ts'
 import { createWorkerStore } from '../_shared/adapters/workerStore.ts'
 import { drawInvoice } from '../_shared/core/invoicePdf.ts'
-import { projectKey } from '../_shared/server.ts'
+import { projectKey, reportProblem, reportProblems } from '../_shared/server.ts'
 import { runInvoiceWorker } from '../_shared/use-cases/invoiceWorker.ts'
 
 Deno.serve(async (request) => {
@@ -26,10 +26,12 @@ Deno.serve(async (request) => {
       draw: drawInvoice,
     })
     for (const problem of problems) console.error(`invoices: ${problem}`)
+    await reportProblems('invoices', problems)
     if (issued + kept + printed > 0) console.log(`invoices: issued ${issued}, PDFs ${kept}, printed ${printed}`)
     return Response.json({ issued, kept, printed, problems: problems.length })
   } catch (error) {
     console.error(`invoices: ${error instanceof Error ? error.message : 'unknown'}`)
+    await reportProblem({ fn: 'invoices', what: 'run failed', error })
     return new Response(null, { status: 500 })
   }
 })

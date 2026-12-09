@@ -6,7 +6,7 @@ import { createNotifyStore, signedCopyLink } from '../_shared/adapters/notifySto
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
 import { loadBusinessWhatsApp, sendWhatsApp, type WhatsAppConfig, WhatsAppSendError } from '../_shared/adapters/whatsappSender.ts'
 import { emailWordsFor } from '../_shared/core/notificationWords.ts'
-import { projectKey } from '../_shared/server.ts'
+import { projectKey, reportProblem, reportProblems } from '../_shared/server.ts'
 import { runNotifyWorker, UndeliverableError } from '../_shared/use-cases/notifyWorker.ts'
 import { pushToPerson } from '../_shared/use-cases/pushDevices.ts'
 
@@ -64,7 +64,7 @@ Deno.serve(async (request) => {
           }
         }
       : undefined
-    const { made, sent, failed, problems } = await runNotifyWorker({
+    const { made, sent, failed, problems, gaveUp } = await runNotifyWorker({
       store: createNotifyStore(asServer),
       senders: {
         email: async ({ businessId, membershipId, address, language, payload, attempts }) => {
@@ -80,10 +80,13 @@ Deno.serve(async (request) => {
       },
     })
     for (const problem of problems) console.error(`notify: ${problem}`)
+    // A send that failed is tried again later: only one that used its last try is reported.
+    await reportProblems('notify', [...problems.filter((problem) => !problem.startsWith('message: ')), ...gaveUp.map((send) => `gave up ${send}`)])
     if (made + sent + failed > 0) console.log(`notify: made ${made}, sent ${sent}, failed ${failed}`)
     return Response.json({ made, sent, failed, problems: problems.length })
   } catch (error) {
     console.error(`notify: ${error instanceof Error ? error.message : 'unknown'}`)
+    await reportProblem({ fn: 'notify', what: 'run failed', error })
     return new Response(null, { status: 500 })
   }
 })

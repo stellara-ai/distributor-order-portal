@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js'
 
 import { businessEmailSenders } from '../_shared/adapters/messagingStore.ts'
 import { createStatementDesk } from '../_shared/adapters/statementStore.ts'
-import { projectKey } from '../_shared/server.ts'
+import { projectKey, reportProblem, reportProblems } from '../_shared/server.ts'
 import { runStatementWorker } from '../_shared/use-cases/statements.ts'
 
 Deno.serve(async (request) => {
@@ -21,10 +21,12 @@ Deno.serve(async (request) => {
     const emails = businessEmailSenders(asServer, (name) => Deno.env.get(name))
     const { built, sent, failed, problems } = await runStatementWorker({ desk: createStatementDesk(asServer), emailFor: emails.forBusiness })
     for (const problem of problems) console.error(`statements: ${problem}`)
+    await reportProblems('statements', problems)
     if (built + sent + failed > 0) console.log(`statements: built ${built}, sent ${sent}, failed ${failed}`)
     return Response.json({ built, sent, failed, problems: problems.length })
   } catch (error) {
     console.error(`statements: ${error instanceof Error ? error.message : 'unknown'}`)
+    await reportProblem({ fn: 'statements', what: 'run failed', error })
     return new Response(null, { status: 500 })
   }
 })

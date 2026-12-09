@@ -1,7 +1,19 @@
 /** What every function called by signed-in people does the same way: who is calling, and how it answers. */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
+import { createErrorReport } from './adapters/errorReport.ts'
 import { type Refusal, RefusedError } from './core/orderInput.ts'
+
+/** Tells Sentry what failed, once SENTRY_DSN is set; a staging project unless SENTRY_ENVIRONMENT says otherwise. */
+export const reportProblem = createErrorReport({ dsn: Deno.env.get('SENTRY_DSN'), environment: Deno.env.get('SENTRY_ENVIRONMENT') ?? 'staging' })
+
+/** A worker's problems, each `step: what happened`, reported as one issue per step. */
+export async function reportProblems(fn: string, problems: readonly string[]): Promise<void> {
+  await Promise.all(problems.map((problem) => {
+    const split = problem.indexOf(': ')
+    return reportProblem({ fn, what: split > 0 ? problem.slice(0, split) : 'problem', error: new Error(split > 0 ? problem.slice(split + 2) : problem) })
+  }))
+}
 
 const statuses: Record<Refusal, number> = {
   not_signed_in: 401,
@@ -90,6 +102,7 @@ export function serveUseCases(name: string, actions: Record<string, Action>): vo
         return refuse(error.refusal)
       }
       console.error(`${name}: ${action} failed (${requestId}): ${error instanceof Error ? error.message : 'unknown'}`)
+      await reportProblem({ fn: name, what: `${action} failed`, error, tags: { action, request_id: requestId } })
       return refuse('failed')
     }
   })

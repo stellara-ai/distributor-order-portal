@@ -24,7 +24,14 @@ describe('parseAppEnv', () => {
       environment: 'production',
       supabaseUrl: 'https://abcdefghijklmnop.supabase.co',
       supabasePublishableKey: 'sb_publishable_example',
+      sentryDsn: undefined,
     })
+  })
+
+  it('takes a Sentry DSN when one is given, and refuses one that is not a web address', () => {
+    expect(parseAppEnv({ ...valid, VITE_SENTRY_DSN: 'https://abc@o1.ingest.sentry.io/2' }).sentryDsn).toBe('https://abc@o1.ingest.sentry.io/2')
+    expect(parseAppEnv({ ...valid, VITE_SENTRY_DSN: '' }).sentryDsn).toBeUndefined()
+    expect(problemsOf({ ...valid, VITE_SENTRY_DSN: 'abc' }).map((p) => p.variable)).toEqual(['VITE_SENTRY_DSN'])
   })
 
   it('names the local, staging and production environments from the build mode', () => {

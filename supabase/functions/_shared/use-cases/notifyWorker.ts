@@ -201,6 +201,8 @@ export interface NotifyResult {
   sent: number
   failed: number
   problems: string[]
+  /** Sends that failed their last try, as `channel: error`: each is reported once. */
+  gaveUp: string[]
 }
 
 const variantOf = (event: NotificationEvent, details: Record<string, unknown>): Variant | undefined => {
@@ -316,7 +318,7 @@ export function driversHear(source: EventSource, context: EventContext, now: Dat
 }
 
 export async function runNotifyWorker({ store, senders, now = () => new Date() }: { store: NotifyStore; senders: Senders; now?: () => Date }): Promise<NotifyResult> {
-  const result: NotifyResult = { made: 0, sent: 0, failed: 0, problems: [] }
+  const result: NotifyResult = { made: 0, sent: 0, failed: 0, problems: [], gaveUp: [] }
   const available: Channel[] = ['in_app', ...(Object.keys(senders) as Channel[])]
   const step = async (name: string, work: () => Promise<void>) => {
     try {
@@ -418,6 +420,7 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
             error instanceof UndeliverableError ? { status: 'skipped', error: words } : { status: 'failed', error: words, nextTryAt: new Date(now().getTime() + wait).toISOString() }
           await store.finish(message.id, outcome)
           result.failed += 1
+          if (outcome.status === 'failed' && message.attempts >= MAX_ATTEMPTS) result.gaveUp.push(`${message.channel}: ${words}`)
           throw error
         }
         await store.finish(message.id, { status: 'sent' })

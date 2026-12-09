@@ -1,0 +1,93 @@
+/**
+ * Tells the error tracker (Sentry) that something failed on the server, through its envelope
+ * endpoint: no SDK, so nothing is shared between the requests one function serves, and nothing
+ * loads at a cold start. Text is scrubbed of email addresses and phone numbers before it leaves.
+ * Without a DSN it does nothing. It never throws: a report that cannot be sent is only logged.
+ */
+import { scrubErrorText } from '../core/errorText.ts'
+
+export interface Problem {
+  /** The function, such as `orders` or `notify`. */
+  fn: string
+  /** What failed, in a few fixed words; problems with the same `fn` and `what` are one issue. */
+  what: string
+  error?: unknown
+  tags?: Record<string, string>
+}
+
+export type ReportProblem = (problem: Problem) => Promise<void>
+
+export interface ErrorReportConfig {
+  dsn: string | undefined
+  environment: string
+  send?: typeof fetch
+  now?: () => Date
+  newId?: () => string
+}
+
+interface Dsn {
+  raw: string
+  endpoint: string
+  key: string
+}
+
+export function parseDsn(dsn: string): Dsn | undefined {
+  try {
+    const url = new URL(dsn)
+    const project = url.pathname.replace(/^\/+|\/+$/g, '')
+    if (!url.username || !/^\d+$/.test(project)) return undefined
+    return { raw: dsn, endpoint: `${url.protocol}//${url.host}/api/${project}/envelope/`, key: url.username }
+  } catch {
+    return undefined
+  }
+}
+
+function describe(error: unknown): { type: string; value: string; stack?: string } {
+  if (error instanceof Error) return { type: error.name || 'Error', value: error.message, ...(error.stack ? { stack: error.stack } : {}) }
+  return { type: 'Error', value: typeof error === 'string' ? error : 'unknown' }
+}
+
+/** The envelope for one problem: its header, the item's header and the event, one per line. */
+export function envelopeOf(problem: Problem, dsn: Dsn, environment: string, at: Date, eventId: string): string {
+  const { type, value, stack } = problem.error === undefined ? { type: 'Problem', value: problem.what } : describe(problem.error)
+  const event = {
+    event_id: eventId,
+    timestamp: at.getTime() / 1000,
+    platform: 'javascript',
+    level: 'error',
+    logger: problem.fn,
+    environment,
+    tags: { side: 'server', function: problem.fn, ...problem.tags },
+    fingerprint: [problem.fn, problem.what],
+    message: { formatted: scrubErrorText(`${problem.fn}: ${problem.what}`) },
+    exception: { values: [{ type, value: scrubErrorText(value) }] },
+    ...(stack ? { extra: { stack: scrubErrorText(stack) } } : {}),
+  }
+  return [
+    JSON.stringify({ event_id: eventId, dsn: dsn.raw, sent_at: at.toISOString() }),
+    JSON.stringify({ type: 'event' }),
+    JSON.stringify(event),
+  ].join('\n')
+}
+
+export function createErrorReport(config: ErrorReportConfig): ReportProblem {
+  const dsn = config.dsn ? parseDsn(config.dsn) : undefined
+  if (config.dsn && !dsn) console.error('errorReport: SENTRY_DSN is not a DSN; problems are only logged')
+  if (!dsn) return async () => {}
+  const send = config.send ?? fetch
+  const now = config.now ?? (() => new Date())
+  const newId = config.newId ?? (() => crypto.randomUUID().replaceAll('-', ''))
+  return async (problem) => {
+    try {
+      const response = await send(dsn.endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-sentry-envelope', 'X-Sentry-Auth': `Sentry sentry_version=7, sentry_client=order-portal/1, sentry_key=${dsn.key}` },
+        body: envelopeOf(problem, dsn, config.environment, now(), newId()),
+        signal: AbortSignal.timeout(3000),
+      })
+      if (!response.ok) console.error(`errorReport: the tracker answered ${response.status}`)
+    } catch (error) {
+      console.error(`errorReport: not sent: ${error instanceof Error ? error.message : 'unknown'}`)
+    }
+  }
+}

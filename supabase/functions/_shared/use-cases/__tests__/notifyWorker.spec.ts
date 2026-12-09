@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { channelSwitchesOf } from '../../core/settings.ts'
+import { MAX_ATTEMPTS } from '../../core/notifications.ts'
 import { type AccountContext, type AskedCandidate, type AskedContext, type Claimed, type EventContext, type Finish, type NotifyStore, type Outgoing, runNotifyWorker, UndeliverableError } from '../notifyWorker.ts'
 
 const now = new Date('2026-11-28T15:00:00Z')
@@ -59,7 +60,7 @@ beforeEach(() => {
 
 describe('the notification worker', () => {
   it('does nothing when nothing waits', async () => {
-    expect(await run()).toEqual({ made: 0, sent: 0, failed: 0, problems: [] })
+    expect(await run()).toEqual({ made: 0, sent: 0, failed: 0, problems: [], gaveUp: [] })
   })
 
   it('turns a confirmation into the chef’s notifications, in Spanish, linked to the order, once per channel', async () => {
@@ -227,6 +228,15 @@ describe('the notification worker', () => {
     expect(result.problems).toEqual(['message: The email provider did not accept the email (status 502).'])
     expect(finished[0]).toEqual(['bad', { status: 'failed', error: 'The email provider did not accept the email (status 502).', nextTryAt: '2026-11-28T15:05:00.000Z' }])
     expect(finished[1]).toEqual(['good', { status: 'sent' }])
+  })
+
+  it('names a send that failed its last try, so the error tracker hears of it once', async () => {
+    const message = (id: string, attempts: number): Claimed => ({ id, businessId: 'b', channel: 'whatsapp', address: '+13055550100', membershipId: null, language: 'en', payload: { title: 't', body: 'b', reference: '1' }, attempts })
+    store.claim = async () => [message('early', 2), message('last', MAX_ATTEMPTS)]
+    email.mockRejectedValue(new Error('unused'))
+    const result = await runNotifyWorker({ store, senders: { whatsapp: async () => { throw new Error('Votel answered 500') } }, now: () => now })
+    expect(result.failed).toBe(2)
+    expect(result.gaveUp).toEqual(['whatsapp: Votel answered 500'])
   })
 
   it('skips a send that can never work', async () => {

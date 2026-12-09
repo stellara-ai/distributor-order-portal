@@ -15,7 +15,7 @@ import { neutralTones } from '../_shared/core/neutrals.ts'
 import { appBrand, withAppBrand } from '../_shared/core/appBrand.ts'
 import { textChoices } from '../_shared/core/contrast.ts'
 import { appShortName } from '../_shared/core/installName.ts'
-import { projectKey } from '../_shared/server.ts'
+import { projectKey, reportProblem } from '../_shared/server.ts'
 
 const HOST = /^[a-z0-9.-]{3,253}(:\d{2,5})?$/
 const HEX = /^#[0-9a-f]{6}$/i
@@ -95,6 +95,7 @@ Deno.serve(async (request) => {
     return new Response(JSON.stringify(manifest), { headers })
   } catch (error) {
     console.error(`manifest: ${error instanceof Error ? error.message : 'unknown'}`)
+    await reportProblem({ fn: 'manifest', what: 'manifest failed', error })
     return new Response(null, { status: 500, headers })
   }
 })

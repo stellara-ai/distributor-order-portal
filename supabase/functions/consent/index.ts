@@ -7,7 +7,7 @@ import { createClient } from '@supabase/supabase-js'
 
 import { createPublicConsentStore } from '../_shared/adapters/smsConsentStore.ts'
 import { RefusedError } from '../_shared/core/orderInput.ts'
-import { projectKey } from '../_shared/server.ts'
+import { projectKey, reportProblem } from '../_shared/server.ts'
 import { optIn } from '../_shared/use-cases/smsConsent.ts'
 
 const headers = {
@@ -33,6 +33,7 @@ Deno.serve(async (request) => {
       return Response.json({ error: { code: error.refusal } }, { status: statuses[error.refusal], headers })
     }
     console.error(`consent: optIn failed: ${error instanceof Error ? error.message : 'unknown'}`)
+    await reportProblem({ fn: 'consent', what: 'optIn failed', error })
     return Response.json({ error: { code: 'failed' } }, { status: 500, headers })
   }
 })

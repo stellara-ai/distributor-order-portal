@@ -7,7 +7,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 import { createPhotoWorker } from '../_shared/adapters/photoStore.ts'
-import { projectKey } from '../_shared/server.ts'
+import { projectKey, reportProblem } from '../_shared/server.ts'
 import { receiveGeneratedPhoto, sweepPhotoRequests } from '../_shared/use-cases/productPhotos.ts'
 
 Deno.serve(async (request) => {
@@ -36,6 +36,7 @@ Deno.serve(async (request) => {
     return Response.json({ received: true })
   } catch (error) {
     console.error(`photos: ${error instanceof Error ? error.message : 'unknown'}`)
+    await reportProblem({ fn: 'photos', what: 'photo failed', error })
     return new Response(null, { status: 500 })
   }
 })

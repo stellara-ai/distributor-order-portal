@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@pdfme/pdf-lib": "6.2.8",
+    "@sentry/vue": "11.24.0",
     "@supabase/supabase-js": "^2.119.2",
     "@tanstack/vue-query": "^5.108.2",
     "@zip.js/zip.js": "2.25.1",

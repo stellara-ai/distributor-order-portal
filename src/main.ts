@@ -8,6 +8,7 @@ import { createApp } from 'vue'
 import App from './App.vue'
 import { brandBeforeFirstFrame } from './app/brandAtStart'
 import { parseAppEnv } from './app/env'
+import { trackErrors } from './app/errorTracking'
 import { linkInstallDetails } from './app/installDetails'
 import { routeLaunches } from './app/launches'
 import { i18n } from './shared/i18n'
@@ -43,6 +44,8 @@ const queryClient = new QueryClient({
 markScrolling(document)
 
 const app = createApp(App).use(createPinia()).use(i18n)
+// Uncaught errors go to Sentry, scrubbed, in a staging or production build given a DSN.
+trackErrors(app, env, demo)
 if (!demo) {
   const session = createSupabaseSession()
   app.provide(sessionSourceKey, session)
