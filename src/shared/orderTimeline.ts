@@ -52,6 +52,8 @@ export type ChangeDetail =
   | { kind: 'note' }
   | { kind: 'reason'; text: string }
   | { kind: 'price'; item: ChangedItem; from: number | null; to: number | null }
+  /** Sent on its own by a favorite. */
+  | { kind: 'scheduled'; favorite: string; setBy: string }
 
 /** The event of the order each step of the timeline belongs to, as Notifications and events names it. */
 export const eventOfAction: Record<TimelineAction, OrderEvent> = {
@@ -256,6 +258,14 @@ function recordEntries(order: PastOrder, records: readonly HistoryRecord[]): Tim
  * delivered; without them asked for, as much as the order itself tells.
  */
 export function orderTimeline(order: PastOrder, records?: readonly HistoryRecord[]): TimelineEntry[] {
+  const entries = stepsOf(order, records)
+  // An order a favorite sent on its own says so on its first step, with who set it.
+  const first = order.scheduled && entries.find((entry) => entry.action === 'ordered')
+  if (first && order.scheduled) first.details = [{ kind: 'scheduled', ...order.scheduled }, ...(first.details ?? [])]
+  return entries
+}
+
+function stepsOf(order: PastOrder, records?: readonly HistoryRecord[]): TimelineEntry[] {
   if (records && records.length === 0) return summaryTimeline(order).filter(({ action }) => MILESTONES.has(action))
   // Records keep each step's order from 2026-11-26; an order sent before then tells its own story, and its
   // records add what the order cannot say: when it was canceled, and an invoice taken back.

@@ -2,6 +2,7 @@ import type { DeliveryTimeChoice, DeliveryTimeSetting } from '@core/delivery'
 import type { Cents, Thousandths } from '@core/money'
 import type { IsoDate, Weekday } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
+import type { SendReason, SendStatus } from '@core/scheduledSends'
 
 import type { BusinessBrand } from '@/shared/brand'
 import type { CustomerFeatures, ProductLook } from '@core/customerFeatures'
@@ -106,4 +107,24 @@ export interface OrderInHand {
   removed?: string
   /** A new order with products can be kept as a favorite; `saved` once these very quantities were. */
   favorite?: 'can' | 'saved'
+}
+
+/** One day a favorite was set to send on its own: told, held and asking, sent, or not sent and why. */
+export interface SendRecord {
+  id: string
+  favoriteId: string | null
+  favoriteName: string
+  day: string
+  deliveryDate: string | null
+  status: SendStatus
+  reason: SendReason | null
+  /** The order it made. */
+  reference: string | null
+  /** The order already there for that day, when that is why it held. */
+  existing: string | null
+  setBy: string
+  /** Who was told or asked, and how. */
+  asked: { name: string; channels: string[] }[]
+  answeredBy: string | null
+  answeredAt: string | null
 }

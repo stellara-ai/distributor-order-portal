@@ -6,7 +6,10 @@ import { useI18n } from 'vue-i18n'
 
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
+import ToggleSwitch from '@/shared/ToggleSwitch.vue'
+import type { SendRecord } from '../../model'
 import DayChips from './DayChips.vue'
+import SendRecords from './SendRecords.vue'
 import { sayTime } from './scheduleWords'
 
 export interface FavoriteShown {
@@ -19,6 +22,10 @@ export interface FavoriteShown {
   lines: { id: string; name: string; amount: string }[]
   /** How many it holds that the business no longer lists. */
   missing: number
+  /** Whether it sends on its own, and who set it; none where the business does not allow it or it has no days. */
+  autoSend?: { on: boolean; by?: string }
+  /** Its days set to send on its own, the newest first. */
+  sends: SendRecord[]
 }
 
 /**
@@ -37,7 +44,7 @@ const props = defineProps<{
   /** The ordering cutoff ("HH:MM"), or none. */
   cutoff: string | null
 }>()
-const emit = defineEmits<{ use: []; skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }] }>()
+const emit = defineEmits<{ use: []; skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }]; autoSend: [on: boolean] }>()
 
 const { t, locale } = useI18n()
 const ids = useId()
@@ -86,6 +93,17 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         </button>
       </div>
 
+      <div v-if="favorite.autoSend" class="-mx-1 rounded-lg border border-line">
+        <ToggleSwitch
+          data-vaul-no-drag
+          :label="t('favorites.auto.label')"
+          :hint="favorite.autoSend.on && favorite.autoSend.by ? `${t('favorites.auto.hint')} ${t('favorites.auto.setBy', { name: favorite.autoSend.by })}` : t('favorites.auto.hint')"
+          :on="favorite.autoSend.on"
+          :disabled="saving"
+          @flip="emit('autoSend', !favorite.autoSend.on)"
+        />
+      </div>
+
       <section :aria-labelledby="`${ids}-products`">
         <h3 :id="`${ids}-products`" class="quiet-label font-semibold">{{ t('favorites.products', favorite.lines.length) }}</h3>
         <ul class="mt-1 divide-y divide-line">
@@ -96,6 +114,8 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         </ul>
         <p v-if="favorite.missing > 0" class="mt-1 text-sm text-muted">{{ t('favorites.missing', favorite.missing) }}</p>
       </section>
+
+      <SendRecords v-if="favorite.autoSend || favorite.sends.length > 0" :sends="favorite.sends" :heading-id="`${ids}-sends`" />
 
       <section class="flex flex-col gap-3 border-t border-line pt-4">
         <label class="flex flex-col gap-1">

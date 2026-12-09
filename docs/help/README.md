@@ -38,6 +38,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Notifications and events | [notifications-and-events.md](notifications-and-events.md) | `readEventSettings`, `saveEventSettings`, `saveTellEveryone` (function `settings`); `myEvents`, `setMyEvent`, `setMyOthersOrders` (function `notifications`) |
 | Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
 | Choose what customers can use | [customer-features.md](customer-features.md) | `changeSettings`, `saveClientFeatures` (function `settings`) |
+| Let a favorite send on its own | [favorites-send-on-their-own.md](favorites-send-on-their-own.md) | `setFavoriteAutoSend`, `answerScheduledSend` (function `orders`) |
 | Keep the products | [products.md](products.md) | `listProducts`, `saveProduct`, `importProducts` (function `settings`) |
 
 ## Coverage of the whole app
@@ -57,6 +58,8 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `skipFavorite` | orders | waiting: favorites.md |
 | `setReminder` | orders | waiting: favorites.md |
 | `setProductLook` | orders | [customer-features.md](customer-features.md) |
+| `setFavoriteAutoSend` | orders | [favorites-send-on-their-own.md](favorites-send-on-their-own.md) |
+| `answerScheduledSend` | orders | [favorites-send-on-their-own.md](favorites-send-on-their-own.md) |
 | `confirmOrder` | orders | waiting: confirm-an-order.md |
 | `undoConfirm` | orders | waiting: confirm-an-order.md |
 | `editLine` | orders | waiting: change-order-lines.md |

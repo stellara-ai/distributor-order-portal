@@ -17,6 +17,7 @@ export function useFeatureWords() {
     favorites: () => t('businessSettings.customerFeatures.favoritesHint'),
     reminders: () => t('businessSettings.customerFeatures.remindersHint'),
     schedules: () => t('businessSettings.customerFeatures.schedulesHint'),
+    autoSend: () => t('businessSettings.customerFeatures.autoSendHint'),
     pictureView: () => t('businessSettings.customerFeatures.pictureViewHint'),
     suggestFavorites: () => t('businessSettings.customerFeatures.suggestFavoritesHint'),
   }

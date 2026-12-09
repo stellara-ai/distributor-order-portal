@@ -95,6 +95,8 @@ export interface PastOrder {
   correcting?: InvoiceCorrection
   /** Its invoice was voided at some point: the office's lists say so, for good. */
   invoiceVoided?: boolean
+  /** Sent on its own by a favorite, at the time someone set; who set it is who placed it. */
+  scheduled?: { favorite: string; setBy: string }
 }
 
 /** How an issued invoice is corrected: voided now and replaced at reissue, or revised under its number at reissue. */

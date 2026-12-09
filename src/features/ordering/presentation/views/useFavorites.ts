@@ -1,6 +1,10 @@
-import { learnedPattern, readyFavorites, repeatedOrder } from '@core/favorites'
+import { clockAt, learnedPattern, readyFavorites, repeatedOrder } from '@core/favorites'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+
+import { useFormat } from '@/shared/format'
+import type { AppLocale } from '@/shared/i18n'
+import type { FavoriteShown } from '../components/FavoriteSheet.vue'
 
 import { useFavoritesQuery, useFavoritesWrite } from '../../data/favoriteQueries'
 import type { KeptFavorite } from '../../data/favorites'
@@ -21,6 +25,7 @@ export function useFavorites(order: Order) {
   const query = useFavoritesQuery(order.locationId)
   const history = useHistoryQuery(order.locationId)
   const write = useFavoritesWrite()
+  const format = useFormat()
 
   const now = ref(new Date())
   let timer: ReturnType<typeof setInterval> | undefined
@@ -31,7 +36,19 @@ export function useFavorites(order: Order) {
   const timeZone = computed(() => query.data.value?.timeZone)
   const sentAts = computed(() => (history.data.value ?? []).filter((past) => past.status !== 'canceled').map((past) => past.sentAt))
   const features = order.features
-  const ready = computed(() => (timeZone.value && features.value.schedules ? readyFavorites(favorites.value, query.data.value?.skips ?? [], sentAts.value, timeZone.value, now.value) : []))
+  /** One that sends on its own, where that is allowed, is never "ready to send": it goes by itself. */
+  const sendsItself = (favorite: KeptFavorite) => favorite.autoSend !== undefined && features.value.autoSend
+  const ready = computed(() =>
+    timeZone.value && features.value.schedules ? readyFavorites(favorites.value.filter((favorite) => !sendsItself(favorite)), query.data.value?.skips ?? [], sentAts.value, timeZone.value, now.value) : [],
+  )
+  const sends = computed(() => query.data.value?.sends ?? [])
+  /** Today's send that waits on someone: one held and asking first, then one about to go. */
+  const openSend = computed(() => {
+    if (!order.may.value.place || !timeZone.value) return undefined
+    const today = clockAt(timeZone.value, now.value).day
+    const open = sends.value.filter((send) => send.status === 'held' || (send.status === 'heads_up' && send.day === today))
+    return open.find((send) => send.status === 'held') ?? open[0]
+  })
   const reminder = computed(() => query.data.value?.reminder ?? null)
   /** What a reminder would suit, offered while the person has none. */
   const pattern = computed(() => (timeZone.value && query.data.value && !reminder.value && features.value.reminders ? learnedPattern(sentAts.value, timeZone.value, now.value) : undefined))
@@ -86,5 +103,20 @@ export function useFavorites(order: Order) {
   const quantitiesOf = (favorite: KeptFavorite): Record<string, number> =>
     Object.fromEntries(favorite.lines.filter((line) => order.productsById.value.has(line.productId)).map((line) => [line.productId, line.quantity]))
 
-  return { query, write, favorites, ready, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }
+  /** One favorite as its sheet shows it: its products still listed, in the reader's words, its switch and its sends. */
+  function shown(id: string | undefined, readyIds: ReadonlySet<string>): FavoriteShown | undefined {
+    const favorite = favorites.value.find((kept) => kept.id === id)
+    if (!favorite) return undefined
+    const language = locale.value as AppLocale
+    const lines = favorite.lines.flatMap((line) => {
+      const product = order.productsById.value.get(line.productId)
+      return product ? [{ id: line.productId, name: product.name[language], amount: `${format.quantity(line.quantity)} ${product.unit[language]}` }] : []
+    })
+    // The switch shows once the favorite has days, where the business allows sending on its own.
+    const autoSend = features.value.autoSend && features.value.schedules && favorite.days.length > 0 ? { on: favorite.autoSend !== undefined, ...(favorite.autoSend ? { by: favorite.autoSend.by } : {}) } : undefined
+    const kept = sends.value.filter((send) => send.favoriteId === favorite.id)
+    return { id: favorite.id, name: favorite.name, ready: readyIds.has(favorite.id), days: favorite.days, at: favorite.at, lines, missing: favorite.lines.length - lines.length, sends: kept, ...(autoSend ? { autoSend } : {}) }
+  }
+
+  return { query, write, shown, favorites, ready, sends, openSend, sendsItself, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }
 }

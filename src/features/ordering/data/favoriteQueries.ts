@@ -1,4 +1,5 @@
 import type { Reminder } from '@core/favorites'
+import type { SendAnswer } from '@core/scheduledSends'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
@@ -25,6 +26,8 @@ export type FavoritesWrite =
   | { kind: 'remove'; id: string; locationId: string }
   | { kind: 'skip'; id: string; locationId: string }
   | { kind: 'reminder'; reminder: Reminder }
+  | { kind: 'autoSend'; id: string; on: boolean; locationId: string }
+  | { kind: 'answer'; id: string; answer: SendAnswer; locationId: string }
 
 const locationOf = (write: FavoritesWrite): string =>
   write.kind === 'save' ? write.favorite.locationId : write.kind === 'set' ? write.change.locationId : write.kind === 'reminder' ? write.reminder.locationId : write.locationId
@@ -38,8 +41,14 @@ export function useFavoritesWrite() {
       if (write.kind === 'set') return source.setFavorite(write.change)
       if (write.kind === 'remove') return source.removeFavorite(write.id)
       if (write.kind === 'skip') return source.skipFavorite(write.id, write.locationId)
+      if (write.kind === 'autoSend') return source.setAutoSend(write.id, write.on)
+      if (write.kind === 'answer') return source.answerSend(write.id, write.answer)
       return source.setReminder(write.reminder)
     },
-    onSettled: (_result, _error, write) => queryClient.invalidateQueries({ queryKey: [root, source.key, 'favorites', locationOf(write)] }),
+    onSettled: async (_result, _error, write) => {
+      await queryClient.invalidateQueries({ queryKey: [root, source.key, 'favorites', locationOf(write)] })
+      // "Send it" made an order: the location's orders are read again.
+      if (write.kind === 'answer') await queryClient.invalidateQueries({ queryKey: [root, source.key] })
+    },
   })
 }

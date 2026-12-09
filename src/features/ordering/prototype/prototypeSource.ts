@@ -32,6 +32,9 @@ export interface PrototypeOptions {
 }
 
 /** The chef's screens on invented data, through the order book the office prototype shares. */
+/** The demo business lets favorites send on their own (off by default), so the demo shows it. */
+const demoFeatures = featuresInForce({ autoSend: true })
+
 export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOptions): OrderingSource {
   const today = todayInMiami()
   const book = createOrderBook(datasetId, today)
@@ -80,7 +83,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
   return {
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
     getSession: () =>
-      call(() => ({ brand: prototypeBrand(), person: dataset.chef, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, deliveryTimes: book.deliveryTimes(), today, cutoff: '18:00', features: featuresInForce({}), productLook })),
+      call(() => ({ brand: prototypeBrand(), person: dataset.chef, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, deliveryTimes: book.deliveryTimes(), today, cutoff: '18:00', features: demoFeatures, productLook })),
     setProductLook: (look) =>
       call(() => {
         productLook = look

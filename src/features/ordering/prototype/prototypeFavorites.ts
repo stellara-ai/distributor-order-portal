@@ -1,6 +1,6 @@
 import { clockAt, type Reminder, type Skip } from '@core/favorites'
 
-import type { FavoritesSource, KeptFavorite } from '../data/favorites'
+import type { FavoritesSource, KeptFavorite, SendRecord } from '../data/favorites'
 
 const ZONE = 'America/New_York'
 
@@ -15,6 +15,7 @@ export function createPrototypeFavorites(
   const favorites = new Map<string, KeptFavorite[]>()
   const skips: Skip[] = []
   const reminders = new Map<string, Reminder>()
+  const sends: (SendRecord & { locationId: string })[] = []
 
   const at = (locationId: string): KeptFavorite[] => {
     let kept = favorites.get(locationId)
@@ -28,7 +29,14 @@ export function createPrototypeFavorites(
   const find = (id: string) => [...favorites.values()].flat().find((favorite) => favorite.id === id)
 
   return {
-    getFavorites: (locationId) => call(() => ({ favorites: at(locationId), skips: skips.filter((skip) => find(skip.favoriteId)?.locationId === locationId), reminder: reminders.get(locationId) ?? null, timeZone: ZONE })),
+    getFavorites: (locationId) =>
+      call(() => ({
+        favorites: at(locationId),
+        skips: skips.filter((skip) => find(skip.favoriteId)?.locationId === locationId),
+        reminder: reminders.get(locationId) ?? null,
+        timeZone: ZONE,
+        sends: sends.filter((send) => send.locationId === locationId),
+      })),
     saveFavorite: ({ id, locationId, name, lines, fromOrder }) =>
       call(() => {
         const kept = at(locationId)
@@ -44,6 +52,30 @@ export function createPrototypeFavorites(
         for (const [location, kept] of favorites) favorites.set(location, kept.filter((favorite) => favorite.id !== id))
       }),
     skipFavorite: (id) => call(() => void skips.push({ favoriteId: id, day: clockAt(ZONE, new Date()).day })),
+    // On, the demo holds today's send at once, as if the location had already ordered, so the question shows.
+    setAutoSend: (id, on) =>
+      call(() => {
+        const favorite = find(id)
+        if (!favorite) return
+        if (!on) {
+          delete favorite.autoSend
+          for (const send of sends) if (send.favoriteId === id && (send.status === 'held' || send.status === 'heads_up')) Object.assign(send, { status: 'not_sent', reason: 'turned_off', answeredBy: 'Ana', answeredAt: new Date().toISOString() })
+          return
+        }
+        favorite.autoSend = { by: 'Ana' }
+        const { day } = clockAt(ZONE, new Date())
+        if (sends.some((send) => send.favoriteId === id && send.day === day)) return
+        sends.unshift({ id: `send-${id}-${day}`, locationId: favorite.locationId, favoriteId: id, favoriteName: favorite.name, day, deliveryDate: day, status: 'held', reason: 'already_ordered', reference: null, existing: '1043', setBy: 'Ana', asked: [{ name: 'Ana', channels: ['in_app', 'email'] }], answeredBy: null, answeredAt: null })
+      }),
+    answerSend: (id, answer) =>
+      call(() => {
+        const send = sends.find((kept) => kept.id === id)
+        if (!send) return
+        const by = { answeredBy: 'Ana', answeredAt: new Date().toISOString() }
+        if (answer === 'send') Object.assign(send, { status: 'sent', reason: null, reference: '1099', ...by })
+        else Object.assign(send, { status: 'not_sent', reason: answer === 'dont_send' ? 'answered_no' : 'stopped', ...by })
+        if (answer === 'stop_schedule' && send.favoriteId) delete find(send.favoriteId)?.autoSend
+      }),
     setReminder: (reminder) =>
       call(() => {
         if (reminder.days.length === 0) reminders.delete(reminder.locationId)

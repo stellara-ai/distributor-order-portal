@@ -8,7 +8,7 @@ import { lineProblemKinds, outcomes } from './signing.ts'
 
 /** The columns an order is read from, with its lines. Row-level security decides which orders. */
 export const orderColumns =
-  'reference, location_id, status, placed_by_name, placed_by_email, placed_by_phone, sent_at, delivery_date, moved_from, moved_at, delivery_time, note, revision, chef_change, cancel_request, cancel_reason, correcting, invoice_voided, confirmed_at, undo_until, delivered_at, ' +
+  'reference, location_id, status, placed_by_name, placed_by_email, placed_by_phone, sent_at, delivery_date, moved_from, moved_at, delivery_time, note, revision, chef_change, cancel_request, cancel_reason, correcting, invoice_voided, confirmed_at, undo_until, delivered_at, scheduled_sends (favorite_name, set_by_name), ' +
   'order_items (id, position, product_id, name_en, name_es, unit_en, unit_es, quantity, unit_price_cents, original_quantity, removal_reason, changed_at, added_at, substitutes)'
 
 /** What was signed, for the screens that show it. */
@@ -98,6 +98,8 @@ export const orderRow = z.object({
   confirmed_at: z.string().nullable(),
   undo_until: z.string().nullable(),
   delivered_at: z.string().nullable(),
+  // Readable by the location's people and the office; anyone else sees none.
+  scheduled_sends: z.object({ favorite_name: z.string(), set_by_name: z.string() }).nullable().optional().catch(null),
   order_items: z.array(itemRow),
   invoices: z.array(z.object({ number: z.string(), status: z.string(), imported: z.boolean(), pdf_path: z.string().nullable() })).optional(),
   deliveries: z
@@ -209,6 +211,7 @@ export function orderFrom(row: z.infer<typeof orderRow>): PastOrder {
     ...(row.confirmed_at ? { confirmedAt: row.confirmed_at } : {}),
     ...(row.confirmed_at && row.undo_until ? { undoUntil: row.undo_until } : {}),
     ...(row.delivered_at ? { deliveredAt: row.delivered_at } : {}),
+    ...(row.scheduled_sends ? { scheduled: { favorite: row.scheduled_sends.favorite_name, setBy: row.scheduled_sends.set_by_name } } : {}),
     lines,
     requests,
     note: row.note,

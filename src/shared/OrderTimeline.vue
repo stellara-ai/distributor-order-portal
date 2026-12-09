@@ -151,6 +151,7 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
     return t('order.timeline.time', { from: detail.from ? shortText(detail.from) : any, to: detail.to ? shortText(detail.to) : any })
   }
   if (detail.kind === 'reason') return t('order.timeline.reason', { reason: detail.text })
+  if (detail.kind === 'scheduled') return t('order.timeline.scheduled', { favorite: detail.favorite, by: detail.setBy })
   if (detail.kind === 'price') {
     const price = (cents: number | null) => (cents === null ? '—' : format.money(cents))
     return `${nameOf(detail.item)} ${price(detail.from)} → ${price(detail.to)}`

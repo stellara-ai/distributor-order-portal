@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { CustomerFeature } from '@core/customerFeatures'
+import { type CustomerFeature, featureDefaults } from '@core/customerFeatures'
 import type { SettingKey } from '@core/settings'
 import type { SettingEdit } from '../../../model/settings'
 import SettingSwitchRow from './SettingSwitchRow.vue'
@@ -10,16 +10,21 @@ import { useFeatureWords } from './featureWords'
 
 /**
  * Business → Orders, what customers can use beyond placing an order (owner, 2026-12-09): each with a
- * line saying what the customer sees. Days on a favorite show only while favorites are on. Sending on
- * its own joins here when it is built.
+ * line saying what the customer sees. Days on a favorite show only while favorites are on; sending on
+ * its own only while days are on. Each not yet set is its default (sending on its own is off).
  */
 const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
 const { t } = useI18n()
 const words = useFeatureWords()
 
-const on = (feature: CustomerFeature) => props.get(`customers.${feature}` as SettingKey) !== false
-const shown = computed<CustomerFeature[]>(() => ['favorites', 'reminders', ...(on('favorites') ? (['schedules', 'suggestFavorites'] as const) : []), 'pictureView'])
+const on = (feature: CustomerFeature) => (props.get(`customers.${feature}` as SettingKey) as boolean | undefined) ?? featureDefaults[feature]
+const shown = computed<CustomerFeature[]>(() => [
+  'favorites',
+  'reminders',
+  ...(on('favorites') ? (['schedules', ...(on('schedules') ? (['autoSend'] as const) : []), 'suggestFavorites'] as const) : []),
+  'pictureView',
+])
 const photosOff = computed(() => props.get('brand.productPhotos') === false)
 const hint = (feature: CustomerFeature) => (feature === 'pictureView' && photosOff.value ? `${words.hint(feature)} ${t('businessSettings.customerFeatures.pictureViewNeedsPhotos')}` : words.hint(feature))
 </script>

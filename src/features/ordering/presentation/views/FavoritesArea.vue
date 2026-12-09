@@ -1,23 +1,24 @@
 <script setup lang="ts">
 import { DEFAULT_TIME, favoriteTimes, type Reminder } from '@core/favorites'
 import type { Weekday } from '@core/ordering'
-import { computed, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 
 import type { AppLocale } from '@/shared/i18n'
-import { useFormat } from '@/shared/format'
 import { usePreferencesStore } from '@/shared/preferences'
-import FavoriteSheet, { type FavoriteShown } from '../components/FavoriteSheet.vue'
+import FavoriteSheet from '../components/FavoriteSheet.vue'
 import FavoriteOffer from '../components/FavoriteOffer.vue'
 import FavoritesRow from '../components/FavoritesRow.vue'
 import ReadyBanner from '../components/ReadyBanner.vue'
 import ReminderOffer from '../components/ReminderOffer.vue'
 import ReminderSheet from '../components/ReminderSheet.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
+import SendBanner from '../components/SendBanner.vue'
 import { sayDays, sayTime } from '../components/scheduleWords'
 import { useSendState } from './sendState'
 import { useFavorites } from './useFavorites'
+import { useNoticeLink, useSendPrompt } from './useSendPrompt'
 import { useOrder } from './useOrder'
 
 /**
@@ -27,8 +28,6 @@ import { useOrder } from './useOrder'
  * into the cart, asking first if the cart has products, then to the review to check and send.
  */
 const { locale } = useI18n()
-const format = useFormat()
-const route = useRoute()
 const router = useRouter()
 const preferences = usePreferencesStore()
 const order = useOrder()
@@ -53,33 +52,26 @@ const features = order.features
 const shownItems = computed(() => (features.value.favorites ? items.value : []))
 const reminderWords = computed(() => (favorites.reminder.value ? say(favorites.reminder.value.days, favorites.reminder.value.at) : null))
 const showRow = computed(() => order.may.value.place && (shownItems.value.length > 0 || (features.value.reminders && favorites.reminder.value !== null)))
-const firstReady = computed(() => (order.may.value.place && !order.change.value && features.value.schedules ? favorites.ready.value[0] : undefined))
+const { sendPrompt, answering, answerFailed, answer } = useSendPrompt(order, favorites)
+const firstReady = computed(() => (!sendPrompt.value && order.may.value.place && !order.change.value && features.value.schedules ? favorites.ready.value[0] : undefined))
 /** An order sent again and again, offered as a favorite until kept or declined here. */
 const suggestion = computed(() => {
   const found = favorites.suggestion.value
   const id = order.locationId.value
-  if (firstReady.value || !found || !id || preferences.favoriteOfferClosed.includes(`${id}:${found.key}`)) return undefined
+  if (sendPrompt.value || firstReady.value || !found || !id || preferences.favoriteOfferClosed.includes(`${id}:${found.key}`)) return undefined
   const names = found.lines.flatMap((line) => order.productsById.value.get(line.productId)?.name[locale.value as AppLocale] ?? [])
   return { times: found.times, key: `${id}:${found.key}`, names: names.slice(0, 3), more: Math.max(0, names.length - 3) }
 })
 const closeSuggestion = (key: string) => (preferences.favoriteOfferClosed = [...preferences.favoriteOfferClosed.slice(-49), key])
 const offer = computed(() => {
-  if (firstReady.value || suggestion.value) return undefined
+  if (sendPrompt.value || firstReady.value || suggestion.value) return undefined
   const pattern = favorites.pattern.value
   const locationId = order.locationId.value
   if (!pattern || !locationId || !order.may.value.place || preferences.reminderOfferClosed.includes(locationId)) return undefined
   return { ...pattern, days: sayDays(pattern.days, locale.value), at: sayTime(pattern.at, locale.value), raw: pattern }
 })
 
-const opened = computed((): FavoriteShown | undefined => {
-  const favorite = favorites.favorites.value.find((kept) => kept.id === openId.value)
-  if (!favorite) return undefined
-  const lines = favorite.lines.flatMap((line) => {
-    const product = order.productsById.value.get(line.productId)
-    return product ? [{ id: line.productId, name: product.name[locale.value as AppLocale], amount: `${format.quantity(line.quantity)} ${product.unit[locale.value as AppLocale]}` }] : []
-  })
-  return { id: favorite.id, name: favorite.name, ready: readyIds.value.has(favorite.id), days: favorite.days, at: favorite.at, lines, missing: favorite.lines.length - lines.length }
-})
+const opened = computed(() => favorites.shown(openId.value, readyIds.value))
 
 function open(id: string) {
   openId.value = id
@@ -87,16 +79,7 @@ function open(id: string) {
   favoriteSheet.value?.open()
 }
 
-// A notice's link opens its favorite: /order?favorite=…
-watch(
-  () => [route.query.favorite, favorites.favorites.value.length] as const,
-  ([id]) => {
-    if (typeof id !== 'string' || !favorites.favorites.value.some((favorite) => favorite.id === id)) return
-    open(id)
-    router.replace({ query: { ...route.query, favorite: undefined } })
-  },
-  { immediate: true },
-)
+useNoticeLink(favorites, open)
 
 /** Into the cart, then to the review. */
 function apply() {
@@ -135,6 +118,7 @@ function skipReady() {
   openId.value = firstReady.value.id
   skip()
 }
+const setAutoSend = (on: boolean) => openId.value && run(() => favorites.write.mutateAsync({ kind: 'autoSend', id: openId.value as string, on, locationId: locationId() }))
 const skip = () => openId.value && run(() => favorites.write.mutateAsync({ kind: 'skip', id: openId.value as string, locationId: locationId() }), () => favoriteSheet.value?.close())
 const remove = () => openId.value && run(() => favorites.write.mutateAsync({ kind: 'remove', id: openId.value as string, locationId: locationId() }), () => favoriteSheet.value?.close())
 const setReminder = (values: { days: Weekday[]; at: string }) => {
@@ -153,6 +137,16 @@ function closeOffer() {
 </script>
 
 <template>
+  <SendBanner
+    v-if="sendPrompt"
+    :kind="sendPrompt.kind"
+    :words="sendPrompt.words"
+    :busy="answering"
+    :failed="answerFailed"
+    :locked="sendState.locked.value"
+    @answer="answer"
+    @open="sendPrompt.send.favoriteId && open(sendPrompt.send.favoriteId)"
+  />
   <ReadyBanner
     v-if="firstReady"
     :name="firstReady.name"
@@ -194,6 +188,7 @@ function closeOffer() {
     @skip="skip"
     @remove="remove"
     @save="save"
+    @auto-send="setAutoSend"
   />
   <ReminderSheet ref="reminderSheet" :on="favorites.reminder.value !== null" :saving="favorites.write.isPending.value" :failed="failed" @save="setReminder" />
   <ReplaceOrderDialog ref="replace" :product-count="order.summary.value.productCount" @replace="apply" />

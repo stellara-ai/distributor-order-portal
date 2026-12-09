@@ -1,7 +1,13 @@
 import type { Favorite, Reminder, Skip } from '@core/favorites'
+import type { SendAnswer } from '@core/scheduledSends'
 
-/** A favorite as the screens hold it: with the order it was starred from, which shows its star. */
-export type KeptFavorite = Favorite & { fromOrder?: string }
+import type { SendRecord } from '../model'
+
+export type { SendRecord }
+
+/** A favorite as the screens hold it: with the order it was starred from, which shows its star, and who set it to send on its own. */
+export type KeptFavorite = Favorite & { fromOrder?: string; autoSend?: { by: string } }
+
 
 /** A location's favorites, what is set aside, the person's own reminder there, and the business's clock. */
 export interface Favorites {
@@ -9,6 +15,8 @@ export interface Favorites {
   skips: Skip[]
   reminder: Reminder | null
   timeZone: string
+  /** The location's sends of the last weeks, the newest first. */
+  sends: SendRecord[]
 }
 
 export interface NewFavorite {
@@ -38,4 +46,8 @@ export interface FavoritesSource {
   skipFavorite(id: string, locationId: string): Promise<void>
   /** No days turns it off. */
   setReminder(reminder: Reminder): Promise<void>
+  /** Sends on its own in the person's name, or no longer. */
+  setAutoSend(id: string, on: boolean): Promise<void>
+  /** Send a held one, don't, stop one told of, or stop the schedule. */
+  answerSend(id: string, answer: SendAnswer): Promise<void>
 }
