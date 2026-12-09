@@ -14,7 +14,7 @@ Turns on or off what a business's customers can use beyond placing an order: fav
 - **Favorites** (on unless turned off): customers keep an order they repeat under a name and use it again in one tap. They check it before it goes.
 - **Reminders to order** (on unless turned off): a person picks days and a time and is reminded only when no order is in yet.
 - **Favorites ready on set days** (on unless turned off; needs Favorites): a favorite can have days and a time. On those days it waits at the top of the customer's screen, ready to check and send. Nothing sends on its own. Its time is before the ordering cutoff (under **Deliveries**); later times are not offered.
-- **Pictures view** (on unless turned off): on a tablet or computer, products can show as large photos instead of a list. Phones keep the list. It shows only while product photos are on, under **Brand**. Where it is on, the customer picks **List** or **Pictures** beside the search; the choice is kept on that device. On a wide screen the categories also run down the side of the list.
+- **Pictures view** (on unless turned off): on a tablet or computer, products can show as large photos instead of a list. Phones keep the list. It shows only while product photos are on, under **Brand**. Where it is on, the customer picks **List** or **Pictures** beside the search; the choice is the person's and follows them to another device. On a wide screen the categories also run down the side of the list.
 - A feature that needs another is off while that one is off: no days on favorites without favorites.
 - Two more are kept for features still to come: favorites that send on their own (off unless turned on) and the suggestion to keep an order as a favorite (on). They show on these screens once they are built.
 - Turned off, a feature disappears from the customer's screens at their next visit, and the server refuses it, whoever asks: a person, the assistant or an outside AI app. Removing a favorite or turning a reminder off always works.
@@ -69,3 +69,11 @@ Para un cliente:
 - **Permission:** `clients.manage`.
 - **Confirmation:** none.
 - **Use case:** `saveClientFeatures` (function `settings`), checked again in `public.save_client_features`. Reading them: `clientSettings` gives `defaults.features` and `client.features`.
+
+### `set_product_look` (write)
+
+- **Told to the model:** "Sets how products show for the signed-in person on a tablet or computer: list or pictures. Only their own; phones always show the list, and pictures show only where the business allows the Pictures view."
+- **Input:** `{ look }`, `list` or `pictures`.
+- **Permission:** any signed-in person, for themselves.
+- **Confirmation:** none.
+- **Use case:** `setProductLook` (function `orders`), kept on the person's memberships (`product_look`).

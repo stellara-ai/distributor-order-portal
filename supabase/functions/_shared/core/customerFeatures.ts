@@ -58,3 +58,7 @@ export const clientFeaturesInput = z.strictObject({
   clientId: z.uuid(),
   ...Object.fromEntries(customerFeatures.map((feature) => [feature, z.boolean().nullable().optional()])),
 }) as z.ZodType<{ clientId: string } & { [K in CustomerFeature]?: boolean | null }>
+
+/** How products show on a tablet or computer where the Pictures view is on: rows, or large photos. Each person's own; a phone keeps rows. */
+export const productLooks = ['list', 'pictures'] as const
+export type ProductLook = (typeof productLooks)[number]

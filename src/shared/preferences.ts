@@ -2,6 +2,8 @@ import { defineStore } from 'pinia'
 import { computed, ref, watch } from 'vue'
 import * as z from 'zod'
 
+import { type ProductLook, productLooks } from '@core/customerFeatures'
+
 import { readStored, writeStored } from '@/shared/deviceStorage'
 import { type Appearance, appearances, applyAppearance, resolveTheme, type TextSize, textSizes } from './appearance'
 import { matchStatusBar } from './brand'
@@ -11,9 +13,7 @@ import { type AppLocale, i18n, supportedLocales } from './i18n'
 export const startViews = ['usual', 'all'] as const
 export type StartView = (typeof startViews)[number]
 
-/** How products show on a tablet or computer, where the business allows pictures: rows, or large photos. A phone keeps rows. */
-export const productLooks = ['list', 'pictures'] as const
-export type ProductLook = (typeof productLooks)[number]
+export { type ProductLook, productLooks } from '@core/customerFeatures'
 
 const storageKey = 'order-portal.preferences.v1'
 const schema = z.object({

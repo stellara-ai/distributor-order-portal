@@ -4,7 +4,7 @@ import type { IsoDate, Weekday } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/shared/brand'
-import type { CustomerFeatures } from '@core/customerFeatures'
+import type { CustomerFeatures, ProductLook } from '@core/customerFeatures'
 import type { Person } from '@/shared/person'
 import type { Product } from '@/shared/catalogTypes'
 import type { Location, OfficeRequest } from '@/shared/orderTypes'
@@ -38,6 +38,8 @@ export interface OrderingSession {
   cutoff: string | null
   /** What the business lets this client's people use beyond placing an order. */
   features: CustomerFeatures
+  /** List or pictures, kept with the person so it follows them to another device. */
+  productLook: ProductLook
 }
 
 /** A product this location orders, with the quantity it orders most often. */

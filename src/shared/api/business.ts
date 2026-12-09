@@ -3,6 +3,8 @@ import { deliverySetting } from '@core/deliverySetting'
 import type { Weekday } from '@core/ordering'
 import * as z from 'zod'
 
+import { type ProductLook, productLooks } from '@core/customerFeatures'
+
 import type { BusinessBrand } from '../brand'
 import type { Person } from '../person'
 import { api } from './client'
@@ -50,7 +52,7 @@ const businessRow = z.object({
   order_cutoff: z.string().nullable(),
   client_signing: z.boolean(),
 })
-const membershipRow = z.object({ name: z.string(), email: z.string(), client_id: z.string().nullable(), clients: z.object({ client_signing: z.boolean().nullable() }).nullable(), businesses: businessRow })
+const membershipRow = z.object({ name: z.string(), email: z.string(), product_look: z.enum(productLooks), client_id: z.string().nullable(), clients: z.object({ client_signing: z.boolean().nullable() }).nullable(), businesses: businessRow })
 
 /** The person's place in a business, and what every member may read about that business. */
 export interface Place {
@@ -58,6 +60,8 @@ export interface Place {
   clientId: string | null
   /** The client signs on their own devices. */
   clientSigning: boolean
+  /** List or pictures, the person's own. */
+  productLook: ProductLook
   business: {
     id: string
     name: string
@@ -92,7 +96,7 @@ export async function placeOf(role: 'admin' | 'client' | 'staff'): Promise<Place
   if (!userId) throw new Error('Nobody is signed in.')
   const mine = api()
     .from('memberships')
-    .select('name, email, client_id, clients (client_signing), businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times, order_cutoff, client_signing)')
+    .select('name, email, product_look, client_id, clients (client_signing), businesses (id, name, address, email, phone, branding, time_zone, delivery_weekdays, delivery_times, order_cutoff, client_signing)')
     .eq('user_id', userId)
   const { data, error } = await (role === 'client' ? mine.not('client_id', 'is', null) : mine.is('client_id', null))
     .is('removed_at', null)
@@ -105,6 +109,7 @@ export async function placeOf(role: 'admin' | 'client' | 'staff'): Promise<Place
   return {
     person: { name: row.name, email: row.email },
     clientId: row.client_id,
+    productLook: row.product_look,
     clientSigning: row.clients?.client_signing ?? row.businesses.client_signing,
     business: {
       id,

@@ -55,6 +55,7 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `removeFavorite` | orders | waiting: favorites.md |
 | `skipFavorite` | orders | waiting: favorites.md |
 | `setReminder` | orders | waiting: favorites.md |
+| `setProductLook` | orders | [customer-features.md](customer-features.md) |
 | `confirmOrder` | orders | waiting: confirm-an-order.md |
 | `undoConfirm` | orders | waiting: confirm-an-order.md |
 | `editLine` | orders | waiting: change-order-lines.md |

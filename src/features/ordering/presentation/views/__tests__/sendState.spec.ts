@@ -79,6 +79,7 @@ async function openApp() {
     removeFavorite: async () => undefined,
     skipFavorite: async () => undefined,
     setReminder: async () => undefined,
+    setProductLook: async () => undefined,
     getSession: async () => ({
         person: { name: 'Ana', email: 'ana@example.com' },
       locations: [
@@ -89,6 +90,7 @@ async function openApp() {
       deliveryTimes: noDeliveryTimes,
       today: '2026-11-25',
       cutoff: null,
+      productLook: 'list' as const,
       features: featuresInForce({}),
     }),
     getCatalog: async () => ({

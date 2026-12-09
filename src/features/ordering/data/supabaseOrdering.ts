@@ -106,7 +106,7 @@ export function createSupabaseOrdering(): OrderingSource {
   return {
     key: 'supabase',
     async getSession() {
-      const { clientId, business, person } = await place()
+      const { clientId, business, person, productLook } = await place()
       const asked = api().from('locations').select('id, name, clients (name)')
       const { data, error } = await (viewing ? asked.eq('id', viewing.locationId) : asked.eq('client_id', clientId ?? '').eq('active', true)).order('name')
       if (error) throw new Error(`Reading the locations failed: ${error.code}`)
@@ -124,6 +124,7 @@ export function createSupabaseOrdering(): OrderingSource {
         deliveryTimes: business.deliveryTimes,
         today: dayIn(new Date(), business.timeZone),
         cutoff: business.cutoff,
+        productLook,
         features: featuresInForce(keptFeatures(allowed.data)),
       }
     },
@@ -158,6 +159,9 @@ export function createSupabaseOrdering(): OrderingSource {
     },
     exportForCustomer,
     ...createSupabaseFavorites(),
+    async setProductLook(look) {
+      await callUseCase('orders', 'setProductLook', { look })
+    },
     async findSubmitted(submitKey) {
       const { data, error } = await api().from('order_submissions').select(`orders (${orderColumns})`).eq('submit_key', submitKey).maybeSingle()
       if (error) throw new Error(`Asking for the order failed: ${error.code}`)

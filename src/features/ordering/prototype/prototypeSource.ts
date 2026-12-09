@@ -6,6 +6,11 @@ import type { LocationMoney } from '@core/payments'
 import { invoiceCsv, orderCsv } from '@core/invoiceExport'
 import { summarizeSentOrder } from '@core/ordering'
 import { saveCsv } from '@/shared/saveFile'
+import { type ProductLook, productLooks } from '@core/customerFeatures'
+import * as z from 'zod'
+
+import { readStored, writeStored } from '@/shared/deviceStorage'
+
 import { createPrototypeFavorites } from './prototypeFavorites'
 
 import { miamiDay, pause, PrototypeNetworkError, prototypeBrand, todayInMiami } from '@/prototype/common'
@@ -69,10 +74,18 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
     return structuredClone(read())
   }
 
+  /** The person's list or pictures, as the server would keep it: in this browser, so a reload keeps it. */
+  const lookKey = 'order-portal.demo.product-look'
+  let productLook: ProductLook = readStored(lookKey, z.enum(productLooks)) ?? 'list'
   return {
     key: `prototype-${datasetId}-${options.failFirstSend ? 'fail' : 'ok'}`,
     getSession: () =>
-      call(() => ({ brand: prototypeBrand(), person: dataset.chef, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, deliveryTimes: book.deliveryTimes(), today, cutoff: '18:00', features: featuresInForce({}) })),
+      call(() => ({ brand: prototypeBrand(), person: dataset.chef, locations: dataset.locations, deliveryWeekdays: dataset.deliveryWeekdays, deliveryTimes: book.deliveryTimes(), today, cutoff: '18:00', features: featuresInForce({}), productLook })),
+    setProductLook: (look) =>
+      call(() => {
+        productLook = look
+        writeStored(lookKey, look)
+      }),
     getCatalog: (locationId) => call(() => book.catalogFor(clientOf(locationId))),
     // Built from the location's history the way the server will: the last four weeks.
     getUsual: (locationId) =>

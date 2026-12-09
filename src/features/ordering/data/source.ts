@@ -1,6 +1,7 @@
 import type { HistoryRecord } from '@/shared/orderHistory'
 import { inject, type InjectionKey } from 'vue'
 
+import type { ProductLook } from '@core/customerFeatures'
 import type { LocationMoney } from '@core/payments'
 
 import type { CancelAsk, Catalog, OrderChange, OrderingSession, OrderSubmission, PastOrder, UsualLine } from '../model'
@@ -17,6 +18,8 @@ export interface OrderingSource extends FavoritesSource {
   /** Part of every query key, so data from two sources never mixes in the cache. */
   readonly key: string
   getSession(): Promise<OrderingSession>
+  /** The person's list or pictures, kept with them. */
+  setProductLook(look: ProductLook): Promise<void>
   getCatalog(locationId: string): Promise<Catalog>
   getUsual(locationId: string): Promise<UsualLine[]>
   getHistory(locationId: string): Promise<PastOrder[]>

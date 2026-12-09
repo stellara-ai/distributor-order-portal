@@ -2,6 +2,8 @@ import type { PastOrder } from '@/shared/orderTypes'
 import { useIsMutating, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, type Ref } from 'vue'
 
+import type { ProductLook } from '@core/customerFeatures'
+
 import type { CancelAsk, OrderChange, OrderSubmission } from '../model'
 import { useOrderingSource } from './source'
 import type { CustomerExport } from './customerExport'
@@ -14,6 +16,12 @@ export function useSessionQuery() {
     queryKey: [root, source.key, 'session'],
     queryFn: () => source.getSession(),
   })
+}
+
+/** The person's list or pictures, kept on the server; the device already shows it. */
+export function useSaveProductLook() {
+  const source = useOrderingSource()
+  return useMutation({ mutationFn: (look: ProductLook) => source.setProductLook(look) })
 }
 
 export function useCatalogQuery(locationId: Ref<string | undefined>) {
