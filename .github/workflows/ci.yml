@@ -24,7 +24,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # Not `npm ci`: npm on macOS writes a lock file without the dependencies
+      # of other platforms' optional packages (Rolldown's wasm build needs
+      # @emnapi 2.0.0-beta.2), and `npm ci` refuses it. `npm install` keeps
+      # every locked version and only adds what Linux is missing.
+      - run: npm install --no-audit --no-fund
       - run: npm run lint
       - run: npm run type-check
       - run: npm test
@@ -33,3 +37,5 @@ jobs:
         env:
           VITE_SUPABASE_URL: https://your-project-ref.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_your_key
+          LEGAL_BUSINESS_NAME: Example Distributor Inc
+          LEGAL_CONTACT_EMAIL: support@example.com
