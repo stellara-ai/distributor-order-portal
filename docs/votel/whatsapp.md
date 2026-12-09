@@ -245,6 +245,12 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   Votel passes `media_url` on as Zernio's `headerMedia` for a template is not yet tested: until a
   real send proves it, never send a template with a document header through Votel, or the reader
   gets the review's sample file.
+- **2026-12-09: a template with a link button, end to end (verified).** A step taken in the app (the
+  office kept an order a customer had asked to cancel) made the app send an approved Utility
+  template with three blanks and a URL button whose blank is the page's path and query, through
+  `POST /api/messaging/send`. It arrived on the phone within a minute, and the button opened that
+  page of the app. The button's blank is sent as the last entry of `template_params`, after the
+  body's blanks. Source: a real send on staging, confirmed on the phone by the owner.
 - Lesson: when the field list of a request is not published, send it deliberately invalid values
   (wrong types, so nothing can go out); the validation error names every field it knows.
 

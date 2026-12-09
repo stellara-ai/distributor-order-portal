@@ -76,6 +76,7 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Area | Option | Status | Evidence or reason |
 |---|---|---|---|
 | Messages the business starts | An approved Utility template sent through Votel `POST /api/messaging/send` (`sender_type: whatsapp`, `template_name`, `template_language`, `template_params`) from an Edge Function | Proven | Arrived on a phone that had never written to the business, showing the template's words and not the `content` field's, 2026-12-03. The first send, minutes after the template's approval and the payment method's, never arrived though Votel said "sent" |
+| A link button into the app | A URL button whose blank (the page's path and query) is the last entry of `template_params` | Proven | A template sent when a step was taken in the app arrived, and its button opened that page, 2026-12-09 |
 | Replies inside 24 hours | Typed in Votel's inbox | Proven | Arrived from the business's name, 2026-12-02 |
 | Templates from a workflow | Any Votel workflow step | Rejected | No step sends a template, 2026-12-03 |
 | Our own Meta app (Cloud API) | Server sends through Meta directly | Documented | Not needed while Votel sends templates |
