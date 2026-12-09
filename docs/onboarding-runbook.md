@@ -199,6 +199,8 @@ templates Meta approves and on a way to send them (open question to Votel suppor
 
 ## 9. Go-live (§10)
 
+0. **Claude**: the product's checks before the first go-live in §10 are done (CI green, error alerts,
+   backups and a restore, the ordering screen).
 1. **Claude**: production Supabase project, migrations, import again with the latest invoices,
    numbering after the last real invoice; no test people or test printers. Each write shown first.
 2. **Business**: confirms delivery hours and how long records are kept.

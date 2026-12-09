@@ -262,6 +262,20 @@ outside users. Not started.
 
 ## 10. Go-live
 
+**Before the first business goes live (once, for the product; added 2026-12-08):**
+
+- The customer's ordering screen finished and tried by the owner on a phone.
+- CI green on `main`: lint, type check, tests and build. It failed unnoticed from 2026-11-26 to
+  2026-12-08, so the last commit's run is checked before every "ship it".
+- Error alerts on (task 1.5): an error in the browser or an Edge Function reaches the tracker, and a
+  notification that keeps failing or sits unsent tells Stellara. Checked by a test error that arrives.
+- Backups on and one restore done; `docs/runbook.md` covers deploy, roll back, restore and rotating a
+  key (task 1.33).
+- The Playwright suite (office, delivery person, customer) runs against staging once Olga is testing
+  there; it waits on the owner's yes for the dependency.
+
+**For each business:**
+
 1. A fresh production Supabase project; migrations replayed; the import run again with the invoices
    since the first import.
 2. Invoice numbering continues after the business's last real invoice.
