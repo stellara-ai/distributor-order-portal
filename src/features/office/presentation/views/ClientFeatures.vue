@@ -24,7 +24,7 @@ const error = ref<string>()
 const business = computed(() => featuresInForce(settings.data.value?.defaults.features ?? {}))
 const own = computed(() => settings.data.value?.client.features ?? {})
 const inForce = computed(() => featuresInForce(settings.data.value?.defaults.features ?? {}, own.value))
-const shown = computed<CustomerFeature[]>(() => ['favorites', 'reminders', ...(inForce.value.favorites ? (['schedules'] as const) : []), 'pictureView'])
+const shown = computed<CustomerFeature[]>(() => ['favorites', 'reminders', ...(inForce.value.favorites ? (['schedules', 'suggestFavorites'] as const) : []), 'pictureView'])
 
 function choose(feature: CustomerFeature, value: boolean | null) {
   error.value = undefined

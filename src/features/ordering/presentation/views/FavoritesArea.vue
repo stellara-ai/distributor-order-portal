@@ -9,6 +9,7 @@ import type { AppLocale } from '@/shared/i18n'
 import { useFormat } from '@/shared/format'
 import { usePreferencesStore } from '@/shared/preferences'
 import FavoriteSheet, { type FavoriteShown } from '../components/FavoriteSheet.vue'
+import FavoriteOffer from '../components/FavoriteOffer.vue'
 import FavoritesRow from '../components/FavoritesRow.vue'
 import ReadyBanner from '../components/ReadyBanner.vue'
 import ReminderOffer from '../components/ReminderOffer.vue'
@@ -20,8 +21,8 @@ import { useFavorites } from './useFavorites'
 import { useOrder } from './useOrder'
 
 /**
- * Favorites and the reminder on the usual list: at most one prompt above them (a favorite ready to send
- * comes before the reminder offered), the row of favorites (ready ones first), a favorite's
+ * Favorites and the reminder on the usual list: at most one prompt above them (a favorite ready to send,
+ * then an order sent again and again offered as a favorite, then the reminder offered), the row of favorites (ready ones first), a favorite's
  * sheet, the reminder offered from the location's own orders, and its settings. A favorite used goes
  * into the cart, asking first if the cart has products, then to the review to check and send.
  */
@@ -53,8 +54,17 @@ const shownItems = computed(() => (features.value.favorites ? items.value : []))
 const reminderWords = computed(() => (favorites.reminder.value ? say(favorites.reminder.value.days, favorites.reminder.value.at) : null))
 const showRow = computed(() => order.may.value.place && (shownItems.value.length > 0 || (features.value.reminders && favorites.reminder.value !== null)))
 const firstReady = computed(() => (order.may.value.place && !order.change.value && features.value.schedules ? favorites.ready.value[0] : undefined))
+/** An order sent again and again, offered as a favorite until kept or declined here. */
+const suggestion = computed(() => {
+  const found = favorites.suggestion.value
+  const id = order.locationId.value
+  if (firstReady.value || !found || !id || preferences.favoriteOfferClosed.includes(`${id}:${found.key}`)) return undefined
+  const names = found.lines.flatMap((line) => order.productsById.value.get(line.productId)?.name[locale.value as AppLocale] ?? [])
+  return { times: found.times, key: `${id}:${found.key}`, names: names.slice(0, 3), more: Math.max(0, names.length - 3) }
+})
+const closeSuggestion = (key: string) => (preferences.favoriteOfferClosed = [...preferences.favoriteOfferClosed.slice(-49), key])
 const offer = computed(() => {
-  if (firstReady.value) return undefined
+  if (firstReady.value || suggestion.value) return undefined
   const pattern = favorites.pattern.value
   const locationId = order.locationId.value
   if (!pattern || !locationId || !order.may.value.place || preferences.reminderOfferClosed.includes(locationId)) return undefined
@@ -152,8 +162,17 @@ function closeOffer() {
     @skip="skipReady"
     @open="open(firstReady.id)"
   />
+  <FavoriteOffer
+    v-if="suggestion"
+    :times="suggestion.times"
+    :names="suggestion.names"
+    :more="suggestion.more"
+    :saving="favorites.write.isPending.value"
+    @accept="favorites.keepSuggestion"
+    @close="closeSuggestion(suggestion.key)"
+  />
   <ReminderOffer
-    v-if="offer"
+    v-else-if="offer"
     :days="offer.days"
     :at="offer.at"
     :saving="favorites.write.isPending.value"

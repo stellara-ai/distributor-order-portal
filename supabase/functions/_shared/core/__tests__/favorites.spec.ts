@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { beforeCutoff, clockAt, dueDay, favoriteTimes, learnedPattern, noticeDay, orderedOn, readyFavorites } from '../favorites.ts'
+import { beforeCutoff, clockAt, dueDay, favoriteTimes, learnedPattern, noticeDay, orderedOn, readyFavorites, repeatedOrder, type SentOrder } from '../favorites.ts'
 
 const zone = 'America/New_York'
 // Thursday 2026-12-03, 10:15 in New York (15:15 UTC).
@@ -100,5 +100,42 @@ describe('a favorite’s time and the ordering cutoff', () => {
   it('offers the whole day where the business has no cutoff', () => {
     expect(favoriteTimes(null)).toHaveLength(48)
     expect(beforeCutoff('23:30', null)).toBe(true)
+  })
+})
+
+describe('an order worth keeping as a favorite', () => {
+  const zone = 'America/New_York'
+  const now = new Date('2026-12-09T15:00:00Z')
+  // Fridays' deliveries, ordered the Thursday before.
+  const friday = (weeksAgo: number, quantities: Record<string, number>): SentOrder => {
+    const sent = new Date(Date.UTC(2026, 11, 3 - weeksAgo * 7, 14))
+    const delivery = new Date(sent.getTime() + 86_400_000)
+    return { sentAt: sent.toISOString(), deliveryDate: delivery.toISOString().slice(0, 10), quantities }
+  }
+
+  it('offers an order sent three times, at the quantities sent most often, on its weekday', () => {
+    const found = repeatedOrder(
+      [friday(0, { milk: 6000, eggs: 2000, bread: 1000 }), friday(1, { milk: 6000, eggs: 2000, bread: 1000 }), friday(2, { milk: 4000, eggs: 2000, bread: 1000 })],
+      [],
+      zone,
+      now,
+    )
+    expect(found).toEqual({ lines: [{ productId: 'bread', quantity: 1000 }, { productId: 'eggs', quantity: 2000 }, { productId: 'milk', quantity: 6000 }], times: 3, weekday: 5, key: 'bread,eggs,milk' })
+  })
+
+  it('counts orders that differ by a product, and leaves out a product seen once', () => {
+    const base = { a: 1000, b: 1000, c: 1000, d: 1000, e: 1000 }
+    const found = repeatedOrder([friday(0, base), friday(1, { ...base, f: 1000 }), friday(2, base)], [], zone, now)
+    expect(found?.times).toBe(3)
+    expect(found?.key).toBe('a,b,c,d,e')
+  })
+
+  it('offers nothing after two, for a single product, past 8 weeks, or once a favorite holds it', () => {
+    const order = { milk: 6000, eggs: 2000 }
+    expect(repeatedOrder([friday(0, order), friday(1, order)], [], zone, now)).toBeUndefined()
+    expect(repeatedOrder([friday(0, { milk: 1 }), friday(1, { milk: 1 }), friday(2, { milk: 1 })], [], zone, now)).toBeUndefined()
+    expect(repeatedOrder([friday(9, order), friday(10, order), friday(11, order)], [], zone, now)).toBeUndefined()
+    const kept = [{ lines: [{ productId: 'milk', quantity: 1 }, { productId: 'eggs', quantity: 1 }] }]
+    expect(repeatedOrder([friday(0, order), friday(1, order), friday(2, order)], kept, zone, now)).toBeUndefined()
   })
 })

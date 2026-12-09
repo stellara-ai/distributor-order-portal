@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { i18n } from '@/shared/i18n'
 import CategoryChips from '../CategoryChips.vue'
 import FavoriteButton from '../FavoriteButton.vue'
+import FavoriteOffer from '../FavoriteOffer.vue'
 
 enableAutoUnmount(afterEach)
 
@@ -40,5 +41,18 @@ describe('save as favorite', () => {
     await button.setProps({ saved: true })
     expect(button.find('button').exists()).toBe(false)
     expect(button.text()).toBe('Saved as a favorite')
+  })
+})
+
+describe('an order offered as a favorite', () => {
+  it('says how often it was sent and which products, and keeps it or not', async () => {
+    const offer = mount(FavoriteOffer, { props: { times: 4, names: ['Milk', 'Eggs', 'Bread'], more: 5, saving: false }, global: { plugins: [i18n] } })
+    expect(offer.text()).toContain('You have sent this order 4 times.')
+    expect(offer.text()).toContain('Milk, Eggs, Bread and 5 more')
+    const [keep, no] = offer.findAll('button')
+    await keep?.trigger('click')
+    await no?.trigger('click')
+    expect(offer.emitted('accept')).toHaveLength(1)
+    expect(offer.emitted('close')).toHaveLength(1)
   })
 })

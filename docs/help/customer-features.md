@@ -15,11 +15,12 @@ Turns on or off what a business's customers can use beyond placing an order: fav
 - **Reminders to order** (on unless turned off): a person picks days and a time and is reminded only when no order is in yet.
 - **Favorites ready on set days** (on unless turned off; needs Favorites): a favorite can have days and a time. On those days it waits at the top of the customer's screen, ready to check and send. Nothing sends on its own. Its time is before the ordering cutoff (under **Deliveries**); later times are not offered.
 - **Pictures view** (on unless turned off): on a tablet or computer, products can show as large photos instead of a list. Phones keep the list. It shows only while product photos are on, under **Brand**. Where it is on, the customer picks **List** or **Pictures** beside the search; the choice is the person's and follows them to another device. On a wide screen the categories also run down the side of the list.
+- **Suggest a favorite** (on unless turned off; needs Favorites): once a location has sent much the same order 3 times in 8 weeks (4 of every 5 products shared), Your usual offers to keep it as a favorite, naming its first products. **Keep it** saves it, named by its delivery day ("Friday order") where every one went the same day; **No thanks** stops offering that order on that device. Nothing is offered while a favorite already holds an order alike.
 - A feature that needs another is off while that one is off: no days on favorites without favorites.
-- Two more are kept for features still to come: favorites that send on their own (off unless turned on) and the suggestion to keep an order as a favorite (on). They show on these screens once they are built.
+- One more is kept for a feature still to come: favorites that send on their own (off unless turned on). It shows on these screens once it is built.
 - Turned off, a feature disappears from the customer's screens at their next visit, and the server refuses it, whoever asks: a person, the assistant or an outside AI app. Removing a favorite or turning a reminder off always works.
 - Nothing the customer set up is deleted. Their favorites, a favorite's days and their reminders are kept and come back when the feature is turned on again. While a feature is off, its reminders and "ready to send" notices are not sent.
-- A customer's own choice wins over the business's. **As the business** follows the business's choice, whatever it becomes.
+- A customer's own choice wins over the business's. **Default** follows the business's choice, whatever it becomes.
 
 ## What follows
 

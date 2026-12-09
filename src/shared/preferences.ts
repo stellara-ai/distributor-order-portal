@@ -26,6 +26,7 @@ const schema = z.object({
   usualHintSeen: z.boolean().optional(),
   smsAskClosed: z.boolean().optional(),
   reminderOfferClosed: z.array(z.string()).max(50).optional(),
+  favoriteOfferClosed: z.array(z.string()).max(50).optional(),
 })
 
 const darkQuery = '(prefers-color-scheme: dark)'
@@ -49,6 +50,8 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const smsAskClosed = ref(stored.smsAskClosed ?? false)
   /** "No thanks" to the offered reminder, by location, on this device. */
   const reminderOfferClosed = ref<string[]>(stored.reminderOfferClosed ?? [])
+  /** "No thanks" to an order offered as a favorite, by location and its products, on this device. */
+  const favoriteOfferClosed = ref<string[]>(stored.favoriteOfferClosed ?? [])
 
   // "Automatic" follows the phone, including when the phone switches at sunset.
   const media = globalThis.matchMedia?.(darkQuery)
@@ -57,7 +60,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const theme = computed(() => resolveTheme(appearance.value, phoneIsDark.value))
 
   watch(
-    [locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed],
+    [locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed],
     () => {
       i18n.global.locale.value = locale.value
       writeStored(storageKey, {
@@ -70,6 +73,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
         usualHintSeen: usualHintSeen.value,
         smsAskClosed: smsAskClosed.value,
         reminderOfferClosed: reminderOfferClosed.value,
+        favoriteOfferClosed: favoriteOfferClosed.value,
       })
     },
     { immediate: true },
@@ -85,5 +89,5 @@ export const usePreferencesStore = defineStore('preferences', () => {
     { immediate: true },
   )
 
-  return { locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, theme }
+  return { locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed, theme }
 })

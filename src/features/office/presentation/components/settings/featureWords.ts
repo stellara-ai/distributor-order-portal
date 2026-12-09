@@ -18,6 +18,7 @@ export function useFeatureWords() {
     reminders: () => t('businessSettings.customerFeatures.remindersHint'),
     schedules: () => t('businessSettings.customerFeatures.schedulesHint'),
     pictureView: () => t('businessSettings.customerFeatures.pictureViewHint'),
+    suggestFavorites: () => t('businessSettings.customerFeatures.suggestFavoritesHint'),
   }
   return { label: (feature: CustomerFeature) => labels[feature](), hint: (feature: CustomerFeature) => hints[feature]?.() ?? '' }
 }

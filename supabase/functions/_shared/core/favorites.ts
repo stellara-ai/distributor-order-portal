@@ -122,6 +122,81 @@ export function learnedPattern(sentAts: readonly string[], timeZone: string, now
   return { days: [...days].sort((a, b) => a - b), at: `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}` }
 }
 
+/** An order as the suggestion reads it: when it was sent, its delivery day, and its quantities by product. */
+export interface SentOrder {
+  sentAt: string
+  deliveryDate: IsoDate
+  quantities: Record<string, Thousandths>
+}
+
+/** An order kept again and again that no favorite holds yet. */
+export interface RepeatedOrder {
+  /** Its products, each at the quantity it was sent at most often. */
+  lines: FavoriteLine[]
+  /** How many of the recent orders it matched. */
+  times: number
+  /** The weekday it is delivered on, when every match shares one. */
+  weekday?: Weekday
+  /** Its products, sorted: the same order offered again has the same key, so "No thanks" holds. */
+  key: string
+}
+
+const SUGGEST_WEEKS = 8
+const SUGGEST_AFTER = 3
+const SUGGEST_MIN_PRODUCTS = 2
+/** How alike two orders' products must be to count as the same order: shared over all, at least this. */
+const ALIKE = 0.8
+
+const alike = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean => {
+  let shared = 0
+  for (const item of a) if (b.has(item)) shared += 1
+  const all = a.size + b.size - shared
+  return all > 0 && shared / all >= ALIKE
+}
+
+/**
+ * An order the location sends again and again, worth keeping as a favorite (owner, 2026-12-09): of its
+ * orders sent in the last 8 weeks, the one most others are alike to (80% of their products shared),
+ * once at least 3 are, its products in at least half of them, at the quantity sent most often (the
+ * latest on a tie). None while a favorite already holds an order alike, or fewer than 2 products remain.
+ */
+export function repeatedOrder(orders: readonly SentOrder[], favorites: readonly Pick<Favorite, 'lines'>[], timeZone: string, now: Date): RepeatedOrder | undefined {
+  const today = clockAt(timeZone, now).day
+  const recent = orders
+    .filter((order) => {
+      const age = daysBetween(clockAt(timeZone, new Date(order.sentAt)).day, today)
+      return age >= 0 && age <= SUGGEST_WEEKS * 7
+    })
+    .map((order) => ({ ...order, products: new Set(Object.keys(order.quantities).filter((id) => (order.quantities[id] ?? 0) > 0)) }))
+    .filter((order) => order.products.size > 0)
+    .sort((a, b) => b.sentAt.localeCompare(a.sentAt))
+  let best: (typeof recent)[number][] = []
+  for (const order of recent) {
+    const matches = recent.filter((other) => alike(order.products, other.products))
+    if (matches.length > best.length) best = matches
+  }
+  if (best.length < SUGGEST_AFTER) return undefined
+  const counts = new Map<string, number>()
+  for (const order of best) for (const id of order.products) counts.set(id, (counts.get(id) ?? 0) + 1)
+  const kept = [...counts].filter(([, count]) => count * 2 >= best.length).map(([id]) => id).sort()
+  if (kept.length < SUGGEST_MIN_PRODUCTS) return undefined
+  const keptSet = new Set(kept)
+  if (favorites.some((favorite) => alike(keptSet, new Set(favorite.lines.map((line) => line.productId))))) return undefined
+  const lines = kept.map((productId) => {
+    const seen = new Map<number, number>()
+    // Newest first, so the first quantity to reach the highest count is the latest on a tie.
+    for (const order of best) {
+      const quantity = order.quantities[productId]
+      if (quantity && quantity > 0) seen.set(quantity, (seen.get(quantity) ?? 0) + 1)
+    }
+    const [quantity] = [...seen].reduce((top, entry) => (entry[1] > top[1] ? entry : top))
+    return { productId, quantity }
+  })
+  const weekdaysSeen = new Set(best.map((order) => new Date(`${order.deliveryDate}T00:00:00Z`).getUTCDay() as Weekday))
+  const [only] = weekdaysSeen
+  return { lines, times: best.length, key: kept.join(','), ...(weekdaysSeen.size === 1 && only !== undefined ? { weekday: only } : {}) }
+}
+
 /** The days in the order a week is read (Monday first), for showing. */
 export const inWeekOrder = (days: readonly Weekday[]): Weekday[] => weekdays.filter((weekday) => days.includes(weekday))
 

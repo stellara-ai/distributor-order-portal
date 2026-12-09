@@ -1,4 +1,4 @@
-import { learnedPattern, readyFavorites } from '@core/favorites'
+import { learnedPattern, readyFavorites, repeatedOrder } from '@core/favorites'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -36,6 +36,28 @@ export function useFavorites(order: Order) {
   /** What a reminder would suit, offered while the person has none. */
   const pattern = computed(() => (timeZone.value && query.data.value && !reminder.value && features.value.reminders ? learnedPattern(sentAts.value, timeZone.value, now.value) : undefined))
 
+  /** An order sent again and again that no favorite holds, offered to keep as one, its products still listed. */
+  const suggestion = computed(() => {
+    if (!timeZone.value || !query.data.value || !history.data.value || !features.value.suggestFavorites || !features.value.favorites || !order.may.value.place) return undefined
+    const sent = history.data.value.filter((past) => past.status !== 'canceled').map((past) => ({ sentAt: past.sentAt, deliveryDate: past.deliveryDate, quantities: askedQuantities(past) }))
+    const found = repeatedOrder(sent, favorites.value, timeZone.value, now.value)
+    if (!found) return undefined
+    const lines = found.lines.filter((line) => order.productsById.value.has(line.productId))
+    return lines.length >= 2 ? { ...found, lines } : undefined
+  })
+
+  /** Keeps the suggested order as a favorite, named by its delivery day where it has one. */
+  function keepSuggestion() {
+    const found = suggestion.value
+    const locationId = order.locationId.value
+    if (!found || !locationId) return
+    const name =
+      found.weekday === undefined
+        ? t('favorites.suggestedName')
+        : t('favorites.defaultName', { day: new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, 10, 22 + found.weekday))) })
+    write.mutate({ kind: 'save', favorite: { id: crypto.randomUUID(), locationId, name, lines: found.lines } })
+  }
+
   const starredFrom = (past: PastOrder) => favorites.value.find((favorite) => favorite.fromOrder === past.reference && favorite.locationId === past.locationId)
 
   /** An order's star, where the person may order there. */
@@ -64,5 +86,5 @@ export function useFavorites(order: Order) {
   const quantitiesOf = (favorite: KeptFavorite): Record<string, number> =>
     Object.fromEntries(favorite.lines.filter((line) => order.productsById.value.has(line.productId)).map((line) => [line.productId, line.quantity]))
 
-  return { query, write, favorites, ready, reminder, pattern, timeZone, starOf, toggleStar, quantitiesOf }
+  return { query, write, favorites, ready, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }
 }

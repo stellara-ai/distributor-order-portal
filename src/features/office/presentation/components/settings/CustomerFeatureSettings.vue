@@ -11,7 +11,7 @@ import { useFeatureWords } from './featureWords'
 /**
  * Business → Orders, what customers can use beyond placing an order (owner, 2026-12-09): each with a
  * line saying what the customer sees. Days on a favorite show only while favorites are on. Sending on
- * its own and the suggestion to keep a favorite join here when they are built.
+ * its own joins here when it is built.
  */
 const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
@@ -19,7 +19,7 @@ const { t } = useI18n()
 const words = useFeatureWords()
 
 const on = (feature: CustomerFeature) => props.get(`customers.${feature}` as SettingKey) !== false
-const shown = computed<CustomerFeature[]>(() => ['favorites', 'reminders', ...(on('favorites') ? (['schedules'] as const) : []), 'pictureView'])
+const shown = computed<CustomerFeature[]>(() => ['favorites', 'reminders', ...(on('favorites') ? (['schedules', 'suggestFavorites'] as const) : []), 'pictureView'])
 const photosOff = computed(() => props.get('brand.productPhotos') === false)
 const hint = (feature: CustomerFeature) => (feature === 'pictureView' && photosOff.value ? `${words.hint(feature)} ${t('businessSettings.customerFeatures.pictureViewNeedsPhotos')}` : words.hint(feature))
 </script>
