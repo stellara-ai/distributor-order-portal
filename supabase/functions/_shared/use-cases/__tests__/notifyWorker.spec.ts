@@ -301,12 +301,14 @@ describe('telling drivers', () => {
     const sent = added.find((row) => row.channel === 'whatsapp')
     expect(sent).toMatchObject({ address: '+15555550123', payload: { whatsapp: { template: 'driver_order_new', language: 'en', params: ['1035', 'Main Kitchen', 'Sat, Nov 28', '3 Case Roma tomatoes', 'drive'] } } })
 
-    // No template tells of a change yet: no WhatsApp notice is made for it.
+    // A change goes by its own template: what changed, then all that goes on the truck now.
     added = []
     store.pendingEvents = pending('driver_order_changed')
     store.contextOf = async () => ({ ...withWhatsApp('changed'), driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3000', lastTold: 'a:2000' } })
     await runNotifyWorker({ store, senders: { email, whatsapp }, now: () => now })
-    expect(added.map((row) => row.channel)).toEqual(['in_app'])
+    const changed = added.find((row) => row.channel === 'whatsapp')
+    // Here what changed cannot be named, as in the email: the blank says to see the app, never empty.
+    expect(changed).toMatchObject({ payload: { whatsapp: { template: 'driver_order_changed', language: 'en', params: ['1035', 'Main Kitchen', 'Sat, Nov 28', 'see the app', '3 Case Roma tomatoes', 'drive'] } } })
   })
 
   it('tells them nothing when a change leaves the truck as they were told, such as a price', async () => {

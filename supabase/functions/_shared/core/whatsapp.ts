@@ -9,9 +9,9 @@
  */
 
 import { sayQuantity } from './money.ts'
-import { sayDate } from './notificationWords.ts'
+import { sayChanges, sayDate } from './notificationWords.ts'
 import type { MessageFacts } from './notificationWords.ts'
-import { type Language, type NotificationEvent, orderEventOf, type TruckLine } from './notifications.ts'
+import { type Language, type NotificationEvent, orderEventOf, type TruckChange, type TruckLine } from './notifications.ts'
 import type { OrderEvent } from './events.ts'
 
 /** A template as Meta keeps it: its name, the languages approved, and its text with {{1}}, {{2}}… */
@@ -37,6 +37,23 @@ export const oneLine = (text: string): string =>
     .trim()
 
 const noteWord: Record<Language, string> = { en: 'Note', es: 'Nota' }
+/** What a changed order's blank says when what changed is not known: Meta refuses an empty blank. */
+const changesUnknown: Record<Language, string> = { en: 'see the app', es: 'vea la app' }
+
+/** What changed on the truck, on one line: "Roma tomatoes: 6 → 8 · − Cilantro". */
+export function changesLine(changes: readonly TruckChange[] | undefined, language: Language): string {
+  const said = oneLine(sayChanges(changes ?? [], language).split('\n').join(' · '))
+  return said || changesUnknown[language]
+}
+
+const driverBody = (en: string, es: string): Record<Language, string> => ({
+  en: `${en}\n\nTap See the load below to see it in the app.`,
+  es: `${es}\n\nToque Ver la carga abajo para verla en la app.`,
+})
+const customerBody = (en: string, es: string): Record<Language, string> => ({
+  en: `${en}\n\nTap See the order below to open it in the app.`,
+  es: `${es}\n\nToque Ver el pedido abajo para abrirlo en la app.`,
+})
 
 /** What goes on the truck, on one line: "6 Case Roma tomatoes · 2 Sack Yellow onions · Note: Back door". */
 export function itemsLine(lines: readonly TruckLine[], note: string | undefined, language: Language): string {
@@ -49,12 +66,42 @@ export function itemsLine(lines: readonly TruckLine[], note: string | undefined,
 const templates: Partial<Record<NotificationEvent, TemplateText>> = {
   driver_order_new: {
     name: 'driver_order_new',
-    languages: ['en'],
-    body: {
-      en: 'New order {{1}} - {{2}} - delivery {{3}}\n\nItems: {{4}}\n\nTap See the load below to see it in the app.',
-      es: 'Pedido nuevo {{1}} - {{2}} - entrega {{3}}\n\nProductos: {{4}}\n\nToque Ver la carga abajo para verla en la app.',
-    },
+    languages: ['en', 'es'],
+    body: driverBody('New order {{1}} - {{2}} - delivery {{3}}\n\nItems: {{4}}', 'Pedido nuevo {{1}} - {{2}} - entrega {{3}}\n\nProductos: {{4}}'),
     blanks: (facts, language) => [facts.reference, facts.location, sayDate(facts.date, language), itemsLine(facts.lines ?? [], facts.note, language)].map(oneLine),
+    button: true,
+  },
+  driver_order_changed: {
+    name: 'driver_order_changed',
+    languages: ['en', 'es'],
+    body: driverBody(
+      'Order {{1}} changed - {{2}} - delivery {{3}}\n\nChanged: {{4}}\n\nNow: {{5}}',
+      'Pedido {{1}} cambiado - {{2}} - entrega {{3}}\n\nCambios: {{4}}\n\nAhora: {{5}}',
+    ),
+    blanks: (facts, language) =>
+      [facts.reference, facts.location, sayDate(facts.date, language), changesLine(facts.changes, language), itemsLine(facts.lines ?? [], facts.note, language)].map(oneLine),
+    button: true,
+  },
+  driver_order_canceled: {
+    name: 'driver_order_canceled',
+    languages: ['en', 'es'],
+    body: driverBody('Order {{1}} for {{2}} on {{3}} was canceled. Leave it off the truck.', 'El pedido {{1}} de {{2}} para el {{3}} se canceló. No lo cargue.'),
+    blanks: (facts, language) => [facts.reference, facts.location, sayDate(facts.date, language)].map(oneLine),
+    button: true,
+  },
+  driver_delivery_moved: {
+    name: 'driver_delivery_moved',
+    languages: ['en', 'es'],
+    body: driverBody('Order {{1}} for {{2}} moved from {{3}} to {{4}}.', 'El pedido {{1}} de {{2}} pasó del {{3}} al {{4}}.'),
+    blanks: (facts, language) =>
+      [facts.reference, facts.location, facts.previousDate ? sayDate(facts.previousDate, language) : '-', sayDate(facts.date, language)].map(oneLine),
+    button: true,
+  },
+  order_canceled_by_office: {
+    name: 'order_canceled_by_office',
+    languages: ['en', 'es'],
+    body: customerBody('Your order {{1}} for {{2}} was canceled by {{3}}.', 'Su pedido {{1}} para el {{2}} fue cancelado por {{3}}.'),
+    blanks: (facts, language) => [facts.reference, sayDate(facts.date, language), facts.business].map(oneLine),
     button: true,
   },
 }
