@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -10,6 +10,7 @@ import { displayCase } from '@/shared/productName'
 import { closeMatches, matchesSearch, matchesWordStart } from '@/shared/productSearch'
 import SearchField from '@/shared/SearchField.vue'
 import CategoryBand from '../components/CategoryBand.vue'
+import CategoryChips from '../components/CategoryChips.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import { useRegion } from '@/shared/region'
 import RegionNotice from '@/shared/RegionNotice.vue'
@@ -21,6 +22,7 @@ import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory } from './search'
 import { useSendState } from './sendState'
 import { useHeldNote } from './changeOrder'
+import { useListFilter } from './useListFilter'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
@@ -32,7 +34,7 @@ const retry = useReload()
 const sendState = useSendState(order)
 const heldNote = useHeldNote(order)
 
-const query = ref('')
+const { query, category } = useListFilter()
 const editing = ref<string>()
 /** The request just added, while it can be taken back. */
 const requested = ref<{ id: string; text: string }>()
@@ -40,11 +42,31 @@ const input = useTemplateRef('input')
 
 const trimmed = computed(() => query.value.trim())
 
+/** Every category with a product found, whichever is chosen: the chips stay put while one is. */
 const groups = computed(() => {
   const catalog = order.catalog.data.value
   if (!catalog) return []
   return groupByCategory(found.value, catalog.categories, locale.value as AppLocale)
 })
+const shown = computed(() => (category.value ? groups.value.filter((group) => group.category.id === category.value) : groups.value))
+const chips = computed(() => {
+  const catalog = order.catalog.data.value
+  if (!catalog) return []
+  const ids = new Set(groups.value.map((group) => group.category.id))
+  if (category.value) ids.add(category.value)
+  return catalog.categories.filter((item) => ids.has(item.id)).map((item) => ({ id: item.id, name: item.name[locale.value as AppLocale] }))
+})
+/** The words match products, only none in the chosen category. */
+const noneInCategory = computed(() => category.value !== undefined && shown.value.length === 0 && found.value.length > 0)
+const chosenName = computed(() => chips.value.find((chip) => chip.id === category.value)?.name ?? '')
+// A link to a category the business has since removed shows them all.
+watch(
+  () => order.catalog.data.value,
+  (catalog) => {
+    if (catalog && category.value && !catalog.categories.some((item) => item.id === category.value)) category.value = undefined
+  },
+  { immediate: true },
+)
 const found = computed(() => order.products.value.filter((product) => matchesSearch(product, query.value)))
 
 const noMatches = computed(() => trimmed.value !== '' && found.value.length === 0)
@@ -91,12 +113,6 @@ function undoRequest() {
   requested.value = undefined
 }
 
-/** Jumps to a category; it lands just under the column header. */
-function jumpTo(categoryId: string) {
-  const reduceMotion = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  document.getElementById(`category-${categoryId}`)?.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
-}
-
 // The cursor goes to search only when the person came here by tapping search,
 // not when the app opens here or they used the switch: a keyboard would cover the list.
 onMounted(() => {
@@ -124,29 +140,14 @@ onMounted(() => {
         <button type="button" class="pressable min-h-11 shrink-0 rounded-lg px-3 underline underline-offset-4 active:bg-ok/10" @click="undoRequest">{{ t('order.remove.undo') }}</button>
       </p>
     </div>
-    <nav
-      v-if="!loading && !failed && groups.length > 1"
-      class="flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-3 [scrollbar-width:none] desk:px-0"
-      :aria-label="t('order.categoriesLabel')"
-    >
-      <button
-        v-for="group in groups"
-        :key="group.category.id"
-        type="button"
-        class="pressable h-11 max-w-72 shrink-0 overflow-hidden rounded-lg border border-key-edge bg-key px-4 text-sm font-semibold text-ellipsis whitespace-nowrap text-ink active:bg-tap"
-        :title="group.category.name[locale as AppLocale]"
-        @click="jumpTo(group.category.id)"
-      >
-        {{ group.category.name[locale as AppLocale] }}
-      </button>
-    </nav>
-    <ColumnHeader v-if="loading || failed || groups.length > 0" />
+    <CategoryChips v-if="!loading && !failed && chips.length > 1" :categories="chips" :chosen="category" @choose="category = $event" />
+    <ColumnHeader v-if="loading || failed || shown.length > 0" />
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <!-- Typed in place on every screen, phones included (owner, 2026-12-01; decisions.md): the list filters under the field. -->
     <template v-else>
       <section
-        v-for="group in groups"
+        v-for="group in shown"
         :id="`category-${group.category.id}`"
         :key="group.category.id"
         class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))] sm:mx-0"
@@ -169,8 +170,14 @@ onMounted(() => {
           />
         </ul>
       </section>
+      <p v-if="noneInCategory" class="px-4 py-5 desk:px-0">
+        {{ t('order.noCategoryMatch', { category: chosenName, query: trimmed }) }}
+        <button type="button" class="pressable ml-1 min-h-11 rounded-lg px-2 font-semibold text-brand-text underline underline-offset-4 active:bg-tap" @click="category = undefined">
+          {{ t('order.filterAll') }}
+        </button>
+      </p>
       <NotListed
-        v-if="noMatches || meant.length > 0"
+        v-else-if="noMatches || meant.length > 0"
         :query="trimmed"
         :none="noMatches"
         :suggestions="suggestions"

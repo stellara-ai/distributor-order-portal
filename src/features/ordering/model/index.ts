@@ -97,4 +97,6 @@ export interface OrderInHand {
   removable: string[]
   /** The line just taken out, by its name, while Undo can put it back. */
   removed?: string
+  /** A new order with products can be kept as a favorite; `saved` once these very quantities were. */
+  favorite?: 'can' | 'saved'
 }

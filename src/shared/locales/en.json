@@ -197,7 +197,6 @@
     "searchAll": "Search products",
     "searchClear": "Clear search",
     "searchLabel": "Search products by English or Spanish name",
-    "categoriesLabel": "Jump to a category",
     "noMatches": "No match for “{query}”.",
     "columns": {
       "product": "Product",
@@ -380,7 +379,14 @@
       "owed": "Owed {amount}",
       "overdueAmount": "{amount} overdue",
       "nothingOwed": "Nothing owed"
-    }
+    },
+    "filterAll": "All",
+    "filterLabel": "Show one category",
+    "searchUsual": "Search your usual",
+    "searchUsualLabel": "Search your usual by English or Spanish name",
+    "noUsualMatch": "Nothing in your usual matches “{query}”.",
+    "noCategoryMatch": "Nothing in {category} matches “{query}”.",
+    "searchAllFor": "Search all products"
   },
   "deliveryTime": {
     "label": "Delivery time",
@@ -2288,7 +2294,13 @@
     "offer": "You usually order {days}. Remind you at {at} if no order is in?",
     "offerYes": "Remind me",
     "offerNo": "No thanks",
-    "offerChange": "Other days or time"
+    "offerChange": "Other days or time",
+    "saveCurrent": "Save as favorite",
+    "saveTitle": "Save as favorite",
+    "saveHint": "Its products and quantities, to use again in one tap. Prices come from the day you send it.",
+    "saved": "Saved as a favorite",
+    "readyBanner": "“{name}” is ready to send.",
+    "readyMore": "{n} more favorite is ready. | {n} more favorites are ready."
   },
   "customerView": {
     "title": "See as customer",

@@ -16,6 +16,7 @@ import ListStatus from '../components/ListStatus.vue'
 import OrderLayout from './OrderLayout.vue'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
+import { useSmsWelcome } from '@/shared/notificationChoices'
 
 const props = defineProps<{ reference: string }>()
 
@@ -28,6 +29,9 @@ const history = useHistoryQuery(order.locationId)
 // The orders wait on the session: if it never arrived, they never will.
 const { region } = useRegion(order.session, history)
 const failed = computed(() => region.value.state === 'error')
+
+/** The one-time question about text messages, asked once an order is in: the moment a text about it is worth having. */
+const smsWelcome = useSmsWelcome()
 
 const sent = computed(() => history.data.value?.find((item) => item.reference === props.reference))
 const summary = computed(() => (sent.value ? summarizeSentOrder(sent.value) : undefined))
@@ -94,5 +98,6 @@ function change() {
       </div>
     </section>
     <p v-else class="px-4 py-12 text-center">{{ t('order.sentMissing') }}</p>
+    <div v-if="sent && smsWelcome" class="mx-auto w-full max-w-lg pb-6"><component :is="smsWelcome" /></div>
   </OrderLayout>
 </template>

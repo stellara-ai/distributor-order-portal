@@ -14,6 +14,7 @@ import type { OfficeRequest } from '@/shared/orderTypes'
 import type { Product } from '../../model'
 import RemoveButton from './RemoveButton.vue'
 import RemovedNotice from './RemovedNotice.vue'
+import FavoriteButton from './FavoriteButton.vue'
 
 /** The current Chef order, opened from the touch order bar as a right-side drawer. */
 defineProps<{
@@ -26,8 +27,9 @@ defineProps<{
   removable: string[]
   /** The line just taken out, while Undo can put it back. */
   removed?: string
+  favorite?: 'can' | 'saved'
 }>()
-const emit = defineEmits<{ clear: []; remove: [id: string]; undo: [] }>()
+const emit = defineEmits<{ clear: []; favorite: []; remove: [id: string]; undo: [] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -37,6 +39,10 @@ const drawer = useTemplateRef('drawer')
 function clear() {
   drawer.value?.close()
   emit('clear')
+}
+function saveFavorite() {
+  drawer.value?.close()
+  emit('favorite')
 }
 
 defineExpose({
@@ -94,6 +100,7 @@ defineExpose({
         <p v-if="summary.unpricedCount > 0" class="mt-1 text-xs text-muted">
           {{ t('order.summary.unpricedNote', summary.unpricedCount) }}
         </p>
+        <FavoriteButton v-if="favorite" class="mt-3 w-full" raised :saved="favorite === 'saved'" @save="saveFavorite" />
         <button
           v-if="clearable"
           type="button"

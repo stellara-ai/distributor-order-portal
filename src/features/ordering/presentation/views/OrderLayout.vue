@@ -9,6 +9,9 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import ClearOrderDialog from '../components/ClearOrderDialog.vue'
+import SaveFavoriteSheet from '../components/SaveFavoriteSheet.vue'
+import { useSaveFavorite } from './useSaveFavorite'
+import { useTopBarCart } from './useTopBarCart'
 import ChangeStrip from '../components/ChangeStrip.vue'
 import OrderBar from '../components/OrderBar.vue'
 import OrderSummaryPanel from '../components/OrderSummaryPanel.vue'
@@ -72,7 +75,9 @@ const clearDialog = useTemplateRef('clearDialog')
 const askToClear = () => clearDialog.value?.open()
 const remover = useRemoveLine(order)
 const heldNote = useHeldNote(order)
-defineExpose({ askToClear, removeLine: remover.remove })
+
+const { sheet: favoriteSheet, write: favoriteWrite, failed: favoriteFailed, lines: favoriteLines, ask: askToSaveFavorite, save: saveFavorite, state: favoriteState } = useSaveFavorite(order)
+defineExpose({ askToClear, askToSaveFavorite, removeLine: remover.remove, favoriteState })
 
 const inHand = computed<OrderInHand>(() => ({
   ready: order.ready.value,
@@ -84,20 +89,10 @@ const inHand = computed<OrderInHand>(() => ({
   changing: order.change.value?.reference,
   removable: send.held.value ? [] : [...order.lines.value.map(({ product }) => product.id), ...order.orderedRequests.value.map(({ id }) => id)].filter((id) => !heldNote(id)),
   ...(remover.removedName.value ? { removed: remover.removedName.value } : {}),
+  ...(favoriteState.value ? { favorite: favoriteState.value } : {}),
 }))
 
-// Where there is no order bar, an order being prepared shows as a cart. While a sent order is
-// being changed, the order in hand is that one, and the strip below speaks for it.
-const cart = computed(() => {
-  if (props.actionLabel || order.change.value || order.isEmpty.value) return undefined
-  const products = order.summary.value.productCount
-  const requests = order.orderedRequests.value.length
-  const contents = [
-    ...(products > 0 ? [t('order.summary.products', products)] : []),
-    ...(requests > 0 ? [t('order.summary.requests', requests)] : []),
-  ]
-  return { count: products + requests, label: t('order.cart', { contents: contents.join(', ') }) }
-})
+const cart = useTopBarCart(order, () => !!props.actionLabel)
 
 const changeState = computed(() => {
   if (!order.change.value) return undefined
@@ -194,6 +189,7 @@ const sendNotice = computed(() => ({
             :detail="actionDetail"
             @action="emit('action')"
             @clear="askToClear"
+            @favorite="askToSaveFavorite"
             @remove="remover.remove"
           >
             <template #notice>
@@ -215,6 +211,7 @@ const sendNotice = computed(() => ({
       :detail="actionDetail"
       @action="emit('action')"
       @clear="askToClear"
+      @favorite="askToSaveFavorite"
       @remove="remover.remove"
       @undo="remover.undo"
     >
@@ -223,6 +220,7 @@ const sendNotice = computed(() => ({
         <RemovedNotice v-if="inHand.removed" :name="inHand.removed" @undo="remover.undo" />
       </template>
     </OrderBar>
+    <SaveFavoriteSheet ref="favoriteSheet" :product-count="favoriteLines.length" :saving="favoriteWrite.isPending.value" :failed="favoriteFailed" @save="saveFavorite" />
     <ClearOrderDialog ref="clearDialog" :item-count="order.summary.value.productCount + order.orderedRequests.value.length" @clear="order.clear" />
   </div>
 </template>

@@ -16,6 +16,7 @@ import ConfirmLocationDialog from '../components/ConfirmLocationDialog.vue'
 import DeliveryFold from '../components/DeliveryFold.vue'
 import DeliveryDayPicker from '../components/DeliveryDayPicker.vue'
 import DeliveryTimePicker from '../components/DeliveryTimePicker.vue'
+import FavoriteButton from '../components/FavoriteButton.vue'
 import { useHeldNote } from './changeOrder'
 import { isOpen, ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
@@ -344,6 +345,7 @@ function addToLatest() {
 
       <!-- On a desk, beside the list instead, under Send. -->
       <div v-if="order.clearable.value" class="px-4 pt-2 desk:hidden">
+        <FavoriteButton v-if="layout?.favoriteState" class="w-full" :saved="layout.favoriteState === 'saved'" @save="layout?.askToSaveFavorite()" />
         <button type="button" class="pressable min-h-12 w-full rounded-lg px-4 font-semibold text-problem active:bg-problem-tint" @click="layout?.askToClear()">
           {{ t('order.clear.action') }}
         </button>

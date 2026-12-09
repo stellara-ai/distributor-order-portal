@@ -10,6 +10,7 @@ import { useFormat } from '@/shared/format'
 import { usePreferencesStore } from '@/shared/preferences'
 import FavoriteSheet, { type FavoriteShown } from '../components/FavoriteSheet.vue'
 import FavoritesRow from '../components/FavoritesRow.vue'
+import ReadyBanner from '../components/ReadyBanner.vue'
 import ReminderOffer from '../components/ReminderOffer.vue'
 import ReminderSheet from '../components/ReminderSheet.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
@@ -19,7 +20,8 @@ import { useFavorites } from './useFavorites'
 import { useOrder } from './useOrder'
 
 /**
- * Favorites and the reminder on the usual list: the row of favorites (ready ones first), a favorite's
+ * Favorites and the reminder on the usual list: at most one prompt above them (a favorite ready to send
+ * comes before the reminder offered), the row of favorites (ready ones first), a favorite's
  * sheet, the reminder offered from the location's own orders, and its settings. A favorite used goes
  * into the cart, asking first if the cart has products, then to the review to check and send.
  */
@@ -47,7 +49,9 @@ const items = computed(() =>
 )
 const reminderWords = computed(() => (favorites.reminder.value ? say(favorites.reminder.value.days, favorites.reminder.value.at) : null))
 const showRow = computed(() => order.may.value.place && (items.value.length > 0 || favorites.reminder.value !== null))
+const firstReady = computed(() => (order.may.value.place && !order.change.value ? favorites.ready.value[0] : undefined))
 const offer = computed(() => {
+  if (firstReady.value) return undefined
   const pattern = favorites.pattern.value
   const locationId = order.locationId.value
   if (!pattern || !locationId || !order.may.value.place || preferences.reminderOfferClosed.includes(locationId)) return undefined
@@ -108,6 +112,16 @@ async function run(work: () => Promise<unknown>, after?: () => void) {
 const locationId = () => order.locationId.value as string
 const save = (values: { name: string; days: Weekday[]; at: string }) =>
   openId.value && run(() => favorites.write.mutateAsync({ kind: 'set', change: { id: openId.value as string, locationId: locationId(), ...values } }))
+function sendReady() {
+  if (!firstReady.value) return
+  openId.value = firstReady.value.id
+  use()
+}
+function skipReady() {
+  if (!firstReady.value) return
+  openId.value = firstReady.value.id
+  skip()
+}
 const skip = () => openId.value && run(() => favorites.write.mutateAsync({ kind: 'skip', id: openId.value as string, locationId: locationId() }), () => favoriteSheet.value?.close())
 const remove = () => openId.value && run(() => favorites.write.mutateAsync({ kind: 'remove', id: openId.value as string, locationId: locationId() }), () => favoriteSheet.value?.close())
 const setReminder = (values: { days: Weekday[]; at: string }) => {
@@ -126,6 +140,15 @@ function closeOffer() {
 </script>
 
 <template>
+  <ReadyBanner
+    v-if="firstReady"
+    :name="firstReady.name"
+    :more="favorites.ready.value.length - 1"
+    :locked="sendState.locked.value"
+    @use="sendReady"
+    @skip="skipReady"
+    @open="open(firstReady.id)"
+  />
   <ReminderOffer
     v-if="offer"
     :days="offer.days"

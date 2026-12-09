@@ -1,0 +1,44 @@
+// @vitest-environment happy-dom
+import { enableAutoUnmount, mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+
+import { i18n } from '@/shared/i18n'
+import CategoryChips from '../CategoryChips.vue'
+import FavoriteButton from '../FavoriteButton.vue'
+
+enableAutoUnmount(afterEach)
+
+const categories = [
+  { id: 'produce', name: 'Produce' },
+  { id: 'dairy', name: 'Dairy' },
+]
+
+describe('category chips', () => {
+  it('shows All chosen when no category is', () => {
+    const chips = mount(CategoryChips, { props: { categories }, global: { plugins: [i18n] } })
+    const buttons = chips.findAll('button')
+    expect(buttons.map((button) => button.text())).toEqual(['All', 'Produce', 'Dairy'])
+    expect(buttons[0]?.attributes('aria-pressed')).toBe('true')
+    expect(buttons[1]?.attributes('aria-pressed')).toBe('false')
+  })
+
+  it('chooses a category, and tapping the chosen one again shows all', async () => {
+    const chips = mount(CategoryChips, { props: { categories, chosen: 'dairy' }, global: { plugins: [i18n] } })
+    await chips.findAll('button')[1]?.trigger('click')
+    await chips.findAll('button')[2]?.trigger('click')
+    await chips.findAll('button')[0]?.trigger('click')
+    expect(chips.emitted('choose')).toEqual([['produce'], [undefined], [undefined]])
+  })
+})
+
+describe('save as favorite', () => {
+  it('offers to save, then says it was saved', async () => {
+    const button = mount(FavoriteButton, { props: { saved: false }, global: { plugins: [i18n] } })
+    expect(button.text()).toBe('Save as favorite')
+    await button.find('button').trigger('click')
+    expect(button.emitted('save')).toHaveLength(1)
+    await button.setProps({ saved: true })
+    expect(button.find('button').exists()).toBe(false)
+    expect(button.text()).toBe('Saved as a favorite')
+  })
+})

@@ -3,6 +3,7 @@ import { lineAmount } from '@core/money'
 import { useI18n } from 'vue-i18n'
 
 import AsyncButton from '@/shared/AsyncButton.vue'
+import FavoriteButton from './FavoriteButton.vue'
 import RemoveButton from './RemoveButton.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
@@ -22,7 +23,7 @@ defineProps<{
   hint?: string
   detail?: string
 }>()
-const emit = defineEmits<{ action: []; clear: []; remove: [id: string] }>()
+const emit = defineEmits<{ action: []; clear: []; favorite: []; remove: [id: string] }>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -88,6 +89,7 @@ const format = useFormat()
           <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
         </span>
       </AsyncButton>
+      <FavoriteButton v-if="order.favorite" class="mt-2 w-full" :saved="order.favorite === 'saved'" @save="emit('favorite')" />
       <button
         v-if="order.clearable"
         type="button"

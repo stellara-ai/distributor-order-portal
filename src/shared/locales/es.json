@@ -197,7 +197,6 @@
     "searchAll": "Buscar productos",
     "searchClear": "Borrar búsqueda",
     "searchLabel": "Buscar productos por su nombre en español o en inglés",
-    "categoriesLabel": "Ir a una categoría",
     "noMatches": "Nada coincide con «{query}».",
     "columns": {
       "product": "Producto",
@@ -380,7 +379,14 @@
       "owed": "Adeuda {amount}",
       "overdueAmount": "{amount} vencido",
       "nothingOwed": "Nada pendiente"
-    }
+    },
+    "filterAll": "Todo",
+    "filterLabel": "Mostrar una categoría",
+    "searchUsual": "Buscar en su usual",
+    "searchUsualLabel": "Buscar en su usual por nombre en español o en inglés",
+    "noUsualMatch": "Nada en su usual coincide con «{query}».",
+    "noCategoryMatch": "Nada en {category} coincide con «{query}».",
+    "searchAllFor": "Buscar en el catálogo"
   },
   "deliveryTime": {
     "label": "Hora",
@@ -2288,7 +2294,13 @@
     "offer": "Suele pedir {days}. ¿Le avisamos a las {at} si no hay pedido?",
     "offerYes": "Avisarme",
     "offerNo": "No, gracias",
-    "offerChange": "Otros días u hora"
+    "offerChange": "Otros días u hora",
+    "saveCurrent": "Guardar como favorito",
+    "saveTitle": "Guardar como favorito",
+    "saveHint": "Sus productos y cantidades, para usarlos otra vez con un toque. Los precios son los del día en que lo envíe.",
+    "saved": "Guardado como favorito",
+    "readyBanner": "«{name}» está listo para enviar.",
+    "readyMore": "{n} favorito más está listo. | {n} favoritos más están listos."
   },
   "customerView": {
     "title": "Ver como cliente",

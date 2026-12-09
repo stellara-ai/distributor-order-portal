@@ -22,7 +22,7 @@ const props = defineProps<{
   hint?: string
   detail?: string
 }>()
-const emit = defineEmits<{ action: []; clear: []; remove: [id: string]; undo: [] }>()
+const emit = defineEmits<{ action: []; clear: []; favorite: []; remove: [id: string]; undo: [] }>()
 
 const { t } = useI18n()
 const format = useFormat()
@@ -91,7 +91,9 @@ const extras = computed(() => {
       :summary="order.summary"
       :removable="order.removable"
       :removed="order.removed"
+      :favorite="order.favorite"
       @clear="emit('clear')"
+      @favorite="emit('favorite')"
       @remove="emit('remove', $event)"
       @undo="emit('undo')"
     />
