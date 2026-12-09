@@ -151,6 +151,7 @@ describe('the register of WhatsApp templates', () => {
   it('lists every template the app sends as Approved', async () => {
     const { readFileSync } = await import('node:fs')
     const register = readFileSync(new URL('../../../../../docs/votel/whatsapp-templates.md', import.meta.url), 'utf8')
-    for (const name of templateNames()) expect(register, name).toMatch(new RegExp(`\\| \`${name}\` \\|[^\\n]*\\| Approved \\|`))
+    const unlisted = templateNames().filter((name) => !new RegExp(`\\| \`${name}\` \\|[^\\n]*\\| Approved \\|`).test(register))
+    expect(unlisted).toEqual([])
   })
 })
