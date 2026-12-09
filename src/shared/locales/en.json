@@ -2361,6 +2361,7 @@
     },
     "groups": {
       "goesTo": "Goes to",
+      "account": "Team and account",
       "tellBy": "Notify by"
     },
     "event": "Event",
@@ -2389,7 +2390,13 @@
       "payment_still_overdue": "Still overdue (weekly)",
       "not_invoiced": "Not invoiced yet",
       "order_reminder": "Order reminder",
-      "favorite_ready": "Favorite ready"
+      "favorite_ready": "Favorite ready",
+      "team_member_added": "Person added to the team",
+      "team_member_removed": "Person removed from the team",
+      "role_changed": "Role saved or removed",
+      "person_role_changed": "Person's role changed",
+      "account_key_changed": "Account key added or replaced",
+      "messaging_changed": "Messaging setup changed"
     },
     "from": {
       "app": "Starting value",

@@ -7,7 +7,8 @@
  * note, or nothing), {previousDate} (the day an order moved from) and {changesLine} (what changed
  * since drivers were last told, a line each, ending in a line break; nothing when not known), and
  * {reasonLine} (" Reason: out of stock." when the business gave one), and {by} (whose device an invoice
- * was signed on, in someone else's name).
+ * was signed on, in someone else's name). The team's and the account's: {person} (whom it is about),
+ * {role} (a role's name) and {key} (which key of the account).
  *
  * Pure, no I/O. The text is written once, when the notification is made, so every channel and
  * the in-app list show the same words.
@@ -20,7 +21,7 @@ import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } fro
  * A case the event's words depend on: how a cancel request was answered, a delivery signed with
  * problems, an invoice signed on the signer's own device, or told to the location's other people.
  */
-export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others'
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others' | 'removed'
 
 export interface MessageFacts {
   business: string
@@ -48,6 +49,12 @@ export interface MessageFacts {
   by?: string
   /** The name it was signed in. */
   signer?: string
+  /** The team's: whom it is about. */
+  person?: string
+  /** The team's: a role's name, in each language (a ready-made role has one per language). */
+  role?: Readonly<Record<Language, string>>
+  /** The account's: which of its keys. */
+  key?: Readonly<Record<Language, string>>
 }
 
 export interface Template {
@@ -118,6 +125,14 @@ const wording: Record<Language, Wording> = {
     payment_overdue: { subject: 'Invoice {invoice} overdue', body: 'Invoice {invoice} for order {reference} ({location}) is past due and still owed.' },
     payment_still_overdue: { subject: 'Invoice {invoice} still overdue', body: 'Invoice {invoice} for order {reference} ({location}) is still past due and owed.' },
     customer_payment_overdue: { subject: 'Invoice {invoice} is past due', body: 'Invoice {invoice} from {business} for order {reference} ({location}) is past due. If it is already paid, please disregard this message.' },
+    team_member_added: { subject: '{person} joined the team', body: '{person} was added to the {business} team as {role}.' },
+    team_member_removed: { subject: '{person} left the team', body: '{person} was removed from the {business} team.' },
+    role_changed: { subject: 'Role {role} saved', body: 'The role {role} was saved. What its people may do may have changed.' },
+    'role_changed.removed': { subject: 'Role {role} removed', body: 'The role {role} was removed.' },
+    person_role_changed: { subject: '{person} is now {role}', body: 'The role of {person} is now {role}.' },
+    account_key_changed: { subject: '{key} added', body: 'The {key} for {business} was added.' },
+    'account_key_changed.replaced': { subject: '{key} replaced', body: 'The {key} for {business} was replaced.' },
+    messaging_changed: { subject: 'Messaging setup changed', body: 'How {business} sends email and texts was changed.' },
     customer_payment_still_overdue: { subject: 'Invoice {invoice} is still past due', body: 'Invoice {invoice} from {business} for order {reference} ({location}) is still past due. If it is already paid, please disregard this message.' },
   },
   es: {
@@ -172,6 +187,14 @@ const wording: Record<Language, Wording> = {
     payment_overdue: { subject: 'Factura {invoice} vencida', body: 'La factura {invoice} del pedido {reference} ({location}) está vencida y sin pagar.' },
     payment_still_overdue: { subject: 'Factura {invoice} sigue vencida', body: 'La factura {invoice} del pedido {reference} ({location}) sigue vencida y sin pagar.' },
     customer_payment_overdue: { subject: 'La factura {invoice} está vencida', body: 'La factura {invoice} de {business} del pedido {reference} ({location}) está vencida. Si ya la pagó, ignore este mensaje.' },
+    team_member_added: { subject: '{person} se unió al equipo', body: '{person} se agregó al equipo de {business} como {role}.' },
+    team_member_removed: { subject: '{person} salió del equipo', body: '{person} se quitó del equipo de {business}.' },
+    role_changed: { subject: 'Rol {role} guardado', body: 'Se guardó el rol {role}. Lo que puede hacer su gente puede haber cambiado.' },
+    'role_changed.removed': { subject: 'Rol {role} quitado', body: 'Se quitó el rol {role}.' },
+    person_role_changed: { subject: '{person} ahora es {role}', body: 'El rol de {person} ahora es {role}.' },
+    account_key_changed: { subject: 'Se agregó: {key}', body: 'Para {business} se agregó: {key}.' },
+    'account_key_changed.replaced': { subject: 'Se reemplazó: {key}', body: 'Para {business} se reemplazó: {key}.' },
+    messaging_changed: { subject: 'Cambió la configuración de mensajes', body: 'Cambió cómo {business} envía correos y textos.' },
     customer_payment_still_overdue: { subject: 'La factura {invoice} sigue vencida', body: 'La factura {invoice} de {business} del pedido {reference} ({location}) sigue vencida. Si ya la pagó, ignore este mensaje.' },
   },
 }
@@ -204,6 +227,26 @@ export const sayLines = (lines: readonly TruckLine[], language: Language): strin
 export const orderButtonWords: Record<Language, Record<'order_reminder' | 'favorite_ready', string>> = {
   en: { order_reminder: 'Order now', favorite_ready: 'Check and send' },
   es: { order_reminder: 'Pedir ahora', favorite_ready: 'Revisar y enviar' },
+}
+
+/** The button of an email about the team or the account: it opens the settings it is about. */
+export const settingsButtonWords: Record<Language, string> = { en: 'Open settings', es: 'Abrir ajustes' }
+
+/** The ready-made roles' names, as the app's Roles screen says them. */
+export const readyRoleWords: Record<string, Record<Language, string>> = {
+  admin: { en: 'Administrator', es: 'Administrador' },
+  billing: { en: 'Billing', es: 'Facturación' },
+  driver: { en: 'Delivery person', es: 'Repartidor' },
+  customer: { en: 'Customer', es: 'Cliente' },
+  customer_view: { en: 'Customer, view only', es: 'Cliente, solo ver' },
+}
+
+/** The account's keys, by kind. */
+export const keyWords: Record<string, Record<Language, string>> = {
+  votel_api_key: { en: 'Votel API key', es: 'clave API de Votel' },
+  votel_webhook_secret: { en: 'Votel webhook secret', es: 'secreto del webhook de Votel' },
+  votel_email_webhook: { en: 'Votel email webhook', es: 'webhook de correo de Votel' },
+  google_places_key: { en: 'Google Places key', es: 'clave de Google Places' },
 }
 
 /** The words around every email. */
@@ -255,6 +298,9 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     favorite: facts.favorite ?? '',
     by: facts.by ?? '',
     signer: facts.signer ?? '',
+    person: facts.person ?? '',
+    role: facts.role?.[language] ?? '',
+    key: facts.key?.[language] ?? '',
   }
   return { title: fill(own?.subject ?? app.subject, values).trim(), body: fill(own?.body ?? app.body, values).trim() }
 }

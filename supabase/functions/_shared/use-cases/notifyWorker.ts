@@ -9,8 +9,8 @@
 
 import { type IsoDate, type Weekday } from '../core/ordering.ts'
 import { noticeDay } from '../core/favorites.ts'
-import { type Audience, type Channel, type ChannelOpen, type CustomerAskedEvent, dedupeKey, deliveryDayOver, inDriverWindow, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, overdueNotice, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
-import { type MessageFacts, orderButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
+import { type AccountEvent, type Audience, type Channel, type ChannelOpen, type CustomerAskedEvent, dedupeKey, deliveryDayOver, inDriverWindow, isAccountEvent, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, overdueNotice, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
+import { type MessageFacts, orderButtonWords, settingsButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 import { type WhatsAppMessage, whatsappMessageOf, whatsappReady } from '../core/whatsapp.ts'
 
 export interface EventSource {
@@ -138,13 +138,33 @@ export interface AskedContext {
   link?: string
 }
 
+/** A team's or an account's step: no order behind it. */
+export interface AccountSource {
+  businessId: string
+  event: AccountEvent
+  actorMembershipId: string | null
+  details: Record<string, unknown>
+}
+
+/** Who hears of a team's or an account's step (whoever manages them), and in which words. */
+export interface AccountContext {
+  businessId: string
+  audience: Omit<Audience, 'event' | 'actorMembershipId' | 'available'>
+  channels: ChannelOpen
+  facts: Omit<MessageFacts, 'variant'>
+  templates: Template[]
+  /** The settings it is about, when the business has a web address. */
+  link?: string
+}
+
 /** A waiting event with what its step recorded. */
-export type PendingSource = PendingEvent & Pick<EventSource, 'actorMembershipId' | 'details'>
+export type PendingSource = PendingEvent & Pick<EventSource, 'actorMembershipId' | 'details'> & { businessId: string }
 
 export interface NotifyStore {
   /** Events not yet turned into notifications, the oldest first. */
   pendingEvents(): Promise<PendingSource[]>
   contextOf(source: EventSource): Promise<EventContext>
+  accountContext(source: AccountSource): Promise<AccountContext>
   /** Kept once each by its key; in-app ones are kept as sent. */
   add(notifications: Outgoing[]): Promise<void>
   markExpanded(ids: number[]): Promise<void>
@@ -260,6 +280,30 @@ export function askedNotificationsOf(event: CustomerAskedEvent, key: string, con
   }))
 }
 
+/** A team's or an account's notices: one per reader and channel, leading to the settings it is about. Never by text or WhatsApp. */
+export function accountNotificationsOf(source: AccountSource, key: string, context: AccountContext, available: readonly Channel[]): Outgoing[] {
+  const variant: Variant | undefined =
+    source.details.action === 'remove_role' ? 'removed' : source.details.action === 'replace_business_secret' ? 'replaced' : undefined
+  const facts: MessageFacts = { ...context.facts, ...(variant ? { variant } : {}) }
+  const recipients = recipientsOf({ ...context.audience, event: source.event, actorMembershipId: source.actorMembershipId, available }).filter(
+    (recipient) => recipient.channel !== 'whatsapp' && recipient.channel !== 'sms',
+  )
+  return recipients.map((recipient) => ({
+    businessId: context.businessId,
+    ...(recipient.membershipId ? { membershipId: recipient.membershipId } : {}),
+    ...(recipient.address ? { address: recipient.address } : {}),
+    event: source.event,
+    channel: recipient.channel,
+    language: recipient.language,
+    payload: {
+      ...wordsFor(source.event, recipient.channel, recipient.language, facts, context.templates),
+      reference: '',
+      ...(context.link ? { link: context.link, open: settingsButtonWords[recipient.language] } : {}),
+    },
+    dedupeKey: dedupeKey(key, recipient),
+  }))
+}
+
 /**
  * Drivers hear of an order only when it is for today or tomorrow (or moved from one of them), and of
  * a change only when what goes on the truck is not what they were last told: pricing a line tells
@@ -292,9 +336,15 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
   await step('events', async () => {
     const { ready, replaced } = readyEvents(await store.pendingEvents(), now())
     if (replaced.length > 0) await store.markExpanded(replaced.map((event) => event.id))
-    for (const { id, event, orderId, actorMembershipId, details } of ready) {
+    for (const { id, businessId, event, orderId, actorMembershipId, details } of ready) {
       await step('event', async () => {
-        await make({ event, orderId, actorMembershipId, details }, `event:${id}`)
+        if (isAccountEvent(event)) {
+          const source = { businessId, event, actorMembershipId, details }
+          const context = await store.accountContext(source)
+          const made = accountNotificationsOf(source, `event:${id}`, context, offeredChannelsFor(context.channels, available))
+          if (made.length > 0) await store.add(made)
+          result.made += made.length
+        } else if (orderId) await make({ event, orderId, actorMembershipId, details }, `event:${id}`)
         await store.markExpanded([id])
       })
     }

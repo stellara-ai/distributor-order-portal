@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { allEvents, truckChanges } from '../notifications.ts'
+import { allEvents, isAccountEvent, truckChanges } from '../notifications.ts'
 import { emailWordsFor, sayChanges, sayDate, wordsFor } from '../notificationWords.ts'
 
 const moneyEvents = new Set<string>(['customer_payment', 'customer_payment_taken_off', 'customer_credit', 'payment_recorded', 'payment_reversed', 'credit_changed', 'credit_voided', 'customer_credit_voided', 'payment_overdue', 'payment_still_overdue', 'customer_payment_overdue', 'customer_payment_still_overdue'])
@@ -8,7 +8,7 @@ const facts = { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen
 
 describe('what a notification says', () => {
   it('says each event in English and Spanish, with every placeholder filled', () => {
-    for (const event of allEvents) {
+    for (const event of allEvents.filter((event) => !isAccountEvent(event))) {
       for (const language of ['en', 'es'] as const) {
         const { title, body } = wordsFor(event, 'email', language, facts)
         expect(`${title} ${body}`).not.toMatch(/[{}]/)
@@ -19,6 +19,18 @@ describe('what a notification says', () => {
         expect(moneyEvents.has(event) ? body.includes('1035') : true).toBe(true)
       }
     }
+  })
+
+  it('says the team’s and the account’s in both languages, about whom or what, with no order', () => {
+    const about = { ...facts, person: 'Ana', role: { en: 'Billing', es: 'Facturación' }, key: { en: 'Votel API key', es: 'clave API de Votel' } }
+    for (const event of allEvents.filter(isAccountEvent)) {
+      for (const language of ['en', 'es'] as const) {
+        const said = wordsFor(event, 'email', language, about)
+        expect(`${said.title} ${said.body}`).not.toMatch(/[{}]|1035/)
+        expect(said.title.length).toBeGreaterThan(5)
+      }
+    }
+    expect(wordsFor('person_role_changed', 'in_app', 'es', about).title).toBe('Ana ahora es Facturación')
   })
 
   it('names the invoice only when there is one', () => {

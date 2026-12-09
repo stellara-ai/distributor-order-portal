@@ -126,6 +126,18 @@ describe("a person's events", () => {
     expect(rows.map((row) => row.event)).not.toContain('payment')
   })
 
+  it('shows the team’s and the account’s only to whoever manages them, as going to them', () => {
+    const chains: EventChain[] = [[{ level: 'business', values: [] }]]
+    const without = personEvents('team', 'office', chains, []).map((row) => row.event)
+    expect(without).not.toContain('team_member_added')
+    expect(without).not.toContain('account_key_changed')
+    const manager = personEvents('team', 'office', chains, [], ['team.manage'])
+    expect(manager.find((row) => row.event === 'team_member_added')?.goesToYou).toBe(true)
+    expect(manager.map((row) => row.event)).not.toContain('messaging_changed')
+    expect(hasSetting('team_member_added', 'team', 'office')).toBe(false)
+    expect(hasSetting('ordered', 'team', 'office')).toBe(true)
+  })
+
   it('lets a person see an event that does not go to their group', () => {
     const rows = personEvents('team', 'office', [[{ level: 'business', values: [] }]], [])
     const moved = rows.find((row) => row.event === 'day_changed')

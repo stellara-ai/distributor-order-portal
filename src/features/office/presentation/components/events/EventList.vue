@@ -41,6 +41,7 @@ function show(row: EventRow) {
 <template>
   <ul v-list-keys class="divide-y divide-line">
     <li v-for="row in rows" :key="row.event">
+      <p v-if="row.account" class="px-4 pt-5 pb-2 text-xs font-semibold text-muted">{{ t('events.groups.account') }}</p>
       <button type="button" class="pressable flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left active:bg-tap" @click="show(row)">
         <span class="flex size-8 shrink-0 items-center justify-center rounded-lg hc:outline-1 hc:outline-current" :class="eventMarks[row.event].tone" aria-hidden="true">
           <AppIcon :name="eventMarks[row.event].icon" :size="18" />

@@ -35,6 +35,12 @@ export const orderEvents = [
   'not_invoiced',
   'order_reminder',
   'favorite_ready',
+  'team_member_added',
+  'team_member_removed',
+  'role_changed',
+  'person_role_changed',
+  'account_key_changed',
+  'messaging_changed',
 ] as const
 export type OrderEvent = (typeof orderEvents)[number]
 
@@ -73,6 +79,11 @@ export interface EventDefinition {
   customers?: SideStart
   /** A customer's copy goes to the client's billing contacts, not to the location's people. */
   billing?: true
+  /**
+   * The team and the account's own: no order behind it, and it goes to whoever holds this
+   * permission (who manages the team, or the business's settings), not to a group.
+   */
+  heardBy?: 'team.manage' | 'settings.manage'
 }
 
 const page = true
@@ -115,6 +126,13 @@ export const eventDefinitions: readonly EventDefinition[] = [
   { key: 'not_invoiced', steps: [], team: { office: true, drivers: false, channels: ['in_app'] } },
   { key: 'order_reminder', steps: [], customers: { channels: notify } },
   { key: 'favorite_ready', steps: [], customers: { channels: ['in_app', 'push'] } },
+  // Team and account (owner, 2026-12-08): to whoever manages them, in the app and by email at first.
+  { key: 'team_member_added', steps: ['add_member'], team: { channels: ['in_app', 'email'] }, heardBy: 'team.manage' },
+  { key: 'team_member_removed', steps: ['remove_member'], team: { channels: ['in_app', 'email'] }, heardBy: 'team.manage' },
+  { key: 'role_changed', steps: ['save_role', 'remove_role'], team: { channels: ['in_app', 'email'] }, heardBy: 'team.manage' },
+  { key: 'person_role_changed', steps: ['set_member_role', 'change_member'], team: { channels: ['in_app', 'email'] }, heardBy: 'team.manage' },
+  { key: 'account_key_changed', steps: ['add_business_secret', 'replace_business_secret'], team: { channels: ['in_app', 'email'] }, heardBy: 'settings.manage' },
+  { key: 'messaging_changed', steps: ['set_business_messaging'], team: { channels: ['in_app', 'email'] }, heardBy: 'settings.manage' },
 ]
 
 const byKey = new Map(eventDefinitions.map((definition) => [definition.key, definition]))
@@ -132,7 +150,7 @@ export function hasSetting(event: OrderEvent, side: Side, setting: EventSetting)
   if (!start) return false
   if (setting === 'page') return start.page !== undefined
   if (setting === 'who') return side === 'customers' && start.who !== undefined
-  if (setting === 'office' || setting === 'drivers') return side === 'team'
+  if (setting === 'office' || setting === 'drivers') return side === 'team' && start[setting] !== undefined
   return true
 }
 
@@ -250,12 +268,14 @@ export interface PersonEvent {
 /**
  * What a person may choose: each event of their side with a channel on at one of their levels at
  * least (a customer's locations, each through its client and the business), and how each stands
- * for them now. A team person's group is the office or the drivers.
+ * for them now. A team person's group is the office or the drivers; `held`, their permissions.
  */
-export function personEvents(side: Side, group: TeamGroup | undefined, chains: readonly EventChain[], choices: readonly EventChoice[]): PersonEvent[] {
-  // What goes to a client's billing contacts is not a customer's own to choose.
-  return eventsOf(side).filter((definition) => side === 'team' || !definition.billing).flatMap(({ key }) => {
-    const goesToYou = side === 'customers' ? true : chains.some((chain) => group !== undefined && resolve(chain, side, key, group).value)
+export function personEvents(side: Side, group: TeamGroup | undefined, chains: readonly EventChain[], choices: readonly EventChoice[], held: readonly string[] = []): PersonEvent[] {
+  // What goes to a client's billing contacts is not a customer's own to choose; the team's and the
+  // account's only for whoever manages them.
+  const theirs = (definition: EventDefinition) => (side === 'team' ? definition.heardBy === undefined || held.includes(definition.heardBy) : !definition.billing)
+  return eventsOf(side).filter(theirs).flatMap(({ key, heardBy }) => {
+    const goesToYou = side === 'customers' || heardBy !== undefined ? true : chains.some((chain) => group !== undefined && resolve(chain, side, key, group).value)
     const channels = eventChannels.map((channel) => {
       const allowed = chains.some((chain) => resolve(chain, side, key, channel).value)
       const own = choices.find((choice) => choice.event === key && choice.channel === channel)?.on
@@ -263,4 +283,63 @@ export function personEvents(side: Side, group: TeamGroup | undefined, chains: r
     })
     return channels.some((channel) => channel.allowed) ? [{ event: key, goesToYou, channels }] : []
   })
+}
+
+/**
+ * The history's steps whose events name them otherwise: the money steps are told by what the
+ * ledger records (`order_history`), one notice per order a payment reached or left.
+ */
+export const stepAliases: Readonly<Record<string, string>> = {
+  record_payment: 'payment_applied',
+  apply_payment: 'payment_applied',
+  reverse_payment: 'payment_reversed',
+  reverse_application: 'payment_reversed',
+  issue_credit_memo: 'credit_memo_issued',
+  void_credit_memo: 'credit_memo_voided',
+}
+
+/**
+ * The history's steps that tell no one, and why (owner, 2026-12-08). Every step the database names
+ * (`private.audit_action_ok`) is an event's step or is here: a test fails on one that is neither.
+ */
+export const quietSteps: Readonly<Record<string, string>> = {
+  handle_look: 'The office marks an order looked at; its inbox shows it.',
+  print_invoice: 'Printing tells no one; the printer shows it.',
+  see_as_customer: 'Looking as a customer changes nothing.',
+  opening_balance: 'Set once, when the business starts on the app.',
+  prepare_statement: 'Statements tell through their own run: ready, sent or failed.',
+  send_statement: 'Statements tell through their own run: ready, sent or failed.',
+  cancel_statement: 'Statements tell through their own run: ready, sent or failed.',
+  set_location_role: 'A customer’s role at a location: managed under Clients.',
+  set_person_channels: 'A person’s own ways of being told.',
+  add_client_member: 'A customer’s people: managed under Clients.',
+  change_client_member: 'A customer’s people: managed under Clients.',
+  change_settings: 'A setting saved: the screen says so, and the history keeps who.',
+  save_delivery_times: 'A setting saved: the screen says so, and the history keeps who.',
+  save_event_settings: 'A setting saved: the screen says so, and the history keeps who.',
+  save_tell_everyone: 'A setting saved: the screen says so, and the history keeps who.',
+  save_client: 'Clients and locations: whoever manages them sees the change.',
+  save_client_settings: 'Clients and locations: whoever manages them sees the change.',
+  change_billing_contacts: 'Clients and locations: whoever manages them sees the change.',
+  save_signing_choices: 'Clients and locations: whoever manages them sees the change.',
+  save_location: 'Clients and locations: whoever manages them sees the change.',
+  assign_price_list: 'Prices: whoever sets them sees the change.',
+  move_stop_for_day: 'A stop moved for one day: Load and the route show it.',
+  save_product: 'The catalog: whoever manages it sees the change.',
+  import_products: 'The catalog: whoever manages it sees the change.',
+  request_product_photo: 'Product photos tell through their own run: ready or failed.',
+  finish_product_photo: 'Product photos tell through their own run: ready or failed.',
+  answer_product_photo: 'The catalog: whoever manages it sees the change.',
+  set_product_photo: 'The catalog: whoever manages it sees the change.',
+  remove_product_photo: 'The catalog: whoever manages it sees the change.',
+  save_price_list: 'Prices: whoever sets them sees the change.',
+  remove_price_list: 'Prices: whoever sets them sees the change.',
+  set_prices: 'Prices: whoever sets them sees the change.',
+  save_price: 'Prices: a price set while changing an order, told with the order’s change.',
+  save_route: 'Routes: Load and the route show them.',
+  remove_route: 'Routes: Load and the route show them.',
+  set_route_stops: 'Routes: Load and the route show them.',
+  set_day_driver: 'Routes: Load and the route show them.',
+  save_printer: 'Printers: whoever manages them sees the change.',
+  remove_printer: 'Printers: whoever manages them sees the change.',
 }

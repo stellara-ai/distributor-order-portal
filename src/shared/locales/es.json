@@ -2361,6 +2361,7 @@
     },
     "groups": {
       "goesTo": "Va a",
+      "account": "Equipo y cuenta",
       "tellBy": "Avisar por"
     },
     "event": "Evento",
@@ -2389,7 +2390,13 @@
       "payment_still_overdue": "Sigue vencido (semanal)",
       "not_invoiced": "Sin facturar aún",
       "order_reminder": "Recordatorio de pedido",
-      "favorite_ready": "Favorito listo"
+      "favorite_ready": "Favorito listo",
+      "team_member_added": "Persona agregada al equipo",
+      "team_member_removed": "Persona quitada del equipo",
+      "role_changed": "Rol guardado o quitado",
+      "person_role_changed": "Cambió el rol de una persona",
+      "account_key_changed": "Clave de la cuenta agregada o reemplazada",
+      "messaging_changed": "Cambió la configuración de mensajes"
     },
     "from": {
       "app": "Valor inicial",

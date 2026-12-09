@@ -22,7 +22,7 @@ const membershipRows = z
     roles: z.object({ permissions: z.array(z.string()) }),
   }))
   // Who they are to the notifications: one of a client's people, the office, or a driver.
-  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions) })))
+  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, held: roles.permissions, role: audienceOf(person.client_id, roles.permissions) })))
 
 export function createNotificationStore({ asServer, userId }: { asServer: SupabaseClient; userId: string }): NotificationStore {
   const read = async <T>(what: string, schema: z.ZodType<T>, query: PromiseLike<{ data: unknown; error: { code: string; message: string } | null }>) => rowsOf(what, schema, await query)
@@ -63,7 +63,7 @@ export function createNotificationStore({ asServer, userId }: { asServer: Supaba
         const othersOrders = places.some((place) => !place.everyone) ? { on: mine.told_of_others_orders } : undefined
         return { side: 'customers' as const, chains, choices, channels: channelSwitches, ...(othersOrders ? { othersOrders } : {}) }
       }
-      return { side: 'team' as const, group: mine.role === 'driver' ? ('drivers' as const) : ('office' as const), chains: [book.business], choices, channels: channelSwitches }
+      return { side: 'team' as const, group: mine.role === 'driver' ? ('drivers' as const) : ('office' as const), chains: [book.business], choices, held: mine.held, channels: channelSwitches }
     },
 
     async setEventChoice({ event: chosen, channel: on, value }) {

@@ -69,7 +69,11 @@ const sourceOf = (row: EventRow) => (row.own ? t('events.own') : differs(row) ? 
       </tr>
     </thead>
     <tbody>
-      <tr v-for="row in rows" :key="row.event" class="align-middle">
+      <template v-for="row in rows" :key="row.event">
+      <tr v-if="row.account">
+        <th :colspan="columns.length + 1" scope="rowgroup" class="border-t border-line px-4 pt-5 pb-2 text-left text-xs font-semibold text-muted">{{ t('events.groups.account') }}</th>
+      </tr>
+      <tr class="align-middle">
         <th scope="row" class="border-t border-line px-4 py-2 text-left font-normal">
           <span class="flex items-center gap-3">
             <span class="flex size-7 shrink-0 items-center justify-center rounded-lg hc:outline-1 hc:outline-current" :class="eventMarks[row.event].tone" aria-hidden="true">
@@ -100,6 +104,7 @@ const sourceOf = (row: EventRow) => (row.own ? t('events.own') : differs(row) ? 
           </button>
         </td>
       </tr>
+      </template>
     </tbody>
   </table>
 </template>

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { channelSwitchesOf } from '../../core/settings.ts'
-import { type AskedCandidate, type AskedContext, type Claimed, type EventContext, type Finish, type NotifyStore, type Outgoing, runNotifyWorker, UndeliverableError } from '../notifyWorker.ts'
+import { type AccountContext, type AskedCandidate, type AskedContext, type Claimed, type EventContext, type Finish, type NotifyStore, type Outgoing, runNotifyWorker, UndeliverableError } from '../notifyWorker.ts'
 
 const now = new Date('2026-11-28T15:00:00Z')
 const minutesAgo = (minutes: number) => new Date(now.getTime() - minutes * 60_000).toISOString()
@@ -53,6 +53,7 @@ beforeEach(() => {
     told: async () => false,
     orderedOn: async () => false,
     askedContext: async () => askedContext(),
+    accountContext: async () => accountContext(),
   }
 })
 
@@ -62,7 +63,7 @@ describe('the notification worker', () => {
   })
 
   it('turns a confirmation into the chef’s notifications, in Spanish, linked to the order, once per channel', async () => {
-    store.pendingEvents = async () => [{ id: 7, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'issue_invoice' } }]
+    store.pendingEvents = async () => [{ id: 7, businessId: 'b', event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'issue_invoice' } }]
     expect((await run()).made).toBe(2)
     expect(added.map((row) => [row.membershipId, row.channel, row.language, row.dedupeKey])).toEqual([
       ['chef', 'in_app', 'es', 'event:7:chef:in_app'],
@@ -79,7 +80,7 @@ describe('the notification worker', () => {
   })
 
   it('sends a signer with no account the signed copy, not a link they could not open', async () => {
-    store.pendingEvents = async () => [{ id: 9, event: 'signed_for_you', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { delivery: 'd1', signed_for: { contact: 'c1' } } }]
+    store.pendingEvents = async () => [{ id: 9, businessId: 'b', event: 'signed_for_you', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { delivery: 'd1', signed_for: { contact: 'c1' } } }]
     store.contextOf = async () => ({
       ...context({ people: [], addresses: [{ channel: 'email', address: 'rosa@example.com', language: 'es' }] }),
       facts: { business: 'Fresh Co', reference: '1035', location: 'Main Kitchen', date: '2026-11-29', invoice: '33', by: 'Office' },
@@ -93,7 +94,7 @@ describe('the notification worker', () => {
   })
 
   it('tells the location’s people of a signature taken on the business’s device, in the signer’s name', async () => {
-    store.pendingEvents = async () => [{ id: 9, event: 'signed_for_you', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { delivery: 'd1', signed_for: { membership: 'chef', others: true, name: 'Rosa' } } }]
+    store.pendingEvents = async () => [{ id: 9, businessId: 'b', event: 'signed_for_you', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { delivery: 'd1', signed_for: { membership: 'chef', others: true, name: 'Rosa' } } }]
     store.contextOf = async () => ({
       ...context({
         people: [
@@ -120,7 +121,7 @@ describe('the notification worker', () => {
           { membershipId: 'cook', role: 'client', language: 'en', email: 'cook@example.com', phone: null },
         ],
       })
-    store.pendingEvents = async () => [{ id: 9, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
+    store.pendingEvents = async () => [{ id: 9, businessId: 'b', event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
     await run()
     const inApp = added.filter((row) => row.channel === 'in_app')
     expect(inApp.map((row) => [row.membershipId, row.payload.place])).toEqual([
@@ -130,13 +131,13 @@ describe('the notification worker', () => {
   })
 
   it('links office events to the office’s order page', async () => {
-    store.pendingEvents = async () => [{ id: 8, event: 'order_new', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'chef', details: {} }]
+    store.pendingEvents = async () => [{ id: 8, businessId: 'b', event: 'order_new', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'chef', details: {} }]
     await run()
     expect(added.map((row) => [row.membershipId, row.channel, row.payload.link])).toEqual([['office', 'in_app', 'https://order.example.com/office/orders/1035']])
   })
 
   it('marks an event done even when it tells nobody', async () => {
-    store.pendingEvents = async () => [{ id: 9, event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: null, details: {} }]
+    store.pendingEvents = async () => [{ id: 9, businessId: 'b', event: 'order_confirmed', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: null, details: {} }]
     store.contextOf = async () => context({ chain: [{ level: 'business', values: (['in_app', 'email'] as const).map((setting) => ({ side: 'customers' as const, event: 'invoiced' as const, setting, value: false })) }] })
     await run()
     expect(added).toEqual([])
@@ -144,16 +145,16 @@ describe('the notification worker', () => {
   })
 
   it('says how a cancel request was answered', async () => {
-    store.pendingEvents = async () => [{ id: 10, event: 'cancel_answered', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'keep_order' } }]
+    store.pendingEvents = async () => [{ id: 10, businessId: 'b', event: 'cancel_answered', orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'keep_order' } }]
     await run()
     expect(added[0]?.payload.title).toBe('Pedido 1035 no cancelado')
   })
 
   it('holds the office’s changes until the sitting is over, then tells the last only', async () => {
     store.pendingEvents = async () => [
-      { id: 1, event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'office', details: {} },
-      { id: 2, event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(6), actorMembershipId: 'office', details: {} },
-      { id: 3, event: 'order_changed_by_office', orderId: 'p', createdAt: minutesAgo(2), actorMembershipId: 'office', details: {} },
+      { id: 1, businessId: 'b', event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'office', details: {} },
+      { id: 2, businessId: 'b', event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(6), actorMembershipId: 'office', details: {} },
+      { id: 3, businessId: 'b', event: 'order_changed_by_office', orderId: 'p', createdAt: minutesAgo(2), actorMembershipId: 'office', details: {} },
     ]
     await run()
     expect(expanded).toEqual([1, 2])
@@ -244,7 +245,7 @@ describe('the notification worker', () => {
 })
 
 describe('the business’s channel switches', () => {
-  const confirmed = async () => [{ id: 8, event: 'order_confirmed' as const, orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
+  const confirmed = async () => [{ id: 8, businessId: 'b', event: 'order_confirmed' as const, orderId: 'o', createdAt: minutesAgo(1), actorMembershipId: 'office', details: {} }]
 
   it('sends nothing on a channel the business has off, and keeps in-app', async () => {
     store.pendingEvents = confirmed
@@ -262,7 +263,7 @@ describe('telling drivers', () => {
     links: { driver: 'https://order.example.com/drive' },
     driving: { days: ['2026-11-28', undefined], timeZone: 'America/New_York', truck: 'a:3000', ...driving },
   })
-  const pending = (event: string) => async () => [{ id: 20, event: event as 'driver_order_new', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'chef', details: {} }]
+  const pending = (event: string) => async () => [{ id: 20, businessId: 'b', event: event as 'driver_order_new', orderId: 'o', createdAt: minutesAgo(9), actorMembershipId: 'chef', details: {} }]
 
   it('tells them of a new order for today, with its lines, in their language, linked to their screen', async () => {
     store.pendingEvents = pending('driver_order_new')
@@ -363,5 +364,50 @@ describe('reminders and favorites ready to send', () => {
   it('tells nothing on another day, or two hours after its time', async () => {
     store.askedCandidates = async () => [{ ...reminder, days: [1] }, { ...reminder, at: '08:00' }]
     expect((await run()).made).toBe(0)
+  })
+})
+
+const accountContext = (): AccountContext => ({
+  businessId: 'b',
+  channels: channelSwitchesOf({ business: {} }),
+  audience: {
+    people: [
+      { membershipId: 'boss', role: 'admin', language: 'en', email: 'boss@example.com', phone: '+13055550100' },
+      { membershipId: 'office', role: 'admin', language: 'es', email: 'office@example.com', phone: null },
+    ],
+    addresses: [],
+    locationId: '',
+    chain: [{ level: 'business', values: [] }],
+    choices: [],
+  },
+  facts: { business: 'Fresh Co', reference: '', location: '', date: '', person: 'Ana', role: { en: 'Billing', es: 'Facturación' } },
+  templates: [],
+  link: 'https://portal.example.com/office/settings/users',
+})
+
+describe('the team’s and the account’s steps', () => {
+  it('tell whoever manages them, but not whoever did it, in the app and by email, leading to the settings', async () => {
+    store.pendingEvents = async () => [
+      { id: 30, businessId: 'b', event: 'team_member_added', orderId: null, createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'add_member', entity_id: 'm', name: 'Ana' } },
+    ]
+    await run()
+    expect(added.map((row) => `${row.membershipId} ${row.channel}`).sort()).toEqual(['boss email', 'boss in_app'])
+    expect(added[0]?.payload).toMatchObject({ title: 'Ana joined the team', body: 'Ana was added to the Fresh Co team as Billing.', link: 'https://portal.example.com/office/settings/users', open: 'Open settings' })
+    expect(added[0]?.orderId).toBeUndefined()
+    expect(expanded).toEqual([30])
+  })
+
+  it('says a role removed and a key replaced in their own words', async () => {
+    store.pendingEvents = async () => [
+      { id: 31, businessId: 'b', event: 'role_changed', orderId: null, createdAt: minutesAgo(1), actorMembershipId: 'office', details: { action: 'remove_role', name: 'Helper' } },
+      { id: 32, businessId: 'b', event: 'account_key_changed', orderId: null, createdAt: minutesAgo(1), actorMembershipId: null, details: { action: 'replace_business_secret', kind: 'votel_api_key' } },
+    ]
+    store.accountContext = async (source) => ({
+      ...accountContext(),
+      facts: { business: 'Fresh Co', reference: '', location: '', date: '', ...(source.event === 'role_changed' ? { role: { en: 'Helper', es: 'Helper' } } : { key: { en: 'Votel API key', es: 'clave API de Votel' } }) },
+    })
+    await run()
+    const titles = new Set(added.filter((row) => row.channel === 'in_app').map((row) => row.payload.title))
+    expect(titles).toEqual(new Set(['Role Helper removed', 'Votel API key replaced', 'Se reemplazó: clave API de Votel']))
   })
 })

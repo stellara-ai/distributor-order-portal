@@ -20,6 +20,8 @@ export interface EventChoiceContext {
   /** The business's chain for its team; one chain per location for a customer. */
   chains: EventChain[]
   choices: EventChoice[]
+  /** A team person's permissions: the team's and the account's events are for whoever manages them. */
+  held?: string[]
   /** The business's channel switches: a channel it has off is not offered. */
   channels: ChannelOpen
   /**
@@ -81,7 +83,7 @@ export async function myEvents(store: NotificationStore): Promise<MyEvents> {
   if (!context) throw new RefusedError('not_allowed')
   const sendable = offeredChannelsFor(context.channels, eventChannels).filter((channel): channel is EventChannel => (eventChannels as readonly string[]).includes(channel))
   const heard: readonly NotificationEvent[] = context.side === 'customers' ? customerEvents : context.group === 'drivers' ? driverEvents : officeEvents
-  const events = personEvents(context.side, context.group, context.chains, context.choices).map((row) => (whatsappReadyFor(row.event, heard) ? row : { ...row, soon: ['whatsapp' as const] }))
+  const events = personEvents(context.side, context.group, context.chains, context.choices, context.held).map((row) => (whatsappReadyFor(row.event, heard) ? row : { ...row, soon: ['whatsapp' as const] }))
   return { events, sendable, ...(context.othersOrders ? { othersOrders: context.othersOrders } : {}) }
 }
 

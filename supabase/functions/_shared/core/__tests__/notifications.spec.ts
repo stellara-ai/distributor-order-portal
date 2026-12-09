@@ -180,6 +180,24 @@ describe('the office’s changes, told as one', () => {
   })
 })
 
+describe('the team’s and the account’s', () => {
+  it('reach everyone given, in the app and by email, but never whoever did it', () => {
+    const boss: Person = { membershipId: 'boss', role: 'admin', language: 'en', email: 'boss@example.com', phone: null }
+    const doer: Person = { membershipId: 'doer', role: 'admin', language: 'en', email: 'doer@example.com', phone: null }
+    const told = recipientsOf({
+      event: 'team_member_added',
+      actorMembershipId: 'doer',
+      people: [boss, doer],
+      addresses: [],
+      locationId: '',
+      chain: [{ level: 'business', values: [] }],
+      choices: [],
+      available: ['in_app', 'email', 'push'],
+    })
+    expect(told.map((recipient) => `${recipient.membershipId} ${recipient.channel}`)).toEqual(['boss in_app', 'boss email'])
+  })
+})
+
 describe('an invoice voided', () => {
   const at = (minutes: number) => new Date(Date.UTC(2026, 10, 28, 10, minutes)).toISOString()
   const now = new Date(Date.UTC(2026, 10, 28, 10, 12))

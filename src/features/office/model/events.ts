@@ -1,7 +1,7 @@
 import { type Channel, customerEvents, driverEvents, officeEvents } from '@core/notifications'
 import { whatsappReadyFor } from '@core/whatsapp'
 import type { SwitchableChannel } from '@core/settings'
-import { cellOf, eventChannels, type EventChange, type EventLevelView, eventsOf, type EventSetting, hasSetting, type Level, type OrderEvent, type Side } from '@core/events'
+import { cellOf, definitionOf, eventChannels, type EventChange, type EventLevelView, eventsOf, type EventSetting, hasSetting, type Level, type OrderEvent, type Side } from '@core/events'
 
 /** One setting of an event as a level's screen shows it. */
 export interface EventCell {
@@ -22,6 +22,8 @@ export interface EventRow {
   from: ('app' | Level)[]
   /** The ways the app cannot send this event on yet: WhatsApp until Meta approves its template. */
   soon?: EventSetting[]
+  /** The first of the team's and the account's events: a heading goes above it. */
+  account?: true
 }
 
 /** A cell's reason to be closed: its whole column's, else not sending this event yet. */
@@ -37,6 +39,7 @@ export function columnsOf(side: Side): EventSetting[] {
 
 /** A side's events for one level: each cell's value, the level's own answer and what it follows. */
 export function eventRows(view: EventLevelView, side: Side): EventRow[] {
+  const firstAccount = eventsOf(side).find((definition) => definition.heardBy !== undefined)?.key
   return eventsOf(side).map(({ key }) => {
     const cells = columnsOf(side)
       .filter((setting) => hasSetting(key, side, setting))
@@ -46,7 +49,16 @@ export function eventRows(view: EventLevelView, side: Side): EventRow[] {
       })
     const from = order.filter((level) => cells.some((cell) => cell.own === undefined && cell.from === level))
     const heard = side === 'team' ? [...officeEvents, ...driverEvents] : customerEvents
-    return { event: key, cells, own: cells.some((cell) => cell.own !== undefined), from, ...(whatsappReadyFor(key, heard) ? {} : { soon: ['whatsapp' as const] }) }
+    // Never by text or WhatsApp: the team's and the account's go in the app and by email.
+    const account = definitionOf(key).heardBy !== undefined
+    return {
+      event: key,
+      cells,
+      own: cells.some((cell) => cell.own !== undefined),
+      from,
+      ...(account ? { soon: ['sms' as const, 'whatsapp' as const] } : whatsappReadyFor(key, heard) ? {} : { soon: ['whatsapp' as const] }),
+      ...(key === firstAccount ? { account: true as const } : {}),
+    }
   })
 }
 

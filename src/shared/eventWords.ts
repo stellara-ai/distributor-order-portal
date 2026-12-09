@@ -34,6 +34,12 @@ export const eventMarks: Record<OrderEvent, { icon: IconName; tone: string }> = 
   not_invoiced: { icon: 'alert', tone: 'bg-waiting-tint text-waiting' },
   order_reminder: { icon: 'bell', tone: 'bg-well text-ink' },
   favorite_ready: { icon: 'star', tone: 'bg-well text-ink' },
+  team_member_added: { icon: 'people', tone: 'bg-well text-ink' },
+  team_member_removed: { icon: 'people', tone: 'bg-well text-ink' },
+  role_changed: { icon: 'lock', tone: 'bg-well text-ink' },
+  person_role_changed: { icon: 'person', tone: 'bg-well text-ink' },
+  account_key_changed: { icon: 'lock', tone: 'bg-waiting-tint text-waiting' },
+  messaging_changed: { icon: 'mail', tone: 'bg-well text-ink' },
 }
 
 /** The words of the events and their settings, in the person's language. */
@@ -65,6 +71,12 @@ export function useEventWords() {
     not_invoiced: () => t('events.names.not_invoiced'),
     order_reminder: () => t('events.names.order_reminder'),
     favorite_ready: () => t('events.names.favorite_ready'),
+    team_member_added: () => t('events.names.team_member_added'),
+    team_member_removed: () => t('events.names.team_member_removed'),
+    role_changed: () => t('events.names.role_changed'),
+    person_role_changed: () => t('events.names.person_role_changed'),
+    account_key_changed: () => t('events.names.account_key_changed'),
+    messaging_changed: () => t('events.names.messaging_changed'),
   }
   const columns: Record<EventSetting, () => string> = {
     page: () => t('events.columns.page'),

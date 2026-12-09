@@ -2,8 +2,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
-import { allEvents, alsoOtherGroup, channels, isBillingEvent, isCustomerEvent, orderEventOf, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
-import type { AskedCandidate, Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
+import { type AccountEvent, allEvents, alsoOtherGroup, channels, isBillingEvent, isCustomerEvent, orderEventOf, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
+import type { AccountContext, AskedCandidate, Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { appLink, orderLinks } from '../core/appLink.ts'
 import { orderedOn } from '../core/favorites.ts'
 import type { Weekday } from '../core/ordering.ts'
@@ -11,6 +11,8 @@ import { audienceOf, mayDrive } from '../core/permissions.ts'
 import { driversHearing, type Routing } from '../core/routes.ts'
 import { readEventBook, readEventChoices } from './eventChains.ts'
 import { loadAppHost, loadChannelSwitches } from './messagingStore.ts'
+import { definitionOf } from '../core/events.ts'
+import { keyWords, readyRoleWords } from '../core/notificationWords.ts'
 import { rowsOf } from './orderTables.ts'
 
 const event = z.enum(allEvents)
@@ -21,8 +23,9 @@ const memberColumns = 'id, client_id, language, email, phone, all_locations, mem
 
 const pendingRows = z.array(z.object({
   id: z.number(),
+  business_id: z.string(),
   event,
-  order_id: z.string(),
+  order_id: z.string().nullable(),
   created_at: z.string(),
   actor_membership_id: z.string().nullable(),
   details: z.record(z.string(), z.unknown()),
@@ -33,7 +36,7 @@ const businessRow = z.object({ name: z.string(), client_notify_everyone: z.boole
 const itemRows = z.array(z.object({ product_id: z.string().nullable(), quantity: z.number(), name_en: z.string(), name_es: z.string(), unit_en: z.string(), unit_es: z.string() }))
 const memberRows = z
   .array(z.object({ id: z.string(), client_id: z.string().nullable(), language, email: z.string(), phone: z.string().nullable(), all_locations: z.boolean(), membership_locations: z.array(z.object({ location_id: z.string() })), roles: z.object({ permissions: z.array(z.string()) }) }))
-  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, role: audienceOf(person.client_id, roles.permissions), mayDrive: mayDrive(person.client_id, roles.permissions) })))
+  .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, permissions: roles.permissions, role: audienceOf(person.client_id, roles.permissions), mayDrive: mayDrive(person.client_id, roles.permissions) })))
 const whatsapp = z.object({ template: z.string(), language, params: z.array(z.string()), text: z.string() })
 const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional(), open: z.string().optional(), attachment: z.object({ delivery: z.string() }).optional(), whatsapp: whatsapp.optional() })
 const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
@@ -191,9 +194,61 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
 
   return {
     async pendingEvents() {
-      const query = asServer.from('notification_events').select('id, event, order_id, created_at, actor_membership_id, details').is('expanded_at', null).order('id').limit(EVENTS_PER_RUN)
+      const query = asServer.from('notification_events').select('id, business_id, event, order_id, created_at, actor_membership_id, details').is('expanded_at', null).order('id').limit(EVENTS_PER_RUN)
       const rows = await read('the events', pendingRows, query)
-      return rows.map((row) => ({ id: row.id, event: row.event, orderId: row.order_id, createdAt: row.created_at, actorMembershipId: row.actor_membership_id, details: row.details }))
+      return rows.map((row) => ({ id: row.id, businessId: row.business_id, event: row.event, orderId: row.order_id, createdAt: row.created_at, actorMembershipId: row.actor_membership_id, details: row.details }))
+    },
+
+    async accountContext(source) {
+      const { businessId, details } = source
+      const happened = orderEventOf(source.event)
+      const heardBy = definitionOf(happened).heardBy ?? 'team.manage'
+      const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined)
+      const roleId = text(details.role)
+      const memberId = details.action === 'save_role' || details.action === 'remove_role' ? undefined : text(details.entity_id)
+      const [business, host, team, role, member] = await Promise.all([
+        read('the business', businessRow, asServer.from('businesses').select('name, client_notify_everyone, time_zone, default_document_language').eq('id', businessId).single()),
+        loadAppHost(asServer, businessId),
+        read('the team', memberRows, asServer.from('memberships').select(memberColumns).eq('business_id', businessId).is('client_id', null).is('removed_at', null)),
+        roleId ? read('the role', z.array(z.object({ name: z.string().nullable(), ready: z.string().nullable() })), asServer.from('roles').select('name, ready').eq('id', roleId).eq('business_id', businessId)) : Promise.resolve([]),
+        memberId && !text(details.name) ? read('the person', z.array(z.object({ name: z.string() })), asServer.from('memberships').select('name').eq('id', memberId).eq('business_id', businessId)) : Promise.resolve([]),
+      ])
+      // Whoever manages what it is about: the team, or the business's settings.
+      const people = team.filter((person) => person.permissions.includes(heardBy))
+      const ids = people.map((person) => person.id)
+      const [book, choices, templates, channelSwitches] = await Promise.all([
+        readEventBook(asServer, businessId),
+        readEventChoices(asServer, ids),
+        read('the wording', z.array(z.object({ event, channel, language, subject: z.string().nullable(), body: z.string() })), asServer.from('notification_templates').select('event, channel, language, subject, body').eq('business_id', businessId).eq('event', source.event)),
+        loadChannelSwitches(asServer, businessId),
+      ])
+      const found = role[0]
+      const named = found?.ready ? readyRoleWords[found.ready] : found?.name ? { en: found.name, es: found.name } : text(details.name) && !memberId ? { en: text(details.name) as string, es: text(details.name) as string } : undefined
+      const person = memberId ? (text(details.name) ?? member[0]?.name) : undefined
+      const key = text(details.kind) ? keyWords[details.kind as string] : undefined
+      const page: Record<AccountEvent, string> = {
+        team_member_added: '/office/settings/users',
+        team_member_removed: '/office/settings/users',
+        person_role_changed: '/office/settings/users',
+        role_changed: '/office/settings/roles',
+        account_key_changed: '/office/settings/events',
+        messaging_changed: '/office/settings/events',
+      }
+      const context: AccountContext = {
+        businessId,
+        channels: channelSwitches,
+        audience: {
+          people: people.map((person) => ({ membershipId: person.id, role: person.role, language: person.language, email: person.email, phone: person.phone })),
+          addresses: [],
+          locationId: '',
+          chain: book.business,
+          choices: choices.filter((choice) => choice.event === happened),
+        },
+        facts: { business: business.name, reference: '', location: '', date: '', ...(person ? { person } : {}), ...(named ? { role: named } : {}), ...(key ? { key } : {}) },
+        templates,
+        ...(host ? { link: appLink(host, page[source.event]) } : {}),
+      }
+      return context
     },
 
     async contextOf(source) {

@@ -1,5 +1,5 @@
 import type { Thousandths } from './money.ts'
-import { type EventChain, type EventChannel, type EventChoice, eventOfStep, type OrderEvent, personHears, resolve, type Side, type TeamGroup } from './events.ts'
+import { definitionOf, type EventChain, type EventChannel, type EventChoice, eventOfStep, type OrderEvent, personHears, resolve, type Side, type TeamGroup } from './events.ts'
 
 /**
  * Who is told of an order's event, on which channels and in which language. Which events and
@@ -71,13 +71,19 @@ export const officeEvents = [
 ] as const
 /** What a driver needs on the road: a new order, its lines changed, canceled, its day moved, or not delivered by day's end. */
 export const driverEvents = ['driver_order_new', 'driver_order_changed', 'driver_order_canceled', 'driver_delivery_moved', 'driver_delivery_late'] as const
-export const allEvents = [...customerEvents, ...officeEvents, ...driverEvents] as const
+/**
+ * The team's and the account's (owner, 2026-12-08): no order behind them; each goes to whoever
+ * manages the team or the business's settings (`heardBy` in core/events.ts).
+ */
+export const accountEvents = ['team_member_added', 'team_member_removed', 'role_changed', 'person_role_changed', 'account_key_changed', 'messaging_changed'] as const
+export const allEvents = [...customerEvents, ...officeEvents, ...driverEvents, ...accountEvents] as const
 export type ChefEvent = (typeof chefEvents)[number]
 export type OfficeEvent = (typeof officeEvents)[number]
 export type DriverEvent = (typeof driverEvents)[number]
 export type CustomerEvent = (typeof customerEvents)[number]
 export type CustomerAskedEvent = (typeof customerAskedEvents)[number]
-export type NotificationEvent = CustomerEvent | OfficeEvent | DriverEvent
+export type AccountEvent = (typeof accountEvents)[number]
+export type NotificationEvent = CustomerEvent | OfficeEvent | DriverEvent | AccountEvent
 
 export const channels = ['in_app', 'email', 'push', 'sms', 'whatsapp'] as const
 export type Channel = (typeof channels)[number]
@@ -88,6 +94,7 @@ export type Role = 'admin' | 'driver' | 'client'
 export const isCustomerEvent = (event: NotificationEvent): event is CustomerEvent => (customerEvents as readonly string[]).includes(event)
 export const isOfficeEvent = (event: NotificationEvent): event is OfficeEvent => (officeEvents as readonly string[]).includes(event)
 export const isDriverEvent = (event: NotificationEvent): event is DriverEvent => (driverEvents as readonly string[]).includes(event)
+export const isAccountEvent = (event: NotificationEvent): event is AccountEvent => (accountEvents as readonly string[]).includes(event)
 /** A customer's copy of an invoice's notice: it goes to the client's billing contacts. */
 export const isBillingEvent = (event: NotificationEvent): boolean => (billingEvents as readonly string[]).includes(event)
 
@@ -208,6 +215,12 @@ export function orderEventOf(event: NotificationEvent, action?: string): OrderEv
     customer_payment_overdue: 'payment_overdue',
     payment_still_overdue: 'payment_still_overdue',
     customer_payment_still_overdue: 'payment_still_overdue',
+    team_member_added: 'team_member_added',
+    team_member_removed: 'team_member_removed',
+    role_changed: 'role_changed',
+    person_role_changed: 'person_role_changed',
+    account_key_changed: 'account_key_changed',
+    messaging_changed: 'messaging_changed',
   }
   return own[event] ?? 'ordered'
 }
@@ -277,7 +290,8 @@ export function recipientsOf(audience: Audience): Recipient[] {
     if ((person.role === 'client') !== (side === 'customers')) continue
     // Never told of their own step, but for signing: the signer is told, whoever saved it.
     if (person.membershipId === audience.actorMembershipId && event !== 'signed_for_you') continue
-    const goesToThem = side === 'customers' || resolve(chain, 'team', happened, groupOf(person.role)).value
+    // The team's and the account's go to everyone given: the people who manage them.
+    const goesToThem = side === 'customers' || definitionOf(happened).heardBy !== undefined || resolve(chain, 'team', happened, groupOf(person.role)).value
     for (const channel of audience.available) {
       const choice = audience.choices.find((value) => value.membershipId === person.membershipId && value.event === happened && value.channel === channel)?.on
       if (!personHears(levelOn(channel), channel as EventChannel, goesToThem, choice)) continue
@@ -304,7 +318,8 @@ export const SITTING_MS = 5 * 60_000
 export interface PendingEvent {
   id: number
   event: NotificationEvent
-  orderId: string
+  /** None for the team's and the account's. */
+  orderId: string | null
   createdAt: string
 }
 
