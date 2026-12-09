@@ -5,8 +5,10 @@ import { businessEmailSenders, loadAppHost } from '../_shared/adapters/messaging
 import { createNotifyStore, signedCopyLink } from '../_shared/adapters/notifyStore.ts'
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
 import { createScheduledSendStore } from '../_shared/adapters/scheduledSendStore.ts'
+import { loadBusinessSms, sendSms, type SmsConfig, SmsSendError, smsAllowed } from '../_shared/adapters/smsSender.ts'
 import { loadBusinessWhatsApp, sendWhatsApp, type WhatsAppConfig, WhatsAppSendError } from '../_shared/adapters/whatsappSender.ts'
 import { emailWordsFor } from '../_shared/core/notificationWords.ts'
+import { smsText } from '../_shared/core/sms.ts'
 import { checkIn, projectKey, reportProblem, reportProblems } from '../_shared/server.ts'
 import { runNotifyWorker, UndeliverableError } from '../_shared/use-cases/notifyWorker.ts'
 import { pushToPerson } from '../_shared/use-cases/pushDevices.ts'
@@ -70,6 +72,23 @@ Deno.serve(async (request) => {
           }
         }
       : undefined
+    // Texts from each business's own registered number, only to numbers that said yes to order texts.
+    const smsOf = new Map<string, Promise<SmsConfig | undefined>>()
+    const sms = apiHost
+      ? async ({ businessId, address, language, payload }: { businessId: string; address: string | null; language: 'en' | 'es'; payload: { title: string; link?: string } }) => {
+          if (!address) throw new UndeliverableError('No phone number')
+          if (!smsOf.has(businessId)) smsOf.set(businessId, loadBusinessSms(asServer, businessId, apiHost, Deno.env.get('VOTEL_API_KEY')))
+          const config = await smsOf.get(businessId)
+          if (!config) throw new UndeliverableError('The business has no texting number')
+          if (!(await smsAllowed(asServer, businessId, address))) throw new UndeliverableError('No yes to order texts for this number')
+          try {
+            await sendSms(config, address, smsText({ business: await nameOf(businessId), title: payload.title, ...(payload.link ? { link: payload.link } : {}), language }))
+          } catch (error) {
+            if (error instanceof SmsSendError && error.invalid) throw new UndeliverableError(error.message)
+            throw error
+          }
+        }
+      : undefined
     const { made, sent, failed, problems, gaveUp } = await runNotifyWorker({
       store: createNotifyStore(asServer),
       sends: createScheduledSendStore(asServer),
@@ -84,6 +103,7 @@ Deno.serve(async (request) => {
         },
         ...(push ? { push } : {}),
         ...(whatsapp ? { whatsapp } : {}),
+        ...(sms ? { sms } : {}),
       },
     })
     for (const problem of problems) console.error(`notify: ${problem}`)
