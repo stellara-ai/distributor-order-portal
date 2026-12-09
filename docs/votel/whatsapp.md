@@ -236,6 +236,15 @@ Telegram and others. The help article is out of date on this point. Nothing was 
   payment method were added, outside any window. Votel said "sent" for it; Meta's count stayed at 0.
   Likely too soon after approval or the card; not retested.
 - Meta's template list counts sends a while after they go ("Fewer than 1,000 sends").
+- **2026-12-08: a template's PDF (verified field, UNVERIFIED behavior).** A second invalid probe
+  named one more field of `WhatsAppMessageData`: `media_url` (a string). Nothing else for files:
+  `header_media`, `headerMedia`, `document_url`, `attachments`, `media` and `components` are ignored
+  without error. Zernio itself takes a per-send header file as `headerMedia` (a public link) and,
+  without one, fills a document header with the sample file given at Meta's review
+  (docs.zernio.com, "Create inbox conversation", read through Context7 on 2026-12-08). Whether
+  Votel passes `media_url` on as Zernio's `headerMedia` for a template is not yet tested: until a
+  real send proves it, never send a template with a document header through Votel, or the reader
+  gets the review's sample file.
 - Lesson: when the field list of a request is not published, send it deliberately invalid values
   (wrong types, so nothing can go out); the validation error names every field it knows.
 
