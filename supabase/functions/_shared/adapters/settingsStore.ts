@@ -40,7 +40,6 @@ const businessRow = z.object({
     invoice_options: z.object({ pacaNotice: z.string().optional() }).catch({}),
     correction_method: z.string(),
     print_automatically: z.boolean(),
-    drivers_may_invoice: z.boolean(),
     notification_options: z.object({ channels: z.unknown().optional() }).catch({}),
     reasons: keptActionReasons,
     // Terms, methods, receipts and what customers see; the statement settings under statements. A key missing is its default.
@@ -121,7 +120,6 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     'signing.reasons': row.signing.reasons,
     'signing.checkItems': row.signing.checkItems,
     'signing.problemTypes': row.signing.problemTypes,
-    'drivers.mayInvoice': settings.drivers_may_invoice,
     ...paymentValuesOf(settings.payments),
     'accountant.email': settings.accountant.email,
     ...channelValuesFrom(settings.notification_options.channels),
@@ -130,7 +128,7 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
 
 const columns =
   'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, onboarded_at, ' +
-  'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, drivers_may_invoice, notification_options, reasons, payments, accountant)'
+  'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, notification_options, reasons, payments, accountant)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
   /** The person's first business where they work in the office, as the screens open it. */

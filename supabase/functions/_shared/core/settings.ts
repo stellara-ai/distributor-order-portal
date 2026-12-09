@@ -23,8 +23,8 @@ import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './s
 import type { Channel } from './notifications.ts'
 import { isTerms, paymentDefaults, paymentMethods, statementAttachments, statementCopies, statementGroupings, statementIncludes, statementSendings, usualStatementCopies } from './payments.ts'
 
-/** In the order the settings list them. Signing, what clients see and drivers come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
-export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'signing', 'drivers'] as const
+/** In the order the settings list them. Signing and what clients see come after going live. Roles, clients and routes hold no settings: their own screens keep them. */
+export const sectionIds = ['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'signing'] as const
 export type SectionId = (typeof sectionIds)[number]
 
 /** Where a value may be set; a narrower one wins over a wider one. */
@@ -179,7 +179,6 @@ const specs = {
   'signing.checkItems': { section: 'signing', schema: z.boolean(), default: usualSigning.checkItems, levels: ['business', 'client', 'location'], editors: office },
   // A line not ticked says short, damaged or refused, and why; else it is kept as not ticked.
   'signing.problemTypes': { section: 'signing', schema: z.boolean(), default: usualSigning.problemTypes, levels: business, editors: office },
-  'drivers.mayInvoice': { section: 'drivers', schema: z.boolean(), default: true, levels: business, editors: office },
 
   // Which channels the business sends on at all: it pays for texts and WhatsApp. In-app is always on; each person's own are set on them.
   'channels.email': { section: 'events', schema: z.boolean(), default: true, levels: business, editors: office },

@@ -33,7 +33,6 @@ export function useSettingWords() {
     printers: () => t('businessSettings.sections.printers'),
     events: () => t('events.title'),
     signing: () => t('businessSettings.sections.signing'),
-    drivers: () => t('businessSettings.sections.drivers'),
   }
   const abouts: Partial<Record<SectionId, () => string>> = {
     business: () => t('businessSettings.about.business'),
@@ -51,7 +50,6 @@ export function useSettingWords() {
     printers: () => t('businessSettings.about.printers'),
     events: () => t('events.about'),
     signing: () => t('businessSettings.about.signing'),
-    drivers: () => t('businessSettings.about.drivers'),
   }
   const settings: Partial<Record<SettingKey, () => string>> = {
     'business.name': () => t('businessSettings.business.name'),
@@ -87,7 +85,6 @@ export function useSettingWords() {
     'signing.reasons': () => t('signingSettings.reasons'),
     'signing.checkItems': () => t('signingSettings.checkItems'),
     'signing.problemTypes': () => t('signingSettings.problemTypes'),
-    'drivers.mayInvoice': () => t('businessSettings.switches.mayInvoice'),
   }
   const choices: Record<string, () => string> = {
     shared: () => t('businessSettings.invoices.shared'),
@@ -151,7 +148,6 @@ export function useSettingWords() {
     }
     if (id === 'signing') return arrivalWord(arrivals.find((arrival) => arrival === get('signing.arrival')) ?? usualSigning.arrival)
     if (id === 'orders') return typeof get('orders.nextNumber') === 'number' ? t('businessSettings.summary.next', { number: get('orders.nextNumber') }) : ''
-    if (id === 'drivers') return get('drivers.mayInvoice') === false ? t('businessSettings.off') : t('businessSettings.on')
     if (id === 'printers') {
       const auto = get('printers.automatic') ? t('businessSettings.summary.autoOn') : t('businessSettings.summary.autoOff')
       return lists.printer ? `${lists.printer} · ${auto}` : t('businessSettings.summary.noPrinter')

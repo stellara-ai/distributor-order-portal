@@ -1197,7 +1197,6 @@
       "users": "Users",
       "printers": "Printers",
       "signing": "Signing",
-      "drivers": "Delivery people",
       "routes": "Routes",
       "products": "Products",
       "prices": "Prices",
@@ -1218,7 +1217,6 @@
       "clients": "Each client, its locations, and the people who order for them.",
       "roles": "Each role is what people may do. Give each person one.",
       "signing": "How invoices are signed. A client or location may differ.",
-      "drivers": "What delivery people may do on the road.",
       "orders": "Numbering and why an order may be canceled."
     },
     "summary": {
@@ -1943,9 +1941,7 @@
       "off": "Off"
     },
     "switches": {
-      "clientSignsHint": "On their own phone or computer.",
-      "mayInvoice": "Delivery people may invoice",
-      "mayInvoiceHint": "Changes the Delivery person role."
+      "clientSignsHint": "On their own phone or computer."
     },
     "reasons": {
       "hint": "Offered in this order, Other last.",

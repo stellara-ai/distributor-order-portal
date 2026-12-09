@@ -1197,7 +1197,6 @@
       "users": "Usuarios",
       "printers": "Impresoras",
       "signing": "Firma",
-      "drivers": "Repartidores",
       "routes": "Rutas",
       "products": "Productos",
       "prices": "Precios",
@@ -1218,7 +1217,6 @@
       "clients": "Cada cliente, sus locales y las personas que piden por ellos.",
       "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
       "signing": "Cómo se firman las facturas. Un cliente o local puede ser distinto.",
-      "drivers": "Lo que pueden hacer los repartidores en la ruta.",
       "orders": "Numeración y por qué se puede cancelar un pedido."
     },
     "summary": {
@@ -1943,9 +1941,7 @@
       "off": "Apagados"
     },
     "switches": {
-      "clientSignsHint": "En su propio teléfono o computadora.",
-      "mayInvoice": "Los repartidores pueden facturar",
-      "mayInvoiceHint": "Cambia el rol Repartidor."
+      "clientSignsHint": "En su propio teléfono o computadora."
     },
     "reasons": {
       "hint": "En este orden, Otro al final.",

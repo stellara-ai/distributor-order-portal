@@ -2,7 +2,7 @@
 
 ## What it does
 
-Sets, for the whole business, how and where invoices are signed, and whether drivers may invoice. A client or a location may answer for itself on its own page; until it does, the answer above it applies (a location follows its client, a client the business), shown there as **Default (Yes)**, **Default (Standard)** and so on. What customers see and hear of their orders is set in [notifications-and-events.md](notifications-and-events.md); whether they see their balances, under Payments ([payments-setup.md](payments-setup.md)).
+Sets, for the whole business, how and where invoices are signed. Whether delivery people may invoice is their role's **Invoice** permission, under **Roles**. A client or a location may answer for itself on its own page; until it does, the answer above it applies (a location follows its client, a client the business), shown there as **Default (Yes)**, **Default (Standard)** and so on. What customers see and hear of their orders is set in [notifications-and-events.md](notifications-and-events.md); whether they see their balances, under Payments ([payments-setup.md](payments-setup.md)).
 
 ## Who may
 
@@ -16,7 +16,6 @@ Whoever may change the business's settings (`settings.manage`). By default, **Ad
   - **Reasons**, with **Own list**: up to 12, each up to 60 characters, each said once, and each **All good** or **Needs a look** (see [needs-a-look.md](needs-a-look.md)). Added and taken off one at a time. A client or a location may keep its own list instead (**Own list of reasons**); off, it follows the list above it.
   - **Check the items**: on until changed. A client or a location may differ. Not offered with **None**.
   - **Short, damaged or refused**, with a reason, for a line not ticked: on until changed. The business's only. Off, a line left unticked is kept as **Not ticked**.
-- **Drivers**: **Drivers may invoice** gives the ready-made Driver role the Invoice permission, or takes it away. **Roles** shows the same.
 - Each change is saved as it is made and recorded in the audit log.
 
 ## What follows
@@ -44,8 +43,8 @@ Whoever may change the business's settings (`settings.manage`). By default, **Ad
 
 ### `change_settings` (write), for signing and drivers
 
-- **Told to the model:** "Changes how and where the business's invoices are signed, and whether drivers may invoice. A client or location may answer for itself; this sets the business's answer, which every other follows. Say back what will change and ask the person to confirm before saving."
-- **Input:** `{ changes: [{ key, value }], confirmed }` with any of these keys: `signing.clientSigns`, `signing.checkItems`, `signing.problemTypes`, `drivers.mayInvoice` (true or false), `signing.arrival` (`presets`, `reasons` or `none`), and `signing.reasons` (a list of up to 12 reasons, each `{ name, needsLook }`).
+- **Told to the model:** "Changes how and where the business's invoices are signed. A client or location may answer for itself; this sets the business's answer, which every other follows. Say back what will change and ask the person to confirm before saving."
+- **Input:** `{ changes: [{ key, value }], confirmed }` with any of these keys: `signing.clientSigns`, `signing.checkItems`, `signing.problemTypes`, `signing.arrival` (`presets`, `reasons` or `none`), and `signing.reasons` (a list of up to 12 reasons, each `{ name, needsLook }`).
 - **Permission:** `settings.manage`.
 - **Confirmation:** the person confirms what will change before it is saved.
 - **Use case:** `changeSettings` (function `settings`).

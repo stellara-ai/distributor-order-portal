@@ -17,7 +17,6 @@ import { sectionsFor, type SettingEdit } from '../../model/settings'
 import BusinessSettings from '../components/settings/BusinessSettings.vue'
 import ConfirmChange from '../components/settings/ConfirmChange.vue'
 import DeliverySettings from '../components/settings/DeliverySettings.vue'
-import DriverSettings from '../components/settings/DriverSettings.vue'
 import EventsPane from './EventsPane.vue'
 import OrderSettings from '../components/settings/OrderSettings.vue'
 import InvoiceSettings from '../components/settings/InvoiceSettings.vue'
@@ -55,7 +54,7 @@ const words = useSettingWords()
 /** The sections built so far, in the order they are listed. */
 const office = useOfficeSessionQuery()
 /** Those the person may open: each asks its own permission. */
-const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'signing', 'drivers'], office.data.value?.permissions ?? []))
+const built = computed<SectionId[]>(() => sectionsFor<SectionId>(['business', 'brand', 'orders', 'invoices', 'payments', 'deliveries', 'users', 'roles', 'clients', 'routes', 'products', 'prices', 'printers', 'events', 'signing'], office.data.value?.permissions ?? []))
 const members = useMembersQuery()
 const printers = usePrinterEntriesQuery()
 const routes = useRoutesQuery()
@@ -196,7 +195,6 @@ const title = computed(() => (!desk.value && current.value ? words.section(curre
               <PrintersPane v-else-if="current === 'printers'" :get="get" :saved="saved" @save="save" />
               <EventsPane v-else-if="current === 'events'" :place="{}" />
               <SigningSettings v-else-if="current === 'signing'" :get="get" :saved="saved" :errors="errors" @save="save" />
-              <DriverSettings v-else-if="current === 'drivers'" :get="get" :saved="saved" :errors="errors" @save="save" />
             </div>
           </section>
         </div>
