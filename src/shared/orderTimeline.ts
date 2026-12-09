@@ -285,6 +285,22 @@ const invoiceSteps: Record<string, TimelineAction> = {
 }
 
 /**
+ * Every audit step the order's history shows, by the step it shows as. Each must belong to the event
+ * the step tells of (owner, 2026-12-09: whatever the order's history records is something people can
+ * be told of); a test holds the two together.
+ */
+export const shownSteps: Readonly<Record<string, TimelineAction>> = {
+  ...stepActions,
+  issue_invoice: 'invoiced',
+  ...invoiceSteps,
+  record_delivery: 'signed',
+  payment_applied: 'paidPart',
+  payment_reversed: 'paymentTakenOff',
+  credit_memo_issued: 'credited',
+  credit_memo_voided: 'creditVoided',
+}
+
+/**
  * A money step: a payment put on the invoice (paid in full when it owed nothing after), a payment
  * taken off it, a credit memo issued or voided.
  */

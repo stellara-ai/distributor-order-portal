@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
+import { eventOfStep } from '@core/events'
 import type { PastOrder } from '@core/order'
 
 import { historyFrom, type HistoryRecord, historyRows, type OrderSnapshot } from '../orderHistory'
-import { deliveryProblems, eventOfAction, orderTimeline, snapshotDetails, tuckedEvents } from '../orderTimeline'
+import { deliveryProblems, eventOfAction, orderTimeline, shownSteps, snapshotDetails, tuckedEvents } from '../orderTimeline'
 
 const line = { productId: 'milk', name: { en: 'Milk', es: 'Leche' }, unit: { en: 'Case', es: 'Caja' }, unitPrice: 100, quantity: 1000 }
 const order: PastOrder = {
@@ -292,5 +293,11 @@ describe('reading the history', () => {
     ]))
     expect(tucked?.tucked).toBe(true)
     expect(plain).not.toHaveProperty('tucked')
+  })
+})
+
+describe('every step the order history shows is an event people can be told of', () => {
+  it.each(Object.entries(shownSteps))('%s belongs to the event its step tells of', (step, action) => {
+    expect(eventOfStep(step)).toBe(eventOfAction[action])
   })
 })

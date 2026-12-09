@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { driverEvents, officeEvents, type TruckLine } from '../notifications.ts'
-import { changesLine, itemsLine, oneLine, WHATSAPP_LIMIT, whatsappMessageOf, whatsappReady, whatsappReadyFor } from '../whatsapp.ts'
+import { changesLine, itemsLine, oneLine, templateNames, WHATSAPP_LIMIT, whatsappMessageOf, whatsappReady, whatsappReadyFor } from '../whatsapp.ts'
 
 const line = (quantity: number, name: string, unit = 'Case'): TruckLine => ({ productId: name, quantity, name: { en: name, es: `${name} es` }, unit: { en: unit, es: 'Caja' } })
 const facts = { business: 'Fresh Co', reference: '1052', location: 'Sample Kitchen', date: '2026-12-09', lines: [line(6000, 'Roma tomatoes'), line(2000, 'Yellow onions', 'Sack'), line(500, 'Cilantro')], note: 'Back door' }
@@ -144,5 +144,13 @@ describe('a WhatsApp notice', () => {
     expect(whatsappReadyFor('ordered', officeEvents)).toBe(false)
     expect(whatsappReadyFor('canceled', driverEvents)).toBe(true)
     expect(whatsappReadyFor('invoiced', officeEvents)).toBe(false)
+  })
+})
+
+describe('the register of WhatsApp templates', () => {
+  it('lists every template the app sends as Approved', async () => {
+    const { readFileSync } = await import('node:fs')
+    const register = readFileSync(new URL('../../../../../docs/votel/whatsapp-templates.md', import.meta.url), 'utf8')
+    for (const name of templateNames()) expect(register, name).toMatch(new RegExp(`\\| \`${name}\` \\|[^\\n]*\\| Approved \\|`))
   })
 })

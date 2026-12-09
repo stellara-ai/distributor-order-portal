@@ -145,6 +145,9 @@ const templates: Partial<Record<NotificationEvent | `${NotificationEvent}.${Vari
   },
 }
 
+/** The names of the templates the app sends, as Meta keeps them: each is listed in docs/votel/whatsapp-templates.md. */
+export const templateNames = (): string[] => Object.values(templates).map((template) => template.name)
+
 /** Whether WhatsApp can carry this event: Meta approved its template. */
 export const whatsappReady = (event: NotificationEvent): boolean => templates[event] !== undefined
 
