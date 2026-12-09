@@ -18,7 +18,7 @@ const props = defineProps<ProductLineProps>()
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
 
 const { t } = useI18n()
-const { name, unit, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
+const { name, unit, description, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
 </script>
 
 <template>
@@ -38,6 +38,7 @@ const { name, unit, price, priced, photoFailed, usual, canUseUsual, useUsualLabe
     <div class="flex flex-1 flex-col p-3">
       <p class="leading-snug font-semibold break-words">{{ name }}</p>
       <p class="mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
+      <p v-if="description" class="mt-1 line-clamp-2 text-sm leading-snug text-muted" :title="description">{{ description }}</p>
       <p v-if="heldNote" class="mt-1 text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
       <div class="mt-auto flex min-h-11 items-center justify-between gap-2 pt-1">
         <span class="tabular text-[0.9375rem] whitespace-nowrap" :class="priced ? 'font-figure text-ink' : 'text-muted'">{{ price }}</span>

@@ -2,14 +2,17 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { codeMax, nameMax, type ProductRecord, type ProductValues, unitMax } from '@core/products'
+import { hasPack, noPack, type Pack } from '@core/packs'
+import { codeMax, descriptionMax, nameMax, type ProductRecord, type ProductValues, unitMax } from '@core/products'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
+import PackFields from './PackFields.vue'
 import ProductPhoto from './ProductPhoto.vue'
 import SettingChoice from '../settings/SettingChoice.vue'
 
 /**
- * Adding a product, or changing one: its item code (required, its own), its names and units in
- * both languages (the Spanish left empty is the English), its category or a new one, whether it is
+ * Adding a product, or changing one: its item code (required, its own), its names in both languages
+ * (the Spanish left empty is the English), its pack (which writes its unit; without one, the unit is
+ * typed), what the business says about it, its category or a new one, whether it is
  * on the FDA's Food Traceability List, and whether clients can order it. A product already saved
  * also has its photo here, saved on its own as soon as it is chosen; a new one gets it once saved.
  * A form of its own page: the page's bar holds Save, which submits it by its id.
@@ -41,6 +44,10 @@ const nameEn = ref('')
 const nameEs = ref('')
 const unitEn = ref('')
 const unitEs = ref('')
+const pack = ref<Pack>(noPack)
+const packValid = ref(true)
+const descriptionEn = ref('')
+const descriptionEs = ref('')
 /** A category's id, or '' for a new one named below. */
 const category = ref('')
 const newCategory = ref('')
@@ -56,6 +63,10 @@ function fill(product?: ProductRecord) {
   nameEs.value = product && product.name.es !== product.name.en ? product.name.es : ''
   unitEn.value = product?.unit.en ?? ''
   unitEs.value = product && product.unit.es !== product.unit.en ? product.unit.es : ''
+  pack.value = product?.pack ?? noPack
+  packValid.value = true
+  descriptionEn.value = product?.description.en ?? ''
+  descriptionEs.value = product?.description.es ?? ''
   category.value = product?.categoryId ?? props.categories[0]?.id ?? ''
   newCategory.value = ''
   traceability.value = product?.traceability ?? false
@@ -69,18 +80,23 @@ const codeTaken = computed(() => code.value.trim() !== '' && props.taken(code.va
 
 function submit() {
   tried.value = true
-  if (codeTaken.value) return
+  // The pack's fields say what is wrong beside them.
+  if (codeTaken.value || !packValid.value) return
   emit('save', {
     ...(editing.value ? { id: editing.value } : {}),
     itemCode: code.value.trim(),
     name: { en: nameEn.value.trim(), es: nameEs.value.trim() || nameEn.value.trim() },
     unit: { en: unitEn.value.trim(), es: unitEs.value.trim() || unitEn.value.trim() },
+    // Sent when there is one, or to clear one: saving checks a pack read from a catalog.
+    ...(hasPack(pack.value) || hasPack(props.product?.pack) ? { pack: pack.value } : {}),
+    description: { en: descriptionEn.value.trim(), es: descriptionEs.value.trim() },
     category: category.value ? { id: category.value } : { name: newCategory.value.trim() },
     traceability: traceability.value,
     active: active.value,
   })
 }
 const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
+const area = 'mt-1 w-full ui-field px-3 py-2 text-base'
 </script>
 
 <template>
@@ -107,6 +123,9 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
           <span class="font-semibold">{{ t('businessSettings.products.nameEs') }}</span>
           <input v-model="nameEs" :class="field" :maxlength="nameMax" autocomplete="off" :placeholder="t('businessSettings.products.sameAsEnglish')" />
         </label>
+      </div>
+      <PackFields :pack="pack" :proposed="!!product && !product.packConfirmed && hasPack(product.pack)" @change="(next, valid) => ((pack = next), (packValid = valid))" />
+      <div v-if="!hasPack(pack)" class="grid gap-4 sm:grid-cols-2">
         <label class="block">
           <span class="font-semibold">{{ t('businessSettings.products.unitEn') }}</span>
           <input v-model="unitEn" :class="field" :maxlength="unitMax" autocomplete="off" :placeholder="t('businessSettings.products.unitExample')" />
@@ -114,6 +133,16 @@ const field = 'mt-1 h-12 w-full ui-field px-3 text-base'
         <label class="block">
           <span class="font-semibold">{{ t('businessSettings.products.unitEs') }}</span>
           <input v-model="unitEs" :class="field" :maxlength="unitMax" autocomplete="off" :placeholder="t('businessSettings.products.sameAsEnglish')" />
+        </label>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="font-semibold">{{ t('businessSettings.products.descriptionEn') }}</span>
+          <textarea v-model="descriptionEn" :class="area" :maxlength="descriptionMax" rows="3" :placeholder="t('businessSettings.products.descriptionExample')" />
+        </label>
+        <label class="block">
+          <span class="font-semibold">{{ t('businessSettings.products.descriptionEs') }}</span>
+          <textarea v-model="descriptionEs" :class="area" :maxlength="descriptionMax" rows="3" :placeholder="t('businessSettings.products.sameAsEnglish')" />
         </label>
       </div>
       <div>

@@ -1,4 +1,5 @@
 import { RefusedError } from '@core/orderInput'
+import { noPack } from '@core/packs'
 import { codeTaken, type PhotoRequest, planImport, type ProductBook, type ProductValues } from '@core/products'
 
 import type { Catalog } from '@/shared/catalogTypes'
@@ -18,6 +19,10 @@ export function createPrototypeProducts(catalog: Catalog) {
       itemCode: at >= catalog.products.length - 2 ? null : `D ${String(at + 1).padStart(3, '0')}`,
       name: { ...product.name },
       unit: { ...product.unit },
+      pack: noPack,
+      packConfirmed: false,
+      description: { en: product.description?.en ?? '', es: product.description?.es ?? '' },
+      sourceName: null,
       categoryId: product.categoryId,
       traceability: false,
       active: true,
@@ -36,8 +41,22 @@ export function createPrototypeProducts(catalog: Catalog) {
     }
     const id = values.id ?? crypto.randomUUID()
     const at = book.products.findIndex((item) => item.id === id)
-    const kept = book.products[at]?.photo
-    const product = { id, itemCode: values.itemCode, name: { ...values.name }, unit: { ...values.unit }, categoryId, traceability: values.traceability, active: values.active, ...(kept ? { photo: kept } : {}) }
+    const before = book.products[at]
+    const kept = before?.photo
+    const product = {
+      id,
+      itemCode: values.itemCode,
+      name: { ...values.name },
+      unit: { ...values.unit },
+      pack: values.pack ?? before?.pack ?? noPack,
+      packConfirmed: (before?.packConfirmed ?? false) || values.packConfirmed === true,
+      description: values.description ?? before?.description ?? { en: '', es: '' },
+      sourceName: values.sourceName ?? before?.sourceName ?? null,
+      categoryId,
+      traceability: values.traceability,
+      active: values.active,
+      ...(kept ? { photo: kept } : {}),
+    }
     if (at === -1) book.products.push(product)
     else book.products[at] = product
     return id

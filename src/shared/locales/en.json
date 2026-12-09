@@ -1673,7 +1673,10 @@
         "categoryMissing": "No category",
         "yesNo": "Use yes or no",
         "unknownId": "Unknown id",
-        "productRepeated": "Product repeated in the file"
+        "productRepeated": "Product repeated in the file",
+        "descriptionTooLong": "Description over 500 characters",
+        "packUnknown": "Unknown sell_unit or pack_unit, or a size without its unit",
+        "packNumber": "pack_count or pack_size is not a number"
       },
       "photo": "Photo",
       "uploadPhoto": "Upload photo",
@@ -1691,7 +1694,24 @@
       "reviewPhoto": "New photo to review",
       "generateFailed": "Couldn't ask for a photo. Try again.",
       "noPhoto": "No photo",
-      "notFound": "This product is no longer here."
+      "notFound": "This product is no longer here.",
+      "checkPack": "Pack to check",
+      "descriptionEn": "Description in English",
+      "descriptionEs": "Description in Spanish",
+      "descriptionExample": "Grade A, washed, from Homestead.",
+      "pack": {
+        "title": "Pack",
+        "soldBy": "Sold by",
+        "count": "How many inside",
+        "size": "Size of each",
+        "sizeUnit": "Size unit",
+        "notSet": "—",
+        "notANumber": "Use a whole number for how many, and a number for the size.",
+        "needsUnit": "Choose the size's unit.",
+        "shownAs": "Shows as",
+        "hint": "Set the pack and the unit is written for you, in both languages.",
+        "proposed": "Read from the catalog's text. Check it, then save."
+      }
     },
     "prices": {
       "lists": "{n} list | {n} lists",

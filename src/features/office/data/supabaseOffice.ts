@@ -9,6 +9,7 @@ import { deliverySetting } from '@core/deliverySetting'
 import { invoiceColumns, invoiceDocument, invoiceRow } from '@core/invoiceRows'
 import { eventSettings, levels, orderEvents, sides } from '@core/events'
 import { RefusedError } from '@core/orderInput'
+import { packInput } from '@core/products'
 import type { IsoDate } from '@core/ordering'
 import { type OrderSearch, PAGE_SIZE } from '@core/orderSearch'
 import { isTerms, paymentMethods, statementGroupings } from '@core/payments'
@@ -262,7 +263,20 @@ const productBook = z.object({
   photoGenerator: z.boolean().optional(),
   categories: z.array(z.object({ id: z.string(), name: localized })),
   products: z.array(
-    z.object({ id: z.string(), itemCode: z.string().nullable(), name: localized, unit: localized, categoryId: z.string(), traceability: z.boolean(), active: z.boolean(), photo: z.object({ large: z.string(), thumb: z.string().nullable() }).optional() }),
+    z.object({
+      id: z.string(),
+      itemCode: z.string().nullable(),
+      name: localized,
+      unit: localized,
+      pack: packInput,
+      packConfirmed: z.boolean(),
+      description: localized,
+      sourceName: z.string().nullable(),
+      categoryId: z.string(),
+      traceability: z.boolean(),
+      active: z.boolean(),
+      photo: z.object({ large: z.string(), thumb: z.string().nullable() }).optional(),
+    }),
   ),
 })
 const imported = z.object({ added: z.number(), changed: z.number(), same: z.number() })

@@ -14,6 +14,9 @@ const productRows = z.array(
     name_es: z.string(),
     unit_en: z.string(),
     unit_es: z.string(),
+    // Read by a build made before descriptions too, so a missing one is none.
+    description_en: z.string().default(''),
+    description_es: z.string().default(''),
     photo_path: z.string().nullable(),
     thumb_path: z.string().nullable().optional(),
   }),
@@ -56,7 +59,7 @@ export function createCatalogReader(now: () => number = Date.now) {
       allRows('the products', (from, to) =>
         api()
           .from('products')
-          .select('id, category_id, name_en, name_es, unit_en, unit_es, photo_path, thumb_path')
+          .select('id, category_id, name_en, name_es, unit_en, unit_es, description_en, description_es, photo_path, thumb_path')
           .eq('business_id', location.business_id)
           .eq('active', true)
           .order('name_en')
@@ -83,6 +86,7 @@ export function createCatalogReader(now: () => number = Date.now) {
           id: row.id,
           name: { en: row.name_en, es: row.name_es },
           unit: { en: row.unit_en, es: row.unit_es },
+          ...(row.description_en || row.description_es ? { description: { en: row.description_en || row.description_es, es: row.description_es || row.description_en } } : {}),
           categoryId: row.category_id,
           unitPrice: priceOf.get(row.id) ?? null,
           ...(photo ? { photo } : {}),

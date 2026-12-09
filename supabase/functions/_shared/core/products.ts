@@ -10,14 +10,23 @@
 import * as z from 'zod'
 
 import type { LocalizedText } from './order.ts'
+import { hasPack, noPack, type Pack, packUnit, readPack, type SellUnit, sellUnits, sellWords, type SizeUnit, sizeUnits, sizeWords } from './packs.ts'
 
 export interface ProductRecord {
   id: string
   /** The business's own code; null only on a product from before codes were required. */
   itemCode: string | null
   name: LocalizedText
-  /** How it is sold, such as "40 LB CASE"; may be empty. */
+  /** How it is sold, such as "Case · 40 lb": written from its pack where it has one, else as the catalog says it; may be empty. */
   unit: LocalizedText
+  /** How it is packed, as fields; nothing known on a product whose pack was not read yet. */
+  pack: Pack
+  /** The office has set or checked its pack: a later import leaves it as it is. */
+  packConfirmed: boolean
+  /** What the business says about it, in each language; may be empty. */
+  description: LocalizedText
+  /** The name it came with from the catalog, kept for matching where the pack was taken out of it. */
+  sourceName: string | null
   categoryId: string
   /** On the FDA's Food Traceability List (FSMA 204): its lot codes will be kept from receiving to the invoice. */
   traceability: boolean
@@ -60,6 +69,14 @@ export interface ProductValues {
   itemCode: string
   name: LocalizedText
   unit: LocalizedText
+  /** Its pack; left out, the product keeps the pack it has. */
+  pack?: Pack
+  /** Set by a person (the form, a file with pack columns, an agent): a later import's reading leaves it. Left out with a pack read from the catalog's text. */
+  packConfirmed?: boolean
+  /** Left out, the product keeps its description. */
+  description?: LocalizedText
+  /** The catalog's name, where reading took the pack out of it. */
+  sourceName?: string
   category: CategoryChoice
   traceability: boolean
   active: boolean
@@ -68,6 +85,19 @@ export interface ProductValues {
 export const codeMax = 30
 export const nameMax = 120
 export const unitMax = 60
+export const descriptionMax = 500
+/** The largest count or size a pack may say. */
+export const packNumberMax = 100_000
+
+/** A pack as the form, a file or an agent gives it: each part may be left empty. */
+export const packInput = z.object({
+  sellUnit: z.enum(sellUnits).nullable(),
+  count: z.number().int().positive().max(packNumberMax).nullable(),
+  size: z.number().positive().max(packNumberMax).nullable(),
+  sizeUnit: z.enum(sizeUnits).nullable(),
+})
+  // A size needs its unit, and a unit its size.
+  .refine((pack) => (pack.size === null) === (pack.sizeUnit === null), { message: 'size_unit' })
 
 const text = (max: number) => z.string().trim().max(max)
 
@@ -78,6 +108,8 @@ export const productInput = z
     itemCode: text(codeMax).min(1),
     name: z.object({ en: text(nameMax).min(1), es: text(nameMax).default('') }),
     unit: z.object({ en: text(unitMax).default(''), es: text(unitMax).default('') }),
+    pack: packInput.optional(),
+    description: z.object({ en: text(descriptionMax).default(''), es: text(descriptionMax).default('') }).optional(),
     category: z.union([z.object({ id: z.uuid() }), z.object({ name: text(80).min(1) })]),
     traceability: z.boolean(),
     active: z.boolean(),
@@ -87,7 +119,11 @@ export const productInput = z
       ...(product.id ? { id: product.id } : {}),
       itemCode: product.itemCode,
       name: { en: product.name.en, es: product.name.es || product.name.en },
-      unit: { en: product.unit.en, es: product.unit.es || product.unit.en },
+      // A pack writes the unit in both languages; without one, the unit is as typed.
+      unit: hasPack(product.pack) ? packUnit(product.pack) : { en: product.unit.en, es: product.unit.es || product.unit.en },
+      ...(product.pack ? { pack: product.pack, packConfirmed: true } : {}),
+      // A Spanish description left empty stays empty: the screens show the English one meanwhile.
+      ...(product.description ? { description: product.description } : {}),
       category: product.category,
       traceability: product.traceability,
       active: product.active,
@@ -106,7 +142,25 @@ export const codeTaken = (book: ProductBook, code: string, except?: string): boo
 // ---------------------------------------------------------------------------
 
 /** The columns, in the order they are written. Only item_code and name_en must be in a file brought back. */
-export const columns = ['item_code', 'name_en', 'name_es', 'unit_en', 'unit_es', 'category', 'traceability_list', 'active', 'id'] as const
+export const columns = [
+  'item_code',
+  'name_en',
+  'name_es',
+  'sell_unit',
+  'pack_count',
+  'pack_size',
+  'pack_unit',
+  'unit_en',
+  'unit_es',
+  'description_en',
+  'description_es',
+  'category',
+  'traceability_list',
+  'active',
+  'id',
+] as const
+/** The columns that give a pack as fields: a file with any of them is read as the office's own. */
+const packColumns = ['sell_unit', 'pack_count', 'pack_size', 'pack_unit'] as const
 export type Column = (typeof columns)[number]
 
 /** Reads a CSV file as Excel, Google Sheets and Numbers write it: commas or semicolons, quoted cells, any line ends. Rows left wholly empty are dropped. */
@@ -172,8 +226,14 @@ export function productTable(book: ProductBook): string[][] {
       product.itemCode ?? '',
       product.name.en,
       product.name.es,
+      product.pack.sellUnit ?? '',
+      product.pack.count === null ? '' : String(product.pack.count),
+      product.pack.size === null ? '' : String(product.pack.size),
+      product.pack.sizeUnit ?? '',
       product.unit.en,
       product.unit.es,
+      product.description.en,
+      product.description.es,
       category.get(product.categoryId)?.name ?? '',
       product.traceability ? yes : no,
       product.active ? yes : no,
@@ -198,12 +258,15 @@ export type ImportProblem =
   | 'name_missing'
   | 'name_too_long'
   | 'unit_too_long'
+  | 'description_too_long'
+  | 'pack_unknown'
+  | 'pack_number'
   | 'category_missing'
   | 'yes_no'
   | 'unknown_id'
   | 'product_repeated'
 
-export type ProductField = 'itemCode' | 'name' | 'unit' | 'category' | 'traceability' | 'active'
+export type ProductField = 'itemCode' | 'name' | 'unit' | 'pack' | 'description' | 'category' | 'traceability' | 'active'
 
 export interface ImportRow {
   /** Its line in the file, the header being line 1. */
@@ -232,6 +295,17 @@ export interface ImportPlan {
 export const importMax = 5000
 
 const fold = (value: string) => value.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase()
+/** A selling unit as a file may say it: its code, or its word in either language ("Caja" is a case). */
+const sellUnitNamed = (value: string): SellUnit | undefined =>
+  sellUnits.find((unit) => fold(unit) === fold(value)) ?? sellUnits.find((unit) => fold(sellWords[unit].en) === fold(value) || fold(sellWords[unit].es) === fold(value))
+const sizeAliases: Record<string, SizeUnit> = { lbs: 'lb', libra: 'lb', libras: 'lb', u: 'ct', 'u.': 'ct', count: 'ct' }
+const sizeUnitNamed = (value: string): SizeUnit | undefined => sizeUnits.find((unit) => unit === fold(value) || fold(sizeWords[unit].es) === fold(value)) ?? sizeAliases[fold(value)]
+/** A number as a file may write it, with a point or a comma; undefined when it is not one. */
+const numberIn = (value: string): number | undefined => {
+  const said = Number(value.replace(',', '.'))
+  return value !== '' && Number.isFinite(said) ? said : undefined
+}
+
 const yesNo = (value: string): boolean | undefined => {
   const said = fold(value)
   if (['yes', 'y', 'si', 's', 'true', '1', 'x'].includes(said)) return true
@@ -245,6 +319,11 @@ const yesNo = (value: string): boolean | undefined => {
  * its item code. A column left out of the file, or a cell left empty, keeps what the product has;
  * a new product takes no for traceability and yes for active. Nothing is imported while any row
  * has a problem, so a file is never half brought in.
+ *
+ * The pack: a file with pack columns (the office's own, as exported) gives it as fields, which then
+ * count as checked. A file without them (a catalog from elsewhere) has it read from each row's name
+ * and unit, taken out of the name where it was there; what is read is a proposal the office checks,
+ * and it never replaces a pack someone already set.
  */
 export function planImport(book: ProductBook, table: readonly (readonly string[])[]): ImportPlan {
   const counts = { add: 0, change: 0, same: 0, error: 0 }
@@ -257,6 +336,7 @@ export function planImport(book: ProductBook, table: readonly (readonly string[]
     if (column && !at.has(column)) at.set(column, index)
   })
   if (!at.has('item_code') || !at.has('name_en')) return { problems: ['missing_column'], rows: [], newCategories: [], counts }
+  const filePacks = packColumns.some((column) => at.has(column))
 
   const byId = new Map(book.products.map((product) => [product.id, product]))
   const byCode = new Map(book.products.flatMap((product) => (product.itemCode === null ? [] : [[codeKey(product.itemCode), product] as const])))
@@ -273,7 +353,7 @@ export function planImport(book: ProductBook, table: readonly (readonly string[]
     }
     const problems: ImportProblem[] = []
     const code = cell('item_code') ?? ''
-    const nameEn = cell('name_en') ?? ''
+    const givenName = cell('name_en') ?? ''
 
     const givenId = cell('id') || undefined
     const byGivenId = givenId ? byId.get(givenId) : undefined
@@ -291,16 +371,51 @@ export function planImport(book: ProductBook, table: readonly (readonly string[]
       productsSeen.add(target.id)
     }
 
+    const unitEnCell = cell('unit_en')
+    let unitEn = unitEnCell === undefined ? (target?.unit.en ?? '') : unitEnCell
+    const unitEsCell = cell('unit_es')
+    let unitEs = unitEsCell === undefined ? (target?.unit.es ?? unitEn) : unitEsCell || unitEn
+
+    // The pack, given as fields or read from the catalog's text.
+    let nameEn = givenName
+    let pack: { pack: Pack; packConfirmed: boolean; sourceName?: string } | undefined
+    if (filePacks) {
+      const given = packColumns.map((column) => cell(column) ?? '')
+      if (given.some((value) => value !== '')) {
+        const [sellCell = '', countCell = '', sizeCell = '', sizeUnitCell = ''] = given
+        const sellUnit = sellCell ? sellUnitNamed(sellCell) : null
+        const sizeUnit = sizeUnitCell ? sizeUnitNamed(sizeUnitCell) : null
+        if (sellUnit === undefined || sizeUnit === undefined) problems.push('pack_unknown')
+        const count = countCell ? numberIn(countCell) : null
+        const size = sizeCell ? numberIn(sizeCell) : null
+        const fits = (value: number | null | undefined, whole: boolean) => value === null || (value !== undefined && value > 0 && value <= packNumberMax && (!whole || Number.isInteger(value)))
+        if (!fits(count, true) || !fits(size, false)) problems.push('pack_number')
+        // A size needs its unit; a unit with no size says nothing.
+        else if (size !== null && sizeUnit === null) problems.push('pack_unknown')
+        pack = { pack: { sellUnit: sellUnit ?? null, count: count ?? null, size: size ?? null, sizeUnit: size ? (sizeUnit ?? null) : null }, packConfirmed: true }
+      }
+    } else if (givenName) {
+      const read = readPack(givenName, unitEn)
+      if (read.from === 'name') nameEn = read.name
+      if (!target?.packConfirmed) pack = { pack: read.pack ?? noPack, packConfirmed: false, ...(read.from === 'name' ? { sourceName: givenName } : {}) }
+    }
+    // Where a product has a pack, its unit is written from it.
+    const kept = pack?.pack ?? (target?.packConfirmed ? target.pack : undefined)
+    if (hasPack(kept)) ({ en: unitEn, es: unitEs } = packUnit(kept))
+    if (unitEn.length > unitMax || unitEs.length > unitMax) problems.push('unit_too_long')
+
     if (!nameEn) problems.push('name_missing')
     const nameEsCell = cell('name_es')
     const nameEs = nameEsCell === undefined ? (target?.name.es ?? nameEn) : nameEsCell || nameEn
     if (nameEn.length > nameMax || nameEs.length > nameMax) problems.push('name_too_long')
 
-    const unitEnCell = cell('unit_en')
-    const unitEn = unitEnCell === undefined ? (target?.unit.en ?? '') : unitEnCell
-    const unitEsCell = cell('unit_es')
-    const unitEs = unitEsCell === undefined ? (target?.unit.es ?? unitEn) : unitEsCell || unitEn
-    if (unitEn.length > unitMax || unitEs.length > unitMax) problems.push('unit_too_long')
+    const descriptionEnCell = cell('description_en')
+    const descriptionEsCell = cell('description_es')
+    const description =
+      descriptionEnCell === undefined && descriptionEsCell === undefined
+        ? undefined
+        : { en: descriptionEnCell ?? target?.description.en ?? '', es: descriptionEsCell ?? target?.description.es ?? '' }
+    if (description && (description.en.length > descriptionMax || description.es.length > descriptionMax)) problems.push('description_too_long')
 
     let category: CategoryChoice | undefined
     const categoryCell = cell('category')
@@ -326,9 +441,19 @@ export function planImport(book: ProductBook, table: readonly (readonly string[]
     const active = flag('active', target?.active, true)
 
     const line = index + 2
-    const named = { line, code, name: nameEn }
+    const named = { line, code, name: nameEn || givenName }
     if (problems.length > 0 || !category) return { ...named, kind: 'error', problems: [...new Set(problems)], changed: [] }
-    const values: ProductValues = { ...(target ? { id: target.id } : {}), itemCode: code, name: { en: nameEn, es: nameEs }, unit: { en: unitEn, es: unitEs }, category, traceability, active }
+    const values: ProductValues = {
+      ...(target ? { id: target.id } : {}),
+      itemCode: code,
+      name: { en: nameEn, es: nameEs },
+      unit: { en: unitEn, es: unitEs },
+      ...pack,
+      ...(description ? { description } : {}),
+      category,
+      traceability,
+      active,
+    }
     if (!target) return { ...named, kind: 'add', problems, changed: [], values }
     const changed = differences(target, values)
     return { ...named, kind: changed.length === 0 ? 'same' : 'change', problems, changed, values }
@@ -337,12 +462,16 @@ export function planImport(book: ProductBook, table: readonly (readonly string[]
   return { problems: [], rows, newCategories: [...newCategories.values()], counts }
 }
 
+const packKey = (pack: Pack) => [pack.sellUnit, pack.count, pack.size, pack.sizeUnit].join('|')
+
 /** What saving these values would change on the product. */
 export function differences(product: ProductRecord, values: ProductValues): ProductField[] {
   const changed: ProductField[] = []
   if (product.itemCode !== values.itemCode) changed.push('itemCode')
   if (product.name.en !== values.name.en || product.name.es !== values.name.es) changed.push('name')
   if (product.unit.en !== values.unit.en || product.unit.es !== values.unit.es) changed.push('unit')
+  if (values.pack && (packKey(product.pack) !== packKey(values.pack) || (values.packConfirmed === true && !product.packConfirmed))) changed.push('pack')
+  if (values.description && (product.description.en !== values.description.en || product.description.es !== values.description.es)) changed.push('description')
   if (!('id' in values.category) || values.category.id !== product.categoryId) changed.push('category')
   if (product.traceability !== values.traceability) changed.push('traceability')
   if (product.active !== values.active) changed.push('active')

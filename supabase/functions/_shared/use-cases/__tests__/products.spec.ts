@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { noPack } from '../../core/packs.ts'
 import { RefusedError } from '../../core/orderInput.ts'
 import { type ProductBook, productTable } from '../../core/products.ts'
 import { importProducts, type ProductStore, saveProduct, setProductPhoto } from '../products.ts'
@@ -11,8 +12,8 @@ const pear = '9a8b7c6d-2222-4c51-9b8b-1f0e8f8f2a12'
 const book: ProductBook = {
   categories: [{ id: produce, name: { en: 'Produce', es: 'Frutas' } }],
   products: [
-    { id: apple, itemCode: 'P AGFN', name: { en: 'APPLE', es: 'MANZANA' }, unit: { en: 'CASE', es: 'CAJA' }, categoryId: produce, traceability: false, active: true },
-    { id: pear, itemCode: null, name: { en: 'PEAR', es: 'PERA' }, unit: { en: '', es: '' }, categoryId: produce, traceability: false, active: true },
+    { id: apple, itemCode: 'P AGFN', name: { en: 'APPLE', es: 'MANZANA' }, unit: { en: 'Case', es: 'Caja' }, pack: { ...noPack, sellUnit: 'case' }, packConfirmed: true, description: { en: '', es: '' }, sourceName: null, categoryId: produce, traceability: false, active: true },
+    { id: pear, itemCode: null, name: { en: 'PEAR', es: 'PERA' }, unit: { en: '', es: '' }, pack: noPack, packConfirmed: false, description: { en: '', es: '' }, sourceName: null, categoryId: produce, traceability: false, active: true },
   ],
 }
 

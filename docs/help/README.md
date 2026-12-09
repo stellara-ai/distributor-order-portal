@@ -38,6 +38,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Notifications and events | [notifications-and-events.md](notifications-and-events.md) | `readEventSettings`, `saveEventSettings`, `saveTellEveryone` (function `settings`); `myEvents`, `setMyEvent`, `setMyOthersOrders` (function `notifications`) |
 | Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
 | Choose what customers can use | [customer-features.md](customer-features.md) | `changeSettings`, `saveClientFeatures` (function `settings`) |
+| Keep the products | [products.md](products.md) | `listProducts`, `saveProduct`, `importProducts` (function `settings`) |
 
 ## Coverage of the whole app
 
@@ -122,9 +123,9 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `suggestAddresses` | settings | waiting: addresses.md |
 | `pickAddress` | settings | waiting: addresses.md |
 | `checkAddress` | settings | waiting: addresses.md |
-| `listProducts` | settings | waiting: products.md |
-| `saveProduct` | settings | waiting: products.md |
-| `importProducts` | settings | waiting: products.md |
+| `listProducts` | settings | [products.md](products.md) |
+| `saveProduct` | settings | [products.md](products.md) |
+| `importProducts` | settings | [products.md](products.md) |
 | `setProductPhoto` | settings | waiting: product-photos.md |
 | `generateProductPhoto` | settings | waiting: product-photos.md |
 | `answerProductPhoto` | settings | waiting: product-photos.md |

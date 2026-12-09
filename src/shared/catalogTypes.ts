@@ -14,6 +14,8 @@ export interface Product {
   name: LocalizedText
   /** How it is sold, such as "Case · 24 ct". */
   unit: LocalizedText
+  /** What the business says about it, in each language (one left empty shows the other). */
+  description?: LocalizedText
   categoryId: string
   /** This client's price. Null when the business has not priced it yet. */
   unitPrice: Cents | null

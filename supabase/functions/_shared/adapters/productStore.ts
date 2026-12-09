@@ -6,6 +6,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
 import { RefusedError } from '../core/orderInput.ts'
+import { sellUnits, sizeUnits } from '../core/packs.ts'
 import type { PhotoType, ProductValues } from '../core/products.ts'
 import type { ProductStore } from '../use-cases/products.ts'
 import { rowsOf, savedBy } from './orderTables.ts'
@@ -22,6 +23,14 @@ const productRows = z.array(
     name_es: z.string(),
     unit_en: z.string(),
     unit_es: z.string(),
+    sell_unit: z.enum(sellUnits).nullable(),
+    pack_count: z.number().nullable(),
+    pack_size: z.coerce.number().nullable(),
+    pack_size_unit: z.enum(sizeUnits).nullable(),
+    pack_confirmed: z.boolean(),
+    source_name: z.string().nullable(),
+    description_en: z.string(),
+    description_es: z.string(),
     category_id: z.string(),
     traceability_list: z.boolean(),
     active: z.boolean(),
@@ -36,6 +45,12 @@ const fields = (product: ProductValues) => ({
   name_es: product.name.es,
   unit_en: product.unit.en,
   unit_es: product.unit.es,
+  // Left out, the database keeps what the product has.
+  ...(product.pack
+    ? { sell_unit: product.pack.sellUnit, pack_count: product.pack.count, pack_size: product.pack.size, pack_size_unit: product.pack.sizeUnit, pack_confirmed: product.packConfirmed ?? false }
+    : {}),
+  ...(product.description ? { description_en: product.description.en, description_es: product.description.es } : {}),
+  ...(product.sourceName ? { source_name: product.sourceName } : {}),
   ...('id' in product.category ? { category_id: product.category.id } : { category_name: product.category.name }),
   traceability_list: product.traceability,
   active: product.active,
@@ -60,7 +75,9 @@ export function createProductStore({ asPerson, asServer, userId, via }: { asPers
       const id = await business()
       const [categories, products, generator] = await Promise.all([
         asPerson.from('categories').select('id, name_en, name_es').eq('business_id', id).order('position').order('name_en'),
-        asPerson.from('products').select('id, item_code, name_en, name_es, unit_en, unit_es, category_id, traceability_list, active, photo_path, thumb_path').eq('business_id', id).order('name_en'),
+        asPerson.from('products').select(
+            'id, item_code, name_en, name_es, unit_en, unit_es, sell_unit, pack_count, pack_size, pack_size_unit, pack_confirmed, source_name, description_en, description_es, category_id, traceability_list, active, photo_path, thumb_path',
+          ).eq('business_id', id).order('name_en'),
         asServer.rpc('photo_generator', { p_business: id }),
       ])
       return {
@@ -71,6 +88,10 @@ export function createProductStore({ asPerson, asServer, userId, via }: { asPers
           itemCode: row.item_code,
           name: { en: row.name_en, es: row.name_es },
           unit: { en: row.unit_en, es: row.unit_es },
+          pack: { sellUnit: row.sell_unit, count: row.pack_count, size: row.pack_size, sizeUnit: row.pack_size_unit },
+          packConfirmed: row.pack_confirmed,
+          description: { en: row.description_en, es: row.description_es },
+          sourceName: row.source_name,
           categoryId: row.category_id,
           traceability: row.traceability_list,
           active: row.active,

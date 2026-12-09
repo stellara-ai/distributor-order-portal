@@ -1673,7 +1673,10 @@
         "categoryMissing": "Sin categoría",
         "yesNo": "Usa yes o no",
         "unknownId": "Id desconocido",
-        "productRepeated": "Producto repetido en el archivo"
+        "productRepeated": "Producto repetido en el archivo",
+        "descriptionTooLong": "Descripción de más de 500 caracteres",
+        "packUnknown": "sell_unit o pack_unit desconocido, o un tamaño sin unidad",
+        "packNumber": "pack_count o pack_size no es un número"
       },
       "photo": "Foto",
       "uploadPhoto": "Subir foto",
@@ -1691,7 +1694,24 @@
       "reviewPhoto": "Foto nueva por revisar",
       "generateFailed": "No se pudo pedir la foto. Inténtalo de nuevo.",
       "noPhoto": "Sin foto",
-      "notFound": "Este producto ya no está."
+      "notFound": "Este producto ya no está.",
+      "checkPack": "Revisar empaque",
+      "descriptionEn": "Descripción en inglés",
+      "descriptionEs": "Descripción en español",
+      "descriptionExample": "Grado A, lavado, de Homestead.",
+      "pack": {
+        "title": "Empaque",
+        "soldBy": "Se vende por",
+        "count": "Cuántos trae",
+        "size": "Tamaño de cada uno",
+        "sizeUnit": "Unidad",
+        "notSet": "—",
+        "notANumber": "Usa un número entero para cuántos, y un número para el tamaño.",
+        "needsUnit": "Elige la unidad del tamaño.",
+        "shownAs": "Se ve así",
+        "hint": "Indica el empaque y la unidad se escribe sola, en los dos idiomas.",
+        "proposed": "Leído del texto del catálogo. Revísalo y guarda."
+      }
     },
     "prices": {
       "lists": "{n} lista | {n} listas",

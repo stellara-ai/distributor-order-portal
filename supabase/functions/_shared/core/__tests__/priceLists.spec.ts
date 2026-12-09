@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { noPack } from '../packs.ts'
 import { planPrices, type PriceListDetail, priceTable, readPrice } from '../priceLists.ts'
 import type { ProductRecord } from '../products.ts'
 
@@ -8,7 +9,7 @@ const product = (id: string, code: string | null, name: string, active = true): 
   itemCode: code,
   name: { en: name, es: name },
   unit: { en: 'CASE', es: 'CAJA' },
-  categoryId: 'c',
+  pack: noPack, packConfirmed: false, description: { en: '', es: '' }, sourceName: null, categoryId: 'c',
   traceability: false,
   active,
 })

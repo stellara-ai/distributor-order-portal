@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { noPack } from '../../core/packs.ts'
 import { RefusedError } from '../../core/orderInput.ts'
 import type { ProductRecord } from '../../core/products.ts'
 import { assignPriceList, importPrices, type PriceStore, savePriceList, setPrices } from '../priceLists.ts'
@@ -9,7 +10,7 @@ const apple = '3f1d2c4e-1111-4c51-9b8b-1f0e8f8f2a11'
 const pear = '9a8b7c6d-2222-4c51-9b8b-1f0e8f8f2a12'
 const client = '9a8b7c6d-3333-4c51-9b8b-1f0e8f8f2a13'
 const refusal = (failure: unknown) => (failure instanceof RefusedError ? failure.refusal : failure)
-const product = (id: string, name: string): ProductRecord => ({ id, itemCode: null, name: { en: name, es: name }, unit: { en: '', es: '' }, categoryId: 'c', traceability: false, active: true })
+const product = (id: string, name: string): ProductRecord => ({ id, itemCode: null, name: { en: name, es: name }, unit: { en: '', es: '' }, pack: noPack, packConfirmed: false, description: { en: '', es: '' }, sourceName: null, categoryId: 'c', traceability: false, active: true })
 
 function store(overrides: Partial<PriceStore> = {}): PriceStore {
   return {

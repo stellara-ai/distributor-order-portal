@@ -26,7 +26,7 @@ const props = defineProps<
 
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: []; remove: [] }>()
 
-const { name, unit, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
+const { name, unit, description, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
 
 /**
  * On a phone, quiet grey text with a repeat mark, no box, so it never competes with the
@@ -59,6 +59,8 @@ const usualPill =
         </span>
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug">{{ name }}</p>
+          <!-- What the business says about it: one line beside the controls from a tablet up, whole on hover; a phone keeps the list short. -->
+          <p v-if="description" class="mt-0.5 line-clamp-1 text-sm leading-snug text-muted max-sm:hidden" :title="description">{{ description }}</p>
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
           <p class="olist-unit-inline mt-0.5 flex flex-wrap max-sm:hidden! items-baseline gap-x-2 max-sm:gap-x-1.5 max-sm:tracking-[-0.02em] text-[0.8125rem] leading-snug text-muted break-words sm:text-sm">
             <span class="min-w-0">{{ unit }}</span>

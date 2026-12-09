@@ -39,6 +39,8 @@ export function useProductLine(props: ProductLineProps, emit: LineEmit) {
   // A catalog written in capitals reads in normal capitals here; the catalog keeps its own.
   const name = computed(() => displayCase(props.product.name[locale.value as AppLocale]))
   const unit = computed(() => displayCase(props.product.unit[locale.value as AppLocale]))
+  /** The business's own words about it, as written; none when it has none. */
+  const description = computed(() => props.product.description?.[locale.value as AppLocale] ?? '')
   const price = computed(() => (props.product.unitPrice === null ? t('order.noPrice') : format.money(props.product.unitPrice)))
   const priced = computed(() => props.product.unitPrice !== null)
 
@@ -64,5 +66,5 @@ export function useProductLine(props: ProductLineProps, emit: LineEmit) {
     else emit('edit')
   }
 
-  return { name, unit, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format }
+  return { name, unit, description, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format }
 }

@@ -96,6 +96,14 @@ const categories = [
   { id: 'dry', name: { en: 'Dry goods', es: 'Abarrotes' } },
 ]
 
+/** What a business might say about a few products, to show where it appears. */
+const descriptions: Record<string, { en: string; es: string }> = {
+  romaine: { en: 'Washed and trimmed, ready to cut. Grown in Florida in winter.', es: 'Lavados y limpios, listos para cortar. De Florida en invierno.' },
+  tomato: { en: 'Firm, for sauces and salsa. Ripens in 2 to 3 days at room temperature.', es: 'Firmes, para salsas. Maduran en 2 o 3 días a temperatura ambiente.' },
+  eggs: { en: 'Grade A, cage free.', es: 'Grado A, de gallinas libres.' },
+  cuban: { en: 'Baked every morning; delivered the same day.', es: 'Horneado cada mañana; se entrega el mismo día.' },
+}
+
 const products: Product[] = [
   product('romaine', 'Romaine hearts', 'Corazones de lechuga romana', 'Case · 24 ct', 'Caja · 24 u', 'produce', 3850),
   product('onion', 'Yellow onions', 'Cebollas amarillas', 'Bag · 50 lb', 'Saco · 50 lb', 'produce', 2790),
@@ -124,7 +132,7 @@ const products: Product[] = [
   product('oil', 'Vegetable oil', 'Aceite vegetal', 'Jug · 35 lb', 'Garrafa · 35 lb', 'dry', 4350),
   product('flour', 'All-purpose flour', 'Harina de trigo', 'Bag · 50 lb', 'Saco · 50 lb', 'dry', 2390),
   product('coffee', 'Espresso coffee', 'Café espresso', 'Case · 12 bags', 'Caja · 12 bolsas', 'dry', null),
-].map((item) => (photos[item.id] ? { ...item, photo: photos[item.id] } : item))
+].map((item) => ({ ...item, ...(photos[item.id] ? { photo: photos[item.id] } : {}), ...(descriptions[item.id] ? { description: descriptions[item.id] } : {}) }))
 
 /** The calendar day a number of days before (negative: after) another. */
 function daysBefore(today: IsoDate, days: number): IsoDate {
@@ -284,6 +292,8 @@ const worstProducts: Product[] = [
   if (item.id === 'w-queso') return { ...item, photo: photo('#f6f3ea', '#efe6cc', 800, 120) }
   if (item.id === 'w-cups') return { ...item, photo: photo('#eef2f6', '#c9d3de', 120, 800) }
   if (item.id === 'w-ice') return { ...item, photo: undefined }
+  // The longest a description may be, near enough (500 characters).
+  if (item.id === 'w-tortilla') return { ...item, description: { en: 'Pressed flour tortillas, 12 inch, restaurant style. Twelve packs of twelve, sealed, keep refrigerated after opening. Warm on a dry griddle 20 seconds a side. Made without lard. Shelf life 45 days unopened; see the date on each pack. Allergens: wheat. Made in a facility that also handles soy and milk. Substitutes when short: 10 inch tortillas at the same price per tortilla, unless you ask us not to.', es: 'Tortillas de harina prensadas, de 12 pulgadas, estilo restaurante. Doce paquetes de doce, sellados; refrigerar después de abrir. Calentar en plancha seca 20 segundos por lado. Sin manteca. Duran 45 días cerradas; vea la fecha en cada paquete. Alérgenos: trigo. Hechas en una planta que también usa soya y leche. Si faltan: tortillas de 10 pulgadas al mismo precio por tortilla, salvo que nos pida que no.' } }
   return item
 })
 

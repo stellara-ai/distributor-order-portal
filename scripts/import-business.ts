@@ -7,7 +7,10 @@
  *   node --experimental-transform-types scripts/import-business.ts inputs --apply     does it; safe to run again
  *
  * Nothing is guessed. A product whose code, unit or Spanish name is missing or unclear comes
- * in with a note for the office to review. Prices come from the catalog file.
+ * in with a note for the office to review. Prices come from the catalog file. Each product's pack
+ * is read from its name and unit as the app's import reads it: a proposal the office checks (its
+ * Products list, "Pack to check"), the unit written from it, and the catalog's name kept where the
+ * pack was taken out of it. Past orders keep the unit their invoice said.
  */
 
 import { spawnSync } from 'node:child_process'
@@ -17,6 +20,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { lineAmount, parseMoney, parseQuantity, sumCents } from '../supabase/functions/_shared/core/money.ts'
+import { hasPack, packUnit, readPack } from '../supabase/functions/_shared/core/packs.ts'
 
 interface BusinessFile {
   name: string
@@ -122,7 +126,19 @@ const products = catalog.map((product) => {
   const photo = photoOfName.get(plain(product.name))
   const categoryId = categories.get(product.category)
   if (!categoryId) throw new Error(`"${product.category}" is not among the categories.`)
-  return { ...product, itemCode: clearCode, note: notes.join(' | '), categoryId, photo: photo && existsSync(join(photoFolder, photo)) ? photo : undefined }
+  const read = readPack(product.name, product.unit)
+  const shown = hasPack(read.pack) ? packUnit(read.pack) : { en: product.unit, es: product.unit }
+  return {
+    ...product,
+    shownName: read.name,
+    sourceName: read.from === 'name' ? product.name : null,
+    pack: read.pack,
+    shown,
+    itemCode: clearCode,
+    note: notes.join(' | '),
+    categoryId,
+    photo: photo && existsSync(join(photoFolder, photo)) ? photo : undefined,
+  }
 })
 
 // ---------------------------------------------------------------------------
@@ -196,10 +212,24 @@ insert into public.locations (id, business_id, client_id, name, address, bill_to
 insert into public.categories (id, business_id, name_en, name_es, position)
   select id, '${businessId}', en, es, position from ${rows(business.categories.map(([key, en, es], position) => ({ id: categories.get(key), en, es, position })), 'id uuid, en text, es text, position int')}
   on conflict (id) do nothing;
-insert into public.products (id, business_id, category_id, item_code, name_en, name_es, unit_en, unit_es, photo_path)
-  select id, '${businessId}', category, code, name, name, unit, unit, photo from ${rows(
-    products.map(({ id, categoryId, itemCode, name, unit, photo }) => ({ id, category: categoryId, code: itemCode, name, unit, photo: photo ? `${businessId}/${id}.webp` : null })),
-    'id uuid, category uuid, code text, name text, unit text, photo text',
+insert into public.products (id, business_id, category_id, item_code, name_en, name_es, unit_en, unit_es, photo_path,
+    sell_unit, pack_count, pack_size, pack_size_unit, source_name)
+  select id, '${businessId}', category, code, name, name, unit_en, unit_es, photo, sell_unit, pack_count, pack_size, pack_size_unit, source_name from ${rows(
+    products.map(({ id, categoryId, itemCode, shownName, shown, photo, pack, sourceName }) => ({
+      id,
+      category: categoryId,
+      code: itemCode,
+      name: shownName,
+      unit_en: shown.en,
+      unit_es: shown.es,
+      photo: photo ? `${businessId}/${id}.webp` : null,
+      sell_unit: pack?.sellUnit ?? null,
+      pack_count: pack?.count ?? null,
+      pack_size: pack?.size ?? null,
+      pack_size_unit: pack?.sizeUnit ?? null,
+      source_name: sourceName,
+    })),
+    'id uuid, category uuid, code text, name text, unit_en text, unit_es text, photo text, sell_unit text, pack_count int, pack_size numeric, pack_size_unit text, source_name text',
   )}
   on conflict (id) do nothing;
 insert into public.product_reviews (product_id, business_id, note)
@@ -259,7 +289,7 @@ function run(statements: string): void {
 }
 
 const allLines = invoices.flatMap(({ lines }) => lines)
-console.log(`${business.locations.length} locations, ${products.length} products (${products.filter(({ itemCode }) => itemCode).length} with a clear code, ${products.filter(({ photo }) => photo).length} with a photo)`)
+console.log(`${business.locations.length} locations, ${products.length} products (${products.filter(({ itemCode }) => itemCode).length} with a clear code, ${products.filter(({ photo }) => photo).length} with a photo, ${products.filter(({ pack }) => pack).length} with a pack read)`)
 console.log(`${invoices.length} invoices, ${allLines.length} lines, ${allLines.filter(({ product }) => product).length} of a known product, total ${(sumCents(invoices.map(({ total }) => total)) / 100).toFixed(2)}`)
 
 if (mode === '--apply') {
