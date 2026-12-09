@@ -2452,6 +2452,7 @@
       "not_invoiced": "Not invoiced yet",
       "order_reminder": "Order reminder",
       "favorite_ready": "Favorite ready",
+      "scheduled_send": "Favorite sends on its own",
       "team_member_added": "Person added to the team",
       "team_member_removed": "Person removed from the team",
       "role_changed": "Role saved or removed",

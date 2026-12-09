@@ -5,12 +5,14 @@ import { createFavoriteStore } from '../_shared/adapters/favoriteStore.ts'
 import { createOfficeOrderStore } from '../_shared/adapters/officeOrderStore.ts'
 import { createProductLookStore } from '../_shared/adapters/productLookStore.ts'
 import { createSavedViewStore } from '../_shared/adapters/savedViewStore.ts'
+import { createSendAnswerStore } from '../_shared/adapters/scheduledSendStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
 import { type DriverStore, invoiceOrder, setLoaded, setStopOrder } from '../_shared/use-cases/driving.ts'
-import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setReminder, skipFavorite } from '../_shared/use-cases/favorites.ts'
+import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setFavoriteAutoSend, setReminder, skipFavorite } from '../_shared/use-cases/favorites.ts'
 import { correctInvoice } from '../_shared/use-cases/invoiceCorrections.ts'
 import { setProductLook } from '../_shared/use-cases/productLook.ts'
 import { removeView, saveView, type SavedViewStore, setViewBar } from '../_shared/use-cases/savedViews.ts'
+import { answerScheduledSend } from '../_shared/use-cases/scheduledSends.ts'
 import { askToCancel, changeOrder, type ChefOrderStore, submitOrder } from '../_shared/use-cases/chefOrders.ts'
 import { addLine, answerCancel, cancelOrderByBusiness, confirmOrder, editLine, handleLook, moveDelivery, type OfficeOrderStore, saveDeliveryTimes, undoConfirm } from '../_shared/use-cases/officeOrders.ts'
 
@@ -47,5 +49,7 @@ serveUseCases('orders', {
   removeFavorite: favorites(removeFavorite),
   skipFavorite: favorites(skipFavorite),
   setReminder: favorites(setReminder),
+  setFavoriteAutoSend: favorites(setFavoriteAutoSend),
+  answerScheduledSend: (caller, input) => answerScheduledSend(createSendAnswerStore(caller), createChefOrderStore(caller), input),
   setProductLook: (caller, input) => setProductLook(createProductLookStore(caller), input),
 })

@@ -15,10 +15,16 @@ export const chefEvents = ['order_confirmed', 'order_changed_by_office', 'delive
 /** A customer's events that always reach them: the business canceling their order. */
 export const chefAlwaysEvents = ['order_canceled_by_office'] as const
 /**
+ * A favorite that sends on its own (owner, 2026-12-09; core/scheduledSends.ts): everyone who orders for
+ * the location is told it now does, then before each send, when one holds and asks, and when one is not
+ * sent. No order is behind them (a send's order tells of itself as any order does).
+ */
+export const scheduledSendEvents = ['favorite_auto_on', 'favorite_heads_up', 'favorite_held', 'favorite_not_sent'] as const
+/**
  * What a customer hears of with no order behind it, only once they asked: their reminder to order,
  * and a favorite of their location ready to send (owner, 2026-12-04).
  */
-export const customerAskedEvents = ['order_reminder', 'favorite_ready'] as const
+export const customerAskedEvents = ['order_reminder', 'favorite_ready', ...scheduledSendEvents] as const
 /**
  * What only the person named as the signer hears: every invoice signed in their name, on any
  * device, their own included, as a guard against signing in someone's name (owner, 2026-12-04).
@@ -173,6 +179,10 @@ export function orderEventOf(event: NotificationEvent, action?: string): OrderEv
     order_not_invoiced: 'not_invoiced',
     order_reminder: 'order_reminder',
     favorite_ready: 'favorite_ready',
+    favorite_auto_on: 'scheduled_send',
+    favorite_heads_up: 'scheduled_send',
+    favorite_held: 'scheduled_send',
+    favorite_not_sent: 'scheduled_send',
     signed_for_you: 'signed_for_you',
     order_new: 'ordered',
     driver_order_new: 'ordered',

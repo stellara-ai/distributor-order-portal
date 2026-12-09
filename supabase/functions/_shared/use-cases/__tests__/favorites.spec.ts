@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { type CustomerFeatures, featuresInForce } from '../../core/customerFeatures.ts'
 import { RefusedError } from '../../core/orderInput.ts'
 import type { Weekday } from '../../core/ordering.ts'
-import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setReminder, skipFavorite } from '../favorites.ts'
+import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setFavoriteAutoSend, setReminder, skipFavorite } from '../favorites.ts'
 
 const id = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const locationId = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a20'
@@ -21,6 +21,7 @@ const store = (today: string | null = '2026-12-04', features: Partial<CustomerFe
     remove: vi.fn(async () => undefined),
     skip: vi.fn(async () => undefined),
     setReminder: vi.fn(async () => undefined),
+    setAutoSend: vi.fn(async () => undefined),
   }
   return fake satisfies FavoriteStore
 }
@@ -144,5 +145,36 @@ describe('what the business has turned off', () => {
     const favorites = store('2026-12-04', { favorites: false })
     await removeFavorite(favorites, { id })
     expect(favorites.remove).toHaveBeenCalledWith(id)
+  })
+})
+
+describe('a favorite that sends on its own', () => {
+  it('turns on where the business allows it and the favorite has days', async () => {
+    const favorites = store('2026-12-04', { autoSend: true }, [1, 3])
+    expect(await setFavoriteAutoSend(favorites, { id, on: true })).toEqual({ id, on: true })
+    expect(favorites.setAutoSend).toHaveBeenCalledWith(id, true)
+  })
+
+  it('refuses to turn on where the business has not allowed it (off by default)', async () => {
+    const favorites = store('2026-12-04', {}, [1, 3])
+    await expect(setFavoriteAutoSend(favorites, { id, on: true })).rejects.toMatchObject({ refusal: 'not_allowed' })
+    expect(favorites.setAutoSend).not.toHaveBeenCalled()
+  })
+
+  it('refuses to turn on a favorite with no days', async () => {
+    const favorites = store('2026-12-04', { autoSend: true }, [])
+    await expect(setFavoriteAutoSend(favorites, { id, on: true })).rejects.toMatchObject({ refusal: 'invalid' })
+  })
+
+  it('always turns off, even where the business has since turned it off', async () => {
+    const favorites = store('2026-12-04', { autoSend: false }, [1])
+    await setFavoriteAutoSend(favorites, { id, on: false })
+    expect(favorites.setAutoSend).toHaveBeenCalledWith(id, false)
+  })
+
+  it('refuses a favorite removed meanwhile', async () => {
+    const favorites = store('2026-12-04', { autoSend: true }, [1])
+    favorites.favorite.mockResolvedValueOnce(undefined as never)
+    await expect(setFavoriteAutoSend(favorites, { id, on: true })).rejects.toMatchObject({ refusal: 'stale' })
   })
 })

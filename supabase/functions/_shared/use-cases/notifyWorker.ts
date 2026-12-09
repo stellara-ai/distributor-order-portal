@@ -12,6 +12,7 @@ import { noticeDay } from '../core/favorites.ts'
 import { type AccountEvent, type Audience, type Channel, type ChannelOpen, type CustomerAskedEvent, dedupeKey, deliveryDayOver, inDriverWindow, isAccountEvent, isCustomerEvent, isDriverEvent, MAX_ATTEMPTS, nextTryAfterMs, type NotificationEvent, overdueNotice, pastCutoff, type PendingEvent, readyEvents, offeredChannelsFor, type Recipient, recipientsOf } from '../core/notifications.ts'
 import { type MessageFacts, orderButtonWords, settingsButtonWords, type Template, type Variant, wordsFor } from '../core/notificationWords.ts'
 import { type WhatsAppMessage, whatsappMessageOf, whatsappReady } from '../core/whatsapp.ts'
+import { runScheduledSends, type ScheduledSendStore, type SendNotice } from './scheduledSends.ts'
 
 export interface EventSource {
   event: NotificationEvent
@@ -125,14 +126,19 @@ export type AskedCandidate = {
   days: Weekday[]
   at: string
   timeZone: string
-} & ({ event: 'order_reminder'; membershipId: string } | { event: 'favorite_ready'; name: string; skipped: IsoDate[] })
+} & (
+  | { event: 'order_reminder'; membershipId: string }
+  | { event: 'favorite_ready'; name: string; skipped: IsoDate[] }
+  /** A favorite that sends on its own: told it now does, about to, held and asking, or not sent. */
+  | { event: SendNotice; name: string; send: { by: string; date?: IsoDate; reference?: string; variant?: Variant; id?: string } }
+)
 
 /** Who hears a reminder or a ready favorite, on which channels, in which words; no order behind it. */
 export interface AskedContext {
   businessId: string
   audience: Omit<Audience, 'event' | 'actorMembershipId' | 'available'>
   channels: ChannelOpen
-  facts: Omit<MessageFacts, 'variant'>
+  facts: MessageFacts
   templates: Template[]
   /** The ordering screen, when the business has a web address. */
   link?: string
@@ -317,7 +323,7 @@ export function driversHear(source: EventSource, context: EventContext, now: Dat
   return source.event !== 'driver_order_changed' || driving.truck !== driving.lastTold
 }
 
-export async function runNotifyWorker({ store, senders, now = () => new Date() }: { store: NotifyStore; senders: Senders; now?: () => Date }): Promise<NotifyResult> {
+export async function runNotifyWorker({ store, senders, sends, now = () => new Date() }: { store: NotifyStore; senders: Senders; sends?: ScheduledSendStore; now?: () => Date }): Promise<NotifyResult> {
   const result: NotifyResult = { made: 0, sent: 0, failed: 0, problems: [], gaveUp: [] }
   const available: Channel[] = ['in_app', ...(Object.keys(senders) as Channel[])]
   const step = async (name: string, work: () => Promise<void>) => {
@@ -403,6 +409,36 @@ export async function runNotifyWorker({ store, senders, now = () => new Date() }
         result.made += made.length
       })
     }
+  })
+  // Favorites that send on their own: told, sent, held or not sent; each notice once by its key.
+  await step('scheduled sends', async () => {
+    if (!sends) return
+    const done = await runScheduledSends({
+      store: sends,
+      now,
+      tell: async (event, favorite, key, facts) => {
+        if (await store.told(key)) return []
+        const candidate: AskedCandidate = {
+          event,
+          id: favorite.id,
+          businessId: favorite.businessId,
+          locationId: favorite.locationId,
+          days: favorite.days,
+          at: favorite.at,
+          timeZone: favorite.timeZone,
+          name: favorite.name,
+          send: { by: favorite.setBy.name, ...(facts.date ? { date: facts.date } : {}), ...(facts.reference ? { reference: facts.reference } : {}), ...(facts.variant ? { variant: facts.variant } : {}), ...(facts.sendId ? { id: facts.sendId } : {}) },
+        }
+        const context = await store.askedContext(candidate)
+        const made = askedNotificationsOf(event, key, context, offeredChannelsFor(context.channels, available))
+        if (made.length > 0) await store.add(made)
+        result.made += made.length
+        const told = new Map<string, string[]>()
+        for (const notice of made) if (notice.membershipId) told.set(notice.membershipId, [...(told.get(notice.membershipId) ?? []), notice.channel])
+        return [...told].map(([membershipId, channels]) => ({ membershipId, channels }))
+      },
+    })
+    result.problems.push(...done.problems.map((problem) => `scheduled send ${problem}`))
   })
   await step('send', async () => {
     if (Object.keys(senders).length === 0) return

@@ -33,6 +33,8 @@ export interface FavoriteStore {
   skip(id: string, day: IsoDate): Promise<void>
   /** No days turns it off. */
   setReminder(locationId: string, days: Weekday[], at: string): Promise<void>
+  /** Sends on its own, in the person's name, or no longer. On needs days (`invalid`). */
+  setAutoSend(id: string, on: boolean): Promise<void>
 }
 
 const weekday = z.number().int().min(0).max(6).transform((day) => day as Weekday)
@@ -56,6 +58,7 @@ const setInput = z.object({ id: z.uuid(), name, days, at })
 const idInput = z.object({ id: z.uuid() })
 const skipInput = z.object({ id: z.uuid(), locationId: z.uuid() })
 const reminderInput = z.object({ locationId: z.uuid(), days, at })
+const autoSendInput = z.object({ id: z.uuid(), on: z.boolean() })
 
 /** Refused unless the business lets the location's people use each of these. */
 async function mustAllow(store: FavoriteStore, locationId: string, needed: CustomerFeature[]): Promise<void> {
@@ -110,4 +113,21 @@ export async function setReminder(store: FavoriteStore, raw: unknown): Promise<{
   if (asked.days.length > 0) await mustAllow(store, asked.locationId, ['reminders'])
   await store.setReminder(asked.locationId, asked.days, asked.at)
   return asked
+}
+
+/**
+ * A favorite with days sends on its own, in the name of whoever turns it on, where the business allows
+ * it; everyone who orders for the location is told. Turning it off always works, and stops a send of
+ * today's already told of.
+ */
+export async function setFavoriteAutoSend(store: FavoriteStore, raw: unknown): Promise<{ id: string; on: boolean }> {
+  const { id, on } = parsed(autoSendInput, raw)
+  const kept = await store.favorite(id)
+  if (!kept) throw new RefusedError('stale')
+  if (on) {
+    await mustAllow(store, kept.locationId, ['autoSend'])
+    if (kept.days.length === 0) throw new RefusedError('invalid', 'Give it days first.')
+  }
+  await store.setAutoSend(id, on)
+  return { id, on }
 }

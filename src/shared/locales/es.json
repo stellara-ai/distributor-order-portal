@@ -2452,6 +2452,7 @@
       "not_invoiced": "Sin facturar aún",
       "order_reminder": "Recordatorio de pedido",
       "favorite_ready": "Favorito listo",
+      "scheduled_send": "Favorito que se envía solo",
       "team_member_added": "Persona agregada al equipo",
       "team_member_removed": "Persona quitada del equipo",
       "role_changed": "Rol guardado o quitado",

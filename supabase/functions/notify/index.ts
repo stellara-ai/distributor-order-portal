@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { businessEmailSenders, loadAppHost } from '../_shared/adapters/messagingStore.ts'
 import { createNotifyStore, signedCopyLink } from '../_shared/adapters/notifyStore.ts'
 import { createPushTools } from '../_shared/adapters/pushStore.ts'
+import { createScheduledSendStore } from '../_shared/adapters/scheduledSendStore.ts'
 import { loadBusinessWhatsApp, sendWhatsApp, type WhatsAppConfig, WhatsAppSendError } from '../_shared/adapters/whatsappSender.ts'
 import { emailWordsFor } from '../_shared/core/notificationWords.ts'
 import { checkIn, projectKey, reportProblem, reportProblems } from '../_shared/server.ts'
@@ -71,6 +72,7 @@ Deno.serve(async (request) => {
       : undefined
     const { made, sent, failed, problems, gaveUp } = await runNotifyWorker({
       store: createNotifyStore(asServer),
+      sends: createScheduledSendStore(asServer),
       senders: {
         email: async ({ businessId, membershipId, address, language, payload, attempts }) => {
           if (!address) throw new UndeliverableError('No email address')

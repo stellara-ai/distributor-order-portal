@@ -424,17 +424,20 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
       const zone = z.object({ time_zone: z.string() })
       const [reminders, favorites] = await Promise.all([
         read('the reminders', z.array(z.object({ id: z.string(), business_id: z.string(), membership_id: z.string(), location_id: z.string(), days, remind_at: z.string(), businesses: zone })), asServer.from('order_reminders').select('id, business_id, membership_id, location_id, days, remind_at, businesses (time_zone)')),
-        read('the scheduled favorites', z.array(z.object({ id: z.string(), business_id: z.string(), location_id: z.string(), name: z.string(), days, ready_at: z.string(), businesses: zone, favorite_skips: z.array(z.object({ day: z.string() })) })), asServer.from('favorite_orders').select('id, business_id, location_id, name, days, ready_at, businesses (time_zone), favorite_skips (day)').neq('days', '{}')),
+        read('the scheduled favorites', z.array(z.object({ id: z.string(), business_id: z.string(), location_id: z.string(), name: z.string(), days, ready_at: z.string(), auto_send: z.boolean(), businesses: zone, favorite_skips: z.array(z.object({ day: z.string() })) })), asServer.from('favorite_orders').select('id, business_id, location_id, name, days, ready_at, auto_send, businesses (time_zone), favorite_skips (day)').neq('days', '{}')),
       ])
       // Only where the business lets the location's people have them (customerFeatures.ts).
       const locations = [...new Set([...reminders, ...favorites].map((row) => row.location_id))]
       const featureRows = locations.length === 0 ? [] : await read('what the locations may use', z.array(z.object({ location_id: z.string(), features: z.unknown() })), asServer.rpc('features_at', { p_locations: locations }))
       const features = new Map(featureRows.map((row) => [row.location_id, featuresInForce(keptFeatures(row.features))]))
-      const allowed = (candidate: AskedCandidate) => askedNoticeAllowed(candidate.event, features.get(candidate.locationId) ?? featuresInForce({}))
+      const inForce = (locationId: string) => features.get(locationId) ?? featuresInForce({})
       return [
-        ...reminders.map((row): AskedCandidate => ({ event: 'order_reminder', id: row.id, businessId: row.business_id, locationId: row.location_id, membershipId: row.membership_id, days: row.days, at: row.remind_at.slice(0, 5), timeZone: row.businesses.time_zone })),
-        ...favorites.map((row): AskedCandidate => ({ event: 'favorite_ready', id: row.id, businessId: row.business_id, locationId: row.location_id, name: row.name, days: row.days, at: row.ready_at.slice(0, 5), timeZone: row.businesses.time_zone, skipped: row.favorite_skips.map((skip) => skip.day) })),
-      ].filter(allowed)
+        ...reminders.filter((row) => askedNoticeAllowed('order_reminder', inForce(row.location_id))).map((row): AskedCandidate => ({ event: 'order_reminder', id: row.id, businessId: row.business_id, locationId: row.location_id, membershipId: row.membership_id, days: row.days, at: row.remind_at.slice(0, 5), timeZone: row.businesses.time_zone })),
+        // One that sends on its own, where that is allowed, is told of by the scheduled sends instead.
+        ...favorites
+          .filter((row) => askedNoticeAllowed('favorite_ready', inForce(row.location_id)) && !(row.auto_send && inForce(row.location_id).autoSend))
+          .map((row): AskedCandidate => ({ event: 'favorite_ready', id: row.id, businessId: row.business_id, locationId: row.location_id, name: row.name, days: row.days, at: row.ready_at.slice(0, 5), timeZone: row.businesses.time_zone, skipped: row.favorite_skips.map((skip) => skip.day) })),
+      ]
     },
 
     async told(key) {
@@ -450,6 +453,8 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     },
 
     async askedContext(candidate) {
+      const askedPath = (asked: AskedCandidate): string =>
+        asked.event === 'order_reminder' ? '/order' : 'send' in asked && asked.send.id ? `/order?send=${encodeURIComponent(asked.send.id)}` : `/order?favorite=${encodeURIComponent(asked.id)}`
       const { businessId, locationId, event: asked } = candidate
       const [location, business, host, places] = await Promise.all([
         read('the location', z.object({ name: z.string(), client_id: z.string() }), asServer.from('locations').select('name, client_id').eq('id', locationId).single()),
@@ -480,9 +485,18 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
           chain: book.location(locationId, location.client_id),
           choices: choices.filter((choice) => choice.event === asked),
         },
-        facts: { business: business.name, reference: '', location: location.name, date: '', ...(candidate.event === 'favorite_ready' ? { favorite: candidate.name } : {}) },
+        facts: {
+          business: business.name,
+          reference: '',
+          location: location.name,
+          date: '',
+          ...('name' in candidate ? { favorite: candidate.name } : {}),
+          ...('send' in candidate
+            ? { time: candidate.at, by: candidate.send.by, ...(candidate.send.date ? { date: candidate.send.date } : {}), ...(candidate.send.reference ? { reference: candidate.send.reference } : {}), ...(candidate.send.variant ? { variant: candidate.send.variant } : {}) }
+            : {}),
+        },
         templates,
-        ...(host ? { link: appLink(host, candidate.event === 'favorite_ready' ? `/order?favorite=${encodeURIComponent(candidate.id)}` : '/order') } : {}),
+        ...(host ? { link: appLink(host, askedPath(candidate)) } : {}),
       }
     },
 

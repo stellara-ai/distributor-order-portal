@@ -13,7 +13,7 @@ const locationRow = z.object({
   clients: z.object({ price_list_id: z.string().nullable(), businesses: z.object({ time_zone: z.string() }) }),
 })
 
-export function createFavoriteStore({ asPerson, asServer, userId }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string }): FavoriteStore {
+export function createFavoriteStore({ asPerson, asServer, userId, via = 'portal' }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via?: string }): FavoriteStore {
   async function location(locationId: string) {
     const result = await asPerson.from('locations').select('business_id, price_list_id, clients (price_list_id, businesses (time_zone))').eq('id', locationId).eq('active', true).maybeSingle()
     return rowsOf('the location', locationRow.nullable(), result)
@@ -53,6 +53,9 @@ export function createFavoriteStore({ asPerson, asServer, userId }: { asPerson: 
     },
     async skip(id, day) {
       savedBy('Setting the favorite aside', await asServer.rpc('skip_favorite', { p_user: userId, p_id: id, p_day: day }))
+    },
+    async setAutoSend(id, on) {
+      savedBy('Setting the favorite to send on its own', await asServer.rpc('set_favorite_auto_send', { p_user: userId, p_via: via, p_id: id, p_on: on }))
     },
     async setReminder(locationId, days, at) {
       savedBy('Saving the reminder', await asServer.rpc('set_reminder', { p_user: userId, p_location: locationId, p_days: days, p_at: at }))

@@ -1,7 +1,7 @@
 /**
  * What a notification says, in its reader's language. The app's wording is here; a business may
  * word its own per event, channel and language (`notification_templates`), with the same
- * placeholders: {business}, {reference}, {location}, {date}, {invoice}, and {invoiceLine}
+ * placeholders: {business}, {reference}, {location}, {date}, {time} (a favorite's), {invoice}, and {invoiceLine}
  * (" Invoice 33." in the reader's language, or nothing before the invoice exists); for drivers
  * also {lines} (one line each: "3 Case · Roma tomatoes", never a price), {noteLine} (the chef's
  * note, or nothing), {previousDate} (the day an order moved from) and {changesLine} (what changed
@@ -15,13 +15,13 @@
  */
 
 import { sayQuantity } from './money.ts'
-import type { Channel, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
+import type { Channel, CustomerAskedEvent, Language, NotificationEvent, TruckChange, TruckLine } from './notifications.ts'
 
 /**
  * A case the event's words depend on: how a cancel request was answered, a delivery signed with
  * problems, an invoice signed on the signer's own device, or told to the location's other people.
  */
-export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others' | 'removed'
+export type Variant = 'canceled' | 'kept' | 'exceptions' | 'replaced' | 'revised' | 'self' | 'attached' | 'others' | 'removed' | 'gone' | 'person' | 'no_day' | 'late' | 'unanswered'
 
 export interface MessageFacts {
   business: string
@@ -45,6 +45,8 @@ export interface MessageFacts {
   changes?: readonly TruckChange[]
   /** A favorite's name, as its location keeps it. */
   favorite?: string
+  /** A favorite's time, "HH:MM". */
+  time?: string
   /** Whose device an invoice was signed on, in someone else's name. */
   by?: string
   /** The name it was signed in. */
@@ -97,6 +99,15 @@ const wording: Record<Language, Wording> = {
     driver_delivery_moved: { subject: 'Order {reference} moved to {date}', body: 'Order {reference} for {location} moved from {previousDate} to {date}.' },
     order_reminder: { subject: 'Time to order · {location}', body: 'No order yet today from {location}. Your usual is a tap away.' },
     favorite_ready: { subject: '{favorite} is ready to send', body: '{favorite} for {location} is ready. Check it and send it.' },
+    favorite_auto_on: { subject: '{favorite} now sends on its own', body: '{by} set {favorite} for {location} to send on its own on its days at {time}. If you already have an order for that day, we ask you first. You can stop it in the app.' },
+    favorite_heads_up: { subject: '{favorite} sends at {time}', body: '{favorite} for {location} sends on its own at {time}, for delivery {date}. To stop it, open the app.' },
+    favorite_held: { subject: 'Send {favorite} too?', body: 'We noticed {location} already has order {reference} for {date}, so {favorite} was not sent. Send it too? We wait until ordering closes.' },
+    'favorite_held.gone': { subject: '{favorite} not sent yet', body: 'Some products in {favorite} for {location} are no longer sold, so it was not sent. Check it and send it, or not. We wait until ordering closes.' },
+    'favorite_held.person': { subject: '{favorite} not sent yet', body: '{by}, who set {favorite} for {location} to send on its own, can no longer order there, so it was not sent. Send it yourself? We wait until ordering closes.' },
+    favorite_not_sent: { subject: '{favorite} was not sent', body: '{favorite} for {location} was not sent for {date}.' },
+    'favorite_not_sent.no_day': { subject: '{favorite} was not sent', body: '{favorite} for {location} was not sent today: {business} has no delivery day open to order for.' },
+    'favorite_not_sent.late': { subject: '{favorite} was not sent', body: '{favorite} for {location} was not sent: ordering for {date} had already closed.' },
+    'favorite_not_sent.unanswered': { subject: '{favorite} was not sent', body: '{favorite} for {location} was not sent for {date}: ordering closed with no answer.' },
     signed_for_you: { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. Open it to see the signature. If it was not you, tell {business}.' },
     'signed_for_you.attached': { subject: 'Invoice {invoice} signed in your name · order {reference}', body: 'Invoice {invoice} for order {reference} ({location}) was signed in your name on {by}’s device. The signed invoice is attached. If it was not you, tell {business}.' },
     'signed_for_you.self': { subject: 'You signed invoice {invoice} · order {reference}', body: 'You signed invoice {invoice} for order {reference} ({location}). Open it to see your signature. If it was not you, tell {business}.' },
@@ -159,6 +170,15 @@ const wording: Record<Language, Wording> = {
     driver_delivery_moved: { subject: 'Pedido {reference} pasa al {date}', body: 'El pedido {reference} de {location} pasó del {previousDate} al {date}.' },
     order_reminder: { subject: 'Hora de pedir · {location}', body: '{location} aún no ha pedido hoy. Su pedido habitual está a un toque.' },
     favorite_ready: { subject: '{favorite} listo para enviar', body: '{favorite} para {location} está listo. Revíselo y envíelo.' },
+    favorite_auto_on: { subject: '{favorite} ahora se envía solo', body: '{by} programó {favorite} para {location} para que se envíe solo en sus días a las {time}. Si ya tiene un pedido para ese día, le preguntamos antes. Puede detenerlo en la app.' },
+    favorite_heads_up: { subject: '{favorite} se envía a las {time}', body: '{favorite} para {location} se envía solo a las {time}, para entregar el {date}. Para detenerlo, abra la app.' },
+    favorite_held: { subject: '¿Enviar también {favorite}?', body: 'Vimos que {location} ya tiene el pedido {reference} para el {date}, así que {favorite} no se envió. ¿Lo envía también? Esperamos hasta el cierre de pedidos.' },
+    'favorite_held.gone': { subject: '{favorite} aún sin enviar', body: 'Algunos productos de {favorite} para {location} ya no se venden, así que no se envió. Revíselo y envíelo, o no. Esperamos hasta el cierre de pedidos.' },
+    'favorite_held.person': { subject: '{favorite} aún sin enviar', body: '{by}, quien programó {favorite} para {location}, ya no puede pedir allí, así que no se envió. ¿Lo envía usted? Esperamos hasta el cierre de pedidos.' },
+    favorite_not_sent: { subject: '{favorite} no se envió', body: '{favorite} para {location} no se envió para el {date}.' },
+    'favorite_not_sent.no_day': { subject: '{favorite} no se envió', body: '{favorite} para {location} no se envió hoy: {business} no tiene un día de entrega abierto para pedir.' },
+    'favorite_not_sent.late': { subject: '{favorite} no se envió', body: '{favorite} para {location} no se envió: los pedidos para el {date} ya habían cerrado.' },
+    'favorite_not_sent.unanswered': { subject: '{favorite} no se envió', body: '{favorite} para {location} no se envió para el {date}: los pedidos cerraron sin respuesta.' },
     signed_for_you: { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Ábrala para ver la firma. Si no fue usted, avise a {business}.' },
     'signed_for_you.attached': { subject: 'Factura {invoice} firmada a su nombre · pedido {reference}', body: 'La factura {invoice} del pedido {reference} ({location}) se firmó a su nombre en el equipo de {by}. Va adjunta la factura firmada. Si no fue usted, avise a {business}.' },
     'signed_for_you.self': { subject: 'Usted firmó la factura {invoice} · pedido {reference}', body: 'Usted firmó la factura {invoice} del pedido {reference} ({location}). Ábrala para ver su firma. Si no fue usted, avise a {business}.' },
@@ -224,9 +244,9 @@ export const sayLines = (lines: readonly TruckLine[], language: Language): strin
     .join('\n')
 
 /** The button of an email that leads to ordering, not to an order. */
-export const orderButtonWords: Record<Language, Record<'order_reminder' | 'favorite_ready', string>> = {
-  en: { order_reminder: 'Order now', favorite_ready: 'Check and send' },
-  es: { order_reminder: 'Pedir ahora', favorite_ready: 'Revisar y enviar' },
+export const orderButtonWords: Record<Language, Record<CustomerAskedEvent, string>> = {
+  en: { order_reminder: 'Order now', favorite_ready: 'Check and send', favorite_auto_on: 'Open', favorite_heads_up: 'Open', favorite_held: 'Answer', favorite_not_sent: 'Open' },
+  es: { order_reminder: 'Pedir ahora', favorite_ready: 'Revisar y enviar', favorite_auto_on: 'Abrir', favorite_heads_up: 'Abrir', favorite_held: 'Responder', favorite_not_sent: 'Abrir' },
 }
 
 /** The button of an email about the team or the account: it opens the settings it is about. */
@@ -276,6 +296,13 @@ export function sayDate(date: string, language: Language): string {
   return new Intl.DateTimeFormat(language === 'es' ? 'es-US' : 'en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).format(day)
 }
 
+/** A clock time as a reader says it: "9:00 AM", "9:00 a. m.". */
+export function sayTime(time: string, language: Language): string {
+  const at = new Date(`2000-01-01T${time.slice(0, 5)}:00Z`)
+  if (Number.isNaN(at.getTime())) return time
+  return new Intl.DateTimeFormat(language === 'es' ? 'es-US' : 'en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' }).format(at)
+}
+
 const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (whole, name: string) => values[name] ?? whole)
 
 /** The subject (a title in the list and on a phone) and the text, in the reader's language. */
@@ -296,6 +323,7 @@ export function wordsFor(event: NotificationEvent, channel: Channel, language: L
     changesLine: facts.changes && facts.changes.length > 0 ? `${changedWord[language]}:\n${sayChanges(facts.changes, language)}\n` : '',
     previousDate: facts.previousDate ? sayDate(facts.previousDate, language) : '',
     favorite: facts.favorite ?? '',
+    time: facts.time ? sayTime(facts.time, language) : '',
     by: facts.by ?? '',
     signer: facts.signer ?? '',
     person: facts.person ?? '',

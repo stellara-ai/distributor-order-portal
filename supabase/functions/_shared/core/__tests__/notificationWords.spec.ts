@@ -14,7 +14,7 @@ describe('what a notification says', () => {
         expect(`${title} ${body}`).not.toMatch(/[{}]/)
         // A reminder and a ready favorite have no order behind them: they name the location.
         // Money is told by its invoice; the body names the order.
-        const named = event === 'order_reminder' ? 'Main Kitchen' : event === 'favorite_ready' ? 'Weekend' : moneyEvents.has(event) ? '33' : '1035'
+        const named = event === 'order_reminder' ? 'Main Kitchen' : event.startsWith('favorite_') ? 'Weekend' : moneyEvents.has(event) ? '33' : '1035'
         expect(title).toContain(named)
         expect(moneyEvents.has(event) ? body.includes('1035') : true).toBe(true)
       }
@@ -31,6 +31,14 @@ describe('what a notification says', () => {
       }
     }
     expect(wordsFor('person_role_changed', 'in_app', 'es', about).title).toBe('Ana ahora es Facturación')
+  })
+
+  it('says when a favorite sends on its own, and why one held', () => {
+    const scheduled = { ...facts, time: '09:00', by: 'Ana' }
+    expect(wordsFor('favorite_heads_up', 'in_app', 'en', scheduled).title).toBe('Weekend sends at 9:00 AM')
+    expect(wordsFor('favorite_held', 'in_app', 'en', scheduled).body).toBe('We noticed Main Kitchen already has order 1035 for Sat, Nov 28, so Weekend was not sent. Send it too? We wait until ordering closes.')
+    expect(wordsFor('favorite_held', 'in_app', 'es', { ...scheduled, variant: 'gone' }).body).toContain('ya no se venden')
+    expect(wordsFor('favorite_auto_on', 'in_app', 'en', scheduled).body).toContain('Ana set Weekend')
   })
 
   it('names the invoice only when there is one', () => {

@@ -35,6 +35,7 @@ export const orderEvents = [
   'not_invoiced',
   'order_reminder',
   'favorite_ready',
+  'scheduled_send',
   'team_member_added',
   'team_member_removed',
   'role_changed',
@@ -126,6 +127,8 @@ export const eventDefinitions: readonly EventDefinition[] = [
   { key: 'not_invoiced', steps: [], team: { office: true, drivers: false, channels: ['in_app'] } },
   { key: 'order_reminder', steps: [], customers: { channels: notify } },
   { key: 'favorite_ready', steps: [], customers: { channels: ['in_app', 'push'] } },
+  // A favorite that sends on its own: told it does, an hour before each send, held and asked, not sent. By email too, as an order is.
+  { key: 'scheduled_send', steps: [], customers: { channels: ['in_app', 'email', 'push'] } },
   // Team and account (owner, 2026-12-08): to whoever manages them, in the app and by email at first.
   { key: 'team_member_added', steps: ['add_member'], team: { channels: ['in_app', 'email'] }, heardBy: 'team.manage' },
   { key: 'team_member_removed', steps: ['remove_member'], team: { channels: ['in_app', 'email'] }, heardBy: 'team.manage' },
