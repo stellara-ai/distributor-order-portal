@@ -1223,7 +1223,7 @@
       "clients": "Cada cliente, sus locales y las personas que piden por ellos.",
       "roles": "Cada rol es lo que las personas pueden hacer. Dé uno a cada persona.",
       "signing": "Cómo se firman las facturas. Un cliente o local puede ser distinto.",
-      "orders": "Numeración y por qué se puede cancelar un pedido."
+      "orders": "Numeración, por qué se puede cancelar un pedido y qué pueden usar los clientes."
     },
     "summary": {
       "next": "Siguiente {number}",
@@ -2003,6 +2003,23 @@
       "copyAccountant": "El contador",
       "accountantEmail": "Correo del contador",
       "copyPeople": "Personas de la oficina"
+    },
+    "customerFeatures": {
+      "title": "Qué pueden usar los clientes",
+      "intro": "Apagado, desaparece de sus pantallas. Lo que hayan preparado se guarda para cuando lo vuelva a activar. Un cliente puede ser distinto, en su propia página.",
+      "favorites": "Favoritos",
+      "favoritesHint": "El cliente guarda un pedido que repite, como «Pedido del viernes», y lo vuelve a usar con un toque. Lo revisa antes de enviarlo.",
+      "reminders": "Avisos para pedir",
+      "remindersHint": "El cliente elige días y hora para recibir un aviso, solo si aún no hay pedido.",
+      "schedules": "Favoritos listos en días fijos",
+      "schedulesHint": "Un favorito puede estar listo en días fijos, como los viernes a las 6 a. m. Espera arriba en su pantalla para revisarlo y enviarlo. Nada se envía solo.",
+      "autoSend": "Favoritos que se envían solos",
+      "suggestFavorites": "Sugerir un favorito",
+      "pictureView": "Vista con fotos",
+      "pictureViewHint": "En una tableta o computadora, los productos pueden verse como fotos grandes en vez de una lista. El teléfono sigue con la lista.",
+      "pictureViewNeedsPhotos": "Necesita las fotos de productos, en Marca.",
+      "clientTitle": "Qué puede usar este cliente",
+      "clientIntro": "«Por defecto» sigue lo que eligió en Negocio, Pedidos."
     }
   },
   "install": {

@@ -1,3 +1,4 @@
+import type { ClientFeaturesChange } from '../model/settings'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import { inject, type InjectionKey } from 'vue'
 
@@ -156,6 +157,8 @@ export interface OfficeSource {
   saveBillingContacts(clientId: string, contacts: BillingContactDraft[]): Promise<BillingContact[]>
   /** A client's own payment settings; null puts the business's back. */
   saveClientPayments(clientId: string, own: ClientPaymentsChange): Promise<void>
+  /** What a client's people may use, where it differs from the business; null puts the business's back. */
+  saveClientFeatures(clientId: string, own: ClientFeaturesChange): Promise<void>
   /** Payments newest first: one by its id, those on an invoice, a client's, by check number, or the latest. */
   findPayments(filter: PaymentFilter): Promise<PaymentRecord[]>
   /** Every client owing, overdue first, with the columns added up. */

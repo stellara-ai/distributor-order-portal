@@ -20,6 +20,7 @@ import type { ClientChange } from '../../model/clients'
 import ClientForm from '../components/clients/ClientForm.vue'
 import PriceListChoice from '../components/clients/PriceListChoice.vue'
 import ClientBillingSetup from './ClientBillingSetup.vue'
+import ClientFeatures from './ClientFeatures.vue'
 import OfficeLayout from './OfficeLayout.vue'
 import { usePersonRoles } from './usePersonRoles'
 
@@ -129,6 +130,8 @@ const addButton = 'raised pressable mt-3 flex min-h-12 w-full items-center justi
             <SigningChoices :above="own.data.value.defaults.signing" :own="own.data.value.client.signing" :disabled="saveSigning.isPending.value" @change="keepSigning" />
             <p v-if="ownError" class="pb-2 text-sm font-semibold text-problem" role="alert">{{ ownError }}</p>
           </section>
+
+          <ClientFeatures :client-id="clientId" />
 
           <RouterLink :to="{ name: 'office-client-events', params: { clientId } }" class="ui-card pressable mt-3 flex min-h-14 w-full items-center gap-3 rounded-lg px-4 py-2 text-left active:bg-tap">
             <span class="min-w-0 flex-1">

@@ -7,6 +7,8 @@ import { arrivals, usualSigning } from '@core/signing'
 
 import { useArrivalWords } from '../components/settings/signingWords'
 import { useTermsWord } from '../components/settings/termsWord'
+import { useFeatureWords } from '../components/settings/featureWords'
+import { customerFeatures } from '@core/customerFeatures'
 
 /**
  * How settings read to a person: each section's name and line about it, each setting's name, a
@@ -16,6 +18,7 @@ export function useSettingWords() {
   const { t, locale } = useI18n()
   const arrivalWord = useArrivalWords()
   const termsWord = useTermsWord()
+  const featureWords = useFeatureWords()
 
   const sections: Record<SectionId, () => string> = {
     business: () => t('businessSettings.sections.business'),
@@ -85,6 +88,7 @@ export function useSettingWords() {
     'signing.reasons': () => t('signingSettings.reasons'),
     'signing.checkItems': () => t('signingSettings.checkItems'),
     'signing.problemTypes': () => t('signingSettings.problemTypes'),
+    ...Object.fromEntries(customerFeatures.map((feature) => [`customers.${feature}`, () => featureWords.label(feature)])),
   }
   const choices: Record<string, () => string> = {
     shared: () => t('businessSettings.invoices.shared'),

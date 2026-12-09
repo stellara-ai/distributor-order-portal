@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 
+import { type CustomerFeatures, featuresInForce } from '../../core/customerFeatures.ts'
 import { RefusedError } from '../../core/orderInput.ts'
+import type { Weekday } from '../../core/ordering.ts'
 import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setReminder, skipFavorite } from '../favorites.ts'
 
 const id = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
@@ -8,8 +10,10 @@ const locationId = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a20'
 const kept = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a31'
 const gone = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a32'
 
-const store = (today: string | null = '2026-12-04') => {
+const store = (today: string | null = '2026-12-04', features: Partial<CustomerFeatures> = {}, keptDays: Weekday[] = []) => {
   const fake = {
+    features: vi.fn(async () => (today === null ? undefined : featuresInForce(features))),
+    favorite: vi.fn(async () => ({ locationId, days: keptDays })),
     today: vi.fn(async () => today ?? undefined),
     listed: vi.fn(async (_location: string, ids: string[]) => ids.filter((product) => product !== gone)),
     save: vi.fn(async () => undefined),
@@ -101,5 +105,36 @@ describe('a reminder', () => {
     const favorites = store()
     await setReminder(favorites, { locationId, days: [], at: '09:30' })
     expect(favorites.setReminder).toHaveBeenCalledWith(locationId, [], '09:30')
+  })
+})
+
+describe('what the business has turned off', () => {
+  const refusal = (failure: unknown) => (failure instanceof RefusedError ? failure.refusal : failure)
+  const line = [{ productId: kept, quantity: 1000 }]
+
+  it('refuses a new favorite when favorites are off', async () => {
+    const favorites = store('2026-12-04', { favorites: false })
+    expect(refusal(await saveFavorite(favorites, { id, locationId, name: 'Friday', lines: line }).catch((failure: unknown) => failure))).toBe('not_allowed')
+    expect(favorites.save).not.toHaveBeenCalled()
+  })
+
+  it('refuses new days when days are off, but keeps a rename with the days as they were', async () => {
+    const favorites = store('2026-12-04', { schedules: false }, [5])
+    expect(refusal(await setFavorite(favorites, { id, name: 'Friday', days: [1, 5], at: '08:00' }).catch((failure: unknown) => failure))).toBe('not_allowed')
+    await setFavorite(favorites, { id, name: 'Friday order', days: [5], at: '08:00' })
+    expect(favorites.set).toHaveBeenCalledTimes(1)
+  })
+
+  it('refuses a reminder when reminders are off, and still lets one be turned off', async () => {
+    const favorites = store('2026-12-04', { reminders: false })
+    expect(refusal(await setReminder(favorites, { locationId, days: [1], at: '09:00' }).catch((failure: unknown) => failure))).toBe('not_allowed')
+    await setReminder(favorites, { locationId, days: [], at: '09:00' })
+    expect(favorites.setReminder).toHaveBeenCalledWith(locationId, [], '09:00')
+  })
+
+  it('still removes a favorite when favorites are off', async () => {
+    const favorites = store('2026-12-04', { favorites: false })
+    await removeFavorite(favorites, { id })
+    expect(favorites.remove).toHaveBeenCalledWith(id)
   })
 })

@@ -10,6 +10,7 @@
 import * as z from 'zod'
 
 import { checkedAddress } from './address.ts'
+import { featureDefaults } from './customerFeatures.ts'
 import { appBrand } from './appBrand.ts'
 import { barStyles, bottomBars } from './barColors.ts'
 import { readableGround, textChoices } from './contrast.ts'
@@ -140,6 +141,14 @@ const specs = {
   'orders.nextNumber': { section: 'orders', schema: z.number().int().positive().max(999_999_999), levels: business, editors: office, risky: true },
   'reasons.cancel': { section: 'orders', schema: actionReasonList, levels: business, editors: office },
   'reasons.cancelOtherWords': { section: 'orders', schema: z.boolean(), default: usualOtherRules.cancelOtherWords, levels: business, editors: office },
+  // What customers may use beyond placing an order (customerFeatures.ts); a client may differ. A
+  // feature whose need is off is off too: a schedule is a favorite's, sending on its own a schedule's.
+  'customers.favorites': { section: 'orders', schema: z.boolean(), default: featureDefaults.favorites, levels: ['business', 'client'], editors: office },
+  'customers.reminders': { section: 'orders', schema: z.boolean(), default: featureDefaults.reminders, levels: ['business', 'client'], editors: office },
+  'customers.schedules': { section: 'orders', schema: z.boolean(), default: featureDefaults.schedules, levels: ['business', 'client'], editors: office, shownWhen: (get) => get('customers.favorites') !== false },
+  'customers.autoSend': { section: 'orders', schema: z.boolean(), default: featureDefaults.autoSend, levels: ['business', 'client'], editors: office, shownWhen: (get) => get('customers.favorites') !== false && get('customers.schedules') !== false },
+  'customers.pictureView': { section: 'orders', schema: z.boolean(), default: featureDefaults.pictureView, levels: ['business', 'client'], editors: office },
+  'customers.suggestFavorites': { section: 'orders', schema: z.boolean(), default: featureDefaults.suggestFavorites, levels: ['business', 'client'], editors: office, shownWhen: (get) => get('customers.favorites') !== false },
   'reasons.correction': { section: 'invoices', schema: actionReasonList, levels: business, editors: office },
   'reasons.correctionOtherWords': { section: 'invoices', schema: z.boolean(), default: usualOtherRules.correctionOtherWords, levels: business, editors: office },
 

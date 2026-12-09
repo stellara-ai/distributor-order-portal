@@ -24,7 +24,14 @@ export interface FavoriteShown {
  * One favorite: its products, its name, and the days it is ready to send. Use it puts its products in
  * the cart to check and send; nothing sends by itself. Not today sets it aside for the day.
  */
-const props = defineProps<{ favorite?: FavoriteShown; saving: boolean; failed: boolean; locked: boolean }>()
+const props = defineProps<{
+  favorite?: FavoriteShown
+  saving: boolean
+  failed: boolean
+  locked: boolean
+  /** Whether the business lets a favorite have days; off, its days are kept but not shown or changed. */
+  schedules: boolean
+}>()
 const emit = defineEmits<{ use: []; skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }] }>()
 
 const { t } = useI18n()
@@ -57,7 +64,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
 <template>
   <SheetDialog ref="sheet" :title="favorite?.name ?? t('favorites.heading')">
     <div v-if="favorite" class="flex flex-col gap-4 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
-      <p v-if="favorite.ready" class="font-semibold text-brand-text">{{ t('favorites.ready') }}</p>
+      <p v-if="favorite.ready && schedules" class="font-semibold text-brand-text">{{ t('favorites.ready') }}</p>
       <div class="flex flex-col gap-2">
         <AsyncButton
           data-vaul-no-drag
@@ -88,12 +95,12 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
           <span class="font-semibold">{{ t('favorites.name') }}</span>
           <input v-model="name" data-vaul-no-drag class="min-h-12 ui-field px-3 text-base" :maxlength="FAVORITE_NAME_MAX" autocomplete="off" />
         </label>
-        <div class="flex flex-col gap-1">
+        <div v-if="schedules" class="flex flex-col gap-1">
           <span :id="`${ids}-days`" class="font-semibold">{{ t('favorites.days') }}</span>
           <DayChips v-model="days" :label="t('favorites.days')" />
           <p class="text-sm text-muted">{{ t('favorites.daysHint') }}</p>
         </div>
-        <label v-if="days.length > 0" class="flex flex-col gap-1">
+        <label v-if="schedules && days.length > 0" class="flex flex-col gap-1">
           <span class="font-semibold">{{ t('favorites.time') }}</span>
           <input v-model="at" type="time" step="1800" data-vaul-no-drag class="min-h-12 max-w-40 ui-field px-3 text-base" />
         </label>

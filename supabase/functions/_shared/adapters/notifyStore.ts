@@ -5,6 +5,7 @@ import * as z from 'zod'
 import { type AccountEvent, allEvents, alsoOtherGroup, channels, isBillingEvent, isCustomerEvent, orderEventOf, isDriverEvent, type TruckChange, truckChanges, truckKey, type TruckLine } from '../core/notifications.ts'
 import type { AccountContext, AskedCandidate, Claimed, EventContext, NotifyStore } from '../use-cases/notifyWorker.ts'
 import { appLink, orderLinks } from '../core/appLink.ts'
+import { askedNoticeAllowed, featuresInForce, keptFeatures } from '../core/customerFeatures.ts'
 import { orderedOn } from '../core/favorites.ts'
 import type { Weekday } from '../core/ordering.ts'
 import { audienceOf, mayDrive } from '../core/permissions.ts'
@@ -425,10 +426,15 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
         read('the reminders', z.array(z.object({ id: z.string(), business_id: z.string(), membership_id: z.string(), location_id: z.string(), days, remind_at: z.string(), businesses: zone })), asServer.from('order_reminders').select('id, business_id, membership_id, location_id, days, remind_at, businesses (time_zone)')),
         read('the scheduled favorites', z.array(z.object({ id: z.string(), business_id: z.string(), location_id: z.string(), name: z.string(), days, ready_at: z.string(), businesses: zone, favorite_skips: z.array(z.object({ day: z.string() })) })), asServer.from('favorite_orders').select('id, business_id, location_id, name, days, ready_at, businesses (time_zone), favorite_skips (day)').neq('days', '{}')),
       ])
+      // Only where the business lets the location's people have them (customerFeatures.ts).
+      const locations = [...new Set([...reminders, ...favorites].map((row) => row.location_id))]
+      const featureRows = locations.length === 0 ? [] : await read('what the locations may use', z.array(z.object({ location_id: z.string(), features: z.unknown() })), asServer.rpc('features_at', { p_locations: locations }))
+      const features = new Map(featureRows.map((row) => [row.location_id, featuresInForce(keptFeatures(row.features))]))
+      const allowed = (candidate: AskedCandidate) => askedNoticeAllowed(candidate.event, features.get(candidate.locationId) ?? featuresInForce({}))
       return [
         ...reminders.map((row): AskedCandidate => ({ event: 'order_reminder', id: row.id, businessId: row.business_id, locationId: row.location_id, membershipId: row.membership_id, days: row.days, at: row.remind_at.slice(0, 5), timeZone: row.businesses.time_zone })),
         ...favorites.map((row): AskedCandidate => ({ event: 'favorite_ready', id: row.id, businessId: row.business_id, locationId: row.location_id, name: row.name, days: row.days, at: row.ready_at.slice(0, 5), timeZone: row.businesses.time_zone, skipped: row.favorite_skips.map((skip) => skip.day) })),
-      ]
+      ].filter(allowed)
     },
 
     async told(key) {

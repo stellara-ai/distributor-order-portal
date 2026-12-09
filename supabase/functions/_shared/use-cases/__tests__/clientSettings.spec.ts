@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import { RefusedError } from '../../core/orderInput.ts'
-import { type ClientSettingsStore, clientSettings, saveClientPayments, saveClientSettings, saveSigningChoices } from '../clientSettings.ts'
+import { type ClientSettingsStore, clientSettings, saveClientFeatures, saveClientPayments, saveClientSettings, saveSigningChoices } from '../clientSettings.ts'
 
 const client = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const location = '3f1d2c4e-1111-4c51-9b8b-1f0e8f8f2a11'
@@ -13,6 +13,7 @@ function store(overrides: Partial<ClientSettingsStore> = {}): ClientSettingsStor
     saveClient: vi.fn(async () => undefined),
     saveSigning: vi.fn(async () => undefined),
     savePayments: vi.fn(async () => undefined),
+    saveFeatures: vi.fn(async () => undefined),
     ...overrides,
   }
 }
@@ -58,5 +59,19 @@ describe('a client’s own payment settings', () => {
     expect(await saveClientPayments(settings, { clientId: client, grouping: 'route' }).catch(refusal)).toBe('invalid')
     expect(await saveClientPayments(settings, { clientId: client }).catch(refusal)).toBe('invalid')
     expect(settings.savePayments).not.toHaveBeenCalled()
+  })
+})
+
+describe('what a client’s people may use', () => {
+  it('saves its own answers, null putting the business’s back', async () => {
+    const settings = store()
+    await saveClientFeatures(settings, { clientId: client, favorites: false, reminders: null })
+    expect(settings.saveFeatures).toHaveBeenCalledWith(client, { favorites: false, reminders: null })
+  })
+
+  it('refuses a feature it does not know', async () => {
+    const settings = store()
+    expect(refusal(await saveClientFeatures(settings, { clientId: client, coupons: true }).catch((failure: unknown) => failure))).toBe('invalid')
+    expect(settings.saveFeatures).not.toHaveBeenCalled()
   })
 })

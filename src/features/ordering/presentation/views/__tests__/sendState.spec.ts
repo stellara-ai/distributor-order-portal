@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { featuresInForce } from '@core/customerFeatures'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
@@ -87,6 +88,7 @@ async function openApp() {
       deliveryWeekdays: [0, 1, 2, 3, 4, 5, 6],
       deliveryTimes: noDeliveryTimes,
       today: '2026-11-25',
+      features: featuresInForce({}),
     }),
     getCatalog: async () => ({
       categories: [{ id: 'dairy', name: { en: 'Dairy', es: 'Lácteos' } }],

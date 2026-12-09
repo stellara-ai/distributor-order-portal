@@ -1,3 +1,4 @@
+import { featuresInForce, keptFeatures } from '@core/customerFeatures'
 import { asked, StaleOrderError } from '@core/chefChanges'
 import { RefusedError } from '@core/orderInput'
 import { usualFromHistory } from '@core/usual'
@@ -110,6 +111,10 @@ export function createSupabaseOrdering(): OrderingSource {
       const { data, error } = await (viewing ? asked.eq('id', viewing.locationId) : asked.eq('client_id', clientId ?? '').eq('active', true)).order('name')
       if (error) throw new Error(`Reading the locations failed: ${error.code}`)
       const locations = locationRows.parse(data).map(({ id, name, clients }) => ({ id, name, clientName: clients.name }))
+      // The same for every location: they are one client's.
+      const [first] = locations
+      const allowed = first ? await api().rpc('location_features', { p_location: first.id }) : { data: null, error: null }
+      if (allowed.error) throw new Error(`Reading what the business lets you use failed: ${allowed.error.code}`)
       return {
         brand: business.brand,
         person,
@@ -118,6 +123,7 @@ export function createSupabaseOrdering(): OrderingSource {
         deliveryWeekdays: business.deliveryWeekdays,
         deliveryTimes: business.deliveryTimes,
         today: dayIn(new Date(), business.timeZone),
+        features: featuresInForce(keptFeatures(allowed.data)),
       }
     },
     getCatalog: readCatalog,

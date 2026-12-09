@@ -1223,7 +1223,7 @@
       "clients": "Each client, its locations, and the people who order for them.",
       "roles": "Each role is what people may do. Give each person one.",
       "signing": "How invoices are signed. A client or location may differ.",
-      "orders": "Numbering and why an order may be canceled."
+      "orders": "Numbering, why an order may be canceled, and what customers can use."
     },
     "summary": {
       "next": "Next {number}",
@@ -2003,6 +2003,23 @@
       "copyAccountant": "The accountant",
       "accountantEmail": "Accountant’s email",
       "copyPeople": "Office people"
+    },
+    "customerFeatures": {
+      "title": "What customers can use",
+      "intro": "Turned off, it disappears from their screens. What they set up is kept for when you turn it back on. A customer can differ, on its own page.",
+      "favorites": "Favorites",
+      "favoritesHint": "Customers keep an order they repeat, like “Friday order”, and use it again in one tap. They check it before it goes.",
+      "reminders": "Reminders to order",
+      "remindersHint": "Customers pick days and a time to be reminded, only when no order is in yet.",
+      "schedules": "Favorites ready on set days",
+      "schedulesHint": "A favorite can be ready on set days, like Fridays at 6 AM. It waits at the top of their screen to check and send. Nothing sends on its own.",
+      "autoSend": "Favorites that send on their own",
+      "suggestFavorites": "Suggest a favorite",
+      "pictureView": "Pictures view",
+      "pictureViewHint": "On a tablet or computer, products can show as large photos instead of a list. Phones keep the list.",
+      "pictureViewNeedsPhotos": "Needs product photos, under Brand.",
+      "clientTitle": "What this customer can use",
+      "clientIntro": "“Default” follows your choice under Business, Orders."
     }
   },
   "install": {

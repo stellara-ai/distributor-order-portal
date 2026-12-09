@@ -1,3 +1,4 @@
+import { type CustomerFeatures, customerFeatures } from '@core/customerFeatures'
 import { computed, watch } from 'vue'
 
 import { cancelAsked } from '@core/cancelRequest'
@@ -15,10 +16,14 @@ import { useDraftStore } from '../../state/draft'
 /** How many delivery days the review screen offers. */
 const DELIVERY_CHOICES = 5
 
+/** Before the session is read: nothing beyond ordering shows, so nothing appears and then goes. */
+const noFeatures = Object.fromEntries(customerFeatures.map((feature) => [feature, false])) as CustomerFeatures
+
 /**
  * The order in hand for the current location, a new one or a sent one being changed:
  * who it is for, what is in it, and its total. Every ordering screen reads the same state through this.
  */
+
 export function useOrder() {
   const preferences = usePreferencesStore()
   const drafts = useDraftStore()
@@ -125,6 +130,8 @@ export function useOrder() {
    * so names stay aligned; a product without one shows an empty tile. Never when the business turned
    * product photos off.
    */
+  /** What the business lets this client's people use. */
+  const features = computed<CustomerFeatures>(() => session.data.value?.features ?? noFeatures)
   const showPhotos = computed(() => session.data.value?.brand?.productPhotos !== false && (catalog.data.value?.products ?? []).some((product) => product.photo))
 
   /** False until today's prices, and those of an order being changed, have arrived; until then no total is shown. */
@@ -225,6 +232,7 @@ export function useOrder() {
     isEmpty,
     ready,
     showPhotos,
+    features,
     quantityOf,
     setQuantity,
     setLocation,

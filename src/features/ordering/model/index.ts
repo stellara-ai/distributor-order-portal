@@ -4,6 +4,7 @@ import type { IsoDate, Weekday } from '@core/ordering'
 import type { OrderStatus } from '@core/orderStatus'
 
 import type { BusinessBrand } from '@/shared/brand'
+import type { CustomerFeatures } from '@core/customerFeatures'
 import type { Person } from '@/shared/person'
 import type { Product } from '@/shared/catalogTypes'
 import type { Location, OfficeRequest } from '@/shared/orderTypes'
@@ -33,6 +34,8 @@ export interface OrderingSession {
   deliveryTimes: DeliveryTimeSetting
   /** Today in the business's time zone. */
   today: IsoDate
+  /** What the business lets this client's people use beyond placing an order. */
+  features: CustomerFeatures
 }
 
 /** A product this location orders, with the quantity it orders most often. */

@@ -9,6 +9,7 @@
 import * as z from 'zod'
 
 import type { ClientPayments, ClientSettings } from '../core/clientSettings.ts'
+import { clientFeaturesInput, type CustomerFeature } from '../core/customerFeatures.ts'
 import { clientPaymentsInput } from '../core/payments.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { arrivals, reasonList, type SigningChoices } from '../core/signing.ts'
@@ -23,6 +24,8 @@ export interface ClientSettingsStore {
   saveSigning(clientId: string, locationId: string | null, own: SigningChoices): Promise<void>
   /** The client's own payment settings named; null puts the business's back. */
   savePayments(clientId: string, own: { [K in keyof ClientPayments]?: ClientPayments[K] | null }): Promise<void>
+  /** What the client's people may use, where it differs from the business; null puts the business's back. */
+  saveFeatures(clientId: string, own: { [K in CustomerFeature]?: boolean | null }): Promise<void>
 }
 
 const id = z.uuid()
@@ -68,6 +71,17 @@ export async function saveSigningChoices(store: ClientSettingsStore, raw: unknow
 export async function saveClientPayments(store: ClientSettingsStore, raw: unknown): Promise<{ clientId: string }> {
   const { clientId, ...own } = parsed(clientPaymentsInput, raw)
   await store.savePayments(clientId, own as { [K in keyof ClientPayments]?: ClientPayments[K] | null })
+  return { clientId }
+}
+
+/**
+ * What a client's people may use beyond placing an order, where it differs from the business's:
+ * favorites, reminders, a favorite's days, an order that sends on its own, the pictures view, the
+ * suggestion to keep an order as a favorite. Null puts the business's back. Whoever keeps clients may.
+ */
+export async function saveClientFeatures(store: ClientSettingsStore, raw: unknown): Promise<{ clientId: string }> {
+  const { clientId, ...own } = parsed(clientFeaturesInput, raw)
+  await store.saveFeatures(clientId, own)
   return { clientId }
 }
 

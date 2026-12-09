@@ -1,3 +1,4 @@
+import { businessFeatures, keptFeatures } from '@core/customerFeatures'
 import { keptActionReasons } from '@core/actionReasons'
 import { creditReasons } from '@core/creditMemos'
 import { arrivals, keptReasons, usualSigning } from '@core/signing'
@@ -272,8 +273,8 @@ const signingChoices = z.object({ arrival: z.enum(arrivals).optional(), reasons:
 const terms = z.number().refine(isTerms)
 const clientPayments = z.object({ terms, grouping: z.enum(statementGroupings), receipts: z.boolean(), customersSee: z.boolean() })
 const clientSettings = z.object({
-  defaults: z.object({ clientSigns: z.boolean(), signing: z.object({ arrival: z.enum(arrivals), reasons: keptReasons, checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning), payments: clientPayments }),
-  client: z.object({ clientSigns: z.boolean().nullable(), signing: signingChoices, payments: clientPayments.partial().default({}) }),
+  defaults: z.object({ clientSigns: z.boolean(), signing: z.object({ arrival: z.enum(arrivals), reasons: keptReasons, checkItems: z.boolean(), problemTypes: z.boolean() }).default(usualSigning), payments: clientPayments, features: z.unknown().transform((kept) => businessFeatures(keptFeatures(kept))) }),
+  client: z.object({ clientSigns: z.boolean().nullable(), signing: signingChoices, payments: clientPayments.partial().default({}), features: z.unknown().transform(keptFeatures) }),
   locations: z.array(z.object({ id: z.string(), signing: signingChoices })),
 })
 const priceListDetail = z.object({ id: z.string(), name: z.string(), isDefault: z.boolean(), prices: z.record(z.string(), z.number()) })
@@ -509,6 +510,9 @@ export function createSupabaseOffice(): OfficeSource {
     listOwedInvoices: async (clientId) => owedAnswer.parse(await callUseCase('payments', 'listOwedInvoices', { clientId })),
     clientBalance: async (clientId) => clientBalanceAnswer.parse(await callUseCase('payments', 'clientBalance', { clientId })),
     saveBillingContacts: async (clientId, contacts) => z.object({ contacts: z.array(billingContact) }).parse(await callUseCase('payments', 'saveBillingContacts', { clientId, contacts })).contacts,
+    async saveClientFeatures(clientId, own) {
+      await callUseCase('settings', 'saveClientFeatures', { clientId, ...own })
+    },
     async saveClientPayments(clientId, own) {
       await callUseCase('settings', 'saveClientPayments', { clientId, ...own })
     },

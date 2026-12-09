@@ -37,6 +37,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Send a statement | [send-a-statement.md](send-a-statement.md) | `prepareStatement`, `sendStatement`, `cancelStatement`, `listStatements`, `getStatement` (function `payments`) |
 | Notifications and events | [notifications-and-events.md](notifications-and-events.md) | `readEventSettings`, `saveEventSettings`, `saveTellEveryone` (function `settings`); `myEvents`, `setMyEvent`, `setMyOthersOrders` (function `notifications`) |
 | Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
+| Choose what customers can use | [customer-features.md](customer-features.md) | `changeSettings`, `saveClientFeatures` (function `settings`) |
 
 ## Coverage of the whole app
 
@@ -154,3 +155,4 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `issueCreditMemo` | payments | [credit-memos.md](credit-memos.md) |
 | `voidCreditMemo` | payments | [credit-memos.md](credit-memos.md) |
 | `saveClientPayments` | settings | [payments-setup.md](payments-setup.md) |
+| `saveClientFeatures` | settings | [customer-features.md](customer-features.md) |

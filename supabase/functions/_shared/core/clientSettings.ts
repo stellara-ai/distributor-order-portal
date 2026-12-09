@@ -2,6 +2,7 @@
  * A client's and its locations' own settings as screens and agents read them: each beside the
  * business's, and null where the client or location uses the business's. Pure, no I/O.
  */
+import type { CustomerFeatures } from './customerFeatures.ts'
 import type { statementGroupings, Terms } from './payments.ts'
 import type { SigningChoices, SigningRules } from './signing.ts'
 
@@ -14,9 +15,9 @@ export interface ClientPayments {
 }
 
 export interface ClientSettings {
-  defaults: { clientSigns: boolean; signing: SigningRules; payments: ClientPayments }
-  /** `signing`: the client's own answers on how invoices are signed; one left out is the business's. `payments`: the same for its payment settings. */
-  client: { clientSigns: boolean | null; signing: SigningChoices; payments: Partial<ClientPayments> }
+  defaults: { clientSigns: boolean; signing: SigningRules; payments: ClientPayments; features: CustomerFeatures }
+  /** `signing`: the client's own answers on how invoices are signed; one left out is the business's. `payments`: the same for its payment settings; `features`, for what its people may use. */
+  client: { clientSigns: boolean | null; signing: SigningChoices; payments: Partial<ClientPayments>; features: Partial<CustomerFeatures> }
   /** `signing`: the location's own; one left out is its client's. */
   locations: { id: string; signing: SigningChoices }[]
 }

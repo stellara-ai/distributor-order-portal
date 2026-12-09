@@ -9,11 +9,12 @@ import ReasonsEditor from './ReasonsEditor.vue'
 import SettingRow from './SettingRow.vue'
 import SettingSwitchRow from './SettingSwitchRow.vue'
 import SettingText from './SettingText.vue'
+import CustomerFeatureSettings from './CustomerFeatureSettings.vue'
 
 /**
  * The number the next order takes, never back over one already used (the server checks; owner,
  * 2026-12-06). Then the business's reasons to cancel an order, Other always last, and whether Other must say why
- * (owner, 2026-12-06). A list not yet set shows the app's usual one.
+ * (owner, 2026-12-06). A list not yet set shows the app's usual one. Then what customers can use.
  */
 const props = defineProps<{ get: (key: SettingKey) => unknown; saved?: SettingKey; errors: Partial<Record<SettingKey, string>> }>()
 const emit = defineEmits<{ save: [changes: SettingEdit[]] }>()
@@ -53,4 +54,5 @@ const needsWords = () => props.get('reasons.cancelOtherWords') === true
       @flip="emit('save', [{ key: 'reasons.cancelOtherWords', value: !needsWords() }])"
     />
   </div>
+  <CustomerFeatureSettings :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" />
 </template>

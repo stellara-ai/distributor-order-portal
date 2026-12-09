@@ -1,3 +1,4 @@
+import { businessFeatures, customerFeatures, keptFeatures } from '@core/customerFeatures'
 import { cancelReason, correctionReason, usualOtherRules } from '@core/actionReasons'
 import { type SigningChoices, usualSigning } from '@core/signing'
 import { siteAddress, type SiteBrand } from '@core/brandFromSite'
@@ -33,6 +34,7 @@ import type { ExportTarget } from '../model/exports'
 import type { Member, MemberChange, NewMember, PrinterEdit, PrinterEntry } from '../model/settings'
 import type { OfficeOrder } from '../model'
 import type { BillingContact, ClientPaymentsChange } from '../model/payments'
+import type { ClientFeaturesChange } from '../model/settings'
 import { prototypeAddresses, prototypeCheck } from './prototypeAddresses'
 import { prototypeInvoice } from './prototypeInvoice'
 import { createPrototypePayments, type DemoInvoice } from './prototypePayments'
@@ -129,6 +131,7 @@ export function createOfficePrototypeSource(
   }
   // A client's own payment settings and billing contacts, by its id; the ledger knows a client by its name.
   const ownPayments = new Map<string, ClientPaymentsChange>()
+  const ownFeatures = new Map<string, ClientFeaturesChange>()
   const billingContacts = new Map<string, BillingContact[]>()
   const businessTerms = () => (isTerms(settings['payments.terms']) ? settings['payments.terms'] : paymentDefaults.terms)
   const termsOfName = (clientName: string) => {
@@ -691,8 +694,8 @@ export function createOfficePrototypeSource(
         const found = clientBook.find((entry) => entry.client.id === clientId)
         if (!found) throw new RefusedError('not_allowed')
         return {
-          defaults: { clientSigns: true, signing: usualSigning, payments: { terms: businessTerms(), grouping: settings['statements.grouping'] === 'location' ? 'location' : 'client', receipts: settings['payments.receipts'] !== false, customersSee: settings['payments.customersSee'] === true } },
-          client: { clientSigns: ownSettings.clients.get(clientId) ?? null, signing: ownSettings.signing.get(clientId) ?? {}, payments: Object.fromEntries(Object.entries(ownPayments.get(clientId) ?? {}).filter(([, value]) => value !== null)) },
+          defaults: { clientSigns: true, signing: usualSigning, payments: { terms: businessTerms(), grouping: settings['statements.grouping'] === 'location' ? 'location' : 'client', receipts: settings['payments.receipts'] !== false, customersSee: settings['payments.customersSee'] === true }, features: businessFeatures(Object.fromEntries(customerFeatures.flatMap((feature) => (typeof settings[`customers.${feature}`] === 'boolean' ? [[feature, settings[`customers.${feature}`]]] : [])))) },
+          client: { clientSigns: ownSettings.clients.get(clientId) ?? null, signing: ownSettings.signing.get(clientId) ?? {}, payments: Object.fromEntries(Object.entries(ownPayments.get(clientId) ?? {}).filter(([, value]) => value !== null)), features: keptFeatures(ownFeatures.get(clientId)) },
           locations: found.locations.map((location) => ({ id: location.id, signing: ownSettings.signing.get(location.id) ?? {} })),
         }
       }),
@@ -754,6 +757,11 @@ export function createOfficePrototypeSource(
         billingContacts.set(clientId, saved)
         return saved
       }, 400),
+    saveClientFeatures: (clientId, own) =>
+      call(() => {
+        const merged: ClientFeaturesChange = { ...ownFeatures.get(clientId), ...own }
+        ownFeatures.set(clientId, Object.fromEntries(Object.entries(merged).filter(([, value]) => value !== null)))
+      }, 300),
     saveClientPayments: (clientId, own) =>
       call(() => {
         const merged: ClientPaymentsChange = { ...ownPayments.get(clientId), ...own }

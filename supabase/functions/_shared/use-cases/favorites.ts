@@ -3,16 +3,24 @@
  * an order's products and quantities under a name, for everyone who may order at the location; with
  * days it is ready to send on each, and a person still reviews and sends it. A reminder is one
  * person's. The database checks the person may place orders at the location; prices are never kept.
+ * Each is a feature the business may turn off (customerFeatures.ts): one that is off is refused here,
+ * whoever asks, while turning something off or removing it always works. A favorite's days stay as
+ * they are while days are off, so they come back when the business turns them on again.
  */
 
 import * as z from 'zod'
 
+import type { CustomerFeature, CustomerFeatures } from '../core/customerFeatures.ts'
 import { FAVORITE_LINES_MAX, FAVORITE_NAME_MAX, isClockTime } from '../core/favorites.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import type { IsoDate, Weekday } from '../core/ordering.ts'
 import { parsed } from './chefOrders.ts'
 
 export interface FavoriteStore {
+  /** What the location's people may use, when the person may order there. */
+  features(locationId: string): Promise<CustomerFeatures | undefined>
+  /** A favorite's location and its days as kept; none when it is gone or not the person's to see. */
+  favorite(id: string): Promise<{ locationId: string; days: Weekday[] } | undefined>
   /** The business's today where the location is, when the person may order there. */
   today(locationId: string): Promise<IsoDate | undefined>
   /** Of these products, those the business still lists for the location. */
@@ -49,9 +57,19 @@ const idInput = z.object({ id: z.uuid() })
 const skipInput = z.object({ id: z.uuid(), locationId: z.uuid() })
 const reminderInput = z.object({ locationId: z.uuid(), days, at })
 
+/** Refused unless the business lets the location's people use each of these. */
+async function mustAllow(store: FavoriteStore, locationId: string, needed: CustomerFeature[]): Promise<void> {
+  const features = await store.features(locationId)
+  if (!features) throw new RefusedError('not_allowed')
+  if (needed.some((feature) => !features[feature])) throw new RefusedError('not_allowed', 'The business has turned this off.')
+}
+
+const sameDays = (a: readonly Weekday[], b: readonly Weekday[]) => a.length === b.length && a.every((day) => b.includes(day))
+
 /** Safe to call again: the device makes the id. Products the business no longer lists are left out. */
 export async function saveFavorite(store: FavoriteStore, raw: unknown): Promise<{ id: string; kept: number }> {
   const asked = parsed(saveInput, raw)
+  await mustAllow(store, asked.locationId, ['favorites'])
   const listed = new Set(await store.listed(asked.locationId, asked.lines.map((line) => line.productId)))
   const lines = asked.lines.filter((line) => listed.has(line.productId))
   if (lines.length === 0) throw new RefusedError('invalid', 'None of its products is listed now.')
@@ -62,6 +80,10 @@ export async function saveFavorite(store: FavoriteStore, raw: unknown): Promise<
 /** Its name, days and time, whole each time. */
 export async function setFavorite(store: FavoriteStore, raw: unknown): Promise<{ id: string }> {
   const { id, ...values } = parsed(setInput, raw)
+  const kept = await store.favorite(id)
+  if (!kept) throw new RefusedError('stale')
+  // Days are a feature of their own: unchanged, they need only favorites.
+  await mustAllow(store, kept.locationId, sameDays(kept.days, values.days) ? ['favorites'] : ['schedules'])
   await store.set(id, values)
   return { id }
 }
@@ -84,6 +106,7 @@ export async function skipFavorite(store: FavoriteStore, raw: unknown): Promise<
 /** The person's reminder at a location; no days turns it off. */
 export async function setReminder(store: FavoriteStore, raw: unknown): Promise<{ locationId: string; days: Weekday[]; at: string }> {
   const asked = parsed(reminderInput, raw)
+  if (asked.days.length > 0) await mustAllow(store, asked.locationId, ['reminders'])
   await store.setReminder(asked.locationId, asked.days, asked.at)
   return asked
 }

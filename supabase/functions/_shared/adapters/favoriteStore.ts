@@ -2,6 +2,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { featuresInForce, keptFeatures } from '../core/customerFeatures.ts'
+import type { Weekday } from '../core/ordering.ts'
 import type { FavoriteStore } from '../use-cases/favorites.ts'
 import { readProducts, rowsOf, savedBy } from './orderTables.ts'
 
@@ -17,6 +19,17 @@ export function createFavoriteStore({ asPerson, asServer, userId }: { asPerson: 
     return rowsOf('the location', locationRow.nullable(), result)
   }
   return {
+    async features(locationId) {
+      const { data, error } = await asPerson.rpc('location_features', { p_location: locationId })
+      if (error) throw new Error(`Reading what the location may use failed: ${error.code}`)
+      // The database applies what each feature needs; read again here so a missing key is its default.
+      return data === null ? undefined : featuresInForce(keptFeatures(data))
+    },
+    async favorite(id) {
+      const result = await asPerson.from('favorite_orders').select('location_id, days').eq('id', id).maybeSingle()
+      const found = rowsOf('the favorite', z.object({ location_id: z.string(), days: z.array(z.number()) }).nullable(), result)
+      return found ? { locationId: found.location_id, days: found.days as Weekday[] } : undefined
+    },
     async today(locationId) {
       const found = await location(locationId)
       return found ? new Intl.DateTimeFormat('en-CA', { timeZone: found.clients.businesses.time_zone }).format(new Date()) : undefined

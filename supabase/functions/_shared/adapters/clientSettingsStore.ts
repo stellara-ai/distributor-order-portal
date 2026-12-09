@@ -5,6 +5,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import * as z from 'zod'
 
+import { businessFeatures, keptFeatures } from '../core/customerFeatures.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { isTerms, paymentSettingsOf, statementGroupings } from '../core/payments.ts'
 import { arrivals, keptReasons, signingRules } from '../core/signing.ts'
@@ -18,7 +19,7 @@ const kept = z.record(z.string(), z.unknown()).catch({})
 const businessRow = z.object({
   client_signing: z.boolean(),
   signing,
-  business_settings: z.union([z.object({ payments: kept }), z.array(z.object({ payments: kept })).transform((rows) => rows[0] ?? null)]).nullable(),
+  business_settings: z.union([z.object({ payments: kept, customer_features: kept }), z.array(z.object({ payments: kept, customer_features: kept })).transform((rows) => rows[0] ?? null)]).nullable(),
 })
 const isGrouping = (value: unknown): value is (typeof statementGroupings)[number] => (statementGroupings as readonly unknown[]).includes(value)
 /** The business's payment settings a client may answer for itself, each its default when not kept. */
@@ -58,16 +59,16 @@ export function createClientSettingsStore({ asPerson, asServer, userId, via }: {
       const found = rowsOf('the client', clientRow, await asPerson.from('clients').select('client_signing, signing').eq('business_id', id).eq('id', clientId).maybeSingle())
       if (!found) return undefined
       const [place, locations, ownPayments] = await Promise.all([
-        asPerson.from('businesses').select('client_signing, signing, business_settings (payments)').eq('id', id).single(),
+        asPerson.from('businesses').select('client_signing, signing, business_settings (payments, customer_features)').eq('id', id).single(),
         asPerson.from('locations').select('id, signing').eq('client_id', clientId).order('name'),
-        asPerson.from('client_settings').select('payments').eq('client_id', clientId).maybeSingle(),
+        asPerson.from('client_settings').select('payments, customer_features').eq('client_id', clientId).maybeSingle(),
       ])
-      const clientPayments = rowsOf('the client’s payment settings', z.object({ payments: kept }).nullable(), ownPayments)
+      const clientPayments = rowsOf('the client’s payment settings', z.object({ payments: kept, customer_features: kept }).nullable(), ownPayments)
       const own = rowsOf('the locations', locationRows, locations)
       const usual = rowsOf('the business', businessRow, place)
       return {
-        defaults: { clientSigns: usual.client_signing, signing: signingRules(usual.signing), payments: paymentDefaultsOf(usual.business_settings?.payments ?? {}) },
-        client: { clientSigns: found.client_signing, signing: found.signing, payments: ownPaymentsOf(clientPayments?.payments ?? {}) },
+        defaults: { clientSigns: usual.client_signing, signing: signingRules(usual.signing), payments: paymentDefaultsOf(usual.business_settings?.payments ?? {}), features: businessFeatures(keptFeatures(usual.business_settings?.customer_features)) },
+        client: { clientSigns: found.client_signing, signing: found.signing, payments: ownPaymentsOf(clientPayments?.payments ?? {}), features: keptFeatures(clientPayments?.customer_features) },
         locations: own.map((location) => ({ id: location.id, signing: location.signing })),
       }
     },
@@ -76,6 +77,9 @@ export function createClientSettingsStore({ asPerson, asServer, userId, via }: {
     },
     async savePayments(clientId, own) {
       savedBy('Saving the client’s payment settings', await asServer.rpc('save_client_payments', { ...(await who()), p_client: clientId, p_payments: own }))
+    },
+    async saveFeatures(clientId, own) {
+      savedBy('Saving what the client’s people may use', await asServer.rpc('save_client_features', { ...(await who()), p_client: clientId, p_features: own }))
     },
     async saveSigning(clientId, locationId, own) {
       savedBy('Saving how invoices are signed', await asServer.rpc('save_signing_choices', { ...(await who()), p_client: clientId, p_location: locationId, p_signing: own }))

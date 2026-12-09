@@ -9,8 +9,8 @@ import AppIcon from '@/shared/AppIcon.vue'
  */
 defineProps<{
   items: { id: string; name: string; products: number; schedule?: string; ready: boolean }[]
-  /** The reminder's days and time, when it is on. */
-  reminder: string | null
+  /** The reminder's days and time, when it is on; absent where the business turned reminders off. */
+  reminder?: string | null
 }>()
 const emit = defineEmits<{ open: [id: string]; reminder: [] }>()
 
@@ -35,7 +35,7 @@ const { t } = useI18n()
           <span v-else class="w-full truncate text-sm text-muted">{{ item.schedule ?? t('favorites.products', item.products) }}</span>
         </button>
       </li>
-      <li class="shrink-0">
+      <li v-if="reminder !== undefined" class="shrink-0">
         <button
           type="button"
           class="raised pressable flex min-h-16 max-w-52 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 py-2 text-left active:bg-tap"

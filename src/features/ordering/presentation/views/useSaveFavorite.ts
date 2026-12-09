@@ -42,7 +42,7 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
   }
 
   const state = computed<OrderInHand['favorite']>(() => {
-    if (!order.clearable.value || lines.value.length === 0 || !order.may.value.place) return undefined
+    if (!order.features.value.favorites || !order.clearable.value || lines.value.length === 0 || !order.may.value.place) return undefined
     return savedAs.value === linesKey.value ? 'saved' : 'can'
   })
 

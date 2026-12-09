@@ -1,3 +1,4 @@
+import type { CustomerFeature } from '@core/customerFeatures'
 import type { Permission } from '@core/permissions'
 import type { Editor, SectionId, SettingFacts, SettingKey, SettingValues } from '@core/settings'
 
@@ -93,3 +94,6 @@ export interface PrinterEdit {
   email: string
   isDefault: boolean
 }
+
+/** A client's own answers on what its people may use; null is the business's. */
+export type ClientFeaturesChange = { [K in CustomerFeature]?: boolean | null }

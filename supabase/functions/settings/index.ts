@@ -15,7 +15,7 @@ import { createTeamStore } from '../_shared/adapters/teamStore.ts'
 import { type Action, type Caller, serveUseCases } from '../_shared/server.ts'
 import { readBrandFromWebsite } from '../_shared/use-cases/brandFromSite.ts'
 import { type AddressLookup, checkAddress, type LookupAllowance, pickAddress, suggestAddresses } from '../_shared/use-cases/addresses.ts'
-import { clientSettings, type ClientSettingsStore, saveClientPayments, saveClientSettings, saveSigningChoices } from '../_shared/use-cases/clientSettings.ts'
+import { clientSettings, type ClientSettingsStore, saveClientFeatures, saveClientPayments, saveClientSettings, saveSigningChoices } from '../_shared/use-cases/clientSettings.ts'
 import { type CustomerViewStore, seeAsCustomer } from '../_shared/use-cases/customerView.ts'
 import { type EventSettingsStore, readEventSettings, saveEventSettings, saveTellEveryone } from '../_shared/use-cases/eventSettings.ts'
 import { changeCustomer, clientDetail, type ClientStore, inviteCustomer, listClients, saveClient, saveLocation } from '../_shared/use-cases/clients.ts'
@@ -68,6 +68,7 @@ serveUseCases('settings', {
   saveClientSettings: ownSettings(saveClientSettings),
   saveSigningChoices: ownSettings(saveSigningChoices),
   saveClientPayments: ownSettings(saveClientPayments),
+  saveClientFeatures: ownSettings(saveClientFeatures),
   readEventSettings: events(readEventSettings),
   saveEventSettings: events(saveEventSettings),
   saveTellEveryone: events(saveTellEveryone),

@@ -8,6 +8,7 @@ import * as z from 'zod'
 
 import { keptActionReasons } from '../core/actionReasons.ts'
 import { checkedAddress } from '../core/address.ts'
+import { keptFeatures } from '../core/customerFeatures.ts'
 import { channelValuesFrom, type SettingKey, settingSpecs } from '../core/settings.ts'
 import { RefusedError } from '../core/orderInput.ts'
 import { arrivals, keptReasons } from '../core/signing.ts'
@@ -45,6 +46,8 @@ const businessRow = z.object({
     // Terms, methods, receipts and what customers see; the statement settings under statements. A key missing is its default.
     payments: z.record(z.string(), z.unknown()).catch({}),
     accountant: z.object({ email: z.string().optional() }).catch({}),
+    // What customers may use (customerFeatures.ts); a key missing is its default.
+    customer_features: z.unknown(),
   }),
 })
 
@@ -123,12 +126,13 @@ function valuesOf(row: z.infer<typeof businessRow>): BusinessValues {
     ...paymentValuesOf(settings.payments),
     'accountant.email': settings.accountant.email,
     ...channelValuesFrom(settings.notification_options.channels),
+    ...Object.fromEntries(Object.entries(keptFeatures(settings.customer_features)).map(([feature, on]) => [`customers.${feature}`, on])),
   }
 }
 
 const columns =
   'name, address, address_place, phone, email, time_zone, default_document_language, branding, delivery_weekdays, delivery_times, order_cutoff, client_signing, signing, onboarded_at, ' +
-  'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, notification_options, reasons, payments, accountant)'
+  'business_settings (numbering, next_invoice_number, next_order_number, invoice_wait_minutes, invoice_options, correction_method, print_automatically, notification_options, reasons, payments, accountant, customer_features)'
 
 export function createSettingsStore({ asPerson, asServer, userId, via }: { asPerson: SupabaseClient; asServer: SupabaseClient; userId: string; via: string }): SettingsStore {
   /** The person's first business where they work in the office, as the screens open it. */

@@ -30,16 +30,17 @@ export function useFavorites(order: Order) {
   const favorites = computed(() => query.data.value?.favorites ?? [])
   const timeZone = computed(() => query.data.value?.timeZone)
   const sentAts = computed(() => (history.data.value ?? []).filter((past) => past.status !== 'canceled').map((past) => past.sentAt))
-  const ready = computed(() => (timeZone.value ? readyFavorites(favorites.value, query.data.value?.skips ?? [], sentAts.value, timeZone.value, now.value) : []))
+  const features = order.features
+  const ready = computed(() => (timeZone.value && features.value.schedules ? readyFavorites(favorites.value, query.data.value?.skips ?? [], sentAts.value, timeZone.value, now.value) : []))
   const reminder = computed(() => query.data.value?.reminder ?? null)
   /** What a reminder would suit, offered while the person has none. */
-  const pattern = computed(() => (timeZone.value && query.data.value && !reminder.value ? learnedPattern(sentAts.value, timeZone.value, now.value) : undefined))
+  const pattern = computed(() => (timeZone.value && query.data.value && !reminder.value && features.value.reminders ? learnedPattern(sentAts.value, timeZone.value, now.value) : undefined))
 
   const starredFrom = (past: PastOrder) => favorites.value.find((favorite) => favorite.fromOrder === past.reference && favorite.locationId === past.locationId)
 
   /** An order's star, where the person may order there. */
   function starOf(past: PastOrder): { on: boolean; scheduled: boolean } | undefined {
-    if (!order.may.value.place || !query.data.value) return undefined
+    if (!order.may.value.place || !query.data.value || !features.value.favorites) return undefined
     const kept = starredFrom(past)
     return { on: kept !== undefined, scheduled: (kept?.days.length ?? 0) > 0 }
   }

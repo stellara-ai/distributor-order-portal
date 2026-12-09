@@ -45,11 +45,14 @@ const readyIds = computed(() => new Set(favorites.ready.value.map((favorite) => 
 const items = computed(() =>
   [...favorites.favorites.value]
     .sort((a, b) => Number(readyIds.value.has(b.id)) - Number(readyIds.value.has(a.id)))
-    .map((favorite) => ({ id: favorite.id, name: favorite.name, products: favorite.lines.length, ready: readyIds.value.has(favorite.id), ...(favorite.days.length > 0 ? { schedule: say(favorite.days, favorite.at) } : {}) })),
+    .map((favorite) => ({ id: favorite.id, name: favorite.name, products: favorite.lines.length, ready: readyIds.value.has(favorite.id), ...(favorite.days.length > 0 && features.value.schedules ? { schedule: say(favorite.days, favorite.at) } : {}) })),
 )
+/** What the business lets this client's people use: a feature it turned off does not show. */
+const features = order.features
+const shownItems = computed(() => (features.value.favorites ? items.value : []))
 const reminderWords = computed(() => (favorites.reminder.value ? say(favorites.reminder.value.days, favorites.reminder.value.at) : null))
-const showRow = computed(() => order.may.value.place && (items.value.length > 0 || favorites.reminder.value !== null))
-const firstReady = computed(() => (order.may.value.place && !order.change.value ? favorites.ready.value[0] : undefined))
+const showRow = computed(() => order.may.value.place && (shownItems.value.length > 0 || (features.value.reminders && favorites.reminder.value !== null)))
+const firstReady = computed(() => (order.may.value.place && !order.change.value && features.value.schedules ? favorites.ready.value[0] : undefined))
 const offer = computed(() => {
   if (firstReady.value) return undefined
   const pattern = favorites.pattern.value
@@ -158,13 +161,14 @@ function closeOffer() {
     @change="openReminder"
     @close="closeOffer"
   />
-  <FavoritesRow v-if="showRow" :items="items" :reminder="reminderWords" @open="open" @reminder="openReminder" />
+  <FavoritesRow v-if="showRow" :items="shownItems" :reminder="features.reminders ? reminderWords : undefined" @open="open" @reminder="openReminder" />
   <FavoriteSheet
     ref="favoriteSheet"
     :favorite="opened"
     :saving="favorites.write.isPending.value"
     :failed="failed"
     :locked="sendState.locked.value || !!order.change.value"
+    :schedules="features.schedules"
     @use="use"
     @skip="skip"
     @remove="remove"
