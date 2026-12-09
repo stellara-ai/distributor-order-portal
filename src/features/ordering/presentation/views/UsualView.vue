@@ -8,21 +8,24 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { usePreferencesStore } from '@/shared/preferences'
 import { matchesSearch } from '@/shared/productSearch'
 import SearchField from '@/shared/SearchField.vue'
-import CategoryBand from '../components/CategoryBand.vue'
 import CategoryChips from '../components/CategoryChips.vue'
+import CategoryRail from '../components/CategoryRail.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import { useRegion } from '@/shared/region'
 import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import FavoritesArea from './FavoritesArea.vue'
 import OrderLayout from './OrderLayout.vue'
+import LookSwitch from '../components/LookSwitch.vue'
 import ProductRow from '../components/ProductRow.vue'
+import ProductGroups from './ProductGroups.vue'
 import RequestRow from '../components/RequestRow.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory } from './search'
 import { useHeldNote } from './changeOrder'
 import { useSendState } from './sendState'
 import { useOrder } from './useOrder'
+import { usePictureView } from './usePictureView'
 import { useReload } from './useReload'
 import { useListFilter } from './useListFilter'
 
@@ -32,6 +35,7 @@ const order = useOrder()
 const sendState = useSendState(order)
 const retry = useReload()
 const heldNote = useHeldNote(order)
+const { offered, pictures, look } = usePictureView(order)
 const preferences = usePreferencesStore()
 
 const editing = ref<string>()
@@ -137,13 +141,17 @@ watch(showHint, (shown) => {
           <AppIcon name="search" />
         </button>
         <SearchField v-model="query" class="hidden min-w-0 flex-1 sm:block" :label="t('order.searchUsualLabel')" :placeholder="t('order.searchUsual')" />
+        <LookSwitch v-if="offered" v-model="look" />
       </div>
       <SearchField v-if="searchOpen" ref="searchField" v-model="query" class="mt-2 sm:hidden" :label="t('order.searchUsualLabel')" :placeholder="t('order.searchUsual')" />
       <p v-if="showHint" class="pt-2 text-sm text-muted sm:pt-3">{{ t('order.usualHint') }}</p>
     </div>
     <FavoritesArea v-if="!loading && !failed && trimmed === ''" />
-    <CategoryChips v-if="!loading && !failed && chips.length > 1" :categories="chips" :chosen="category" @choose="category = $event" />
-    <ColumnHeader v-if="!noMatch" />
+    <template v-if="!loading && !failed && chips.length > 1" #rail>
+      <CategoryRail :categories="chips" :chosen="category" @choose="category = $event" />
+    </template>
+    <CategoryChips v-if="!loading && !failed && chips.length > 1" class="wide:hidden" :categories="chips" :chosen="category" @choose="category = $event" />
+    <ColumnHeader v-if="!noMatch && (!pictures || added.length > 0 || requests.length > 0)" />
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
@@ -178,25 +186,7 @@ watch(showHint, (shown) => {
           />
         </ul>
       </section>
-      <section v-for="group in shown" :key="group.category.id" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0">
-        <CategoryBand :name="group.category.name[locale as AppLocale]" />
-        <ul>
-          <ProductRow
-            v-for="product in group.products"
-            :key="product.id"
-            :product="product"
-            :quantity="order.quantityOf(product.id)"
-            :usual-quantity="order.usualQuantities.value.get(product.id)"
-            :locked="sendState.held.value"
-            :editing="editing === product.id"
-            :show-photo="order.showPhotos.value"
-            :held-note="heldNote(product.id)"
-            @change="order.setQuantity(product.id, $event)"
-            @edit="editing = product.id"
-            @close="editing = undefined"
-          />
-        </ul>
-      </section>
+      <ProductGroups v-model:editing="editing" :groups="shown" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" />
       <p v-if="noMatch" class="px-4 pt-5 desk:px-0" role="status">{{ t('order.noUsualMatch', { query: trimmed }) }}</p>
       <p v-else-if="category && shown.length === 0" class="px-4 pt-5 desk:px-0" role="status">{{ t('order.noCategoryMatch', { category: chosenName, query: trimmed }) }}</p>
       <div class="px-4 py-6 desk:px-0">

@@ -1,17 +1,11 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
-
 import type { Thousandths } from '@core/money'
 
-import { useFormat } from '@/shared/format'
-import type { AppLocale } from '@/shared/i18n'
-import { displayCase } from '@/shared/productName'
-import type { Product } from '../../model'
 import AppIcon from '@/shared/AppIcon.vue'
 import NumberPad from '@/shared/NumberPad.vue'
 import QuantityControl from './QuantityControl.vue'
 import RemoveButton from './RemoveButton.vue'
+import { type ProductLineProps, useProductLine } from './productLine'
 import { rowGrid } from './rowGrid'
 
 /**
@@ -21,51 +15,18 @@ import { rowGrid } from './rowGrid'
  * line; the second holds the unit and price at the left and the controls at the
  * right (decided 2026-12-01: names never squeezed beside the controls).
  */
-const props = defineProps<{
-  product: Product
-  quantity: Thousandths
-  /** Undefined when this location has not ordered the product before. */
-  usualQuantity?: Thousandths
-  editing: boolean
-  /** True once the business shows photos. A product without one shows no tile (decided 2026-12-01). Small on a phone, larger from a tablet. */
-  showPhoto?: boolean
-  /** While a send is being settled, or once the office invoiced it, the order cannot change; the frame above says why. */
-  locked: boolean
-  /** Why this line cannot be changed here: the office changed it on the order being changed. */
-  heldNote?: string
-  /** On Review: one tap takes it out of the order. */
-  removable?: boolean
-}>()
+const props = defineProps<
+  ProductLineProps & {
+    /** True once the business shows photos. A product without one shows no tile (decided 2026-12-01). Small on a phone, larger from a tablet. */
+    showPhoto?: boolean
+    /** On Review: one tap takes it out of the order. */
+    removable?: boolean
+  }
+>()
 
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: []; remove: [] }>()
 
-const { t, locale } = useI18n()
-const format = useFormat()
-
-// A catalog written in capitals reads in normal capitals here; the catalog keeps its own.
-const name = computed(() => displayCase(props.product.name[locale.value as AppLocale]))
-const unit = computed(() => displayCase(props.product.unit[locale.value as AppLocale]))
-const price = computed(() =>
-  props.product.unitPrice === null ? t('order.noPrice') : format.money(props.product.unitPrice),
-)
-const priced = computed(() => props.product.unitPrice !== null)
-
-// A photo that fails to load is left out, never a broken-image icon.
-const photoFailed = ref(false)
-watch(
-  () => props.product.photo,
-  () => (photoFailed.value = false),
-)
-
-/**
- * The usual quantity is a button: one tap makes it this order's quantity. It rests
- * once the quantity is already the usual, and while a send is being settled.
- */
-const usual = computed(() => (props.usualQuantity !== undefined && props.usualQuantity > 0 ? props.usualQuantity : undefined))
-const canUseUsual = computed(() => usual.value !== undefined && props.quantity !== usual.value && !props.locked && !props.heldNote)
-const useUsualLabel = computed(() =>
-  usual.value === undefined ? undefined : t('order.useUsual', { product: name.value, quantity: format.quantity(usual.value) }),
-)
+const { name, unit, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
 
 /**
  * On a phone, quiet grey text with a repeat mark, no box, so it never competes with the
@@ -75,15 +36,6 @@ const useUsualLabel = computed(() =>
  */
 const usualPill =
   'tabular inline-flex items-center justify-center px-2 text-muted underline-offset-4 hc:underline hc:decoration-dotted group-active:bg-brand-tint group-enabled:group-hover:bg-tap group-enabled:group-hover:text-ink transition-colors duration-150 group-disabled:text-faint group-disabled:no-underline max-sm:rounded-lg max-sm:group-enabled:group-active:bg-brand-tint'
-
-function useUsual() {
-  if (usual.value !== undefined && canUseUsual.value) emit('change', usual.value)
-}
-
-function toggleEditing() {
-  if (props.editing) emit('close')
-  else emit('edit')
-}
 </script>
 
 <template>

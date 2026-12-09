@@ -382,6 +382,11 @@
     },
     "filterAll": "Todo",
     "filterLabel": "Mostrar una categoría",
+    "look": {
+      "label": "Ver productos como",
+      "list": "Lista",
+      "pictures": "Fotos"
+    },
     "searchUsual": "Buscar en su usual",
     "searchUsualLabel": "Buscar en su usual por nombre en español o en inglés",
     "noUsualMatch": "Nada en su usual coincide con «{query}».",

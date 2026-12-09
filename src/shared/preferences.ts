@@ -11,11 +11,16 @@ import { type AppLocale, i18n, supportedLocales } from './i18n'
 export const startViews = ['usual', 'all'] as const
 export type StartView = (typeof startViews)[number]
 
+/** How products show on a tablet or computer, where the business allows pictures: rows, or large photos. A phone keeps rows. */
+export const productLooks = ['list', 'pictures'] as const
+export type ProductLook = (typeof productLooks)[number]
+
 const storageKey = 'order-portal.preferences.v1'
 const schema = z.object({
   locale: z.enum(supportedLocales).optional(),
   locationId: z.string().optional(),
   startView: z.enum(startViews).optional(),
+  productLook: z.enum(productLooks).optional(),
   appearance: z.enum(appearances).optional(),
   textSize: z.enum(textSizes).optional(),
   usualHintSeen: z.boolean().optional(),
@@ -35,6 +40,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const locale = ref<AppLocale>(stored.locale ?? i18n.global.locale.value)
   const locationId = ref<string | undefined>(stored.locationId)
   const startView = ref<StartView>(stored.startView ?? 'usual')
+  const productLook = ref<ProductLook>(stored.productLook ?? 'list')
   const appearance = ref<Appearance>(stored.appearance ?? 'auto')
   const textSize = ref<TextSize>(stored.textSize ?? 'standard')
   /** The line that explains the usual quantity has been read, once. */
@@ -51,13 +57,14 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const theme = computed(() => resolveTheme(appearance.value, phoneIsDark.value))
 
   watch(
-    [locale, locationId, startView, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed],
+    [locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed],
     () => {
       i18n.global.locale.value = locale.value
       writeStored(storageKey, {
         locale: locale.value,
         locationId: locationId.value,
         startView: startView.value,
+        productLook: productLook.value,
         appearance: appearance.value,
         textSize: textSize.value,
         usualHintSeen: usualHintSeen.value,
@@ -78,5 +85,5 @@ export const usePreferencesStore = defineStore('preferences', () => {
     { immediate: true },
   )
 
-  return { locale, locationId, startView, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, theme }
+  return { locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, theme }
 })

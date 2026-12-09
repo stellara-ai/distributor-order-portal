@@ -24,6 +24,7 @@ import { useResolveSends, useSendState } from './sendState'
 import TopBar from '../components/TopBar.vue'
 import CustomerViewBanner from '@/shared/CustomerViewBanner.vue'
 import { useKeepChangeCurrent, useOrder } from './useOrder'
+import { frameColumns } from './layoutFrame'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice, the list, and the order's next step (a bar
@@ -157,13 +158,11 @@ const sendNotice = computed(() => ({
       <span>{{ t('order.notSaved') }}</span>
     </p>
     <div
-      class="mx-auto w-full max-w-[88rem] flex-1 pt-4 max-sm:pt-0 desk:px-8"
-      :class="
-        (actionLabel && order.may.value.place) || $slots.aside
-          ? 'pb-(--shadow-room) desk:grid desk:grid-cols-[minmax(0,1fr)_22rem] desk:gap-8 wide:grid-cols-[minmax(0,1fr)_26rem] wide:gap-12'
-          : 'pb-(--shadow-room)'
-      "
+      class="mx-auto w-full max-w-[88rem] flex-1 pt-4 pb-(--shadow-room) max-sm:pt-0 desk:px-8"
+      :class="frameColumns(!!((actionLabel && order.may.value.place) || $slots.aside), !!$slots.rail)"
     >
+      <!-- On a wide screen, a list's categories down the side, in place of its chips. -->
+      <div v-if="$slots.rail" class="hidden wide:block"><slot name="rail" /></div>
       <main class="@container/olist min-w-0">
         <slot />
       </main>

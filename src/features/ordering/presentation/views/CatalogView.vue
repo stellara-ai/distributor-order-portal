@@ -9,21 +9,23 @@ import { useFormat } from '@/shared/format'
 import { displayCase } from '@/shared/productName'
 import { closeMatches, matchesSearch, matchesWordStart } from '@/shared/productSearch'
 import SearchField from '@/shared/SearchField.vue'
-import CategoryBand from '../components/CategoryBand.vue'
 import CategoryChips from '../components/CategoryChips.vue'
+import CategoryRail from '../components/CategoryRail.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import { useRegion } from '@/shared/region'
 import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import NotListed from '../components/NotListed.vue'
 import OrderLayout from './OrderLayout.vue'
-import ProductRow from '../components/ProductRow.vue'
+import LookSwitch from '../components/LookSwitch.vue'
+import ProductGroups from './ProductGroups.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import { groupByCategory } from './search'
 import { useSendState } from './sendState'
 import { useHeldNote } from './changeOrder'
 import { useListFilter } from './useListFilter'
 import { useOrder } from './useOrder'
+import { usePictureView } from './usePictureView'
 import { useReload } from './useReload'
 
 const { t, locale } = useI18n()
@@ -33,6 +35,7 @@ const order = useOrder()
 const retry = useReload()
 const sendState = useSendState(order)
 const heldNote = useHeldNote(order)
+const { offered, pictures, look } = usePictureView(order)
 
 const { query, category } = useListFilter()
 const editing = ref<string>()
@@ -132,6 +135,7 @@ onMounted(() => {
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
         <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:flex-1" />
         <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
+        <LookSwitch v-if="offered" v-model="look" />
       </div>
       <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
       <p v-if="requested" class="mt-3 flex items-center gap-2 rounded-lg bg-ok-tint py-1 pr-1 pl-3 text-sm font-semibold text-ok" role="status">
@@ -140,36 +144,16 @@ onMounted(() => {
         <button type="button" class="pressable min-h-11 shrink-0 rounded-lg px-3 underline underline-offset-4 active:bg-ok/10" @click="undoRequest">{{ t('order.remove.undo') }}</button>
       </p>
     </div>
-    <CategoryChips v-if="!loading && !failed && chips.length > 1" :categories="chips" :chosen="category" @choose="category = $event" />
-    <ColumnHeader v-if="loading || failed || shown.length > 0" />
+    <template v-if="!loading && !failed && chips.length > 1" #rail>
+      <CategoryRail :categories="chips" :chosen="category" @choose="category = $event" />
+    </template>
+    <CategoryChips v-if="!loading && !failed && chips.length > 1" class="wide:hidden" :categories="chips" :chosen="category" @choose="category = $event" />
+    <ColumnHeader v-if="(loading || failed || shown.length > 0) && !pictures" />
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <!-- Typed in place on every screen, phones included (owner, 2026-12-01; decisions.md): the list filters under the field. -->
     <template v-else>
-      <section
-        v-for="group in shown"
-        :id="`category-${group.category.id}`"
-        :key="group.category.id"
-        class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))] sm:mx-0"
-      >
-        <CategoryBand :name="group.category.name[locale as AppLocale]" />
-        <ul>
-          <ProductRow
-            v-for="product in group.products"
-            :key="product.id"
-            :product="product"
-            :quantity="order.quantityOf(product.id)"
-            :usual-quantity="order.usualQuantities.value.get(product.id)"
-            :locked="sendState.held.value"
-            :editing="editing === product.id"
-            :show-photo="order.showPhotos.value"
-            :held-note="heldNote(product.id)"
-            @change="order.setQuantity(product.id, $event)"
-            @edit="editing = product.id"
-            @close="editing = undefined"
-          />
-        </ul>
-      </section>
+      <ProductGroups v-model:editing="editing" :groups="shown" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" anchored />
       <p v-if="noneInCategory" class="px-4 py-5 desk:px-0">
         {{ t('order.noCategoryMatch', { category: chosenName, query: trimmed }) }}
         <button type="button" class="pressable ml-1 min-h-11 rounded-lg px-2 font-semibold text-brand-text underline underline-offset-4 active:bg-tap" @click="category = undefined">

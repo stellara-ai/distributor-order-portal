@@ -55,6 +55,8 @@ export type IconName =
   | 'star'
   | 'cash'
   | 'receipt-refund'
+  | 'list'
+  | 'image'
 
 /** `filled`: the shape filled in, for something on (a starred order). */
 defineProps<{ name: IconName; size?: number; filled?: boolean }>()
@@ -102,6 +104,9 @@ const paths: Record<IconName, string[]> = {
   send: ['M20 4L4 11l6 3 3 6z', 'M20 4L10 14'],
   printer: ['M7 8V3.5h10V8', 'M7 17H4V8h16v9h-3', 'M7 13.5h10v7H7z'],
   box: ['M4 8l8-4 8 4v8l-8 4-8-4z', 'M4 8l8 4 8-4', 'M12 12v8'],
+  // Lucide's List and Image: products as rows, or as pictures.
+  list: ['M3 6h.01', 'M3 12h.01', 'M3 18h.01', 'M8 6h13', 'M8 12h13', 'M8 18h13'],
+  image: ['M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z', 'M11 9a2 2 0 1 1-4 0a2 2 0 0 1 4 0', 'M21 15l-3.086-3.086a2 2 0 0 0-2.828 0L6 21'],
   download: ['M12 4v11', 'M7 10l5 5 5-5', 'M5 19.5h14'],
   share: ['M12 15V3.5', 'M8 7.5l4-4 4 4', 'M8 11H6v9h12v-9h-2'],
   grip: ['M5 8h14', 'M5 12h14', 'M5 16h14'],

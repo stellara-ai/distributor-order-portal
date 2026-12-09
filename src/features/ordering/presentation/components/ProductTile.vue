@@ -1,0 +1,65 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+import type { Thousandths } from '@core/money'
+
+import AppIcon from '@/shared/AppIcon.vue'
+import NumberPad from '@/shared/NumberPad.vue'
+import QuantityControl from './QuantityControl.vue'
+import { type ProductLineProps, useProductLine } from './productLine'
+
+/**
+ * One product as a picture card, for the Pictures view on a tablet or computer: the photo large, then the
+ * name, the unit, the price with the usual quantity beside it, and the quantity's controls across the card.
+ * A product without a photo, or whose photo fails, shows a quiet box in its place so the cards line up.
+ * Typing a quantity opens the number pad over the card's photo.
+ */
+const props = defineProps<ProductLineProps>()
+const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
+
+const { t } = useI18n()
+const { name, unit, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
+</script>
+
+<template>
+  <li class="ui-card relative flex min-w-0 flex-col overflow-hidden rounded-lg" :class="editing ? 'ui-chosen-card' : ''">
+    <div class="aspect-[4/3] shrink-0 bg-well">
+      <img
+        v-if="product.photo && !photoFailed"
+        :src="product.photo"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        class="size-full object-cover"
+        @error="photoFailed = true"
+      />
+      <span v-else class="flex size-full items-center justify-center text-faint"><AppIcon name="box" :size="32" /></span>
+    </div>
+    <div class="flex flex-1 flex-col p-3">
+      <p class="leading-snug font-semibold break-words">{{ name }}</p>
+      <p class="mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
+      <p v-if="heldNote" class="mt-1 text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
+      <div class="mt-auto flex min-h-11 items-center justify-between gap-2 pt-1">
+        <span class="tabular text-[0.9375rem] whitespace-nowrap" :class="priced ? 'font-figure text-ink' : 'text-muted'">{{ price }}</span>
+        <!-- The usual quantity, as on a phone's row: the repeat mark and the number; a tap makes it this order's. -->
+        <button
+          v-if="usual !== undefined"
+          type="button"
+          class="pressable -mr-1.5 flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-lg px-1.5 text-[0.9375rem] text-muted enabled:active:bg-brand-tint enabled:hover:bg-tap enabled:hover:text-ink disabled:text-faint"
+          :aria-label="useUsualLabel"
+          :title="t('order.columns.usual')"
+          :disabled="!canUseUsual"
+          @click="useUsual"
+        >
+          <AppIcon name="repeat" :size="14" class="shrink-0" />
+          <span class="tabular border-b-2 border-transparent" :class="canUseUsual ? 'border-current font-semibold text-ink' : ''">{{ format.quantity(usual) }}</span>
+        </button>
+      </div>
+      <QuantityControl class="mt-1" :quantity="quantity" :label="name" :editing="editing" :locked="locked || !!heldNote" @change="emit('change', $event)" @type="toggleEditing" />
+    </div>
+    <!-- Over the photo, so the cards beside it keep their size; the quantity stays in sight under it. -->
+    <div v-if="editing && !heldNote" class="absolute inset-x-1.5 top-1.5 z-10 rounded-lg bg-ground p-1 shadow-lg">
+      <NumberPad :value="Math.round(quantity / 1000)" @change="emit('change', $event * 1000)" @done="emit('close')" @cancel="emit('close')" />
+    </div>
+  </li>
+</template>
