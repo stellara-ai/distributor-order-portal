@@ -12,7 +12,8 @@ import { type ProductLineProps, useProductLine } from './productLine'
  * One product as a picture card, for the Pictures view on a tablet or computer: the photo large, then the
  * name, the unit, the price with the usual quantity beside it, and the quantity's controls across the card.
  * A product without a photo, or whose photo fails, shows a quiet box in its place so the cards line up.
- * Typing a quantity opens the number pad over the card's photo.
+ * Typing a quantity opens the number pad over the card's photo on a touch screen; with a mouse and keyboard
+ * the number is typed straight into the quantity (owner, 2026-12-10), the pad hidden but still taking the keys.
  */
 const props = defineProps<ProductLineProps>()
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] }>()
@@ -59,7 +60,7 @@ const { name, unit, description, price, priced, photoFailed, usual, canUseUsual,
       <QuantityControl class="mt-1" :quantity="quantity" :label="name" :editing="editing" :locked="locked || !!heldNote" @change="emit('change', $event)" @type="toggleEditing" />
     </div>
     <!-- Over the photo, so the cards beside it keep their size; the quantity stays in sight under it. -->
-    <div v-if="editing && !heldNote" class="absolute inset-x-1.5 top-1.5 z-10 rounded-lg bg-ground p-1 shadow-lg">
+    <div v-if="editing && !heldNote" class="absolute inset-x-1.5 top-1.5 z-10 rounded-lg bg-ground p-1 shadow-lg pointer-fine:hidden">
       <NumberPad :value="Math.round(quantity / 1000)" @change="emit('change', $event * 1000)" @done="emit('close')" @cancel="emit('close')" />
     </div>
   </li>

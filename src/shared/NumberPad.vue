@@ -51,7 +51,9 @@ function focusFor(target: EventTarget | null): KeypadFocus {
   return target.closest('button, a') ? 'button' : 'pad'
 }
 
-// A keyboard types into the open pad too, while focus is in its row or dialog.
+// A keyboard types into the open pad too, while focus is in its row or dialog. With a mouse and keyboard the
+// customer's rows and cards hide the pad (owner, 2026-12-10): these keys are then the only way in, typed
+// straight into the quantity, Enter or Esc to close.
 function onKey(event: KeyboardEvent) {
   const action = keypadAction(event, focusFor(event.target))
   if (action === undefined) return

@@ -120,7 +120,7 @@ const usualPill =
       v-if="editing && !heldNote"
       :value="Math.round(quantity / 1000)"
       @change="emit('change', $event * 1000)"
-      class="mt-2 scroll-mt-16 scroll-mb-[var(--order-bar-room,9rem)] sm:ml-auto sm:max-w-80 desk:scroll-mb-6"
+      class="mt-2 scroll-mt-16 scroll-mb-[var(--order-bar-room,9rem)] pointer-fine:hidden sm:ml-auto sm:max-w-80 desk:scroll-mb-6"
       @done="emit('close')"
       @cancel="emit('close')"
     />
