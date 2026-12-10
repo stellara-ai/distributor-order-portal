@@ -130,7 +130,7 @@ watch(showHint, (shown) => {
     <!-- A phone keeps its rows for products: search opens from an icon beside the switch. Wider, it is a field of its own. -->
     <div class="px-4 py-2 sm:py-3 desk:px-0 desk:pt-0">
       <div class="flex items-center gap-2 sm:gap-3">
-        <ViewSwitch class="min-w-0 flex-1" current="usual" />
+        <ViewSwitch class="min-w-0 flex-1 sm:flex-none sm:shrink-0" current="usual" />
         <button
           v-if="!searchOpen"
           type="button"

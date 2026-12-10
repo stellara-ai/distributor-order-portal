@@ -133,7 +133,7 @@ onMounted(() => {
   >
     <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
-        <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:flex-1" />
+        <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:shrink-0" />
         <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
         <LookSwitch v-if="offered" v-model="look" />
       </div>

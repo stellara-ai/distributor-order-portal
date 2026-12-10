@@ -7,7 +7,10 @@ import AppIcon from '@/shared/AppIcon.vue'
 import PillTrack from '@/shared/PillTrack.vue'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 
-/** Products as rows or as large photos, on a tablet or computer. The words show where there is room; the icons always. */
+/**
+ * Products as rows or as large photos, on a tablet or computer. Icons only, a choice everyone knows by them
+ * (owner, 2026-12-10: the search beside it needs the room); each keeps its word as a tooltip and for screen readers.
+ */
 const look = defineModel<ProductLook>({ required: true })
 const { t } = useI18n()
 const looks = computed(() => [
@@ -17,7 +20,7 @@ const looks = computed(() => [
 </script>
 
 <template>
-  <PillTrack :label="t('order.look.label')" :second="look === 'pictures'" class="shrink-0 wide:min-w-56">
+  <PillTrack :label="t('order.look.label')" :second="look === 'pictures'" class="shrink-0">
     <button
       v-for="each in looks"
       :key="each.id"
@@ -29,7 +32,7 @@ const looks = computed(() => [
       @click="look = each.id"
     >
       <AppIcon :name="each.icon" :size="20" class="shrink-0" />
-      <span class="max-wide:sr-only">{{ each.word }}</span>
+      <span class="sr-only">{{ each.word }}</span>
     </button>
   </PillTrack>
 </template>
