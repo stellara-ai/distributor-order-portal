@@ -61,7 +61,10 @@ function notSent(body: unknown): string | undefined {
   return undefined
 }
 
-export async function sendSms(config: SmsConfig, phone: string, text: string, timeout = 15_000): Promise<void> {
+/** A notice, or a sign-in code (sent as Votel's one-time code type). */
+export type SmsKind = 'notification' | 'otp'
+
+export async function sendSms(config: SmsConfig, phone: string, text: string, { kind = 'notification', timeout = 15_000 }: { kind?: SmsKind; timeout?: number } = {}): Promise<void> {
   const to = usPhone(phone)
   if (!to) throw new SmsSendError('Not a phone number', { invalid: true })
   let response: Response
@@ -69,7 +72,7 @@ export async function sendSms(config: SmsConfig, phone: string, text: string, ti
     response = await fetch(new URL('/api/messaging/send', config.apiHost), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-API-Key': config.apiKey },
-      body: JSON.stringify({ sender_type: 'sms', sender_identifier: config.channelId, message_type: 'notification', message_data: { recipient: to, content: text, sender: config.from } }),
+      body: JSON.stringify({ sender_type: 'sms', sender_identifier: config.channelId, message_type: kind, message_data: { recipient: to, content: text, sender: config.from } }),
       signal: AbortSignal.timeout(timeout),
     })
   } catch {

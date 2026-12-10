@@ -58,12 +58,14 @@ const languages: { value: AppLocale; label: string }[] = [
       <SignInForm
         :step="signIn.step.value"
         :sent-to="signIn.email.value"
+        :sent-by="signIn.sentBy.value"
         :working="signIn.working.value"
         :problem="signIn.problem.value"
         :can-resend="signIn.canResend.value"
         @email="signIn.requestCode"
         @code="signIn.verifyCode"
         @resend="signIn.resend"
+        @email-instead="signIn.emailInstead"
         @start-over="signIn.startOver"
       />
     </div>

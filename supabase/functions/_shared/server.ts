@@ -33,6 +33,8 @@ const statuses: Record<Refusal, number> = {
   last_manager: 409,
   in_use: 409,
   needs_confirmation: 409,
+  role_kind: 409,
+  drives_route: 409,
   too_many: 429,
   failed: 500,
 }

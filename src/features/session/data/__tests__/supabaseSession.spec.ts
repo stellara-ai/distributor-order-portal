@@ -6,6 +6,8 @@ import { createSupabaseSession } from '../supabaseSession'
 const auth = vi.hoisted(() => ({ signInWithOtp: vi.fn(), verifyOtp: vi.fn(), signOut: vi.fn(), getSession: vi.fn() }))
 const from = vi.hoisted(() => vi.fn())
 vi.mock('@/shared/api/client', () => ({ api: () => ({ auth, from }) }))
+const chooseSignInWay = vi.hoisted(() => vi.fn())
+vi.mock('@/shared/api/signInChoice', () => ({ chooseSignInWay }))
 
 const problemOf = (work: Promise<unknown>) =>
   work.then(
@@ -14,17 +16,37 @@ const problemOf = (work: Promise<unknown>) =>
   )
 
 describe('signing in through Supabase', () => {
-  beforeEach(() => vi.resetAllMocks())
+  beforeEach(() => {
+    vi.resetAllMocks()
+    vi.stubGlobal('location', { host: 'portal.example.com' })
+  })
 
   it('never makes an account', async () => {
     auth.signInWithOtp.mockResolvedValue({ error: null })
-    await createSupabaseSession().requestCode('ana@example.com')
+    await createSupabaseSession().requestCode('ana@example.com', 'email')
     expect(auth.signInWithOtp).toHaveBeenCalledWith({ email: 'ana@example.com', options: { shouldCreateUser: false } })
+  })
+
+  it('keeps how the code comes, for this page’s business, before asking for it', async () => {
+    auth.signInWithOtp.mockResolvedValue({ error: null })
+    await createSupabaseSession().requestCode('ana@example.com', 'text')
+    expect(chooseSignInWay).toHaveBeenCalledWith('portal.example.com', 'ana@example.com', 'text')
+    expect(chooseSignInWay.mock.invocationCallOrder[0]).toBeLessThan(auth.signInWithOtp.mock.invocationCallOrder[0] ?? 0)
+  })
+
+  it('stops a text whose choice was not kept, but still emails a code', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    chooseSignInWay.mockRejectedValue(new Error('500'))
+    auth.signInWithOtp.mockResolvedValue({ error: null })
+    expect(await problemOf(createSupabaseSession().requestCode('ana@example.com', 'text'))).toBe('notSent')
+    expect(auth.signInWithOtp).not.toHaveBeenCalled()
+    await expect(createSupabaseSession().requestCode('ana@example.com', 'email')).resolves.toBeUndefined()
+    expect(auth.signInWithOtp).toHaveBeenCalledTimes(1)
   })
 
   it.each(['otp_disabled', 'signup_disabled', 'user_not_found'])('answers an unknown address as it does a known one (%s)', async (code) => {
     auth.signInWithOtp.mockResolvedValue({ error: { code, status: 422 } })
-    await expect(createSupabaseSession().requestCode('nobody@example.com')).resolves.toBeUndefined()
+    await expect(createSupabaseSession().requestCode('nobody@example.com', 'email')).resolves.toBeUndefined()
   })
 
   it.each([
@@ -34,7 +56,7 @@ describe('signing in through Supabase', () => {
     [{}, 'offline'],
   ])('says why a code was not sent: %j', async (error, problem) => {
     auth.signInWithOtp.mockResolvedValue({ error })
-    expect(await problemOf(createSupabaseSession().requestCode('ana@example.com'))).toBe(problem)
+    expect(await problemOf(createSupabaseSession().requestCode('ana@example.com', 'email'))).toBe(problem)
   })
 
   it.each([

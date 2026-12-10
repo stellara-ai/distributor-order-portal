@@ -1,0 +1,46 @@
+# Sign in
+
+## What it does
+
+Signs a person in with a one-time code, sent by text to the phone on their account or by email, as they choose. Only people the business has invited can sign in; there are no passwords.
+
+## Who may
+
+Anyone the business has invited (anyone with an account at the business whose address the page is on). Nobody else gets a code, and the page answers the same for any email, so it tells no one who is invited.
+
+## Rules
+
+- **Two ways to get the code:** **Text me a code** (the first, and what Enter does) and **Email me a code**.
+- **A text goes to the phone on the person's account at this business**, from the business's own texting number. With no phone on the account, or a text that cannot go (the business has no texting number yet, the number replied STOP, the text service is down), the code comes by email instead. A code always arrives one way or the other.
+- **No text opt-in is needed for a code.** The person asked for this one text, so it needs no yes to texts; it says nothing else and carries no offers. Texts about orders still need the person's yes in Preferences. A number that replied STOP gets no texts at all, codes included, and is emailed.
+- **The code works once and ends after one hour.** One code a minute can be sent to an address; **Send again** and **Email it instead** wait for that minute.
+- **The text** names the business, gives the code, says when it ends and not to share it. Its last line ties the code to the app's address, so iPhones and Android phones offer it above the keyboard on this site, and nowhere else.
+- **Nothing is logged** with the code, the email or the phone.
+
+## What follows
+
+The person is signed in on this device and lands where they were going (or the start page). Nobody else is told.
+
+## Steps on screen
+
+**English**
+
+1. Type your **Email**.
+2. Press **Text me a code** (or Enter), or **Email me a code**.
+3. The screen says where the code is coming: "If you@example.com is invited, a code is on its way by text, or by email if the account has no phone."
+4. Type the **Code** (your phone may offer it above the keyboard) and press **Sign in**.
+5. No code? After a minute, press **Send again**, or **Email it instead**. **Another email** goes back to the first step.
+
+**Español**
+
+1. Escriba su **Correo**.
+2. Toque **Enviarme un código por SMS** (o Enter), o **Enviarme un código por correo**.
+3. La pantalla dice cómo llega: "Si usted@ejemplo.com está invitado, le llegará un código por SMS, o por correo si la cuenta no tiene teléfono."
+4. Escriba el **Código** (su teléfono puede ofrecerlo sobre el teclado) y toque **Entrar**.
+5. ¿No llegó? Después de un minuto, toque **Reenviar** o **Mejor por correo**. **Otro correo** vuelve al primer paso.
+
+## Tool for agents
+
+None. Signing in is done by the person on this page. An outside AI app signs in to the MCP server with its own person's account, and every tool then acts as that person.
+
+Behind the page: `chooseSignInWay` (function `sign-in`, public) keeps the choice of text for a few minutes, for the business whose address the page is on; Supabase Auth makes, limits and checks the code; the Send Email hook (function `send-email`) delivers it through `deliverSignInCode`.

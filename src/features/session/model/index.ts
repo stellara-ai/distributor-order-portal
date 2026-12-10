@@ -18,6 +18,9 @@ export interface Membership {
 export const signInProblems = ['wrongCode', 'tooMany', 'notSent', 'offline'] as const
 export type SignInProblem = (typeof signInProblems)[number]
 
+/** How a sign-in code comes: by text to the phone on the account, or by email. */
+export type CodeWay = 'text' | 'email'
+
 export class SignInError extends Error {
   constructor(readonly problem: SignInProblem) {
     super(`Signing in failed: ${problem}`)

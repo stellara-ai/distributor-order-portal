@@ -30,9 +30,9 @@ describe('signing in', () => {
 
   it('asks for a code, then signs in with it, however both are typed', async () => {
     const { form, requestCode, verifyCode, onSignedIn } = open()
-    await form.requestCode('  Ana@Example.com ')
-    expect(requestCode).toHaveBeenCalledWith('ana@example.com')
-    expect(form.step.value).toBe('code')
+    await form.requestCode('  Ana@Example.com ', 'email')
+    expect(requestCode).toHaveBeenCalledWith('ana@example.com', 'email')
+    expect([form.step.value, form.sentBy.value]).toEqual(['code', 'email'])
     await form.verifyCode(' 123 456 ')
     expect(verifyCode).toHaveBeenCalledWith('ana@example.com', '123456')
     expect(onSignedIn).toHaveBeenCalledWith({ id: 'ana', email: 'ana@example.com' })
@@ -41,9 +41,9 @@ describe('signing in', () => {
   it('stays on the step that failed, and says why', async () => {
     const { form, requestCode, verifyCode, onSignedIn } = open()
     requestCode.mockRejectedValueOnce(new SignInError('tooMany'))
-    await form.requestCode('ana@example.com')
+    await form.requestCode('ana@example.com', 'email')
     expect([form.step.value, form.problem.value]).toEqual(['email', 'tooMany'])
-    await form.requestCode('ana@example.com')
+    await form.requestCode('ana@example.com', 'email')
     expect(form.problem.value).toBeUndefined()
     verifyCode.mockRejectedValueOnce(new SignInError('wrongCode'))
     await form.verifyCode('000000')
@@ -53,12 +53,30 @@ describe('signing in', () => {
 
   it('sends one code for two quick presses, and another only after a minute', async () => {
     const { form, requestCode } = open()
-    await Promise.all([form.requestCode('ana@example.com'), form.requestCode('ana@example.com')])
+    await Promise.all([form.requestCode('ana@example.com', 'text'), form.requestCode('ana@example.com', 'text')])
     expect(requestCode).toHaveBeenCalledTimes(1)
     vi.advanceTimersByTime(RESEND_MS - 1)
     expect(form.canResend.value).toBe(false)
     vi.advanceTimersByTime(1)
     expect(form.canResend.value).toBe(true)
+  })
+})
+
+describe('a code by text', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  it('sends again the way it was chosen, or by email instead, once the minute is up', async () => {
+    const { form, requestCode } = open()
+    await form.requestCode('ana@example.com', 'text')
+    expect(form.sentBy.value).toBe('text')
+    vi.advanceTimersByTime(RESEND_MS)
+    await form.resend()
+    expect(requestCode).toHaveBeenLastCalledWith('ana@example.com', 'text')
+    vi.advanceTimersByTime(RESEND_MS)
+    await form.emailInstead()
+    expect(requestCode).toHaveBeenLastCalledWith('ana@example.com', 'email')
+    expect(form.sentBy.value).toBe('email')
   })
 })
 

@@ -4,23 +4,31 @@ import { useI18n } from 'vue-i18n'
 
 import AsyncButton from '@/shared/AsyncButton.vue'
 
-import type { SignInProblem } from '../../model'
+import type { CodeWay, SignInProblem } from '../../model'
 
-/** Asks for the email, then for the code sent to it. */
+/** Asks for the email and how the code should come (by text or by email), then for the code. */
 const props = defineProps<{
   step: 'email' | 'code'
   /** Where the code was sent. */
   sentTo: string
+  /** How it was sent. */
+  sentBy: CodeWay
   working: boolean
   problem?: SignInProblem
   canResend: boolean
 }>()
-const emit = defineEmits<{ email: [address: string]; code: [code: string]; resend: []; startOver: [] }>()
+const emit = defineEmits<{ email: [address: string, by: CodeWay]; code: [code: string]; resend: []; emailInstead: []; startOver: [] }>()
 
 const { t } = useI18n()
 const address = ref(props.sentTo)
 const code = ref('')
 const field = useTemplateRef<HTMLInputElement>('field')
+// The way pressed, so only that button shows it is working.
+const pressed = ref<CodeWay>('text')
+function ask(by: CodeWay) {
+  pressed.value = by
+  emit('email', address.value, by)
+}
 
 const message = computed(() => {
   if (props.problem === 'wrongCode') return t('signIn.wrongCode')
@@ -49,11 +57,13 @@ watch(
 
 const input = 'mt-1.5 block h-13 w-full ui-field px-3.5 text-lg text-ink focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-brand'
 const primary = 'raised pressable mt-4 flex min-h-13 w-full items-center justify-center rounded-lg bg-brand px-4 text-base font-normal hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint'
+const secondary = 'pressable mt-3 flex min-h-13 w-full items-center justify-center rounded-lg border border-line-strong px-4 text-base text-ink active:bg-well disabled:text-faint'
 const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-well disabled:text-faint'
 </script>
 
 <template>
-  <form v-if="step === 'email'" @submit.prevent="emit('email', address)">
+  <!-- Enter sends by text, the first choice; email is the second button. -->
+  <form v-if="step === 'email'" @submit.prevent="ask('text')">
     <label for="sign-in-email" class="quiet-label">{{ t('signIn.email') }}</label>
     <input
       id="sign-in-email"
@@ -68,11 +78,12 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
       enterkeyhint="send"
       :class="input"
     />
-    <AsyncButton type="submit" :class="primary" :busy="working" :label="t('signIn.send')" :busy-label="t('signIn.sending')" />
+    <AsyncButton type="submit" :class="primary" :busy="working && pressed === 'text'" :disabled="working" :label="t('signIn.sendText')" :busy-label="t('signIn.sending')" />
+    <AsyncButton :class="secondary" :busy="working && pressed === 'email'" :disabled="working" :label="t('signIn.send')" :busy-label="t('signIn.sending')" @click="ask('email')" />
   </form>
 
   <form v-else @submit.prevent="emit('code', code)">
-    <p class="text-muted [overflow-wrap:anywhere]">{{ t('signIn.sentTo', { email: sentTo }) }}</p>
+    <p class="text-muted [overflow-wrap:anywhere]">{{ sentBy === 'text' ? t('signIn.sentByText', { email: sentTo }) : t('signIn.sentTo', { email: sentTo }) }}</p>
     <label for="sign-in-code" class="quiet-label mt-4 block">{{ t('signIn.code') }}</label>
     <input
       id="sign-in-code"
@@ -92,6 +103,7 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
       <button type="button" class="-ml-2" :class="quiet" @click="emit('startOver')">{{ t('signIn.otherEmail') }}</button>
       <button type="button" class="-mr-2" :class="quiet" :disabled="!canResend" @click="emit('resend')">{{ t('signIn.resend') }}</button>
     </div>
+    <button v-if="sentBy === 'text'" type="button" class="-ml-2" :class="quiet" :disabled="!canResend" @click="emit('emailInstead')">{{ t('signIn.emailInstead') }}</button>
   </form>
 
   <p v-if="message" role="alert" class="mt-4 font-semibold text-problem">{{ message }}</p>

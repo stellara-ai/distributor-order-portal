@@ -1,16 +1,17 @@
 import { computed, onScopeDispose, ref } from 'vue'
 
 import { useSessionSource } from '../../data/source'
-import { type SignedInUser, SignInError, type SignInProblem } from '../../model'
+import { type CodeWay, type SignedInUser, SignInError, type SignInProblem } from '../../model'
 
 /** The provider sends one code a minute to an address. */
 export const RESEND_MS = 60_000
 
-/** The two steps of signing in: ask for a code, then type it. */
+/** The two steps of signing in: ask for a code, by text or by email, then type it. */
 export function useSignIn(onSignedIn: (user: SignedInUser) => void) {
   const source = useSessionSource()
   const step = ref<'email' | 'code'>('email')
   const email = ref('')
+  const sentBy = ref<CodeWay>('text')
   const working = ref(false)
   const problem = ref<SignInProblem>()
   const canResend = ref(false)
@@ -37,10 +38,11 @@ export function useSignIn(onSignedIn: (user: SignedInUser) => void) {
   }
   onScopeDispose(() => clearTimeout(timer))
 
-  const requestCode = (address: string) =>
+  const requestCode = (address: string, by: CodeWay) =>
     attempt(async () => {
       email.value = address.trim().toLowerCase()
-      await source.requestCode(email.value)
+      await source.requestCode(email.value, by)
+      sentBy.value = by
       step.value = 'code'
       waitToResend()
     })
@@ -55,5 +57,17 @@ export function useSignIn(onSignedIn: (user: SignedInUser) => void) {
     problem.value = undefined
   }
 
-  return { step, email, working, problem, canResend: computed(() => canResend.value && !working.value), requestCode, verifyCode, resend: () => requestCode(email.value), startOver }
+  return {
+    step,
+    email,
+    sentBy,
+    working,
+    problem,
+    canResend: computed(() => canResend.value && !working.value),
+    requestCode,
+    verifyCode,
+    resend: () => requestCode(email.value, sentBy.value),
+    emailInstead: () => requestCode(email.value, 'email'),
+    startOver,
+  }
 }

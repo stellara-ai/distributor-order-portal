@@ -23,6 +23,14 @@ describe('sending a text through Votel', () => {
     })
   })
 
+  it('sends a sign-in code as Votel’s one-time code type', async () => {
+    const fetch = sent({ success: true, status: 'queued' })
+    vi.stubGlobal('fetch', fetch)
+    await sendSms(config, '+15555550123', 'LAMO: Your sign-in code is 123456.', { kind: 'otp' })
+    const [, init] = fetch.mock.calls[0] as unknown as [URL, RequestInit]
+    expect(JSON.parse(init.body as string)).toMatchObject({ sender_type: 'sms', message_type: 'otp' })
+  })
+
   it('takes an answer of not sent as final', async () => {
     vi.stubGlobal('fetch', sent({ success: false, error: 'opted out' }))
     await expect(sendSms(config, '+15555550123', 'Hi')).rejects.toMatchObject({ invalid: true })

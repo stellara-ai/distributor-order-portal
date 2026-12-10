@@ -1,6 +1,7 @@
 import * as z from 'zod'
 
 import { api } from '@/shared/api/client'
+import { chooseSignInWay } from '@/shared/api/signInChoice'
 import { isPermission, type Permission, readyRoles } from '@core/permissions'
 
 import { SignInError, type SignedInUser } from '../model'
@@ -52,7 +53,14 @@ export function createSupabaseSession(): SessionSource {
       const { data } = api().auth.onAuthStateChange((_event, session) => changed(userOf(session?.user)))
       return () => data.subscription.unsubscribe()
     },
-    async requestCode(email) {
+    async requestCode(email, by) {
+      try {
+        await chooseSignInWay(globalThis.location.host, email, by)
+      } catch (error) {
+        // Without the choice kept, the code would come by email: only a text must stop here.
+        console.error('Keeping how the code comes failed', error)
+        if (by === 'text') throw new SignInError(globalThis.navigator?.onLine === false ? 'offline' : 'notSent')
+      }
       const { error } = await api().auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
       if (error && !isUnknownAddress(error)) throw signInError(error, 'notSent')
     },

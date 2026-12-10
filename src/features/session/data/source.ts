@@ -1,6 +1,6 @@
 import { inject, type InjectionKey } from 'vue'
 
-import type { Membership, SignedInUser } from '../model'
+import type { CodeWay, Membership, SignedInUser } from '../model'
 
 /** Signing in by emailed code, by invitation only, and what the person may open. */
 export interface SessionSource {
@@ -8,8 +8,12 @@ export interface SessionSource {
   currentUser(): Promise<SignedInUser | undefined>
   /** Called whenever the person changes: signed in, signed out, here or in another tab. Returns how to stop. */
   onChange(changed: (user: SignedInUser | undefined) => void): () => void
-  /** Emails a code to an invited person. The same for any address, so it tells nobody who is invited. */
-  requestCode(email: string): Promise<void>
+  /**
+   * Sends a code to an invited person, by text to the phone on their account or by email. A text
+   * that cannot go (no phone on the account) comes by email. The same for any address, so it tells
+   * nobody who is invited.
+   */
+  requestCode(email: string, by: CodeWay): Promise<void>
   verifyCode(email: string, code: string): Promise<SignedInUser>
   signOut(): Promise<void>
   listMemberships(): Promise<Membership[]>

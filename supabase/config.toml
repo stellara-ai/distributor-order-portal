@@ -53,3 +53,8 @@ verify_jwt = false
 # ticked, for the business whose address the page is on; a phone may answer 10 times a day.
 [functions.consent]
 verify_jwt = false
+
+# The sign-in page, before anyone signs in: keeps whether the next code for an address goes by text
+# or by email, for the business whose address the page is on. Answers the same for any address.
+[functions.sign-in]
+verify_jwt = false
