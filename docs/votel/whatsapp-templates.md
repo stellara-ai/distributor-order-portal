@@ -1,6 +1,6 @@
 # WhatsApp templates
 
-Every WhatsApp message the app sends, one row per template. A business may start a WhatsApp only with a template Meta approved for its account (`whatsapp.md`), so this is the full list of what goes out on WhatsApp. The texts themselves are in `supabase/functions/_shared/core/whatsapp.ts`.
+Every WhatsApp message the app sends, one row per template. A business may start a WhatsApp only with a template Meta approved for its account (`whatsapp.md`), so this is the full list of what goes out on WhatsApp. The texts themselves are in `supabase/functions/_shared/core/whatsapp.ts` once approved; drafts and how to enter them are in `whatsapp-template-drafts.md`.
 
 Keep it current: add a row when a template is drafted, change its status when it is submitted, approved or rejected. A test fails when the app sends a template that is not here as Approved.
 
@@ -20,3 +20,32 @@ Status: **Draft** (written, not sent to Meta), **Submitted** (in Meta's review),
 | `delivery_moved` | The order's delivery day moved | Customers | Approved |
 | `cancel_answered` | The order was canceled, as asked | Customers | Approved |
 | `cancel_answered_kept` | The order could not be canceled; it still arrives | Customers | Approved |
+| `order_confirmed` | The business confirmed the order | Customers | Draft |
+| `order_delivered` | The order was delivered | Customers | Draft |
+| `invoice_corrected` | The invoice was corrected | Customers | Draft |
+| `invoice_replaced` | An invoice voided and replaced by a new one | Customers | Draft |
+| `invoice_revised` | The invoice revised under the same number | Customers | Draft |
+| `invoice_voided` | An invoice voided, not replaced yet | Customers | Draft |
+| `signed_for_you` | An invoice signed in their name on someone else's device | Customers | Draft |
+| `signed_by_you` | They signed an invoice | Customers | Draft |
+| `signed_by_other` | Someone at their location signed an invoice | Customers | Draft |
+| `order_reminder` | Their reminder to order (may be moved to Marketing) | Customers | Draft |
+| `favorite_ready` | A favorite ready to check and send | Customers | Draft |
+| `favorite_auto_on` | A favorite now sends on its own | Customers | Draft |
+| `favorite_heads_up` | A favorite about to send | Customers | Draft |
+| `favorite_held` | A favorite held: the location already has an order that day | Customers | Draft |
+| `favorite_held_changed` | A favorite held: some products no longer sold | Customers | Draft |
+| `favorite_held_person` | A favorite held: who set it can no longer order there | Customers | Draft |
+| `favorite_not_sent` | A favorite not sent, with the reason | Customers | Draft |
+| `colleague_ordered` | A colleague sent an order | Customers | Draft |
+| `colleague_changed` | A colleague changed an order | Customers | Draft |
+| `colleague_cancel_asked` | A colleague asked to cancel an order | Customers | Draft |
+| `colleague_cancel_withdrawn` | A colleague withdrew a cancel request | Customers | Draft |
+| `invoice_taken_back` | The business took back an invoice | Customers | Draft |
+| `payment_received` | A payment applied to an invoice | Customers | Draft |
+| `payment_taken_off` | A payment taken off an invoice | Customers | Draft |
+| `credit_issued` | A credit memo issued | Customers | Draft |
+| `credit_voided` | A credit memo voided | Customers | Draft |
+| `delivery_late` | The order not delivered by the end of its day | Customers | Draft |
+| `payment_overdue` | An invoice past due | Billing contacts | Draft |
+| `payment_still_overdue` | An invoice still past due, each week | Billing contacts | Draft |
