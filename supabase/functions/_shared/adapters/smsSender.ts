@@ -39,7 +39,27 @@ export interface SmsConfig {
 /** Refused as sent: a malformed request or an unknown number. Never a key, a limit or a server fault. */
 const INVALID = new Set([400, 404, 422])
 
-const answer = z.object({ success: z.boolean().optional(), error: z.string().nullish() }).catch({})
+const said = z.object({ success: z.boolean().optional(), status: z.string().optional().catch(undefined), error: z.string().nullish().catch(undefined), error_message: z.string().nullish().catch(undefined), message: z.string().nullish().catch(undefined) }).catch({})
+const answer = said.and(z.object({ results: z.array(said).optional().catch(undefined), data: said.optional().catch(undefined) }).catch({}))
+
+const NOT_SENT = /fail|reject|error|undeliver|block|opt/i
+
+/** Votel's reason, without any phone number in it. */
+const reason = (text: string): string => text.replace(/\+?\d[\d\s().-]{6,}\d/g, '…').slice(0, 200)
+
+/**
+ * What Votel's answer says it did. A 200 can still say it did not send (success false, a failed
+ * status, an error), at the top or for the one recipient (results, data). Gives Votel's reason.
+ */
+function notSent(body: unknown): string | undefined {
+  const parsed = answer.parse(body)
+  for (const one of [parsed, parsed.data, ...(parsed.results ?? [])]) {
+    if (!one) continue
+    const why = one.error ?? one.error_message ?? (one.success === false || (one.status && NOT_SENT.test(one.status)) ? (one.message ?? one.status ?? 'not sent') : undefined)
+    if (why) return reason(why)
+  }
+  return undefined
+}
 
 export async function sendSms(config: SmsConfig, phone: string, text: string, timeout = 15_000): Promise<void> {
   const to = usPhone(phone)
@@ -56,9 +76,13 @@ export async function sendSms(config: SmsConfig, phone: string, text: string, ti
     throw new SmsSendError('Could not reach Votel.')
   }
   if (response.ok) {
-    // Votel may answer 200 with success false when it could not send (an opted-out number, no campaign).
-    const said = answer.parse(await response.json().catch(() => ({})))
-    if (said.success === false) throw new SmsSendError('Votel did not send the text.', { invalid: true })
+    // Votel may answer 200 and still not send (an opted-out number, no campaign).
+    const body: unknown = await response.json().catch(() => ({}))
+    const why = notSent(body)
+    if (why) throw new SmsSendError(`Votel did not send the text: ${why}`, { invalid: true })
+    // What Votel answered, by its field names and status only: never the text or the number.
+    const top = body && typeof body === 'object' ? (body as Record<string, unknown>) : {}
+    console.info('Votel took a text', { fields: Object.keys(top), status: typeof top.status === 'string' ? top.status : undefined })
     return
   }
   const keyHint = response.status === 401 || response.status === 403 ? ' Check the Votel key.' : ''

@@ -28,6 +28,17 @@ describe('sending a text through Votel', () => {
     await expect(sendSms(config, '+15555550123', 'Hi')).rejects.toMatchObject({ invalid: true })
   })
 
+  it('takes a failed status or an error, at the top or for the recipient, as not sent, with no number in the reason', async () => {
+    vi.stubGlobal('fetch', sent({ status: 'failed', message: 'No campaign for +1 555 555 0123' }))
+    await expect(sendSms(config, '+15555550123', 'Hi')).rejects.toThrow('Votel did not send the text: No campaign for …')
+    vi.stubGlobal('fetch', sent({ success: true, results: [{ status: 'rejected', error: 'Opted out' }] }))
+    await expect(sendSms(config, '+15555550123', 'Hi')).rejects.toMatchObject({ invalid: true, message: 'Votel did not send the text: Opted out' })
+    vi.stubGlobal('fetch', sent({ success: true, status: 'queued', error_message: 'Number not on a campaign' }))
+    await expect(sendSms(config, '+15555550123', 'Hi')).rejects.toThrow('Number not on a campaign')
+    vi.stubGlobal('fetch', sent({ success: true, message_id: 'y', status: 'queued', error_message: null }))
+    await expect(sendSms(config, '+15555550123', 'Hi')).resolves.toBeUndefined()
+  })
+
   it('says a refused text is not worth trying again, and a server fault is', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 422 })))
     await expect(sendSms(config, '+15555550123', 'Hi')).rejects.toMatchObject({ invalid: true })
