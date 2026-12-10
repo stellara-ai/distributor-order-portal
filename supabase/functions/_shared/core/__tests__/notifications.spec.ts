@@ -166,15 +166,16 @@ describe('the office’s changes, told as one', () => {
   const at = (minutes: number) => new Date(Date.UTC(2026, 10, 28, 10, minutes)).toISOString()
   const now = new Date(Date.UTC(2026, 10, 28, 10, 12))
 
-  it('waits five minutes after the last change, then tells the last one only', () => {
+  it('waits three minutes after the last change, then tells the last one only', () => {
     const events = [
       { id: 1, event: 'order_changed_by_office' as const, orderId: 'o', createdAt: at(0) },
       { id: 2, event: 'order_changed_by_office' as const, orderId: 'o', createdAt: at(4) },
       { id: 3, event: 'order_new' as const, orderId: 'p', createdAt: at(11) },
       { id: 4, event: 'order_changed_by_office' as const, orderId: 'q', createdAt: at(10) },
+      { id: 5, event: 'order_changed_by_office' as const, orderId: 'r', createdAt: at(8) },
     ]
     const { ready, replaced, waiting } = readyEvents(events, now)
-    expect(ready.map((event) => event.id)).toEqual([2, 3])
+    expect(ready.map((event) => event.id)).toEqual([2, 3, 5])
     expect(replaced.map((event) => event.id)).toEqual([1])
     expect(waiting.map((event) => event.id)).toEqual([4])
   })
@@ -208,10 +209,11 @@ describe('an invoice voided', () => {
         { id: 1, event: 'invoice_voided' as const, orderId: 'o', createdAt: at(0) },
         { id: 2, event: 'customer_invoice_voided' as const, orderId: 'o', createdAt: at(0) },
         { id: 3, event: 'invoice_voided' as const, orderId: 'p', createdAt: at(10) },
+        { id: 4, event: 'invoice_voided' as const, orderId: 'q', createdAt: at(8) },
       ],
       now,
     )
-    expect(ready.map((event) => event.id)).toEqual([1, 2])
+    expect(ready.map((event) => event.id)).toEqual([1, 2, 4])
     expect(waiting.map((event) => event.id)).toEqual([3])
   })
 
@@ -267,7 +269,7 @@ describe('what drivers hear of', () => {
     expect(truckKey([line('a', 3), line('b', 0)])).toBe(truckKey([line('a', 3)]))
   })
 
-  it('hear of a run of changes once, five minutes after the last', () => {
+  it('hear of a run of changes once, three minutes after the last', () => {
     const at = (minutes: number) => new Date(night.getTime() - minutes * 60_000).toISOString()
     const { ready, replaced, waiting } = readyEvents(
       [

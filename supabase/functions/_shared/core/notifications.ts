@@ -322,8 +322,8 @@ export function recipientsOf(audience: Audience): Recipient[] {
 export const dedupeKey = (source: string, recipient: Recipient): string =>
   `${source}:${recipient.membershipId ?? recipient.address?.toLowerCase()}:${recipient.channel}`.slice(0, 300)
 
-/** Office changes this close together are one sitting, told as one notification. */
-export const SITTING_MS = 5 * 60_000
+/** Changes this close together are one sitting, told as one notification; a voided invoice waits as long (owner, 2026-12-09: three minutes). */
+export const SITTING_MS = 3 * 60_000
 
 export interface PendingEvent {
   id: number
@@ -342,7 +342,7 @@ const followsVoid: readonly NotificationEvent[] = ['invoice_corrected', 'invoice
 
 /**
  * Which waiting events to send now and which a later one replaces. Changes to an order are told
- * once the sitting is over, as one: the last of them, five minutes after it. An invoice voided is
+ * once the sitting is over, as one: the last of them, three minutes after it. An invoice voided is
  * told only once a sitting passes with no reissue or cancel of the order after it.
  */
 export function readyEvents<T extends PendingEvent>(events: readonly T[], now: Date): { ready: T[]; replaced: T[]; waiting: T[] } {
