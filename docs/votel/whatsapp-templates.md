@@ -10,6 +10,8 @@ Status: **Draft** (written, not sent to Meta), **Submitted** (in Meta's review),
 
 Templates sit on the Messaging account, not the WhatsApp account (checked through Meta's API, 2026-12-10).
 
+On 2026-12-10 every template moved to the bold-first-line pattern (`whatsapp-template-drafts.md`, "How every one reads"). Submitted below means the new wording is in Meta's review: an edit of one Meta had approved in the old wording, or a `_v2` name for one the app sends.
+
 | Template | Tells | Who | Status |
 |---|---|---|---|
 | `driver_order_new` | A new order for today or tomorrow, with its items | Drivers | Approved |
@@ -22,9 +24,19 @@ Templates sit on the Messaging account, not the WhatsApp account (checked throug
 | `delivery_moved` | The order's delivery day moved | Customers | Approved |
 | `cancel_answered` | The order was canceled, as asked | Customers | Approved |
 | `cancel_answered_kept` | The order could not be canceled; it still arrives | Customers | Approved |
+| `driver_order_new_v2` | A new order for today or tomorrow, with its items, in the bold-first-line pattern; replaces `driver_order_new` once approved | Drivers | Submitted |
+| `driver_order_changed_v2` | What changed on the truck, and the order now, in the bold-first-line pattern; replaces `driver_order_changed` once approved | Drivers | Submitted |
+| `driver_order_canceled_v2` | An order canceled: leave it off the truck, in the bold-first-line pattern; replaces `driver_order_canceled` once approved | Drivers | Submitted |
+| `driver_delivery_moved_v2` | An order's day moved, in the bold-first-line pattern; replaces `driver_delivery_moved` once approved | Drivers | Submitted |
+| `driver_delivery_late_v2` | An order not marked delivered by day's end, in the bold-first-line pattern; replaces `driver_delivery_late` once approved | Drivers | Submitted |
+| `order_canceled_by_office_v2` | The business canceled the customer's order, in the bold-first-line pattern; replaces `order_canceled_by_office` once approved | Customers | Submitted |
+| `order_changed_by_office_v2` | The business changed the customer's order, in the bold-first-line pattern; replaces `order_changed_by_office` once approved | Customers | Submitted |
+| `delivery_moved_v2` | The order's delivery day moved, in the bold-first-line pattern; replaces `delivery_moved` once approved | Customers | Submitted |
+| `cancel_answered_v2` | The order was canceled, as asked, in the bold-first-line pattern; replaces `cancel_answered` once approved | Customers | Submitted |
+| `cancel_answered_kept_v2` | The order could not be canceled; it still arrives, in the bold-first-line pattern; replaces `cancel_answered_kept` once approved | Customers | Submitted |
 | `order_confirmed_no_invoice` | The business confirmed the order, no invoice yet | Customers | Submitted |
-| `order_confirmed_invoice` | The business confirmed the order; its invoice attached | Customers | Approved |
-| `order_delivered` | The order was delivered; its invoice attached | Customers | Approved |
+| `order_confirmed_invoice` | The business confirmed the order; its invoice attached | Customers | Submitted |
+| `order_delivered` | The order was delivered; its invoice attached | Customers | Submitted |
 | `order_confirmed` | An older confirmation, English only, no button: not used, the two above replace it | Customers | In Meta, not used |
 | `invoice_corrected` | The invoice was corrected | Customers | Submitted |
 | `invoice_replaced` | An invoice voided and replaced by a new one | Customers | Submitted |

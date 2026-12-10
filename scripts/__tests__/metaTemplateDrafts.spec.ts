@@ -21,7 +21,7 @@ describe('the WhatsApp template drafts', () => {
     const [body, buttons] = request.components
     expect(request).toMatchObject({ name: 'order_confirmed_no_invoice', language: 'es', category: 'UTILITY' })
     expect(body).toMatchObject({ type: 'BODY', example: { body_text: [['viernes 12 de diciembre', 'Cocina Central', '1057', 'Sunrise Foods']] } })
-    expect((body as { text: string }).text).toBe('*Pedido para el {{1}} - {{2}}*\nConfirmado: pedido {{3}} de {{4}}.')
+    expect((body as { text: string }).text).toBe('*Pedido para el {{1}} - {{2}}*\nConfirmado: pedido {{3}} de {{4}}.\n\nToque Ver el pedido abajo para abrirlo en la app.')
     expect(buttons).toEqual({
       type: 'BUTTONS',
       buttons: [{ type: 'URL', text: 'Ver el pedido', url: 'https://portal.example.com/{{1}}', example: ['https://portal.example.com/order/history?order=1057'] }],

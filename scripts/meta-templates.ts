@@ -11,6 +11,11 @@
  *       sends the chosen drafts (names, batch1, batch2 or all), English and Spanish, with buttons to
  *       that address; without --yes it only says what it would send. One already in that account,
  *       in that language, is skipped, so it is safe to run again. Sending needs the owner's approval.
+ *   node --experimental-transform-types scripts/meta-templates.ts edit <names> --business lamo --host portal.lamodistributor.com [--yes]
+ *       replaces the wording of templates already in that account with the drafts' (Meta reviews
+ *       each again). Only approved, rejected or paused ones can be edited; one in review is left and
+ *       said so. Meta allows one edit of an approved template a day, ten in 30 days. Never edit one
+ *       the app sends while the blanks change: give the new wording a new name instead.
  *
  * Reads from the macOS Keychain, never from a file or the command line:
  *   meta-waba-<business>    the business's WhatsApp account ID
@@ -28,6 +33,8 @@ import { linkBaseOf, pick, problemsOf, readDrafts, requestOf, type DraftLanguage
 const GRAPH = 'https://graph.facebook.com/v25.0'
 const DRAFTS = new URL('../docs/votel/whatsapp-template-drafts.md', import.meta.url)
 const LANGUAGES: DraftLanguage[] = ['en', 'es']
+/** The states in which Meta lets a template's wording be replaced. */
+const EDITABLE = new Set(['APPROVED', 'REJECTED', 'PAUSED'])
 
 interface MetaTemplate {
   id: string
@@ -70,7 +77,7 @@ async function graph<T>(token: string, path: string, body?: unknown): Promise<T>
 
 async function metaTemplates(token: string, waba: string): Promise<MetaTemplate[]> {
   const all: MetaTemplate[] = []
-  let next: string | undefined = `${waba}/message_templates?fields=name,language,status,category,rejected_reason&limit=100`
+  let next: string | undefined = `${waba}/message_templates?fields=id,name,language,status,category,rejected_reason&limit=100`
   while (next) {
     const page: { data: MetaTemplate[]; paging?: { next?: string } } = await graph(token, next)
     all.push(...page.data)
@@ -110,7 +117,7 @@ async function main(): Promise<void> {
   }
 
   if (command === 'submit') {
-    if (words.length === 0) throw new Error('Say which: names, batch1, batch2 or all.')
+    if (words.length === 0) throw new Error('Say which: names, batch1, batch2, approved or all.')
     if (!host) throw new Error("Say the business's app address: --host portal.example.com.")
     const linkBase = linkBaseOf(host)
     if (problems.length) throw new Error(`Not ready:\n  ${problems.join('\n  ')}`)
@@ -130,7 +137,30 @@ async function main(): Promise<void> {
     return
   }
 
-  throw new Error(`Unknown command ${command}: check, status or submit.`)
+  if (command === 'edit') {
+    if (words.length === 0) throw new Error('Say which: names, batch1, batch2, approved or all.')
+    if (!host) throw new Error("Say the business's app address: --host portal.example.com.")
+    const linkBase = linkBaseOf(host)
+    if (problems.length) throw new Error(`Not ready:\n  ${problems.join('\n  ')}`)
+    const byKey = new Map(held.map((t) => [`${t.name}/${t.language}`, t]))
+    let edited = 0
+    for (const draft of pick(drafts.templates, words)) {
+      for (const language of LANGUAGES) {
+        const there = byKey.get(`${draft.name}/${language}`)
+        if (!there) { console.log(`skip  ${draft.name} ${language}: not in ${business}'s account; submit it instead`); continue }
+        if (!EDITABLE.has(there.status)) { console.log(`wait  ${draft.name} ${language}: ${there.status}; Meta edits it only once decided`); continue }
+        if (!yes) { console.log(`would edit  ${draft.name} ${language} (${there.status})`); continue }
+        const { components } = requestOf(draft, language, linkBase)
+        await graph(token, there.id, { components })
+        edited++
+        console.log(`edited  ${draft.name} ${language}: back in Meta's review`)
+      }
+    }
+    console.log(yes ? `\n${edited} edited. Run status later for Meta's decisions.` : '\nNothing edited: add --yes to edit.')
+    return
+  }
+
+  throw new Error(`Unknown command ${command}: check, status, submit or edit.`)
 }
 
 main().catch((error: unknown) => {

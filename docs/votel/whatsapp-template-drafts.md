@@ -63,7 +63,8 @@ competes with it:
 2. **Then the news in a few words, its status word first:** Confirmed, Delivered, Canceled by…,
    New day, On hold, Past due. The order number follows; it is for looking it up, not for reading.
 3. **Then the one thing to do,** only when there is one (Leave it off the truck, Check it and send
-   it), and the button. No "Tap the button below" line: the button says it.
+   it), and last a short line naming the button ("Tap See the order below…"). Meta needs it: without
+   it, it refused these as "too many variables for its length" (2026-12-10).
 
 WhatsApp shows text between asterisks in bold. Day and location stay two blanks, so the bold line
 is in the message, not Meta's header (one blank, 60 characters at most).
@@ -88,59 +89,59 @@ Samples are made up. A blank never holds a line break.
 
 **Batch 1** (18 templates, 1 to 18): what customers hear by default, and the reminders and favorites people turn on themselves.
 **Batch 2** (12 templates, 19 to 30): off until the business turns them on (colleagues' orders, payments and credits, late deliveries, overdue invoices).
-**Approved** (10 templates, 31 to 40): already approved for LAMO before this pattern; edited in Meta to it.
+**Approved** (10 templates, 31 to 40): new names for the ten approved before this pattern, which the app sends today.
 
 ## Orders and invoices
 
 **1. `order_confirmed_no_invoice`** (the business confirmed the order, no invoice yet)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order `1057`, 4 business `Sunrise Foods`. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nConfirmed: order {{3}} from {{4}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nConfirmado: pedido {{3}} de {{4}}.
+- EN: *Order for {{1}} - {{2}}*\nConfirmed: order {{3}} from {{4}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nConfirmado: pedido {{3}} de {{4}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **2. `order_confirmed_invoice`** (confirmed, its invoice issued; approved for LAMO before, to edit)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order, 4 business, 5 invoice `1203`. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nConfirmed: order {{3}} from {{4}}. Invoice {{5}} attached.
-- ES: *Pedido para el {{1}} - {{2}}*\nConfirmado: pedido {{3}} de {{4}}. Factura {{5}} adjunta.
+- EN: *Order for {{1}} - {{2}}*\nConfirmed: order {{3}} from {{4}}. Invoice {{5}} attached.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nConfirmado: pedido {{3}} de {{4}}. Factura {{5}} adjunta.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **3. `order_delivered`** (delivered, its invoice attached; approved for LAMO before, to edit)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order, 4 invoice. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nDelivered: order {{3}}. Invoice {{4}} attached.
-- ES: *Pedido para el {{1}} - {{2}}*\nEntregado: pedido {{3}}. Factura {{4}} adjunta.
+- EN: *Order for {{1}} - {{2}}*\nDelivered: order {{3}}. Invoice {{4}} attached.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nEntregado: pedido {{3}}. Factura {{4}} adjunta.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **4. `invoice_corrected`** (the invoice was corrected)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 order, 5 invoice. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nInvoice corrected by {{3}}: order {{4}} now has invoice {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nFactura corregida por {{3}}: el pedido {{4}} ahora tiene la factura {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nInvoice corrected by {{3}}: order {{4}} now has invoice {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nFactura corregida por {{3}}: el pedido {{4}} ahora tiene la factura {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **5. `invoice_replaced`** (an invoice voided and a new one issued in its place)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 order, 5 new invoice `1203`, 6 old invoice `1202`. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nInvoice replaced by {{3}}: order {{4}} now has invoice {{5}}, in place of {{6}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nFactura reemplazada por {{3}}: el pedido {{4}} ahora tiene la factura {{5}}, en lugar de la {{6}}.
+- EN: *Order for {{1}} - {{2}}*\nInvoice replaced by {{3}}: order {{4}} now has invoice {{5}}, in place of {{6}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nFactura reemplazada por {{3}}: el pedido {{4}} ahora tiene la factura {{5}}, en lugar de la {{6}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **6. `invoice_revised`** (the invoice revised under the same number)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 invoice, 5 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nInvoice revised by {{3}}: invoice {{4}} for order {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nFactura revisada por {{3}}: factura {{4}} del pedido {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nInvoice revised by {{3}}: invoice {{4}} for order {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nFactura revisada por {{3}}: factura {{4}} del pedido {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **7. `invoice_voided`** (an invoice voided, not replaced yet)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 invoice, 5 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nInvoice voided by {{3}}: invoice {{4}} for order {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nFactura anulada por {{3}}: factura {{4}} del pedido {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nInvoice voided by {{3}}: invoice {{4}} for order {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nFactura anulada por {{3}}: factura {{4}} del pedido {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 ## Signatures (to the person an invoice was signed in the name of)
 
 **8. `signed_for_you`** (signed in their name on someone else's device)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 whose device `Luis Pérez`, 4 invoice, 5 order, 6 business. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nSigned in your name on {{3}}'s device: invoice {{4}} for order {{5}}. Not you? Tell {{6}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nFirmado a su nombre en el equipo de {{3}}: factura {{4}} del pedido {{5}}. ¿No fue usted? Avise a {{6}}.
+- EN: *Order for {{1}} - {{2}}*\nSigned in your name on {{3}}'s device: invoice {{4}} for order {{5}}. Not you? Tell {{6}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nFirmado a su nombre en el equipo de {{3}}: factura {{4}} del pedido {{5}}. ¿No fue usted? Avise a {{6}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 The email's version with the signed invoice attached goes on WhatsApp as this one: a template with a
 document is not yet proven through Votel (`whatsapp.md`, 2026-12-08).
@@ -148,14 +149,14 @@ document is not yet proven through Votel (`whatsapp.md`, 2026-12-08).
 **9. `signed_by_you`** (they signed it themselves)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 invoice, 4 order, 5 business. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nYou signed invoice {{3}} for order {{4}}. Not you? Tell {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nUsted firmó la factura {{3}} del pedido {{4}}. ¿No fue usted? Avise a {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nYou signed invoice {{3}} for order {{4}}. Not you? Tell {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nUsted firmó la factura {{3}} del pedido {{4}}. ¿No fue usted? Avise a {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **10. `signed_by_other`** (told to the location's other people)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 signer `Ana Ruiz`, 4 whose device, 5 invoice, 6 order, 7 business. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nSigned by {{3}} on {{4}}'s device: invoice {{5}} for order {{6}}. Something wrong? Tell {{7}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nFirmado por {{3}} en el equipo de {{4}}: factura {{5}} del pedido {{6}}. ¿Algo no está bien? Avise a {{7}}.
+- EN: *Order for {{1}} - {{2}}*\nSigned by {{3}} on {{4}}'s device: invoice {{5}} for order {{6}}. Something wrong? Tell {{7}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nFirmado por {{3}} en el equipo de {{4}}: factura {{5}} del pedido {{6}}. ¿Algo no está bien? Avise a {{7}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 ## Reminders and favorites (only to people who turned them on)
 
@@ -164,8 +165,8 @@ Not about one order yet, so the bold line names the reminder or the favorite and
 **11. `order_reminder`** (their reminder to order)
 Blanks: 1 location. Button: Order now / Pedir ahora.
 
-- EN: *Reminder - {{1}}*\nNo order yet today. This is the reminder you turned on.
-- ES: *Recordatorio - {{1}}*\nAún no hay pedido hoy. Este es el recordatorio que usted activó.
+- EN: *Reminder - {{1}}*\nNo order yet today. This is the reminder you turned on.\n\nTap Order now below to open the app.
+- ES: *Recordatorio - {{1}}*\nAún no hay pedido hoy. Este es el recordatorio que usted activó.\n\nToque Pedir ahora abajo para abrir la app.
 
 Risk: Meta may call a reminder to order Marketing, as it nudges a purchase. Worded as the reminder
 the person asked for, which is what makes it Utility; if Meta moves it anyway, it is your call
@@ -174,44 +175,44 @@ whether to keep it at the Marketing price.
 **12. `favorite_ready`** (a favorite ready to check and send)
 Blanks: 1 favorite `Weekday produce`, 2 location. Button: Check and send / Revisar y enviar.
 
-- EN: *Favorite {{1}} - {{2}}*\nReady: check it and send it.
-- ES: *Favorito {{1}} - {{2}}*\nListo: revíselo y envíelo.
+- EN: *Favorite {{1}} - {{2}}*\nReady: check it and send it.\n\nTap Check and send below to open it in the app.
+- ES: *Favorito {{1}} - {{2}}*\nListo: revíselo y envíelo.\n\nToque Revisar y enviar abajo para abrirlo en la app.
 
 **13. `favorite_auto_on`** (a favorite now sends on its own)
 Blanks: 1 favorite `Weekday produce`, 2 location, 3 time `7:00 AM`, 4 who set it `Ana Ruiz`. Button: Open / Abrir.
 
-- EN: *Favorite {{1}} - {{2}}*\nNow sends on its own on its days at {{3}}, as {{4}} set it. If you already have an order that day, we ask you first.
-- ES: *Favorito {{1}} - {{2}}*\nAhora se envía solo en sus días a las {{3}}, como lo programó {{4}}. Si ya tiene un pedido ese día, le preguntamos antes.
+- EN: *Favorite {{1}} - {{2}}*\nNow sends on its own on its days at {{3}}, as {{4}} set it. If you already have an order that day, we ask you first.\n\nTap Open below to see it or stop it.
+- ES: *Favorito {{1}} - {{2}}*\nAhora se envía solo en sus días a las {{3}}, como lo programó {{4}}. Si ya tiene un pedido ese día, le preguntamos antes.\n\nToque Abrir abajo para verlo o detenerlo.
 
 **14. `favorite_heads_up`** (before a favorite sends)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 favorite, 4 time. Button: Open / Abrir.
 
-- EN: *Order for {{1}} - {{2}}*\nYour favorite {{3}} sends on its own at {{4}}. Open it to see it or stop it.
-- ES: *Pedido para el {{1}} - {{2}}*\nSu favorito {{3}} se envía solo a las {{4}}. Ábralo para verlo o detenerlo.
+- EN: *Order for {{1}} - {{2}}*\nYour favorite {{3}} sends on its own at {{4}}.\n\nTap Open below to see it or stop it.
+- ES: *Pedido para el {{1}} - {{2}}*\nSu favorito {{3}} se envía solo a las {{4}}.\n\nToque Abrir abajo para verlo o detenerlo.
 
 **15. `favorite_held`** (held: the location already has an order that day)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 favorite, 4 order. Button: Answer / Responder.
 
-- EN: *Order for {{1}} - {{2}}*\nOn hold: your favorite {{3}} was not sent, as order {{4}} is already in. Send it too? We wait until ordering closes.
-- ES: *Pedido para el {{1}} - {{2}}*\nEn espera: su favorito {{3}} no se envió, porque ya está el pedido {{4}}. ¿Lo envía también? Esperamos hasta el cierre de pedidos.
+- EN: *Order for {{1}} - {{2}}*\nOn hold: your favorite {{3}} was not sent, as order {{4}} is already in. Send it too? We wait until ordering closes.\n\nTap Answer below to choose.
+- ES: *Pedido para el {{1}} - {{2}}*\nEn espera: su favorito {{3}} no se envió, porque ya está el pedido {{4}}. ¿Lo envía también? Esperamos hasta el cierre de pedidos.\n\nToque Responder abajo para elegir.
 
 **16. `favorite_held_changed`** (held: some of its products are no longer sold)
 Blanks: 1 favorite `Weekday produce`, 2 location. Button: Answer / Responder.
 
-- EN: *Favorite {{1}} - {{2}}*\nOn hold: some products are no longer sold. Check it and send it, or not. We wait until ordering closes.
-- ES: *Favorito {{1}} - {{2}}*\nEn espera: algunos productos ya no se venden. Revíselo y envíelo, o no. Esperamos hasta el cierre de pedidos.
+- EN: *Favorite {{1}} - {{2}}*\nOn hold: some products are no longer sold. Check it and send it, or not. We wait until ordering closes.\n\nTap Answer below to choose.
+- ES: *Favorito {{1}} - {{2}}*\nEn espera: algunos productos ya no se venden. Revíselo y envíelo, o no. Esperamos hasta el cierre de pedidos.\n\nToque Responder abajo para elegir.
 
 **17. `favorite_held_person`** (held: the person who set it can no longer order there)
 Blanks: 1 favorite `Weekday produce`, 2 location, 3 who set it. Button: Answer / Responder.
 
-- EN: *Favorite {{1}} - {{2}}*\nOn hold: {{3}}, who set it to send on its own, can no longer order there. Send it yourself? We wait until ordering closes.
-- ES: *Favorito {{1}} - {{2}}*\nEn espera: {{3}}, quien lo programó, ya no puede pedir allí. ¿Lo envía usted? Esperamos hasta el cierre de pedidos.
+- EN: *Favorite {{1}} - {{2}}*\nOn hold: {{3}}, who set it to send on its own, can no longer order there. Send it yourself? We wait until ordering closes.\n\nTap Answer below to choose.
+- ES: *Favorito {{1}} - {{2}}*\nEn espera: {{3}}, quien lo programó, ya no puede pedir allí. ¿Lo envía usted? Esperamos hasta el cierre de pedidos.\n\nToque Responder abajo para elegir.
 
 **18. `favorite_not_sent`** (a favorite not sent; one template for all four reasons)
 Blanks: 1 favorite `Weekday produce`, 2 location, 3 the reason, a sentence the app fills in the reader's language. Button: Open / Abrir.
 
-- EN: *Favorite {{1}} - {{2}}*\nNot sent. {{3}} Open it below.
-- ES: *Favorito {{1}} - {{2}}*\nNo se envió. {{3}} Ábralo abajo.
+- EN: *Favorite {{1}} - {{2}}*\nNot sent. {{3}}\n\nTap Open below to see it.
+- ES: *Favorito {{1}} - {{2}}*\nNo se envió. {{3}}\n\nToque Abrir abajo para verlo.
 
 Reasons the app puts in blank 3: "Ordering for Friday, Dec 12 had already closed." / "Ordering closed
 with no answer." / "Sunrise Foods has no delivery day open to order for." / "It was for Friday,
@@ -222,141 +223,142 @@ Dec 12." (and the same in Spanish).
 **19. `colleague_ordered`** (a colleague sent an order)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nNew: order {{3}}, sent by someone at your location.
-- ES: *Pedido para el {{1}} - {{2}}*\nNuevo: pedido {{3}}, enviado por alguien de su local.
+- EN: *Order for {{1}} - {{2}}*\nNew: order {{3}}, sent by someone at your location.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nNuevo: pedido {{3}}, enviado por alguien de su local.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **20. `colleague_changed`** (a colleague changed an order)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nChanged: order {{3}}, by someone at your location.
-- ES: *Pedido para el {{1}} - {{2}}*\nCambiado: pedido {{3}}, por alguien de su local.
+- EN: *Order for {{1}} - {{2}}*\nChanged: order {{3}}, by someone at your location.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCambiado: pedido {{3}}, por alguien de su local.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **21. `colleague_cancel_asked`** (a colleague asked to cancel an order)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nCancel asked: someone at your location asked to cancel order {{3}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nCancelación pedida: alguien de su local pidió cancelar el pedido {{3}}.
+- EN: *Order for {{1}} - {{2}}*\nCancel asked: someone at your location asked to cancel order {{3}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCancelación pedida: alguien de su local pidió cancelar el pedido {{3}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **22. `colleague_cancel_withdrawn`** (a colleague withdrew a cancel request)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nCancel withdrawn: order {{3}} goes out.
-- ES: *Pedido para el {{1}} - {{2}}*\nCancelación retirada: el pedido {{3}} sale.
+- EN: *Order for {{1}} - {{2}}*\nCancel withdrawn: order {{3}} goes out.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCancelación retirada: el pedido {{3}} sale.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 ## Invoices and payments (batch 2)
 
 **23. `invoice_taken_back`** (the business took back an invoice)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nInvoice taken back by {{3}}: order {{4}} can change again.
-- ES: *Pedido para el {{1}} - {{2}}*\nFactura retirada por {{3}}: el pedido {{4}} puede cambiar otra vez.
+- EN: *Order for {{1}} - {{2}}*\nInvoice taken back by {{3}}: order {{4}} can change again.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nFactura retirada por {{3}}: el pedido {{4}} puede cambiar otra vez.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **24. `payment_received`** (a payment applied to an invoice)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 invoice, 5 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nPayment applied by {{3}}: invoice {{4}} for order {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nPago aplicado por {{3}}: factura {{4}} del pedido {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nPayment applied by {{3}}: invoice {{4}} for order {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nPago aplicado por {{3}}: factura {{4}} del pedido {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **25. `payment_taken_off`** (a payment taken off an invoice)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 invoice, 5 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nPayment taken off by {{3}}: invoice {{4}} for order {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nPago quitado por {{3}}: factura {{4}} del pedido {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nPayment taken off by {{3}}: invoice {{4}} for order {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nPago quitado por {{3}}: factura {{4}} del pedido {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **26. `credit_issued`** (a credit memo issued)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 invoice, 5 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nCredit issued by {{3}}: on invoice {{4}} for order {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nNota de crédito de {{3}}: en la factura {{4}} del pedido {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nCredit issued by {{3}}: on invoice {{4}} for order {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nNota de crédito de {{3}}: en la factura {{4}} del pedido {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **27. `credit_voided`** (a credit memo voided)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 invoice, 5 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nCredit voided by {{3}}: on invoice {{4}} for order {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nNota de crédito anulada por {{3}}: en la factura {{4}} del pedido {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nCredit voided by {{3}}: on invoice {{4}} for order {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nNota de crédito anulada por {{3}}: en la factura {{4}} del pedido {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 ## What the clock tells (batch 2)
 
 **28. `delivery_late`** (not delivered by the end of its day)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nNot delivered yet: order {{3}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nAún no entregado: pedido {{3}}.
+- EN: *Order for {{1}} - {{2}}*\nNot delivered yet: order {{3}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nAún no entregado: pedido {{3}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
 **29. `payment_overdue`** (to the client's billing contacts)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 invoice, 4 business, 5 order. Button: See the invoice / Ver la factura.
 
-- EN: *Order for {{1}} - {{2}}*\nPast due: invoice {{3}} from {{4}}, order {{5}}. Already paid? Please disregard this.
-- ES: *Pedido para el {{1}} - {{2}}*\nVencida: factura {{3}} de {{4}}, pedido {{5}}. ¿Ya la pagó? Ignore este mensaje.
+- EN: *Order for {{1}} - {{2}}*\nPast due: invoice {{3}} from {{4}}, order {{5}}. Already paid? Please disregard this.\n\nTap See the invoice below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nVencida: factura {{3}} de {{4}}, pedido {{5}}. ¿Ya la pagó? Ignore este mensaje.\n\nToque Ver la factura abajo para abrirla en la app.
 
 **30. `payment_still_overdue`** (each week after)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 invoice, 4 business, 5 order. Button: See the invoice / Ver la factura.
 
-- EN: *Order for {{1}} - {{2}}*\nStill past due: invoice {{3}} from {{4}}, order {{5}}. Already paid? Please disregard this.
-- ES: *Pedido para el {{1}} - {{2}}*\nSigue vencida: factura {{3}} de {{4}}, pedido {{5}}. ¿Ya la pagó? Ignore este mensaje.
+- EN: *Order for {{1}} - {{2}}*\nStill past due: invoice {{3}} from {{4}}, order {{5}}. Already paid? Please disregard this.\n\nTap See the invoice below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nSigue vencida: factura {{3}} de {{4}}, pedido {{5}}. ¿Ya la pagó? Ignore este mensaje.\n\nToque Ver la factura abajo para abrirla en la app.
 
-## Approved before these drafts: to edit in Meta to the new pattern
+## Replacing the ten approved before these drafts
 
-These ten are approved for LAMO and the app sends them today (`core/whatsapp.ts`). Each is edited in
-Meta to the wording below (Meta allows one edit a day per template, 10 in 30 days, and reviews it
-again), and `core/whatsapp.ts` changes once Meta approves.
+The app sends the ten approved before these drafts today (`core/whatsapp.ts`), and the new wording
+moves their blanks, so an edit in place would scramble live messages between Meta's approval and the
+app's change. The new wording goes in under new names (`_v2`); the app moves to each once Meta
+approves it, and the old one is then unused (deleted later, its row kept in the register).
 
-**31. `driver_order_new`** (drivers: a new order for today or tomorrow, with its items)
+**31. `driver_order_new_v2`** (drivers: a new order for today or tomorrow, with its items)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order, 4 items `6 Case Roma tomatoes · 2 Sack Yellow onions`. Button: See the load / Ver la carga.
 
-- EN: *Order for {{1}} - {{2}}*\nNew: order {{3}}.\n\nItems: {{4}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nNuevo: pedido {{3}}.\n\nProductos: {{4}}.
+- EN: *Order for {{1}} - {{2}}*\nNew: order {{3}}.\n\nItems: {{4}}.\n\nTap See the load below to see it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nNuevo: pedido {{3}}.\n\nProductos: {{4}}.\n\nToque Ver la carga abajo para verla en la app.
 
-**32. `driver_order_changed`** (drivers: what changed on the truck, and the order now)
+**32. `driver_order_changed_v2`** (drivers: what changed on the truck, and the order now)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order, 4 changes `Roma tomatoes: 6 → 8 · − Cilantro`, 5 items. Button: See the load / Ver la carga.
 
-- EN: *Order for {{1}} - {{2}}*\nChanged: order {{3}}.\n\nWhat changed: {{4}}\n\nNow: {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nCambiado: pedido {{3}}.\n\nCambios: {{4}}\n\nAhora: {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nChanged: order {{3}}.\n\nWhat changed: {{4}}\n\nNow: {{5}}.\n\nTap See the load below to see it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCambiado: pedido {{3}}.\n\nCambios: {{4}}\n\nAhora: {{5}}.\n\nToque Ver la carga abajo para verla en la app.
 
-**33. `driver_order_canceled`** (drivers: an order canceled)
+**33. `driver_order_canceled_v2`** (drivers: an order canceled)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the load / Ver la carga.
 
-- EN: *Order for {{1}} - {{2}}*\nCanceled: order {{3}}. Leave it off the truck.
-- ES: *Pedido para el {{1}} - {{2}}*\nCancelado: pedido {{3}}. No lo cargue.
+- EN: *Order for {{1}} - {{2}}*\nCanceled: order {{3}}. Leave it off the truck.\n\nTap See the load below to see it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCancelado: pedido {{3}}. No lo cargue.\n\nToque Ver la carga abajo para verla en la app.
 
-**34. `driver_delivery_moved`** (drivers: an order's day moved; the bold line shows the new day)
+**34. `driver_delivery_moved_v2`** (drivers: an order's day moved; the bold line shows the new day)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order, 4 previous day `Thursday, Dec 11`. Button: See the load / Ver la carga.
 
-- EN: *Order for {{1}} - {{2}}*\nNew day: order {{3}} was for {{4}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nNuevo día: el pedido {{3}} era para el {{4}}.
+- EN: *Order for {{1}} - {{2}}*\nNew day: order {{3}} was for {{4}}.\n\nTap See the load below to see it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nNuevo día: el pedido {{3}} era para el {{4}}.\n\nToque Ver la carga abajo para verla en la app.
 
-**35. `driver_delivery_late`** (drivers: not marked delivered by day's end)
+**35. `driver_delivery_late_v2`** (drivers: not marked delivered by day's end)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the load / Ver la carga.
 
-- EN: *Order for {{1}} - {{2}}*\nNot marked delivered: order {{3}}. Mark it in the app.
-- ES: *Pedido para el {{1}} - {{2}}*\nSin marcar como entregado: pedido {{3}}. Márquelo en la app.
+- EN: *Order for {{1}} - {{2}}*\nNot marked delivered: order {{3}}. Mark it in the app.\n\nTap See the load below to see it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nSin marcar como entregado: pedido {{3}}. Márquelo en la app.\n\nToque Ver la carga abajo para verla en la app.
 
-**36. `order_canceled_by_office`** (the business canceled the customer's order)
+**36. `order_canceled_by_office_v2`** (the business canceled the customer's order)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nCanceled by {{3}}: order {{4}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nCancelado por {{3}}: pedido {{4}}.
+- EN: *Order for {{1}} - {{2}}*\nCanceled by {{3}}: order {{4}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCancelado por {{3}}: pedido {{4}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
-**37. `order_changed_by_office`** (the business changed the customer's order)
+**37. `order_changed_by_office_v2`** (the business changed the customer's order)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nChanged by {{3}}: order {{4}}. Open it to see what changed.
-- ES: *Pedido para el {{1}} - {{2}}*\nCambiado por {{3}}: pedido {{4}}. Ábralo para ver los cambios.
+- EN: *Order for {{1}} - {{2}}*\nChanged by {{3}}: order {{4}}. Open it to see what changed.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCambiado por {{3}}: pedido {{4}}. Ábralo para ver los cambios.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
-**38. `delivery_moved`** (the order's day moved; the bold line shows the new day)
+**38. `delivery_moved_v2`** (the order's day moved; the bold line shows the new day)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 business, 4 order, 5 previous day. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nNew day: {{3}} moved order {{4}} from {{5}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nNuevo día: {{3}} pasó el pedido {{4}} del {{5}}.
+- EN: *Order for {{1}} - {{2}}*\nNew day: {{3}} moved order {{4}} from {{5}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nNuevo día: {{3}} pasó el pedido {{4}} del {{5}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
-**39. `cancel_answered`** (canceled, as the customer asked)
+**39. `cancel_answered_v2`** (canceled, as the customer asked)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nCanceled, as you asked: order {{3}}.
-- ES: *Pedido para el {{1}} - {{2}}*\nCancelado, como pidió: pedido {{3}}.
+- EN: *Order for {{1}} - {{2}}*\nCanceled, as you asked: order {{3}}.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nCancelado, como pidió: pedido {{3}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
 
-**40. `cancel_answered_kept`** (could not be canceled; it still arrives)
+**40. `cancel_answered_kept_v2`** (could not be canceled; it still arrives)
 Blanks: 1 day `Friday, Dec 12`, 2 location `Cocina Central`, 3 order. Button: See the order / Ver el pedido.
 
-- EN: *Order for {{1}} - {{2}}*\nNot canceled: order {{3}} still arrives.
-- ES: *Pedido para el {{1}} - {{2}}*\nNo se canceló: el pedido {{3}} sigue llegando.
+- EN: *Order for {{1}} - {{2}}*\nNot canceled: order {{3}} still arrives.\n\nTap See the order below to open it in the app.
+- ES: *Pedido para el {{1}} - {{2}}*\nNo se canceló: el pedido {{3}} sigue llegando.\n\nToque Ver el pedido abajo para abrirlo en la app.

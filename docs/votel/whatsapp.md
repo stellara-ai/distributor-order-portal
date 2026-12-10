@@ -341,6 +341,18 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
   later `"$(pbpaste)"` saved the command itself, still on the clipboard. Fix: copy the token, type
   the command, check it starts `EAA` (about 200 characters).
 
+**2026-12-10: batch 1 and the bold-first-line pattern through Meta's API**
+
+- Batch 1 (16 templates, both languages) was submitted and all 32 entries approved within about
+  half an hour, as Utility.
+- Meta refused a template "too many variables for its length" (code 100) when the "Tap … below"
+  line was dropped and four or five blanks sat in two short lines. With the line back, the densest
+  (five blanks) was accepted. Keep that line.
+- Editing works through `POST /{template id}` with all the parts (`scripts/meta-templates.ts
+  edit`); the template goes back into review. Only approved, rejected or paused ones can be edited.
+- A template the app sends is never edited in place when its blanks move: the new wording goes in
+  under a new name (`_v2`) and the app switches once Meta approves it.
+
 ## Clean procedure
 
 *(Written once the first business is through; until then see the lessons above.)*
