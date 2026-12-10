@@ -25,12 +25,27 @@ const code = ref('')
 const field = useTemplateRef<HTMLInputElement>('field')
 // The way pressed, so only that button shows it is working.
 const pressed = ref<CodeWay>('text')
+/** What is missing from the field, said under it in the page's language (never the browser's bubble). */
+const missing = ref<'noEmail' | 'badEmail' | 'noCode'>()
 function ask(by: CodeWay) {
+  const typed = address.value.trim()
+  missing.value = typed === '' ? 'noEmail' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(typed) ? undefined : 'badEmail'
+  if (missing.value) return field.value?.focus()
   pressed.value = by
   emit('email', address.value, by)
 }
+// Typing again takes the message away.
+watch([address, code, () => props.step], () => (missing.value = undefined))
+function enter() {
+  missing.value = code.value.trim() === '' ? 'noCode' : undefined
+  if (missing.value) return field.value?.focus()
+  emit('code', code.value)
+}
 
 const message = computed(() => {
+  if (missing.value === 'noEmail') return t('signIn.noEmail')
+  if (missing.value === 'badEmail') return t('common.badEmail')
+  if (missing.value === 'noCode') return t('signIn.noCode')
   if (props.problem === 'wrongCode') return t('signIn.wrongCode')
   if (props.problem === 'tooMany') return t('signIn.tooMany')
   if (props.problem === 'notSent') return t('signIn.notSent')
@@ -63,7 +78,7 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
 
 <template>
   <!-- Enter sends by text, the first choice; email is the second button. -->
-  <form v-if="step === 'email'" @submit.prevent="ask('text')">
+  <form v-if="step === 'email'" novalidate @submit.prevent="ask('text')">
     <label for="sign-in-email" class="quiet-label">{{ t('signIn.email') }}</label>
     <input
       id="sign-in-email"
@@ -71,6 +86,8 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
       v-model="address"
       type="email"
       required
+      :aria-invalid="missing === 'noEmail' || missing === 'badEmail' || undefined"
+      aria-describedby="sign-in-message"
       autocomplete="email"
       autocapitalize="none"
       autocorrect="off"
@@ -82,7 +99,7 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
     <AsyncButton :class="secondary" :busy="working && pressed === 'email'" :disabled="working" :label="t('signIn.send')" :busy-label="t('signIn.sending')" @click="ask('email')" />
   </form>
 
-  <form v-else @submit.prevent="emit('code', code)">
+  <form v-else novalidate @submit.prevent="enter">
     <p class="text-muted [overflow-wrap:anywhere]">{{ sentBy === 'text' ? t('signIn.sentByText', { email: sentTo }) : t('signIn.sentTo', { email: sentTo }) }}</p>
     <label for="sign-in-code" class="quiet-label mt-4 block">{{ t('signIn.code') }}</label>
     <input
@@ -92,6 +109,8 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
       type="text"
       required
       inputmode="numeric"
+      :aria-invalid="missing === 'noCode' || undefined"
+      aria-describedby="sign-in-message"
       autocomplete="one-time-code"
       maxlength="12"
       enterkeyhint="done"
@@ -106,5 +125,5 @@ const quiet = 'pressable min-h-11 rounded-lg px-2 text-secondary-text active:bg-
     <button v-if="sentBy === 'text'" type="button" class="-ml-2" :class="quiet" :disabled="!canResend" @click="emit('emailInstead')">{{ t('signIn.emailInstead') }}</button>
   </form>
 
-  <p v-if="message" role="alert" class="mt-4 font-semibold text-problem">{{ message }}</p>
+  <p v-if="message" id="sign-in-message" role="alert" class="mt-4 font-semibold text-problem">{{ message }}</p>
 </template>

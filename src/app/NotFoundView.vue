@@ -1,7 +1,13 @@
 <script setup lang="ts">
+import { onBeforeUnmount, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { onUnknownPage } from '@/shared/appUpdate'
+
 const { t } = useI18n()
+// A link to a page newer than this copy of the app lands here: a newer version, if there is one, takes over.
+onMounted(() => (onUnknownPage.value = true))
+onBeforeUnmount(() => (onUnknownPage.value = false))
 </script>
 
 <template>

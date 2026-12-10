@@ -141,8 +141,10 @@ const installable = VitePWA({
     ],
     // Every screen is the one page; Bunny's own error page is not one of them.
     navigateFallback: '/index.html',
-    // Public pages outside the app (the Terms and Privacy pages) open as themselves.
-    navigateFallbackDenylist: [/^\/bunnycdn_errors\//, /^\/legal\//],
+    // Public pages outside the app (the Terms and Privacy pages) open as themselves. The page a
+    // sign-in link opens always comes from the site, never this saved copy: a copy saved before that
+    // page existed would answer "Page not found".
+    navigateFallbackDenylist: [/^\/bunnycdn_errors\//, /^\/legal\//, /^\/in$/],
     cleanupOutdatedCaches: true,
     // App alerts: showing one, the count on the icon, and opening its page (public/push-sw.js).
     importScripts: ['push-sw.js'],

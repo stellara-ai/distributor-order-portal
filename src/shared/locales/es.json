@@ -9,7 +9,9 @@
     "couldNotRefresh": "No se pudo actualizar. Se muestra lo guardado.",
     "saved": "Guardado",
     "saving": "Guardando…",
-    "notAllowed": "No tiene permiso para esto. Pídalo a su oficina."
+    "notAllowed": "No tiene permiso para esto. Pídalo a su oficina.",
+    "fillIn": "Complete este campo.",
+    "badEmail": "Ese correo está incompleto."
   },
   "barWords": {
     "back": "Atrás",
@@ -1027,7 +1029,9 @@
       "used": "Este enlace venció o ya se usó.",
       "failed": "No se pudo entrar. Intente de nuevo.",
       "newCode": "Pedir otro código"
-    }
+    },
+    "noEmail": "Escriba su correo.",
+    "noCode": "Escriba el código."
   },
   "invoice": {
     "open": "Factura {number}",

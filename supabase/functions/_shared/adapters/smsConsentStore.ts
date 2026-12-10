@@ -54,5 +54,9 @@ export function createMyConsentStore({ asServer, userId }: { asServer: SupabaseC
     async record(me, answer) {
       await recordOne(asServer, me.businessId, answer, 'app', me.membershipId)
     },
+    async setPhone(membershipId, phone) {
+      const { error } = await asServer.from('memberships').update({ phone }).eq('id', membershipId).eq('user_id', userId)
+      if (error) throw new Error(`Saving the phone failed: ${error.code}`)
+    },
   }
 }

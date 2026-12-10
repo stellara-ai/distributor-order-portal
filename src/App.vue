@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { demo } from './app/router'
 import InstallBanner from './shared/InstallBanner.vue'
 import { provideInvoiceOpener } from './shared/invoiceOpener'
+import { useFormMessages } from './shared/formMessages'
 import { useKeepFocusedVisible } from './shared/keepFocusedVisible'
 import NoticeHost from './shared/NoticeHost.vue'
 import RouteStage from './shared/RouteStage.vue'
@@ -22,6 +23,9 @@ if (!demo) provideInvoiceOpener()
 
 // On a touch screen, the field being typed into stays above the keyboard, on every screen.
 useKeepFocusedVisible()
+
+// A form's "fill in this field" bubble speaks the page's language, not the phone's.
+useFormMessages({ fillIn: () => t('common.fillIn'), badEmail: () => t('common.badEmail') })
 
 // The page title and language follow the chosen language.
 watchEffect(() => {

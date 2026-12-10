@@ -58,6 +58,7 @@ function myStore(phone: string | undefined, kept: { phone: string; kind: SmsCons
     record: vi.fn<MyConsentStore['record']>(async (_me, answer) => {
       kept = [{ phone: answer.phone, kind: answer.kind, granted: answer.granted }, ...kept.filter((row) => !(row.phone === answer.phone && row.kind === answer.kind))]
     }),
+    setPhone: vi.fn<MyConsentStore['setPhone']>(async () => undefined),
   }
   return store
 }
@@ -74,6 +75,18 @@ describe('a signed-in person’s own text messages', () => {
     expect(store.record).toHaveBeenLastCalledWith({ membershipId: 'm1', businessId: 'b1', businessName: 'Mercado Fresco', phone: '7865550142' }, expect.objectContaining({ kind: 'orders', granted: true, wording: expect.stringContaining('Mercado Fresco') }))
     expect(await setMySmsConsent(store, { phone: '7865550142', kind: 'orders', granted: false, language: 'en' })).toMatchObject({ orders: false })
     expect(store.record).toHaveBeenCalledTimes(2)
+  })
+
+  it('makes the number they give the phone on their account, so their sign-in codes go there too', async () => {
+    const none = myStore(undefined)
+    await setMySmsConsent(none, { phone: '(786) 555-0142', kind: 'orders', granted: true, language: 'en' })
+    expect(none.setPhone).toHaveBeenCalledWith('m1', '+17865550142')
+    const other = myStore('+13055550100')
+    await setMySmsConsent(other, { phone: '7865550142', kind: 'orders', granted: false, language: 'en' })
+    expect(other.setPhone).toHaveBeenCalledWith('m1', '+17865550142')
+    const same = myStore('786-555-0142')
+    await setMySmsConsent(same, { phone: '7865550142', kind: 'orders', granted: true, language: 'en' })
+    expect(same.setPhone).not.toHaveBeenCalled()
   })
 
   it('keeps nothing when asked for what already holds', async () => {

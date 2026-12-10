@@ -9,7 +9,9 @@
     "couldNotRefresh": "Couldn’t refresh. Showing what was saved.",
     "saved": "Saved",
     "saving": "Saving…",
-    "notAllowed": "You don't have permission for this. Ask your office to give it to you."
+    "notAllowed": "You don't have permission for this. Ask your office to give it to you.",
+    "fillIn": "Fill in this field.",
+    "badEmail": "That email is not complete."
   },
   "barWords": {
     "back": "Back",
@@ -1027,7 +1029,9 @@
       "used": "This link has expired or was already used.",
       "failed": "Could not sign in. Try again.",
       "newCode": "Get a new code"
-    }
+    },
+    "noEmail": "Type your email.",
+    "noCode": "Type the code."
   },
   "invoice": {
     "open": "Invoice {number}",

@@ -36,6 +36,8 @@ export interface MyConsentStore {
   latest(membershipId: string): Promise<{ phone: string; kind: SmsConsentKind; granted: boolean }[]>
   /** Keeps one answer for the caller's own membership. */
   record(me: { membershipId: string; businessId: string }, answer: ConsentAnswer): Promise<void>
+  /** Puts the phone on the caller's own membership: where their texts, sign-in codes included, go. */
+  setPhone(membershipId: string, phone: string): Promise<void>
 }
 
 const HOST = /^[a-z0-9.-]{3,253}(:\d{2,5})?$/
@@ -82,12 +84,17 @@ export async function mySmsConsent(store: MyConsentStore): Promise<MySmsConsent>
 
 const setInput = z.object({ phone, kind: z.enum(smsConsentKinds), granted: z.boolean(), language })
 
-/** Agrees or withdraws for one kind, for the caller's own number. Gives how they stand after. */
+/**
+ * Agrees or withdraws for one kind, for the caller's own number, which becomes the phone on their
+ * account. Gives how they stand after.
+ */
 export async function setMySmsConsent(store: MyConsentStore, raw: unknown): Promise<MySmsConsent> {
   const said = parsed(setInput, raw)
   const me = await store.me()
   if (!me) throw new RefusedError('not_allowed')
   const now = await mySmsConsent(store)
+  // The number they give is theirs: their sign-in codes go there too (owner, 2026-12-09).
+  if ((me.phone ? usPhone(me.phone) : undefined) !== said.phone) await store.setPhone(me.membershipId, said.phone)
   const holds = now.phone === said.phone && now[said.kind]
   if (holds !== said.granted) {
     await store.record(me, { phone: said.phone, kind: said.kind, granted: said.granted, wording: consentWording(said.kind, said.language, me.businessName), language: said.language })

@@ -1,4 +1,4 @@
-import { onScopeDispose, type Ref, watch } from 'vue'
+import { onScopeDispose, ref, type Ref, watch } from 'vue'
 
 import { checkRelease, outOfDate } from './appRelease'
 
@@ -6,6 +6,13 @@ import { checkRelease, outOfDate } from './appRelease'
 export const CHECK_EVERY_MS = 60 * 60 * 1000
 /** Away this long, coming back counts as starting again: nothing begun before is still in hand. */
 export const AWAY_MS = 30 * 60 * 1000
+
+/**
+ * Whether the screen is "Page not found". A link to a page newer than this copy lands there (a phone
+ * keeps the version it saved), and nothing on it can be lost, so a newer version takes over even
+ * after a tap: the link then opens the page it was for.
+ */
+export const onUnknownPage = ref(false)
 
 /**
  * Whether someone is at work: they tapped, typed or pressed a key since the app started, or since they
@@ -42,7 +49,7 @@ export function useAppUpdate(sw: {
   }
   /** While nobody is at work: the waiting version, else (out of date with none waiting yet) the page again. */
   function takeOver() {
-    if (!idle()) return
+    if (!idle() && !onUnknownPage.value) return
     if (sw.needRefresh.value) sw.apply()
     else if (outOfDate.value) window.location.reload()
   }
@@ -73,6 +80,11 @@ export function useAppUpdate(sw: {
   })
 
   watch(sw.needRefresh, (ready) => ready && takeOver())
+  watch(onUnknownPage, (lost) => {
+    if (!lost) return
+    check()
+    takeOver()
+  })
   watch(outOfDate, (old) => {
     if (!old) return
     void sw.check()
