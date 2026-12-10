@@ -44,6 +44,18 @@ describe('the sign-in email', () => {
     expect(body.subject).not.toContain('123456')
   })
 
+  it('offers a button that signs in with a tap when there is a link, and none otherwise', async () => {
+    const send = answer(200)
+    await sender().sendSignInCode('ana@example.com', '123456', 'https://portal.example.com/in#abc')
+    const content = String((JSON.parse(String(send.mock.calls[0]?.[1]?.body)) as Record<string, unknown>).content)
+    expect(content).toContain('href="https://portal.example.com/in#abc"')
+    expect(content).toContain('Sign in · Entrar')
+    await sender().sendSignInCode('ana@example.com', '123456', 'javascript:alert(1)')
+    expect(String(send.mock.calls[1]?.[1]?.body)).not.toContain('javascript')
+    await sender().sendSignInCode('ana@example.com', '123456')
+    expect(String(send.mock.calls[2]?.[1]?.body)).not.toContain('href')
+  })
+
   it('puts nothing but letters and digits of the code into the page', async () => {
     const send = answer(200)
     await sender().sendSignInCode('ana@example.com', '<b>12</b>')

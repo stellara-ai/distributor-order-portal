@@ -11,6 +11,7 @@ import { usePreferencesStore } from '@/shared/preferences'
 import { useBusinessFrontQuery } from '../../data/queries'
 import { safeRedirect } from '../../model'
 import { useSessionStore } from '../../state/session'
+import SignInBrand from '../components/SignInBrand.vue'
 import SignInForm from '../components/SignInForm.vue'
 import { useSignIn } from './useSignIn'
 
@@ -43,16 +44,7 @@ const languages: { value: AppLocale; label: string }[] = [
 
 <template>
   <main class="mx-auto flex min-h-dvh max-w-md flex-col justify-center px-4 pt-[calc(1.5rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]">
-    <div class="mb-6 flex min-h-12 items-center justify-center">
-      <template v-if="front.data.value">
-        <img v-if="wordmark" :src="wordmark" :alt="front.data.value.name" class="h-12 w-auto max-w-64 object-contain" />
-        <p v-else class="text-center text-2xl leading-tight font-bold text-brand-text [overflow-wrap:anywhere]">{{ front.data.value.name }}</p>
-      </template>
-      <template v-else-if="front.data.value === null">
-        <img src="/brand-default/logo-light.png" :alt="t('signIn.brand')" class="h-10 w-auto dark:hidden" width="1200" height="324" />
-        <img src="/brand-default/logo-dark.png" :alt="t('signIn.brand')" class="hidden h-10 w-auto dark:block" width="1200" height="324" />
-      </template>
-    </div>
+    <SignInBrand :name="front.data.value === undefined ? undefined : (front.data.value?.name ?? null)" :wordmark="wordmark" />
     <div class="ui-card rounded-lg p-6 max-sm:p-5">
       <h1 class="mb-5 text-2xl leading-tight font-strong">{{ t('signIn.title') }}</h1>
       <SignInForm

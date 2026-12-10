@@ -9,7 +9,8 @@ import { chain, EmailSendError, type EmailRoute, emailRoutes, messagingWay, type
 export { EmailSendError, type EmailRoute, type VotelConfig } from './emailRoutes.ts'
 
 export interface EmailSender {
-  sendSignInCode(to: string, code: string): Promise<void>
+  /** The code, and a button that signs in with a tap when there is a link (`core/signInLink.ts`). */
+  sendSignInCode(to: string, code: string, link?: string): Promise<void>
   /** An email that is only the document, as a printer takes it. The link must open without signing in. */
   sendDocument(to: string, document: { subject: string; fileName: string; url: string }): Promise<void>
   /** A notification: its title as the subject, its text, and a button to the order when there is a link. */
@@ -39,9 +40,11 @@ const signInWords = {
     'It works once and expires in one hour. If you did not ask for it, ignore this email.',
     'Sirve una vez y vence en una hora. Si no lo pidió, ignore este correo.',
   ],
+  tap: ['Or sign in with one tap.', 'O entre con un toque.'],
+  button: 'Sign in · Entrar',
 }
 
-function signInEmail(code: string): { subject: string; content: string } {
+function signInEmail(code: string, link?: string): { subject: string; content: string } {
   const digits = code.replace(/[^0-9A-Za-z]/g, '')
   const paragraphs = (lines: string[], style: string) => lines.map((line) => `<p style="${style}">${line}</p>`).join('')
   return {
@@ -50,6 +53,12 @@ function signInEmail(code: string): { subject: string; content: string } {
       '<div style="font-family:Arial,Helvetica,sans-serif;color:#1d1d1f;background-color:#ffffff;max-width:480px;margin:0 auto;padding:24px;">',
       paragraphs(signInWords.intro, 'font-size:16px;margin:0 0 4px;'),
       `<p style="font-size:34px;font-weight:bold;letter-spacing:6px;text-align:center;margin:24px 0;">${digits}</p>`,
+      ...(link && /^https:\/\//.test(link)
+        ? [
+            paragraphs(signInWords.tap, 'font-size:16px;margin:0 0 4px;'),
+            `<p style="text-align:center;margin:16px 0 24px;"><a href="${escape(link)}" style="display:inline-block;background-color:#1d1d1f;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px;">${signInWords.button}</a></p>`,
+          ]
+        : []),
       paragraphs(signInWords.expires, 'font-size:14px;color:#6e6e73;margin:0 0 4px;'),
       '</div>',
     ].join(''),
@@ -79,7 +88,7 @@ type Send = (to: string, message: Outgoing, timeout: number) => Promise<void>
 
 function senderOver(send: Send): EmailSender {
   return {
-    sendSignInCode: (to, code) => send(to, { ...signInEmail(code), kind: 'otp' }, SEND_TIMEOUT_MS),
+    sendSignInCode: (to, code, link) => send(to, { ...signInEmail(code, link), kind: 'otp' }, SEND_TIMEOUT_MS),
     sendDocument: (to, { subject, fileName, url }) =>
       // A printer may print the body as a page of its own, so there is nothing in it.
       send(to, { subject, content: '<p>&nbsp;</p>', kind: 'transactional', attachment: { url, fileName } }, DOCUMENT_TIMEOUT_MS),

@@ -1021,7 +1021,13 @@
     "offline": "No connection. Try again.",
     "brand": "Stellara",
     "terms": "Terms",
-    "privacy": "Privacy"
+    "privacy": "Privacy",
+    "link": {
+      "tap": "Tap to sign in on this device.",
+      "used": "This link has expired or was already used.",
+      "failed": "Could not sign in. Try again.",
+      "newCode": "Get a new code"
+    }
   },
   "invoice": {
     "open": "Invoice {number}",

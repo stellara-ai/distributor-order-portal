@@ -16,17 +16,20 @@ export function smsText({ business, title, link, language }: { business: string;
   return [`${plain(business)}: ${plain(title)}`, ...(link ? [link] : []), stopWords[language]].join('\n')
 }
 
-const codeWords: Record<Language, (code: string) => string> = {
-  en: (code) => `Your sign-in code is ${code}. It expires in 1 hour. Don't share it with anyone.`,
-  es: (code) => `Su código para entrar es ${code}. Vence en 1 hora. No lo comparta con nadie.`,
+const codeWords: Record<Language, (code: string, business: string) => string> = {
+  en: (code, business) => `Use verification code ${code} for ${business}`,
+  es: (code, business) => `Use el código de verificación ${code} para ${business}`,
 }
 
+const tapWords: Record<Language, string> = { en: 'Or tap to sign in:', es: 'O toque para entrar:' }
+
 /**
- * A sign-in code as a text: the business's name, the code, when it ends (an hour, as the email
- * says) and not to share it. No STOP line: the person asked for this one text. The last line binds
- * the code to the app's address, so iPhones and Android's Chrome offer it on the keyboard there and
- * nowhere else (origin-bound one-time codes).
+ * A sign-in code as a text, as short as the owner asked (2026-12-09): the code and the business's
+ * name, as every text names it. No STOP line: the person asked for this one text. The link, when there
+ * is one, signs in with a tap instead (`signInLink.ts`). The last line binds the code to the app's
+ * address, so iPhones and Android's Chrome offer it on the keyboard there and nowhere else
+ * (origin-bound one-time codes).
  */
-export function smsCodeText({ business, code, host, language }: { business: string; code: string; host?: string; language: Language }): string {
-  return [`${plain(business)}: ${codeWords[language](code)}`, ...(host ? ['', `@${host} #${code}`] : [])].join('\n')
+export function smsCodeText({ business, code, host, link, language }: { business: string; code: string; host?: string; link?: string; language: Language }): string {
+  return [codeWords[language](code, plain(business)), ...(link ? [`${tapWords[language]} ${link}`] : []), ...(host ? ['', `@${host} #${code}`] : [])].join('\n')
 }

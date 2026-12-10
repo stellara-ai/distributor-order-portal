@@ -71,6 +71,14 @@ export function createSupabaseSession(): SessionSource {
       if (!user) throw new SignInError('wrongCode')
       return user
     },
+    async signInWithLink(tokenHash) {
+      // Supabase's own page would sign in on opening; this one asks for a tap first (`@core/signInLink`).
+      const { data, error } = await api().auth.verifyOtp({ token_hash: tokenHash, type: 'email' })
+      if (error) throw signInError(error, 'wrongCode')
+      const user = userOf(data.user)
+      if (!user) throw new SignInError('wrongCode')
+      return user
+    },
     async signOut() {
       // This device only. Its copy of the session goes even when the server cannot be told.
       const { error } = await api().auth.signOut({ scope: 'local' })

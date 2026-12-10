@@ -106,3 +106,22 @@ describe('signing in through Supabase', () => {
     expect(is).toHaveBeenCalledWith('removed_at', null)
   })
 })
+
+describe('signing in with a link', () => {
+  beforeEach(() => vi.resetAllMocks())
+
+  it('uses the link’s token once, as an email code', async () => {
+    auth.verifyOtp.mockResolvedValue({ data: { user: { id: 'ana', email: 'ana@example.com' } }, error: null })
+    expect(await createSupabaseSession().signInWithLink('f'.repeat(56))).toEqual({ id: 'ana', email: 'ana@example.com' })
+    expect(auth.verifyOtp).toHaveBeenCalledWith({ token_hash: 'f'.repeat(56), type: 'email' })
+  })
+
+  it.each([
+    [{ code: 'otp_expired', status: 403 }, 'wrongCode'],
+    [{ status: 429 }, 'tooMany'],
+    [{ status: 0 }, 'offline'],
+  ])('says why a link did not sign in (%o)', async (error, problem) => {
+    auth.verifyOtp.mockResolvedValue({ data: { user: null }, error })
+    expect(await problemOf(createSupabaseSession().signInWithLink('f'.repeat(56)))).toBe(problem)
+  })
+})

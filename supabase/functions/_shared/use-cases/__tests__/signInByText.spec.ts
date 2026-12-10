@@ -61,15 +61,25 @@ function delivery(over: Partial<CodeDelivery> = {}): CodeDelivery & { texts: str
   }
 }
 
-const request = { userId: 'u1', email: 'Ana@Example.com', code: '123456' }
+const hash = 'f'.repeat(56)
+const request = { userId: 'u1', email: 'Ana@Example.com', code: '123456', tokenHash: hash }
 
 describe('delivering a sign-in code', () => {
   it('texts it, in the person’s language, when they chose text and have a phone', async () => {
     const deps = delivery()
     expect(await deliverSignInCode(deps, request)).toBe('text')
-    expect(deps.texts).toEqual(["LAMO Distributor: Your sign-in code is 123456. It expires in 1 hour. Don't share it with anyone.\n\n@portal.example.com #123456"])
+    expect(deps.texts).toEqual([`Use verification code 123456 for LAMO Distributor\nOr tap to sign in: https://portal.example.com/in#${hash}\n\n@portal.example.com #123456`])
     expect(deps.emailed).toEqual([])
     expect(deps.takeChoice).toHaveBeenCalledWith('ana@example.com')
+  })
+
+  it('texts the code alone when there is no token for a link, or no address for the business', async () => {
+    const noToken = delivery()
+    await deliverSignInCode(noToken, { userId: 'u1', email: 'ana@example.com', code: '123456' })
+    expect(noToken.texts[0]).not.toContain('tap')
+    const noHost = delivery({ person: vi.fn(async () => ({ phone: '+15555550123', language: 'en' as const, business: 'LAMO' })) })
+    await deliverSignInCode(noHost, request)
+    expect(noHost.texts).toEqual(['Use verification code 123456 for LAMO'])
   })
 
   it('emails it when they chose email (no choice kept)', async () => {

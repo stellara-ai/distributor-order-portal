@@ -14,6 +14,7 @@ import * as z from 'zod'
 
 import type { Language } from '../core/notifications.ts'
 import { RefusedError } from '../core/orderInput.ts'
+import { signInLink } from '../core/signInLink.ts'
 import { smsCodeText } from '../core/sms.ts'
 import { parsed } from './chefOrders.ts'
 
@@ -57,13 +58,17 @@ export interface CodeDelivery {
   sendEmail(): Promise<void>
 }
 
-/** Texts the code when the person chose text and it can go; else emails it. Says which. */
-export async function deliverSignInCode(deps: CodeDelivery, { userId, email, code }: { userId: string; email: string; code: string }): Promise<'text' | 'email'> {
+/**
+ * Texts the code, with the link that signs in with a tap, when the person chose text and it can go;
+ * else emails it. Says which.
+ */
+export async function deliverSignInCode(deps: CodeDelivery, { userId, email, code, tokenHash }: { userId: string; email: string; code: string; tokenHash?: string }): Promise<'text' | 'email'> {
   try {
     const businessId = await deps.takeChoice(email.trim().toLowerCase())
     const person = businessId ? await deps.person(businessId, userId) : undefined
     if (businessId && person?.phone) {
-      const text = smsCodeText({ business: person.business, code, ...(person.host ? { host: person.host } : {}), language: person.language })
+      const link = person.host && tokenHash ? signInLink(person.host, tokenHash) : undefined
+      const text = smsCodeText({ business: person.business, code, ...(person.host ? { host: person.host } : {}), ...(link ? { link } : {}), language: person.language })
       if (await deps.sendText(businessId, person.phone, text)) return 'text'
     }
   } catch (error) {

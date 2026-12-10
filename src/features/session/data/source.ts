@@ -15,6 +15,8 @@ export interface SessionSource {
    */
   requestCode(email: string, by: CodeWay): Promise<void>
   verifyCode(email: string, code: string): Promise<SignedInUser>
+  /** Signs in with the token of a link sent with a code (`@core/signInLink`). It works once. */
+  signInWithLink(tokenHash: string): Promise<SignedInUser>
   signOut(): Promise<void>
   listMemberships(): Promise<Membership[]>
 }
