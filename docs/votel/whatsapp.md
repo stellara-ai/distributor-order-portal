@@ -296,8 +296,30 @@ Telegram and others. The help article is out of date on this point. Nothing was 
 
 No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
+**2026-12-10: Stellara's own Meta app, for templates in every business's account**
+
+- Rule (owner): one source of truth for what every business shares, pushed to each business's
+  account; Stellara owns the product's app, each business owns its portfolio and number
+  (`docs/architecture.md`, "Product level or business level").
+- LAMO's portfolio showed **Business verification complete** in Meta's app-creation screen.
+- Created on developers.facebook.com: app **Stellara Wholesale Distributor** (ID 2193732497891414),
+  in Stellara AI LLC's portfolio (ID 1577017544462864), one use case only, "Connect with customers
+  through WhatsApp"; Meta added Facebook Login for Business with it by itself. Integration type
+  **Become a Partner** (Tech Provider); Step 2, production setup, is "not required for partners" and
+  was skipped (Stellara sends nothing; each business's messages go through Votel).
+- A free test number came with it: +1 555 636-4436, phone number ID 1517619408101560, Messaging
+  account ID 1021339153767246. Meta now calls the account templates live on the **Messaging
+  account**, apart from the WhatsApp account; access to one does not give the other.
+- Stellara AI LLC's business verification submitted the same day: "We couldn't find your
+  business", so documents (New York Articles of Organization, under Meta's "Certificate/Articles of
+  Incorporation") and a code by email. No DBA given: none is filed, and an unfiled one is refused.
+- Next: Meta's verdict (days), then App Review for advanced access to
+  `whatsapp_business_management` and `whatsapp_business_messaging` (app icon, privacy policy,
+  category, a video of a template being created on the test account, a written use for each).
+  Until then LAMO gets a stopgap key from its own portfolio.
+
 ## Clean procedure
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-02 (verified; receiving and replying both work)
+Last checked: 2026-12-10 (Stellara's Meta app created; Stellara AI LLC's verification submitted)

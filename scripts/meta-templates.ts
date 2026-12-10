@@ -25,7 +25,7 @@ import { readFileSync } from 'node:fs'
 
 import { linkBaseOf, pick, problemsOf, readDrafts, requestOf, type DraftLanguage } from './metaTemplateDrafts.ts'
 
-const GRAPH = 'https://graph.facebook.com/v23.0'
+const GRAPH = 'https://graph.facebook.com/v25.0'
 const DRAFTS = new URL('../docs/votel/whatsapp-template-drafts.md', import.meta.url)
 const LANGUAGES: DraftLanguage[] = ['en', 'es']
 

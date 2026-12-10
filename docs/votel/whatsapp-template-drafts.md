@@ -10,7 +10,7 @@ These drafts are the product's one set, for every business: the business's name 
 address is given when they are sent. `scripts/meta-templates.ts` reads this file and creates each
 business's copies in its own WhatsApp account (Meta keeps templates per account), so the wording
 approved here is the wording Meta gets (Meta's template API, `POST /{WABA id}/message_templates`,
-Graph v23.0; docs read 2026-12-10).
+Graph v25.0, the version Meta's dashboard showed on 2026-12-10).
 
 - `check`: reads every draft and checks it against Meta's rules below. Nothing is sent. A test runs
   the same check, so a draft that breaks a rule fails the build.
