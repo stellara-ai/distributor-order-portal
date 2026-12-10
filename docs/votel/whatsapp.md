@@ -319,8 +319,30 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
   category, a video of a template being created on the test account, a written use for each).
   Until then LAMO gets a stopgap key from its own portfolio.
 
+**2026-12-10: LAMO's stopgap key, and where templates live**
+
+- App **LAMO Templates (temporary)** in LAMO Distributor Corp's portfolio, WhatsApp use case only
+  (Customize never opened, so no test number). System user **Stellara Templates** (Admin), given
+  Full control of the app, LAMO's WhatsApp account and its Messaging account "LAMO Distributor Corp
+  - Zernio". After assigning, the system user's page showed no assets until reloaded.
+- Token: expiry Never, `whatsapp_business_management` only. Meta's form ticked four by default
+  (`manage_app_solution`, `whatsapp_business_manage_events`, `whatsapp_business_management`,
+  `whatsapp_business_messaging`); three were unticked, so the key cannot send. Without
+  `business_management` it cannot list the portfolio's accounts (error 200), which the script does
+  not need.
+- **Templates live on the Messaging account.** `GET /{id}/message_templates` on the WhatsApp
+  account's ID (1477705694490969) answered "This API is not supported for this WhatsApp Business
+  Account" (code 100, subcode 2388339); on the Messaging account's ID (1158088183437678) it listed
+  them. Verified through Graph v25.0.
+- LAMO's account already held 25 approved entries: the 10 the register listed, plus
+  `order_confirmed_invoice` and `order_delivered` (both languages, with the invoice attached) and an
+  older English-only `order_confirmed`. The drafts and the register were brought in line.
+- Saving the token: the Keychain's prompt (`-w` alone) lost the paste in VS Code's terminal, and a
+  later `"$(pbpaste)"` saved the command itself, still on the clipboard. Fix: copy the token, type
+  the command, check it starts `EAA` (about 200 characters).
+
 ## Clean procedure
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-10 (Stellara's Meta app created; Stellara AI LLC's business verification approved)
+Last checked: 2026-12-10 (Stellara's Meta app created and verified; LAMO's stopgap key works; templates live on the Messaging account)

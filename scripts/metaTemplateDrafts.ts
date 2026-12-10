@@ -128,14 +128,14 @@ export function requestOf(draft: TemplateDraft, language: DraftLanguage, linkBas
   }
 }
 
-/** Which drafts a word picks: a name, "batch1" (1–17), "batch2" (18 on) or "all". */
+/** Which drafts a word picks: a name, "batch1" (1–18), "batch2" (19 on) or "all". */
 export function pick(templates: TemplateDraft[], words: string[]): TemplateDraft[] {
   const chosen = new Set<TemplateDraft>()
   for (const word of words) {
     const matches =
       word === 'all' ? templates
-      : word === 'batch1' ? templates.filter((t) => t.number <= 17)
-      : word === 'batch2' ? templates.filter((t) => t.number >= 18)
+      : word === 'batch1' ? templates.filter((t) => t.number <= 18)
+      : word === 'batch2' ? templates.filter((t) => t.number >= 19)
       : templates.filter((t) => t.name === word)
     if (matches.length === 0) throw new Error(`No draft is called ${word}.`)
     for (const t of matches) chosen.add(t)

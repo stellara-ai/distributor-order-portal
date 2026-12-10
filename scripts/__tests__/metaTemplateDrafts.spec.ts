@@ -6,8 +6,8 @@ import { linkBaseOf, pick, problemsOf, readDrafts, requestOf } from '../metaTemp
 const drafts = readDrafts(readFileSync(new URL('../../docs/votel/whatsapp-template-drafts.md', import.meta.url), 'utf8'))
 
 describe('the WhatsApp template drafts', () => {
-  it('reads all 29, numbered in order, and names no business', () => {
-    expect(drafts.templates.map((t) => t.number)).toEqual(Array.from({ length: 29 }, (_, i) => i + 1))
+  it('reads all 30, numbered in order, and names no business', () => {
+    expect(drafts.templates.map((t) => t.number)).toEqual(Array.from({ length: 30 }, (_, i) => i + 1))
     expect(JSON.stringify(drafts)).not.toMatch(/lamo/i)
   })
 
@@ -16,11 +16,11 @@ describe('the WhatsApp template drafts', () => {
   })
 
   it('builds the request Meta takes: real line breaks, one sample per blank, the button blank at the end', () => {
-    const confirmed = drafts.templates.find((t) => t.name === 'order_confirmed')!
+    const confirmed = drafts.templates.find((t) => t.name === 'order_confirmed_no_invoice')!
     const request = requestOf(confirmed, 'es', linkBaseOf('portal.example.com'))
     const [body, buttons] = request.components
-    expect(request).toMatchObject({ name: 'order_confirmed', language: 'es', category: 'UTILITY' })
-    expect(body).toMatchObject({ type: 'BODY', example: { body_text: [['1057', 'viernes 12 de diciembre', 'Sunrise Foods']] } })
+    expect(request).toMatchObject({ name: 'order_confirmed_no_invoice', language: 'es', category: 'UTILITY' })
+    expect(body).toMatchObject({ type: 'BODY', example: { body_text: [['1057', 'Sunrise Foods', 'viernes 12 de diciembre']] } })
     expect((body as { text: string }).text).toContain('\n\nToque Ver el pedido')
     expect(buttons).toEqual({
       type: 'BUTTONS',
@@ -30,7 +30,7 @@ describe('the WhatsApp template drafts', () => {
 
   it('finds two blanks side by side and a blank at the end', () => {
     const bad = { ...drafts.templates[0]!, body: { en: 'Order {{1}} {{2}} by {{3}}.', es: 'Pedido {{1}} de {{2}} por {{3}}' } }
-    expect(problemsOf(bad)).toEqual(['order_confirmed (en): two blanks side by side', 'order_confirmed (es): ends with a blank'])
+    expect(problemsOf(bad)).toEqual(['order_confirmed_no_invoice (en): two blanks side by side', 'order_confirmed_no_invoice (es): ends with a blank'])
   })
 
   it("takes only a plain address as a business's button start", () => {
@@ -39,9 +39,9 @@ describe('the WhatsApp template drafts', () => {
   })
 
   it('picks by batch or name, and refuses a name it does not know', () => {
-    expect(pick(drafts.templates, ['batch1'])).toHaveLength(17)
+    expect(pick(drafts.templates, ['batch1'])).toHaveLength(18)
     expect(pick(drafts.templates, ['batch2'])).toHaveLength(12)
-    expect(pick(drafts.templates, ['delivery_late', 'all'])).toHaveLength(29)
+    expect(pick(drafts.templates, ['delivery_late', 'all'])).toHaveLength(30)
     expect(() => pick(drafts.templates, ['order_confirm'])).toThrow('No draft is called order_confirm.')
   })
 })

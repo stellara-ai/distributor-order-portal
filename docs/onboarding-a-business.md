@@ -208,10 +208,16 @@ LAMO: box added and inquiry email live (2026-12-01); the first version tested wi
    (verified 2026-12-03, `docs/votel/whatsapp.md`).
 6. Give Stellara access to the business's WhatsApp account and its Messaging account (both), so
    Stellara's Meta app ("Stellara Wholesale Distributor", once Meta grants it advanced access) can
-   create the templates. Until then, a stopgap key made in the business's own portfolio.
+   create the templates. Until then, a stopgap key made in the business's own portfolio (steps in
+   `docs/votel/whatsapp-template-drafts.md`). Templates live on the **Messaging account**: its ID,
+   not the WhatsApp account's, goes in the Keychain as `meta-waba-<key>`.
 7. Push the templates: `scripts/meta-templates.ts submit batch1 --business <key> --host <its app
    address> --yes`, from the one set of drafts (`docs/votel/whatsapp-template-drafts.md`); then
-   `status` until Meta approves each.
+   `status` until Meta approves each. Run `status` first: a template already in the account under
+   the same name is skipped, so compare its wording with the draft.
+
+LAMO: stopgap key and Messaging account ID saved 2026-12-10; 12 templates approved, the rest waiting
+for the owner's approval of the wording.
 
 A business on the base package may use Stellara's own WhatsApp number until it has its own; its
 customers then see "Stellara" as the sender.

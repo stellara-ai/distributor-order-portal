@@ -4,9 +4,11 @@ Every WhatsApp message the app sends, one row per template. A business may start
 
 Keep it current: add a row when a template is drafted, change its status when it is submitted, approved or rejected. A test fails when the app sends a template that is not here as Approved.
 
-Status: **Draft** (written, not sent to Meta), **Submitted** (in Meta's review), **Approved**, **Rejected** (with Meta's reason). Category Utility, English and Spanish, ending in a button that opens the page in the app, unless the row says otherwise.
+Status: **Draft** (written, not sent to Meta), **Submitted** (in Meta's review), **Approved**, **Rejected** (with Meta's reason), **In Meta, not used** (made before this list; the app never sends it). Category Utility, English and Spanish, ending in a button that opens the page in the app, unless the row says otherwise.
 
-## LAMO Distributor (WhatsApp account of the portfolio "LAMO Distributor Corp")
+## LAMO Distributor (Messaging account "LAMO Distributor Corp - Zernio", ID 1158088183437678, in the portfolio "LAMO Distributor Corp")
+
+Templates sit on the Messaging account, not the WhatsApp account (checked through Meta's API, 2026-12-10).
 
 | Template | Tells | Who | Status |
 |---|---|---|---|
@@ -20,8 +22,10 @@ Status: **Draft** (written, not sent to Meta), **Submitted** (in Meta's review),
 | `delivery_moved` | The order's delivery day moved | Customers | Approved |
 | `cancel_answered` | The order was canceled, as asked | Customers | Approved |
 | `cancel_answered_kept` | The order could not be canceled; it still arrives | Customers | Approved |
-| `order_confirmed` | The business confirmed the order | Customers | Draft |
-| `order_delivered` | The order was delivered | Customers | Draft |
+| `order_confirmed_no_invoice` | The business confirmed the order, no invoice yet | Customers | Draft |
+| `order_confirmed_invoice` | The business confirmed the order; its invoice attached | Customers | Approved |
+| `order_delivered` | The order was delivered; its invoice attached | Customers | Approved |
+| `order_confirmed` | An older confirmation, English only, no button: not used, the two above replace it | Customers | In Meta, not used |
 | `invoice_corrected` | The invoice was corrected | Customers | Draft |
 | `invoice_replaced` | An invoice voided and replaced by a new one | Customers | Draft |
 | `invoice_revised` | The invoice revised under the same number | Customers | Draft |
