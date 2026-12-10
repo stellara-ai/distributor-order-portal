@@ -135,6 +135,13 @@ Read from the public API reference (`get_api_reference`) and the workflow catalo
 - **Texts out:** `POST /api/sms/send` with `X-API-Key: sk_…`: `from_phone_number_id` (the number's
   id), `to_number` (E.164), `text`, optional `media_urls`, optional `webhook_url` for delivery status;
   answers `sms_log_id`, `message_id`, `status`, `cost`, `error`.
+- **Links in API texts are shortened (verified 2026-12-09):** every link in a text sent through
+  `POST /api/messaging/send` arrives as `https://app.stellarasystems.com/c/<id>` (the agency's
+  white-label domain), which redirects through `iclickgo.com/c/<id>` to the original address with
+  `click_id` and `visitor_id` added to the query. The part after `#` survives the redirect. Votel's
+  help ("Does ... have trigger links or click tracking for SMS and email?") says every link is tracked
+  and names no way to turn it off; the send API has no field for it. So a link's token belongs after
+  `#`, never in the query, and the text shows a domain other than the business's own.
 - **Texts out through the channel (verified 2026-12-09):** `POST /api/messaging/send` with
   `sender_type: sms`, `sender_identifier` the number's SMS channel id, `message_data` `recipient`
   (E.164), `content`, `sender` (the number). Arrived from the business's number. Answers 200 with
