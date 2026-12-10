@@ -1,0 +1,122 @@
+/**
+ * Creates the WhatsApp templates in Meta from the drafts, and reads back what Meta decided.
+ *
+ *   node --experimental-transform-types scripts/meta-templates.ts check
+ *       reads the drafts and checks each against Meta's rules; nothing is sent
+ *   node --experimental-transform-types scripts/meta-templates.ts status
+ *       lists the templates Meta holds, with their state and any reason for a refusal
+ *   node --experimental-transform-types scripts/meta-templates.ts submit batch1 [--yes]
+ *       sends the chosen drafts (names, batch1, batch2 or all), English and Spanish; without --yes
+ *       it only says what it would send. One already in Meta, in that language, is skipped, so it
+ *       is safe to run again. Sending needs the owner's approval of the wording first.
+ *
+ * Reads from the macOS Keychain, never from a file or the command line:
+ *   lamo-meta-whatsapp   the system user's token (whatsapp_business_management)
+ *   lamo-meta-waba       the WhatsApp Business Account's ID
+ * Store each once: security add-generic-password -a "$USER" -s <service> -w
+ * The token is never printed or written anywhere.
+ */
+
+import { spawnSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
+
+import { pick, problemsOf, readDrafts, requestOf, type DraftLanguage } from './metaTemplateDrafts.ts'
+
+const GRAPH = 'https://graph.facebook.com/v23.0'
+const DRAFTS = new URL('../docs/votel/whatsapp-template-drafts.md', import.meta.url)
+const LANGUAGES: DraftLanguage[] = ['en', 'es']
+
+interface MetaTemplate {
+  id: string
+  name: string
+  language: string
+  status: string
+  category: string
+  rejected_reason?: string
+}
+
+function fromKeychain(service: string): string {
+  const found = spawnSync('security', ['find-generic-password', '-a', process.env.USER ?? '', '-s', service, '-w'], { encoding: 'utf8' })
+  const value = found.status === 0 ? found.stdout.trim() : ''
+  if (!value) throw new Error(`Nothing in the Keychain under ${service}. Store it: security add-generic-password -a "$USER" -s ${service} -w`)
+  return value
+}
+
+async function graph<T>(token: string, path: string, body?: unknown): Promise<T> {
+  const response = await fetch(path.startsWith('https://') ? path : `${GRAPH}/${path}`, {
+    method: body ? 'POST' : 'GET',
+    headers: { Authorization: `Bearer ${token}`, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  })
+  const json = (await response.json()) as T & { error?: { message?: string; error_user_msg?: string; code?: number } }
+  if (!response.ok || json.error) {
+    const e = json.error
+    throw new Error(`Meta refused (${response.status}${e?.code ? `, code ${e.code}` : ''}): ${e?.error_user_msg ?? e?.message ?? 'no reason given'}`)
+  }
+  return json
+}
+
+async function metaTemplates(token: string, waba: string): Promise<MetaTemplate[]> {
+  const all: MetaTemplate[] = []
+  let next: string | undefined = `${waba}/message_templates?fields=name,language,status,category,rejected_reason&limit=100`
+  while (next) {
+    const page: { data: MetaTemplate[]; paging?: { next?: string } } = await graph(token, next)
+    all.push(...page.data)
+    next = page.paging?.next
+  }
+  return all
+}
+
+async function main(): Promise<void> {
+  const [command = 'check', ...rest] = process.argv.slice(2)
+  const yes = rest.includes('--yes')
+  const words = rest.filter((w) => !w.startsWith('--'))
+  const drafts = readDrafts(readFileSync(DRAFTS, 'utf8'))
+  const problems = drafts.templates.flatMap(problemsOf)
+
+  if (command === 'check') {
+    for (const t of drafts.templates) console.log(`${String(t.number).padStart(2)}. ${t.name}  blanks: ${t.blanks.join(', ')}  button: ${t.button.en} / ${t.button.es}`)
+    if (problems.length) throw new Error(`Not ready:\n  ${problems.join('\n  ')}`)
+    console.log(`\n${drafts.templates.length} drafts, ${drafts.templates.length * LANGUAGES.length} entries, all within Meta's rules. Button address ${drafts.linkBase}{{1}}`)
+    return
+  }
+
+  const token = fromKeychain('lamo-meta-whatsapp')
+  const waba = fromKeychain('lamo-meta-waba')
+  if (!/^\d+$/.test(waba)) throw new Error('The WhatsApp Business Account ID in the Keychain is not a number.')
+  const held = await metaTemplates(token, waba)
+
+  if (command === 'status') {
+    for (const t of held.sort((a, b) => a.name.localeCompare(b.name) || a.language.localeCompare(b.language))) {
+      console.log(`${t.name.padEnd(28)} ${t.language.padEnd(6)} ${t.status.padEnd(10)} ${t.category}${t.rejected_reason && t.rejected_reason !== 'NONE' ? `  refused: ${t.rejected_reason}` : ''}`)
+    }
+    console.log(`\n${held.length} templates in Meta.`)
+    return
+  }
+
+  if (command === 'submit') {
+    if (words.length === 0) throw new Error('Say which: names, batch1, batch2 or all.')
+    if (problems.length) throw new Error(`Not ready:\n  ${problems.join('\n  ')}`)
+    const chosen = pick(drafts.templates, words)
+    const has = new Set(held.map((t) => `${t.name}/${t.language}`))
+    let sent = 0
+    for (const draft of chosen) {
+      for (const language of LANGUAGES) {
+        if (has.has(`${draft.name}/${language}`)) { console.log(`skip  ${draft.name} ${language}: already in Meta`); continue }
+        if (!yes) { console.log(`would send  ${draft.name} ${language}`); continue }
+        const made: { id: string; status: string; category: string } = await graph(token, `${waba}/message_templates`, requestOf(draft, language, drafts.linkBase))
+        sent++
+        console.log(`sent  ${draft.name} ${language}: ${made.status}, ${made.category}${made.category !== 'UTILITY' ? '  (Meta moved it out of Utility)' : ''}`)
+      }
+    }
+    console.log(yes ? `\n${sent} sent. Run status later for Meta's decisions.` : '\nNothing sent: add --yes to send.')
+    return
+  }
+
+  throw new Error(`Unknown command ${command}: check, status or submit.`)
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : String(error))
+  process.exit(1)
+})

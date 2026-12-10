@@ -4,9 +4,36 @@ Drafted 2026-12-10 for the owner's review. Nothing here is in Meta yet. Once a t
 its row in `whatsapp-templates.md` says so and its text goes into `core/whatsapp.ts`; until then the
 app sends that notice by the other ways only.
 
-## How each one is entered in Meta
+## How they reach Meta: the script
 
-In WhatsApp Manager → Message templates → Create template, once per language (English `en`, then
+`scripts/meta-templates.ts` reads this file and sends what it says, so the wording the owner
+approves here is the wording Meta gets (Meta's template API, `POST /{WABA id}/message_templates`,
+Graph v23.0; docs read 2026-12-10).
+
+- `check`: reads every draft and checks it against Meta's rules below. Nothing is sent. A test runs
+  the same check, so a draft that breaks a rule fails the build.
+- `status`: lists what Meta holds, with each template's state and the reason for any refusal.
+- `submit batch1 --yes` (or names, `batch2`, `all`): sends English and Spanish. Without `--yes` it
+  only lists what it would send. A template already in Meta in that language is skipped.
+- Samples for the reviewers are set in `scripts/metaTemplateDrafts.ts` by what each blank holds.
+- It reads the token and the account's ID from the Mac's Keychain (`lamo-meta-whatsapp`,
+  `lamo-meta-waba`); the token is never printed or saved anywhere else.
+
+The owner sets up the token once, in Meta Business Settings for LAMO's portfolio:
+1. Accounts → Apps: an app of LAMO's own (Business type). Do not add the WhatsApp product, a test
+   number or a webhook to it: the number stays as Votel connected it.
+2. Users → System users → Add: an Admin system user.
+3. On it, Assign assets: the app (Full control) and the WhatsApp account (Full control: Manage
+   WhatsApp Business accounts).
+4. Generate token: that app, expiry Never, permissions `business_management` and
+   `whatsapp_business_management` only (sending stays with Votel).
+5. Keychain: `security add-generic-password -a "$USER" -s lamo-meta-whatsapp -w` (paste the
+   token), then the same with `-s lamo-meta-waba` and the WhatsApp account's ID (WhatsApp Manager →
+   account overview, or Settings → Accounts → WhatsApp accounts).
+
+## How each one is entered in Meta by hand
+
+The other way, if the API is not used. In WhatsApp Manager → Message templates → Create template, once per language (English `en`, then
 Spanish `es`, same name):
 
 - **Category** Utility, type Default, the **name** as written below.
