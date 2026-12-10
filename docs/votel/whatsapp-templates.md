@@ -22,25 +22,25 @@ Templates sit on the Messaging account, not the WhatsApp account (checked throug
 | `delivery_moved` | The order's delivery day moved | Customers | Approved |
 | `cancel_answered` | The order was canceled, as asked | Customers | Approved |
 | `cancel_answered_kept` | The order could not be canceled; it still arrives | Customers | Approved |
-| `order_confirmed_no_invoice` | The business confirmed the order, no invoice yet | Customers | Draft |
+| `order_confirmed_no_invoice` | The business confirmed the order, no invoice yet | Customers | Submitted |
 | `order_confirmed_invoice` | The business confirmed the order; its invoice attached | Customers | Approved |
 | `order_delivered` | The order was delivered; its invoice attached | Customers | Approved |
 | `order_confirmed` | An older confirmation, English only, no button: not used, the two above replace it | Customers | In Meta, not used |
-| `invoice_corrected` | The invoice was corrected | Customers | Draft |
-| `invoice_replaced` | An invoice voided and replaced by a new one | Customers | Draft |
-| `invoice_revised` | The invoice revised under the same number | Customers | Draft |
-| `invoice_voided` | An invoice voided, not replaced yet | Customers | Draft |
-| `signed_for_you` | An invoice signed in their name on someone else's device | Customers | Draft |
-| `signed_by_you` | They signed an invoice | Customers | Draft |
-| `signed_by_other` | Someone at their location signed an invoice | Customers | Draft |
-| `order_reminder` | Their reminder to order (may be moved to Marketing) | Customers | Draft |
-| `favorite_ready` | A favorite ready to check and send | Customers | Draft |
-| `favorite_auto_on` | A favorite now sends on its own | Customers | Draft |
-| `favorite_heads_up` | A favorite about to send | Customers | Draft |
-| `favorite_held` | A favorite held: the location already has an order that day | Customers | Draft |
-| `favorite_held_changed` | A favorite held: some products no longer sold | Customers | Draft |
-| `favorite_held_person` | A favorite held: who set it can no longer order there | Customers | Draft |
-| `favorite_not_sent` | A favorite not sent, with the reason | Customers | Draft |
+| `invoice_corrected` | The invoice was corrected | Customers | Submitted |
+| `invoice_replaced` | An invoice voided and replaced by a new one | Customers | Submitted |
+| `invoice_revised` | The invoice revised under the same number | Customers | Submitted |
+| `invoice_voided` | An invoice voided, not replaced yet | Customers | Submitted |
+| `signed_for_you` | An invoice signed in their name on someone else's device | Customers | Submitted |
+| `signed_by_you` | They signed an invoice | Customers | Submitted |
+| `signed_by_other` | Someone at their location signed an invoice | Customers | Submitted |
+| `order_reminder` | Their reminder to order (may be moved to Marketing) | Customers | Submitted |
+| `favorite_ready` | A favorite ready to check and send | Customers | Submitted |
+| `favorite_auto_on` | A favorite now sends on its own | Customers | Submitted |
+| `favorite_heads_up` | A favorite about to send | Customers | Submitted |
+| `favorite_held` | A favorite held: the location already has an order that day | Customers | Submitted |
+| `favorite_held_changed` | A favorite held: some products no longer sold | Customers | Submitted |
+| `favorite_held_person` | A favorite held: who set it can no longer order there | Customers | Submitted |
+| `favorite_not_sent` | A favorite not sent, with the reason | Customers | Submitted |
 | `colleague_ordered` | A colleague sent an order | Customers | Draft |
 | `colleague_changed` | A colleague changed an order | Customers | Draft |
 | `colleague_cancel_asked` | A colleague asked to cancel an order | Customers | Draft |
