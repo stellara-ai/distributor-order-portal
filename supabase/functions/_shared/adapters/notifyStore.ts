@@ -40,7 +40,7 @@ const memberRows = z
   .transform((rows) => rows.map(({ roles, ...person }) => ({ ...person, permissions: roles.permissions, role: audienceOf(person.client_id, roles.permissions), mayDrive: mayDrive(person.client_id, roles.permissions) })))
 const whatsapp = z.object({ template: z.string(), language, params: z.array(z.string()), text: z.string() })
 const payload = z.object({ title: z.string(), body: z.string(), reference: z.string(), link: z.string().optional(), open: z.string().optional(), attachment: z.object({ delivery: z.string() }).optional(), whatsapp: whatsapp.optional() })
-const claimedRows = z.array(z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() }))
+const claimedRow = z.object({ id: z.string(), business_id: z.string(), channel, address: z.string().nullable(), membership_id: z.string().nullable(), language, payload, attempts: z.number() })
 
 /** How long the provider has to fetch an attached signed copy: a workflow may send it later. */
 const COPY_LINK_SECONDS = 24 * 60 * 60
@@ -501,8 +501,22 @@ export function createNotifyStore(asServer: SupabaseClient): NotifyStore {
     },
 
     async claim() {
-      const rows = await read('what is due', claimedRows, asServer.rpc('claim_notifications', { p_limit: 50 }))
-      return rows.map((row): Claimed => ({ id: row.id, businessId: row.business_id, channel: row.channel, address: row.address, membershipId: row.membership_id, language: row.language, payload: row.payload, attempts: row.attempts }))
+      const { data, error } = await asServer.rpc('claim_notifications', { p_limit: 50 })
+      if (error) throw new Error(`Reading what is due failed: ${error.code}`)
+      const claimed: Claimed[] = []
+      // One notice that does not fit is set aside on its own: the others still go now.
+      for (const raw of z.array(z.object({ id: z.string() }).loose()).parse(data)) {
+        const row = claimedRow.safeParse(raw)
+        if (row.success) {
+          claimed.push({ id: row.data.id, businessId: row.data.business_id, channel: row.data.channel, address: row.data.address, membershipId: row.data.membership_id, language: row.data.language, payload: row.data.payload, attempts: row.data.attempts })
+          continue
+        }
+        const fields = [...new Set(row.error.issues.map((issue) => issue.path.join('.')))].join(', ')
+        console.error(`notify: set aside notice ${raw.id}, missing or wrong: ${fields}`)
+        const { error: failed } = await asServer.from('notifications').update({ status: 'skipped', error: `Not a notice the app can send (${fields})` }).eq('id', raw.id).eq('status', 'sending')
+        if (failed) throw new Error(`Setting aside a notice failed: ${failed.code}`)
+      }
+      return claimed
     },
 
     async finish(id, outcome) {
