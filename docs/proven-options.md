@@ -81,6 +81,14 @@ Promote a row only when the evidence exists, and name the evidence. Never mark s
 | Templates from a workflow | Any Votel workflow step | Rejected | No step sends a template, 2026-12-03 |
 | Our own Meta app (Cloud API) | Server sends through Meta directly | Documented | Not needed while Votel sends templates |
 
+## Texts (SMS)
+
+| Area | Option | Status | Evidence or reason |
+|---|---|---|---|
+| Registration | The business's own number in its own Votel sub-account, under its own 10DLC brand and campaign; then, in Votel's Settings, Phone, the number switched from SMS disabled to the approved campaign | Proven | Brand and campaign approved, but the number sent nothing ("no plan") until it was assigned to the campaign by hand, 2026-12-09 |
+| Sender | Votel `POST /api/messaging/send`: `sender_type: sms`, `sender_identifier` the number's SMS channel id, `message_type: notification`, `message_data` `recipient` (E.164), `content`, `sender` (the number) | Proven | A notice sent by the app's worker arrived from the business's number, 2026-12-09. Votel answers 200 with `success`, `message_id`, `status` (`queued`), `error_message` and more; a 200 is not proof of sending, so read `status` and `error_message`. Texts sent this way do not appear on the contact's timeline in Votel, unlike texts sent from Votel's own screen |
+| First text to a new phone | Ask people to save the business's number as a contact | Proven | The first texts from a new number were blocked by the receiving phone ("service not available"); they arrived once the person saved the number as a contact, 2026-12-09 |
+
 ## Documents, AI and devices
 
 | Area | Option | Status | Evidence or reason |

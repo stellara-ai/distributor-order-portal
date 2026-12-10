@@ -135,6 +135,16 @@ Read from the public API reference (`get_api_reference`) and the workflow catalo
 - **Texts out:** `POST /api/sms/send` with `X-API-Key: sk_…`: `from_phone_number_id` (the number's
   id), `to_number` (E.164), `text`, optional `media_urls`, optional `webhook_url` for delivery status;
   answers `sms_log_id`, `message_id`, `status`, `cost`, `error`.
+- **Texts out through the channel (verified 2026-12-09):** `POST /api/messaging/send` with
+  `sender_type: sms`, `sender_identifier` the number's SMS channel id, `message_data` `recipient`
+  (E.164), `content`, `sender` (the number). Arrived from the business's number. Answers 200 with
+  `success`, `message_id`, `channel_used`, `provider_used`, `provider_message_id`, `status`
+  (`queued`), `cost`, `error_message`, `sent_at`, `metadata`, `retry_after_seconds`; read `status`
+  and `error_message`, as a 200 alone did not mean sent (the first try, before the number was on its
+  campaign, answered 200 and left no trace). These texts do not show on the contact's timeline in
+  Votel. A number with an approved campaign still sends nothing until, in Settings, Phone, it is
+  switched from SMS disabled to that campaign. A phone may block a new number's first texts
+  ("service not available") until the number is saved as a contact.
 - **Any channel out:** `POST /api/messaging/send` with `sender_type` (`sms`, `whatsapp`, `email`, …),
   `sender_identifier` (channel id), `message_data` (typed per channel), `message_type`
   (`transactional`, `notification`, `marketing`, …), optional `send_at`. `WhatsAppMessageData` is
