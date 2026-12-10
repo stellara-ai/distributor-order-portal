@@ -204,8 +204,14 @@ LAMO: box added and inquiry email live (2026-12-01); the first version tested wi
 3. Choose whether the number stays in the WhatsApp Business app too (scan a QR code from the phone),
    or is used only in Votel (it must not be active in any WhatsApp app).
 4. Complete Meta's sign-up: a Meta Business account and business verification.
-5. Business-started messages (notices, reminders) need templates Meta approves; how Votel handles
-   them is not yet verified.
+5. Business-started messages (notices, reminders) need templates Meta approves; Votel sends them
+   (verified 2026-12-03, `docs/votel/whatsapp.md`).
+6. Give Stellara access to the business's WhatsApp account and its Messaging account (both), so
+   Stellara's Meta app ("Stellara Wholesale Distributor", once Meta grants it advanced access) can
+   create the templates. Until then, a stopgap key made in the business's own portfolio.
+7. Push the templates: `scripts/meta-templates.ts submit batch1 --business <key> --host <its app
+   address> --yes`, from the one set of drafts (`docs/votel/whatsapp-template-drafts.md`); then
+   `status` until Meta approves each.
 
 A business on the base package may use Stellara's own WhatsApp number until it has its own; its
 customers then see "Stellara" as the sender.

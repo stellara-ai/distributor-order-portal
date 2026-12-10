@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-import { pick, problemsOf, readDrafts, requestOf } from '../metaTemplateDrafts.ts'
+import { linkBaseOf, pick, problemsOf, readDrafts, requestOf } from '../metaTemplateDrafts.ts'
 
 const drafts = readDrafts(readFileSync(new URL('../../docs/votel/whatsapp-template-drafts.md', import.meta.url), 'utf8'))
 
 describe('the WhatsApp template drafts', () => {
-  it('reads all 29, numbered in order, with the button address', () => {
+  it('reads all 29, numbered in order, and names no business', () => {
     expect(drafts.templates.map((t) => t.number)).toEqual(Array.from({ length: 29 }, (_, i) => i + 1))
-    expect(drafts.linkBase).toBe('https://portal.lamodistributor.com/')
+    expect(JSON.stringify(drafts)).not.toMatch(/lamo/i)
   })
 
   it("all meet Meta's rules", () => {
@@ -17,20 +17,25 @@ describe('the WhatsApp template drafts', () => {
 
   it('builds the request Meta takes: real line breaks, one sample per blank, the button blank at the end', () => {
     const confirmed = drafts.templates.find((t) => t.name === 'order_confirmed')!
-    const request = requestOf(confirmed, 'es', drafts.linkBase)
+    const request = requestOf(confirmed, 'es', linkBaseOf('portal.example.com'))
     const [body, buttons] = request.components
     expect(request).toMatchObject({ name: 'order_confirmed', language: 'es', category: 'UTILITY' })
-    expect(body).toMatchObject({ type: 'BODY', example: { body_text: [['1057', 'viernes 12 de diciembre', 'LAMO Distributor Corp']] } })
+    expect(body).toMatchObject({ type: 'BODY', example: { body_text: [['1057', 'viernes 12 de diciembre', 'Sunrise Foods']] } })
     expect((body as { text: string }).text).toContain('\n\nToque Ver el pedido')
     expect(buttons).toEqual({
       type: 'BUTTONS',
-      buttons: [{ type: 'URL', text: 'Ver el pedido', url: 'https://portal.lamodistributor.com/{{1}}', example: ['https://portal.lamodistributor.com/order/history?order=1057'] }],
+      buttons: [{ type: 'URL', text: 'Ver el pedido', url: 'https://portal.example.com/{{1}}', example: ['https://portal.example.com/order/history?order=1057'] }],
     })
   })
 
   it('finds two blanks side by side and a blank at the end', () => {
     const bad = { ...drafts.templates[0]!, body: { en: 'Order {{1}} {{2}} by {{3}}.', es: 'Pedido {{1}} de {{2}} por {{3}}' } }
     expect(problemsOf(bad)).toEqual(['order_confirmed (en): two blanks side by side', 'order_confirmed (es): ends with a blank'])
+  })
+
+  it("takes only a plain address as a business's button start", () => {
+    expect(linkBaseOf('portal.lamodistributor.com')).toBe('https://portal.lamodistributor.com/')
+    expect(() => linkBaseOf('https://portal.example.com/')).toThrow('is not an address like portal.example.com.')
   })
 
   it('picks by batch or name, and refuses a name it does not know', () => {

@@ -1,7 +1,8 @@
 /**
  * Reads the WhatsApp template drafts (docs/votel/whatsapp-template-drafts.md) into the requests
  * Meta's template API takes, and checks each against Meta's rules first. Pure: no network, no files.
- * The drafts file stays the one source: what the owner read is what is sent.
+ * The drafts file stays the one source for every business: what the owner read is what is sent,
+ * the business's name a blank and its address given when sending.
  */
 
 export type DraftLanguage = 'en' | 'es'
@@ -16,8 +17,6 @@ export interface TemplateDraft {
 }
 
 export interface Drafts {
-  /** The button's address up to its blank, e.g. https://portal.lamodistributor.com/ */
-  linkBase: string
   templates: TemplateDraft[]
 }
 
@@ -26,7 +25,7 @@ const SAMPLES: Record<string, Record<DraftLanguage, string>> = {
   order: { en: '1057', es: '1057' },
   day: { en: 'Friday, Dec 12', es: 'viernes 12 de diciembre' },
   'delivery day': { en: 'Friday, Dec 12', es: 'viernes 12 de diciembre' },
-  business: { en: 'LAMO Distributor Corp', es: 'LAMO Distributor Corp' },
+  business: { en: 'Sunrise Foods', es: 'Sunrise Foods' },
   invoice: { en: '1203', es: '1203' },
   'old invoice': { en: '1202', es: '1202' },
   'new invoice': { en: '1203', es: '1203' },
@@ -48,15 +47,13 @@ const ORDERING_PAGE = 'order'
 const ORDER_BUTTONS = new Set(['See the order', 'See the invoice'])
 
 export function readDrafts(markdown: string): Drafts {
-  const base = /URL `(https:\/\/[^`\s]+\/)\{\{1\}\}`/.exec(markdown)
-  if (!base) throw new Error('The drafts do not name the button address (URL `https://…/{{1}}`).')
   const heads = [...markdown.matchAll(/^\*\*(\d+)\. `([a-z0-9_]+)`\*\*.*$/gm)]
   const templates = heads.map((head, i) => {
     const end = heads[i + 1]?.index ?? markdown.length
     return readOne(Number(head[1]), head[2]!, markdown.slice(head.index, end))
   })
   if (templates.length === 0) throw new Error('No templates found in the drafts.')
-  return { linkBase: base[1]!, templates }
+  return { templates }
 }
 
 function readOne(number: number, name: string, text: string): TemplateDraft {
@@ -104,7 +101,13 @@ export function problemsOf(draft: TemplateDraft): string[] {
   return problems
 }
 
-/** The body of POST /{WABA id}/message_templates for one language of one draft. */
+/** A business's app address as the button's start: "portal.example.com" → "https://portal.example.com/". */
+export function linkBaseOf(host: string): string {
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) throw new Error(`${host} is not an address like portal.example.com.`)
+  return `https://${host}/`
+}
+
+/** The body of POST /{WABA id}/message_templates for one language of one draft, for one business's address. */
 export function requestOf(draft: TemplateDraft, language: DraftLanguage, linkBase: string) {
   const page = ORDER_BUTTONS.has(draft.button.en) ? ORDER_PAGE : ORDERING_PAGE
   return {

@@ -61,6 +61,10 @@ Every color, shadow, type size and motion is named once, in `src/assets/main.css
 
 A theme fills the roles in. The appearances (light, dark, high contrast) are blocks in `main.css`. A business's brand reaches the page as `--business-*` variables from `src/shared/brand.ts`: its colors, and every grey tinted subtly toward its hue by `@core/neutrals` (light and dark; high contrast stays plain). The state colors never take a brand. A new look for the whole app is a new set of values in `main.css`, with no change to any screen.
 
+## Product level or business level (owner, 2026-12-10)
+
+The app is a product sold to any distributor; LAMO is its first business. Before any integration, account, key, template or workflow is set up, it is decided, and asked, whether it belongs to the product (Stellara's, one for all businesses) or to each business. What every business shares has one source of truth in this repository or Stellara's Votel agency account, with the business's details as blanks, and is pushed to each business's account: Votel by one snapshot, Meta templates by `scripts/meta-templates.ts`, the database by migrations. Each business owns its Meta portfolio, WhatsApp number and account, Votel sub-account, domain and data. Stellara's rule: `stellara-skills/stack/product-vs-business-level.md`.
+
 ## External services, and what happens when each is down
 
 | Service | Used for | When it is down |

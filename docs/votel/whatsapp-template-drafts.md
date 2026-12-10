@@ -6,30 +6,40 @@ app sends that notice by the other ways only.
 
 ## How they reach Meta: the script
 
-`scripts/meta-templates.ts` reads this file and sends what it says, so the wording the owner
-approves here is the wording Meta gets (Meta's template API, `POST /{WABA id}/message_templates`,
+These drafts are the product's one set, for every business: the business's name is a blank and its
+address is given when they are sent. `scripts/meta-templates.ts` reads this file and creates each
+business's copies in its own WhatsApp account (Meta keeps templates per account), so the wording
+approved here is the wording Meta gets (Meta's template API, `POST /{WABA id}/message_templates`,
 Graph v23.0; docs read 2026-12-10).
 
 - `check`: reads every draft and checks it against Meta's rules below. Nothing is sent. A test runs
   the same check, so a draft that breaks a rule fails the build.
-- `status`: lists what Meta holds, with each template's state and the reason for any refusal.
-- `submit batch1 --yes` (or names, `batch2`, `all`): sends English and Spanish. Without `--yes` it
-  only lists what it would send. A template already in Meta in that language is skipped.
-- Samples for the reviewers are set in `scripts/metaTemplateDrafts.ts` by what each blank holds.
-- It reads the token and the account's ID from the Mac's Keychain (`lamo-meta-whatsapp`,
-  `lamo-meta-waba`); the token is never printed or saved anywhere else.
+- `status --business lamo`: what Meta holds in that business's account, each template's state and
+  the reason for any refusal.
+- `submit batch1 --business lamo --host portal.lamodistributor.com --yes` (or names, `batch2`,
+  `all`): sends English and Spanish. Without `--yes` it only lists what it would send. A template
+  already in that account, in that language, is skipped.
+- Samples for the reviewers are made up and set in `scripts/metaTemplateDrafts.ts` by what each
+  blank holds.
+- It reads from the Mac's Keychain: the business's WhatsApp account ID (`meta-waba-<business>`) and
+  a token, the business's own (`meta-token-<business>`) if there is one, else Stellara's
+  (`meta-token-stellara`). The token is never printed or saved anywhere else.
 
-The owner sets up the token once, in Meta Business Settings for LAMO's portfolio:
-1. Accounts → Apps: an app of LAMO's own (Business type). Do not add the WhatsApp product, a test
-   number or a webhook to it: the number stays as Votel connected it.
-2. Users → System users → Add: an Admin system user.
-3. On it, Assign assets: the app (Full control) and the WhatsApp account (Full control: Manage
-   WhatsApp Business accounts).
-4. Generate token: that app, expiry Never, permissions `business_management` and
-   `whatsapp_business_management` only (sending stays with Votel).
-5. Keychain: `security add-generic-password -a "$USER" -s lamo-meta-whatsapp -w` (paste the
-   token), then the same with `-s lamo-meta-waba` and the WhatsApp account's ID (WhatsApp Manager →
-   account overview, or Settings → Accounts → WhatsApp accounts).
+**Whose key** (owner, 2026-12-10): Stellara's Meta app, "Stellara Wholesale Distributor", in Stellara
+AI's portfolio, with one system user whose key reaches every business that grants Stellara access.
+It works on a business's account only after Meta grants it advanced access (Stellara's business
+verification, then App Review with a video of a template being created). Until then a business
+gets a **stopgap** key made in its own portfolio, removed once Stellara's works:
+
+1. developers.facebook.com → Create app, Business type, connected to the business's portfolio. Do
+   not add the WhatsApp product, a test number or a webhook: the number stays as Votel connected it.
+2. business.facebook.com/settings, that portfolio → Users → System users → Add, Admin.
+3. Assign assets: the app (Full control), the WhatsApp account and the Messaging account (Full
+   control on each: Meta gives access to one, not the other).
+4. Generate token: that app, expiry Never, `business_management` and `whatsapp_business_management`
+   only (sending stays with Votel).
+5. `security add-generic-password -a "$USER" -s meta-token-<business> -w` (the token), and
+   `-s meta-waba-<business>` (the WhatsApp account's ID, from Settings → Accounts → WhatsApp accounts).
 
 ## How each one is entered in Meta by hand
 
@@ -38,7 +48,7 @@ Spanish `es`, same name):
 
 - **Category** Utility, type Default, the **name** as written below.
 - **Body** exactly as written. Typing `{{` inserts the next blank. Give each blank the sample shown.
-- **Button:** Visit website, the label shown, URL `https://portal.lamodistributor.com/{{1}}` (dynamic),
+- **Button:** Visit website, the label shown, URL `https://{the business's app address}/{{1}}` (dynamic),
   sample `order/history?order=1057`.
 
 Meta's rules these follow: no blank at the start or the end, never two blanks side by side, button
@@ -55,7 +65,7 @@ Samples are made up. A blank never holds a line break.
 ## Orders and invoices
 
 **1. `order_confirmed`** (the business confirmed the order)
-Blanks: 1 order `1057`, 2 day `Friday, Dec 12`, 3 business `LAMO Distributor Corp`. Button: See the order / Ver el pedido.
+Blanks: 1 order `1057`, 2 day `Friday, Dec 12`, 3 business `Sunrise Foods`. Button: See the order / Ver el pedido.
 
 - EN: Your order {{1}} for {{2}} was confirmed by {{3}}.\n\nTap See the order below to open it in the app.
 - ES: Su pedido {{1}} para el {{2}} fue confirmado por {{3}}.\n\nToque Ver el pedido abajo para abrirlo en la app.
@@ -168,7 +178,7 @@ Blanks: 1 favorite, 2 location, 3 the reason, a sentence the app fills in the re
 - ES: Su favorito {{1}} para {{2}} no se envió. {{3}}\n\nToque Abrir abajo para verlo.
 
 Reasons the app puts in blank 3: "Ordering for Friday, Dec 12 had already closed." / "Ordering closed
-with no answer." / "LAMO Distributor Corp has no delivery day open to order for." / "It was for Friday,
+with no answer." / "Sunrise Foods has no delivery day open to order for." / "It was for Friday,
 Dec 12." (and the same in Spanish).
 
 ## What colleagues at the same location did (batch 2)
