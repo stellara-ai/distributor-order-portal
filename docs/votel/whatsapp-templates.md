@@ -25,13 +25,13 @@ On 2026-12-10 every template moved to the bold-first-line pattern (`whatsapp-tem
 | `cancel_answered` | The order was canceled, as asked | Customers | Approved |
 | `cancel_answered_kept` | The order could not be canceled; it still arrives | Customers | Approved |
 | `driver_order_new_v2` | A new order for today or tomorrow, with its items, in the bold-first-line pattern; replaces `driver_order_new` once approved | Drivers | Submitted |
-| `driver_order_changed_v2` | What changed on the truck, and the order now, in the bold-first-line pattern; replaces `driver_order_changed` once approved | Drivers | Submitted |
+| `driver_order_changed_v2` | What changed on the truck, and the order now, in the bold-first-line pattern; replaces `driver_order_changed` once approved | Drivers | Approved |
 | `driver_order_canceled_v2` | An order canceled: leave it off the truck, in the bold-first-line pattern; replaces `driver_order_canceled` once approved | Drivers | Submitted |
 | `driver_delivery_moved_v2` | An order's day moved, in the bold-first-line pattern; replaces `driver_delivery_moved` once approved | Drivers | Submitted |
 | `driver_delivery_late_v2` | An order not marked delivered by day's end, in the bold-first-line pattern; replaces `driver_delivery_late` once approved | Drivers | Submitted |
 | `order_canceled_by_office_v2` | The business canceled the customer's order, in the bold-first-line pattern; replaces `order_canceled_by_office` once approved | Customers | Submitted |
 | `order_changed_by_office_v2` | The business changed the customer's order, in the bold-first-line pattern; replaces `order_changed_by_office` once approved | Customers | Submitted |
-| `delivery_moved_v2` | The order's delivery day moved, in the bold-first-line pattern; replaces `delivery_moved` once approved | Customers | Submitted |
+| `delivery_moved_v2` | The order's delivery day moved, in the bold-first-line pattern; replaces `delivery_moved` once approved | Customers | Approved |
 | `cancel_answered_v2` | The order was canceled, as asked, in the bold-first-line pattern; replaces `cancel_answered` once approved | Customers | Submitted |
 | `cancel_answered_kept_v2` | The order could not be canceled; it still arrives, in the bold-first-line pattern; replaces `cancel_answered_kept` once approved | Customers | Submitted |
 | `order_confirmed_no_invoice` | The business confirmed the order, no invoice yet | Customers | Submitted |
@@ -45,14 +45,14 @@ On 2026-12-10 every template moved to the bold-first-line pattern (`whatsapp-tem
 | `signed_for_you` | An invoice signed in their name on someone else's device | Customers | Submitted |
 | `signed_by_you` | They signed an invoice | Customers | Submitted |
 | `signed_by_other` | Someone at their location signed an invoice | Customers | Submitted |
-| `order_reminder` | Their reminder to order (may be moved to Marketing) | Customers | Submitted |
-| `favorite_ready` | A favorite ready to check and send | Customers | Submitted |
+| `order_reminder` | Their reminder to order (may be moved to Marketing) | Customers | Approved |
+| `favorite_ready` | A favorite ready to check and send | Customers | Approved |
 | `favorite_auto_on` | A favorite now sends on its own | Customers | Submitted |
-| `favorite_heads_up` | A favorite about to send | Customers | Submitted |
-| `favorite_held` | A favorite held: the location already has an order that day | Customers | Submitted |
-| `favorite_held_changed` | A favorite held: some products no longer sold | Customers | Submitted |
-| `favorite_held_person` | A favorite held: who set it can no longer order there | Customers | Submitted |
-| `favorite_not_sent` | A favorite not sent, with the reason | Customers | Submitted |
+| `favorite_heads_up` | A favorite about to send | Customers | Approved |
+| `favorite_held` | A favorite held: the location already has an order that day | Customers | Approved |
+| `favorite_held_changed` | A favorite held: some products no longer sold | Customers | Approved |
+| `favorite_held_person` | A favorite held: who set it can no longer order there | Customers | Approved |
+| `favorite_not_sent` | A favorite not sent, with the reason | Customers | Approved |
 | `colleague_ordered` | A colleague sent an order | Customers | Draft |
 | `colleague_changed` | A colleague changed an order | Customers | Draft |
 | `colleague_cancel_asked` | A colleague asked to cancel an order | Customers | Draft |
