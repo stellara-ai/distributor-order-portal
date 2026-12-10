@@ -313,7 +313,8 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 - Stellara AI LLC's business verification submitted the same day: "We couldn't find your
   business", so documents (New York Articles of Organization, under Meta's "Certificate/Articles of
   Incorporation") and a code by email. No DBA given: none is filed, and an unfiled one is refused.
-- Next: Meta's verdict (days), then App Review for advanced access to
+- **Approved the same day** (Meta's page said 2 to 10 business days).
+- Next: App Review for advanced access to
   `whatsapp_business_management` and `whatsapp_business_messaging` (app icon, privacy policy,
   category, a video of a template being created on the test account, a written use for each).
   Until then LAMO gets a stopgap key from its own portfolio.
@@ -322,4 +323,4 @@ No hace falta página de Facebook, cuenta de anuncios ni Instagram.
 
 *(Written once the first business is through; until then see the lessons above.)*
 
-Last checked: 2026-12-10 (Stellara's Meta app created; Stellara AI LLC's verification submitted)
+Last checked: 2026-12-10 (Stellara's Meta app created; Stellara AI LLC's business verification approved)
