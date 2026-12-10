@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { lineAmount } from '@core/money'
+import { lineAmount, type Thousandths } from '@core/money'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AsyncButton from '@/shared/AsyncButton.vue'
+import NumberPad from '@/shared/NumberPad.vue'
 import FavoriteButton from './FavoriteButton.vue'
 import RemoveButton from './RemoveButton.vue'
 import { useFormat } from '@/shared/format'
@@ -12,7 +14,11 @@ import type { OrderInHand } from '../../model'
 
 /**
  * On a desktop, the order beside the list, in place of the bottom bar, with what became
- * of the last send above it.
+ * of the last send above it. It is the order's one place on a desktop (owner, 2026-12-10): a line's
+ * quantity is clicked and typed here, Enter to keep it; typed down to 0 and kept, the line leaves,
+ * as the bin does, with its Undo. With a mouse the number is typed straight in; on a touch screen
+ * the pad opens under the line. A line stays at its last number while the typing reads 0, so it
+ * never vanishes under the keys.
  */
 defineProps<{
   order: OrderInHand
@@ -23,10 +29,41 @@ defineProps<{
   hint?: string
   detail?: string
 }>()
-const emit = defineEmits<{ action: []; clear: []; favorite: []; remove: [id: string] }>()
+const emit = defineEmits<{
+  action: []
+  clear: []
+  favorite: []
+  remove: [id: string]
+  quantity: [productId: string, quantity: Thousandths]
+  requestQuantity: [requestId: string, quantity: Thousandths]
+}>()
 
 const { t, locale } = useI18n()
 const format = useFormat()
+
+/** The line being typed, and the number typed so far, in whole units. */
+const typing = ref<{ id: string; request: boolean; value: number }>()
+
+function toggle(id: string, request: boolean, quantity: Thousandths) {
+  typing.value = typing.value?.id === id ? undefined : { id, request, value: Math.round(quantity / 1000) }
+}
+
+function typed(value: number) {
+  const line = typing.value
+  if (!line) return
+  line.value = value
+  if (value === 0) return
+  if (line.request) emit('requestQuantity', line.id, value * 1000)
+  else emit('quantity', line.id, value * 1000)
+}
+
+function keep() {
+  const line = typing.value
+  typing.value = undefined
+  if (line?.value === 0) emit('remove', line.id)
+}
+
+const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 text-right font-bold text-brand-text pr-2'
 </script>
 
 <template>
@@ -45,8 +82,18 @@ const format = useFormat()
     </div>
     <p v-else-if="order.empty" class="px-5 py-8 text-sm text-muted">{{ t('order.summary.empty') }}</p>
     <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
-      <li v-for="line in order.lines" :key="line.product.id" class="flex items-start gap-3 py-1 text-sm">
-        <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
+      <li v-for="line in order.lines" :key="line.product.id" class="flex flex-wrap items-start gap-x-3 py-1 text-sm">
+        <button
+          v-if="order.removable.includes(line.product.id)"
+          type="button"
+          :class="[quantityClass, typing?.id === line.product.id ? 'bg-chosen ring-2 ring-brand-text' : 'active:bg-well hover:bg-well']"
+          :aria-label="t('order.typeQuantity', { product: displayCase(line.product.name[locale as AppLocale]), quantity: format.quantity(line.quantity) })"
+          :aria-expanded="typing?.id === line.product.id"
+          @click="toggle(line.product.id, false, line.quantity)"
+        >
+          {{ format.quantity(typing?.id === line.product.id && typing.value === 0 ? 0 : line.quantity) }}
+        </button>
+        <span v-else class="tabular w-12 shrink-0 pr-2 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>
         <span class="min-w-0 flex-1 break-words">
             {{ displayCase(line.product.name[locale as AppLocale]) }}
             <!-- The unit tells look-alikes apart (a gallon and a half gallon of the same milk). -->
@@ -60,12 +107,24 @@ const format = useFormat()
           }}
         </span>
         <RemoveButton v-if="order.removable.includes(line.product.id)" class="-mr-3" :name="displayCase(line.product.name[locale as AppLocale])" @remove="emit('remove', line.product.id)" />
+        <NumberPad v-if="typing?.id === line.product.id" class="mt-2 basis-full pointer-fine:hidden" :value="typing.value" @change="typed" @done="keep" @cancel="typing = undefined" />
       </li>
-      <li v-for="request in order.requests" :key="request.id" class="flex items-center gap-3 text-sm">
-        <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(request.quantity) }}</span>
+      <li v-for="request in order.requests" :key="request.id" class="flex flex-wrap items-center gap-x-3 text-sm">
+        <button
+          v-if="order.removable.includes(request.id)"
+          type="button"
+          :class="[quantityClass, typing?.id === request.id ? 'bg-chosen ring-2 ring-brand-text' : 'active:bg-well hover:bg-well']"
+          :aria-label="t('order.typeQuantity', { product: request.text, quantity: format.quantity(request.quantity) })"
+          :aria-expanded="typing?.id === request.id"
+          @click="toggle(request.id, true, request.quantity)"
+        >
+          {{ format.quantity(typing?.id === request.id && typing.value === 0 ? 0 : request.quantity) }}
+        </button>
+        <span v-else class="tabular w-12 shrink-0 pr-2 text-right font-bold text-brand-text">{{ format.quantity(request.quantity) }}</span>
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ request.text }}</span>
         <span class="shrink-0 text-muted">{{ t('order.request.short') }}</span>
         <RemoveButton v-if="order.removable.includes(request.id)" class="-mr-3" :name="request.text" @remove="emit('remove', request.id)" />
+        <NumberPad v-if="typing?.id === request.id" class="mt-2 basis-full pointer-fine:hidden" :value="typing.value" @change="typed" @done="keep" @cancel="typing = undefined" />
       </li>
     </ul>
     <div class="border-t border-line px-5 pt-4 pb-5" aria-live="polite">

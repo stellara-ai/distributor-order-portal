@@ -190,6 +190,8 @@ const sendNotice = computed(() => ({
             @clear="askToClear"
             @favorite="askToSaveFavorite"
             @remove="remover.remove"
+            @quantity="order.setQuantity"
+            @request-quantity="(id, quantity) => order.setRequestQuantity(id, quantity, false)"
           >
             <template #notice>
               <SendNotice v-bind="sendNotice" class="rounded-t-lg" @check="send.check" @dismiss="send.dismissNotSent" />

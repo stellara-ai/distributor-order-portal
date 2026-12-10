@@ -155,7 +155,8 @@ watch(showHint, (shown) => {
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
-      <section v-if="added.length > 0 || requests.length > 0" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0" aria-labelledby="added-heading">
+      <!-- A desktop shows them in the order beside the list, changed there (owner, 2026-12-10). -->
+      <section v-if="added.length > 0 || requests.length > 0" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0 desk:hidden" aria-labelledby="added-heading">
         <h2 id="added-heading" class="quiet-label px-4 pt-2.5 pb-1 max-sm:px-2.5 font-semibold hc:bg-brand-tint hc:py-1.5 hc:text-ink desk:px-3">
           {{ t('order.addedHeading') }}
         </h2>
