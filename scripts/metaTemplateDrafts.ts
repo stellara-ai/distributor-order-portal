@@ -35,6 +35,9 @@ const SAMPLES: Record<string, Record<DraftLanguage, string>> = {
   'who set it': { en: 'Ana Ruiz', es: 'Ana Ruiz' },
   favorite: { en: 'Weekday produce', es: 'Verduras de semana' },
   time: { en: '7:00 AM', es: '7:00 AM' },
+  'previous day': { en: 'Thursday, Dec 11', es: 'jueves 11 de diciembre' },
+  items: { en: '6 Case Roma tomatoes · 2 Sack Yellow onions', es: '6 Caja Tomates Roma · 2 Saco Cebollas amarillas' },
+  changes: { en: 'Roma tomatoes: 6 → 8 · − Cilantro', es: 'Tomates Roma: 6 → 8 · − Cilantro' },
   'the reason': {
     en: 'Ordering for Friday, Dec 12 had already closed.',
     es: 'El pedido para el viernes 12 de diciembre ya había cerrado.',
@@ -44,6 +47,7 @@ const SAMPLES: Record<string, Record<DraftLanguage, string>> = {
 /** The page each button's sample opens. */
 const ORDER_PAGE = 'order/history?order=1057'
 const ORDERING_PAGE = 'order'
+const LOAD_PAGE = 'drive?day=2026-12-12'
 const ORDER_BUTTONS = new Set(['See the order', 'See the invoice'])
 
 export function readDrafts(markdown: string): Drafts {
@@ -109,7 +113,7 @@ export function linkBaseOf(host: string): string {
 
 /** The body of POST /{WABA id}/message_templates for one language of one draft, for one business's address. */
 export function requestOf(draft: TemplateDraft, language: DraftLanguage, linkBase: string) {
-  const page = ORDER_BUTTONS.has(draft.button.en) ? ORDER_PAGE : ORDERING_PAGE
+  const page = ORDER_BUTTONS.has(draft.button.en) ? ORDER_PAGE : draft.button.en === 'See the load' ? LOAD_PAGE : ORDERING_PAGE
   return {
     name: draft.name,
     language,
@@ -128,14 +132,15 @@ export function requestOf(draft: TemplateDraft, language: DraftLanguage, linkBas
   }
 }
 
-/** Which drafts a word picks: a name, "batch1" (1–18), "batch2" (19 on) or "all". */
+/** Which drafts a word picks: a name, "batch1" (1–18), "batch2" (19–30), "approved" (31 on, approved before the drafts) or "all". */
 export function pick(templates: TemplateDraft[], words: string[]): TemplateDraft[] {
   const chosen = new Set<TemplateDraft>()
   for (const word of words) {
     const matches =
       word === 'all' ? templates
       : word === 'batch1' ? templates.filter((t) => t.number <= 18)
-      : word === 'batch2' ? templates.filter((t) => t.number >= 19)
+      : word === 'batch2' ? templates.filter((t) => t.number >= 19 && t.number <= 30)
+      : word === 'approved' ? templates.filter((t) => t.number >= 31)
       : templates.filter((t) => t.name === word)
     if (matches.length === 0) throw new Error(`No draft is called ${word}.`)
     for (const t of matches) chosen.add(t)
