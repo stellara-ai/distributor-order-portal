@@ -223,7 +223,7 @@ function addToLatest() {
     one-order
     :title="order.change.value ? t('order.change.title', { reference: order.change.value.reference }) : t('order.reviewTitle')"
     :back="{ name: backTo }"
-    :action-label="order.isEmpty.value && !order.change.value ? undefined : actionLabel"
+    :action-label="actionLabel"
     :action-disabled="cannotSend"
     :action-busy="busy"
     :action-hint="hint"

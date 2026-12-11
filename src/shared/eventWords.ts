@@ -33,7 +33,7 @@ export const eventMarks: Record<OrderEvent, { icon: IconName; tone: string }> = 
   payment_still_overdue: { icon: 'clock', tone: 'bg-problem-tint text-problem' },
   not_invoiced: { icon: 'alert', tone: 'bg-waiting-tint text-waiting' },
   order_reminder: { icon: 'bell', tone: 'bg-well text-ink' },
-  favorite_ready: { icon: 'bookmark-plus', tone: 'bg-well text-ink' },
+  favorite_ready: { icon: 'bookmark', tone: 'bg-well text-ink' },
   scheduled_send: { icon: 'repeat', tone: 'bg-well text-ink' },
   team_member_added: { icon: 'people', tone: 'bg-well text-ink' },
   team_member_removed: { icon: 'people', tone: 'bg-well text-ink' },

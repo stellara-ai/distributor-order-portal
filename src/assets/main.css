@@ -1433,6 +1433,10 @@ dialog[open].ui-menu-dropdown {
     background: rgb(0 0 0 / 0.45);
     color: #fff;
   }
+  /* A favorite's bookmark, filled (owner, 2026-12-12): gold, the same for every business, never the main color. */
+  .ui-bookmark {
+    color: #ecb22e;
+  }
   /* A mark over a picture card's photo (owner, 2026-12-12): solid, white words, in colors of its own, the same for every
      business, as the banners' tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
   .ui-photo-mark {

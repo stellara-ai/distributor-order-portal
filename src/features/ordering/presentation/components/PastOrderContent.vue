@@ -78,7 +78,7 @@ const summary = computed(() => summarizeSentOrder(props.order))
           data-vaul-no-drag
           @click="starTapped"
         >
-          <AppIcon :name="star.on ? 'bookmark' : 'bookmark-plus'" :filled="star.on" />
+          <AppIcon name="bookmark" :size="26" :filled="star.on" :class="star.on ? 'ui-bookmark' : ''" />
         </button>
         <OrderStatusChips :status="order.status" />
         <slot name="close" />
