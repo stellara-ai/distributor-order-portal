@@ -84,9 +84,9 @@ A favorite keeps an order's products and quantities under a name, so a location 
 1. En **Favoritos**, pulse ••• en el favorito.
 2. Cambie el nombre, los días o la hora y pulse **Guardar**; o pulse **Quitar**, y **Deshacer** en unos segundos para dejarlo.
 
-**Poner un aviso**
+**Poner un recordatorio**
 
-1. Pulse "Recordarme pedir" debajo del pedido, en el panel del pedido en una computadora o en el cajón del pedido en un teléfono (un reloj verde con una marca y los días y la hora indican que hay un aviso activo). Empieza con los días en que el local suele pedir.
+1. Pulse "Recordarme pedir" debajo del pedido, en el panel del pedido en una computadora o en el cajón del pedido en un teléfono (un reloj verde con una marca y los días y la hora indican que hay un recordatorio activo). Empieza con los días en que el local suele pedir.
 2. Elija los días y la hora y pulse **Activar**; **Apagar** lo detiene.
 
 ## Tool for agents
