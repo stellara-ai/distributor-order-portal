@@ -1433,12 +1433,17 @@ dialog[open].ui-menu-dropdown {
     background: rgb(0 0 0 / 0.45);
     color: #fff;
   }
-  /* A mark over a picture card's photo (owner, 2026-12-12): frosted glass in the main color with its own words' color, so it matches the card's title. */
+  /* A mark over a picture card's photo (owner, 2026-12-12): solid, white words, in colors of its own, the same for every
+     business, as the banners' tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
   .ui-photo-mark {
-    background: color-mix(in oklab, var(--color-brand) 82%, transparent);
-    color: var(--color-on-brand);
+    color: #fff;
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
-    backdrop-filter: blur(12px);
+  }
+  .ui-photo-mark[data-mark='auto'] {
+    background: #e01e5a;
+  }
+  .ui-photo-mark[data-mark='scheduled'] {
+    background: #1677a3;
   }
   /* A picture card's ••• (owner, 2026-12-12): three round dots a tad darker than the edges; hovered or pressed, only the dots darken, never a filled circle. */
   .ui-more-dot {

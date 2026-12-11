@@ -29,6 +29,17 @@ describe('a favorite as a picture card', () => {
     expect(make({ count: 1 }).text()).toContain('1 product')
     expect(make({ count: 5 }).text()).toContain('5 products')
   })
+  it('with no photos, shows flat ghost tiles, one per product up to six, and no star', () => {
+    const card = make({ photos: [], count: 4 })
+    expect(card.findAll('img')).toHaveLength(0)
+    expect(card.findAll('.bg-well')).toHaveLength(4)
+    expect(card.find('svg path').exists()).toBe(false)
+    expect(make({ photos: [], count: 13 }).findAll('.bg-well')).toHaveLength(6)
+  })
+  it('marks Auto and Scheduled with their own colors', () => {
+    expect(make({ schedule: 'Mon', time: '9:00 AM', auto: true }).get('[data-mark]').attributes('data-mark')).toBe('auto')
+    expect(make({ schedule: 'Mon', time: '9:00 AM' }).get('[data-mark]').attributes('data-mark')).toBe('scheduled')
+  })
   it('is used from its picture, and its ••• opens its details', async () => {
     const card = make()
     await card.get('[aria-label="Use “Weekday order”"]').trigger('click')

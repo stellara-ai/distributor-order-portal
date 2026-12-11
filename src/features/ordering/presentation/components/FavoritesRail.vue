@@ -7,7 +7,7 @@ import { vListKeys } from '@/shared/listKeys'
 /**
  * The favorites down the side of a wide screen, where Products has its categories (owner,
  * 2026-12-11): All, then each favorite by name, at its end an alarm clock with a check on one that is
- * scheduled, with a lightning bolt when it sends on its own, together in one chip tinted with the main color, and a dot on one ready to send. A tap brings its card into view, chosen, and on a desk fills the order beside;
+ * scheduled, with a lightning bolt when it sends on its own, side by side in the main color, and a dot on one ready to send. A tap brings its card into view, chosen, and on a desk fills the order beside;
  * up and down move through them the same way (owner, 2026-12-12).
  */
 defineProps<{
@@ -32,7 +32,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 
           <span class="min-w-0 flex-1">{{ favorite.name }}</span>
           <span
             v-if="favorite.scheduled"
-            class="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-[var(--action-fill)] px-2 text-brand" role="img" :aria-label="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')" :title="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')">
+            class="inline-flex shrink-0 items-center gap-0.5 text-brand" role="img" :aria-label="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')" :title="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')">
             <AppIcon name="alarm-check" :size="16" />
             <AppIcon v-if="favorite.auto" name="bolt" :size="14" />
           </span>

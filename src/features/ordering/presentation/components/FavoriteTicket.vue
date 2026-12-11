@@ -7,7 +7,7 @@ import type { TicketShown } from './FavoriteTickets.vue'
 
 /**
  * One favorite as a picture card (owner, 2026-12-12): a ••• above its picture opens its details (use,
- * name and days, remove); its name at the top left in the main color's ink, who kept it under it; its products' photos, rounded, up to six, the last saying how many more,
+ * name and days, remove); its name at the top left in the main color's ink, who kept it under it; its products' photos, rounded, up to six (flat grey ghost tiles where it has none), the last saying how many more,
  * with "ready", "⚡ Auto" (sends on its own) or "Scheduled" over them, then its total and how many products; and three columns, each a
  * one-line label over its fact: its last send, its next with the time under it, and its days. Tapping the picture or the name uses it, as
  * the menu beside does. Chosen, only its edge takes a soft tone of the main color: no fill, no halo. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
@@ -21,12 +21,14 @@ const { t } = useI18n()
 const failed = ref(new Set<string>())
 /** Products beyond the tiles, said over the last one. */
 const more = computed(() => props.count - props.photos.length)
+/** How many tiles: one per photo, or with none, ghost tiles, one per product up to six. */
+const tiles = computed(() => props.photos.length || Math.min(Math.max(props.count, 1), 6))
 /** Tiles laid out by how many: one wide, side by side, or one tall beside the rest. */
 const layout = computed(() => {
-  const n = props.photos.length
+  const n = tiles.value
   return { gridTemplateColumns: `repeat(${n <= 4 ? Math.min(n, 2) : 3}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${n <= 2 ? 1 : 2}, minmax(0, 1fr))` }
 })
-const tall = computed(() => props.photos.length === 3 || props.photos.length === 5)
+const tall = computed(() => tiles.value === 3 || tiles.value === 5)
 const cannotUse = computed(() => props.locked || props.count === 0)
 const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.checkAndSend') : t('favorites.card.use', { name: props.name })))
 </script>
@@ -61,17 +63,19 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
           </span>
         </div>
       </div>
-      <div v-else class="grid aspect-[5/4] place-items-center bg-brand-tint text-brand-text" aria-hidden="true">
-        <AppIcon name="star" :size="48" />
+      <!-- No photos: ghost tiles, flat grey, laid out as photos would be (owner, 2026-12-12). -->
+      <div v-else class="grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
+        <div v-for="tile in tiles" :key="tile" class="bg-well" :class="tile === 1 && tall ? 'row-span-2' : ''" />
       </div>
       <span v-if="ready" class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-sm font-semibold text-on-brand shadow-sm">
         <AppIcon name="check" :size="14" class="shrink-0" />
         {{ t('favorites.ready') }}
       </span>
       <!-- Its mark over the picture (owner, 2026-12-12): a bolt and "Auto" when it sends on its own, else an alarm clock and "Scheduled";
-           frosted glass in the main color, matching its title. What Auto means is its tooltip and its spoken name. -->
+           solid, white words, Auto a raspberry red and Scheduled a deep blue, the same for every business. What Auto means is its tooltip and its spoken name. -->
       <span
         v-else-if="auto || schedule"
+        :data-mark="auto ? 'auto' : 'scheduled'"
         class="absolute top-2.5 left-2.5 inline-flex h-7 items-center gap-1 ui-photo-mark rounded-full pr-3 pl-2 text-[0.8125rem] font-semibold tracking-wide"
         :role="auto ? 'img' : undefined"
         :aria-label="auto ? t('favorites.auto.label') : undefined"
