@@ -11,7 +11,7 @@ import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { displayCase } from '@/shared/productName'
 import type { OfficeRequest } from '@/shared/orderTypes'
-import type { Product } from '../../model'
+import type { FavoriteChoice, Product } from '../../model'
 import RemoveButton from './RemoveButton.vue'
 import RemovedNotice from './RemovedNotice.vue'
 import FavoriteButton from './FavoriteButton.vue'
@@ -27,7 +27,7 @@ defineProps<{
   removable: string[]
   /** The line just taken out, while Undo can put it back. */
   removed?: string
-  favorite?: 'can' | 'saved'
+  favorite?: FavoriteChoice
 }>()
 const emit = defineEmits<{ clear: []; favorite: []; remove: [id: string]; undo: [] }>()
 
@@ -100,7 +100,7 @@ defineExpose({
         <p v-if="summary.unpricedCount > 0" class="mt-1 text-xs text-muted">
           {{ t('order.summary.unpricedNote', summary.unpricedCount) }}
         </p>
-        <FavoriteButton v-if="favorite" class="mt-3 w-full" raised :saved="favorite === 'saved'" @save="saveFavorite" />
+        <FavoriteButton v-if="favorite" class="mt-3 w-full" raised :state="favorite" @save="saveFavorite" />
         <button
           v-if="clearable"
           type="button"

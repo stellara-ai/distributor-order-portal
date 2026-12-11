@@ -23,6 +23,7 @@ export function useFavoritesQuery(locationId: Ref<string | undefined>) {
 export type FavoritesWrite =
   | { kind: 'save'; favorite: NewFavorite }
   | { kind: 'set'; change: FavoriteChange }
+  | { kind: 'lines'; id: string; lines: NewFavorite['lines']; locationId: string }
   | { kind: 'remove'; id: string; locationId: string }
   | { kind: 'skip'; id: string; locationId: string }
   | { kind: 'reminder'; reminder: Reminder }
@@ -39,6 +40,7 @@ export function useFavoritesWrite() {
     mutationFn: (write: FavoritesWrite) => {
       if (write.kind === 'save') return source.saveFavorite(write.favorite)
       if (write.kind === 'set') return source.setFavorite(write.change)
+      if (write.kind === 'lines') return source.setFavoriteLines(write.id, write.lines)
       if (write.kind === 'remove') return source.removeFavorite(write.id)
       if (write.kind === 'skip') return source.skipFavorite(write.id, write.locationId)
       if (write.kind === 'autoSend') return source.setAutoSend(write.id, write.on)

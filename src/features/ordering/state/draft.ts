@@ -38,6 +38,8 @@ const draftSchema = z.object({
    * the order is locked, so a retry sends exactly what was sent; it survives a closed app.
    */
   sending: z.boolean().default(false),
+  /** The favorite it was filled from, by its id: the review offers to update that favorite once the products differ. */
+  favorite: z.string().optional(),
   /** Set when this is a sent order being changed: which, and as it was when the chef last took it in. */
   change: z
     .object({
@@ -220,9 +222,13 @@ export const useDraftStore = defineStore('order-draft', () => {
     update(key, (draft) => (draft.note = note))
   }
 
-  /** Replaces the products with those of an earlier order. The submit key is kept. */
-  function replaceQuantities(key: string, quantities: Record<string, Thousandths>) {
-    update(key, (draft) => (draft.quantities = { ...quantities }))
+  /** Replaces the products with those of an earlier order, or of a favorite, which it then remembers. The submit key is kept. */
+  function replaceQuantities(key: string, quantities: Record<string, Thousandths>, favoriteId?: string) {
+    update(key, (draft) => {
+      draft.quantities = { ...quantities }
+      if (favoriteId) draft.favorite = favoriteId
+      else delete draft.favorite
+    })
   }
 
   /** Pressing Send: the order is locked until it is known whether the office got it. */

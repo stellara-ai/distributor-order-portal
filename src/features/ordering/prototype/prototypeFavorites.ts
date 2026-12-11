@@ -47,6 +47,11 @@ export function createPrototypeFavorites(
         const favorite = find(id)
         if (favorite) Object.assign(favorite, { name, days: [...new Set(days)].sort(), at: time })
       }),
+    setFavoriteLines: (id, lines) =>
+      call(() => {
+        const favorite = find(id)
+        if (favorite) favorite.lines = lines.map((line) => ({ ...line }))
+      }),
     removeFavorite: (id) =>
       call(() => {
         for (const [location, kept] of favorites) favorites.set(location, kept.filter((favorite) => favorite.id !== id))

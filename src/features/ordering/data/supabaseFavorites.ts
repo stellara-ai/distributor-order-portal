@@ -104,6 +104,9 @@ export function createSupabaseFavorites(): FavoritesSource {
     async saveFavorite({ id, locationId, name, lines, fromOrder }) {
       await callUseCase('orders', 'saveFavorite', { id, locationId, name, lines, ...(fromOrder ? { fromOrder } : {}) })
     },
+    async setFavoriteLines(id, lines) {
+      await callUseCase('orders', 'setFavoriteLines', { id, lines })
+    },
     async setFavorite({ id, name, days: chosen, at }) {
       await callUseCase('orders', 'setFavorite', { id, name, days: chosen, at })
     },

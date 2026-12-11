@@ -2395,7 +2395,13 @@
     "editShort": "Nombre y días",
     "noDays": "Sin días fijos",
     "moreProducts": "y {n} más | y {n} más",
-    "removed": "«{name}» quitado"
+    "removed": "«{name}» quitado",
+    "from": "De su favorito «{name}»",
+    "update": "Actualizar favorito",
+    "updated": "Favorito actualizado",
+    "sendsTodayAt": "Se envía solo hoy a las {time}",
+    "sendsTodayHint": "Se envía como está guardado. Si envía este pedido, le preguntamos antes.",
+    "stopToday": "Cancelar este envío"
   },
   "customerView": {
     "title": "Ver como cliente",

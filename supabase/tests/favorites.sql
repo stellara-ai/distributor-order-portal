@@ -86,6 +86,11 @@ select pg_temp.run('3', $q$select public.set_favorite($who, '00000000-0000-4000-
 select pg_temp.expect('the days kept once each, in order', (select days::text || ' ' || ready_at::text || ' ' || name from public.favorite_orders where id = '00000000-0000-4000-f000-000000000001'), '{1,4} 08:30:00 Mon and Thu');
 select pg_temp.refused('scheduling a favorite of a location not theirs', 'not_allowed', '4', $q$select public.set_favorite($who, '00000000-0000-4000-f000-000000000001', 'X', '{1}', '08:30')$q$);
 select pg_temp.refused('scheduling a favorite removed meanwhile', 'stale', '3', $q$select public.set_favorite($who, '00000000-0000-4000-f000-0000000000ff', 'X', '{1}', '08:30')$q$);
+select pg_temp.run('3', $q$select public.set_favorite_lines($who, '00000000-0000-4000-f000-000000000001', '[{"product_id":"00000000-0000-4000-8000-000000000001","quantity":5000}]')$q$);
+select pg_temp.expect('its products replaced whole, its name kept', (select lines::text || ' ' || name from public.favorite_orders where id = '00000000-0000-4000-f000-000000000001'), '[{"quantity": 5000, "product_id": "00000000-0000-4000-8000-000000000001"}] Mon and Thu');
+select pg_temp.refused('changing the products of a favorite of a location not theirs', 'not_allowed', '4', $q$select public.set_favorite_lines($who, '00000000-0000-4000-f000-000000000001', '[{"product_id":"00000000-0000-4000-8000-000000000001","quantity":1000}]')$q$);
+select pg_temp.refused('changing the products of a favorite removed meanwhile', 'stale', '3', $q$select public.set_favorite_lines($who, '00000000-0000-4000-f000-0000000000ff', '[{"product_id":"00000000-0000-4000-8000-000000000001","quantity":1000}]')$q$);
+select pg_temp.refused('a favorite with no products', 'invalid', '3', $q$select public.set_favorite_lines($who, '00000000-0000-4000-f000-000000000001', '[]')$q$);
 
 -- Not today, once a day.
 select pg_temp.run('2', $q$select public.skip_favorite($who, '00000000-0000-4000-f000-000000000001', '2026-12-04')$q$);
@@ -128,6 +133,7 @@ do $$ declare who text; begin
   foreach who in array array['anon', 'authenticated'] loop
     if has_function_privilege(who, 'public.save_favorite(uuid, uuid, uuid, text, jsonb, text)', 'execute')
       or has_function_privilege(who, 'public.set_favorite(uuid, uuid, text, smallint[], time)', 'execute')
+      or has_function_privilege(who, 'public.set_favorite_lines(uuid, uuid, jsonb)', 'execute')
       or has_function_privilege(who, 'public.remove_favorite(uuid, uuid)', 'execute')
       or has_function_privilege(who, 'public.skip_favorite(uuid, uuid, date)', 'execute')
       or has_function_privilege(who, 'public.set_reminder(uuid, uuid, smallint[], time)', 'execute') then

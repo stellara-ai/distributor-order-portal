@@ -77,8 +77,8 @@ const askToClear = () => clearDialog.value?.open()
 const remover = useRemoveLine(order)
 const heldNote = useHeldNote(order)
 
-const { sheet: favoriteSheet, write: favoriteWrite, failed: favoriteFailed, lines: favoriteLines, ask: askToSaveFavorite, save: saveFavorite, state: favoriteState } = useSaveFavorite(order)
-defineExpose({ askToClear, askToSaveFavorite, removeLine: remover.remove, favoriteState })
+const { sheet: favoriteSheet, write: favoriteWrite, failed: favoriteFailed, lines: favoriteLines, ask: askToSaveFavorite, save: saveFavorite, state: favoriteState, ...favorite } = useSaveFavorite(order)
+defineExpose({ askToClear, askToSaveFavorite, removeLine: remover.remove, favoriteState, favoriteFrom: favorite.from, sendsToday: favorite.sendsToday, stopToday: favorite.stopToday })
 
 const inHand = computed<OrderInHand>(() => ({
   ready: order.ready.value,

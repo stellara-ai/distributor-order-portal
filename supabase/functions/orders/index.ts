@@ -8,7 +8,7 @@ import { createSavedViewStore } from '../_shared/adapters/savedViewStore.ts'
 import { createSendAnswerStore } from '../_shared/adapters/scheduledSendStore.ts'
 import { type Action, serveUseCases } from '../_shared/server.ts'
 import { type DriverStore, invoiceOrder, setLoaded, setStopOrder } from '../_shared/use-cases/driving.ts'
-import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setFavoriteAutoSend, setReminder, skipFavorite } from '../_shared/use-cases/favorites.ts'
+import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setFavoriteAutoSend, setFavoriteLines, setReminder, skipFavorite } from '../_shared/use-cases/favorites.ts'
 import { correctInvoice } from '../_shared/use-cases/invoiceCorrections.ts'
 import { setProductLook } from '../_shared/use-cases/productLook.ts'
 import { removeView, saveView, type SavedViewStore, setViewBar } from '../_shared/use-cases/savedViews.ts'
@@ -46,6 +46,7 @@ serveUseCases('orders', {
   setViewBar: views(setViewBar),
   saveFavorite: favorites(saveFavorite),
   setFavorite: favorites(setFavorite),
+  setFavoriteLines: favorites(setFavoriteLines),
   removeFavorite: favorites(removeFavorite),
   skipFavorite: favorites(skipFavorite),
   setReminder: favorites(setReminder),

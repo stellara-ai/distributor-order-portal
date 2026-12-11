@@ -17,6 +17,8 @@ import DeliveryFold from '../components/DeliveryFold.vue'
 import DeliveryDayPicker from '../components/DeliveryDayPicker.vue'
 import DeliveryTimePicker from '../components/DeliveryTimePicker.vue'
 import FavoriteButton from '../components/FavoriteButton.vue'
+import FavoriteFrom from '../components/FavoriteFrom.vue'
+import { sayTime } from '../components/scheduleWords'
 import { useHeldNote } from './changeOrder'
 import { isOpen, ordersDueOn } from './history'
 import { useConnection } from '@/shared/connection'
@@ -34,7 +36,7 @@ import { useListBefore } from './useListBefore'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const format = useFormat()
 const { fullText, shortText } = useDeliveryTime()
@@ -53,6 +55,20 @@ const asksToCancel = computed(() => order.change.value !== undefined && order.is
 const held = sendState.held
 
 const layout = ref<InstanceType<typeof OrderLayout>>()
+/** Stopping today's send on its own of the favorite the order came from. */
+const stopping = ref(false)
+const stopFailed = ref(false)
+async function stopToday() {
+  stopping.value = true
+  stopFailed.value = false
+  try {
+    await layout.value?.stopToday()
+  } catch {
+    stopFailed.value = true
+  } finally {
+    stopping.value = false
+  }
+}
 const editing = ref<string>()
 
 const { region } = useRegion(order.session, order.catalog)
@@ -224,6 +240,14 @@ function addToLatest() {
       </RouterLink>
     </div>
     <template v-else>
+      <FavoriteFrom
+        v-if="layout?.favoriteFrom"
+        :name="layout.favoriteFrom.name"
+        :sends-at="layout.sendsToday ? sayTime(layout.sendsToday, locale) : undefined"
+        :stopping="stopping"
+        :failed="stopFailed"
+        @stop="stopToday"
+      />
       <section class="border-b border-line px-4 py-3 desk:px-0 desk:pt-0 desk:pb-4" aria-labelledby="delivery-heading">
         <!-- Seen in the bar and on the button; said here for a screen reader. -->
         <h2 id="delivery-heading" class="sr-only">{{ t('order.deliveryTo') }} {{ order.location.value?.name }}</h2>
@@ -345,7 +369,7 @@ function addToLatest() {
 
       <!-- On a desk, beside the list instead, under Send. -->
       <div v-if="order.clearable.value" class="px-4 pt-2 desk:hidden">
-        <FavoriteButton v-if="layout?.favoriteState" class="w-full" :saved="layout.favoriteState === 'saved'" @save="layout?.askToSaveFavorite()" />
+        <FavoriteButton v-if="layout?.favoriteState" class="w-full" :state="layout.favoriteState" @save="layout?.askToSaveFavorite()" />
         <button type="button" class="pressable min-h-12 w-full rounded-lg px-4 font-semibold text-problem active:bg-problem-tint" @click="layout?.askToClear()">
           {{ t('order.clear.action') }}
         </button>

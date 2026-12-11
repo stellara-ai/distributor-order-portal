@@ -76,6 +76,7 @@ async function openApp() {
     getFavorites: async () => ({ favorites: [], skips: [], reminder: null, timeZone: 'America/New_York', sends: [] }),
     saveFavorite: async () => undefined,
     setFavorite: async () => undefined,
+    setFavoriteLines: async () => undefined,
     removeFavorite: async () => undefined,
     skipFavorite: async () => undefined,
     setAutoSend: async () => undefined,

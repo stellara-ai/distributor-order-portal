@@ -39,6 +39,7 @@ The tool sections are written ahead of the tool catalog (task 1.30). Once the ca
 | Notifications and events | [notifications-and-events.md](notifications-and-events.md) | `readEventSettings`, `saveEventSettings`, `saveTellEveryone` (function `settings`); `myEvents`, `setMyEvent`, `setMyOthersOrders` (function `notifications`) |
 | Set up payments | [payments-setup.md](payments-setup.md) | `changeSettings`, `saveClientPayments` (function `settings`) |
 | Choose what customers can use | [customer-features.md](customer-features.md) | `changeSettings`, `saveClientFeatures` (function `settings`) |
+| Keep and use favorites, and reminders | [favorites.md](favorites.md) | `saveFavorite`, `setFavoriteLines`, `setFavorite`, `removeFavorite`, `skipFavorite`, `setReminder` (function `orders`) |
 | Let a favorite send on its own | [favorites-send-on-their-own.md](favorites-send-on-their-own.md) | `setFavoriteAutoSend`, `answerScheduledSend` (function `orders`) |
 | Keep the products | [products.md](products.md) | `listProducts`, `saveProduct`, `importProducts` (function `settings`) |
 
@@ -53,11 +54,12 @@ The in-app help screen (task Q.2 in `build-plan.md`) shows these same pages to p
 | `submitOrder` | orders | waiting: send-an-order.md |
 | `changeOrder` | orders | waiting: change-a-sent-order.md |
 | `askToCancel` | orders | waiting: ask-to-cancel.md |
-| `saveFavorite` | orders | waiting: favorites.md |
-| `setFavorite` | orders | waiting: favorites.md |
-| `removeFavorite` | orders | waiting: favorites.md |
-| `skipFavorite` | orders | waiting: favorites.md |
-| `setReminder` | orders | waiting: favorites.md |
+| `saveFavorite` | orders | [favorites.md](favorites.md) |
+| `setFavorite` | orders | [favorites.md](favorites.md) |
+| `setFavoriteLines` | orders | [favorites.md](favorites.md) |
+| `removeFavorite` | orders | [favorites.md](favorites.md) |
+| `skipFavorite` | orders | [favorites.md](favorites.md) |
+| `setReminder` | orders | [favorites.md](favorites.md) |
 | `setProductLook` | orders | [customer-features.md](customer-features.md) |
 | `setFavoriteAutoSend` | orders | [favorites-send-on-their-own.md](favorites-send-on-their-own.md) |
 | `answerScheduledSend` | orders | [favorites-send-on-their-own.md](favorites-send-on-their-own.md) |

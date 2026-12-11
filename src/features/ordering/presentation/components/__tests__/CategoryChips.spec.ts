@@ -34,13 +34,22 @@ describe('category chips', () => {
 
 describe('save as favorite', () => {
   it('offers to save, then says it was saved', async () => {
-    const button = mount(FavoriteButton, { props: { saved: false }, global: { plugins: [i18n] } })
+    const button = mount(FavoriteButton, { props: { state: 'can' }, global: { plugins: [i18n] } })
     expect(button.text()).toBe('Save as favorite')
     await button.find('button').trigger('click')
     expect(button.emitted('save')).toHaveLength(1)
-    await button.setProps({ saved: true })
+    await button.setProps({ state: 'saved' })
     expect(button.find('button').exists()).toBe(false)
     expect(button.text()).toBe('Saved as a favorite')
+  })
+
+  it('offers to update the favorite the order came from, says when it did, and when it failed', async () => {
+    const button = mount(FavoriteButton, { props: { state: 'update' }, global: { plugins: [i18n] } })
+    expect(button.text()).toBe('Update favorite')
+    await button.setProps({ state: 'updateFailed' })
+    expect(button.find('[role="alert"]').exists()).toBe(true)
+    await button.setProps({ state: 'updated' })
+    expect(button.text()).toBe('Favorite updated')
   })
 })
 

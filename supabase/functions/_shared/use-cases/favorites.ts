@@ -29,6 +29,8 @@ export interface FavoriteStore {
   save(favorite: { id: string; locationId: string; name: string; lines: { productId: string; quantity: number }[]; fromOrder?: string }): Promise<void>
   /** Its name, days and time. Refuses one removed meanwhile (`stale`). */
   set(id: string, values: { name: string; days: Weekday[]; at: string }): Promise<void>
+  /** Its products, replaced whole. Refuses one removed meanwhile (`stale`). */
+  setLines(id: string, lines: { productId: string; quantity: number }[]): Promise<void>
   remove(id: string): Promise<void>
   skip(id: string, day: IsoDate): Promise<void>
   /** No days turns it off. */
@@ -42,19 +44,22 @@ const days = z.array(weekday).max(7).refine((list) => new Set(list).size === lis
 const at = z.string().refine(isClockTime)
 const name = z.string().trim().min(1).max(FAVORITE_NAME_MAX)
 
+const lines = z
+  .array(z.object({ productId: z.uuid(), quantity: z.number().int().positive().max(100_000_000) }))
+  .min(1)
+  .max(FAVORITE_LINES_MAX)
+  .refine((list) => new Set(list.map((line) => line.productId)).size === list.length)
+
 const saveInput = z.object({
   id: z.uuid(),
   locationId: z.uuid(),
   name,
-  lines: z
-    .array(z.object({ productId: z.uuid(), quantity: z.number().int().positive().max(100_000_000) }))
-    .min(1)
-    .max(FAVORITE_LINES_MAX)
-    .refine((lines) => new Set(lines.map((line) => line.productId)).size === lines.length),
+  lines,
   /** The order it was starred from, by its number. */
   fromOrder: z.string().min(1).max(20).optional(),
 })
 const setInput = z.object({ id: z.uuid(), name, days, at })
+const linesInput = z.object({ id: z.uuid(), lines })
 const idInput = z.object({ id: z.uuid() })
 const skipInput = z.object({ id: z.uuid(), locationId: z.uuid() })
 const reminderInput = z.object({ locationId: z.uuid(), days, at })
@@ -74,10 +79,23 @@ export async function saveFavorite(store: FavoriteStore, raw: unknown): Promise<
   const asked = parsed(saveInput, raw)
   await mustAllow(store, asked.locationId, ['favorites'])
   const listed = new Set(await store.listed(asked.locationId, asked.lines.map((line) => line.productId)))
-  const lines = asked.lines.filter((line) => listed.has(line.productId))
-  if (lines.length === 0) throw new RefusedError('invalid', 'None of its products is listed now.')
-  await store.save({ ...asked, lines })
-  return { id: asked.id, kept: lines.length }
+  const kept = asked.lines.filter((line) => listed.has(line.productId))
+  if (kept.length === 0) throw new RefusedError('invalid', 'None of its products is listed now.')
+  await store.save({ ...asked, lines: kept })
+  return { id: asked.id, kept: kept.length }
+}
+
+/** Its products and quantities, replaced whole, as the order in hand has them; its name, days and sending stay. Products the business no longer lists are left out. */
+export async function setFavoriteLines(store: FavoriteStore, raw: unknown): Promise<{ id: string; kept: number }> {
+  const asked = parsed(linesInput, raw)
+  const favorite = await store.favorite(asked.id)
+  if (!favorite) throw new RefusedError('stale')
+  await mustAllow(store, favorite.locationId, ['favorites'])
+  const listed = new Set(await store.listed(favorite.locationId, asked.lines.map((line) => line.productId)))
+  const kept = asked.lines.filter((line) => listed.has(line.productId))
+  if (kept.length === 0) throw new RefusedError('invalid', 'None of its products is listed now.')
+  await store.setLines(asked.id, kept)
+  return { id: asked.id, kept: kept.length }
 }
 
 /** Its name, days and time, whole each time. */

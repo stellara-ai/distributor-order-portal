@@ -105,9 +105,16 @@ export interface OrderInHand {
   removable: string[]
   /** The line just taken out, by its name, while Undo can put it back. */
   removed?: string
-  /** A new order with products can be kept as a favorite; `saved` once these very quantities were. */
-  favorite?: 'can' | 'saved'
+  /** What the favorite button offers for a new order with products (FavoriteChoice). */
+  favorite?: FavoriteChoice
 }
+
+/**
+ * A new order with products can be kept as a favorite (`can`, then `saved` once these very quantities
+ * were). Filled from a favorite and changed since, it offers to update that one (`update`, then
+ * `updated`; `updateFailed` when the update did not go through); unchanged, there is nothing to offer.
+ */
+export type FavoriteChoice = 'can' | 'saved' | 'update' | 'updated' | 'updateFailed'
 
 /** One day a favorite was set to send on its own: told, held and asking, sent, or not sent and why. */
 export interface SendRecord {

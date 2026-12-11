@@ -91,6 +91,12 @@ export function readyFavorites<F extends Pick<Favorite, 'id' | 'days' | 'at'>>(f
   return favorites.filter((favorite) => dueDay(favorite, timeZone, now) === day && !skips.some((skip) => skip.favoriteId === favorite.id && skip.day === day))
 }
 
+/** Whether a favorite's time is still to come today: one of its days, before its time, and not set aside today. */
+export function laterToday(favorite: Pick<Favorite, 'id' | 'days' | 'at'>, skips: readonly Skip[], timeZone: string, now: Date): boolean {
+  const { day, weekday, time } = clockAt(timeZone, now)
+  return favorite.days.includes(weekday) && time < favorite.at && !skips.some((skip) => skip.favoriteId === favorite.id && skip.day === day)
+}
+
 /** How many of the last weeks a weekday must have an order in to count as usual. */
 const WEEKS = 4
 const USUAL_IN = 3

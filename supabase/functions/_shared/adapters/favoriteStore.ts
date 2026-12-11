@@ -48,6 +48,10 @@ export function createFavoriteStore({ asPerson, asServer, userId, via = 'portal'
     async set(id, { name, days, at }) {
       savedBy('Saving the favorite', await asServer.rpc('set_favorite', { p_user: userId, p_id: id, p_name: name, p_days: days, p_at: at }))
     },
+    async setLines(id, lines) {
+      const rows = lines.map((line) => ({ product_id: line.productId, quantity: line.quantity }))
+      savedBy('Saving the favorite', await asServer.rpc('set_favorite_lines', { p_user: userId, p_id: id, p_lines: rows }))
+    },
     async remove(id) {
       savedBy('Removing the favorite', await asServer.rpc('remove_favorite', { p_user: userId, p_id: id }))
     },

@@ -75,13 +75,16 @@ function apply() {
   const favorite = favorites.favorites.value.find((kept) => kept.id === openId.value)
   const key = order.draftKey.value
   if (!favorite || !key || order.change.value) return
-  order.drafts.replaceQuantities(key, favorites.quantitiesOf(favorite))
+  order.drafts.replaceQuantities(key, favorites.quantitiesOf(favorite), favorite.id)
   favoriteSheet.value?.close()
   router.push({ name: 'order-review' })
 }
+/** Asks before replacing an order in hand, unless it already holds just these products and quantities. */
 function use() {
-  if (sendState.locked.value || order.change.value) return
-  if (order.isEmpty.value) apply()
+  const favorite = favorites.favorites.value.find((kept) => kept.id === openId.value)
+  if (sendState.locked.value || order.change.value || !favorite) return
+  const same = JSON.stringify(Object.entries(favorites.quantitiesOf(favorite)).sort()) === JSON.stringify(Object.entries(order.draft.value?.quantities ?? {}).filter(([, quantity]) => quantity > 0).sort())
+  if (order.isEmpty.value || same) apply()
   else replace.value?.open()
 }
 

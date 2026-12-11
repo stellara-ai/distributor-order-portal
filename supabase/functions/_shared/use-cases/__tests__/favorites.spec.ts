@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { type CustomerFeatures, featuresInForce } from '../../core/customerFeatures.ts'
 import { RefusedError } from '../../core/orderInput.ts'
 import type { Weekday } from '../../core/ordering.ts'
-import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setFavoriteAutoSend, setReminder, skipFavorite } from '../favorites.ts'
+import { type FavoriteStore, removeFavorite, saveFavorite, setFavorite, setFavoriteAutoSend, setFavoriteLines, setReminder, skipFavorite } from '../favorites.ts'
 
 const id = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a10'
 const locationId = '7b0c0b8e-6a59-4c51-9b8b-1f0e8f8f2a20'
@@ -18,6 +18,7 @@ const store = (today: string | null = '2026-12-04', features: Partial<CustomerFe
     listed: vi.fn(async (_location: string, ids: string[]) => ids.filter((product) => product !== gone)),
     save: vi.fn(async () => undefined),
     set: vi.fn(async () => undefined),
+    setLines: vi.fn(async () => undefined),
     remove: vi.fn(async () => undefined),
     skip: vi.fn(async () => undefined),
     setReminder: vi.fn(async () => undefined),
@@ -51,6 +52,35 @@ describe('starring an order', () => {
     const favorites = store()
     await expect(saveFavorite(favorites, input)).rejects.toBeInstanceOf(RefusedError)
     expect(favorites.save).not.toHaveBeenCalled()
+  })
+})
+
+describe('updating a favorite from the order in hand', () => {
+  it('replaces its products with those still listed, at their quantities', async () => {
+    const favorites = store()
+    const result = await setFavoriteLines(favorites, { id, lines: [{ productId: kept, quantity: 3000 }, { productId: gone, quantity: 1000 }] })
+    expect(result).toEqual({ id, kept: 1 })
+    expect(favorites.setLines).toHaveBeenCalledWith(id, [{ productId: kept, quantity: 3000 }])
+  })
+
+  it('refuses one removed meanwhile, one whose products are all gone, and where favorites are off', async () => {
+    const removed = store()
+    removed.favorite.mockResolvedValueOnce(undefined as never)
+    await expect(setFavoriteLines(removed, { id, lines: [{ productId: kept, quantity: 1000 }] })).rejects.toMatchObject({ refusal: 'stale' })
+    await expect(setFavoriteLines(store(), { id, lines: [{ productId: gone, quantity: 1000 }] })).rejects.toBeInstanceOf(RefusedError)
+    const off = store('2026-12-04', { favorites: false })
+    await expect(setFavoriteLines(off, { id, lines: [{ productId: kept, quantity: 1000 }] })).rejects.toMatchObject({ refusal: 'not_allowed' })
+    expect(off.setLines).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    { id, lines: [] },
+    { id, lines: [{ productId: kept, quantity: 0 }] },
+    { id, lines: [{ productId: kept, quantity: 1000 }, { productId: kept, quantity: 2000 }] },
+  ])('refuses %j', async (input) => {
+    const favorites = store()
+    await expect(setFavoriteLines(favorites, input)).rejects.toBeInstanceOf(RefusedError)
+    expect(favorites.setLines).not.toHaveBeenCalled()
   })
 })
 

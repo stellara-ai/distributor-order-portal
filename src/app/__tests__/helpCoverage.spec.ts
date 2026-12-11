@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 // The app is AI-first: every use case needs a help page with its tool section (docs/help/README.md).
 // Pages still waiting may only fall. Lower this number as each page is written; never raise it.
-const MOST_WAITING = 68
+const MOST_WAITING = 63
 
 const root = new URL('../../../', import.meta.url)
 const helpDir = new URL('docs/help/', root)

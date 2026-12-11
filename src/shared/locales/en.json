@@ -2395,7 +2395,13 @@
     "editShort": "Name and days",
     "noDays": "No set days",
     "moreProducts": "and {n} more | and {n} more",
-    "removed": "“{name}” removed"
+    "removed": "“{name}” removed",
+    "from": "From your favorite “{name}”",
+    "update": "Update favorite",
+    "updated": "Favorite updated",
+    "sendsTodayAt": "Sends on its own today at {time}",
+    "sendsTodayHint": "It sends as saved. If you send this order, we ask first.",
+    "stopToday": "Stop today's send"
   },
   "customerView": {
     "title": "See as customer",

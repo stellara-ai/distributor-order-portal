@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { beforeCutoff, clockAt, dueDay, favoriteTimes, learnedPattern, noticeDay, orderedOn, readyFavorites, repeatedOrder, type SentOrder } from '../favorites.ts'
+import { beforeCutoff, clockAt, dueDay, favoriteTimes, laterToday, learnedPattern, noticeDay, orderedOn, readyFavorites, repeatedOrder, type SentOrder } from '../favorites.ts'
 
 const zone = 'America/New_York'
 // Thursday 2026-12-03, 10:15 in New York (15:15 UTC).
@@ -12,6 +12,19 @@ describe('the clock where the business is', () => {
   })
   it('is still the day before late in the evening', () => {
     expect(clockAt(zone, new Date('2026-12-04T02:30:00Z'))).toEqual({ day: '2026-12-03', weekday: 4, time: '21:30' })
+  })
+})
+
+describe('a favorite still to come today', () => {
+  const friday = { id: 'f', days: [4, 5] as (4 | 5)[], at: '14:00' }
+  it('is on one of its days, before its time', () => {
+    expect(laterToday(friday, [], zone, thursdayMorning)).toBe(true)
+  })
+  it('is not at or after its time, on another day, or set aside today', () => {
+    expect(laterToday({ ...friday, at: '10:15' }, [], zone, thursdayMorning)).toBe(false)
+    expect(laterToday({ ...friday, days: [5] }, [], zone, thursdayMorning)).toBe(false)
+    expect(laterToday(friday, [{ favoriteId: 'f', day: '2026-12-03' }], zone, thursdayMorning)).toBe(false)
+    expect(laterToday(friday, [{ favoriteId: 'f', day: '2026-12-02' }], zone, thursdayMorning)).toBe(true)
   })
 })
 

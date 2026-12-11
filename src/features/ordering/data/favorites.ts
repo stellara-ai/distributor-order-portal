@@ -41,6 +41,8 @@ export interface FavoritesSource {
   /** Safe to call again: the device makes the id. */
   saveFavorite(favorite: NewFavorite): Promise<void>
   setFavorite(change: FavoriteChange): Promise<void>
+  /** Its products and quantities, replaced whole; its name, days and sending stay. */
+  setFavoriteLines(id: string, lines: NewFavorite['lines']): Promise<void>
   removeFavorite(id: string): Promise<void>
   /** "Not today", for the business's today. */
   skipFavorite(id: string, locationId: string): Promise<void>

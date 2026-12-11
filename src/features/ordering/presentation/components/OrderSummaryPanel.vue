@@ -148,7 +148,7 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
           <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
         </span>
       </AsyncButton>
-      <FavoriteButton v-if="order.favorite" class="mt-2 w-full" :saved="order.favorite === 'saved'" @save="emit('favorite')" />
+      <FavoriteButton v-if="order.favorite" class="mt-2 w-full" :state="order.favorite" @save="emit('favorite')" />
       <button
         v-if="order.clearable"
         type="button"
