@@ -1,6 +1,5 @@
 import { laterToday } from '@core/favorites'
 import { computed, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 
 import { useFavoritesQuery, useFavoritesWrite } from '../../data/favoriteQueries'
 import type { FavoriteChoice } from '../../model'
@@ -20,7 +19,6 @@ const sameLines = (a: readonly { productId: string; quantity: number }[], b: rea
  * from, and the time that favorite still sends on its own today, with the way to stop that send.
  */
 export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
-  const { t, locale } = useI18n()
   const sheet = ref<InstanceType<typeof SaveFavoriteSheet>>()
   const write = useFavoritesWrite()
   const kept = useFavoritesQuery(order.locationId)
@@ -60,9 +58,7 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
   function ask() {
     if (from.value) return update()
     failed.value = false
-    const date = order.deliveryDate.value
-    const day = new Intl.DateTimeFormat(locale.value, { weekday: 'long', timeZone: 'UTC' }).format(date ? new Date(`${date}T12:00:00Z`) : new Date())
-    sheet.value?.open(t('favorites.defaultName', { day }))
+    sheet.value?.open()
   }
 
   async function save(name: string) {

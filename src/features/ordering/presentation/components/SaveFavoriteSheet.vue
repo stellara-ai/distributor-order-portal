@@ -8,7 +8,7 @@ import SheetDialog from '@/shared/SheetDialog.vue'
 
 /**
  * Keeps the order in hand as a favorite: its products and quantities under a name, never its prices.
- * The name starts as a suggestion the person can change.
+ * The name starts empty, saying what to write (owner, 2026-12-12): no name is made up for them, and none, no save.
  */
 defineProps<{ productCount: number; saving: boolean; failed: boolean }>()
 const emit = defineEmits<{ save: [name: string] }>()
@@ -19,8 +19,8 @@ const name = ref('')
 const valid = computed(() => name.value.trim().length > 0)
 
 defineExpose({
-  open: (suggested: string) => {
-    name.value = suggested
+  open: () => {
+    name.value = ''
     sheet.value?.open()
   },
   close: () => sheet.value?.close(),
@@ -36,7 +36,17 @@ defineExpose({
       </div>
       <label class="flex flex-col gap-1">
         <span class="font-semibold">{{ t('favorites.name') }}</span>
-        <input v-model="name" data-vaul-no-drag class="min-h-12 ui-field px-3 text-base" :maxlength="FAVORITE_NAME_MAX" autocomplete="off" enterkeyhint="done" />
+        <input
+          v-model="name"
+          data-vaul-no-drag
+          class="min-h-12 ui-field px-3 text-base"
+          :maxlength="FAVORITE_NAME_MAX"
+          :placeholder="t('favorites.namePlaceholder')"
+          required
+          aria-required="true"
+          autocomplete="off"
+          enterkeyhint="done"
+        />
       </label>
       <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('favorites.failed') }}</p>
       <AsyncButton

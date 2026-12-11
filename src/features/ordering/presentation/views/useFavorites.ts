@@ -130,8 +130,8 @@ export function useFavorites(order: Order) {
       const photo = order.showPhotos.value ? product.photo : undefined
       return [{ id: line.productId, name: displayCase(product.name[language]), amount: `${quantity} ${unit}`, quantity, unit, ...(photo ? { photo } : {}) }]
     })
-    // The switch shows once the favorite has days, where the business allows sending on its own.
-    const autoSend = features.value.autoSend && features.value.schedules && favorite.days.length > 0 ? { on: favorite.autoSend !== undefined, ...(favorite.autoSend ? { by: favorite.autoSend.by } : {}) } : undefined
+    // The switch shows from the start where the business allows sending on its own, off until the favorite has days (owner, 2026-12-12).
+    const autoSend = features.value.autoSend && features.value.schedules ? { on: favorite.autoSend !== undefined, ...(favorite.autoSend ? { by: favorite.autoSend.by } : {}) } : undefined
     const kept = sends.value.filter((send) => send.favoriteId === favorite.id)
     return { id: favorite.id, name: favorite.name, ready: readyIds.has(favorite.id), days: favorite.days, at: favorite.at, lines, missing: favorite.lines.length - lines.length, sends: kept, ...(autoSend ? { autoSend } : {}), ...(!unpriced && lines.length > 0 ? { total: format.money(total) } : {}) }
   }

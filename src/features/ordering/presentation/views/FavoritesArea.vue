@@ -137,8 +137,14 @@ async function run(work: () => Promise<unknown>, after?: () => void) {
   }
 }
 const locationId = () => order.locationId.value as string
-const save = (values: { name: string; days: Weekday[]; at: string }) =>
-  openId.value && run(() => favorites.write.mutateAsync({ kind: 'set', change: { id: openId.value as string, locationId: locationId(), ...values } }))
+const save = ({ autoSend, ...values }: { name: string; days: Weekday[]; at: string; autoSend?: boolean }) =>
+  openId.value &&
+  run(async () => {
+    const id = openId.value as string
+    await favorites.write.mutateAsync({ kind: 'set', change: { id, locationId: locationId(), ...values } })
+    // Its days saved first: sending on its own needs them.
+    if (autoSend !== undefined) await favorites.write.mutateAsync({ kind: 'autoSend', id, on: autoSend, locationId: locationId() })
+  })
 const sendReady = () => firstReady.value && review(firstReady.value.id)
 const skipReady = () => firstReady.value && tickets.skipTicket(firstReady.value.id)
 const setAutoSend = (on: boolean) => openId.value && run(() => favorites.write.mutateAsync({ kind: 'autoSend', id: openId.value as string, on, locationId: locationId() }))

@@ -2341,6 +2341,7 @@
     "notToday": "Not today",
     "remove": "Remove",
     "name": "Name",
+    "namePlaceholder": "Give this order a name",
     "days": "Ready to send on",
     "daysHint": "Nothing sends by itself. You check it and send it.",
     "time": "From",
@@ -2370,6 +2371,7 @@
     "readyMore": "{n} more favorite is ready. | {n} more favorites are ready.",
     "auto": {
       "label": "Sends on its own",
+      "needsDay": "Choose a day first.",
       "hint": "This sends on its own. If you already have an order for that day, we ask you first.",
       "setBy": "Set by {name}.",
       "sends": "Sent on its own",

@@ -2341,6 +2341,7 @@
     "notToday": "Hoy no",
     "remove": "Quitar",
     "name": "Nombre",
+    "namePlaceholder": "Póngale un nombre a este pedido",
     "days": "Listo para enviar los",
     "daysHint": "Nada se envía solo. Usted lo revisa y lo envía.",
     "time": "Desde",
@@ -2370,6 +2371,7 @@
     "readyMore": "{n} favorito más está listo. | {n} favoritos más están listos.",
     "auto": {
       "label": "Se envía solo",
+      "needsDay": "Elija un día primero.",
       "hint": "Se envía solo. Si ya tiene un pedido para ese día, le preguntamos antes.",
       "setBy": "Programado por {name}.",
       "sends": "Enviado solo",

@@ -25,7 +25,7 @@ export interface FavoriteShown {
   total?: string
   /** How many it holds that the business no longer lists. */
   missing: number
-  /** Whether it sends on its own, and who set it; none where the business does not allow it or it has no days. */
+  /** Whether it sends on its own, and who set it; none where the business does not allow it. */
   autoSend?: { on: boolean; by?: string }
   /** Its days set to send on its own, the newest first. */
   sends: SendRecord[]
@@ -50,7 +50,7 @@ const props = defineProps<{
   /** Opened from its ticket's ⋯: only its name, days and sending; the ticket already shows its products, and Remove leaves with Undo there. */
   editing?: boolean
 }>()
-const emit = defineEmits<{ skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }]; autoSend: [on: boolean] }>()
+const emit = defineEmits<{ skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string; autoSend?: boolean }]; autoSend: [on: boolean] }>()
 
 const { t, locale } = useI18n()
 const ids = useId()
@@ -59,6 +59,8 @@ const name = ref('')
 const days = ref<Weekday[]>([])
 const at = ref(DEFAULT_TIME)
 const removing = ref(false)
+/** Sending on its own as the form has it: off, and not to be turned on, while no day is chosen. */
+const auto = ref(false)
 
 watch(
   () => props.favorite?.id,
@@ -69,13 +71,32 @@ watch(
     const kept = props.favorite?.at ?? DEFAULT_TIME
     at.value = props.times.includes(kept) ? kept : (props.times.filter((time) => time < kept).at(-1) ?? props.times.at(-1) ?? DEFAULT_TIME)
     removing.value = false
+    auto.value = props.favorite?.autoSend?.on ?? false
   },
   { immediate: true },
 )
-
-const changed = computed(
-  () => !!props.favorite && (name.value.trim() !== props.favorite.name || days.value.join() !== props.favorite.days.join() || (days.value.length > 0 && at.value !== props.favorite.at)),
+watch(
+  () => props.favorite?.autoSend?.on,
+  (on) => (auto.value = on ?? false),
 )
+watch(days, (chosen) => chosen.length === 0 && (auto.value = false))
+
+const scheduleChanged = computed(
+  () => !!props.favorite && (days.value.join() !== props.favorite.days.join() || (days.value.length > 0 && at.value !== props.favorite.at)),
+)
+const autoChanged = computed(() => !!props.favorite?.autoSend && auto.value !== props.favorite.autoSend.on)
+const changed = computed(() => !!props.favorite && (name.value.trim() !== props.favorite.name || scheduleChanged.value || autoChanged.value))
+/**
+ * Flipped with the days as saved, it is saved at once, as before; with days chosen but not yet saved, it goes
+ * with them on Save, so it is never turned on for a favorite the server still holds without days.
+ */
+function flipAuto() {
+  auto.value = !auto.value
+  if (!scheduleChanged.value && props.favorite && props.favorite.days.length > 0) emit('autoSend', auto.value)
+}
+function saveForm() {
+  emit('save', { name: name.value.trim(), days: [...days.value], at: at.value, ...(autoChanged.value ? { autoSend: auto.value } : {}) })
+}
 const valid = computed(() => name.value.trim().length > 0 && (days.value.length === 0 || props.times.includes(at.value)))
 
 defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close() })
@@ -95,31 +116,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         {{ t('favorites.notToday') }}
       </button>
 
-      <div v-if="favorite.autoSend" class="-mx-1 rounded-lg border border-line">
-        <ToggleSwitch
-          data-vaul-no-drag
-          :label="t('favorites.auto.label')"
-          :hint="favorite.autoSend.on && favorite.autoSend.by ? `${t('favorites.auto.hint')} ${t('favorites.auto.setBy', { name: favorite.autoSend.by })}` : t('favorites.auto.hint')"
-          :on="favorite.autoSend.on"
-          :disabled="saving"
-          @flip="emit('autoSend', !favorite.autoSend.on)"
-        />
-      </div>
-
-      <section v-if="!editing" :aria-labelledby="`${ids}-products`">
-        <h3 :id="`${ids}-products`" class="quiet-label font-semibold">{{ t('favorites.products', favorite.lines.length) }}</h3>
-        <ul class="mt-1 divide-y divide-line">
-          <li v-for="line in favorite.lines" :key="line.id" class="flex items-baseline gap-3 py-1.5">
-            <span class="tabular max-w-[45%] shrink-0 text-right font-semibold">{{ line.amount }}</span>
-            <span class="min-w-0 [overflow-wrap:anywhere]">{{ line.name }}</span>
-          </li>
-        </ul>
-        <p v-if="favorite.missing > 0" class="mt-1 text-sm text-muted">{{ t('favorites.missing', favorite.missing) }}</p>
-      </section>
-
-      <SendRecords v-if="favorite.autoSend || favorite.sends.length > 0" :sends="favorite.sends" :heading-id="`${ids}-sends`" />
-
-      <section class="flex flex-col gap-3" :class="{ 'border-t border-line pt-4': !editing }">
+      <section class="flex flex-col gap-3">
         <label class="flex flex-col gap-1">
           <span class="font-semibold">{{ t('favorites.name') }}</span>
           <input v-model="name" data-vaul-no-drag class="min-h-12 ui-field px-3 text-base" :maxlength="FAVORITE_NAME_MAX" autocomplete="off" />
@@ -136,6 +133,17 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
           </select>
           <span v-if="cutoff" class="text-sm text-muted">{{ t('favorites.timeBeforeCutoff', { time: sayTime(cutoff, locale) }) }}</span>
         </label>
+        <!-- From the start (owner, 2026-12-12), off and not to be turned on until a day is chosen. -->
+        <div v-if="favorite.autoSend" class="-mx-1 rounded-lg border border-line">
+          <ToggleSwitch
+            data-vaul-no-drag
+            :label="t('favorites.auto.label')"
+            :hint="days.length === 0 ? t('favorites.auto.needsDay') : auto && favorite.autoSend.by ? `${t('favorites.auto.hint')} ${t('favorites.auto.setBy', { name: favorite.autoSend.by })}` : t('favorites.auto.hint')"
+            :on="auto"
+            :disabled="saving || days.length === 0"
+            @flip="flipAuto"
+          />
+        </div>
         <AsyncButton
           v-if="changed"
           data-vaul-no-drag
@@ -144,11 +152,22 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
           :disabled="!valid"
           :label="t('favorites.save')"
           :busy-label="t('common.saving')"
-          @click="emit('save', { name: name.trim(), days: [...days], at })"
+          @click="saveForm"
         />
         <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('favorites.failed') }}</p>
       </section>
 
+      <SendRecords v-if="favorite.autoSend?.on || favorite.sends.length > 0" class="border-t border-line pt-4" :sends="favorite.sends" :heading-id="`${ids}-sends`" />
+      <section v-if="!editing" class="border-t border-line pt-4" :aria-labelledby="`${ids}-products`">
+        <h3 :id="`${ids}-products`" class="quiet-label font-semibold">{{ t('favorites.products', favorite.lines.length) }}</h3>
+        <ul class="mt-1 divide-y divide-line">
+          <li v-for="line in favorite.lines" :key="line.id" class="flex items-baseline gap-3 py-1.5">
+            <span class="tabular max-w-[45%] shrink-0 text-right font-semibold">{{ line.amount }}</span>
+            <span class="min-w-0 [overflow-wrap:anywhere]">{{ line.name }}</span>
+          </li>
+        </ul>
+        <p v-if="favorite.missing > 0" class="mt-1 text-sm text-muted">{{ t('favorites.missing', favorite.missing) }}</p>
+      </section>
       <div class="border-t border-line pt-3">
         <button v-if="!removing" type="button" data-vaul-no-drag class="pressable min-h-11 rounded-lg px-2 font-semibold text-problem active:bg-tap" @click="editing ? emit('remove') : (removing = true)">
           {{ t('favorites.remove') }}
