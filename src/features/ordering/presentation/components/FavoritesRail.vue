@@ -1,0 +1,37 @@
+<script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
+import AppIcon from '@/shared/AppIcon.vue'
+
+/**
+ * The favorites down the side of a wide screen, where Products has its categories (owner,
+ * 2026-12-11): All, then each favorite by name, a dot on one ready to send, a clock on one that
+ * sends on its own. A tap brings its card into view, chosen.
+ */
+defineProps<{
+  favorites: { id: string; name: string; ready: boolean; auto: boolean }[]
+  chosen?: string
+}>()
+const emit = defineEmits<{ choose: [id: string | undefined] }>()
+const { t } = useI18n()
+const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 text-left text-sm leading-snug break-words active:bg-tap'
+</script>
+
+<template>
+  <nav :aria-label="t('favorites.heading')" class="sticky top-[calc(var(--top-bar-height,0px)+1rem)]">
+    <ul class="ui-card overflow-hidden rounded-lg py-1">
+      <li>
+        <button type="button" :class="[row, chosen === undefined ? 'ui-chosen font-semibold' : '']" :aria-pressed="chosen === undefined" @click="emit('choose', undefined)">
+          {{ t('order.filterAll') }}
+        </button>
+      </li>
+      <li v-for="favorite in favorites" :key="favorite.id">
+        <button type="button" :class="[row, chosen === favorite.id ? 'ui-chosen font-semibold' : '']" :aria-pressed="chosen === favorite.id" @click="emit('choose', favorite.id)">
+          <span class="min-w-0 flex-1">{{ favorite.name }}</span>
+          <span v-if="favorite.ready" class="size-2 shrink-0 rounded-full bg-brand" :title="t('favorites.ready')" />
+          <AppIcon v-else-if="favorite.auto" name="clock" :size="14" class="shrink-0 text-brand-text" :title="t('favorites.auto.label')" />
+        </button>
+      </li>
+    </ul>
+  </nav>
+</template>

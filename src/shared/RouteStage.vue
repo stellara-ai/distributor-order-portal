@@ -3,6 +3,7 @@ import { computed, onScopeDispose, shallowRef } from 'vue'
 import { type RouteLocationNormalizedLoaded, useRouter } from 'vue-router'
 
 import { motionBetween, type RouteMotion, phoneMoved, watchPhoneSwipes } from './routeMotion'
+import { useDesk } from './useDesk'
 
 /**
  * Where screens appear, moving as a phone's apps do (see `routeMotion.ts`). One for the app and
@@ -14,16 +15,17 @@ const { level = 0 } = defineProps<{ level?: number }>()
 
 const router = useRouter()
 const motion = shallowRef<RouteMotion>('ui-route-slide')
+const desk = useDesk()
 // A swipe from the screen's edge that the phone has already animated is not animated again.
 if (typeof window !== 'undefined') watchPhoneSwipes(window, router.options.history)
 onScopeDispose(
   router.afterEach((to, from, failure) => {
-    if (!failure) motion.value = phoneMoved() ? 'ui-route-none' : motionBetween(to, from)
+    if (!failure) motion.value = phoneMoved() ? 'ui-route-none' : motionBetween(to, from, desk.value)
   }),
 )
 
 const pushing = computed(() => motion.value.startsWith('ui-phone-push'))
-const mode = computed(() => (motion.value === 'ui-route-slide' ? 'out-in' : undefined))
+const mode = computed(() => (motion.value === 'ui-route-slide' || motion.value === 'ui-route-fade' ? 'out-in' : undefined))
 
 /** The screen this stage shows: the route's `level`-th part that has a screen of its own. */
 const keyOf = (route: RouteLocationNormalizedLoaded) => route.matched.filter((record) => record.components?.default)[level]?.path ?? route.path

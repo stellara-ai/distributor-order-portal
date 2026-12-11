@@ -6,8 +6,11 @@ import { useFavoriteRemove } from './useFavoriteRemove'
 import type { useFavorites } from './useFavorites'
 import type { useOrder } from './useOrder'
 
+/** Lowercase and without accents, so "leche" finds "Leché" and "LECHE". */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+
 /** How many of a favorite's products its ticket lists; the rest are counted. */
-export const TICKET_LINES = 4
+export const TICKET_LINES = 3
 
 /**
  * The Favorites tab's tickets: each favorite with its first products, when it goes and whether it sends
@@ -18,6 +21,8 @@ export function useFavoriteTickets(
   favorites: ReturnType<typeof useFavorites>,
   readyIds: ComputedRef<ReadonlySet<string>>,
   say: (days: readonly Weekday[], at: string) => string,
+  /** Words searched: only favorites whose name or a product of theirs has them. */
+  query: () => string = () => '',
 ) {
   /** Taken out and being removed: its ticket stays away until the list no longer has it, or comes back if removing failed. */
   const gone = ref(new Set<string>())
@@ -31,6 +36,8 @@ export function useFavoriteTickets(
       .flatMap((favorite) => {
         const shown = favorites.shown(favorite.id, readyIds.value)
         if (!shown) return []
+        const words = fold(query().trim())
+        if (words !== '' && !fold([shown.name, ...shown.lines.map((line) => line.name)].join(' ')).includes(words)) return []
         const scheduled = favorite.days.length > 0 && order.features.value.schedules
         return [
           {
@@ -41,6 +48,7 @@ export function useFavoriteTickets(
             lines: shown.lines.slice(0, TICKET_LINES),
             more: Math.max(0, shown.lines.length - TICKET_LINES),
             ...(scheduled ? { schedule: say(favorite.days, favorite.at) } : {}),
+          ...(shown.total ? { total: shown.total } : {}),
           },
         ]
       }),

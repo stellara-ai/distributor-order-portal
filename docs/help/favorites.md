@@ -38,7 +38,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Use a favorite**
 
-1. Open the **Favorites** tab.
+1. Open the **Favorites** tab. On a computer, the list beside it goes to a favorite; the search finds one by its name or a product in it.
 2. On its ticket, press **Review**. Its products go into the order (it asks first if the order already has products), and the review opens.
 3. Change what you need and send it.
 
@@ -54,7 +54,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Set a reminder**
 
-1. On **Favorites**, press **Reminder** (or **Remind me** when Products offers one).
+1. Press the clock in the top bar (a dot on it means a reminder is on). It starts on the days the location usually orders.
 2. Choose the days and the time, then **Turn on**; **Turn off** stops it.
 
 ### Español
@@ -66,7 +66,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Usar un favorito**
 
-1. Abra la pestaña **Favoritos**.
+1. Abra la pestaña **Favoritos**. En una computadora, la lista al lado lleva a un favorito; la búsqueda lo encuentra por su nombre o por un producto.
 2. En su tarjeta, pulse **Revisar**. Sus productos pasan al pedido (si el pedido ya tiene productos, pregunta antes) y se abre la revisión.
 3. Cambie lo que necesite y envíelo.
 
@@ -82,7 +82,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Poner un aviso**
 
-1. En **Favoritos**, pulse **Aviso** (o **Avisarme** cuando Productos lo ofrece).
+1. Pulse el reloj de la barra de arriba (un punto en él indica que hay un aviso activo). Empieza con los días en que el local suele pedir.
 2. Elija los días y la hora y pulse **Activar**; **Apagar** lo detiene.
 
 ## Tool for agents

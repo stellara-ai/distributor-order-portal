@@ -18,8 +18,10 @@ export interface FavoriteShown {
   ready: boolean
   days: Weekday[]
   at: string
-  /** Its products still listed, as they would go in the cart. */
-  lines: { id: string; name: string; amount: string }[]
+  /** Its products still listed, as they would go in the cart: the quantity and pack apart, and together as `amount`. */
+  lines: { id: string; name: string; amount: string; quantity: string; unit: string; photo?: string }[]
+  /** The products' total at today's prices, where every one has a price. */
+  total?: string
   /** How many it holds that the business no longer lists. */
   missing: number
   /** Whether it sends on its own, and who set it; none where the business does not allow it or it has no days. */

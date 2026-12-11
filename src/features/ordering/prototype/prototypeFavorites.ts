@@ -21,7 +21,15 @@ export function createPrototypeFavorites(
     let kept = favorites.get(locationId)
     if (!kept) {
       const lines = latestLines(locationId)
-      kept = lines.length === 0 ? [] : [{ id: `demo-${locationId}`, locationId, name: 'Weekday order', lines, days: [clockAt(ZONE, new Date()).weekday], at: '06:00' }]
+      // Three kinds side by side: one ready on a day, one that sends on its own, one with no days.
+      kept =
+        lines.length === 0
+          ? []
+          : [
+              { id: `demo-${locationId}`, locationId, name: 'Weekday order', lines, days: [clockAt(ZONE, new Date()).weekday], at: '06:00' },
+              { id: `demo-${locationId}-auto`, locationId, name: 'Dairy, every weekday', lines: lines.slice(0, 2), days: [1, 2, 3, 4, 5], at: '09:00', autoSend: { by: 'Ana' } },
+              { id: `demo-${locationId}-loose`, locationId, name: 'Weekend top-up', lines: lines.slice(-3), days: [], at: '09:00' },
+            ]
       favorites.set(locationId, kept)
     }
     return kept

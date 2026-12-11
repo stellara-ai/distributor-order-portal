@@ -963,6 +963,15 @@ dialog[open].ui-menu-dropdown {
   transform: translateX(-4px);
 }
 
+/* On a desk a screen changes in place: the old one goes at once, the new one fades in. Nothing travels. */
+.ui-route-fade-enter-active {
+  transition: opacity 140ms ease-out;
+}
+
+.ui-route-fade-enter-from {
+  opacity: 0;
+}
+
 /*
  * A phone order behaves like a native pushed screen: the detail owns the full
  * viewport as it arrives from the trailing edge, and Back reveals the list

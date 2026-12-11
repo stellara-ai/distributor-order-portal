@@ -15,6 +15,12 @@ describe('how one screen gives way to the next', () => {
     expect(motionBetween(at({ tabs: 'drive', depth: 0 }), at({ tabs: 'drive', depth: 0 }))).toBe('ui-route-none')
   })
 
+  it('on a desk, fades in place instead of travelling, while tabs still change in place', () => {
+    expect(motionBetween(at({ depth: 1 }), at({ depth: 0 }), true)).toBe('ui-route-fade')
+    expect(motionBetween(at({}), at({ depth: 1 }), true)).toBe('ui-route-fade')
+    expect(motionBetween(at({ tabs: 'order', depth: 0 }), at({ tabs: 'order', depth: 0 }), true)).toBe('ui-route-none')
+  })
+
   it('slides a little between anything else', () => {
     expect(motionBetween(at({}), at({ depth: 1 }))).toBe('ui-route-slide')
     expect(motionBetween(at({ depth: 0 }), at({ depth: 0 }))).toBe('ui-route-slide')

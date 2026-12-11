@@ -20,7 +20,6 @@ const schema = z.object({
   textSize: z.enum(textSizes).optional(),
   usualHintSeen: z.boolean().optional(),
   smsAskClosed: z.boolean().optional(),
-  reminderOfferClosed: z.array(z.string()).max(50).optional(),
   favoriteOfferClosed: z.array(z.string()).max(50).optional(),
 })
 
@@ -43,7 +42,6 @@ export const usePreferencesStore = defineStore('preferences', () => {
   /** "Not now" to the one-time question about text messages, on this device. */
   const smsAskClosed = ref(stored.smsAskClosed ?? false)
   /** "No thanks" to the offered reminder, by location, on this device. */
-  const reminderOfferClosed = ref<string[]>(stored.reminderOfferClosed ?? [])
   /** "No thanks" to an order offered as a favorite, by location and its products, on this device. */
   const favoriteOfferClosed = ref<string[]>(stored.favoriteOfferClosed ?? [])
 
@@ -54,7 +52,7 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const theme = computed(() => resolveTheme(appearance.value, phoneIsDark.value))
 
   watch(
-    [locale, locationId, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed],
+    [locale, locationId, productLook, appearance, textSize, usualHintSeen, smsAskClosed, favoriteOfferClosed],
     () => {
       i18n.global.locale.value = locale.value
       writeStored(storageKey, {
@@ -65,7 +63,6 @@ export const usePreferencesStore = defineStore('preferences', () => {
         textSize: textSize.value,
         usualHintSeen: usualHintSeen.value,
         smsAskClosed: smsAskClosed.value,
-        reminderOfferClosed: reminderOfferClosed.value,
         favoriteOfferClosed: favoriteOfferClosed.value,
       })
     },
@@ -82,5 +79,5 @@ export const usePreferencesStore = defineStore('preferences', () => {
     { immediate: true },
   )
 
-  return { locale, locationId, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed, theme }
+  return { locale, locationId, productLook, appearance, textSize, usualHintSeen, smsAskClosed, favoriteOfferClosed, theme }
 })

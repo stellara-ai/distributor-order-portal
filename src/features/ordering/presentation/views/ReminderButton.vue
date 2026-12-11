@@ -1,0 +1,58 @@
+<script setup lang="ts">
+import { DEFAULT_TIME, type Reminder } from '@core/favorites'
+import type { Weekday } from '@core/ordering'
+import { computed, ref, useTemplateRef } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+import AppIcon from '@/shared/AppIcon.vue'
+import ReminderSheet from '../components/ReminderSheet.vue'
+import { sayDays, sayTime } from '../components/scheduleWords'
+import { useFavorites } from './useFavorites'
+import { useOrder } from './useOrder'
+
+/**
+ * The person's reminder to order, as a clock in the top bar of every ordering screen (owner,
+ * 2026-12-11): a dot under it while it is on; it opens its days and time. Shown where the business
+ * allows reminders, or while one is on, so it can always be turned off.
+ */
+const { t, locale } = useI18n()
+const order = useOrder()
+const favorites = useFavorites(order)
+const sheet = useTemplateRef('sheet')
+const failed = ref(false)
+
+const reminder = favorites.reminder
+const shown = computed(() => order.may.value.place && (order.features.value.reminders || reminder.value !== null))
+const label = computed(() =>
+  reminder.value ? t('favorites.reminderBarOn', { when: `${sayDays(reminder.value.days, locale.value)} · ${sayTime(reminder.value.at, locale.value)}` }) : t('favorites.reminderBarOff'),
+)
+
+function open() {
+  failed.value = false
+  const start = reminder.value ?? favorites.pattern.value ?? { days: [], at: DEFAULT_TIME }
+  sheet.value?.open({ days: start.days, at: start.at })
+}
+
+async function save(values: { days: Weekday[]; at: string }) {
+  const locationId = order.locationId.value
+  if (!locationId) return
+  const kept: Reminder = { locationId, ...values }
+  failed.value = false
+  try {
+    await favorites.write.mutateAsync({ kind: 'reminder', reminder: kept })
+    sheet.value?.close()
+  } catch {
+    failed.value = true
+  }
+}
+</script>
+
+<template>
+  <template v-if="shown">
+    <button type="button" class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button" :aria-label="label" :title="label" @click="open">
+      <AppIcon name="clock" :size="22" />
+      <span v-if="reminder" class="absolute bottom-1.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-on-bar" aria-hidden="true" />
+    </button>
+    <ReminderSheet ref="sheet" :on="reminder !== null" :saving="favorites.write.isPending.value" :failed="failed" @save="save" />
+  </template>
+</template>

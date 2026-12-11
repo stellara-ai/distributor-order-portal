@@ -2,8 +2,11 @@ import { clockAt, learnedPattern, readyFavorites, repeatedOrder } from '@core/fa
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import { lineAmount } from '@core/money'
+
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
+import { displayCase } from '@/shared/productName'
 import type { FavoriteShown } from '../components/FavoriteSheet.vue'
 
 import { useFavoritesQuery, useFavoritesWrite } from '../../data/favoriteQueries'
@@ -108,14 +111,21 @@ export function useFavorites(order: Order) {
     const favorite = favorites.value.find((kept) => kept.id === id)
     if (!favorite) return undefined
     const language = locale.value as AppLocale
+    let total = 0
+    let unpriced = false
     const lines = favorite.lines.flatMap((line) => {
       const product = order.productsById.value.get(line.productId)
-      return product ? [{ id: line.productId, name: product.name[language], amount: `${format.quantity(line.quantity)} ${product.unit[language]}` }] : []
+      if (!product) return []
+      if (product.unitPrice === null) unpriced = true
+      else total += lineAmount(product.unitPrice, line.quantity)
+      const [quantity, unit] = [format.quantity(line.quantity), displayCase(product.unit[language])]
+      const photo = order.showPhotos.value ? product.photo : undefined
+      return [{ id: line.productId, name: displayCase(product.name[language]), amount: `${quantity} ${unit}`, quantity, unit, ...(photo ? { photo } : {}) }]
     })
     // The switch shows once the favorite has days, where the business allows sending on its own.
     const autoSend = features.value.autoSend && features.value.schedules && favorite.days.length > 0 ? { on: favorite.autoSend !== undefined, ...(favorite.autoSend ? { by: favorite.autoSend.by } : {}) } : undefined
     const kept = sends.value.filter((send) => send.favoriteId === favorite.id)
-    return { id: favorite.id, name: favorite.name, ready: readyIds.has(favorite.id), days: favorite.days, at: favorite.at, lines, missing: favorite.lines.length - lines.length, sends: kept, ...(autoSend ? { autoSend } : {}) }
+    return { id: favorite.id, name: favorite.name, ready: readyIds.has(favorite.id), days: favorite.days, at: favorite.at, lines, missing: favorite.lines.length - lines.length, sends: kept, ...(autoSend ? { autoSend } : {}), ...(!unpriced && lines.length > 0 ? { total: format.money(total) } : {}) }
   }
 
   return { query, write, shown, favorites, ready, sends, openSend, sendsItself, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }

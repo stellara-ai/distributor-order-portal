@@ -81,6 +81,8 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
         <AppIcon name="history" :size="22" />
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-lg bg-on-bar" aria-hidden="true" />
       </RouterLink>
+      <!-- Tools of the screen's own, such as the reminder's clock. -->
+      <slot name="tools" />
       <!-- On the narrowest screens the cart takes its place, so the location can be read; every list still has it. -->
       <component :is="bell" v-if="bell" />
       <ProfileMenu :class="cart ? '@max-[18rem]/app:hidden' : ''" :person="person" :business="businessName ? { name: businessName, icon: businessMark?.icon } : undefined" />

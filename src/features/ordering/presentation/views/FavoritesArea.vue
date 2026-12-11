@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DEFAULT_TIME, favoriteTimes, type Reminder } from '@core/favorites'
+import { favoriteTimes } from '@core/favorites'
 import type { Weekday } from '@core/ordering'
 import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -9,8 +9,6 @@ import FavoriteSheet from '../components/FavoriteSheet.vue'
 import FavoriteOffer from '../components/FavoriteOffer.vue'
 import FavoriteTickets from '../components/FavoriteTickets.vue'
 import ReadyBanner from '../components/ReadyBanner.vue'
-import ReminderOffer from '../components/ReminderOffer.vue'
-import ReminderSheet from '../components/ReminderSheet.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import SendBanner from '../components/SendBanner.vue'
 import { sayDays, sayTime } from '../components/scheduleWords'
@@ -23,11 +21,11 @@ import { useOrder } from './useOrder'
 
 /**
  * Favorites on both tabs: at most one prompt above the list (useFavoritePrompts), on Favorites the
- * tickets (ready ones first) and the reminder, a favorite's sheet and the reminder's settings. A favorite
+ * tickets (ready ones first), a favorite's sheet, and the reminder's settings when the offer above asks. A favorite
  * used goes into the cart, asking first if the cart has products, then to the review to check and send.
  */
-/** `row`: the favorites themselves, as tickets; off on Products, where only the prompts above them show. */
-const { row = true } = defineProps<{ row?: boolean }>()
+/** `row`: the favorites themselves, as cards, with only a held send's question above (on Products: the prompts, no cards); `query` narrows them; `chosen` is the one picked beside. */
+const { row = true, query = '', chosen } = defineProps<{ row?: boolean; query?: string; chosen?: string }>()
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -36,7 +34,6 @@ const sendState = useSendState(order)
 const favorites = useFavorites(order)
 
 const favoriteSheet = useTemplateRef('favoriteSheet')
-const reminderSheet = useTemplateRef('reminderSheet')
 const replace = useTemplateRef('replace')
 const openId = ref<string>()
 /** Opened from its ticket's ⋯, for its name and days only. */
@@ -47,12 +44,11 @@ const say = (days: readonly Weekday[], at: string) => `${sayDays(days, locale.va
 const readyIds = computed(() => new Set(favorites.ready.value.map((favorite) => favorite.id)))
 /** What the business lets this client's people use: a feature it turned off does not show. */
 const features = order.features
-const tickets = useFavoriteTickets(order, favorites, readyIds, say)
+const tickets = useFavoriteTickets(order, favorites, readyIds, say, () => query)
 const shownItems = computed(() => (features.value.favorites ? tickets.items.value : []))
-const reminderWords = computed(() => (favorites.reminder.value ? say(favorites.reminder.value.days, favorites.reminder.value.at) : null))
-const showRow = computed(() => order.may.value.place && (shownItems.value.length > 0 || (features.value.reminders && favorites.reminder.value !== null)))
+const showRow = computed(() => order.may.value.place && shownItems.value.length > 0)
 const { sendPrompt, answering, answerFailed, answer } = useSendPrompt(order, favorites)
-const { firstReady, suggestion, closeSuggestion, offer, closeOffer } = useFavoritePrompts(order, favorites, sendPrompt)
+const { firstReady, suggestion, closeSuggestion } = useFavoritePrompts(order, favorites, sendPrompt)
 
 const opened = computed(() => favorites.shown(openId.value, readyIds.value))
 
@@ -113,15 +109,6 @@ function remove() {
   favoriteSheet.value?.close()
   tickets.later.remove(id, name)
 }
-const setReminder = (values: { days: Weekday[]; at: string }) => {
-  const reminder: Reminder = { locationId: locationId(), ...values }
-  return run(() => favorites.write.mutateAsync({ kind: 'reminder', reminder }), () => reminderSheet.value?.close())
-}
-function openReminder() {
-  failed.value = false
-  const start = favorites.reminder.value ?? favorites.pattern.value ?? { days: [], at: DEFAULT_TIME }
-  reminderSheet.value?.open({ days: start.days, at: start.at })
-}
 </script>
 
 <template>
@@ -136,7 +123,7 @@ function openReminder() {
     @open="sendPrompt.send.favoriteId && open(sendPrompt.send.favoriteId)"
   />
   <ReadyBanner
-    v-if="firstReady"
+    v-if="!row && firstReady"
     :name="firstReady.name"
     :more="favorites.ready.value.length - 1"
     :locked="sendState.locked.value"
@@ -145,7 +132,7 @@ function openReminder() {
     @open="open(firstReady.id)"
   />
   <FavoriteOffer
-    v-if="suggestion"
+    v-if="!row && suggestion"
     :times="suggestion.times"
     :names="suggestion.names"
     :more="suggestion.more"
@@ -153,27 +140,18 @@ function openReminder() {
     @accept="favorites.keepSuggestion"
     @close="closeSuggestion(suggestion.key)"
   />
-  <ReminderOffer
-    v-else-if="offer"
-    :days="offer.days"
-    :at="offer.at"
-    :saving="favorites.write.isPending.value"
-    @accept="setReminder({ days: offer.raw.days, at: offer.raw.at })"
-    @change="openReminder"
-    @close="closeOffer"
-  />
   <FavoriteTickets
     v-if="row && showRow"
     :tickets="shownItems"
     :removed="tickets.later.waiting.value"
     :locked="sendState.locked.value || !!order.change.value"
-    :reminder="features.reminders ? reminderWords : undefined"
+    :chosen="chosen"
     @review="review"
     @skip="tickets.skipTicket"
     @edit="(id) => open(id, true)"
     @undo="tickets.later.undo"
-    @reminder="openReminder"
   />
+  <p v-if="row && query.trim() !== '' && shownItems.length === 0 && favorites.favorites.value.length > 0" class="px-4 py-5 text-muted desk:px-0">{{ t('favorites.noMatch', { query: query.trim() }) }}</p>
   <p v-if="row && tickets.failed.value" class="px-4 text-sm font-semibold text-problem desk:px-0" role="alert">{{ t('favorites.failed') }}</p>
   <FavoriteSheet
     ref="favoriteSheet"
@@ -191,6 +169,5 @@ function openReminder() {
     @save="save"
     @auto-send="setAutoSend"
   />
-  <ReminderSheet ref="reminderSheet" :on="favorites.reminder.value !== null" :saving="favorites.write.isPending.value" :failed="failed" @save="setReminder" />
   <ReplaceOrderDialog ref="replace" :product-count="order.summary.value.productCount" @replace="apply" />
 </template>

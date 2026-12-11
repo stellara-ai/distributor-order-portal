@@ -3,7 +3,6 @@ import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
-import { useBusinessBrand } from '@/shared/barMark'
 import { provideBusinessName } from '@/shared/businessName'
 import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
@@ -21,7 +20,7 @@ import { useRemoveLine } from './useRemoveLine'
 import SendNotice from '../components/SendNotice.vue'
 import type { OrderInHand } from '../../model'
 import { useResolveSends, useSendState } from './sendState'
-import TopBar from '../components/TopBar.vue'
+import OrderTopBar from './OrderTopBar.vue'
 import CustomerViewBanner from '@/shared/CustomerViewBanner.vue'
 import { useKeepChangeCurrent, useOrder } from './useOrder'
 import { frameColumns } from './layoutFrame'
@@ -58,7 +57,6 @@ const { t } = useI18n()
 const router = useRouter()
 const online = useConnection()
 const order = useOrder()
-const mark = useBusinessBrand(() => order.session.data.value?.brand)
 provideBusinessName(() => order.session.data.value?.brand?.name)
 usePageTitle(() => props.title)
 
@@ -116,20 +114,7 @@ const sendNotice = computed(() => ({
 <template>
   <!-- A number pad opened in the list stops short of the bar, which is taller while the notice is open. -->
   <div class="ui-page flex min-h-dvh flex-col text-ink" :style="send.notSent.value ? { '--order-bar-room': '14rem' } : undefined">
-    <TopBar
-      :title="title"
-      :title-hidden="titleHidden"
-      :back="back"
-      :back-label="backLabel"
-      :business-name="order.session.data.value?.brand?.name"
-      :business-mark="mark"
-      :person="order.session.data.value?.person"
-      :locations="order.locations.value"
-      :location="order.location.value"
-      :one-order="oneOrder"
-      :cart="cart"
-      @choose-location="order.setLocation"
-    />
+    <OrderTopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" :one-order="oneOrder" :cart="cart" />
     <CustomerViewBanner />
 
     <ChangeStrip

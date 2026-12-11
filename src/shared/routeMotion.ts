@@ -10,15 +10,17 @@ declare module 'vue-router' {
 }
 
 /** How one screen gives way to the next. */
-export type RouteMotion = 'ui-route-none' | 'ui-phone-push-forward' | 'ui-phone-push-back' | 'ui-route-slide'
+export type RouteMotion = 'ui-route-none' | 'ui-phone-push-forward' | 'ui-phone-push-back' | 'ui-route-slide' | 'ui-route-fade'
 
 /**
  * The motion between two screens, as a phone's own apps move: tabs change in place, a screen
  * opened from a list arrives from the side and leaves the same way, and anything else slides in
- * a little. The app turns it off where the device asks for less motion.
+ * a little. On a desk every change is a short fade in place. The app turns it off where the device asks for less motion.
  */
-export function motionBetween(to: Pick<RouteLocationNormalized, 'meta'>, from: Pick<RouteLocationNormalized, 'meta'>): RouteMotion {
+export function motionBetween(to: Pick<RouteLocationNormalized, 'meta'>, from: Pick<RouteLocationNormalized, 'meta'>, desk = false): RouteMotion {
   if (to.meta.tabs !== undefined && to.meta.tabs === from.meta.tabs) return 'ui-route-none'
+  // A desk's screen is a whole window, not a phone's card: it changes in place with a short fade, never travelling sideways (owner, 2026-12-11).
+  if (desk) return 'ui-route-fade'
   const [deeper, shallower] = [to.meta.depth, from.meta.depth]
   if (deeper !== undefined && shallower !== undefined && deeper !== shallower) return deeper > shallower ? 'ui-phone-push-forward' : 'ui-phone-push-back'
   return 'ui-route-slide'
