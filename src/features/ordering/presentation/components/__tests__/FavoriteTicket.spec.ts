@@ -15,14 +15,16 @@ describe('a favorite as a picture card', () => {
     expect(card.find('ul').exists()).toBe(false)
     expect(card.text()).toContain('+7')
   })
-  it('shows four even columns: sends on its own, last, next and its days', () => {
+  it('shows four even columns: auto, last, next and its days', () => {
     const card = make({ auto: true, schedule: 'Mon–Fri · 9:00 AM', next: 'tomorrow', last: 'yesterday' })
-    expect(card.text()).toContain('Sends on its own')
-    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Scheduled', 'Last order', 'Next order', 'Schedule'])
+    expect(card.get('[role="img"]').attributes('aria-label')).toBe('Sends on its own')
+    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Auto', 'Last order', 'Next order', 'Schedule'])
     expect(card.findAll('dd').map((value) => value.text())).toEqual(['', 'yesterday', 'tomorrow', 'Mon–Fri · 9:00 AM'])
   })
-  it('says a dash where there is nothing, and which day was passed over', () => {
-    expect(make().findAll('dd').map((value) => value.text())).toEqual(['—', '—', '—', '—'])
+  it('says a dash where there is nothing, a circled x when it does not send itself, and which day was passed over', () => {
+    const card = make()
+    expect(card.findAll('dd').map((value) => value.text())).toEqual(['', '—', '—', '—'])
+    expect(card.get('[role="img"]').attributes('aria-label')).toBe('Does not send on its own')
     expect(make({ auto: true, next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Mon, Dec 14 skipped')
   })
   it('is used from its picture, and its ••• opens its details', async () => {
@@ -31,6 +33,11 @@ describe('a favorite as a picture card', () => {
     await card.get('[aria-label="Details of “Weekday order”"]').trigger('click')
     expect(card.emitted('review')).toHaveLength(1)
     expect(card.emitted('edit')).toHaveLength(1)
+  })
+  it('badges a scheduled favorite over its picture, and one that sends on its own as such', () => {
+    expect(make({ schedule: 'Mon · 9:00 AM' }).text()).toContain('Scheduled')
+    expect(make({ schedule: 'Mon · 9:00 AM', auto: true }).text()).toContain('Sends on its own')
+    expect(make().text()).not.toContain('Scheduled')
   })
   it('says who created it, when known', () => {
     expect(make({ madeBy: 'Ana' }).text()).toContain('Created by Ana')

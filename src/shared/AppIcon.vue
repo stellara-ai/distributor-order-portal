@@ -17,6 +17,8 @@ export type IconName =
   | 'alert'
   | 'close'
   | 'circle-x'
+  | 'bolt'
+  | 'alarm-check'
   | 'grid'
   | 'note'
   | 'repeat'
@@ -81,6 +83,7 @@ const paths: Record<IconName, string[]> = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   // Cancel or void: a circle round the X, so it never reads as closing a screen.
   'circle-x': ['M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0', 'M15 9l-6 6', 'M9 9l6 6'],
+  bolt: ['M13 3v7h6l-8 11v-7H5l8-11'],
   // Actions: the order's tools, as the tiles of the sheet it opens.
   // Lucide's Grid2X2: the Action Center.
   /** Lucide's LayoutGrid: four rounded squares, the Actions button (owner, 2026-12-06). */
@@ -98,6 +101,7 @@ const paths: Record<IconName, string[]> = {
   calendar: ['M5 6h14v14H5z', 'M5 10.5h14', 'M9 3.5V7', 'M15 3.5V7'],
   clock: ['M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', 'M12 8v4.5l3 1.8'],
   alarm: ['M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z', 'M12 9.5v3.5l2.2 1.5', 'M3.5 6l3-2.5', 'M20.5 6l-3-2.5', 'M6.5 18.5 5 20.5', 'M17.5 18.5l1.5 2'],
+  'alarm-check': ['M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z', 'M9.3 13.2l1.9 1.9 3.6-3.8', 'M3.5 6l3-2.5', 'M20.5 6l-3-2.5', 'M6.5 18.5 5 20.5', 'M17.5 18.5l1.5 2'],
   alarmCheck: ['M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z', 'M9 13l2 2 4-4', 'M3.5 6l3-2.5', 'M20.5 6l-3-2.5', 'M6.5 18.5 5 20.5', 'M17.5 18.5l1.5 2'],
   edit: ['M5 19l1-4L16 5l3 3L9 18z', 'M13.5 7.5l3 3'],
   tag: ['M4 4h7l9 9-7 7-9-9z', 'M8 8h.01'],

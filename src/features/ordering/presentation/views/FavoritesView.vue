@@ -41,6 +41,7 @@ const railItems = computed(() =>
       id: favorite.id,
       name: favorite.name,
       ready: readyIds.value.has(favorite.id),
+      scheduled: favorite.days.length > 0 && order.features.value.schedules,
       auto: favorite.days.length > 0 && order.features.value.schedules && favorites.sendsItself(favorite),
     })),
 )

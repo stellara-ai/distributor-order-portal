@@ -32,8 +32,8 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
 </script>
 
 <template>
-  <article class="ui-picture-card ui-favorite-card flex h-full flex-col p-4" :class="chosen ? 'ui-chosen-ring' : ''">
-    <div class="-mt-1 mb-1 flex justify-end">
+  <article class="ui-picture-card ui-favorite-card flex h-full flex-col px-4 pt-3 pb-5" :class="chosen ? 'ui-chosen-ring' : ''">
+    <div class="-mt-1.5 mb-0.5 flex justify-end">
       <button
         type="button"
         class="pressable pressable-inside -mr-1 flex size-11 items-center justify-center gap-1 rounded-full"
@@ -61,9 +61,13 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
         <AppIcon name="check" :size="14" class="shrink-0" />
         {{ t('favorites.ready') }}
       </span>
-      <span v-else-if="auto" class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-ground/90 px-3 py-1 text-sm font-semibold text-brand-text shadow-sm backdrop-blur-sm">
-        <AppIcon name="clock" :size="14" class="shrink-0" />
-        {{ t('favorites.auto.label') }}
+      <!-- Scheduled: an alarm clock with a check; sending on its own adds a lightning bolt beside it (owner, 2026-12-12). -->
+      <span v-else-if="schedule || auto" class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-ground/90 px-3 py-1 text-sm font-semibold text-brand-text shadow-sm backdrop-blur-sm">
+        <span class="flex shrink-0 items-center gap-0.5">
+          <AppIcon name="alarm-check" :size="16" />
+          <AppIcon v-if="auto" name="bolt" :size="15" filled />
+        </span>
+        {{ auto ? t('favorites.auto.label') : t('favorites.card.scheduled') }}
       </span>
     </button>
 
@@ -74,12 +78,12 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
 
     <dl class="ui-picture-card-divider mt-auto grid grid-cols-4 divide-x divide-line pt-3 text-center">
       <div class="flex min-w-0 flex-col items-center gap-1 px-1">
-        <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.scheduled') }}</dt>
+        <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.auto') }}</dt>
         <dd class="grid min-h-6 place-items-center">
-          <span v-if="auto" class="grid size-6 place-items-center rounded-full border-2 border-ok text-ok" :aria-label="t('favorites.auto.label')">
-            <AppIcon name="check" :size="14" />
+          <span role="img" :aria-label="auto ? t('favorites.auto.label') : t('favorites.card.autoOff')" :title="auto ? t('favorites.auto.label') : t('favorites.card.autoOff')">
+            <AppIcon v-if="auto" name="bolt" :size="22" filled class="text-brand-text" />
+            <AppIcon v-else name="circle-x" :size="22" class="text-muted" />
           </span>
-          <span v-else class="text-muted">{{ t('favorites.card.none') }}</span>
         </dd>
       </div>
       <div class="flex min-w-0 flex-col items-center gap-1 px-1">
