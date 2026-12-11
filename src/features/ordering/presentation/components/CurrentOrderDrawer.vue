@@ -28,6 +28,8 @@ defineProps<{
   /** The line just taken out, while Undo can put it back. */
   removed?: string
   favorite?: FavoriteChoice
+  /** The favorite it was filled from, by name: the order is titled with it. */
+  fromFavorite?: string
 }>()
 const emit = defineEmits<{ clear: []; favorite: []; remove: [id: string]; undo: [] }>()
 
@@ -52,10 +54,13 @@ defineExpose({
 </script>
 
 <template>
-  <SideDrawer ref="drawer" :title="t('order.summary.title')">
+  <SideDrawer ref="drawer" :title="fromFavorite ?? t('order.summary.title')">
     <div class="flex h-full min-h-0 flex-col">
-      <header class="flex shrink-0 items-center justify-between border-b border-line px-4 py-2">
-        <h2 :id="titleId" class="text-lg font-bold">{{ t('order.summary.title') }}</h2>
+      <header class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-2">
+        <h2 :id="titleId" class="flex min-w-0 flex-1 items-center gap-3 text-lg font-bold">
+          <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ fromFavorite ?? t('order.summary.title') }}</span>
+          <AppIcon v-if="fromFavorite" name="star" :size="20" filled class="shrink-0 text-brand-text" :title="t('favorites.heading')" />
+        </h2>
         <button
           type="button"
           class="pressable -mr-2 flex size-11 items-center justify-center rounded-lg active:bg-well"

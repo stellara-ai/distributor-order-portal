@@ -92,6 +92,7 @@ const extras = computed(() => {
       :removable="order.removable"
       :removed="order.removed"
       :favorite="order.favorite"
+      :from-favorite="order.changing ? undefined : order.fromFavorite"
       @clear="emit('clear')"
       @favorite="emit('favorite')"
       @remove="emit('remove', $event)"

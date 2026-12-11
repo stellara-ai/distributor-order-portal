@@ -90,6 +90,7 @@ const inHand = computed<OrderInHand>(() => ({
   removable: send.held.value ? [] : [...order.lines.value.map(({ product }) => product.id), ...order.orderedRequests.value.map(({ id }) => id)].filter((id) => !heldNote(id)),
   ...(remover.notice.value ? { removed: remover.notice.value } : {}),
   ...(favoriteState.value ? { favorite: favoriteState.value } : {}),
+  ...(favorite.from.value ? { fromFavorite: favorite.from.value.name } : {}),
 }))
 
 const cart = useTopBarCart(order, () => !!props.actionLabel)

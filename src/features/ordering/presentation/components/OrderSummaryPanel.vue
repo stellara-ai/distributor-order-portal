@@ -3,6 +3,7 @@ import { lineAmount, type Thousandths } from '@core/money'
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import NumberPad from '@/shared/NumberPad.vue'
 import FavoriteButton from './FavoriteButton.vue'
@@ -70,7 +71,11 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
   <section class="ui-card overflow-hidden rounded-lg" :aria-label="t('order.summary.title')">
     <slot name="notice" />
     <div class="border-b border-line px-5 py-4">
-      <h2 class="text-lg font-bold">
+      <h2 v-if="order.fromFavorite && !order.changing" class="flex items-center gap-3 text-lg font-bold">
+        <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ order.fromFavorite }}</span>
+        <AppIcon name="star" :size="20" filled class="shrink-0 text-brand-text" :title="t('favorites.heading')" />
+      </h2>
+      <h2 v-else class="text-lg font-bold">
         {{ order.changing ? t('order.change.bar', { reference: order.changing }) : t('order.summary.title') }}
       </h2>
       <p class="text-sm text-muted">

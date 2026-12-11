@@ -1,7 +1,29 @@
-<script setup lang="ts">
+/**
+ * From its ticket. On a desk, where the order is beside the list, its products become the order's at
+ * once, with Undo there, and the person stays (owner, 2026-12-11); on a phone, into the cart, then to the review.
+ */
+function review(id: string) {
+  openId.value = id
+  if (!desk.value || !undo) return use()
+  fill(id)
+  emit('choose', id)
+}
+/** On a desk, the order beside becomes the favorite's, with Undo there. */
+function fill(id: string) {
+  const favorite = favorites.favorites.value.find((kept) => kept.id === id)
+  if (!undo || !favorite || sendState.locked.value || order.change.value || !order.draftKey.value) return
+  undo.replace(favorites.quantitiesOf(favorite), favorite.id, favorite.name)
+}
+/** Picked in the menu beside (a tap or up and down), on a desk it fills the order too (owner, 2026-12-12). */
+watch(
+  () => chosen,
+  (id) => {
+    if (id && desk.value && order.draft.value?.favorite !== id) fill(id)
+  },
+)<script setup lang="ts">
 import { favoriteTimes } from '@core/favorites'
 import type { IsoDate, Weekday } from '@core/ordering'
-import { computed, inject, ref, useTemplateRef } from 'vue'
+import { computed, inject, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -28,6 +50,8 @@ import { useDesk } from '@/shared/useDesk'
  */
 /** `row`: the favorites themselves, as cards, with only a held send's question above (on Products: the prompts, no cards); `query` narrows them; `chosen` is the one picked beside. */
 const { row = true, query = '', chosen } = defineProps<{ row?: boolean; query?: string; chosen?: string }>()
+/** A card used on a desk is picked, as the menu beside would pick it. */
+const emit = defineEmits<{ choose: [id: string] }>()
 
 const { t, locale } = useI18n()
 const router = useRouter()
@@ -75,11 +99,23 @@ const undo = inject(orderUndoKey, undefined)
  */
 function review(id: string) {
   openId.value = id
+  if (!desk.value || !undo) return use()
+  fill(id)
+  emit('choose', id)
+}
+/** On a desk, the order beside becomes the favorite's, with Undo there. */
+function fill(id: string) {
   const favorite = favorites.favorites.value.find((kept) => kept.id === id)
-  if (!desk.value || !undo || !favorite) return use()
-  if (sendState.locked.value || order.change.value || !order.draftKey.value) return
+  if (!undo || !favorite || sendState.locked.value || order.change.value || !order.draftKey.value) return
   undo.replace(favorites.quantitiesOf(favorite), favorite.id, favorite.name)
 }
+/** Picked in the menu beside (a tap, or up and down), on a desk it fills the order too (owner, 2026-12-12). */
+watch(
+  () => chosen,
+  (id) => {
+    if (id && desk.value && order.draft.value?.favorite !== id) fill(id)
+  },
+)
 
 useNoticeLink(favorites, open)
 

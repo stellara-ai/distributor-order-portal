@@ -52,9 +52,12 @@ async function choose(id: string | undefined) {
   query.value = ''
   await nextTick()
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-  if (id) document.getElementById(`favorite-${id}`)?.scrollIntoView({ behavior, block: 'start' })
+  // Only as far as it takes to show it, so up and down in the menu move the page no more than needed.
+  if (id) document.getElementById(`favorite-${id}`)?.scrollIntoView({ behavior, block: 'nearest' })
   else window.scrollTo({ top: 0, behavior })
 }
+/** A card used on a desk: chosen in the menu too, the search kept. */
+const picked = (id: string) => (chosen.value = id)
 
 watch(
   () => order.session.data.value,
@@ -84,7 +87,7 @@ watch(
     </template>
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
-      <FavoritesArea :query="query" :chosen="chosen" />
+      <FavoritesArea :query="query" :chosen="chosen" @choose="picked" />
       <p v-if="none" class="px-4 pt-5 text-muted desk:px-0">{{ t('favorites.none') }}</p>
     </template>
   </OrderLayout>

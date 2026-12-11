@@ -2,11 +2,13 @@
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import { vListKeys } from '@/shared/listKeys'
 
 /**
  * The favorites down the side of a wide screen, where Products has its categories (owner,
  * 2026-12-11): All, then each favorite by name, a dot on one ready to send, a clock on one that
- * sends on its own. A tap brings its card into view, chosen.
+ * sends on its own. A tap brings its card into view, chosen, and on a desk fills the order beside;
+ * up and down move through them the same way (owner, 2026-12-12).
  */
 defineProps<{
   favorites: { id: string; name: string; ready: boolean; auto: boolean }[]
@@ -19,7 +21,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 
 
 <template>
   <nav :aria-label="t('favorites.heading')" class="sticky top-[calc(var(--top-bar-height,0px)+1rem)]">
-    <ul class="ui-card overflow-hidden rounded-lg py-1">
+    <ul v-list-keys="{ follow: true }" class="ui-card overflow-hidden rounded-lg py-1">
       <li>
         <button type="button" :class="[row, chosen === undefined ? 'ui-chosen font-semibold' : '']" :aria-pressed="chosen === undefined" @click="emit('choose', undefined)">
           {{ t('order.filterAll') }}

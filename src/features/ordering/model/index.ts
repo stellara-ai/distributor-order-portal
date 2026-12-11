@@ -109,6 +109,8 @@ export interface OrderInHand {
   removed?: string
   /** What the favorite button offers for a new order with products (FavoriteChoice). */
   favorite?: FavoriteChoice
+  /** The favorite it was filled from, by name, while it still exists: the order is titled with it (owner, 2026-12-12). */
+  fromFavorite?: string
 }
 
 /**

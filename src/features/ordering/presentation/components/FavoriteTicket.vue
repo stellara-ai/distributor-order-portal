@@ -10,7 +10,7 @@ import type { TicketShown } from './FavoriteTickets.vue'
  * name and days, remove); its products' photos, rounded, up to six, the last saying how many more,
  * with "sends on its own" or "ready" over them; its name and who kept it; and four even columns: sends on its own (a
  * check), its last send, its next, and its days and time. Tapping the picture or the name uses it, as
- * the menu beside does. Chosen, it takes a soft outline from the main color, never a fill. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
+ * the menu beside does. Chosen, only its edge takes a soft tone of the main color: no fill, no halo. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
  */
 const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean; desk?: boolean }>()
 const emit = defineEmits<{ review: []; edit: [] }>()
@@ -36,16 +36,16 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
     <div class="-mt-1 mb-1 flex justify-end">
       <button
         type="button"
-        class="pressable -mr-1 grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-ink/6 active:bg-ink/10"
+        class="pressable -mr-1 flex size-11 items-center justify-center gap-1 rounded-full transition-colors hover:bg-ink/6 active:bg-ink/10"
         :aria-label="t('favorites.card.details', { name })"
         :title="t('favorites.card.details', { name })"
         @click="emit('edit')"
       >
-        <AppIcon name="more" :size="22" />
+        <span v-for="dot in 3" :key="dot" class="size-[7px] rounded-full bg-line-strong" aria-hidden="true" />
       </button>
     </div>
 
-    <button type="button" class="pressable relative block w-full overflow-hidden rounded-xl text-left disabled:cursor-default" :aria-label="useLabel" :disabled="cannotUse" @click="emit('review')">
+    <button type="button" class="pressable relative block w-full overflow-hidden rounded-[1.25rem] text-left disabled:cursor-default" :aria-label="useLabel" :disabled="cannotUse" @click="emit('review')">
       <div v-if="photos.length > 0" class="grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
         <div v-for="(photo, index) in photos" :key="photo" class="relative bg-well" :class="index === 0 && tall ? 'row-span-2' : ''">
           <img v-if="!failed.has(photo)" :src="photo" alt="" loading="lazy" decoding="async" class="size-full object-cover" @error="failed = new Set(failed).add(photo)" />
@@ -84,18 +84,18 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
       </div>
       <div class="flex min-w-0 flex-col items-center gap-1 px-1">
         <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.last') }}</dt>
-        <dd class="text-sm leading-tight font-semibold" :class="last ? '' : 'font-normal text-muted'">{{ last ?? t('favorites.card.none') }}</dd>
+        <dd class="text-sm leading-tight" :class="last ? '' : 'text-muted'">{{ last ?? t('favorites.card.none') }}</dd>
       </div>
       <div class="flex min-w-0 flex-col items-center gap-1 px-1">
         <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.nextLabel') }}</dt>
-        <dd class="text-sm leading-tight font-semibold" :class="next ? '' : 'font-normal text-muted'">
+        <dd class="text-sm leading-tight" :class="next ? '' : 'text-muted'">
           {{ next ?? t('favorites.card.none') }}
           <span v-if="skipped" class="block text-xs font-medium text-waiting">{{ t('favorites.card.skippedShort', { skipped }) }}</span>
         </dd>
       </div>
       <div class="flex min-w-0 flex-col items-center gap-1 px-1">
         <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.schedule') }}</dt>
-        <dd class="text-sm leading-tight font-semibold [overflow-wrap:anywhere]" :class="schedule ? '' : 'font-normal text-muted'">{{ schedule ?? t('favorites.card.none') }}</dd>
+        <dd class="text-sm leading-tight [overflow-wrap:anywhere]" :class="schedule ? '' : 'text-muted'">{{ schedule ?? t('favorites.card.none') }}</dd>
       </div>
     </dl>
   </article>

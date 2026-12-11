@@ -38,9 +38,9 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Use a favorite**
 
-1. Open the **Favorites** tab. On a computer, the list beside it goes to a favorite; the search finds one by its name or a product in it. Each card says who created it, whether it sends on its own, when it was last ordered, when it goes next and its days.
+1. Open the **Favorites** tab. On a computer, the list beside it (or the up and down keys) picks a favorite and fills the order with it; the search finds one by its name or a product in it. Each card says who created it, whether it sends on its own, when it was last ordered, when it goes next and its days.
 2. On a phone, tap its picture or name. Its products go into the order (it asks first if the order already has products), and the review opens.
-3. On a computer, tap its picture or name. Its products replace the order beside it, under **Your order**; **Undo** there for a few seconds brings the earlier products back. Change quantities there, press **Update favorite** to keep the changes in the favorite, then **Review**.
+3. On a computer, tap its picture or name. Its products replace the order beside it, which takes the favorite's name; **Undo** there for a few seconds brings back the products from before the first favorite. Change quantities there, press **Update favorite** to keep the changes in the favorite, then **Review**.
 4. Change what you need and send it.
 
 **Update a favorite from the review**
@@ -67,9 +67,9 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Usar un favorito**
 
-1. Abra la pestaña **Favoritos**. En una computadora, la lista al lado lleva a un favorito; la búsqueda lo encuentra por su nombre o por un producto. Cada tarjeta dice quién lo creó, si se envía solo, cuándo se pidió por última vez, cuándo va el próximo y sus días.
+1. Abra la pestaña **Favoritos**. En una computadora, la lista al lado (o las flechas arriba y abajo) elige un favorito y llena el pedido con él; la búsqueda lo encuentra por su nombre o por un producto. Cada tarjeta dice quién lo creó, si se envía solo, cuándo se pidió por última vez, cuándo va el próximo y sus días.
 2. En un teléfono, toque su foto o su nombre. Sus productos pasan al pedido (si el pedido ya tiene productos, pregunta antes) y se abre la revisión.
-3. En una computadora, toque su foto o su nombre. Sus productos reemplazan el pedido de al lado, en **Su pedido**; **Deshacer** allí, durante unos segundos, devuelve los productos de antes. Cambie las cantidades allí, pulse **Actualizar favorito** para guardar los cambios en el favorito y luego **Revisar**.
+3. En una computadora, toque su foto o su nombre. Sus productos reemplazan el pedido de al lado, que toma el nombre del favorito; **Deshacer** allí, durante unos segundos, devuelve los productos de antes del primer favorito. Cambie las cantidades allí, pulse **Actualizar favorito** para guardar los cambios en el favorito y luego **Revisar**.
 4. Cambie lo que necesite y envíelo.
 
 **Actualizar un favorito desde la revisión**

@@ -10,8 +10,9 @@ enableAutoUnmount(afterEach)
 
 const milk: Product = { id: 'milk', categoryId: 'dairy', name: { en: 'Whole milk', es: 'Leche entera' }, unit: { en: 'Gallon', es: 'Galón' }, unitPrice: 419 }
 
-function panel(removable: string[]) {
+function panel(removable: string[], more: Partial<OrderInHand> = {}) {
   const order: OrderInHand = {
+    ...more,
     ready: true,
     empty: false,
     clearable: true,
@@ -27,6 +28,17 @@ const pad = (wrapper: ReturnType<typeof panel>) => wrapper.find('[role="group"]'
 const key = (wrapper: ReturnType<typeof panel>, label: string) => pad(wrapper).findAll('button').find((button) => button.text() === label || button.attributes('aria-label') === label)!
 
 describe("the order beside the list, on a desktop", () => {
+  it('is titled with the favorite it was filled from, a star at the other end', () => {
+    const heading = panel(['milk'], { fromFavorite: 'Weekday order' }).get('h2')
+    expect(heading.text()).toBe('Weekday order')
+    expect(heading.find('svg').exists()).toBe(true)
+  })
+
+  it('keeps "Your order" while a sent order is being changed', () => {
+    const heading = panel(['milk'], { fromFavorite: 'Weekday order', changing: 'A-12' }).get('h2')
+    expect(heading.text()).not.toContain('Weekday order')
+  })
+
   it('changes a line by typing its quantity', async () => {
     const wrapper = panel(['milk'])
     await wrapper.find('button[aria-expanded]').trigger('click')

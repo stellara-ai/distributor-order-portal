@@ -45,7 +45,7 @@ const { t } = useI18n()
 <template>
   <section class="pt-1 pb-4" :aria-label="t('favorites.heading')">
     <ul class="grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] gap-5 px-4 py-1 max-sm:grid-cols-1 max-sm:gap-3 desk:px-0">
-      <li v-for="ticket in tickets" :id="`favorite-${ticket.id}`" :key="ticket.id" class="scroll-mt-[calc(var(--top-bar-height,0px)+1rem)]">
+      <li v-for="ticket in tickets" :id="`favorite-${ticket.id}`" :key="ticket.id" class="scroll-mt-[calc(var(--top-bar-height,0px)+1rem)] scroll-mb-4">
         <p
           v-if="removed?.id === ticket.id"
           class="flex h-full min-h-24 items-center justify-between gap-3 rounded-lg border-2 border-dashed border-line px-4 py-3"

@@ -58,7 +58,13 @@ export function useRemoveLine(order: ReturnType<typeof useOrder>) {
     if (!key) return
     const before = order.draft.value
     const had = Object.fromEntries(Object.entries(before?.quantities ?? {}).filter(([, quantity]) => quantity > 0))
+    // Moving from favorite to favorite, Undo still brings back the order from before the first.
+    const earlier = last.value?.kind === 'order' ? last.value : undefined
     order.drafts.replaceQuantities(key, quantities, favoriteId)
+    if (earlier) {
+      last.value = { ...earlier, name }
+      return hold()
+    }
     if (Object.keys(had).length === 0) return forget()
     last.value = { kind: 'order', quantities: had, ...(before?.favorite ? { favorite: before.favorite } : {}), name }
     hold()

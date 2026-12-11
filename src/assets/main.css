@@ -1433,11 +1433,10 @@ dialog[open].ui-menu-dropdown {
     background: rgb(0 0 0 / 0.45);
     color: #fff;
   }
-  /* A chosen picture card (owner, 2026-12-12): no fill, a soft outline drawn from the main color with a faint halo. */
+  /* A chosen picture card (owner, 2026-12-12): no fill, no halo, its edge alone in a soft tone of the main color. */
   .ui-chosen-ring {
     outline: 2px solid color-mix(in oklab, var(--color-brand) 45%, var(--color-ground));
-    outline-offset: 0;
-    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-brand) 10%, transparent), 0 8px 24px -10px color-mix(in oklab, var(--color-brand) 35%, transparent);
+    outline-offset: -1px;
   }
   :root[data-theme="contrast"] .ui-chosen-card {
     outline: 2px solid var(--brand-text);
