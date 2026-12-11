@@ -55,7 +55,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Set a reminder**
 
-1. Press the clock in the top bar (a dot on it means a reminder is on). It starts on the days the location usually orders.
+1. Press the alarm clock in the top bar (green with a check means a reminder is on). It starts on the days the location usually orders.
 2. Choose the days and the time, then **Turn on**; **Turn off** stops it.
 
 ### Español
@@ -84,7 +84,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Poner un aviso**
 
-1. Pulse el reloj de la barra de arriba (un punto en él indica que hay un aviso activo). Empieza con los días en que el local suele pedir.
+1. Pulse el despertador de la barra de arriba (verde con una marca indica que hay un aviso activo). Empieza con los días en que el local suele pedir.
 2. Elija los días y la hora y pulse **Activar**; **Apagar** lo detiene.
 
 ## Tool for agents

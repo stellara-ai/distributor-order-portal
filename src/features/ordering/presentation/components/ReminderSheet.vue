@@ -48,7 +48,7 @@ defineExpose({
         :disabled="!valid"
         :label="props.on ? t('favorites.save') : t('favorites.turnOn')"
         :busy-label="t('common.saving')"
-        @click="emit('save', { days, at })"
+        @click="emit('save', { days: [...days], at })"
       />
       <button v-if="props.on" type="button" data-vaul-no-drag class="raised pressable min-h-12 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap" :disabled="saving" @click="emit('save', { days: [], at })">
         {{ t('favorites.turnOff') }}

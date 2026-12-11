@@ -92,7 +92,7 @@ export function createPrototypeFavorites(
     setReminder: (reminder) =>
       call(() => {
         if (reminder.days.length === 0) reminders.delete(reminder.locationId)
-        else reminders.set(reminder.locationId, reminder)
+        else reminders.set(reminder.locationId, { ...reminder, days: [...reminder.days] })
       }),
   }
 }

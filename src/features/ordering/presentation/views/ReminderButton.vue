@@ -11,8 +11,8 @@ import { useFavorites } from './useFavorites'
 import { useOrder } from './useOrder'
 
 /**
- * The person's reminder to order, as a clock in the top bar of every ordering screen (owner,
- * 2026-12-11): a dot under it while it is on; it opens its days and time. Shown where the business
+ * The person's reminder to order, as an alarm clock in the top bar of every ordering screen (owner,
+ * 2026-12-11): green with a check while it is on; it opens its days and time. Shown where the business
  * allows reminders, or while one is on, so it can always be turned off.
  */
 const { t, locale } = useI18n()
@@ -49,9 +49,11 @@ async function save(values: { days: Weekday[]; at: string }) {
 
 <template>
   <template v-if="shown">
-    <button type="button" class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button" :aria-label="label" :title="label" @click="open">
-      <AppIcon name="clock" :size="22" />
-      <span v-if="reminder" class="absolute bottom-1.5 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-on-bar" aria-hidden="true" />
+    <button type="button" class="pressable flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button" :aria-label="label" :title="label" @click="open">
+      <!-- Set, a check in the clock, green as a confirmed badge is (owner, 2026-12-11): a light green circle that reads on any bar color. -->
+      <span class="grid size-8 place-items-center rounded-full" :class="reminder ? 'bg-ok-tint text-ok' : ''">
+        <AppIcon :name="reminder ? 'alarmCheck' : 'alarm'" :size="22" />
+      </span>
     </button>
     <ReminderSheet ref="sheet" :on="reminder !== null" :saving="favorites.write.isPending.value" :failed="failed" @save="save" />
   </template>

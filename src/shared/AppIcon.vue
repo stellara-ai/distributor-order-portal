@@ -30,6 +30,8 @@ export type IconName =
   | 'lock'
   | 'calendar'
   | 'clock'
+  | 'alarm'
+  | 'alarmCheck'
   | 'edit'
   | 'cart'
   | 'more'
@@ -95,6 +97,8 @@ const paths: Record<IconName, string[]> = {
   copy: ['M9 9h10v10H9z', 'M5 15V5h10'],
   calendar: ['M5 6h14v14H5z', 'M5 10.5h14', 'M9 3.5V7', 'M15 3.5V7'],
   clock: ['M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', 'M12 8v4.5l3 1.8'],
+  alarm: ['M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z', 'M12 9.5v3.5l2.2 1.5', 'M3.5 6l3-2.5', 'M20.5 6l-3-2.5', 'M6.5 18.5 5 20.5', 'M17.5 18.5l1.5 2'],
+  alarmCheck: ['M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z', 'M9 13l2 2 4-4', 'M3.5 6l3-2.5', 'M20.5 6l-3-2.5', 'M6.5 18.5 5 20.5', 'M17.5 18.5l1.5 2'],
   edit: ['M5 19l1-4L16 5l3 3L9 18z', 'M13.5 7.5l3 3'],
   tag: ['M4 4h7l9 9-7 7-9-9z', 'M8 8h.01'],
   chat: ['M4 5h16v11h-8l-4 4v-4H4z'],

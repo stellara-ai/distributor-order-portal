@@ -146,7 +146,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
           :disabled="!valid"
           :label="t('favorites.save')"
           :busy-label="t('common.saving')"
-          @click="emit('save', { name: name.trim(), days, at })"
+          @click="emit('save', { name: name.trim(), days: [...days], at })"
         />
         <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('favorites.failed') }}</p>
       </section>
