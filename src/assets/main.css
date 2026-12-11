@@ -1433,11 +1433,6 @@ dialog[open].ui-menu-dropdown {
     background: rgb(0 0 0 / 0.45);
     color: #fff;
   }
-  /* A favorite's bookmark, filled (owner, 2026-12-12): a clear blue, the same for every business, never the main color;
-     in the Favorites tab it takes the tab's words' color instead. */
-  .ui-bookmark {
-    color: #339cff;
-  }
   /* A picture card's photo grows a little under a mouse (owner, 2026-12-12), clipped by its frame; the card itself stays
      put. Never on touch, never under reduced motion. */
   .ui-zoom {

@@ -7,7 +7,7 @@ import { vListKeys } from '@/shared/listKeys'
 /**
  * The favorites down the side of a wide screen, where Products has its categories (owner,
  * 2026-12-11): All, then each favorite by name, at its end its mark in the colors of the cards' (owner,
- * 2026-12-12): a blue alarm clock on one that is scheduled, a red bolt alone on one that sends on its own; and a dot on one ready to send. A tap brings its card into view, chosen, and on a desk fills the order beside;
+ * 2026-12-12): a blue calendar with a check on one that is scheduled, a red bolt alone on one that sends on its own; and a dot on one ready to send. A tap brings its card into view, chosen, and on a desk fills the order beside;
  * up and down move through them the same way (owner, 2026-12-12).
  */
 defineProps<{
@@ -34,7 +34,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 
             v-if="favorite.scheduled"
             class="inline-flex shrink-0 items-center" role="img" :aria-label="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')" :title="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')">
             <AppIcon v-if="favorite.auto" name="bolt" :size="16" class="ui-mark-auto" />
-            <AppIcon v-else name="alarm-check" :size="16" class="ui-mark-scheduled" />
+            <AppIcon v-else name="calendar-check" :size="16" class="ui-mark-scheduled" />
           </span>
           <span v-if="favorite.ready" class="size-2 shrink-0 rounded-full bg-brand" :title="t('favorites.ready')" />
         </button>

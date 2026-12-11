@@ -24,7 +24,7 @@ const { t } = useI18n()
   <div class="flex flex-col gap-2 px-4 pt-3 desk:px-0 desk:pt-0">
     <!-- On a desk the order panel beside already says it, under the favorite's name (owner, 2026-12-12). -->
     <p class="flex items-center gap-1.5 text-sm text-muted desk:hidden">
-      <AppIcon name="bookmark" :size="17" filled class="ui-bookmark shrink-0" />
+      <AppIcon name="bookmark" :size="17" filled class="text-brand-text shrink-0" />
       <span class="min-w-0 [overflow-wrap:anywhere]">{{ t('favorites.from', { name }) }}</span>
     </p>
     <div v-if="sendsAt" class="flex flex-col gap-2 rounded-lg bg-chosen p-3 sm:flex-row sm:items-center">

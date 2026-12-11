@@ -2419,6 +2419,7 @@
     "stopToday": "Stop today's send",
     "reminderBarOn": "Reminder: {when}",
     "reminderBarOff": "Reminder to order: off",
+    "remindMe": "Remind me to order",
     "noMatch": "No favorite has “{query}”.",
     "search": "Search favorites",
     "searchLabel": "Search favorites by name or product",

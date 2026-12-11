@@ -3,10 +3,9 @@ import { type RouteLocationRaw, useRoute } from 'vue-router'
 
 import { useBusinessBrand } from '@/shared/barMark'
 import TopBar from '../components/TopBar.vue'
-import ReminderButton from './ReminderButton.vue'
 import { useOrder } from './useOrder'
 
-/** The ordering screens' top bar, wired: the business's name and images, the person, the locations, and the reminder's clock. */
+/** The ordering screens' top bar, wired: the business's name and images, the person, the locations. */
 defineProps<{
   title: string
   titleHidden?: boolean
@@ -36,7 +35,5 @@ const mark = useBusinessBrand(() => order.session.data.value?.brand)
     :shopping="route.meta.tabs === 'order'"
     :cart="cart"
     @choose-location="order.setLocation"
-  >
-    <template #tools><ReminderButton /></template>
-  </TopBar>
+  />
 </template>

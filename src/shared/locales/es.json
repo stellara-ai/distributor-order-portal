@@ -2419,6 +2419,7 @@
     "stopToday": "Cancelar este envío",
     "reminderBarOn": "Aviso: {when}",
     "reminderBarOff": "Aviso para pedir: apagado",
+    "remindMe": "Recordarme pedir",
     "noMatch": "Ningún favorito tiene «{query}».",
     "search": "Buscar en favoritos",
     "searchLabel": "Buscar favoritos por nombre o producto",

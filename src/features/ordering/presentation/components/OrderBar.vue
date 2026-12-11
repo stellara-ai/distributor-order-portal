@@ -99,6 +99,8 @@ const extras = computed(() => {
       @favorite="emit('favorite')"
       @remove="emit('remove', $event)"
       @undo="emit('undo')"
-    />
+    >
+      <template #extra><slot name="extra" /></template>
+    </CurrentOrderDrawer>
   </BottomActionBar>
 </template>

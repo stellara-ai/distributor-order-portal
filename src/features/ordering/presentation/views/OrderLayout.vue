@@ -25,6 +25,7 @@ import CustomerViewBanner from '@/shared/CustomerViewBanner.vue'
 import { useKeepChangeCurrent, useOrder } from './useOrder'
 import { frameColumns } from './layoutFrame'
 import { markShown } from './pageLanding'
+import ReminderButton from './ReminderButton.vue'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice, the list, and the order's next step (a bar
@@ -187,6 +188,7 @@ const sendNotice = computed(() => ({
               <SendNotice v-bind="sendNotice" class="rounded-t-lg" @check="send.check" @dismiss="send.dismissNotSent" />
               <RemovedNotice v-if="inHand.removed" :text="inHand.removed" @undo="remover.undo" />
             </template>
+            <template #extra><ReminderButton /></template>
           </OrderSummaryPanel>
         </div>
       </aside>
@@ -210,6 +212,7 @@ const sendNotice = computed(() => ({
         <SendNotice v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
         <RemovedNotice v-if="inHand.removed" :text="inHand.removed" @undo="remover.undo" />
       </template>
+      <template #extra><ReminderButton /></template>
     </OrderBar>
     <SaveFavoriteSheet ref="favoriteSheet" :product-count="favoriteLines.length" :saving="favoriteWrite.isPending.value" :failed="favoriteFailed" @save="saveFavorite" />
     <ClearOrderDialog ref="clearDialog" :item-count="order.summary.value.productCount + order.orderedRequests.value.length" @clear="order.clear" />

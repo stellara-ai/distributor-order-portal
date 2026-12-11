@@ -64,7 +64,7 @@ defineExpose({
       <header class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-2">
         <h2 :id="titleId" class="flex min-w-0 flex-1 items-center gap-3 text-lg font-bold">
           <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ fromFavorite ?? t('order.summary.title') }}</span>
-          <AppIcon v-if="fromFavorite" name="bookmark" :size="22" filled class="ui-bookmark shrink-0" :title="t('favorites.heading')" />
+          <AppIcon v-if="fromFavorite" name="bookmark" :size="22" filled class="text-brand-text shrink-0" :title="t('favorites.heading')" />
         </h2>
         <button
           type="button"
@@ -118,6 +118,7 @@ defineExpose({
         >
           {{ t('order.clear.action') }}
         </button>
+        <slot name="extra" />
       </footer>
     </div>
   </SideDrawer>

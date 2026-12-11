@@ -56,7 +56,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Set a reminder**
 
-1. Press the alarm clock in the top bar (green with a check means a reminder is on). It starts on the days the location usually orders.
+1. Press "Remind me to order" under the order, in the order panel on a computer or in the order drawer on a phone (a green clock with a check and the days and time mean a reminder is on). It starts on the days the location usually orders.
 2. Choose the days and the time, then **Turn on**; **Turn off** stops it.
 
 ### Español
@@ -86,7 +86,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Poner un aviso**
 
-1. Pulse el despertador de la barra de arriba (verde con una marca indica que hay un aviso activo). Empieza con los días en que el local suele pedir.
+1. Pulse "Recordarme pedir" debajo del pedido, en el panel del pedido en una computadora o en el cajón del pedido en un teléfono (un reloj verde con una marca y los días y la hora indican que hay un aviso activo). Empieza con los días en que el local suele pedir.
 2. Elija los días y la hora y pulse **Activar**; **Apagar** lo detiene.
 
 ## Tool for agents
