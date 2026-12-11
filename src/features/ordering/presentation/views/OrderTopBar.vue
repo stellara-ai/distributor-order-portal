@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { RouteLocationRaw } from 'vue-router'
+import { type RouteLocationRaw, useRoute } from 'vue-router'
 
 import { useBusinessBrand } from '@/shared/barMark'
 import TopBar from '../components/TopBar.vue'
@@ -17,6 +17,7 @@ defineProps<{
 }>()
 
 const order = useOrder()
+const route = useRoute()
 const mark = useBusinessBrand(() => order.session.data.value?.brand)
 </script>
 
@@ -32,6 +33,7 @@ const mark = useBusinessBrand(() => order.session.data.value?.brand)
     :locations="order.locations.value"
     :location="order.location.value"
     :one-order="oneOrder"
+    :shopping="route.meta.tabs === 'order'"
     :cart="cart"
     @choose-location="order.setLocation"
   >

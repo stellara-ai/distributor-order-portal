@@ -15,15 +15,29 @@ import AppIcon from './AppIcon.vue'
  */
 const { t } = useI18n()
 let check = async () => {}
+let registered: ServiceWorkerRegistration | undefined
 const { needRefresh, updateServiceWorker } = useRegisterSW({
   onRegisteredSW(swUrl, registration) {
+    registered = registration
     check = () => checkForUpdate(swUrl, registration)
   },
 })
-useAppUpdate({ needRefresh, apply: () => void updateServiceWorker(true), check: () => check() })
+
+/**
+ * Hands over to the waiting version, which reloads the page once it has taken control. The version
+ * waiting now is asked, not only the one first noticed: after several releases in a row that one may be
+ * gone, and nothing would ever take control (owner, 2026-12-12: Reload did nothing). Whatever happens,
+ * the page reloads a moment later.
+ */
+function apply() {
+  registered?.waiting?.postMessage({ type: 'SKIP_WAITING' })
+  void updateServiceWorker(true)
+  setTimeout(() => window.location.reload(), 1500)
+}
+useAppUpdate({ needRefresh, apply, check: () => check() })
 
 function reload() {
-  if (needRefresh.value) void updateServiceWorker(true)
+  if (needRefresh.value) apply()
   else window.location.reload()
 }
 </script>

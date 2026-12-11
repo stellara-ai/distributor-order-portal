@@ -83,6 +83,7 @@
     "cart": "Your order: {contents}",
     "reviewTitle": "Review order",
     "historyTitle": "Your orders",
+    "shopTitle": "Products and favorites",
     "sentTitle": "Order sent",
     "sentHeading": "The office has your order",
     "sentPricing": "Products without a price and requests are priced by the office before the invoice.",

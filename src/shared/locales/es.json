@@ -83,6 +83,7 @@
     "cart": "Su pedido: {contents}",
     "reviewTitle": "Revisar pedido",
     "historyTitle": "Sus pedidos",
+    "shopTitle": "Productos y favoritos",
     "sentTitle": "Pedido enviado",
     "sentHeading": "La oficina recibió su pedido",
     "sentPricing": "La oficina pone precio a los productos sin precio y a las solicitudes antes de la factura.",

@@ -35,6 +35,8 @@ defineProps<{
   person?: Person
   locations: Location[]
   location?: Location
+  /** On Products or Favorites: the wheat shows it, as a chosen tab. */
+  shopping?: boolean
   /** The screen shows one order, which is this location's: there is no other to choose. */
   oneOrder?: boolean
   /** An order being prepared, on a screen with no order bar: what it holds, in words for a screen reader. */
@@ -70,12 +72,27 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
       </div>
       <!-- First, so the others never move when it comes and goes. -->
       <CartLink v-if="cart" :to="{ name: 'order-review' }" :count="cart.count" :label="cart.label" />
+      <!--
+        Products and Favorites (owner, 2026-12-12): the way back to ordering from anywhere, not only the path's first step.
+        On either tab, the same short bar under the icon.
+      -->
+      <RouterLink
+        :to="{ name: 'order-usual' }"
+        class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
+        :aria-label="t('order.shopTitle')"
+        :title="t('order.shopTitle')"
+        :aria-current="shopping ? 'page' : undefined"
+      >
+        <AppIcon name="wheat" :size="22" />
+        <span v-if="shopping" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-lg bg-on-bar" aria-hidden="true" />
+      </RouterLink>
       <!-- Your orders. On it, a short bar under the icon shows you are there, like a chosen tab; it is announced as the current page. -->
       <RouterLink
         v-slot="{ isExactActive }"
         :to="{ name: 'order-history' }"
         class="pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg ui-bar-button"
         :aria-label="t('order.historyTitle')"
+        :title="t('order.historyTitle')"
       >
         <!-- An icon only, as the bell and the profile beside it; its name is read aloud. -->
         <AppIcon name="timeline" :size="22" />

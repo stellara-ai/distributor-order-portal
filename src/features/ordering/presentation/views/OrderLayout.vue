@@ -28,7 +28,7 @@ import { markShown } from './pageLanding'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice, the list, and the order's next step (a bar
- * on a phone, a panel on a desktop), or, where there is none, a cart in the top bar for an order being prepared.
+ * on a phone, a panel on a desktop), and a cart in the top bar while the order being prepared has anything in it.
  * It says when a sent order is being changed, and settles a send whose result is unknown, on whichever screen the person
  * is: it says so beside the next step, holds the order still, and asks the office whether it arrived.
  */
@@ -96,7 +96,7 @@ const inHand = computed<OrderInHand>(() => ({
   ...(favorite.wentOut.value ? { wentOut: { tone: favorite.wentOut.value.tone, text: favorite.wentOut.value.banner } } : {}),
 }))
 
-const cart = useTopBarCart(order, () => !!props.actionLabel)
+const cart = useTopBarCart(order)
 
 const changeState = computed(() => {
   if (!order.change.value) return undefined
