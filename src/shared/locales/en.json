@@ -89,7 +89,7 @@
     "sentMissing": "This order is not in the list yet. Check your orders in a moment.",
     "reference": "Order",
     "seeOrders": "See your orders",
-    "backToUsual": "Back to your usual",
+    "backToUsual": "Back to products",
     "deliveryDay": "Delivery day",
     "otherDate": {
       "choose": "Another date",
@@ -1444,7 +1444,7 @@
       "fonts": {
         "system": "Phone's own"
       },
-      "sampleTab": "Your usual",
+      "sampleTab": "Products",
       "sampleOtherTab": "All",
       "sampleLink": "View invoice",
       "productPhotos": "Product photos",

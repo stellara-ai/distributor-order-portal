@@ -748,14 +748,14 @@ html:has(.office-desk) {
 
 @media (min-width: 640px) {
   .olist-grid {
-    grid-template-columns: minmax(0, 1fr) 5.5rem 3rem 9rem;
+    grid-template-columns: minmax(0, 1fr) 5.5rem 4.5rem 9rem;
   }
 }
 
 /* The unit gets its column where the list itself has room for it beside a name, whatever the screen: beside the order panel it may not. */
 @container olist (width >= 44rem) {
   :root:not([data-text-size="large"], [data-text-size="largest"]) .olist-grid {
-    grid-template-columns: minmax(0, 1fr) 9rem 5.5rem 3.5rem 9rem;
+    grid-template-columns: minmax(0, 1fr) 9rem 5.5rem 4.5rem 9rem;
   }
   :root:not([data-text-size="large"], [data-text-size="largest"]) .olist-unit-column {
     display: block;

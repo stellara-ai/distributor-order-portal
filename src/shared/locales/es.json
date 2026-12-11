@@ -89,7 +89,7 @@
     "sentMissing": "Este pedido todavía no aparece en la lista. Revise sus pedidos en un momento.",
     "reference": "Pedido",
     "seeOrders": "Ver sus pedidos",
-    "backToUsual": "Volver a Usual",
+    "backToUsual": "Volver a Productos",
     "deliveryDay": "Día de entrega",
     "otherDate": {
       "choose": "Otra fecha",
@@ -199,11 +199,11 @@
       "product": "Producto",
       "unit": "Unidad",
       "price": "Precio",
-      "usual": "Usual",
+      "usual": "Frecuente",
       "quantity": "Cant."
     },
     "noPrice": "Sin precio",
-    "useUsual": "{product}: usar la cantidad usual, {quantity}",
+    "useUsual": "{product}: usar la cantidad frecuente, {quantity}",
     "decrease": "Uno menos: {product}",
     "increase": "Uno más: {product}",
     "typeQuantity": "{product}: {quantity}. Escribir una cantidad",
@@ -354,7 +354,7 @@
       "unsavedShort": "Sin guardar"
     },
     "didYouMean": "¿Quiso decir…?",
-    "usualHint": "Toque el número usual para pedirlo.",
+    "usualHint": "Toque el número frecuente para pedirlo.",
     "sentNext": "Ahora la oficina lo revisa y lo factura.",
     "delivery": {
       "change": "Cambiar",
@@ -386,7 +386,7 @@
     },
     "noCategoryMatch": "Nada en {category} coincide con «{query}».",
     "productsTab": "Productos",
-    "usualHeading": "Lo de siempre",
+    "usualHeading": "Frecuentes",
     "catalogHeading": "Todo el catálogo"
   },
   "deliveryTime": {
@@ -1444,7 +1444,7 @@
       "fonts": {
         "system": "La del teléfono"
       },
-      "sampleTab": "Usual",
+      "sampleTab": "Productos",
       "sampleOtherTab": "Todo",
       "sampleLink": "Ver factura",
       "productPhotos": "Fotos de productos",
@@ -2346,7 +2346,7 @@
     "offer": "Suele pedir {days}. ¿Le avisamos a las {at} si no hay pedido?",
     "offerYes": "Avisarme",
     "offerNo": "No, gracias",
-    "suggestedName": "Pedido habitual",
+    "suggestedName": "Pedido frecuente",
     "suggestTitle": "Guardar como favorito",
     "suggest": "Ha enviado este pedido {times} veces. ¿Lo guarda como favorito para usarlo de nuevo con un toque?",
     "suggestProductsMore": "{names} y {more} más",
