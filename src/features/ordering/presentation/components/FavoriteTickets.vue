@@ -12,6 +12,8 @@ export interface TicketShown {
   /** When it next sends on its own, in words, and the day passed over before it, if one was set aside. */
   next?: string
   skipped?: string
+  /** When it last sent, in words. */
+  last?: string
   /** Its products' photos, up to six, and how many products it has. */
   photos: string[]
   count: number
@@ -33,7 +35,7 @@ defineProps<{
   /** On a desk its button fills the order beside instead of opening the review. */
   desk?: boolean
 }>()
-const emit = defineEmits<{ review: [id: string]; skip: [id: string]; edit: [id: string]; open: [id: string]; remove: [id: string]; undo: [] }>()
+const emit = defineEmits<{ review: [id: string]; edit: [id: string]; undo: [] }>()
 
 const { t } = useI18n()
 </script>
@@ -59,10 +61,7 @@ const { t } = useI18n()
           :chosen="chosen === ticket.id"
           :desk="desk"
           @review="emit('review', ticket.id)"
-          @skip="emit('skip', ticket.id)"
           @edit="emit('edit', ticket.id)"
-          @open="emit('open', ticket.id)"
-          @remove="emit('remove', ticket.id)"
         />
       </li>
     </ul>

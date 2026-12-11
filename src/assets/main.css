@@ -1099,6 +1099,21 @@ dialog[open].ui-menu-dropdown {
     box-shadow: var(--shadow-card);
   }
 
+  /*
+   * A picture card (a favorite; products next), with its own look (owner, 2026-12-12): not the
+   * business's card settings, so a business that sets cards flat and edgeless still gets cards that
+   * stand off the page. A hairline edge, a soft lifted shadow, and its own line across.
+   */
+  .ui-picture-card {
+    --picture-card-line: color-mix(in oklab, var(--color-ink) 9%, transparent);
+    background: var(--color-chosen);
+    border: 1px solid var(--picture-card-line);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.22);
+  }
+  .ui-picture-card-divider {
+    border-top: 1px solid var(--picture-card-line);
+  }
+
   /* A line across a card, as its edge is drawn (owner, 2026-12-12): dashed when the edge is, none when the card has none. */
   .ui-card-divider {
     border-top: min(var(--card-edge-width), 1px) var(--card-edge-style) var(--color-card-line);

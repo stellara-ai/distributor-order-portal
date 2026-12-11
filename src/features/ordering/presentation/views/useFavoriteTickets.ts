@@ -42,7 +42,9 @@ export function useFavoriteTickets(
         if (words !== '' && !fold([shown.name, ...shown.lines.map((line) => line.name)].join(' ')).includes(words)) return []
         const scheduled = favorite.days.length > 0 && order.features.value.schedules
         const auto = scheduled && favorites.sendsItself(favorite)
-        const next = auto ? favorites.nextOf(favorite) : undefined
+        const next = scheduled ? favorites.nextOf(favorite) : undefined
+        // Its last send on its own; an order sent by hand from it is not recorded yet.
+        const last = favorites.sends.value.find((send) => send.favoriteId === favorite.id && send.status === 'sent')
         const photos = shown.lines.flatMap((line) => (line.photo ? [line.photo] : [])).slice(0, TICKET_PHOTOS)
         return [
           {
@@ -55,6 +57,7 @@ export function useFavoriteTickets(
             ...(scheduled ? { schedule: say(favorite.days, favorite.at) } : {}),
             ...(next ? { next: sayDay(next.day, next.today) } : {}),
             ...(next?.skipped ? { skipped: sayDay(next.skipped, next.today) } : {}),
+            ...(last && favorites.today.value ? { last: sayDay(last.day, favorites.today.value) } : {}),
             ...(shown.total ? { total: shown.total } : {}),
           },
         ]

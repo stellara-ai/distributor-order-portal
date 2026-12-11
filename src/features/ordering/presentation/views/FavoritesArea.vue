@@ -50,6 +50,7 @@ const sayDay = (day: IsoDate, today: IsoDate) => {
   const ahead = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
   if (ahead === 0) return t('favorites.card.today')
   if (ahead === 1) return t('favorites.card.tomorrow')
+  if (ahead === -1) return t('favorites.card.yesterday')
   return new Intl.DateTimeFormat(locale.value, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
 }
 const tickets = useFavoriteTickets(order, favorites, readyIds, say, sayDay, () => query)
@@ -125,8 +126,6 @@ function remove() {
   favoriteSheet.value?.close()
   tickets.later.remove(id, name)
 }
-/** From its card's bin: it leaves with Undo in its place. */
-const removeTicket = (id: string) => tickets.later.remove(id, favorites.favorites.value.find((kept) => kept.id === id)?.name ?? '')
 </script>
 
 <template>
@@ -166,10 +165,7 @@ const removeTicket = (id: string) => tickets.later.remove(id, favorites.favorite
     :chosen="chosen ?? order.draft.value?.favorite"
     :desk="desk"
     @review="review"
-    @skip="tickets.skipTicket"
-    @edit="(id) => open(id, true)"
-    @open="(id) => open(id)"
-    @remove="removeTicket"
+    @edit="(id) => open(id)"
     @undo="tickets.later.undo"
   />
   <p v-if="row && query.trim() !== '' && shownItems.length === 0 && favorites.favorites.value.length > 0" class="px-4 py-5 text-muted desk:px-0">{{ t('favorites.noMatch', { query: query.trim() }) }}</p>

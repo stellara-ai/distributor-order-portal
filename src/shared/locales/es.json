@@ -2414,10 +2414,15 @@
       "today": "hoy",
       "tomorrow": "mañana",
       "more": "+{n}",
-      "next": "Próximo: {next}",
-      "skipped": "Se salta {skipped} · próximo {next}",
       "use": "Usar «{name}»",
-      "remove": "Quitar «{name}»"
+      "yesterday": "ayer",
+      "scheduled": "Programado",
+      "last": "Último",
+      "nextLabel": "Próximo",
+      "schedule": "Horario",
+      "none": "—",
+      "details": "Detalles de «{name}»",
+      "skippedShort": "{skipped} saltado"
     }
   },
   "customerView": {

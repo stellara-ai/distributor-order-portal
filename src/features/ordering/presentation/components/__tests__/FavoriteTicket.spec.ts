@@ -15,26 +15,29 @@ describe('a favorite as a picture card', () => {
     expect(card.find('ul').exists()).toBe(false)
     expect(card.text()).toContain('+7')
   })
-  it('says it sends on its own, its days and when it next sends', () => {
-    const card = make({ auto: true, schedule: 'Mon–Fri · 9:00 AM', next: 'tomorrow' })
+  it('shows four even columns: sends on its own, last, next and its days', () => {
+    const card = make({ auto: true, schedule: 'Mon–Fri · 9:00 AM', next: 'tomorrow', last: 'yesterday' })
     expect(card.text()).toContain('Sends on its own')
-    expect(card.text()).toContain('Mon–Fri · 9:00 AM')
-    expect(card.text()).toContain('Next: tomorrow')
+    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Scheduled', 'Last order', 'Next order', 'Schedule'])
+    expect(card.findAll('dd').map((value) => value.text())).toEqual(['', 'yesterday', 'tomorrow', 'Mon–Fri · 9:00 AM'])
   })
-  it('says which day was passed over', () => {
-    expect(make({ auto: true, schedule: 'Mon–Fri · 9:00 AM', next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Skipped Mon, Dec 14 · next Tue, Dec 15')
+  it('says a dash where there is nothing, and which day was passed over', () => {
+    expect(make().findAll('dd').map((value) => value.text())).toEqual(['—', '—', '—', '—'])
+    expect(make({ auto: true, next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Mon, Dec 14 skipped')
   })
-  it('opens from its photos and its name, and acts by its round icons', async () => {
+  it('is used from its picture, and its ••• opens its details', async () => {
     const card = make()
-    await card.get('[aria-label="Open the favorite: Weekday order"]').trigger('click')
     await card.get('[aria-label="Use “Weekday order”"]').trigger('click')
-    await card.get('[aria-label="Name and days of Weekday order"]').trigger('click')
-    await card.get('[aria-label="Remove “Weekday order”"]').trigger('click')
-    expect(Object.keys(card.emitted())).toEqual(expect.arrayContaining(['open', 'review', 'edit', 'remove']))
+    await card.get('[aria-label="Details of “Weekday order”"]').trigger('click')
+    expect(card.emitted('review')).toHaveLength(1)
+    expect(card.emitted('edit')).toHaveLength(1)
+  })
+  it('cannot be used while the order is locked', () => {
+    expect(make({ locked: true }).get('[aria-label="Use “Weekday order”"]').attributes('disabled')).toBeDefined()
   })
   it('chosen, takes the outline, never the fill', () => {
     const card = make({ chosen: true })
-    expect(card.get('article').classes()).toContain('ui-chosen-ring')
+    expect(card.get('article').classes()).toEqual(expect.arrayContaining(['ui-picture-card', 'ui-chosen-ring']))
     expect(card.get('article').classes()).not.toContain('ui-chosen-card')
   })
 })

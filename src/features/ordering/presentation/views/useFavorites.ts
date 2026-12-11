@@ -102,6 +102,8 @@ export function useFavorites(order: Order) {
     write.mutate({ kind: 'save', favorite: { id: crypto.randomUUID(), locationId: past.locationId, name: t('favorites.defaultName', { day }), lines, fromOrder: past.reference } })
   }
 
+  /** Today where the business is. */
+  const today = computed(() => (timeZone.value ? clockAt(timeZone.value, now.value).day : undefined))
   /** When a favorite on days next goes (passing over days set aside), with today's day to say "today" by. */
   const nextOf = (favorite: KeptFavorite) => {
     if (!timeZone.value) return undefined
@@ -134,5 +136,5 @@ export function useFavorites(order: Order) {
     return { id: favorite.id, name: favorite.name, ready: readyIds.has(favorite.id), days: favorite.days, at: favorite.at, lines, missing: favorite.lines.length - lines.length, sends: kept, ...(autoSend ? { autoSend } : {}), ...(!unpriced && lines.length > 0 ? { total: format.money(total) } : {}) }
   }
 
-  return { query, write, shown, favorites, ready, sends, openSend, sendsItself, nextOf, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }
+  return { query, write, shown, favorites, ready, sends, openSend, sendsItself, nextOf, today, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }
 }
