@@ -638,6 +638,24 @@ html:has(.office-desk) {
   a,
   [role="button"] {
     touch-action: manipulation;
+    /* No long-press preview and menu (Save, Copy, Share) on a control, as a phone's own apps have none (owner, 2026-12-12). iOS only. */
+    -webkit-touch-callout: none;
+  }
+
+  /*
+   * A photo that is part of a control, or of a picture card, is not something to save (owner, 2026-12-12): the touch
+   * goes through it to the control, so neither iOS nor Android offers its image menu, and a mouse cannot drag it off.
+   */
+  button img,
+  a img,
+  [role="button"] img,
+  .ui-picture-card img,
+  .ui-card img {
+    pointer-events: none;
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
 
   button,
