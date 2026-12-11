@@ -51,7 +51,7 @@ defineExpose({ open, close: () => sheet.value?.close() })
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="title" @close="emit('close')">
+  <SheetDialog width="compact" ref="sheet" :title="title" @close="emit('close')">
     <div class="px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
       <p v-if="about" class="tabular mb-1 font-semibold [overflow-wrap:anywhere]">{{ about }}</p>
       <p v-if="body" class="text-muted">{{ body }}</p>

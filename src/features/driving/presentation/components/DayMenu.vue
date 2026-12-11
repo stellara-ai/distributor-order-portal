@@ -44,7 +44,7 @@ function pick(day: IsoDate) {
   </button>
   <p v-else class="flex min-h-12 min-w-0 items-center truncate px-2 text-xl font-bold">{{ label(today) }}</p>
 
-  <SheetDialog ref="sheet" :title="t('drive.day')">
+  <SheetDialog width="compact" ref="sheet" :title="t('drive.day')">
     <ul class="divide-y divide-line px-2 pt-1 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))]">
       <li v-for="day in days" :key="day">
         <button

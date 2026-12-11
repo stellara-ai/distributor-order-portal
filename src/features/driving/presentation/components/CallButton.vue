@@ -26,7 +26,7 @@ const only = () => (props.people.length === 1 ? props.people[0] : undefined)
     <button type="button" :class="button" @click="sheet?.open()">
       <AppIcon name="phone" :size="24" />{{ t('drive.stop.call') }}
     </button>
-    <SheetDialog ref="sheet" :title="t('drive.call.title')">
+    <SheetDialog width="compact" ref="sheet" :title="t('drive.call.title')">
       <ul class="space-y-2 p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <li v-for="person in people" :key="person.key">
           <a

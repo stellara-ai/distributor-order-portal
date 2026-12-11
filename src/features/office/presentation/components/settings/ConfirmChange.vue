@@ -18,7 +18,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="t('businessSettings.confirm.title')" @close="emit('keep')">
+  <SheetDialog width="compact" ref="sheet" :title="t('businessSettings.confirm.title')" @close="emit('keep')">
     <div class="space-y-3 p-4">
       <dl class="divide-y divide-line rounded-lg border border-line bg-chosen">
         <div v-for="row in rows" :key="row.label" class="px-4 py-3">

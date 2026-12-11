@@ -142,7 +142,7 @@ function label(day: IsoDate): string {
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="title ?? t('order.deliveryDay')">
+  <SheetDialog width="compact" ref="sheet" :title="title ?? t('order.deliveryDay')">
     <div class="px-1.5 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-4">
       <p v-if="lead" class="px-2.5 pb-1 text-base text-muted sm:px-1">{{ lead }}</p>
       <div class="flex items-center justify-between">

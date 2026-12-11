@@ -38,7 +38,7 @@ defineExpose({ open })
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="t('order.confirmLocation.title')">
+  <SheetDialog width="compact" ref="sheet" :title="t('order.confirmLocation.title')">
     <template #header>
       <div class="px-5 pt-2 pb-4 sm:pt-5">
         <p class="text-base text-muted">{{ t('order.confirmLocation.title') }}</p>

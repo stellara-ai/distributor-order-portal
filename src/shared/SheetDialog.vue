@@ -22,6 +22,11 @@ const props = defineProps<{
   search?: boolean
   /** The Action Center's own near-white surface, a breath of the main color, instead of the page's. */
   surface?: 'actions'
+  /**
+   * Wider than a phone, a dialog of a standard width (owner, 2026-12-12: never a narrow column on a desk);
+   * `compact` for a short question or a small pick (a confirm, a day, a call), which reads better narrow.
+   */
+  width?: 'compact'
 }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -105,7 +110,7 @@ defineExpose({
     ref="dialog"
     class="w-full overflow-y-auto overscroll-contain ui-dialog p-0 text-ink shadow-float backdrop:bg-scrim"
     :data-surface="surface"
-    :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : 'm-auto max-h-[90dvh] max-w-md rounded-lg'"
+    :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : ['m-auto max-h-[90dvh] rounded-lg', width === 'compact' ? 'max-w-md' : 'max-w-xl']"
     :data-keyboard="search ? 'own' : undefined"
     :aria-labelledby="id"
     @click.self="dialog?.close()"
