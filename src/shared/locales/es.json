@@ -2409,7 +2409,16 @@
     "searchLabel": "Buscar favoritos por nombre o producto",
     "useShort": "Usar",
     "replaced": "Pedido cambiado por «{name}»",
-    "openIt": "Abrir el favorito"
+    "openIt": "Abrir el favorito",
+    "card": {
+      "today": "hoy",
+      "tomorrow": "mañana",
+      "more": "+{n}",
+      "next": "Próximo: {next}",
+      "skipped": "Se salta {skipped} · próximo {next}",
+      "use": "Usar «{name}»",
+      "remove": "Quitar «{name}»"
+    }
   },
   "customerView": {
     "title": "Ver como cliente",

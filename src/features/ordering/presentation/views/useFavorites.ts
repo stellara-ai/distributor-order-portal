@@ -1,4 +1,4 @@
-import { clockAt, learnedPattern, readyFavorites, repeatedOrder } from '@core/favorites'
+import { clockAt, learnedPattern, nextSend, readyFavorites, repeatedOrder } from '@core/favorites'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -102,6 +102,12 @@ export function useFavorites(order: Order) {
     write.mutate({ kind: 'save', favorite: { id: crypto.randomUUID(), locationId: past.locationId, name: t('favorites.defaultName', { day }), lines, fromOrder: past.reference } })
   }
 
+  /** When a favorite on days next goes (passing over days set aside), with today's day to say "today" by. */
+  const nextOf = (favorite: KeptFavorite) => {
+    if (!timeZone.value) return undefined
+    const next = nextSend(favorite, query.data.value?.skips ?? [], timeZone.value, now.value)
+    return next && { ...next, today: clockAt(timeZone.value, now.value).day }
+  }
   /** A favorite's products still listed, at its quantities, as the cart would take them. */
   const quantitiesOf = (favorite: KeptFavorite): Record<string, number> =>
     Object.fromEntries(favorite.lines.filter((line) => order.productsById.value.has(line.productId)).map((line) => [line.productId, line.quantity]))
@@ -128,5 +134,5 @@ export function useFavorites(order: Order) {
     return { id: favorite.id, name: favorite.name, ready: readyIds.has(favorite.id), days: favorite.days, at: favorite.at, lines, missing: favorite.lines.length - lines.length, sends: kept, ...(autoSend ? { autoSend } : {}), ...(!unpriced && lines.length > 0 ? { total: format.money(total) } : {}) }
   }
 
-  return { query, write, shown, favorites, ready, sends, openSend, sendsItself, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }
+  return { query, write, shown, favorites, ready, sends, openSend, sendsItself, nextOf, reminder, pattern, suggestion, keepSuggestion, timeZone, starOf, toggleStar, quantitiesOf }
 }

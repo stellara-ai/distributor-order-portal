@@ -2409,7 +2409,16 @@
     "searchLabel": "Search favorites by name or product",
     "useShort": "Use",
     "replaced": "Order replaced with “{name}”",
-    "openIt": "Open the favorite"
+    "openIt": "Open the favorite",
+    "card": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "more": "+{n}",
+      "next": "Next: {next}",
+      "skipped": "Skipped {skipped} · next {next}",
+      "use": "Use “{name}”",
+      "remove": "Remove “{name}”"
+    }
   },
   "customerView": {
     "title": "See as customer",

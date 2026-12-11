@@ -97,6 +97,29 @@ export function laterToday(favorite: Pick<Favorite, 'id' | 'days' | 'at'>, skips
   return favorite.days.includes(weekday) && time < favorite.at && !skips.some((skip) => skip.favoriteId === favorite.id && skip.day === day)
 }
 
+/**
+ * When a favorite on days next goes, where the business is: later today while its time is to come, else
+ * its next day, passing over days set aside ("Not today"); `skipped` names the first day passed over.
+ * Undefined without days.
+ */
+export function nextSend(favorite: Pick<Favorite, 'id' | 'days' | 'at'>, skips: readonly Skip[], timeZone: string, now: Date): { day: IsoDate; skipped?: IsoDate } | undefined {
+  if (favorite.days.length === 0) return undefined
+  const { day: today, time } = clockAt(timeZone, now)
+  const start = Date.parse(`${today}T00:00:00Z`)
+  let skipped: IsoDate | undefined
+  for (let ahead = 0; ahead <= 14; ahead += 1) {
+    const date = new Date(start + ahead * 86_400_000)
+    const day = date.toISOString().slice(0, 10)
+    if (!favorite.days.includes(date.getUTCDay() as Weekday) || (ahead === 0 && time >= favorite.at)) continue
+    if (skips.some((skip) => skip.favoriteId === favorite.id && skip.day === day)) {
+      skipped ??= day
+      continue
+    }
+    return { day, ...(skipped ? { skipped } : {}) }
+  }
+  return undefined
+}
+
 /** How many of the last weeks a weekday must have an order in to count as usual. */
 const WEEKS = 4
 const USUAL_IN = 3

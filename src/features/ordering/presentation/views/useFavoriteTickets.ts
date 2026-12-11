@@ -1,4 +1,4 @@
-import type { Weekday } from '@core/ordering'
+import type { IsoDate, Weekday } from '@core/ordering'
 import { computed, type ComputedRef, ref } from 'vue'
 
 import type { TicketShown } from '../components/FavoriteTickets.vue'
@@ -9,18 +9,20 @@ import type { useOrder } from './useOrder'
 /** Lowercase and without accents, so "leche" finds "Leché" and "LECHE". */
 const fold = (text: string) => text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
 
-/** How many of a favorite's products its ticket lists; the rest are counted. */
-export const TICKET_LINES = 3
+/** How many of a favorite's products' photos its card shows; the rest are counted over the last. */
+export const TICKET_PHOTOS = 6
 
 /**
- * The Favorites tab's tickets: each favorite with its first products, when it goes and whether it sends
- * on its own, those ready first; taking one out with Undo; setting one aside for today; and what failed.
+ * The Favorites tab's cards: each favorite with its products' photos, when it goes, whether it sends on
+ * its own and when it next does, those ready first; taking one out with Undo; setting one aside for today; and what failed.
  */
 export function useFavoriteTickets(
   order: ReturnType<typeof useOrder>,
   favorites: ReturnType<typeof useFavorites>,
   readyIds: ComputedRef<ReadonlySet<string>>,
   say: (days: readonly Weekday[], at: string) => string,
+  /** A day in words: "today", "tomorrow" or the short date. */
+  sayDay: (day: IsoDate, today: IsoDate) => string,
   /** Words searched: only favorites whose name or a product of theirs has them. */
   query: () => string = () => '',
 ) {
@@ -39,16 +41,21 @@ export function useFavoriteTickets(
         const words = fold(query().trim())
         if (words !== '' && !fold([shown.name, ...shown.lines.map((line) => line.name)].join(' ')).includes(words)) return []
         const scheduled = favorite.days.length > 0 && order.features.value.schedules
+        const auto = scheduled && favorites.sendsItself(favorite)
+        const next = auto ? favorites.nextOf(favorite) : undefined
+        const photos = shown.lines.flatMap((line) => (line.photo ? [line.photo] : [])).slice(0, TICKET_PHOTOS)
         return [
           {
             id: favorite.id,
             name: favorite.name,
             ready: shown.ready,
-            auto: scheduled && favorites.sendsItself(favorite),
-            lines: shown.lines.slice(0, TICKET_LINES),
-            more: Math.max(0, shown.lines.length - TICKET_LINES),
+            auto,
+            photos,
+            count: shown.lines.length,
             ...(scheduled ? { schedule: say(favorite.days, favorite.at) } : {}),
-          ...(shown.total ? { total: shown.total } : {}),
+            ...(next ? { next: sayDay(next.day, next.today) } : {}),
+            ...(next?.skipped ? { skipped: sayDay(next.skipped, next.today) } : {}),
+            ...(shown.total ? { total: shown.total } : {}),
           },
         ]
       }),

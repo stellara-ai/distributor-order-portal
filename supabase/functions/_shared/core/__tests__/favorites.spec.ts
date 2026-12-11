@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { beforeCutoff, clockAt, dueDay, favoriteTimes, laterToday, learnedPattern, noticeDay, orderedOn, readyFavorites, repeatedOrder, type SentOrder } from '../favorites.ts'
+import { beforeCutoff, clockAt, dueDay, favoriteTimes, laterToday, learnedPattern, nextSend, noticeDay, orderedOn, readyFavorites, repeatedOrder, type SentOrder } from '../favorites.ts'
+import type { Weekday } from '../ordering.ts'
 
 const zone = 'America/New_York'
 // Thursday 2026-12-03, 10:15 in New York (15:15 UTC).
@@ -150,5 +151,26 @@ describe('an order worth keeping as a favorite', () => {
     expect(repeatedOrder([friday(9, order), friday(10, order), friday(11, order)], [], zone, now)).toBeUndefined()
     const kept = [{ lines: [{ productId: 'milk', quantity: 1 }, { productId: 'eggs', quantity: 1 }] }]
     expect(repeatedOrder([friday(0, order), friday(1, order), friday(2, order)], kept, zone, now)).toBeUndefined()
+  })
+})
+
+describe('when a favorite next goes', () => {
+  const weekdaysAtNine = { id: 'f', days: [1, 2, 3, 4, 5] as Weekday[], at: '09:00' }
+  it('is later today while its time is still to come', () => {
+    expect(nextSend({ ...weekdaysAtNine, at: '11:00' }, [], zone, thursdayMorning)).toEqual({ day: '2026-12-03' })
+  })
+  it('is its next day once today\'s time has passed, over a weekend', () => {
+    expect(nextSend(weekdaysAtNine, [], zone, thursdayMorning)).toEqual({ day: '2026-12-04' })
+    expect(nextSend({ ...weekdaysAtNine, days: [1] }, [], zone, thursdayMorning)).toEqual({ day: '2026-12-07' })
+  })
+  it('passes over a day set aside and says which', () => {
+    expect(nextSend(weekdaysAtNine, [{ favoriteId: 'f', day: '2026-12-04' }], zone, thursdayMorning)).toEqual({ day: '2026-12-07', skipped: '2026-12-04' })
+    expect(nextSend(weekdaysAtNine, [{ favoriteId: 'other', day: '2026-12-04' }], zone, thursdayMorning)).toEqual({ day: '2026-12-04' })
+  })
+  it('is a week on when its only day is today and has passed', () => {
+    expect(nextSend({ ...weekdaysAtNine, days: [4] }, [], zone, thursdayMorning)).toEqual({ day: '2026-12-10' })
+  })
+  it('has none without days', () => {
+    expect(nextSend({ ...weekdaysAtNine, days: [] }, [], zone, thursdayMorning)).toBeUndefined()
   })
 })

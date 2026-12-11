@@ -1375,6 +1375,17 @@ dialog[open].ui-menu-dropdown {
   .ui-chosen-card {
     background-color: var(--brand-tint);
   }
+  /* Words over a photo ("+7"), on a dark veil so they read on any picture, in every look. */
+  .ui-photo-veil {
+    background: rgb(0 0 0 / 0.45);
+    color: #fff;
+  }
+  /* A chosen picture card (owner, 2026-12-12): no fill, a soft outline drawn from the main color with a faint halo. */
+  .ui-chosen-ring {
+    outline: 2px solid color-mix(in oklab, var(--color-brand) 45%, var(--color-ground));
+    outline-offset: 0;
+    box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-brand) 10%, transparent), 0 8px 24px -10px color-mix(in oklab, var(--color-brand) 35%, transparent);
+  }
   :root[data-theme="contrast"] .ui-chosen-card {
     outline: 2px solid var(--brand-text);
     outline-offset: -2px;

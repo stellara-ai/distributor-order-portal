@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { favoriteTimes } from '@core/favorites'
-import type { Weekday } from '@core/ordering'
+import type { IsoDate, Weekday } from '@core/ordering'
 import { computed, inject, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -46,7 +46,13 @@ const say = (days: readonly Weekday[], at: string) => `${sayDays(days, locale.va
 const readyIds = computed(() => new Set(favorites.ready.value.map((favorite) => favorite.id)))
 /** What the business lets this client's people use: a feature it turned off does not show. */
 const features = order.features
-const tickets = useFavoriteTickets(order, favorites, readyIds, say, () => query)
+const sayDay = (day: IsoDate, today: IsoDate) => {
+  const ahead = Math.round((Date.parse(`${day}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / 86_400_000)
+  if (ahead === 0) return t('favorites.card.today')
+  if (ahead === 1) return t('favorites.card.tomorrow')
+  return new Intl.DateTimeFormat(locale.value, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+}
+const tickets = useFavoriteTickets(order, favorites, readyIds, say, sayDay, () => query)
 const shownItems = computed(() => (features.value.favorites ? tickets.items.value : []))
 const showRow = computed(() => order.may.value.place && shownItems.value.length > 0)
 const { sendPrompt, answering, answerFailed, answer } = useSendPrompt(order, favorites)
@@ -119,6 +125,8 @@ function remove() {
   favoriteSheet.value?.close()
   tickets.later.remove(id, name)
 }
+/** From its card's bin: it leaves with Undo in its place. */
+const removeTicket = (id: string) => tickets.later.remove(id, favorites.favorites.value.find((kept) => kept.id === id)?.name ?? '')
 </script>
 
 <template>
@@ -160,6 +168,8 @@ function remove() {
     @review="review"
     @skip="tickets.skipTicket"
     @edit="(id) => open(id, true)"
+    @open="(id) => open(id)"
+    @remove="removeTicket"
     @undo="tickets.later.undo"
   />
   <p v-if="row && query.trim() !== '' && shownItems.length === 0 && favorites.favorites.value.length > 0" class="px-4 py-5 text-muted desk:px-0">{{ t('favorites.noMatch', { query: query.trim() }) }}</p>

@@ -39,8 +39,8 @@ A favorite keeps an order's products and quantities under a name, so a location 
 **Use a favorite**
 
 1. Open the **Favorites** tab. On a computer, the list beside it goes to a favorite; the search finds one by its name or a product in it.
-2. On a phone, press **Review** on its ticket. Its products go into the order (it asks first if the order already has products), and the review opens.
-3. On a computer, press **Use** on its ticket. Its products replace the order beside it, under **Your order**; **Undo** there for a few seconds brings the earlier products back. Change quantities there, press **Update favorite** to keep the changes in the favorite, then **Review**.
+2. On a phone, press the cart (**Use**) on its card. Its products go into the order (it asks first if the order already has products), and the review opens.
+3. On a computer, press the cart (**Use**) on its card. Its products replace the order beside it, under **Your order**; **Undo** there for a few seconds brings the earlier products back. Change quantities there, press **Update favorite** to keep the changes in the favorite, then **Review**.
 4. Change what you need and send it.
 
 **Update a favorite from the review**
@@ -50,8 +50,9 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Name, days and time; remove**
 
-1. On **Favorites**, press ⋯ on the favorite (**Name and days**).
+1. On **Favorites**, press ✎ on the favorite (**Name and days**).
 2. Change the name, the days or the time, and press **Save**; or press **Remove**, then **Undo** within a few seconds to keep it.
+3. Or press the bin 🗑 on its card, then **Undo** within a few seconds to keep it.
 
 **Set a reminder**
 
@@ -68,8 +69,8 @@ A favorite keeps an order's products and quantities under a name, so a location 
 **Usar un favorito**
 
 1. Abra la pestaña **Favoritos**. En una computadora, la lista al lado lleva a un favorito; la búsqueda lo encuentra por su nombre o por un producto.
-2. En un teléfono, pulse **Revisar** en su tarjeta. Sus productos pasan al pedido (si el pedido ya tiene productos, pregunta antes) y se abre la revisión.
-3. En una computadora, pulse **Usar** en su tarjeta. Sus productos reemplazan el pedido de al lado, en **Su pedido**; **Deshacer** allí, durante unos segundos, devuelve los productos de antes. Cambie las cantidades allí, pulse **Actualizar favorito** para guardar los cambios en el favorito y luego **Revisar**.
+2. En un teléfono, pulse el carrito (**Usar**) en su tarjeta. Sus productos pasan al pedido (si el pedido ya tiene productos, pregunta antes) y se abre la revisión.
+3. En una computadora, pulse el carrito (**Usar**) en su tarjeta. Sus productos reemplazan el pedido de al lado, en **Su pedido**; **Deshacer** allí, durante unos segundos, devuelve los productos de antes. Cambie las cantidades allí, pulse **Actualizar favorito** para guardar los cambios en el favorito y luego **Revisar**.
 4. Cambie lo que necesite y envíelo.
 
 **Actualizar un favorito desde la revisión**
@@ -79,8 +80,9 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Nombre, días y hora; quitar**
 
-1. En **Favoritos**, pulse ⋯ en el favorito (**Nombre y días**).
+1. En **Favoritos**, pulse ✎ en el favorito (**Nombre y días**).
 2. Cambie el nombre, los días o la hora y pulse **Guardar**; o pulse **Quitar**, y **Deshacer** en unos segundos para dejarlo.
+3. O pulse la papelera 🗑 en su tarjeta, y **Deshacer** en unos segundos para dejarlo.
 
 **Poner un aviso**
 
