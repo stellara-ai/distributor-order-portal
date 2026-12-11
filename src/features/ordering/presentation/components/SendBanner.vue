@@ -1,14 +1,17 @@
 <script setup lang="ts">
 import type { SendAnswer } from '@core/scheduledSends'
+import { useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import AppIcon from '@/shared/AppIcon.vue'
-import AsyncButton from '@/shared/AsyncButton.vue'
+import BannerAction from '@/shared/BannerAction.vue'
+import ConfirmSheet from '@/shared/ConfirmSheet.vue'
+import TopBanner from '@/shared/TopBanner.vue'
 
 /**
  * A favorite's send of today that needs no one, or someone: told of (it goes at its time; stop this
  * one, or stop it sending on its own), or held and asking (send it, or not; we wait until ordering
- * closes). Above every other prompt on the usual list.
+ * closes). Above every other prompt on the usual list. Sending it and stopping it for good each ask
+ * first: an icon alone is easy to press by mistake.
  */
 defineProps<{
   kind: 'held' | 'heads_up'
@@ -21,28 +24,42 @@ defineProps<{
 const emit = defineEmits<{ answer: [answer: SendAnswer]; open: [] }>()
 
 const { t } = useI18n()
-const button = 'raised pressable min-h-12 rounded-lg px-3 font-semibold disabled:opacity-60'
+const sendSheet = useTemplateRef('sendSheet')
+const stopSheet = useTemplateRef('stopSheet')
 </script>
 
 <template>
-  <section class="mx-3 mt-2 flex flex-col gap-3 rounded-lg border border-brand-edge bg-chosen p-3 max-sm:mx-1.5 sm:mx-0" :aria-label="t('favorites.auto.label')" aria-live="polite">
-    <p class="flex items-start gap-2">
-      <AppIcon name="repeat" :size="20" class="mt-0.5 shrink-0 text-brand-text" />
-      <span class="min-w-0 [overflow-wrap:anywhere]">
-        <button type="button" class="pressable -mx-1 rounded px-1 text-left font-semibold underline-offset-4 hover:underline active:bg-brand-tint" @click="emit('open')">{{ words }}</button>
-        <span v-if="kind === 'held'" class="block text-sm text-muted">{{ t('favorites.auto.wait') }}</span>
-      </span>
-    </p>
-    <div class="grid grid-cols-2 gap-2 @max-[17rem]/app:grid-cols-1">
+  <TopBanner icon="repeat" :label="t('favorites.auto.label')">
+    <p class="font-semibold">{{ words }}</p>
+    <p v-if="kind === 'held'" class="text-sm text-muted">{{ t('favorites.auto.wait') }}</p>
+    <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('favorites.auto.failed') }}</p>
+    <template #actions>
+      <BannerAction kind="edit" :label="t('favorites.openIt')" @press="emit('open')" />
       <template v-if="kind === 'held'">
-        <AsyncButton :class="[button, 'bg-brand text-on-brand active:bg-brand-press']" :busy="busy" :disabled="locked" :label="t('favorites.auto.send')" :busy-label="t('common.saving')" @click="emit('answer', 'send')" />
-        <button type="button" :class="[button, 'border border-key-edge bg-key active:bg-tap']" :disabled="busy" @click="emit('answer', 'dont_send')">{{ t('favorites.auto.dontSend') }}</button>
+        <BannerAction kind="no" :label="t('favorites.auto.dontSend')" :disabled="busy" @press="emit('answer', 'dont_send')" />
+        <BannerAction kind="yes" :label="t('favorites.auto.send')" :busy="busy" :disabled="locked" @press="sendSheet?.open()" />
       </template>
       <template v-else>
-        <button type="button" :class="[button, 'border border-key-edge bg-key active:bg-tap']" :disabled="busy" @click="emit('answer', 'stop')">{{ t('favorites.auto.stop') }}</button>
-        <button type="button" :class="[button, 'border border-key-edge bg-key active:bg-tap']" :disabled="busy" @click="emit('answer', 'stop_schedule')">{{ t('favorites.auto.stopAll') }}</button>
+        <BannerAction kind="remove" :label="t('favorites.auto.stopAll')" :disabled="busy" @press="stopSheet?.open()" />
+        <BannerAction kind="no" :label="t('favorites.auto.stop')" :busy="busy" @press="emit('answer', 'stop')" />
       </template>
-    </div>
-    <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('favorites.auto.failed') }}</p>
-  </section>
+    </template>
+  </TopBanner>
+  <ConfirmSheet
+    ref="sendSheet"
+    :title="t('favorites.auto.sendTitle')"
+    :about="words"
+    :action-label="t('favorites.auto.send')"
+    :safe-label="t('favorites.auto.notNow')"
+    :destructive="false"
+    @confirm="emit('answer', 'send')"
+  />
+  <ConfirmSheet
+    ref="stopSheet"
+    :title="t('favorites.auto.stopAllTitle')"
+    :body="t('favorites.auto.stopAllBody')"
+    :action-label="t('favorites.auto.stopAll')"
+    :safe-label="t('favorites.auto.keepSending')"
+    @confirm="emit('answer', 'stop_schedule')"
+  />
 </template>

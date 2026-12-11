@@ -1136,9 +1136,7 @@
       "changed": "Cambió",
       "notSaved": "No se guardó. Revise la señal y toque otra vez.",
       "loadAll": "Marcar todo cargado",
-      "unloadAll": "Quitar todas las marcas",
-      "loadedNotice": "{name} cargado",
-      "undo": "Deshacer"
+      "unloadAll": "Quitar todas las marcas"
     },
     "stops": {
       "tab": "Entregar",
@@ -2383,7 +2381,12 @@
       "stop": "Detener este",
       "stopAll": "Ya no enviar solo",
       "failed": "No se guardó su respuesta. Intente de nuevo.",
-      "labelAt": "Se envía solo · {schedule}"
+      "labelAt": "Se envía solo · {schedule}",
+      "sendTitle": "¿Enviar este pedido ahora?",
+      "notNow": "Ahora no",
+      "stopAllTitle": "¿Dejar de enviarlo solo?",
+      "stopAllBody": "Sigue como favorito. Ya no se envía solo.",
+      "keepSending": "Seguir enviando"
     },
     "readyCount": "{n} listo para enviar | {n} listos para enviar",
     "none": "Aún no hay favoritos. Al revisar un pedido, toque Guardar como favorito.",
@@ -2405,7 +2408,8 @@
     "search": "Buscar en favoritos",
     "searchLabel": "Buscar favoritos por nombre o producto",
     "useShort": "Usar",
-    "replaced": "Pedido cambiado por «{name}»"
+    "replaced": "Pedido cambiado por «{name}»",
+    "openIt": "Abrir el favorito"
   },
   "customerView": {
     "title": "Ver como cliente",

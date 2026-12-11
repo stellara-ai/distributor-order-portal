@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from './AppIcon.vue'
+import BannerAction from './BannerAction.vue'
 import { closeCustomerView, customerView } from './customerView'
 
 /**
@@ -19,6 +20,6 @@ const view = customerView()
       <span class="block truncate font-semibold">{{ t('customerView.banner', { location: view.locationName, client: view.clientName }) }}</span>
       <span class="block opacity-85">{{ t('customerView.viewOnly') }}</span>
     </p>
-    <button type="button" class="pressable min-h-11 shrink-0 rounded-full bg-on-brand/15 px-4 font-semibold active:bg-on-brand/25" @click="closeCustomerView">{{ t('customerView.exit') }}</button>
+    <BannerAction kind="no" :label="t('customerView.exit')" @press="closeCustomerView" />
   </div>
 </template>

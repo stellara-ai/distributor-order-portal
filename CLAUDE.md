@@ -186,14 +186,15 @@ This project follows fixed rules for how its Vue or React code is laid out. Once
 
 **Moving between screens**
 - One shared route stage moves every screen, as a phone's apps do. Each route sets `meta.depth` (a list 0, what it opens 1); screens under one tab bar share `meta.tabs` and change in place. A screen never animates its own arrival.
-- Back to a list shows the row last opened chosen and in view, kept in the URL. A checklist marks a tapped row in place, then settles it about a second after the last tap, with Undo.
+- Back to a list shows the row last opened chosen and in view, kept in the URL. A checklist marks a tapped row in place, then settles it about a second after the last tap; tapped again, it comes back (no Undo notice; owner, 2026-12-12).
 - Every list moves by keyboard: up and down through its rows, Home and End to the ends, Enter opens. A desk's menu beside its details opens the row moved to. Never while typing in a field.
 - A row reached by the keyboard never shows an outline or border line: it looks chosen (fill and bar; fill alone in a menu that follows). This is the app-wide default in `main.css`; only the owner asks for lines.
 
 **Loading, errors and buttons**
 - Every data area uses the shared region pieces: a skeleton after 250 ms (at least 400 ms once shown), empty with a next step, error with Try again only when there is nothing to show; a failed refresh keeps the data under a "could not refresh" notice.
 - Every button that waits uses the shared async button: off at once, `aria-busy`, a spinner with its words (alone when icon-only), never changing size.
-- Errors are inline beside what failed. Notices only for Undo, Saved and Sent. Offline, only actions safe to repeat (with a device-made ID) wait for the signal.
+- Errors are inline beside what failed. Notices only for Undo, Saved and Sent.
+- A notice above a screen's content is a banner, never a card (owner, 2026-12-12): `TopBanner`, a tinted strip with its icon and words, and at its end only round icon actions (`BannerAction`): yes ✓, no ✕, edit ✎, remove 🗑, each with its words spoken and as a tooltip. One that places an order or cannot be undone asks first in a sheet. Offline, only actions safe to repeat (with a device-made ID) wait for the signal.
 
 **Placement, sheets and motion**
 - The main action sits in the one sticky bottom action bar. Confirms are bottom sheets on a phone, safe choice nearest the thumb. Targets at least 44 by 44 points.
@@ -219,5 +220,6 @@ The skills are committed in this project, so a fresh clone needs no install step
 - Lists by keyboard: `v-list-keys` (`listKeys.ts`) on the `<ul>` (or a wrapper of several), `{ follow: true }` for a desk's menu. The office's inbox and the customer's orders keep their own keys (right and left into and out of the open order).
 - Touch inputs: `SheetDialog` with `search` is the full-screen drawer (field in its `pinned` slot); `useKeepFocusedVisible` in `keepFocusedVisible.ts` is the keep-visible helper, installed once in `App.vue`. No bottom-anchored input exists yet.
 - Loading and errors: `useRegion`/`regionOf` (`region.ts`), `AsyncRegion`, `RegionNotice`, `useShownAfter`, `SkeletonShapes`, `LoadingSpinner`, `AsyncButton`, `toProblem` (`problem.ts`); shared words under `common` in the locale files. The plan and its progress: `docs/ui-states-plan.md`.
+- Banners: `TopBanner` with `BannerAction`.
 - Sheets and bars: `SheetDialog` (bottom sheet on a phone, centered dialog wider; `header` slot), `SideDrawer` (from the right), `ConfirmSheet`; `vaul-vue` is used only inside `SheetDialog` and `SideDrawer`. `BottomActionBar` (notice slot, reserved `command` slot) and `NoticeHost` (`#notice-host`, placed by `useBottomChrome`).
 - On and off: `ToggleSwitch` is the one switch, for anything turned on or off (a row with its name, a line about it, and the switch). Several choices side by side (days, channels) are chips instead. No checkbox or other switch.

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -13,7 +13,6 @@ import PillTrack from '@/shared/PillTrack.vue'
 import { isNotAllowed } from '@/shared/notAllowed'
 import { useLinePhotos, useOrdersQuery, useSetLoaded, useStopOrderQuery } from '../../data/queries'
 import type { PickProduct, PickView } from '../../model'
-import LoadedNotice from '../components/LoadedNotice.vue'
 import PickRow from '../components/PickRow.vue'
 import DriveFrame from './DriveFrame.vue'
 import { useDriveDay } from './useDriveDay'
@@ -24,7 +23,7 @@ import { useSettling } from './useSettling'
  * its total over every stop, in the order the catalog lists them, what is still to load first.
  * By stop: the last stop first, as a truck is loaded. Tap a row when it is on the truck: it is
  * marked where it is, moves down among what is loaded a second later (never under a tap in
- * progress), and Undo puts it back for a few seconds.
+ * progress); tapped again, it comes off.
  */
 const { t, locale } = useI18n()
 const format = useFormat()
@@ -85,24 +84,10 @@ function toggleAll() {
   loading.mutate({ items: groups.value.flatMap((group) => group.products.flatMap((product) => product.lineIds)), loaded: !allLoaded.value })
 }
 
-/** The last tick, while Undo can take it back. */
-const lastLoaded = ref<{ name: string; lineIds: string[] }>()
-let undoTimer: ReturnType<typeof setTimeout> | undefined
-onScopeDispose(() => clearTimeout(undoTimer))
-
-function toggle(key: string, name: string, lines: string[], isLoaded: boolean) {
+/** A tap loads or unloads a row; a loaded row is tapped again to take it off (owner, 2026-12-12: no Undo notice). */
+function toggle(key: string, lines: string[], isLoaded: boolean) {
   loading.mutate({ items: lines, loaded: !isLoaded })
   hold(key)
-  clearTimeout(undoTimer)
-  lastLoaded.value = isLoaded ? undefined : { name, lineIds: lines }
-  if (!isLoaded) undoTimer = setTimeout(() => (lastLoaded.value = undefined), 5000)
-}
-
-function undo() {
-  if (!lastLoaded.value) return
-  loading.mutate({ items: lastLoaded.value.lineIds, loaded: false })
-  lastLoaded.value = undefined
-  clearTimeout(undoTimer)
 }
 </script>
 
@@ -162,7 +147,7 @@ function undo() {
                 :changed="product.changed"
                 :special="group.key === 'requests'"
                 :photo="photoOf(product.productId)"
-                @toggle="toggle(product.key, product.name[lang], product.lineIds, product.loaded)"
+                @toggle="toggle(product.key, product.lineIds, product.loaded)"
               />
             </li>
           </TransitionGroup>
@@ -180,7 +165,7 @@ function undo() {
                 :changed="false"
                 :special="product.key.startsWith('request:')"
                 :photo="photoOf(product.productId)"
-                @toggle="toggle(product.key, product.name[lang], product.lineIds, true)"
+                @toggle="toggle(product.key, product.lineIds, true)"
               />
             </li>
           </TransitionGroup>
@@ -204,7 +189,7 @@ function undo() {
                 :changed="item.changed"
                 :special="item.productId === undefined"
                 :photo="photoOf(item.productId)"
-                @toggle="toggle(`${stop.key}|${item.key}`, item.name[lang], item.lineIds, item.loaded)"
+                @toggle="toggle(`${stop.key}|${item.key}`, item.lineIds, item.loaded)"
               />
             </li>
           </TransitionGroup>
@@ -212,6 +197,5 @@ function undo() {
       </template>
     </template>
 
-    <LoadedNotice :name="lastLoaded?.name" @undo="undo" />
   </DriveFrame>
 </template>

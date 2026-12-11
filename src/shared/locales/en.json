@@ -1136,9 +1136,7 @@
       "changed": "Changed",
       "notSaved": "Not saved. Check the signal and tap again.",
       "loadAll": "Mark all loaded",
-      "unloadAll": "Clear all ticks",
-      "loadedNotice": "{name} loaded",
-      "undo": "Undo"
+      "unloadAll": "Clear all ticks"
     },
     "stops": {
       "tab": "Deliver",
@@ -2383,7 +2381,12 @@
       "stop": "Stop this one",
       "stopAll": "Stop sending on its own",
       "failed": "Your answer was not saved. Try again.",
-      "labelAt": "Sends on its own · {schedule}"
+      "labelAt": "Sends on its own · {schedule}",
+      "sendTitle": "Send this order now?",
+      "notNow": "Not now",
+      "stopAllTitle": "Stop sending on its own?",
+      "stopAllBody": "It stays a favorite. It no longer sends by itself.",
+      "keepSending": "Keep sending"
     },
     "readyCount": "{n} ready to send | {n} ready to send",
     "none": "No favorites yet. When you review an order, tap Save as favorite.",
@@ -2405,7 +2408,8 @@
     "search": "Search favorites",
     "searchLabel": "Search favorites by name or product",
     "useShort": "Use",
-    "replaced": "Order replaced with “{name}”"
+    "replaced": "Order replaced with “{name}”",
+    "openIt": "Open the favorite"
   },
   "customerView": {
     "title": "See as customer",

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import ConfirmSheet from '@/shared/ConfirmSheet.vue'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import BannerAction from '@/shared/BannerAction.vue'
 
 /**
  * Above every ordering screen while a sent order is being changed: which order, whether
@@ -60,14 +61,7 @@ function leave() {
         </p>
         <p v-if="notice" class="text-sm leading-snug">{{ notice }}</p>
       </div>
-      <button
-        type="button"
-        class="pressable min-h-11 shrink-0 rounded-lg px-3 font-bold underline underline-offset-4 active:bg-ground/60 disabled:opacity-60"
-        :disabled="locked"
-        @click="leave"
-      >
-        {{ made && !closed ? t('order.change.discard') : t('order.close') }}
-      </button>
+      <BannerAction kind="no" :label="made && !closed ? t('order.change.discard') : t('order.close')" :disabled="locked" @press="leave" />
     </div>
     <ConfirmSheet
       ref="dialog"
