@@ -2403,7 +2403,9 @@
     "reminderBarOff": "Aviso para pedir: apagado",
     "noMatch": "Ningún favorito tiene «{query}».",
     "search": "Buscar en favoritos",
-    "searchLabel": "Buscar favoritos por nombre o producto"
+    "searchLabel": "Buscar favoritos por nombre o producto",
+    "useShort": "Usar",
+    "replaced": "Pedido cambiado por «{name}»"
   },
   "customerView": {
     "title": "Ver como cliente",

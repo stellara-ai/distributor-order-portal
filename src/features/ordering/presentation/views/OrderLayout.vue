@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, provide, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
@@ -16,7 +16,7 @@ import OrderBar from '../components/OrderBar.vue'
 import OrderSummaryPanel from '../components/OrderSummaryPanel.vue'
 import RemovedNotice from '../components/RemovedNotice.vue'
 import { useHeldNote } from './changeOrder'
-import { useRemoveLine } from './useRemoveLine'
+import { orderUndoKey, useRemoveLine } from './useRemoveLine'
 import SendNotice from '../components/SendNotice.vue'
 import type { OrderInHand } from '../../model'
 import { useResolveSends, useSendState } from './sendState'
@@ -73,6 +73,7 @@ function leaveChange() {
 const clearDialog = useTemplateRef('clearDialog')
 const askToClear = () => clearDialog.value?.open()
 const remover = useRemoveLine(order)
+provide(orderUndoKey, remover)
 const heldNote = useHeldNote(order)
 
 const { sheet: favoriteSheet, write: favoriteWrite, failed: favoriteFailed, lines: favoriteLines, ask: askToSaveFavorite, save: saveFavorite, state: favoriteState, ...favorite } = useSaveFavorite(order)
@@ -87,7 +88,7 @@ const inHand = computed<OrderInHand>(() => ({
   summary: order.summary.value,
   changing: order.change.value?.reference,
   removable: send.held.value ? [] : [...order.lines.value.map(({ product }) => product.id), ...order.orderedRequests.value.map(({ id }) => id)].filter((id) => !heldNote(id)),
-  ...(remover.removedName.value ? { removed: remover.removedName.value } : {}),
+  ...(remover.notice.value ? { removed: remover.notice.value } : {}),
   ...(favoriteState.value ? { favorite: favoriteState.value } : {}),
 }))
 
@@ -180,7 +181,7 @@ const sendNotice = computed(() => ({
           >
             <template #notice>
               <SendNotice v-bind="sendNotice" class="rounded-t-lg" @check="send.check" @dismiss="send.dismissNotSent" />
-              <RemovedNotice v-if="inHand.removed" :name="inHand.removed" @undo="remover.undo" />
+              <RemovedNotice v-if="inHand.removed" :text="inHand.removed" @undo="remover.undo" />
             </template>
           </OrderSummaryPanel>
         </div>
@@ -203,7 +204,7 @@ const sendNotice = computed(() => ({
     >
       <template #notice>
         <SendNotice v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
-        <RemovedNotice v-if="inHand.removed" :name="inHand.removed" @undo="remover.undo" />
+        <RemovedNotice v-if="inHand.removed" :text="inHand.removed" @undo="remover.undo" />
       </template>
     </OrderBar>
     <SaveFavoriteSheet ref="favoriteSheet" :product-count="favoriteLines.length" :saving="favoriteWrite.isPending.value" :failed="favoriteFailed" @save="saveFavorite" />

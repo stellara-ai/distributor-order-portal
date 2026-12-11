@@ -23,7 +23,7 @@ const { name, unit, description, price, priced, photoFailed, usual, canUseUsual,
 </script>
 
 <template>
-  <li class="ui-card relative flex min-w-0 flex-col overflow-hidden rounded-lg" :class="editing ? 'ui-chosen-card' : ''">
+  <li class="ui-card ui-lift relative flex min-w-0 flex-col overflow-hidden rounded-lg" :class="editing ? 'ui-chosen-card' : ''">
     <div class="aspect-[4/3] shrink-0 bg-well">
       <img
         v-if="product.photo && !photoFailed"

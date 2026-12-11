@@ -15,6 +15,7 @@ function orderFor(drafts: ReturnType<typeof useDraftStore>) {
   return {
     draftKey,
     drafts,
+    draft: computed(() => drafts.draftFor('kitchen')),
     lines: computed(() => Object.entries(drafts.draftFor('kitchen').quantities).map(([, quantity]) => ({ product: milk, quantity }))),
     requests: computed(() => drafts.draftFor('kitchen').requests),
     setQuantity: (id: string, quantity: number) => drafts.setQuantity('kitchen', id, quantity),
@@ -69,5 +70,26 @@ describe('taking one line out', () => {
     expect(remover.removedName.value).toBeUndefined()
     remover.undo()
     expect(drafts.draftFor('kitchen').quantities).toEqual({})
+  })
+
+  it('replaces the order with a favorite, and Undo brings back the products it had', () => {
+    const drafts = useDraftStore()
+    drafts.setQuantity('kitchen', 'milk', 3000)
+    const remover = withSetup(() => useRemoveLine(orderFor(drafts) as never))
+    remover.replace({ eggs: 2000 }, 'fav-1', 'Weekday order')
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ eggs: 2000 })
+    expect(drafts.draftFor('kitchen').favorite).toBe('fav-1')
+    expect(remover.removedName.value).toBe('Weekday order')
+    remover.undo()
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ milk: 3000 })
+    expect(drafts.draftFor('kitchen').favorite).toBeUndefined()
+  })
+
+  it('fills an empty order from a favorite with nothing to undo', () => {
+    const drafts = useDraftStore()
+    const remover = withSetup(() => useRemoveLine(orderFor(drafts) as never))
+    remover.replace({ eggs: 2000 }, 'fav-1', 'Weekday order')
+    expect(drafts.draftFor('kitchen').quantities).toEqual({ eggs: 2000 })
+    expect(remover.notice.value).toBeUndefined()
   })
 })

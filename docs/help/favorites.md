@@ -39,8 +39,9 @@ A favorite keeps an order's products and quantities under a name, so a location 
 **Use a favorite**
 
 1. Open the **Favorites** tab. On a computer, the list beside it goes to a favorite; the search finds one by its name or a product in it.
-2. On its ticket, press **Review**. Its products go into the order (it asks first if the order already has products), and the review opens.
-3. Change what you need and send it.
+2. On a phone, press **Review** on its ticket. Its products go into the order (it asks first if the order already has products), and the review opens.
+3. On a computer, press **Use** on its ticket. Its products replace the order beside it, under **Your order**; **Undo** there for a few seconds brings the earlier products back. Change quantities there, press **Update favorite** to keep the changes in the favorite, then **Review**.
+4. Change what you need and send it.
 
 **Update a favorite from the review**
 
@@ -67,8 +68,9 @@ A favorite keeps an order's products and quantities under a name, so a location 
 **Usar un favorito**
 
 1. Abra la pestaña **Favoritos**. En una computadora, la lista al lado lleva a un favorito; la búsqueda lo encuentra por su nombre o por un producto.
-2. En su tarjeta, pulse **Revisar**. Sus productos pasan al pedido (si el pedido ya tiene productos, pregunta antes) y se abre la revisión.
-3. Cambie lo que necesite y envíelo.
+2. En un teléfono, pulse **Revisar** en su tarjeta. Sus productos pasan al pedido (si el pedido ya tiene productos, pregunta antes) y se abre la revisión.
+3. En una computadora, pulse **Usar** en su tarjeta. Sus productos reemplazan el pedido de al lado, en **Su pedido**; **Deshacer** allí, durante unos segundos, devuelve los productos de antes. Cambie las cantidades allí, pulse **Actualizar favorito** para guardar los cambios en el favorito y luego **Revisar**.
+4. Cambie lo que necesite y envíelo.
 
 **Actualizar un favorito desde la revisión**
 

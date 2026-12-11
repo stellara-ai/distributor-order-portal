@@ -9,9 +9,10 @@ import type { TicketShown } from './FavoriteTickets.vue'
  * One favorite as a card on the Favorites tab, the same card as a product's: its products' photos
  * across the top, where the business shows photos; its name; when it goes; its first products, each
  * with its quantity; how many there are and their total at today's prices; and Review. The ⋯ opens
- * its name and days. Ready to send, it says so and also offers Not today.
+ * its name and days. Ready to send, it says so and also offers Not today. On a desk its button is Use:
+ * the products go into the order beside.
  */
-const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean }>()
+const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean; desk?: boolean }>()
 const emit = defineEmits<{ review: []; skip: []; edit: [] }>()
 
 const { t } = useI18n()
@@ -23,7 +24,7 @@ const count = computed(() => props.lines.length + props.more)
 </script>
 
 <template>
-  <article class="ui-card flex h-full flex-col overflow-hidden rounded-lg" :class="chosen ? 'ui-chosen-card' : ''">
+  <article class="ui-card ui-lift flex h-full flex-col overflow-hidden rounded-lg" :class="chosen ? 'ui-chosen-card' : ''">
     <div v-if="photos.length > 0" class="grid shrink-0 gap-px bg-line" :style="{ gridTemplateColumns: `repeat(${photos.length}, minmax(0, 1fr))` }" aria-hidden="true">
       <div v-for="photo in photos" :key="photo" class="h-28 bg-well">
         <img v-if="!failed.has(photo)" :src="photo" alt="" loading="lazy" decoding="async" class="size-full object-cover" @error="failed = new Set(failed).add(photo)" />
@@ -86,7 +87,7 @@ const count = computed(() => props.lines.length + props.more)
           :disabled="locked || lines.length === 0"
           @click="emit('review')"
         >
-          {{ ready ? t('favorites.checkAndSend') : t('favorites.review') }}
+          {{ desk ? t('favorites.useShort') : ready ? t('favorites.checkAndSend') : t('favorites.review') }}
         </button>
       </div>
     </div>

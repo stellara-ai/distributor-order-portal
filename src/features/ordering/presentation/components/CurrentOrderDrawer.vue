@@ -90,7 +90,7 @@ defineExpose({
           <RemoveButton v-if="removable.includes(request.id)" class="-mr-2" :name="request.text" @remove="emit('remove', request.id)" />
         </li>
       </ul>
-      <RemovedNotice v-if="removed" class="shrink-0" :name="removed" @undo="emit('undo')" />
+      <RemovedNotice v-if="removed" class="shrink-0" :text="removed" @undo="emit('undo')" />
 
       <footer class="shrink-0 border-t border-line px-5 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
         <div class="flex items-baseline justify-between gap-3">

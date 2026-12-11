@@ -103,7 +103,7 @@ export interface OrderInHand {
   changing?: string
   /** The products and requests that one tap may take out: none while held, nor a line the office changed. */
   removable: string[]
-  /** The line just taken out, by its name, while Undo can put it back. */
+  /** What Undo can still put back (a line taken out, the order a favorite replaced), as its notice says it. */
   removed?: string
   /** What the favorite button offers for a new order with products (FavoriteChoice). */
   favorite?: FavoriteChoice

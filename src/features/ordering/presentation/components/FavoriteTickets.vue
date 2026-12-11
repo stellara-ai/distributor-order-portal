@@ -24,8 +24,10 @@ defineProps<{
   /** The favorite just taken out, while Undo can still keep it. */
   removed?: { id: string; name: string }
   locked: boolean
-  /** The one picked in the menu beside, shown chosen. */
+  /** The one picked in the menu beside, or else the one the order was filled from, shown chosen. */
   chosen?: string
+  /** On a desk its button fills the order beside instead of opening the review. */
+  desk?: boolean
 }>()
 const emit = defineEmits<{ review: [id: string]; skip: [id: string]; edit: [id: string]; undo: [] }>()
 
@@ -51,6 +53,7 @@ const { t } = useI18n()
           v-bind="ticket"
           :locked="locked"
           :chosen="chosen === ticket.id"
+          :desk="desk"
           @review="emit('review', ticket.id)"
           @skip="emit('skip', ticket.id)"
           @edit="emit('edit', ticket.id)"

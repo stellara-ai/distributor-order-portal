@@ -2403,7 +2403,9 @@
     "reminderBarOff": "Reminder to order: off",
     "noMatch": "No favorite has “{query}”.",
     "search": "Search favorites",
-    "searchLabel": "Search favorites by name or product"
+    "searchLabel": "Search favorites by name or product",
+    "useShort": "Use",
+    "replaced": "Order replaced with “{name}”"
   },
   "customerView": {
     "title": "See as customer",

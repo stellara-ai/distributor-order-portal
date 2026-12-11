@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { favoriteTimes } from '@core/favorites'
 import type { Weekday } from '@core/ordering'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, inject, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -18,6 +18,8 @@ import { useFavoriteTickets } from './useFavoriteTickets'
 import { useFavorites } from './useFavorites'
 import { useNoticeLink, useSendPrompt } from './useSendPrompt'
 import { useOrder } from './useOrder'
+import { orderUndoKey } from './useRemoveLine'
+import { useDesk } from '@/shared/useDesk'
 
 /**
  * Favorites on both tabs: at most one prompt above the list (useFavoritePrompts), on Favorites the
@@ -58,10 +60,18 @@ function open(id: string, edit = false) {
   failed.value = false
   favoriteSheet.value?.open()
 }
-/** From its ticket: into the cart, then to the review; or set aside for today. */
+const desk = useDesk()
+const undo = inject(orderUndoKey, undefined)
+/**
+ * From its ticket. On a desk, where the order is beside the list, its products become the order's at
+ * once, with Undo there, and the person stays (owner, 2026-12-11); on a phone, into the cart, then to the review.
+ */
 function review(id: string) {
   openId.value = id
-  use()
+  const favorite = favorites.favorites.value.find((kept) => kept.id === id)
+  if (!desk.value || !undo || !favorite) return use()
+  if (sendState.locked.value || order.change.value || !order.draftKey.value) return
+  undo.replace(favorites.quantitiesOf(favorite), favorite.id, favorite.name)
 }
 
 useNoticeLink(favorites, open)
@@ -145,7 +155,8 @@ function remove() {
     :tickets="shownItems"
     :removed="tickets.later.waiting.value"
     :locked="sendState.locked.value || !!order.change.value"
-    :chosen="chosen"
+    :chosen="chosen ?? order.draft.value?.favorite"
+    :desk="desk"
     @review="review"
     @skip="tickets.skipTicket"
     @edit="(id) => open(id, true)"
