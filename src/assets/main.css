@@ -1084,30 +1084,6 @@ dialog[open].ui-menu-dropdown {
   }
 
   /*
-   * A card that rises under a mouse (owner, 2026-12-11): favorite and product cards on a desk. Only
-   * with a mouse, never on touch; under reduced motion it only deepens its shadow.
-   */
-  .ui-lift {
-    transition:
-      transform 200ms cubic-bezier(0.23, 1, 0.32, 1),
-      box-shadow 200ms cubic-bezier(0.23, 1, 0.32, 1);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .ui-lift:hover {
-      transform: translateY(-3px);
-      box-shadow: var(--shadow-float);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .ui-lift {
-      transition: box-shadow 200ms ease-out;
-    }
-    .ui-lift:hover {
-      transform: none;
-    }
-  }
-
-  /*
    * A row of tabs (owner, 2026-12-06): a track tinted with the main color, 4px inside it, corners 4px
    * rounder than the chosen tab's so the two nest; the chosen tab solid in the main color (its pill).
    */

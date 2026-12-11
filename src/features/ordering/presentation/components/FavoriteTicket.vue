@@ -24,7 +24,7 @@ const count = computed(() => props.lines.length + props.more)
 </script>
 
 <template>
-  <article class="ui-card ui-lift flex h-full flex-col overflow-hidden rounded-lg" :class="chosen ? 'ui-chosen-card' : ''">
+  <article class="ui-card flex h-full flex-col overflow-hidden rounded-lg" :class="chosen ? 'ui-chosen-card' : ''">
     <div v-if="photos.length > 0" class="grid shrink-0 gap-px bg-line" :style="{ gridTemplateColumns: `repeat(${photos.length}, minmax(0, 1fr))` }" aria-hidden="true">
       <div v-for="photo in photos" :key="photo" class="h-28 bg-well">
         <img v-if="!failed.has(photo)" :src="photo" alt="" loading="lazy" decoding="async" class="size-full object-cover" @error="failed = new Set(failed).add(photo)" />
