@@ -31,6 +31,8 @@ export const submissionInput = z.object({
     .array(z.object({ id: z.uuid(), text: z.string().trim().min(1).max(200), quantity }))
     .max(100)
     .refine((requests) => noneTwice(requests.map((request) => request.id))),
+  /** The favorite it was filled from, so the favorite's card can say when it was last ordered. */
+  favoriteId: z.uuid().optional(),
 })
 export type SubmissionInput = z.infer<typeof submissionInput>
 

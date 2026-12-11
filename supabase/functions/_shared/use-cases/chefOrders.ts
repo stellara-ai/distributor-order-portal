@@ -31,6 +31,8 @@ export interface ChefSave {
   submitKey?: string
   /** The revision the change was made from. */
   seen?: number
+  /** A new order sent from this favorite. */
+  favoriteId?: string
   order: Omit<PastOrder, 'reference' | 'placedBy' | 'sentAt' | 'status' | 'locationId'> & { reference?: string }
 }
 
@@ -102,6 +104,7 @@ export async function submitOrder(store: ChefOrderStore, input: unknown): Promis
     action: 'submit_order',
     locationId,
     submitKey,
+    ...(wanted.favoriteId ? { favoriteId: wanted.favoriteId } : {}),
     order: {
       deliveryDate: wanted.deliveryDate,
       ...(deliveryTime ? { deliveryTime } : {}),

@@ -1,3 +1,4 @@
+import { clockAt } from '@core/favorites'
 import type { IsoDate, Weekday } from '@core/ordering'
 import { computed, type ComputedRef, ref } from 'vue'
 
@@ -43,8 +44,10 @@ export function useFavoriteTickets(
         const scheduled = favorite.days.length > 0 && order.features.value.schedules
         const auto = scheduled && favorites.sendsItself(favorite)
         const next = scheduled ? favorites.nextOf(favorite) : undefined
-        // Its last send on its own; an order sent by hand from it is not recorded yet.
-        const last = favorites.sends.value.find((send) => send.favoriteId === favorite.id && send.status === 'sent')
+        // The later of its last send on its own and the last order sent from it by hand.
+        const sent = favorites.sends.value.find((send) => send.favoriteId === favorite.id && send.status === 'sent')?.day
+        const ordered = favorite.lastOrderedAt && favorites.timeZone.value ? clockAt(favorites.timeZone.value, new Date(favorite.lastOrderedAt)).day : undefined
+        const last = [sent, ordered].filter((day): day is IsoDate => day !== undefined).sort().at(-1)
         const photos = shown.lines.flatMap((line) => (line.photo ? [line.photo] : [])).slice(0, TICKET_PHOTOS)
         return [
           {
@@ -57,7 +60,8 @@ export function useFavoriteTickets(
             ...(scheduled ? { schedule: say(favorite.days, favorite.at) } : {}),
             ...(next ? { next: sayDay(next.day, next.today) } : {}),
             ...(next?.skipped ? { skipped: sayDay(next.skipped, next.today) } : {}),
-            ...(last && favorites.today.value ? { last: sayDay(last.day, favorites.today.value) } : {}),
+            ...(last && favorites.today.value ? { last: sayDay(last, favorites.today.value) } : {}),
+            ...(favorite.madeBy ? { madeBy: favorite.madeBy } : {}),
             ...(shown.total ? { total: shown.total } : {}),
           },
         ]

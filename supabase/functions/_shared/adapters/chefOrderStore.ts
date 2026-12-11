@@ -70,7 +70,7 @@ export function createChefOrderStore({ asPerson, asServer, userId, via }: { asPe
       const row = rowsOf('the send', z.object({ orders: z.object({ reference: z.string() }) }).nullable(), result)
       return row ? order(locationId, row.orders.reference) : undefined
     },
-    async save({ action, locationId, submitKey, seen, order: wanted }) {
+    async save({ action, locationId, submitKey, seen, favoriteId, order: wanted }) {
       const answer = await asServer.rpc('save_chef_order', {
         p_user: userId,
         p_via: via,
@@ -89,6 +89,7 @@ export function createChefOrderStore({ asPerson, asServer, userId, via }: { asPe
           chef_change: wanted.chefChange ?? null,
           cancel_request: wanted.cancelRequest ?? null,
           items: itemsOf(wanted),
+          favorite_id: favoriteId ?? null,
         },
       })
       return z.string().parse(savedBy('Saving the order', answer))

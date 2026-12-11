@@ -26,8 +26,8 @@ export function createPrototypeFavorites(
         lines.length === 0
           ? []
           : [
-              { id: `demo-${locationId}`, locationId, name: 'Weekday order', lines, days: [clockAt(ZONE, new Date()).weekday], at: '06:00' },
-              { id: `demo-${locationId}-auto`, locationId, name: 'Dairy, every weekday', lines: lines.slice(0, 2), days: [1, 2, 3, 4, 5], at: '09:00', autoSend: { by: 'Ana' } },
+              { id: `demo-${locationId}`, locationId, name: 'Weekday order', lines, days: [clockAt(ZONE, new Date()).weekday], at: '06:00', madeBy: 'Ana', lastOrderedAt: new Date(Date.now() - 3 * 86_400_000).toISOString() },
+              { id: `demo-${locationId}-auto`, locationId, name: 'Dairy, every weekday', lines: lines.slice(0, 2), days: [1, 2, 3, 4, 5], at: '09:00', autoSend: { by: 'Ana' }, madeBy: 'Luis' },
               { id: `demo-${locationId}-loose`, locationId, name: 'Weekend top-up', lines: lines.slice(-3), days: [], at: '09:00' },
             ]
       favorites.set(locationId, kept)

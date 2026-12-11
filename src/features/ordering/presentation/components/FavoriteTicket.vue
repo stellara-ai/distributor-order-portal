@@ -8,7 +8,7 @@ import type { TicketShown } from './FavoriteTickets.vue'
 /**
  * One favorite as a picture card (owner, 2026-12-12): a ••• above its picture opens its details (use,
  * name and days, remove); its products' photos, rounded, up to six, the last saying how many more,
- * with "sends on its own" or "ready" over them; its name; and four even columns: sends on its own (a
+ * with "sends on its own" or "ready" over them; its name and who kept it; and four even columns: sends on its own (a
  * check), its last send, its next, and its days and time. Tapping the picture or the name uses it, as
  * the menu beside does. Chosen, it takes a soft outline from the main color, never a fill. Its look is its own (`ui-picture-card`), not the business's card settings.
  */
@@ -70,6 +70,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
     <button type="button" class="pressable mx-auto mt-3 mb-4 max-w-full rounded-md px-1 text-center disabled:cursor-default" :disabled="cannotUse" tabindex="-1" @click="emit('review')">
       <h3 class="text-xl leading-snug font-bold tracking-tight [overflow-wrap:anywhere]">{{ name }}</h3>
     </button>
+    <p v-if="madeBy" class="-mt-3 mb-4 truncate text-center text-sm text-muted">{{ t('favorites.card.madeBy', { name: madeBy }) }}</p>
 
     <dl class="ui-picture-card-divider mt-auto grid grid-cols-4 divide-x divide-line pt-3 text-center">
       <div class="flex min-w-0 flex-col items-center gap-1 px-1">

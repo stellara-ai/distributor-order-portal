@@ -81,6 +81,15 @@ describe('sending an order', () => {
     ])
   })
 
+  it('names the favorite it was sent from, so its card can say when it was last ordered', async () => {
+    await submitOrder(store, { ...submission, favoriteId: id(40) })
+    expect(saves[0]?.favoriteId).toBe(id(40))
+  })
+
+  it('refuses a favorite that is not an id', async () => {
+    expect(await refusal(submitOrder(store, { ...submission, favoriteId: 'not-an-id' }))).toBe('invalid')
+  })
+
   it('keeps a product without a price unpriced', async () => {
     await submitOrder(store, { ...submission, lines: [{ productId: eggs, quantity: 1000 }] })
     expect(saves[0]?.order.lines[0]?.unitPrice).toBeNull()

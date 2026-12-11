@@ -61,6 +61,8 @@ export interface OrderSubmission {
   note: string
   lines: { productId: string; quantity: Thousandths }[]
   requests: OfficeRequest[]
+  /** The favorite it was filled from, so its card can say when it was last ordered. */
+  favoriteId?: string
 }
 
 /** Asking to cancel a sent order, or taking that back. */

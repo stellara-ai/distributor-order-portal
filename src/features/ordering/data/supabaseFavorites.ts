@@ -20,6 +20,8 @@ const favoriteRows = z.array(
     from_order: z.string().nullable(),
     auto_send: z.boolean(),
     auto_send_by_name: z.string().nullable(),
+    made_by_name: z.string().nullable(),
+    last_ordered_at: z.string().nullable(),
   }),
 )
 const sendRows = z.array(
@@ -58,7 +60,7 @@ export function createSupabaseFavorites(): FavoritesSource {
       const sendsSince = new Date(Date.now() - SENDS_DAYS * 86_400_000).toISOString().slice(0, 10)
       const [{ business }, favorites, skips, reminders, sends] = await Promise.all([
         placeOf(customerView() ? 'staff' : 'client'),
-        api().from('favorite_orders').select('id, location_id, name, lines, days, ready_at, from_order, auto_send, auto_send_by_name').eq('location_id', locationId).order('created_at'),
+        api().from('favorite_orders').select('id, location_id, name, lines, days, ready_at, from_order, auto_send, auto_send_by_name, made_by_name, last_ordered_at').eq('location_id', locationId).order('created_at'),
         api().from('favorite_skips').select('favorite_id, day').eq('location_id', locationId).gte('day', since),
         api().from('order_reminders').select('location_id, days, remind_at').eq('location_id', locationId),
         api()
@@ -80,6 +82,8 @@ export function createSupabaseFavorites(): FavoritesSource {
           at: row.ready_at.slice(0, 5),
           ...(row.from_order ? { fromOrder: row.from_order } : {}),
           ...(row.auto_send && row.auto_send_by_name ? { autoSend: { by: row.auto_send_by_name } } : {}),
+          ...(row.made_by_name ? { madeBy: row.made_by_name } : {}),
+          ...(row.last_ordered_at ? { lastOrderedAt: row.last_ordered_at } : {}),
         })),
         skips: read('what is set aside', skipRows, skips).map((row) => ({ favoriteId: row.favorite_id, day: row.day })),
         reminder: reminder ? { locationId: reminder.location_id, days: reminder.days, at: reminder.remind_at.slice(0, 5) } : null,

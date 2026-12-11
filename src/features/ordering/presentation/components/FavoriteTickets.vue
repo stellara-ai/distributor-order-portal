@@ -12,8 +12,10 @@ export interface TicketShown {
   /** When it next sends on its own, in words, and the day passed over before it, if one was set aside. */
   next?: string
   skipped?: string
-  /** When it last sent, in words. */
+  /** When it was last ordered, in words. */
   last?: string
+  /** Who kept it. */
+  madeBy?: string
   /** Its products' photos, up to six, and how many products it has. */
   photos: string[]
   count: number

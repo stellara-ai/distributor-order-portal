@@ -153,6 +153,7 @@ function sendNow() {
       note: draft.note.trim(),
       lines: order.lines.value.map(({ product, quantity }) => ({ productId: product.id, quantity })),
       requests: order.orderedRequests.value.map((request) => ({ ...request })),
+      ...(draft.favorite && !draft.change ? { favoriteId: draft.favorite } : {}),
     },
     {
       onSuccess: (sent) => {

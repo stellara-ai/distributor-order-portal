@@ -2422,7 +2422,8 @@
       "schedule": "Horario",
       "none": "—",
       "details": "Detalles de «{name}»",
-      "skippedShort": "{skipped} saltado"
+      "skippedShort": "{skipped} saltado",
+      "madeBy": "Creado por {name}"
     }
   },
   "customerView": {

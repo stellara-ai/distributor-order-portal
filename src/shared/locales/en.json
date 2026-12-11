@@ -2422,7 +2422,8 @@
       "schedule": "Schedule",
       "none": "—",
       "details": "Details of “{name}”",
-      "skippedShort": "{skipped} skipped"
+      "skippedShort": "{skipped} skipped",
+      "madeBy": "Created by {name}"
     }
   },
   "customerView": {

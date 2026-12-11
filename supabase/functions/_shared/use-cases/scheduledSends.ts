@@ -143,6 +143,7 @@ export async function runScheduledSends({ store, tell, now = () => new Date() }:
               note: '',
               lines: candidate.lines.map((line) => ({ productId: line.productId, quantity: line.quantity })),
               requests: [],
+              favoriteId: candidate.id,
             })
             const id = await store.record(candidate, step.day, { status: 'sent', deliveryDate: step.deliveryDate, reference: order.reference })
             await store.markOrder(candidate.locationId, order.reference, id)
@@ -203,6 +204,7 @@ export async function answerScheduledSend(store: SendAnswerStore, orders: ChefOr
     note: '',
     lines,
     requests: [],
+    ...(send.favoriteId ? { favoriteId: send.favoriteId } : {}),
   })
   return { id, status: await store.answer(id, 'send', order.reference), reference: order.reference }
 }

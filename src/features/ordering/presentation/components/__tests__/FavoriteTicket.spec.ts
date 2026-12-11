@@ -32,6 +32,10 @@ describe('a favorite as a picture card', () => {
     expect(card.emitted('review')).toHaveLength(1)
     expect(card.emitted('edit')).toHaveLength(1)
   })
+  it('says who created it, when known', () => {
+    expect(make({ madeBy: 'Ana' }).text()).toContain('Created by Ana')
+    expect(make().text()).not.toContain('Created by')
+  })
   it('cannot be used while the order is locked', () => {
     expect(make({ locked: true }).get('[aria-label="Use “Weekday order”"]').attributes('disabled')).toBeDefined()
   })

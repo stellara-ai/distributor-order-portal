@@ -5,8 +5,11 @@ import type { SendRecord } from '../model'
 
 export type { SendRecord }
 
-/** A favorite as the screens hold it: with the order it was starred from, which shows its star, and who set it to send on its own. */
-export type KeptFavorite = Favorite & { fromOrder?: string; autoSend?: { by: string } }
+/**
+ * A favorite as the screens hold it: with the order it was starred from, which shows its star, who set
+ * it to send on its own, who kept it, and when an order was last sent from it.
+ */
+export type KeptFavorite = Favorite & { fromOrder?: string; autoSend?: { by: string }; madeBy?: string; lastOrderedAt?: string }
 
 
 /** A location's favorites, what is set aside, the person's own reminder there, and the business's clock. */
