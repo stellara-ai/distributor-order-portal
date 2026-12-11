@@ -15,17 +15,19 @@ describe('a favorite as a picture card', () => {
     expect(card.find('ul').exists()).toBe(false)
     expect(card.text()).toContain('+7')
   })
-  it('shows four even columns: auto, last, next and its days', () => {
-    const card = make({ auto: true, schedule: 'Mon–Fri · 9:00 AM', next: 'tomorrow', last: 'yesterday' })
-    expect(card.get('[role="img"]').attributes('aria-label')).toBe('Sends on its own')
-    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Auto', 'Last order', 'Next order', 'Schedule'])
-    expect(card.findAll('dd').map((value) => value.text())).toEqual(['', 'yesterday', 'tomorrow', 'Mon–Fri · 9:00 AM'])
+  it('shows three columns: last order, next order with its time under it, and its days', () => {
+    const card = make({ auto: true, schedule: 'Mon–Fri', time: '9:00 AM', next: 'tomorrow', last: 'yesterday' })
+    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Last order', 'Next order', 'Schedule'])
+    expect(card.findAll('dd').map((value) => value.text())).toEqual(['yesterday', 'tomorrow9:00 AM', 'Mon–Fri'])
   })
-  it('says a dash where there is nothing, a circled x when it does not send itself, and which day was passed over', () => {
-    const card = make()
-    expect(card.findAll('dd').map((value) => value.text())).toEqual(['', '—', '—', '—'])
-    expect(card.get('[role="img"]').attributes('aria-label')).toBe('Does not send on its own')
+  it('says a dash where there is nothing, and which day was passed over', () => {
+    expect(make().findAll('dd').map((value) => value.text())).toEqual(['—', '—', '—'])
     expect(make({ auto: true, next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Mon, Dec 14 skipped')
+  })
+  it('says its total under its picture, where it has one, and how many products', () => {
+    expect(make({ total: '$698.66', count: 5 }).text()).toContain('$698.66')
+    expect(make({ count: 1 }).text()).toContain('1 product')
+    expect(make({ count: 5 }).text()).toContain('5 products')
   })
   it('is used from its picture, and its ••• opens its details', async () => {
     const card = make()
@@ -34,10 +36,13 @@ describe('a favorite as a picture card', () => {
     expect(card.emitted('review')).toHaveLength(1)
     expect(card.emitted('edit')).toHaveLength(1)
   })
-  it('badges a scheduled favorite over its picture, and one that sends on its own as such', () => {
-    expect(make({ schedule: 'Mon · 9:00 AM' }).text()).toContain('Scheduled')
-    expect(make({ schedule: 'Mon · 9:00 AM', auto: true }).text()).toContain('Sends on its own')
+  it('marks one that sends on its own Auto over its picture, saying what that means; one only scheduled, Scheduled', () => {
+    const auto = make({ schedule: 'Mon', time: '9:00 AM', auto: true })
+    expect(auto.get('[role="img"]').attributes('aria-label')).toBe('Sends on its own')
+    expect(auto.get('[role="img"]').text()).toBe('Auto')
+    expect(make({ schedule: 'Mon', time: '9:00 AM' }).text()).toContain('Scheduled')
     expect(make().text()).not.toContain('Scheduled')
+    expect(make().find('[role="img"]').exists()).toBe(false)
   })
   it('says who created it, when known', () => {
     expect(make({ madeBy: 'Ana' }).text()).toContain('Created by Ana')

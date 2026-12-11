@@ -1433,6 +1433,13 @@ dialog[open].ui-menu-dropdown {
     background: rgb(0 0 0 / 0.45);
     color: #fff;
   }
+  /* A mark over a picture card's photo (owner, 2026-12-12): frosted dark glass with white words, so it reads on any photo. */
+  .ui-photo-mark {
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+    backdrop-filter: blur(12px);
+  }
   /* A picture card's ••• (owner, 2026-12-12): three round dots a tad darker than the edges; hovered or pressed, only the dots darken, never a filled circle. */
   .ui-more-dot {
     background: color-mix(in oklab, var(--color-line-strong), var(--color-muted) 30%);

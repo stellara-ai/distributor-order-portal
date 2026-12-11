@@ -43,7 +43,7 @@ const openId = ref<string>()
 const editing = ref(false)
 const failed = ref(false)
 
-const say = (days: readonly Weekday[], at: string) => `${sayDays(days, locale.value)} · ${sayTime(at, locale.value)}`
+const say = (days: readonly Weekday[], at: string) => ({ days: sayDays(days, locale.value), time: sayTime(at, locale.value) })
 const readyIds = computed(() => new Set(favorites.ready.value.map((favorite) => favorite.id)))
 /** What the business lets this client's people use: a feature it turned off does not show. */
 const features = order.features
@@ -52,7 +52,7 @@ const sayDay = (day: IsoDate, today: IsoDate) => {
   if (ahead === 0) return t('favorites.card.today')
   if (ahead === 1) return t('favorites.card.tomorrow')
   if (ahead === -1) return t('favorites.card.yesterday')
-  return new Intl.DateTimeFormat(locale.value, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
+  return new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
 }
 const tickets = useFavoriteTickets(order, favorites, readyIds, say, sayDay, () => query)
 const shownItems = computed(() => (features.value.favorites ? tickets.items.value : []))

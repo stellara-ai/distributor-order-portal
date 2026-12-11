@@ -21,8 +21,9 @@ export function useFavoriteTickets(
   order: ReturnType<typeof useOrder>,
   favorites: ReturnType<typeof useFavorites>,
   readyIds: ComputedRef<ReadonlySet<string>>,
-  say: (days: readonly Weekday[], at: string) => string,
-  /** A day in words: "today", "tomorrow" or the short date. */
+  /** A schedule in words: its days, and the time it goes. */
+  say: (days: readonly Weekday[], at: string) => { days: string; time: string },
+  /** A day in words: "today", "tomorrow" or the short date ("Dec 15"). */
   sayDay: (day: IsoDate, today: IsoDate) => string,
   /** Words searched: only favorites whose name or a product of theirs has them. */
   query: () => string = () => '',
@@ -44,6 +45,7 @@ export function useFavoriteTickets(
         const scheduled = favorite.days.length > 0 && order.features.value.schedules
         const auto = scheduled && favorites.sendsItself(favorite)
         const next = scheduled ? favorites.nextOf(favorite) : undefined
+        const when = scheduled ? say(favorite.days, favorite.at) : undefined
         // The later of its last send on its own and the last order sent from it by hand.
         const sent = favorites.sends.value.find((send) => send.favoriteId === favorite.id && send.status === 'sent')?.day
         const ordered = favorite.lastOrderedAt && favorites.timeZone.value ? clockAt(favorites.timeZone.value, new Date(favorite.lastOrderedAt)).day : undefined
@@ -57,7 +59,7 @@ export function useFavoriteTickets(
             auto,
             photos,
             count: shown.lines.length,
-            ...(scheduled ? { schedule: say(favorite.days, favorite.at) } : {}),
+            ...(when ? { schedule: when.days, time: when.time } : {}),
             ...(next ? { next: sayDay(next.day, next.today) } : {}),
             ...(next?.skipped ? { skipped: sayDay(next.skipped, next.today) } : {}),
             ...(last && favorites.today.value ? { last: sayDay(last, favorites.today.value) } : {}),

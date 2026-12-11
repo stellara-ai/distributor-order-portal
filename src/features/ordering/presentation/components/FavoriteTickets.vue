@@ -7,7 +7,9 @@ export interface TicketShown {
   id: string
   name: string
   ready: boolean
+  /** Its days, and the time it goes, in words. */
   schedule?: string
+  time?: string
   auto: boolean
   /** When it next sends on its own, in words, and the day passed over before it, if one was set aside. */
   next?: string

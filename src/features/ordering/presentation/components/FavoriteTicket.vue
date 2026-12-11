@@ -7,9 +7,9 @@ import type { TicketShown } from './FavoriteTickets.vue'
 
 /**
  * One favorite as a picture card (owner, 2026-12-12): a ••• above its picture opens its details (use,
- * name and days, remove); its products' photos, rounded, up to six, the last saying how many more,
- * with "sends on its own" or "ready" over them; its name and who kept it; and four even columns: sends on its own (a
- * check), its last send, its next, and its days and time. Tapping the picture or the name uses it, as
+ * name and days, remove); its name at the top left in the main color's ink, who kept it under it; its products' photos, rounded, up to six, the last saying how many more,
+ * with "ready", "⚡ Auto" (sends on its own) or "Scheduled" over them, then its total and how many products; and three columns, each a
+ * one-line label over its fact: its last send, its next with the time under it, and its days. Tapping the picture or the name uses it, as
  * the menu beside does. Chosen, only its edge takes a soft tone of the main color: no fill, no halo. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
  */
 const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean; desk?: boolean }>()
@@ -33,10 +33,17 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
 
 <template>
   <article class="ui-picture-card ui-favorite-card flex h-full flex-col px-4 pt-3 pb-5" :class="chosen ? 'ui-chosen-ring' : ''">
-    <div class="-mt-1.5 mb-0.5 flex justify-end">
+    <!-- Its name at the top left, in the main color's ink, who kept it under it, and its ••• at the right (owner, 2026-12-12). -->
+    <div class="mb-3 flex items-start gap-2">
+      <div class="min-h-14 min-w-0 flex-1 pt-1.5">
+        <button type="button" class="pressable -mx-1 block max-w-full rounded-md px-1 text-left disabled:cursor-default" :disabled="cannotUse" tabindex="-1" @click="emit('review')">
+          <h3 class="text-xl leading-snug font-semibold tracking-tight text-brand-text [overflow-wrap:anywhere]">{{ name }}</h3>
+        </button>
+        <p v-if="madeBy" class="truncate text-sm text-muted">{{ t('favorites.card.madeBy', { name: madeBy }) }}</p>
+      </div>
       <button
         type="button"
-        class="pressable pressable-inside -mr-1 flex size-11 items-center justify-center gap-1 rounded-full"
+        class="pressable pressable-inside -mr-2 flex size-11 shrink-0 items-center justify-center gap-1 rounded-full"
         :aria-label="t('favorites.card.details', { name })"
         :title="t('favorites.card.details', { name })"
         @click="emit('edit')"
@@ -61,45 +68,46 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
         <AppIcon name="check" :size="14" class="shrink-0" />
         {{ t('favorites.ready') }}
       </span>
-      <!-- Scheduled: an alarm clock with a check; sending on its own adds a lightning bolt beside it (owner, 2026-12-12). -->
-      <span v-else-if="schedule || auto" class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-ground/90 px-3 py-1 text-sm font-semibold text-brand-text shadow-sm backdrop-blur-sm">
-        <span class="flex shrink-0 items-center gap-0.5">
-          <AppIcon name="alarm-check" :size="16" />
-          <AppIcon v-if="auto" name="bolt" :size="15" filled />
-        </span>
-        {{ auto ? t('favorites.auto.label') : t('favorites.card.scheduled') }}
+      <!-- Its mark over the picture (owner, 2026-12-12): a bolt and "Auto" when it sends on its own, else an alarm clock and "Scheduled";
+           frosted dark glass with white words, so it reads on any photo. What Auto means is its tooltip and its spoken name. -->
+      <span
+        v-else-if="auto || schedule"
+        class="absolute top-2.5 left-2.5 inline-flex h-7 items-center gap-1 ui-photo-mark rounded-full pr-3 pl-2 text-[0.8125rem] font-semibold tracking-wide"
+        :role="auto ? 'img' : undefined"
+        :aria-label="auto ? t('favorites.auto.label') : undefined"
+        :title="auto ? t('favorites.auto.label') : undefined"
+      >
+        <AppIcon :name="auto ? 'bolt' : 'alarm-check'" :size="15" :filled="auto" />
+        {{ auto ? t('favorites.card.auto') : t('favorites.card.scheduled') }}
       </span>
     </button>
 
-    <button type="button" class="pressable mx-auto mt-3 mb-4 max-w-full rounded-md px-1 text-center disabled:cursor-default" :disabled="cannotUse" tabindex="-1" @click="emit('review')">
-      <h3 class="text-xl leading-snug font-bold tracking-tight [overflow-wrap:anywhere]">{{ name }}</h3>
-    </button>
-    <p v-if="madeBy" class="-mt-3 mb-4 truncate text-center text-sm text-muted">{{ t('favorites.card.madeBy', { name: madeBy }) }}</p>
+    <!-- Under its picture, its total at today's prices, where every product has one, and how many products (owner, 2026-12-12). -->
+    <p class="mt-auto flex items-baseline justify-between gap-3 pt-3.5 pb-4">
+      <span v-if="total" class="text-xl font-semibold tabular">{{ total }}</span>
+      <span class="text-sm text-muted">{{ t('favorites.card.products', { n: count }, count) }}</span>
+    </p>
 
-    <dl class="ui-picture-card-divider mt-auto grid grid-cols-4 divide-x divide-line pt-3 text-center">
-      <div class="flex min-w-0 flex-col items-center gap-1 px-1">
-        <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.auto') }}</dt>
-        <dd class="grid min-h-6 place-items-center">
-          <span role="img" :aria-label="auto ? t('favorites.auto.label') : t('favorites.card.autoOff')" :title="auto ? t('favorites.auto.label') : t('favorites.card.autoOff')">
-            <AppIcon v-if="auto" name="bolt" :size="22" filled class="text-brand-text" />
-            <AppIcon v-else name="circle-x" :size="22" class="text-muted" />
-          </span>
+    <!-- Three columns, each a one-line label over its fact, the time under the next send (owner, 2026-12-12). -->
+    <dl class="ui-picture-card-divider grid grid-cols-3 items-start gap-x-2 pt-3.5 text-center [&_dd]:min-h-9">
+      <div class="flex min-w-0 flex-col items-center gap-1.5">
+        <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.last') }}</dt>
+        <dd class="text-sm leading-tight whitespace-nowrap tabular" :class="last ? '' : 'text-muted'">{{ last ?? t('favorites.card.none') }}</dd>
+      </div>
+      <div class="flex min-w-0 flex-col items-center gap-1.5">
+        <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.nextLabel') }}</dt>
+        <dd class="text-sm leading-tight tabular" :class="next ? '' : 'text-muted'">
+          <span class="block whitespace-nowrap">{{ next ?? t('favorites.card.none') }}</span>
+          <span v-if="next && time" class="mt-0.5 block text-xs whitespace-nowrap text-muted">{{ time }}</span>
+          <span v-if="skipped" class="mt-0.5 block text-xs font-medium text-waiting">{{ t('favorites.card.skippedShort', { skipped }) }}</span>
         </dd>
       </div>
-      <div class="flex min-w-0 flex-col items-center gap-1 px-1">
-        <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.last') }}</dt>
-        <dd class="text-sm leading-tight" :class="last ? '' : 'text-muted'">{{ last ?? t('favorites.card.none') }}</dd>
-      </div>
-      <div class="flex min-w-0 flex-col items-center gap-1 px-1">
-        <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.nextLabel') }}</dt>
-        <dd class="text-sm leading-tight" :class="next ? '' : 'text-muted'">
-          {{ next ?? t('favorites.card.none') }}
-          <span v-if="skipped" class="block text-xs font-medium text-waiting">{{ t('favorites.card.skippedShort', { skipped }) }}</span>
+      <div class="flex min-w-0 flex-col items-center gap-1.5">
+        <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.schedule') }}</dt>
+        <dd class="text-sm leading-tight text-balance" :class="schedule ? '' : 'text-muted'">
+          {{ schedule ?? t('favorites.card.none') }}
+          <span v-if="schedule && time && !next" class="mt-0.5 block text-xs whitespace-nowrap text-muted tabular">{{ time }}</span>
         </dd>
-      </div>
-      <div class="flex min-w-0 flex-col items-center gap-1 px-1">
-        <dt class="text-xs leading-tight text-muted">{{ t('favorites.card.schedule') }}</dt>
-        <dd class="text-sm leading-tight [overflow-wrap:anywhere]" :class="schedule ? '' : 'text-muted'">{{ schedule ?? t('favorites.card.none') }}</dd>
       </div>
     </dl>
   </article>

@@ -2429,13 +2429,13 @@
       "yesterday": "ayer",
       "auto": "Auto",
       "scheduled": "Programado",
-      "autoOff": "No se envía solo",
       "last": "Último",
       "nextLabel": "Próximo",
       "schedule": "Horario",
       "none": "—",
       "details": "Detalles de «{name}»",
       "skippedShort": "{skipped} saltado",
+      "products": "{n} producto | {n} productos",
       "madeBy": "Creado por {name}"
     }
   },
