@@ -74,15 +74,9 @@
     "textSize": "Text size",
     "textStandard": "Standard",
     "textLarge": "Large",
-    "textLargest": "Largest",
-    "openOn": "Open on",
-    "openOnHint": "The list you see first when you open the app. You can switch at the top at any time."
+    "textLargest": "Largest"
   },
   "order": {
-    "usualTitle": "Your usual",
-    "addedHeading": "Added from the full list",
-    "browseAll": "Browse all products",
-    "catalogTitle": "All products",
     "views": "Lists",
     "firstOrderTitle": "Your first order",
     "firstOrderHint": "Pick from the full list. Next time, what you order here shows up first.",
@@ -390,11 +384,10 @@
       "list": "List",
       "pictures": "Pictures"
     },
-    "searchUsual": "Search your usual",
-    "searchUsualLabel": "Search your usual by English or Spanish name",
-    "noUsualMatch": "Nothing in your usual matches “{query}”.",
     "noCategoryMatch": "Nothing in {category} matches “{query}”.",
-    "searchAllFor": "Search all products"
+    "productsTab": "Products",
+    "usualHeading": "Your usual",
+    "catalogHeading": "All products"
   },
   "deliveryTime": {
     "label": "Delivery time",
@@ -2393,7 +2386,9 @@
       "stop": "Stop this one",
       "stopAll": "Stop sending on its own",
       "failed": "Your answer was not saved. Try again."
-    }
+    },
+    "readyCount": "{n} ready to send | {n} ready to send",
+    "none": "No favorites yet. When you review an order, tap Save as favorite."
   },
   "customerView": {
     "title": "See as customer",

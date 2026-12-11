@@ -10,7 +10,7 @@ import { useOrder } from './useOrder'
 
 /**
  * The products of Your usual and All products, by category: rows in a card per category, or, in the
- * Pictures view, a heading and the products' picture cards in a grid as wide as the list allows.
+ * Pictures view, a heading and the products' picture cards in a grid of two to four columns.
  */
 const props = withDefaults(
   defineProps<{
@@ -34,7 +34,8 @@ const sectionId = (id: string) => (props.anchored ? `category-${id}` : undefined
   <template v-if="pictures">
     <section v-for="group in groups" :id="sectionId(group.category.id)" :key="group.category.id" class="mt-5 scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))] px-4 desk:px-0">
       <h2 class="quiet-label mb-2">{{ group.category.name[locale as AppLocale] }}</h2>
-      <ul class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] items-stretch gap-3">
+      <!-- Measured on the list, not the screen (owner, 2026-12-11): three on a small desktop, four on a full one. -->
+      <ul class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] items-stretch gap-3 @min-[34rem]/olist:grid-cols-3 @min-[46rem]/olist:grid-cols-4">
         <ProductTile
           v-for="product in group.products"
           :key="product.id"

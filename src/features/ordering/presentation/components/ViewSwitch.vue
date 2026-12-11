@@ -1,7 +1,7 @@
 <script lang="ts">
-type View = 'usual' | 'all'
+type View = 'products' | 'favorites'
 
-// Each list is its own screen, so a tap rebuilds the switch. The one that was tapped
+// Each tab is its own screen, so a tap rebuilds the switch. The one that was tapped
 // leaves its place here, and the one that replaces it slides from there.
 let leftFrom: View | undefined
 </script>
@@ -10,15 +10,19 @@ let leftFrom: View | undefined
 import { onMounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppIcon from '@/shared/AppIcon.vue'
 import PillTrack from '@/shared/PillTrack.vue'
 import { pillActive, pillIdle, pillSegment } from '@/shared/pillTrack'
 
-/** Moves between the usual list and every product. Two links styled as one control. */
-const props = defineProps<{ current: View }>()
+/**
+ * The two tabs at the top of ordering (owner, 2026-12-11): Products, and Favorites with a count of
+ * those ready to send. Two links styled as one control.
+ */
+const props = defineProps<{ current: View; ready: number }>()
 
 const { t } = useI18n()
 
-/** Where the pill is: for a moment after a tap, still the list that was left. */
+/** Where the pill is: for a moment after a tap, still the tab that was left. */
 const at = ref<View>(leftFrom ?? props.current)
 leftFrom = undefined
 const track = useTemplateRef('track')
@@ -37,24 +41,32 @@ function leave(event: MouseEvent) {
 
 <template>
   <nav :aria-label="t('order.views')">
-    <PillTrack ref="track" :second="at === 'all'">
+    <PillTrack ref="track" :second="at === 'favorites'">
       <RouterLink
         :to="{ name: 'order-usual' }"
-        :class="[pillSegment, at === 'usual' ? pillActive : pillIdle]"
-        :aria-current="current === 'usual' ? 'page' : undefined"
+        :class="[pillSegment, at === 'products' ? pillActive : pillIdle]"
+        :aria-current="current === 'products' ? 'page' : undefined"
         replace
         @click="leave"
       >
-        {{ t('order.usualTitle') }}
+        {{ t('order.productsTab') }}
       </RouterLink>
       <RouterLink
-        :to="{ name: 'order-catalog' }"
-        :class="[pillSegment, at === 'all' ? pillActive : pillIdle]"
-        :aria-current="current === 'all' ? 'page' : undefined"
+        :to="{ name: 'order-favorites' }"
+        :class="[pillSegment, at === 'favorites' ? pillActive : pillIdle]"
+        :aria-current="current === 'favorites' ? 'page' : undefined"
         replace
         @click="leave"
       >
-        {{ t('order.catalogTitle') }}
+        <span class="flex items-center justify-center gap-1.5">
+          <AppIcon name="star" :size="16" filled />
+          {{ t('favorites.heading') }}
+          <template v-if="ready > 0">
+            <!-- On the pill it turns over, so it never sinks into it. -->
+            <span aria-hidden="true" class="tabular min-w-5 rounded-full px-1.5 text-xs leading-5 font-semibold" :class="at === 'favorites' ? 'bg-on-brand text-brand-text' : 'bg-brand text-on-brand'">{{ ready }}</span>
+            <span class="sr-only">{{ t('favorites.readyCount', ready) }}</span>
+          </template>
+        </span>
       </RouterLink>
     </PillTrack>
   </nav>

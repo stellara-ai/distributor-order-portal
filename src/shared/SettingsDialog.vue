@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import type { AppLocale } from '@/shared/i18n'
 import type { Appearance, TextSize } from '@/shared/appearance'
-import { type StartView, usePreferencesStore } from '@/shared/preferences'
+import { usePreferencesStore } from '@/shared/preferences'
 import { useNotificationChoices } from '@/shared/notificationChoices'
 import SheetDialog from '@/shared/SheetDialog.vue'
 
@@ -12,7 +12,6 @@ import SheetDialog from '@/shared/SheetDialog.vue'
 const { t } = useI18n()
 const preferences = usePreferencesStore()
 /** "Open on" only matters to people who order, so the office's sheet leaves it out. */
-defineProps<{ showStartView?: boolean }>()
 
 const sheet = useTemplateRef('sheet')
 /** The person's notification switches, where the app gives them (not in a demo without them). */
@@ -50,9 +49,6 @@ function textSizeLabel(size: TextSize): string {
   return t('settings.textLargest')
 }
 
-function startViewLabel(view: StartView): string {
-  return view === 'usual' ? t('order.usualTitle') : t('order.catalogTitle')
-}
 </script>
 
 <template>
@@ -105,22 +101,6 @@ function startViewLabel(view: StartView): string {
             {{ textSizeLabel(size) }}
           </button>
         </div>
-      </fieldset>
-      <fieldset v-if="showStartView">
-        <legend class="quiet-label">{{ t('settings.openOn') }}</legend>
-        <div class="mt-2 flex gap-2">
-          <button
-            v-for="view in (['usual', 'all'] as const)"
-            :key="view"
-            type="button"
-            :class="[option, preferences.startView === view ? chosen : notChosen]"
-            :aria-pressed="preferences.startView === view"
-            @click="preferences.startView = view"
-          >
-            {{ startViewLabel(view) }}
-          </button>
-        </div>
-        <p class="mt-2 text-sm text-muted">{{ t('settings.openOnHint') }}</p>
       </fieldset>
       <component :is="choices" v-if="choices" />
       <slot :close="() => sheet?.close()" />

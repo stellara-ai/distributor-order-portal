@@ -50,7 +50,7 @@ function leave() {
     :class="closed || updated ? 'border-waiting bg-waiting-tint text-waiting' : 'border-line bg-brand-tint text-ink'"
     :aria-label="t('order.change.strip', { reference })"
   >
-    <div class="mx-auto flex max-w-[88rem] items-center gap-2 py-0.5 pr-2 pl-4 desk:px-8">
+    <div class="mx-auto flex max-w-[112.5rem] items-center gap-2 py-0.5 pr-2 pl-4 desk:px-8">
       <AppIcon :name="closed || updated ? 'alert' : 'edit'" :size="20" />
       <div class="min-w-0 flex-1 py-1" role="status">
         <!-- Wraps rather than cuts: one line on most phones, two on the narrowest. -->

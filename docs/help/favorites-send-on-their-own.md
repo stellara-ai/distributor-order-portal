@@ -40,18 +40,18 @@ A favorite with days can send itself at its time, so a location's usual order go
 
 To turn it on:
 
-1. On **Your usual**, open the favorite.
+1. On **Favorites**, open the favorite.
 2. Give it days and a time, and press **Save**.
 3. Turn on **Sends on its own**. Its line says: "This sends on its own. If you already have an order for that day, we ask you first."
 
 When it asks:
 
-1. At the top of **Your usual**, read the question.
+1. At the top of **Products** or **Favorites**, read the question.
 2. Press **Send it** to send it too, or **Don't send**. We wait until ordering closes.
 
 Before it goes:
 
-1. At the top of **Your usual**, press **Stop this one** to skip today, or **Stop sending on its own** to turn it off.
+1. At the top of **Products** or **Favorites**, press **Stop this one** to skip today, or **Stop sending on its own** to turn it off.
 
 To see what happened:
 
@@ -61,18 +61,18 @@ To see what happened:
 
 Para activarlo:
 
-1. En **Usual**, abra el favorito.
+1. En **Favoritos**, abra el favorito.
 2. Póngale días y hora, y pulse **Guardar**.
 3. Active **Se envía solo**. Su línea dice: "Se envía solo. Si ya tiene un pedido para ese día, le preguntamos antes."
 
 Cuando pregunta:
 
-1. Arriba en **Usual**, lea la pregunta.
+1. Arriba en **Productos** o **Favoritos**, lea la pregunta.
 2. Pulse **Enviarlo** para enviarlo también, o **No enviar**. Esperamos hasta el cierre de pedidos.
 
 Antes de que salga:
 
-1. Arriba en **Usual**, pulse **Detener este** para saltar hoy, o **Ya no enviar solo** para apagarlo.
+1. Arriba en **Productos** o **Favoritos**, pulse **Detener este** para saltar hoy, o **Ya no enviar solo** para apagarlo.
 
 Para ver qué pasó:
 

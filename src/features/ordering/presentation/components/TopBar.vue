@@ -53,7 +53,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
     class="ui-top-bar hc:border-b hc:border-bar-edge px-2 pt-[env(safe-area-inset-top,0px)] text-on-bar desk:px-0"
     :class="titleHidden ? 'pb-1 desk:pt-1.5 desk:pb-1.5' : 'pb-1 desk:pt-1.5 desk:pb-3.5'"
   >
-    <div class="mx-auto flex max-w-[88rem] items-center gap-1 desk:px-8">
+    <div class="mx-auto flex max-w-[112.5rem] items-center gap-1 desk:px-8">
       <BusinessName class="mr-1 shrink-0 border-r border-bar-edge py-2 pr-5 max-desk:hidden" :name="businessName" :mark="businessMark" />
       <!-- A desk shows the way back on the title line instead, when it has a name. -->
       <RouterLink
@@ -83,11 +83,11 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
       </RouterLink>
       <!-- On the narrowest screens the cart takes its place, so the location can be read; every list still has it. -->
       <component :is="bell" v-if="bell" />
-      <ProfileMenu :class="cart ? '@max-[18rem]/app:hidden' : ''" :person="person" :business="businessName ? { name: businessName, icon: businessMark?.icon } : undefined" show-start-view />
+      <ProfileMenu :class="cart ? '@max-[18rem]/app:hidden' : ''" :person="person" :business="businessName ? { name: businessName, icon: businessMark?.icon } : undefined" />
     </div>
     <h1 v-if="titleHidden" class="sr-only">{{ title }}</h1>
     <!-- A phone's bar is one row: the title is read aloud there but not shown. -->
-    <div v-else class="mx-auto mt-1 flex max-w-[88rem] items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold max-desk:sr-only desk:px-8">
+    <div v-else class="mx-auto mt-1 flex max-w-[112.5rem] items-center gap-1 px-2 text-[1.375rem] leading-tight font-bold max-desk:sr-only desk:px-8">
       <template v-if="back && backLabel">
         <RouterLink
           :to="back"

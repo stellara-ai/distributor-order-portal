@@ -1,17 +1,23 @@
 import { describe, expect, it } from 'vitest'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
-import { openingView } from '../routes'
+import { orderingScreens } from '../routes'
 
-describe('where ordering opens', () => {
-  it('opens on all products when that is the person’s preference', () => {
-    expect(openingView({ openingTheApp: true, startView: 'all' })).toBe('order-catalog')
+function router() {
+  return createRouter({ history: createMemoryHistory(), routes: [{ path: '/order', children: orderingScreens }] })
+}
+
+describe('the ordering screens', () => {
+  it('opens on Products, with Favorites beside it as a tab', () => {
+    const routes = router()
+    expect(routes.resolve('/order').name).toBe('order-usual')
+    expect(routes.resolve('/order/favorites').meta).toMatchObject({ tabs: 'order', depth: 0 })
   })
 
-  it('opens on the usual list by default', () => {
-    expect(openingView({ openingTheApp: true, startView: 'usual' })).toBeUndefined()
-  })
-
-  it('applies the preference only when the app opens, so the switch can always go back to the usual list', () => {
-    expect(openingView({ openingTheApp: false, startView: 'all' })).toBeUndefined()
+  it('leads the old catalog address to Products, keeping its search and category', async () => {
+    const routes = router()
+    await routes.push('/order/catalog?q=lime&category=produce')
+    expect(routes.currentRoute.value.name).toBe('order-usual')
+    expect(routes.currentRoute.value.query).toEqual({ q: 'lime', category: 'produce' })
   })
 })

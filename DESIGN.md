@@ -268,7 +268,7 @@ Lists, not dashboards. A phone has a bar, the content, and one bar pinned under 
 
 - **Gutters:** 1rem on phones; a list's cards sit 0.375rem from the edge there, so the text inside lines up with the gutter. 1.25 to 2rem for desk panes.
 - **Cards:** product categories, the chef's orders by day, the order panel, the office's workspace, and each order in the office's phone list.
-- **Ordering:** at most 88rem wide. On a desk, the list and a 22rem panel (26rem from `wide`); the panel replaces the bottom bar and sticks.
+- **Ordering:** up to 112.5rem wide, as the office desk (owner, 2026-12-11: use the width). On a desk, the list and a 22rem panel (26rem from `wide`); the panel replaces the bottom bar and sticks. Picture cards sit in a grid measured on the list: two, three from 34rem, four from 46rem.
 - **Office desk:** up to 112.5rem wide. One card holding the order table and the open order, which takes 22 to 30rem (36vw between); below `wide`, 20 to 30rem (34vw). The panes scroll by themselves and the page does not.
 - **Office phone:** one order at a time with a progress card, "All orders" one tap away, the action bar pinned at the bottom.
 - **Review:** no location line (the bar and the Send button have it); day and time first, folded to one line on a phone or tablet; then the products, the note and "Add product".

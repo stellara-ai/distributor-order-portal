@@ -27,6 +27,9 @@ import { useOrder } from './useOrder'
  * sheet, the reminder offered from the location's own orders, and its settings. A favorite used goes
  * into the cart, asking first if the cart has products, then to the review to check and send.
  */
+/** `row`: the favorites themselves; off on Products, where only the prompts above them show. */
+const { row = true } = defineProps<{ row?: boolean }>()
+
 const { locale } = useI18n()
 const router = useRouter()
 const preferences = usePreferencesStore()
@@ -174,7 +177,7 @@ function closeOffer() {
     @change="openReminder"
     @close="closeOffer"
   />
-  <FavoritesRow v-if="showRow" :items="shownItems" :reminder="features.reminders ? reminderWords : undefined" @open="open" @reminder="openReminder" />
+  <FavoritesRow v-if="row && showRow" :items="shownItems" :reminder="features.reminders ? reminderWords : undefined" @open="open" @reminder="openReminder" />
   <FavoriteSheet
     ref="favoriteSheet"
     :favorite="opened"

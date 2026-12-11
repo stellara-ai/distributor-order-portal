@@ -145,7 +145,7 @@ const sendNotice = computed(() => ({
     <!-- Without a button to sit beside, under the strip, which already says it when the office has confirmed the order. -->
     <SendNotice v-if="!actionLabel && !order.changeClosed.value" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
     <!-- Where the person may only view: their role there; nothing below can be added or sent. -->
-    <p v-if="!order.may.value.place" class="bg-well px-4 py-2.5 text-sm font-semibold desk:px-8" role="status"><span class="mx-auto flex max-w-[88rem] items-center gap-2"><AppIcon name="lock" :size="18" />{{ t('order.viewOnly') }}</span></p>
+    <p v-if="!order.may.value.place" class="bg-well px-4 py-2.5 text-sm font-semibold desk:px-8" role="status"><span class="mx-auto flex max-w-[112.5rem] items-center gap-2"><AppIcon name="lock" :size="18" />{{ t('order.viewOnly') }}</span></p>
     <p v-else-if="!online && !send.locked.value" class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting" role="status">
       <AppIcon name="offline" :size="20" /><span>{{ t('order.offline') }}</span>
     </p>
@@ -158,7 +158,7 @@ const sendNotice = computed(() => ({
       <span>{{ t('order.notSaved') }}</span>
     </p>
     <div
-      class="mx-auto w-full max-w-[88rem] flex-1 pt-4 pb-(--shadow-room) max-sm:pt-0 desk:px-8"
+      class="mx-auto w-full max-w-[112.5rem] flex-1 pt-4 pb-(--shadow-room) max-sm:pt-0 desk:px-8"
       :class="frameColumns(!!((actionLabel && order.may.value.place) || $slots.aside), !!$slots.rail)"
     >
       <!-- On a wide screen, a list's categories down the side, in place of its chips. -->

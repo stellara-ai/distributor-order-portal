@@ -12,7 +12,7 @@ type Order = ReturnType<typeof useOrder>
  * them at once; one with products asks first (`askToReplace`), then `apply` the one waiting. A
  * product the business no longer lists is left out. Then back to the list the chef came from.
  */
-export function useOrderAgain(order: Order, locked: Ref<boolean>, backTo: Ref<'order-usual' | 'order-catalog'>, askToReplace: () => void) {
+export function useOrderAgain(order: Order, locked: Ref<boolean>, backTo: Ref<'order-usual' | 'order-favorites'>, askToReplace: () => void) {
   const router = useRouter()
   const pending = ref<PastOrder>()
 

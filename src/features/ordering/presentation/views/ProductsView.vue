@@ -20,6 +20,9 @@ import OrderLayout from './OrderLayout.vue'
 import LookSwitch from '../components/LookSwitch.vue'
 import ProductGroups from './ProductGroups.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
+import FavoritesArea from './FavoritesArea.vue'
+import RequestsSection from './RequestsSection.vue'
+import { useFavorites } from './useFavorites'
 import { groupByCategory } from './search'
 import { useSendState } from './sendState'
 import { useHeldNote } from './changeOrder'
@@ -27,6 +30,7 @@ import { useListFilter } from './useListFilter'
 import { useOrder } from './useOrder'
 import { usePictureView } from './usePictureView'
 import { useReload } from './useReload'
+import { usePreferencesStore } from '@/shared/preferences'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -36,6 +40,10 @@ const retry = useReload()
 const sendState = useSendState(order)
 const heldNote = useHeldNote(order)
 const { offered, pictures, look } = usePictureView(order)
+const favorites = useFavorites(order)
+const preferences = usePreferencesStore()
+/** The tabs show where the business lets this client's people keep favorites. */
+const tabs = computed(() => order.features.value.favorites)
 
 const { query, category } = useListFilter()
 const editing = ref<string>()
@@ -52,6 +60,13 @@ const groups = computed(() => {
   return groupByCategory(found.value, catalog.categories, locale.value as AppLocale)
 })
 const shown = computed(() => (category.value ? groups.value.filter((group) => group.category.id === category.value) : groups.value))
+/**
+ * Not searching and no category chosen: the location's usual products first, then the rest of the
+ * catalog (owner, 2026-12-11). Searching, or in a category, it is one list of every product.
+ */
+const split = computed(() => trimmed.value === '' && !category.value && hasUsual.value)
+const usualGroups = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => order.usualQuantities.value.has(product.id)) })).filter((group) => group.products.length > 0))
+const otherGroups = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => !order.usualQuantities.value.has(product.id)) })).filter((group) => group.products.length > 0))
 const chips = computed(() => {
   const catalog = order.catalog.data.value
   if (!catalog) return []
@@ -92,11 +107,18 @@ function pick(id: string) {
   if (product) query.value = product.name[locale.value as AppLocale]
 }
 // An error only while there is nothing to show; a failed refresh keeps the list, under a notice.
-const { region } = useRegion(order.session, order.catalog)
+const { region } = useRegion(order.session, order.catalog, order.usual)
 const loading = computed(() => region.value.state === 'loading')
 const failed = computed(() => region.value.state === 'error')
 const hasUsual = computed(() => (order.usual.data.value?.length ?? 0) > 0)
-
+/** Known to have no usual yet: not while it loads, so the title does not flash. */
+const firstOrder = computed(() => order.usual.data.value?.length === 0)
+// How the usual quantity is used, the first time the list is open. It stays for that visit, so nothing moves under a finger.
+const firstTime = !preferences.usualHintSeen
+const showHint = computed(() => firstTime && split.value && !loading.value && !failed.value)
+watch(showHint, (on) => {
+  if (on) preferences.usualHintSeen = true
+})
 
 /** Something not in the catalog goes to the office as a note; it is never priced here. */
 function askOffice() {
@@ -125,25 +147,27 @@ onMounted(() => {
 
 <template>
   <OrderLayout
-    :title="hasUsual ? t('order.catalogTitle') : t('order.firstOrderTitle')"
-    :title-hidden="hasUsual"
+    :title="firstOrder ? t('order.firstOrderTitle') : t('order.productsTab')"
+    :title-hidden="!firstOrder"
     :action-label="t('order.review')"
     :action-disabled="order.isEmpty.value"
     @action="router.push({ name: 'order-review' })"
   >
     <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
-        <ViewSwitch v-if="hasUsual" current="all" class="min-w-0 md:shrink-0" />
+        <ViewSwitch v-if="tabs" current="products" :ready="favorites.ready.value.length" class="min-w-0 md:shrink-0" />
         <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
         <LookSwitch v-if="offered" v-model="look" />
       </div>
-      <p v-if="!hasUsual && !loading" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
+      <p v-if="firstOrder" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
+      <p v-if="showHint" class="mt-3 text-sm text-muted">{{ t('order.usualHint') }}</p>
       <p v-if="requested" class="mt-3 flex items-center gap-2 rounded-lg bg-ok-tint py-1 pr-1 pl-3 text-sm font-semibold text-ok" role="status">
         <AppIcon name="check" :size="20" class="shrink-0" />
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ t('order.request.added', { text: requested.text }) }}</span>
         <button type="button" class="pressable min-h-11 shrink-0 rounded-lg px-3 underline underline-offset-4 active:bg-ok/10" @click="undoRequest">{{ t('order.remove.undo') }}</button>
       </p>
     </div>
+    <FavoritesArea v-if="!loading && !failed && trimmed === ''" :row="false" />
     <template v-if="!loading && !failed && chips.length > 1" #rail>
       <CategoryRail :categories="chips" :chosen="category" @choose="category = $event" />
     </template>
@@ -153,7 +177,14 @@ onMounted(() => {
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <!-- Typed in place on every screen, phones included (owner, 2026-12-01; decisions.md): the list filters under the field. -->
     <template v-else>
-      <ProductGroups v-model:editing="editing" :groups="shown" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" anchored />
+      <RequestsSection v-if="trimmed === ''" v-model:editing="editing" :held-note="heldNote" />
+      <template v-if="split">
+        <h2 class="px-4 pt-5 text-[1.0625rem] font-semibold desk:px-0">{{ t('order.usualHeading') }}</h2>
+        <ProductGroups v-model:editing="editing" :groups="usualGroups" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" />
+        <h2 v-if="otherGroups.length > 0" class="px-4 pt-8 text-[1.0625rem] font-semibold desk:px-0">{{ t('order.catalogHeading') }}</h2>
+        <ProductGroups v-model:editing="editing" :groups="otherGroups" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" anchored />
+      </template>
+      <ProductGroups v-else v-model:editing="editing" :groups="shown" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" anchored />
       <p v-if="noneInCategory" class="px-4 py-5 desk:px-0">
         {{ t('order.noCategoryMatch', { category: chosenName, query: trimmed }) }}
         <button type="button" class="pressable ml-1 min-h-11 rounded-lg px-2 font-semibold text-brand-text underline underline-offset-4 active:bg-tap" @click="category = undefined">

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 
 /**
- * The location's favorites, one card each in a row that scrolls sideways, those ready to send first;
+ * The location's favorites, one card each in a grid, those ready to send first;
  * then the person's reminder. A card opens the favorite; the reminder opens its settings.
  */
 defineProps<{
@@ -19,11 +19,11 @@ const { t } = useI18n()
 
 <template>
   <section class="pt-1 pb-2" :aria-label="t('favorites.heading')">
-    <ul class="scroll-fade-x flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] max-sm:px-1.5 desk:px-0 [&::-webkit-scrollbar]:hidden">
-      <li v-for="item in items" :key="item.id" class="shrink-0">
+    <ul class="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-2 px-4 py-1 max-sm:px-1.5 desk:px-0">
+      <li v-for="item in items" :key="item.id">
         <button
           type="button"
-          class="raised pressable flex min-h-16 w-44 flex-col items-start justify-center gap-0.5 rounded-lg border px-3 py-2 text-left"
+          class="raised pressable flex min-h-16 w-full flex-col items-start justify-center gap-0.5 rounded-lg border px-3 py-2 text-left"
           :class="item.ready ? 'border-brand-edge bg-chosen active:bg-brand-tint' : 'border-key-edge bg-key active:bg-tap'"
           @click="emit('open', item.id)"
         >
@@ -35,10 +35,10 @@ const { t } = useI18n()
           <span v-else class="w-full truncate text-sm text-muted">{{ item.schedule ?? t('favorites.products', item.products) }}</span>
         </button>
       </li>
-      <li v-if="reminder !== undefined" class="shrink-0">
+      <li v-if="reminder !== undefined">
         <button
           type="button"
-          class="raised pressable flex min-h-16 max-w-52 items-center gap-2 rounded-lg border border-key-edge bg-key px-3 py-2 text-left active:bg-tap"
+          class="raised pressable flex min-h-16 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-3 py-2 text-left active:bg-tap"
           @click="emit('reminder')"
         >
           <AppIcon name="bell" :size="20" class="text-muted" />

@@ -9,17 +9,12 @@ import { type Appearance, appearances, applyAppearance, resolveTheme, type TextS
 import { matchStatusBar } from './brand'
 import { type AppLocale, i18n, supportedLocales } from './i18n'
 
-/** Which list the ordering screens open on: the location's usual products, or every product. */
-export const startViews = ['usual', 'all'] as const
-export type StartView = (typeof startViews)[number]
-
 export { type ProductLook, productLooks } from '@core/customerFeatures'
 
 const storageKey = 'order-portal.preferences.v1'
 const schema = z.object({
   locale: z.enum(supportedLocales).optional(),
   locationId: z.string().optional(),
-  startView: z.enum(startViews).optional(),
   productLook: z.enum(productLooks).optional(),
   appearance: z.enum(appearances).optional(),
   textSize: z.enum(textSizes).optional(),
@@ -33,14 +28,13 @@ const darkQuery = '(prefers-color-scheme: dark)'
 
 /**
  * Choices kept on this device: the screen language, the location last ordered
- * for, the list ordering opens on, the appearance and the text size. They move
+ * for, the appearance and the text size. They move
  * to the user's profile once sign-in exists, so they follow the person to another phone.
  */
 export const usePreferencesStore = defineStore('preferences', () => {
   const stored = readStored(storageKey, schema) ?? {}
   const locale = ref<AppLocale>(stored.locale ?? i18n.global.locale.value)
   const locationId = ref<string | undefined>(stored.locationId)
-  const startView = ref<StartView>(stored.startView ?? 'usual')
   const productLook = ref<ProductLook>(stored.productLook ?? 'list')
   const appearance = ref<Appearance>(stored.appearance ?? 'auto')
   const textSize = ref<TextSize>(stored.textSize ?? 'standard')
@@ -60,13 +54,12 @@ export const usePreferencesStore = defineStore('preferences', () => {
   const theme = computed(() => resolveTheme(appearance.value, phoneIsDark.value))
 
   watch(
-    [locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed],
+    [locale, locationId, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed],
     () => {
       i18n.global.locale.value = locale.value
       writeStored(storageKey, {
         locale: locale.value,
         locationId: locationId.value,
-        startView: startView.value,
         productLook: productLook.value,
         appearance: appearance.value,
         textSize: textSize.value,
@@ -89,5 +82,5 @@ export const usePreferencesStore = defineStore('preferences', () => {
     { immediate: true },
   )
 
-  return { locale, locationId, startView, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed, theme }
+  return { locale, locationId, productLook, appearance, textSize, usualHintSeen, smsAskClosed, reminderOfferClosed, favoriteOfferClosed, theme }
 })

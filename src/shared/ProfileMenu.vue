@@ -21,7 +21,7 @@ import { useDesk } from './useDesk'
  * order does. What the slot holds is added to the settings.
  */
 defineOptions({ inheritAttrs: false })
-const props = defineProps<{ person?: Person; business?: BusinessBadge; /** Passed to the settings. */ showStartView?: boolean }>()
+const props = defineProps<{ person?: Person; business?: BusinessBadge; }>()
 
 const { t } = useI18n()
 const account = useAccount()
@@ -109,7 +109,7 @@ async function install() {
     </ProfileMenuBody>
   </SideDrawer>
   <InstallHelp ref="installHelp" />
-  <SettingsDialog ref="settings" :show-start-view="showStartView">
+  <SettingsDialog ref="settings">
     <template #default="{ close }">
       <slot :close="close" />
     </template>

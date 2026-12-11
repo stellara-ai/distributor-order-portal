@@ -146,7 +146,7 @@ const { pending, orderAgain, apply } = useOrderAgain(order, sendState.locked, ba
   <OrderLayout
     :title="t('order.historyTitle')"
     :back="{ name: backTo }"
-    :back-label="backTo === 'order-catalog' ? t('order.catalogTitle') : t('order.usualTitle')"
+    :back-label="backTo === 'order-favorites' ? t('favorites.heading') : t('order.productsTab')"
   >
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <LocationBalance v-if="money.data.value" class="mx-4 mt-3 desk:mx-0" :money="money.data.value" />

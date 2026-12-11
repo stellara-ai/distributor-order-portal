@@ -74,15 +74,9 @@
     "textSize": "Tamaño del texto",
     "textStandard": "Normal",
     "textLarge": "Grande",
-    "textLargest": "Máximo",
-    "openOn": "Abrir en",
-    "openOnHint": "La lista que ve primero al abrir la aplicación. Puede cambiar arriba en cualquier momento."
+    "textLargest": "Máximo"
   },
   "order": {
-    "usualTitle": "Usual",
-    "addedHeading": "Agregado del catálogo",
-    "browseAll": "Ver el catálogo",
-    "catalogTitle": "Catálogo",
     "views": "Listas",
     "firstOrderTitle": "Su primer pedido",
     "firstOrderHint": "Elija de la lista completa. La próxima vez, lo que pida aquí aparece primero.",
@@ -390,11 +384,10 @@
       "list": "Lista",
       "pictures": "Fotos"
     },
-    "searchUsual": "Buscar en su usual",
-    "searchUsualLabel": "Buscar en su usual por nombre en español o en inglés",
-    "noUsualMatch": "Nada en su usual coincide con «{query}».",
     "noCategoryMatch": "Nada en {category} coincide con «{query}».",
-    "searchAllFor": "Buscar en el catálogo"
+    "productsTab": "Productos",
+    "usualHeading": "Lo de siempre",
+    "catalogHeading": "Todo el catálogo"
   },
   "deliveryTime": {
     "label": "Hora",
@@ -2393,7 +2386,9 @@
       "stop": "Detener este",
       "stopAll": "Ya no enviar solo",
       "failed": "No se guardó su respuesta. Intente de nuevo."
-    }
+    },
+    "readyCount": "{n} listo para enviar | {n} listos para enviar",
+    "none": "Aún no hay favoritos. Al revisar un pedido, toque Guardar como favorito."
   },
   "customerView": {
     "title": "Ver como cliente",
