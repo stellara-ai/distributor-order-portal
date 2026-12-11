@@ -77,37 +77,4 @@ describe('taking one line out', () => {
     remover.undo()
     expect(drafts.draftFor('kitchen').quantities).toEqual({})
   })
-
-  it('replaces the order with a favorite, and Undo brings back the products it had', () => {
-    const drafts = useDraftStore()
-    drafts.setQuantity('kitchen', 'milk', 3000)
-    const remover = withSetup(() => useRemoveLine(orderFor(drafts) as never))
-    remover.replace({ eggs: 2000 }, 'fav-1', 'Weekday order')
-    expect(drafts.draftFor('kitchen').quantities).toEqual({ eggs: 2000 })
-    expect(drafts.draftFor('kitchen').favorite).toBe('fav-1')
-    expect(remover.removedName.value).toBe('Weekday order')
-    remover.undo()
-    expect(drafts.draftFor('kitchen').quantities).toEqual({ milk: 3000 })
-    expect(drafts.draftFor('kitchen').favorite).toBeUndefined()
-  })
-
-  it('moving from favorite to favorite, Undo brings back the order from before the first', () => {
-    const drafts = useDraftStore()
-    drafts.setQuantity('kitchen', 'milk', 3000)
-    const remover = withSetup(() => useRemoveLine(orderFor(drafts) as never))
-    remover.replace({ eggs: 2000 }, 'fav-1', 'Weekday order')
-    remover.replace({ flour: 1000 }, 'fav-2', 'Weekend order')
-    expect(drafts.draftFor('kitchen').quantities).toEqual({ flour: 1000 })
-    expect(remover.removedName.value).toBe('Weekend order')
-    remover.undo()
-    expect(drafts.draftFor('kitchen').quantities).toEqual({ milk: 3000 })
-  })
-
-  it('fills an empty order from a favorite with nothing to undo', () => {
-    const drafts = useDraftStore()
-    const remover = withSetup(() => useRemoveLine(orderFor(drafts) as never))
-    remover.replace({ eggs: 2000 }, 'fav-1', 'Weekday order')
-    expect(drafts.draftFor('kitchen').quantities).toEqual({ eggs: 2000 })
-    expect(remover.notice.value).toBeUndefined()
-  })
 })

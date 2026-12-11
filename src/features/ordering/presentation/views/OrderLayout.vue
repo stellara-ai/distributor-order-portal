@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, provide, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
@@ -16,7 +16,7 @@ import OrderBar from '../components/OrderBar.vue'
 import OrderSummaryPanel from '../components/OrderSummaryPanel.vue'
 import RemovedNotice from '../components/RemovedNotice.vue'
 import { useHeldNote } from './changeOrder'
-import { orderUndoKey, useRemoveLine } from './useRemoveLine'
+import { useRemoveLine } from './useRemoveLine'
 import SendNotice from '../components/SendNotice.vue'
 import type { OrderInHand } from '../../model'
 import { useResolveSends, useSendState } from './sendState'
@@ -73,7 +73,6 @@ function leaveChange() {
 const clearDialog = useTemplateRef('clearDialog')
 const askToClear = () => clearDialog.value?.open()
 const remover = useRemoveLine(order)
-provide(orderUndoKey, remover)
 const heldNote = useHeldNote(order)
 
 const { sheet: favoriteSheet, write: favoriteWrite, failed: favoriteFailed, lines: favoriteLines, ask: askToSaveFavorite, save: saveFavorite, state: favoriteState, ...favorite } = useSaveFavorite(order)

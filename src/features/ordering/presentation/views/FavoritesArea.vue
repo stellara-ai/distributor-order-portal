@@ -1,29 +1,7 @@
-/**
- * From its ticket. On a desk, where the order is beside the list, its products become the order's at
- * once, with Undo there, and the person stays (owner, 2026-12-11); on a phone, into the cart, then to the review.
- */
-function review(id: string) {
-  openId.value = id
-  if (!desk.value || !undo) return use()
-  fill(id)
-  emit('choose', id)
-}
-/** On a desk, the order beside becomes the favorite's, with Undo there. */
-function fill(id: string) {
-  const favorite = favorites.favorites.value.find((kept) => kept.id === id)
-  if (!undo || !favorite || sendState.locked.value || order.change.value || !order.draftKey.value) return
-  undo.replace(favorites.quantitiesOf(favorite), favorite.id, favorite.name)
-}
-/** Picked in the menu beside (a tap or up and down), on a desk it fills the order too (owner, 2026-12-12). */
-watch(
-  () => chosen,
-  (id) => {
-    if (id && desk.value && order.draft.value?.favorite !== id) fill(id)
-  },
-)<script setup lang="ts">
+<script setup lang="ts">
 import { favoriteTimes } from '@core/favorites'
 import type { IsoDate, Weekday } from '@core/ordering'
-import { computed, inject, ref, useTemplateRef, watch } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
@@ -40,7 +18,6 @@ import { useFavoriteTickets } from './useFavoriteTickets'
 import { useFavorites } from './useFavorites'
 import { useNoticeLink, useSendPrompt } from './useSendPrompt'
 import { useOrder } from './useOrder'
-import { orderUndoKey } from './useRemoveLine'
 import { useDesk } from '@/shared/useDesk'
 
 /**
@@ -92,22 +69,28 @@ function open(id: string, edit = false) {
   favoriteSheet.value?.open()
 }
 const desk = useDesk()
-const undo = inject(orderUndoKey, undefined)
 /**
- * From its ticket. On a desk, where the order is beside the list, its products become the order's at
- * once, with Undo there, and the person stays (owner, 2026-12-11); on a phone, into the cart, then to the review.
+ * From its ticket. On a desk, where the order is beside the list, its products become the order's and
+ * the person stays (owner, 2026-12-11); on a phone, into the cart, then to the review.
  */
 function review(id: string) {
   openId.value = id
-  if (!desk.value || !undo) return use()
+  if (!desk.value) return use()
   fill(id)
   emit('choose', id)
 }
-/** On a desk, the order beside becomes the favorite's, with Undo there. */
+/**
+ * On a desk, the order beside becomes the favorite's at once, with no Undo: moving from favorite to
+ * favorite is just choosing (owner, 2026-12-12). An order put together on Products is asked about first,
+ * as everywhere a favorite replaces one, and then goes to the review.
+ */
 function fill(id: string) {
   const favorite = favorites.favorites.value.find((kept) => kept.id === id)
-  if (!undo || !favorite || sendState.locked.value || order.change.value || !order.draftKey.value) return
-  undo.replace(favorites.quantitiesOf(favorite), favorite.id, favorite.name)
+  const key = order.draftKey.value
+  if (!favorite || sendState.locked.value || order.change.value || !key) return
+  openId.value = id
+  if (!order.isEmpty.value && !order.draft.value?.favorite) return use()
+  order.drafts.replaceQuantities(key, favorites.quantitiesOf(favorite), favorite.id)
 }
 /** Picked in the menu beside (a tap, or up and down), on a desk it fills the order too (owner, 2026-12-12). */
 watch(
