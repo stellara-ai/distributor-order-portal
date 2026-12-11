@@ -21,7 +21,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 
 
 <template>
   <nav :aria-label="t('favorites.heading')" class="sticky top-[calc(var(--top-bar-height,0px)+1rem)]">
-    <ul v-list-keys="{ follow: true }" class="ui-card overflow-hidden rounded-lg py-1">
+    <ul v-list-keys="{ follow: true }" class="ui-card divide-y divide-line overflow-hidden rounded-lg py-1">
       <li>
         <button type="button" :class="row" @click="emit('choose', undefined)">
           {{ t('order.filterAll') }}
@@ -34,7 +34,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 
             v-if="favorite.scheduled"
             class="inline-flex h-7 shrink-0 items-center gap-0.5 rounded-full bg-[var(--action-fill)] px-2 text-brand" role="img" :aria-label="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')" :title="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')">
             <AppIcon name="alarm-check" :size="16" />
-            <AppIcon v-if="favorite.auto" name="bolt" :size="14" filled />
+            <AppIcon v-if="favorite.auto" name="bolt" :size="14" />
           </span>
           <span v-if="favorite.ready" class="size-2 shrink-0 rounded-full bg-brand" :title="t('favorites.ready')" />
         </button>
