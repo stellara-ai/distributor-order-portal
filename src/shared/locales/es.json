@@ -2421,6 +2421,12 @@
     "searchLabel": "Buscar favoritos por nombre o producto",
     "useShort": "Usar",
     "openIt": "Abrir el favorito",
+    "went": {
+      "today": "Este pedido ya salió hoy a las {time}.",
+      "todayShort": "Salió hoy a las {time}",
+      "week": "Este pedido salió por última vez el {day} a las {time}.",
+      "weekShort": "Salió el {day} a las {time}"
+    },
     "card": {
       "today": "hoy",
       "tomorrow": "mañana",

@@ -15,7 +15,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <TopBanner icon="star" :label="t('favorites.ready')">
+  <TopBanner icon="bookmark-plus" :label="t('favorites.ready')">
     <p class="font-semibold">{{ t('favorites.readyBanner', { name }) }}</p>
     <p v-if="more > 0" class="text-sm text-muted">{{ t('favorites.readyMore', more) }}</p>
     <template #actions>

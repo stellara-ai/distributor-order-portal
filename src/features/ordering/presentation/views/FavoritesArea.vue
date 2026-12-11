@@ -18,6 +18,7 @@ import { useFavoriteTickets } from './useFavoriteTickets'
 import { useFavorites } from './useFavorites'
 import { useNoticeLink, useSendPrompt } from './useSendPrompt'
 import { useOrder } from './useOrder'
+import { useWentOut } from './useWentOut'
 import { useDesk } from '@/shared/useDesk'
 
 /**
@@ -61,6 +62,12 @@ const { sendPrompt, answering, answerFailed, answer } = useSendPrompt(order, fav
 const { firstReady, suggestion, closeSuggestion } = useFavoritePrompts(order, favorites, sendPrompt)
 
 const opened = computed(() => favorites.shown(openId.value, readyIds.value))
+/** When the favorite whose ••• is open last went out, said in its sheet. */
+const sayWentOut = useWentOut()
+const openedWent = computed(() => {
+  const kept = favorites.favorites.value.find((favorite) => favorite.id === openId.value)
+  return kept ? sayWentOut(kept, favorites.sends.value, favorites.timeZone.value) : undefined
+})
 
 function open(id: string, edit = false) {
   openId.value = id
@@ -194,12 +201,11 @@ function remove() {
     :favorite="opened"
     :saving="favorites.write.isPending.value"
     :failed="failed"
-    :locked="sendState.locked.value || !!order.change.value"
+    :went-out="openedWent?.short"
     :schedules="features.schedules"
     :times="favoriteTimes(order.session.data.value?.cutoff)"
     :cutoff="order.session.data.value?.cutoff ?? null"
     :editing="editing"
-    @use="use"
     @skip="skip"
     @remove="remove"
     @save="save"

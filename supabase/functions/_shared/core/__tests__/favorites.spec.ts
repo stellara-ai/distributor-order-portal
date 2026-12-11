@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { beforeCutoff, clockAt, dueDay, favoriteTimes, laterToday, learnedPattern, nextSend, noticeDay, orderedOn, readyFavorites, repeatedOrder, type SentOrder } from '../favorites.ts'
+import { beforeCutoff, clockAt, dueDay, favoriteTimes, lastWentOut, laterToday, learnedPattern, nextSend, noticeDay, orderedOn, readyFavorites, repeatedOrder, type SentOrder } from '../favorites.ts'
 import type { Weekday } from '../ordering.ts'
 
 const zone = 'America/New_York'
@@ -172,5 +172,18 @@ describe('when a favorite next goes', () => {
   })
   it('has none without days', () => {
     expect(nextSend({ ...weekdaysAtNine, days: [] }, [], zone, thursdayMorning)).toBeUndefined()
+  })
+})
+
+describe('when a favorite last went out', () => {
+  it('is the last order sent from it, at its time, today', () => {
+    expect(lastWentOut({ at: '09:00', lastOrderedAt: '2026-12-03T14:05:00Z' }, [], zone, thursdayMorning)).toEqual({ day: '2026-12-03', time: '09:05', daysAgo: 0 })
+  })
+  it('is a later day it was sent on its own, at its time', () => {
+    expect(lastWentOut({ at: '06:00', lastOrderedAt: '2026-11-30T14:00:00Z' }, ['2026-12-02'], zone, thursdayMorning)).toEqual({ day: '2026-12-02', time: '06:00', daysAgo: 1 })
+  })
+  it('is nothing when it never went, or went a week ago or more', () => {
+    expect(lastWentOut({ at: '09:00' }, [], zone, thursdayMorning)).toBeUndefined()
+    expect(lastWentOut({ at: '09:00', lastOrderedAt: '2026-11-26T14:00:00Z' }, [], zone, thursdayMorning)).toBeUndefined()
   })
 })

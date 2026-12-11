@@ -2421,6 +2421,12 @@
     "searchLabel": "Search favorites by name or product",
     "useShort": "Use",
     "openIt": "Open the favorite",
+    "went": {
+      "today": "This order already went out today at {time}.",
+      "todayShort": "Went out today at {time}",
+      "week": "This order last went out {day} at {time}.",
+      "weekShort": "Last went out {day} at {time}"
+    },
     "card": {
       "today": "today",
       "tomorrow": "tomorrow",

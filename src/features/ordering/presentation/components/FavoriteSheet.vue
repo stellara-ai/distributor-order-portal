@@ -4,6 +4,7 @@ import type { Weekday } from '@core/ordering'
 import { computed, ref, useId, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
@@ -36,9 +37,10 @@ export interface FavoriteShown {
  */
 const props = defineProps<{
   favorite?: FavoriteShown
+  /** When it last went out, in words: today, or earlier this week for one without days. */
+  wentOut?: string
   saving: boolean
   failed: boolean
-  locked: boolean
   /** Whether the business lets a favorite have days; off, its days are kept but not shown or changed. */
   schedules: boolean
   /** The times it may be set to, ending before the ordering cutoff. */
@@ -48,7 +50,7 @@ const props = defineProps<{
   /** Opened from its ticket's ⋯: only its name, days and sending; the ticket already shows its products, and Remove leaves with Undo there. */
   editing?: boolean
 }>()
-const emit = defineEmits<{ use: []; skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }]; autoSend: [on: boolean] }>()
+const emit = defineEmits<{ skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }]; autoSend: [on: boolean] }>()
 
 const { t, locale } = useI18n()
 const ids = useId()
@@ -83,19 +85,15 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
   <SheetDialog ref="sheet" :title="favorite?.name ?? t('favorites.heading')">
     <div v-if="favorite" class="flex flex-col gap-4 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
       <p v-if="favorite.ready && schedules && !editing" class="font-semibold text-brand-text">{{ t('favorites.ready') }}</p>
-      <div v-if="!editing" class="flex flex-col gap-2">
-        <AsyncButton
-          data-vaul-no-drag
-          class="raised pressable min-h-12 rounded-lg bg-brand px-4 font-semibold text-on-brand active:bg-brand-press disabled:opacity-60"
-          :busy="false"
-          :disabled="locked || favorite.lines.length === 0"
-          :label="favorite.ready ? t('favorites.checkAndSend') : t('favorites.use')"
-          @click="emit('use')"
-        />
-        <button v-if="favorite.ready" type="button" data-vaul-no-drag class="raised pressable min-h-12 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap" @click="emit('skip')">
-          {{ t('favorites.notToday') }}
-        </button>
-      </div>
+      <!-- No order from here (owner, 2026-12-12): a favorite is ordered from its card or the list beside, into the order;
+           here, when it last went out, said, and for one due today, Not today. -->
+      <p v-if="wentOut && !editing" class="flex items-center gap-2 text-sm text-muted">
+        <AppIcon name="clock" :size="16" class="shrink-0" />
+        <span>{{ wentOut }}</span>
+      </p>
+      <button v-if="favorite.ready && !editing" type="button" data-vaul-no-drag class="raised pressable min-h-12 rounded-lg border border-key-edge bg-key px-4 font-semibold active:bg-tap" @click="emit('skip')">
+        {{ t('favorites.notToday') }}
+      </button>
 
       <div v-if="favorite.autoSend" class="-mx-1 rounded-lg border border-line">
         <ToggleSwitch

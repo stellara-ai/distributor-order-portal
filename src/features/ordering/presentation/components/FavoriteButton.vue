@@ -26,7 +26,7 @@ const { t } = useI18n()
       :class="raised ? 'raised min-h-12 border border-brand-edge bg-chosen' : ''"
       @click="emit('save')"
     >
-      <AppIcon name="star" :size="20" />
+      <AppIcon name="bookmark-plus" :size="20" />
       <span>{{ state === 'can' ? t('favorites.saveCurrent') : t('favorites.update') }}</span>
     </button>
     <p v-if="state === 'updateFailed'" class="text-center text-sm font-semibold text-problem" role="alert">{{ t('favorites.failed') }}</p>

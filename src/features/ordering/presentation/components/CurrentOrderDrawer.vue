@@ -15,6 +15,7 @@ import type { FavoriteChoice, Product } from '../../model'
 import RemoveButton from './RemoveButton.vue'
 import RemovedNotice from './RemovedNotice.vue'
 import FavoriteButton from './FavoriteButton.vue'
+import WentOutBanner from './WentOutBanner.vue'
 
 /** The current Chef order, opened from the touch order bar as a right-side drawer. */
 defineProps<{
@@ -30,6 +31,8 @@ defineProps<{
   favorite?: FavoriteChoice
   /** The favorite it was filled from, by name: the order is titled with it. */
   fromFavorite?: string
+  /** When that favorite last went out, said above the order (owner, 2026-12-12). */
+  wentOut?: { tone: 'warning' | 'info'; text: string }
 }>()
 const emit = defineEmits<{ clear: []; favorite: []; remove: [id: string]; undo: [] }>()
 
@@ -59,7 +62,7 @@ defineExpose({
       <header class="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-2">
         <h2 :id="titleId" class="flex min-w-0 flex-1 items-center gap-3 text-lg font-bold">
           <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ fromFavorite ?? t('order.summary.title') }}</span>
-          <AppIcon v-if="fromFavorite" name="star" :size="20" filled class="shrink-0 text-brand-text" :title="t('favorites.heading')" />
+          <AppIcon v-if="fromFavorite" name="bookmark-plus" :size="20" class="shrink-0 text-brand-text" :title="t('favorites.heading')" />
         </h2>
         <button
           type="button"
@@ -71,6 +74,7 @@ defineExpose({
           <AppIcon name="close" />
         </button>
       </header>
+      <WentOutBanner v-if="wentOut && fromFavorite" class="mx-4 mt-3 shrink-0" :tone="wentOut.tone" :text="wentOut.text" />
 
       <p v-if="empty" class="flex flex-1 items-center justify-center px-6 text-center text-muted">
         {{ t('order.summary.empty') }}

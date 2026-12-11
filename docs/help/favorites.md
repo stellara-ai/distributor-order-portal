@@ -38,10 +38,11 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Use a favorite**
 
-1. Open the **Favorites** tab. On a computer, the list beside it (or the up and down keys) picks a favorite and fills the order with it; the search finds one by its name or a product in it. Each card shows its name and who created it; over its picture, **Auto** with a bolt when it sends on its own, or **Scheduled**; under it, its total and how many products; then when it was last ordered and, once it has a schedule, when it goes next (and at what time) and its days.
+1. Open the **Favorites** tab. On a computer, the list beside it (or the up and down keys) picks a favorite and fills the order with it; the search finds one by its name or a product in it. Each card shows its name and who created it; over its picture, **Auto** with a bolt when it sends on its own, or **Scheduled**; under it, its total and how many products; then when it was last ordered (a green check when that was today) and, once it has a schedule, when it goes next (and at what time) and its days.
 2. On a phone, tap its picture or name. Its products go into the order (it asks first if the order already has products), and the review opens.
 3. On a computer, tap its picture or name. Its products replace the order beside it, which takes the favorite's name. An order put together under **Products** is asked about first, then goes to the review. Change quantities there, press **Update favorite** to keep the changes in the favorite, then **Review**.
-4. Change what you need and send it.
+4. If it already went out today, a banner above the order says so, and at what time; one without days that went out earlier this week says when. It only tells: you can still send it again.
+5. Change what you need and send it. Its **•••** opens its details (name, days, time, sending on its own), not the order.
 
 **Update a favorite from the review**
 
@@ -67,10 +68,11 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 **Usar un favorito**
 
-1. Abra la pestaña **Favoritos**. En una computadora, la lista al lado (o las flechas arriba y abajo) elige un favorito y llena el pedido con él; la búsqueda lo encuentra por su nombre o por un producto. Cada tarjeta muestra su nombre y quién lo creó; sobre su foto, **Auto** con un rayo si se envía solo, o **Programado**; debajo, su total y cuántos productos; luego cuándo se pidió por última vez y, cuando tiene horario, cuándo va el próximo (y a qué hora) y sus días.
+1. Abra la pestaña **Favoritos**. En una computadora, la lista al lado (o las flechas arriba y abajo) elige un favorito y llena el pedido con él; la búsqueda lo encuentra por su nombre o por un producto. Cada tarjeta muestra su nombre y quién lo creó; sobre su foto, **Auto** con un rayo si se envía solo, o **Programado**; debajo, su total y cuántos productos; luego cuándo se pidió por última vez (con una marca verde si fue hoy) y, cuando tiene horario, cuándo va el próximo (y a qué hora) y sus días.
 2. En un teléfono, toque su foto o su nombre. Sus productos pasan al pedido (si el pedido ya tiene productos, pregunta antes) y se abre la revisión.
 3. En una computadora, toque su foto o su nombre. Sus productos reemplazan el pedido de al lado, que toma el nombre del favorito. Si el pedido se armó en **Productos**, primero se pregunta y luego pasa a la revisión. Cambie las cantidades allí, pulse **Actualizar favorito** para guardar los cambios en el favorito y luego **Revisar**.
-4. Cambie lo que necesite y envíelo.
+4. Si ya salió hoy, un aviso sobre el pedido lo dice, y a qué hora; uno sin días que salió antes esta semana dice cuándo. Solo avisa: puede enviarlo otra vez.
+5. Cambie lo que necesite y envíelo. Su **•••** abre sus detalles (nombre, días, hora, envío solo), no el pedido.
 
 **Actualizar un favorito desde la revisión**
 

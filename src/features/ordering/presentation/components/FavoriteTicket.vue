@@ -97,7 +97,11 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
     <dl class="ui-picture-card-divider grid items-start divide-x divide-line pt-3.5 text-center [&_dd]:min-h-9" :class="schedule ? 'grid-cols-3' : 'grid-cols-1'">
       <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.last') }}</dt>
-        <dd class="text-sm leading-tight whitespace-nowrap tabular" :class="last ? '' : 'text-muted'">{{ last ?? t('favorites.card.none') }}</dd>
+        <dd class="inline-flex items-center gap-1 text-sm leading-tight whitespace-nowrap tabular" :class="last ? '' : 'text-muted'">
+          {{ last ?? t('favorites.card.none') }}
+          <!-- Went out today, by hand or on its own: a small green check (owner, 2026-12-12). -->
+          <AppIcon v-if="lastToday" name="check" :size="15" class="text-ok" />
+        </dd>
       </div>
       <div v-if="schedule" class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.nextLabel') }}</dt>

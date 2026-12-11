@@ -59,7 +59,7 @@ function leave(event: MouseEvent) {
         @click="leave"
       >
         <span class="flex items-center justify-center gap-1.5">
-          <AppIcon name="star" :size="16" filled />
+          <AppIcon name="bookmark-plus" :size="16" />
           {{ t('favorites.heading') }}
           <template v-if="ready > 0">
             <!-- On the pill it turns over, so it never sinks into it. -->

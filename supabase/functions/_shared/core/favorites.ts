@@ -73,6 +73,26 @@ export function clockAt(timeZone: string, now: Date): { day: IsoDate; weekday: W
   return { day, weekday: new Date(`${day}T00:00:00Z`).getUTCDay() as Weekday, time: `${part('hour')}:${part('minute')}` }
 }
 
+/**
+ * When a favorite last went out, where the business is (owner, 2026-12-12): the later of the last
+ * order sent from it (by hand or on its own) and a day it was sent on its own, with that day's time
+ * (a day sent on its own without one goes at its time); and how many days ago. Nothing after a week.
+ */
+export function lastWentOut(
+  favorite: { at: string; lastOrderedAt?: string | undefined },
+  sentDays: readonly IsoDate[],
+  timeZone: string,
+  now: Date,
+): { day: IsoDate; time: string; daysAgo: number } | undefined {
+  const ordered = favorite.lastOrderedAt ? clockAt(timeZone, new Date(favorite.lastOrderedAt)) : undefined
+  const sent = [...sentDays].sort().at(-1)
+  const went = ordered && (!sent || ordered.day >= sent) ? { day: ordered.day, time: ordered.time } : sent ? { day: sent, time: favorite.at } : undefined
+  if (!went) return undefined
+  const today = clockAt(timeZone, now).day
+  const daysAgo = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${went.day}T00:00:00Z`)) / 86_400_000)
+  return daysAgo >= 0 && daysAgo < 7 ? { ...went, daysAgo } : undefined
+}
+
 /** The day it is due, where the business is: one of its days, at or after its time. Else undefined. */
 export function dueDay(schedule: { days: readonly Weekday[]; at: string }, timeZone: string, now: Date): IsoDate | undefined {
   const { day, weekday, time } = clockAt(timeZone, now)

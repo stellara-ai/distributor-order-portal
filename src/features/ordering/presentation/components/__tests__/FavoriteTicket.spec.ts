@@ -20,6 +20,10 @@ describe('a favorite as a picture card', () => {
     expect(card.findAll('dt').map((term) => term.text())).toEqual(['Last ordered', 'Next order', 'Schedule'])
     expect(card.findAll('dd').map((value) => value.text())).toEqual(['yesterday', 'tomorrow9:00 AM', 'Mon–Fri'])
   })
+  it('puts a green check beside its last order when that was today', () => {
+    expect(make({ last: 'today', lastToday: true }).find('dd .text-ok').exists()).toBe(true)
+    expect(make({ last: 'yesterday' }).find('dd .text-ok').exists()).toBe(false)
+  })
   it('with no schedule, shows Last ordered alone', () => {
     expect(make({ last: 'yesterday' }).findAll('dt').map((term) => term.text())).toEqual(['Last ordered'])
   })

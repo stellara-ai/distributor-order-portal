@@ -76,7 +76,7 @@ const remover = useRemoveLine(order)
 const heldNote = useHeldNote(order)
 
 const { sheet: favoriteSheet, write: favoriteWrite, failed: favoriteFailed, lines: favoriteLines, ask: askToSaveFavorite, save: saveFavorite, state: favoriteState, ...favorite } = useSaveFavorite(order)
-defineExpose({ askToClear, askToSaveFavorite, removeLine: remover.remove, favoriteState, favoriteFrom: favorite.from, sendsToday: favorite.sendsToday, stopToday: favorite.stopToday })
+defineExpose({ askToClear, askToSaveFavorite, removeLine: remover.remove, favoriteState, favoriteFrom: favorite.from, wentOut: favorite.wentOut, sendsToday: favorite.sendsToday, stopToday: favorite.stopToday })
 
 const inHand = computed<OrderInHand>(() => ({
   ready: order.ready.value,
@@ -90,6 +90,7 @@ const inHand = computed<OrderInHand>(() => ({
   ...(remover.notice.value ? { removed: remover.notice.value } : {}),
   ...(favoriteState.value ? { favorite: favoriteState.value } : {}),
   ...(favorite.from.value ? { fromFavorite: favorite.from.value.name } : {}),
+  ...(favorite.wentOut.value ? { wentOut: { tone: favorite.wentOut.value.tone, text: favorite.wentOut.value.banner } } : {}),
 }))
 
 const cart = useTopBarCart(order, () => !!props.actionLabel)

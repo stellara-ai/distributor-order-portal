@@ -111,6 +111,8 @@ export interface OrderInHand {
   favorite?: FavoriteChoice
   /** The favorite it was filled from, by name, while it still exists: the order is titled with it (owner, 2026-12-12). */
   fromFavorite?: string
+  /** When that favorite last went out, said in a banner above its name (owner, 2026-12-12): today, a warning; earlier this week, information. */
+  wentOut?: { tone: 'warning' | 'info'; text: string }
 }
 
 /**

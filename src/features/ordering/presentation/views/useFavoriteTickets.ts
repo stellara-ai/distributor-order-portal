@@ -62,7 +62,7 @@ export function useFavoriteTickets(
             ...(when ? { schedule: when.days, time: when.time } : {}),
             ...(next ? { next: sayDay(next.day, next.today) } : {}),
             ...(next?.skipped ? { skipped: sayDay(next.skipped, next.today) } : {}),
-            ...(last && favorites.today.value ? { last: sayDay(last, favorites.today.value) } : {}),
+            ...(last && favorites.today.value ? { last: sayDay(last, favorites.today.value), lastToday: last === favorites.today.value } : {}),
             ...(favorite.madeBy ? { madeBy: favorite.madeBy } : {}),
             ...(shown.total ? { total: shown.total } : {}),
           },

@@ -6,6 +6,7 @@ import { useFavoritesQuery, useFavoritesWrite } from '../../data/favoriteQueries
 import type { FavoriteChoice } from '../../model'
 import type SaveFavoriteSheet from '../components/SaveFavoriteSheet.vue'
 import type { useOrder } from './useOrder'
+import { useWentOut } from './useWentOut'
 
 const sameLines = (a: readonly { productId: string; quantity: number }[], b: readonly { productId: string; quantity: number }[]) => {
   const key = (lines: readonly { productId: string; quantity: number }[]) => JSON.stringify([...lines].sort((x, y) => x.productId.localeCompare(y.productId)).map((line) => [line.productId, line.quantity]))
@@ -39,6 +40,10 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
   })
   /** Its products as the cart would take them: those still listed. */
   const fromLines = computed(() => from.value?.lines.filter((line) => order.productsById.value.has(line.productId)) ?? [])
+
+  /** When the favorite it came from last went out: today, or earlier this week for one without days (owner, 2026-12-12). */
+  const sayWentOut = useWentOut()
+  const wentOut = computed(() => (from.value && kept.data.value ? sayWentOut(from.value, kept.data.value.sends, kept.data.value.timeZone) : undefined))
 
   /** The time it still sends on its own today, where that is allowed and it has not gone. */
   const sendsToday = computed(() => {
@@ -101,5 +106,5 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
     return savedAs.value === linesKey.value ? 'saved' : 'can'
   })
 
-  return { sheet, write, failed, lines, ask, save, state, from, sendsToday, stopToday }
+  return { sheet, write, failed, lines, ask, save, state, from, wentOut, sendsToday, stopToday }
 }

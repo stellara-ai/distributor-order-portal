@@ -15,7 +15,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <TopBanner icon="star" :label="t('favorites.suggestTitle')">
+  <TopBanner icon="bookmark-plus" :label="t('favorites.suggestTitle')">
     <p>{{ t('favorites.suggest', { times }) }}</p>
     <p class="text-sm text-muted">{{ more > 0 ? t('favorites.suggestProductsMore', { names: names.join(', '), more }) : names.join(', ') }}</p>
     <template #actions>

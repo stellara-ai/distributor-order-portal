@@ -23,7 +23,7 @@ const { t } = useI18n()
 <template>
   <div class="flex flex-col gap-2 px-4 pt-3 desk:px-0 desk:pt-0">
     <p class="flex items-center gap-1.5 text-sm text-muted">
-      <AppIcon name="star" :size="16" filled class="shrink-0 text-brand-text" />
+      <AppIcon name="bookmark-plus" :size="16" class="shrink-0 text-brand-text" />
       <span class="min-w-0 [overflow-wrap:anywhere]">{{ t('favorites.from', { name }) }}</span>
     </p>
     <div v-if="sendsAt" class="flex flex-col gap-2 rounded-lg bg-chosen p-3 sm:flex-row sm:items-center">

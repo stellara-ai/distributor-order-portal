@@ -30,6 +30,7 @@ import OrderLayout from './OrderLayout.vue'
 import ProductRow from '../components/ProductRow.vue'
 import RequestRow from '../components/RequestRow.vue'
 import SameDayNotice from '../components/SameDayNotice.vue'
+import WentOutBanner from '../components/WentOutBanner.vue'
 import { useSendState } from './sendState'
 import { useCancelRequest } from './useCancelRequest'
 import { useListBefore } from './useListBefore'
@@ -241,6 +242,7 @@ function addToLatest() {
       </RouterLink>
     </div>
     <template v-else>
+      <WentOutBanner v-if="layout?.favoriteFrom && layout.wentOut" class="mx-3 mt-3 mb-1 desk:mx-0 desk:mt-0 desk:mb-3" :tone="layout.wentOut.tone" :text="layout.wentOut.banner" />
       <FavoriteFrom
         v-if="layout?.favoriteFrom"
         :name="layout.favoriteFrom.name"
