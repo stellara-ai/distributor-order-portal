@@ -209,8 +209,8 @@ const officeOnlyLocations: OfficeLocation[] = [
   { id: 'bayfront-banquet', name: 'Banquet kitchen', clientName: 'Bayfront hotel', email: 'banquets@bayfront.example.com' },
 ]
 
-// Five weeks of orders. The last one, 35 days back, falls outside the four-week
-// window, so its bananas, whole wheat bread and pork are only in the full list.
+// Five weeks of orders. A product ordered on too few of them (see USUAL_RULE in core/usual.ts)
+// is only in the full list.
 function demo(today: IsoDate): Dataset {
   const main = (reference: string, daysAgo: number, status: OrderStatus, lines: [string, number][], by = maria) =>
     pastOrder(reference, 'demo-main', by, today, daysAgo, status, lines, products)

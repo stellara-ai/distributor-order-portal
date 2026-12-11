@@ -90,7 +90,7 @@ export function createPrototypeSource(datasetId: DatasetId, options: PrototypeOp
         writeStored(lookKey, look)
       }),
     getCatalog: (locationId) => call(() => book.catalogFor(clientOf(locationId))),
-    // Built from the location's history the way the server will: the last four weeks.
+    // Built from the location's history the way the server does: what it orders often.
     getUsual: (locationId) =>
       call(() =>
         usualFromHistory(
