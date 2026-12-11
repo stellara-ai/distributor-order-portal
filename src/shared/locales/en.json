@@ -2385,10 +2385,17 @@
       "dontSend": "Don’t send",
       "stop": "Stop this one",
       "stopAll": "Stop sending on its own",
-      "failed": "Your answer was not saved. Try again."
+      "failed": "Your answer was not saved. Try again.",
+      "labelAt": "Sends on its own · {schedule}"
     },
     "readyCount": "{n} ready to send | {n} ready to send",
-    "none": "No favorites yet. When you review an order, tap Save as favorite."
+    "none": "No favorites yet. When you review an order, tap Save as favorite.",
+    "review": "Review",
+    "edit": "Name and days of {name}",
+    "editShort": "Name and days",
+    "noDays": "No set days",
+    "moreProducts": "and {n} more | and {n} more",
+    "removed": "“{name}” removed"
   },
   "customerView": {
     "title": "See as customer",

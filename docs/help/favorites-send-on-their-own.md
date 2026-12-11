@@ -40,7 +40,7 @@ A favorite with days can send itself at its time, so a location's usual order go
 
 To turn it on:
 
-1. On **Favorites**, open the favorite.
+1. On **Favorites**, press ⋯ on the favorite (**Name and days**).
 2. Give it days and a time, and press **Save**.
 3. Turn on **Sends on its own**. Its line says: "This sends on its own. If you already have an order for that day, we ask you first."
 
@@ -55,13 +55,13 @@ Before it goes:
 
 To see what happened:
 
-1. Open the favorite. Under **Sent on its own**, each day says whether it was sent, and why not.
+1. On **Favorites**, press ⋯ on the favorite. Under **Sent on its own**, each day says whether it was sent, and why not.
 
 ### Español
 
 Para activarlo:
 
-1. En **Favoritos**, abra el favorito.
+1. En **Favoritos**, pulse ⋯ en el favorito (**Nombre y días**).
 2. Póngale días y hora, y pulse **Guardar**.
 3. Active **Se envía solo**. Su línea dice: "Se envía solo. Si ya tiene un pedido para ese día, le preguntamos antes."
 
@@ -76,7 +76,7 @@ Antes de que salga:
 
 Para ver qué pasó:
 
-1. Abra el favorito. En **Enviado solo**, cada día dice si se envió, y por qué no.
+1. En **Favoritos**, pulse ⋯ en el favorito. En **Enviado solo**, cada día dice si se envió, y por qué no.
 
 ## Tool for agents
 

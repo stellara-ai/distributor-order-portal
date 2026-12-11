@@ -2385,10 +2385,17 @@
       "dontSend": "No enviar",
       "stop": "Detener este",
       "stopAll": "Ya no enviar solo",
-      "failed": "No se guardó su respuesta. Intente de nuevo."
+      "failed": "No se guardó su respuesta. Intente de nuevo.",
+      "labelAt": "Se envía solo · {schedule}"
     },
     "readyCount": "{n} listo para enviar | {n} listos para enviar",
-    "none": "Aún no hay favoritos. Al revisar un pedido, toque Guardar como favorito."
+    "none": "Aún no hay favoritos. Al revisar un pedido, toque Guardar como favorito.",
+    "review": "Revisar",
+    "edit": "Nombre y días de {name}",
+    "editShort": "Nombre y días",
+    "noDays": "Sin días fijos",
+    "moreProducts": "y {n} más | y {n} más",
+    "removed": "«{name}» quitado"
   },
   "customerView": {
     "title": "Ver como cliente",

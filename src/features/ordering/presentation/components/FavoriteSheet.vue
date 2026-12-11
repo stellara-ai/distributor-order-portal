@@ -43,6 +43,8 @@ const props = defineProps<{
   times: string[]
   /** The ordering cutoff ("HH:MM"), or none. */
   cutoff: string | null
+  /** Opened from its ticket's ⋯: only its name, days and sending; the ticket already shows its products, and Remove leaves with Undo there. */
+  editing?: boolean
 }>()
 const emit = defineEmits<{ use: []; skip: []; remove: []; save: [values: { name: string; days: Weekday[]; at: string }]; autoSend: [on: boolean] }>()
 
@@ -78,8 +80,8 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
 <template>
   <SheetDialog ref="sheet" :title="favorite?.name ?? t('favorites.heading')">
     <div v-if="favorite" class="flex flex-col gap-4 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
-      <p v-if="favorite.ready && schedules" class="font-semibold text-brand-text">{{ t('favorites.ready') }}</p>
-      <div class="flex flex-col gap-2">
+      <p v-if="favorite.ready && schedules && !editing" class="font-semibold text-brand-text">{{ t('favorites.ready') }}</p>
+      <div v-if="!editing" class="flex flex-col gap-2">
         <AsyncButton
           data-vaul-no-drag
           class="raised pressable min-h-12 rounded-lg bg-brand px-4 font-semibold text-on-brand active:bg-brand-press disabled:opacity-60"
@@ -104,7 +106,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         />
       </div>
 
-      <section :aria-labelledby="`${ids}-products`">
+      <section v-if="!editing" :aria-labelledby="`${ids}-products`">
         <h3 :id="`${ids}-products`" class="quiet-label font-semibold">{{ t('favorites.products', favorite.lines.length) }}</h3>
         <ul class="mt-1 divide-y divide-line">
           <li v-for="line in favorite.lines" :key="line.id" class="flex items-baseline gap-3 py-1.5">
@@ -117,7 +119,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
 
       <SendRecords v-if="favorite.autoSend || favorite.sends.length > 0" :sends="favorite.sends" :heading-id="`${ids}-sends`" />
 
-      <section class="flex flex-col gap-3 border-t border-line pt-4">
+      <section class="flex flex-col gap-3" :class="{ 'border-t border-line pt-4': !editing }">
         <label class="flex flex-col gap-1">
           <span class="font-semibold">{{ t('favorites.name') }}</span>
           <input v-model="name" data-vaul-no-drag class="min-h-12 ui-field px-3 text-base" :maxlength="FAVORITE_NAME_MAX" autocomplete="off" />
@@ -148,7 +150,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
       </section>
 
       <div class="border-t border-line pt-3">
-        <button v-if="!removing" type="button" data-vaul-no-drag class="pressable min-h-11 rounded-lg px-2 font-semibold text-problem active:bg-tap" @click="removing = true">
+        <button v-if="!removing" type="button" data-vaul-no-drag class="pressable min-h-11 rounded-lg px-2 font-semibold text-problem active:bg-tap" @click="editing ? emit('remove') : (removing = true)">
           {{ t('favorites.remove') }}
         </button>
         <div v-else class="flex flex-col gap-2">

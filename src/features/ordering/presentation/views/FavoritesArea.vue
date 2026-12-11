@@ -5,11 +5,9 @@ import { computed, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
-import type { AppLocale } from '@/shared/i18n'
-import { usePreferencesStore } from '@/shared/preferences'
 import FavoriteSheet from '../components/FavoriteSheet.vue'
 import FavoriteOffer from '../components/FavoriteOffer.vue'
-import FavoritesRow from '../components/FavoritesRow.vue'
+import FavoriteTickets from '../components/FavoriteTickets.vue'
 import ReadyBanner from '../components/ReadyBanner.vue'
 import ReminderOffer from '../components/ReminderOffer.vue'
 import ReminderSheet from '../components/ReminderSheet.vue'
@@ -17,22 +15,22 @@ import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import SendBanner from '../components/SendBanner.vue'
 import { sayDays, sayTime } from '../components/scheduleWords'
 import { useSendState } from './sendState'
+import { useFavoritePrompts } from './useFavoritePrompts'
+import { useFavoriteTickets } from './useFavoriteTickets'
 import { useFavorites } from './useFavorites'
 import { useNoticeLink, useSendPrompt } from './useSendPrompt'
 import { useOrder } from './useOrder'
 
 /**
- * Favorites and the reminder on the usual list: at most one prompt above them (a favorite ready to send,
- * then an order sent again and again offered as a favorite, then the reminder offered), the row of favorites (ready ones first), a favorite's
- * sheet, the reminder offered from the location's own orders, and its settings. A favorite used goes
- * into the cart, asking first if the cart has products, then to the review to check and send.
+ * Favorites on both tabs: at most one prompt above the list (useFavoritePrompts), on Favorites the
+ * tickets (ready ones first) and the reminder, a favorite's sheet and the reminder's settings. A favorite
+ * used goes into the cart, asking first if the cart has products, then to the review to check and send.
  */
-/** `row`: the favorites themselves; off on Products, where only the prompts above them show. */
+/** `row`: the favorites themselves, as tickets; off on Products, where only the prompts above them show. */
 const { row = true } = defineProps<{ row?: boolean }>()
 
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
-const preferences = usePreferencesStore()
 const order = useOrder()
 const sendState = useSendState(order)
 const favorites = useFavorites(order)
@@ -41,45 +39,33 @@ const favoriteSheet = useTemplateRef('favoriteSheet')
 const reminderSheet = useTemplateRef('reminderSheet')
 const replace = useTemplateRef('replace')
 const openId = ref<string>()
+/** Opened from its ticket's ⋯, for its name and days only. */
+const editing = ref(false)
 const failed = ref(false)
 
 const say = (days: readonly Weekday[], at: string) => `${sayDays(days, locale.value)} · ${sayTime(at, locale.value)}`
 const readyIds = computed(() => new Set(favorites.ready.value.map((favorite) => favorite.id)))
-const items = computed(() =>
-  [...favorites.favorites.value]
-    .sort((a, b) => Number(readyIds.value.has(b.id)) - Number(readyIds.value.has(a.id)))
-    .map((favorite) => ({ id: favorite.id, name: favorite.name, products: favorite.lines.length, ready: readyIds.value.has(favorite.id), ...(favorite.days.length > 0 && features.value.schedules ? { schedule: say(favorite.days, favorite.at) } : {}) })),
-)
 /** What the business lets this client's people use: a feature it turned off does not show. */
 const features = order.features
-const shownItems = computed(() => (features.value.favorites ? items.value : []))
+const tickets = useFavoriteTickets(order, favorites, readyIds, say)
+const shownItems = computed(() => (features.value.favorites ? tickets.items.value : []))
 const reminderWords = computed(() => (favorites.reminder.value ? say(favorites.reminder.value.days, favorites.reminder.value.at) : null))
 const showRow = computed(() => order.may.value.place && (shownItems.value.length > 0 || (features.value.reminders && favorites.reminder.value !== null)))
 const { sendPrompt, answering, answerFailed, answer } = useSendPrompt(order, favorites)
-const firstReady = computed(() => (!sendPrompt.value && order.may.value.place && !order.change.value && features.value.schedules ? favorites.ready.value[0] : undefined))
-/** An order sent again and again, offered as a favorite until kept or declined here. */
-const suggestion = computed(() => {
-  const found = favorites.suggestion.value
-  const id = order.locationId.value
-  if (sendPrompt.value || firstReady.value || !found || !id || preferences.favoriteOfferClosed.includes(`${id}:${found.key}`)) return undefined
-  const names = found.lines.flatMap((line) => order.productsById.value.get(line.productId)?.name[locale.value as AppLocale] ?? [])
-  return { times: found.times, key: `${id}:${found.key}`, names: names.slice(0, 3), more: Math.max(0, names.length - 3) }
-})
-const closeSuggestion = (key: string) => (preferences.favoriteOfferClosed = [...preferences.favoriteOfferClosed.slice(-49), key])
-const offer = computed(() => {
-  if (sendPrompt.value || firstReady.value || suggestion.value) return undefined
-  const pattern = favorites.pattern.value
-  const locationId = order.locationId.value
-  if (!pattern || !locationId || !order.may.value.place || preferences.reminderOfferClosed.includes(locationId)) return undefined
-  return { ...pattern, days: sayDays(pattern.days, locale.value), at: sayTime(pattern.at, locale.value), raw: pattern }
-})
+const { firstReady, suggestion, closeSuggestion, offer, closeOffer } = useFavoritePrompts(order, favorites, sendPrompt)
 
 const opened = computed(() => favorites.shown(openId.value, readyIds.value))
 
-function open(id: string) {
+function open(id: string, edit = false) {
   openId.value = id
+  editing.value = edit
   failed.value = false
   favoriteSheet.value?.open()
+}
+/** From its ticket: into the cart, then to the review; or set aside for today. */
+function review(id: string) {
+  openId.value = id
+  use()
 }
 
 useNoticeLink(favorites, open)
@@ -111,19 +97,19 @@ async function run(work: () => Promise<unknown>, after?: () => void) {
 const locationId = () => order.locationId.value as string
 const save = (values: { name: string; days: Weekday[]; at: string }) =>
   openId.value && run(() => favorites.write.mutateAsync({ kind: 'set', change: { id: openId.value as string, locationId: locationId(), ...values } }))
-function sendReady() {
-  if (!firstReady.value) return
-  openId.value = firstReady.value.id
-  use()
-}
-function skipReady() {
-  if (!firstReady.value) return
-  openId.value = firstReady.value.id
-  skip()
-}
+const sendReady = () => firstReady.value && review(firstReady.value.id)
+const skipReady = () => firstReady.value && tickets.skipTicket(firstReady.value.id)
 const setAutoSend = (on: boolean) => openId.value && run(() => favorites.write.mutateAsync({ kind: 'autoSend', id: openId.value as string, on, locationId: locationId() }))
 const skip = () => openId.value && run(() => favorites.write.mutateAsync({ kind: 'skip', id: openId.value as string, locationId: locationId() }), () => favoriteSheet.value?.close())
-const remove = () => openId.value && run(() => favorites.write.mutateAsync({ kind: 'remove', id: openId.value as string, locationId: locationId() }), () => favoriteSheet.value?.close())
+/** From its ticket's sheet, it leaves with Undo; from a banner's sheet, after asking, at once. */
+function remove() {
+  const id = openId.value
+  if (!id) return
+  if (!editing.value) return run(() => tickets.removeNow(id), () => favoriteSheet.value?.close())
+  const name = favorites.favorites.value.find((kept) => kept.id === id)?.name ?? ''
+  favoriteSheet.value?.close()
+  tickets.later.remove(id, name)
+}
 const setReminder = (values: { days: Weekday[]; at: string }) => {
   const reminder: Reminder = { locationId: locationId(), ...values }
   return run(() => favorites.write.mutateAsync({ kind: 'reminder', reminder }), () => reminderSheet.value?.close())
@@ -132,10 +118,6 @@ function openReminder() {
   failed.value = false
   const start = favorites.reminder.value ?? favorites.pattern.value ?? { days: [], at: DEFAULT_TIME }
   reminderSheet.value?.open({ days: start.days, at: start.at })
-}
-function closeOffer() {
-  const id = order.locationId.value
-  if (id) preferences.reminderOfferClosed = [...preferences.reminderOfferClosed, id]
 }
 </script>
 
@@ -177,7 +159,19 @@ function closeOffer() {
     @change="openReminder"
     @close="closeOffer"
   />
-  <FavoritesRow v-if="row && showRow" :items="shownItems" :reminder="features.reminders ? reminderWords : undefined" @open="open" @reminder="openReminder" />
+  <FavoriteTickets
+    v-if="row && showRow"
+    :tickets="shownItems"
+    :removed="tickets.later.waiting.value"
+    :locked="sendState.locked.value || !!order.change.value"
+    :reminder="features.reminders ? reminderWords : undefined"
+    @review="review"
+    @skip="tickets.skipTicket"
+    @edit="(id) => open(id, true)"
+    @undo="tickets.later.undo"
+    @reminder="openReminder"
+  />
+  <p v-if="row && tickets.failed.value" class="px-4 text-sm font-semibold text-problem desk:px-0" role="alert">{{ t('favorites.failed') }}</p>
   <FavoriteSheet
     ref="favoriteSheet"
     :favorite="opened"
@@ -187,6 +181,7 @@ function closeOffer() {
     :schedules="features.schedules"
     :times="favoriteTimes(order.session.data.value?.cutoff)"
     :cutoff="order.session.data.value?.cutoff ?? null"
+    :editing="editing"
     @use="use"
     @skip="skip"
     @remove="remove"
