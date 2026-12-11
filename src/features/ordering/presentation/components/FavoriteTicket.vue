@@ -8,8 +8,8 @@ import type { TicketShown } from './FavoriteTickets.vue'
 /**
  * One favorite as a picture card (owner, 2026-12-12): a ••• above its picture opens its details (use,
  * name and days, remove); its name at the top left in the main color's ink, who kept it under it; its products' photos, rounded, up to six (flat grey ghost tiles where it has none), the last saying how many more,
- * with "ready", "⚡ Auto" (sends on its own) or "Scheduled" over them, then its total and how many products; and three columns, each a
- * one-line label over its fact: its last send, its next with the time under it, and its days. Tapping the picture or the name uses it, as
+ * with "ready", "⚡ Auto" (sends on its own) or "Scheduled" over them, then its total and how many products; and, each a one-line label over
+ * its fact, its last order, and with a schedule its next with the time under it and its days (without one, last order alone). Tapping the picture or the name uses it, as
  * the menu beside does. Chosen, only its edge takes a soft tone of the main color: no fill, no halo. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
  */
 const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean; desk?: boolean }>()
@@ -92,13 +92,14 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
       <span class="text-sm text-muted">{{ t('favorites.card.products', { n: count }, count) }}</span>
     </p>
 
-    <!-- Three columns, each a one-line label over its fact, the time under the next send (owner, 2026-12-12). -->
-    <dl class="ui-picture-card-divider grid grid-cols-3 items-start divide-x divide-line pt-3.5 text-center [&_dd]:min-h-9">
+    <!-- Each a one-line label over its fact (owner, 2026-12-12): with a schedule, three columns, the time under the next send;
+         without one, Last ordered alone, in the middle, since next and schedule cannot apply until one is set. -->
+    <dl class="ui-picture-card-divider grid items-start divide-x divide-line pt-3.5 text-center [&_dd]:min-h-9" :class="schedule ? 'grid-cols-3' : 'grid-cols-1'">
       <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.last') }}</dt>
         <dd class="text-sm leading-tight whitespace-nowrap tabular" :class="last ? '' : 'text-muted'">{{ last ?? t('favorites.card.none') }}</dd>
       </div>
-      <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
+      <div v-if="schedule" class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.nextLabel') }}</dt>
         <dd class="text-sm leading-tight tabular" :class="next ? '' : 'text-muted'">
           <span class="block whitespace-nowrap">{{ next ?? t('favorites.card.none') }}</span>
@@ -106,11 +107,11 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
           <span v-if="skipped" class="mt-0.5 block text-xs font-medium text-waiting">{{ t('favorites.card.skippedShort', { skipped }) }}</span>
         </dd>
       </div>
-      <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
+      <div v-if="schedule" class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.schedule') }}</dt>
-        <dd class="text-sm leading-tight text-balance" :class="schedule ? '' : 'text-muted'">
-          {{ schedule ?? t('favorites.card.none') }}
-          <span v-if="schedule && time && !next" class="mt-0.5 block text-xs whitespace-nowrap text-muted tabular">{{ time }}</span>
+        <dd class="text-sm leading-tight text-balance">
+          {{ schedule }}
+          <span v-if="time && !next" class="mt-0.5 block text-xs whitespace-nowrap text-muted tabular">{{ time }}</span>
         </dd>
       </div>
     </dl>

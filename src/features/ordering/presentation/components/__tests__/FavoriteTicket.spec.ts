@@ -17,12 +17,15 @@ describe('a favorite as a picture card', () => {
   })
   it('shows three columns: last order, next order with its time under it, and its days', () => {
     const card = make({ auto: true, schedule: 'Mon–Fri', time: '9:00 AM', next: 'tomorrow', last: 'yesterday' })
-    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Last order', 'Next order', 'Schedule'])
+    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Last ordered', 'Next order', 'Schedule'])
     expect(card.findAll('dd').map((value) => value.text())).toEqual(['yesterday', 'tomorrow9:00 AM', 'Mon–Fri'])
   })
+  it('with no schedule, shows Last ordered alone', () => {
+    expect(make({ last: 'yesterday' }).findAll('dt').map((term) => term.text())).toEqual(['Last ordered'])
+  })
   it('says a dash where there is nothing, and which day was passed over', () => {
-    expect(make().findAll('dd').map((value) => value.text())).toEqual(['—', '—', '—'])
-    expect(make({ auto: true, next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Mon, Dec 14 skipped')
+    expect(make().findAll('dd').map((value) => value.text())).toEqual(['—'])
+    expect(make({ auto: true, schedule: 'Mon–Fri', next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Mon, Dec 14 skipped')
   })
   it('says its total under its picture, where it has one, and how many products', () => {
     expect(make({ total: '$698.66', count: 5 }).text()).toContain('$698.66')
