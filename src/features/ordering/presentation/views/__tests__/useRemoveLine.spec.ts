@@ -32,6 +32,8 @@ function withSetup<T>(run: () => T): T {
 
 describe('taking one line out', () => {
   beforeEach(() => {
+    // The drafts are kept in the browser's storage: each test starts with none.
+    localStorage.clear()
     setActivePinia(createPinia())
     vi.useFakeTimers()
   })
