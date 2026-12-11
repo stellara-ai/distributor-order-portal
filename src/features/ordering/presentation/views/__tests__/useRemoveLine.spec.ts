@@ -32,12 +32,16 @@ function withSetup<T>(run: () => T): T {
 
 describe('taking one line out', () => {
   beforeEach(() => {
-    // The drafts are kept in the browser's storage: each test starts with none.
-    localStorage.clear()
+    // The drafts are kept in the browser's storage: each test starts with an empty one of its own.
+    const kept = new Map<string, string>()
+    vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => kept.set(key, value), removeItem: (key: string) => kept.delete(key) })
     setActivePinia(createPinia())
     vi.useFakeTimers()
   })
-  afterEach(() => vi.useRealTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
 
   it('takes a product out, and Undo puts back the same quantity', () => {
     const drafts = useDraftStore()
