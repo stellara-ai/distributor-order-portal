@@ -238,7 +238,9 @@
     "loadFailed": "The list did not load.",
     "summary": {
       "title": "Your order",
-      "empty": "Nothing added yet.",
+      "empty": "No order selected",
+      "emptyHint": "Pick a favorite or add products.",
+      "emptyHintProducts": "Add products to start an order.",
       "products": "No products | {n} product | {n} products",
       "productsLabel": "Products",
       "total": "Total",

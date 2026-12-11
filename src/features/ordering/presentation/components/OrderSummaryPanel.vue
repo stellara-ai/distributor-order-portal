@@ -4,6 +4,7 @@ import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import EmptyOrder from './EmptyOrder.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import NumberPad from '@/shared/NumberPad.vue'
 import FavoriteButton from './FavoriteButton.vue'
@@ -87,7 +88,7 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
     <div v-if="!order.ready" class="h-24 px-4 py-6" aria-hidden="true">
       <span class="block h-4 w-40 animate-pulse rounded-lg bg-well motion-reduce:animate-none" />
     </div>
-    <p v-else-if="order.empty" class="px-5 py-8 text-sm text-muted">{{ t('order.summary.empty') }}</p>
+    <EmptyOrder v-else-if="order.empty" :favorites="order.favoritesOn" />
     <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
       <li v-for="line in order.lines" :key="line.product.id" class="flex flex-wrap items-start gap-x-3 py-1 text-sm">
         <button

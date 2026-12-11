@@ -85,6 +85,7 @@ const extras = computed(() => {
     <CurrentOrderDrawer
       ref="drawer"
       :empty="order.empty"
+      :favorites-on="order.favoritesOn"
       :clearable="order.clearable"
       :lines="order.lines"
       :requests="order.requests"

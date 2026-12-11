@@ -113,6 +113,8 @@ export interface OrderInHand {
   fromFavorite?: string
   /** When that favorite last went out, said in a banner above its name (owner, 2026-12-12): today, a warning; earlier this week, information. */
   wentOut?: { tone: 'warning' | 'info'; text: string }
+  /** The business offers favorites: the empty order says it can start from one. */
+  favoritesOn?: boolean
 }
 
 /**

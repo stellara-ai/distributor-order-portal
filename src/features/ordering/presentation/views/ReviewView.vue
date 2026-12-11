@@ -242,7 +242,8 @@ function addToLatest() {
       </RouterLink>
     </div>
     <template v-else>
-      <WentOutBanner v-if="layout?.favoriteFrom && layout.wentOut" class="mx-3 mt-3 mb-1 desk:mx-0 desk:mt-0 desk:mb-3" :tone="layout.wentOut.tone" :text="layout.wentOut.banner" />
+      <!-- On a phone at the top; on a desk it stays with the order panel beside (owner, 2026-12-12). -->
+      <WentOutBanner v-if="layout?.favoriteFrom && layout.wentOut" class="mx-3 mt-3 mb-1 desk:hidden" :tone="layout.wentOut.tone" :text="layout.wentOut.banner" />
       <FavoriteFrom
         v-if="layout?.favoriteFrom"
         :name="layout.favoriteFrom.name"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { type RouteLocationRaw, useRouter } from 'vue-router'
 
@@ -24,6 +24,7 @@ import OrderTopBar from './OrderTopBar.vue'
 import CustomerViewBanner from '@/shared/CustomerViewBanner.vue'
 import { useKeepChangeCurrent, useOrder } from './useOrder'
 import { frameColumns } from './layoutFrame'
+import { markShown } from './pageLanding'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice, the list, and the order's next step (a bar
@@ -55,6 +56,7 @@ const emit = defineEmits<{ action: [] }>()
 
 const { t } = useI18n()
 const router = useRouter()
+onMounted(markShown)
 const online = useConnection()
 const order = useOrder()
 provideBusinessName(() => order.session.data.value?.brand?.name)
@@ -90,6 +92,7 @@ const inHand = computed<OrderInHand>(() => ({
   ...(remover.notice.value ? { removed: remover.notice.value } : {}),
   ...(favoriteState.value ? { favorite: favoriteState.value } : {}),
   ...(favorite.from.value ? { fromFavorite: favorite.from.value.name } : {}),
+  favoritesOn: !!order.session.data.value?.features.favorites,
   ...(favorite.wentOut.value ? { wentOut: { tone: favorite.wentOut.value.tone, text: favorite.wentOut.value.banner } } : {}),
 }))
 

@@ -238,7 +238,9 @@
     "loadFailed": "La lista no cargó.",
     "summary": {
       "title": "Su pedido",
-      "empty": "Todavía no ha agregado nada.",
+      "empty": "Ningún pedido elegido",
+      "emptyHint": "Elija un favorito o agregue productos.",
+      "emptyHintProducts": "Agregue productos para empezar un pedido.",
       "products": "Ningún producto | {n} producto | {n} productos",
       "productsLabel": "Productos",
       "total": "Total",

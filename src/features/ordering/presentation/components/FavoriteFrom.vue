@@ -5,7 +5,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 
 /**
- * Above the review of an order filled from a favorite: which one; and, when it still sends on its own
+ * Above the review of an order filled from a favorite: which one (on a phone only: a desk's order panel names it); and, when it still sends on its own
  * today, at what time, that changes here do not go with it, and the way to stop today's send.
  */
 defineProps<{
@@ -22,7 +22,8 @@ const { t } = useI18n()
 
 <template>
   <div class="flex flex-col gap-2 px-4 pt-3 desk:px-0 desk:pt-0">
-    <p class="flex items-center gap-1.5 text-sm text-muted">
+    <!-- On a desk the order panel beside already says it, under the favorite's name (owner, 2026-12-12). -->
+    <p class="flex items-center gap-1.5 text-sm text-muted desk:hidden">
       <AppIcon name="bookmark" :size="17" filled class="ui-bookmark shrink-0" />
       <span class="min-w-0 [overflow-wrap:anywhere]">{{ t('favorites.from', { name }) }}</span>
     </p>

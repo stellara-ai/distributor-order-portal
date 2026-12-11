@@ -7,6 +7,7 @@ import SideDrawer from '@/shared/SideDrawer.vue'
 import { lineAmount, type Cents, type Thousandths } from '@core/money'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import EmptyOrder from './EmptyOrder.vue'
 import { useFormat } from '@/shared/format'
 import type { AppLocale } from '@/shared/i18n'
 import { displayCase } from '@/shared/productName'
@@ -20,6 +21,7 @@ import WentOutBanner from './WentOutBanner.vue'
 /** The current Chef order, opened from the touch order bar as a right-side drawer. */
 defineProps<{
   empty: boolean
+  favoritesOn?: boolean
   clearable: boolean
   lines: { product: Product; quantity: Thousandths }[]
   requests: OfficeRequest[]
@@ -76,9 +78,7 @@ defineExpose({
       </header>
       <WentOutBanner v-if="wentOut && fromFavorite" class="mx-4 mt-3 shrink-0" :tone="wentOut.tone" :text="wentOut.text" />
 
-      <p v-if="empty" class="flex flex-1 items-center justify-center px-6 text-center text-muted">
-        {{ t('order.summary.empty') }}
-      </p>
+      <div v-if="empty" class="flex flex-1 items-center justify-center"><EmptyOrder :favorites="favoritesOn" /></div>
       <ul v-else class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">
         <li v-for="line in lines" :key="line.product.id" class="flex items-start gap-3 border-b border-line py-1.5 last:border-0">
           <span class="tabular w-10 shrink-0 text-right font-bold text-brand-text">{{ format.quantity(line.quantity) }}</span>

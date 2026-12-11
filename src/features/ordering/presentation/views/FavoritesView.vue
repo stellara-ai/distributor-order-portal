@@ -13,6 +13,7 @@ import { useFavorites } from './useFavorites'
 import { useListFilter } from './useListFilter'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
+import { landedHere } from './pageLanding'
 
 /**
  * The Favorites tab (owner, 2026-12-11), in the same frame as Products so nothing moves between
@@ -46,8 +47,12 @@ const railItems = computed(() =>
     })),
 )
 
-/** The favorite picked beside: its card scrolled into view and shown chosen; All goes back to the top with nothing chosen, in the menu or the cards (owner, 2026-12-12), kept as "". */
-const chosen = ref<string>()
+/**
+ * The favorite picked beside: its card scrolled into view and shown chosen; All goes back to the top with nothing chosen, in the menu or the cards (owner, 2026-12-12), kept as "".
+ * Opened by a refresh (or the app opened anew), the screen starts on All (owner, 2026-12-12), whatever order is in hand.
+ */
+const landed = landedHere()
+const chosen = ref<string | undefined>(landed ? '' : undefined)
 async function choose(id: string | undefined) {
   chosen.value = id ?? ''
   query.value = ''
@@ -59,6 +64,27 @@ async function choose(id: string | undefined) {
 }
 /** A card used on a desk: chosen in the menu too, the search kept. */
 const picked = (id: string) => (chosen.value = id)
+
+/**
+ * After a refresh, an order still exactly as a favorite filled it is let go, so the panel says no order is chosen;
+ * one the customer changed (quantities, a request, a note) is kept, as their work (owner, 2026-12-12).
+ */
+if (landed) {
+  const stop = watch(
+    () => [favorites.query.data.value, order.draft.value] as const,
+    ([kept, draft]) => {
+      if (kept === undefined || !draft) return
+      stop()
+      const favorite = favorites.favorites.value.find((one) => one.id === draft.favorite)
+      if (!favorite || draft.change || draft.sending || draft.requests.length > 0 || draft.note.trim() !== '') return
+      const given = Object.entries(draft.quantities).filter(([, quantity]) => quantity > 0)
+      const wanted = Object.entries(favorites.quantitiesOf(favorite))
+      const same = given.length === wanted.length && wanted.every(([id, quantity]) => draft.quantities[id] === quantity)
+      if (same) order.clear()
+    },
+    { immediate: true },
+  )
+}
 
 watch(
   () => order.session.data.value,
