@@ -1460,6 +1460,13 @@ dialog[open].ui-menu-dropdown {
   .ui-photo-mark[data-mark='scheduled'] {
     background: #1677a3;
   }
+  /* The same marks as icons alone, in the favorites menu (owner, 2026-12-12). */
+  .ui-mark-auto {
+    color: #e01e5a;
+  }
+  .ui-mark-scheduled {
+    color: #1677a3;
+  }
   /* A picture card's ••• (owner, 2026-12-12): three round dots a tad darker than the edges; hovered or pressed, only the dots darken, never a filled circle. */
   .ui-more-dot {
     background: color-mix(in oklab, var(--color-line-strong), var(--color-muted) 30%);
