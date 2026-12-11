@@ -852,6 +852,22 @@ html:has(.office-desk) {
   }
 }
 
+/* A banner slides down once as it appears (TopBanner); still under reduced motion. */
+@keyframes ui-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.ui-banner-in {
+  animation: ui-banner-in 220ms var(--ease-out-premium) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-banner-in {
+    animation: none;
+  }
+}
+
 dialog[open] {
   transform-origin: center;
   animation: ui-dialog-in var(--motion-enter) var(--ease-out-premium) both;

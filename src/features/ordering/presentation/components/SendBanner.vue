@@ -29,7 +29,7 @@ const stopSheet = useTemplateRef('stopSheet')
 </script>
 
 <template>
-  <TopBanner icon="repeat" :label="t('favorites.auto.label')">
+  <TopBanner icon="repeat" :tone="kind === 'held' ? 'warning' : 'info'" :label="t('favorites.auto.label')">
     <p class="font-semibold">{{ words }}</p>
     <p v-if="kind === 'held'" class="text-sm text-muted">{{ t('favorites.auto.wait') }}</p>
     <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ t('favorites.auto.failed') }}</p>

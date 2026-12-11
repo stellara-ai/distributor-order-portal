@@ -25,7 +25,7 @@ const failed = computed(() => props.look.failed === props.order.reference)
 </script>
 
 <template>
-  <TopBanner v-if="order.look && open" icon="eye" tone="waiting" class="mt-0!" :label="t('office.flags.needsLook')">
+  <TopBanner v-if="order.look && open" icon="eye" tone="warning" class="mt-0!" :label="t('office.flags.needsLook')">
     <p class="font-semibold">{{ t('office.flags.needsLook') }}</p>
     <p v-if="failed" class="text-sm font-semibold text-problem" role="alert">{{ look.notAllowed ? t('common.notAllowed') : t('office.look.failed') }}</p>
     <template #actions>

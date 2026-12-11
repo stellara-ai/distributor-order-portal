@@ -1,25 +1,24 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
-import AppIcon from './AppIcon.vue'
 import BannerAction from './BannerAction.vue'
 import { closeCustomerView, customerView } from './customerView'
+import TopBanner from './TopBanner.vue'
 
 /**
  * While someone in the office sees a location as its people do: which one, that it is view only, and
- * Exit back to where it was opened. Pinned under the top bar, so it never scrolls out of sight.
+ * Exit back to where it was opened. A notice about the whole app, pinned under the top bar.
  */
 const { t } = useI18n()
 const view = customerView()
 </script>
 
 <template>
-  <div v-if="view" class="sticky top-(--top-bar-height,0px) z-10 flex items-center gap-3 bg-brand px-4 py-2 text-on-brand" role="status">
-    <AppIcon name="store" :size="20" class="shrink-0" />
-    <p class="min-w-0 flex-1 text-sm leading-snug">
-      <span class="block truncate font-semibold">{{ t('customerView.banner', { location: view.locationName, client: view.clientName }) }}</span>
-      <span class="block opacity-85">{{ t('customerView.viewOnly') }}</span>
-    </p>
-    <BannerAction kind="no" :label="t('customerView.exit')" @press="closeCustomerView" />
-  </div>
+  <TopBanner v-if="view" icon="store" place="app" :label="t('customerView.viewOnly')">
+    <p class="truncate">{{ t('customerView.banner', { location: view.locationName, client: view.clientName }) }}</p>
+    <p class="text-sm text-muted">{{ t('customerView.viewOnly') }}</p>
+    <template #actions>
+      <BannerAction kind="no" :label="t('customerView.exit')" @press="closeCustomerView" />
+    </template>
+  </TopBanner>
 </template>
