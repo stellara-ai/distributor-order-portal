@@ -10,7 +10,7 @@ import type { TicketShown } from './FavoriteTickets.vue'
  * name and days, remove); its products' photos, rounded, up to six, the last saying how many more,
  * with "sends on its own" or "ready" over them; its name and who kept it; and four even columns: sends on its own (a
  * check), its last send, its next, and its days and time. Tapping the picture or the name uses it, as
- * the menu beside does. Chosen, it takes a soft outline from the main color, never a fill. Its look is its own (`ui-picture-card`), not the business's card settings.
+ * the menu beside does. Chosen, it takes a soft outline from the main color, never a fill. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
  */
 const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean; desk?: boolean }>()
 const emit = defineEmits<{ review: []; edit: [] }>()
@@ -32,7 +32,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
 </script>
 
 <template>
-  <article class="ui-picture-card flex h-full flex-col rounded-2xl p-4" :class="chosen ? 'ui-chosen-ring' : ''">
+  <article class="ui-picture-card ui-favorite-card flex h-full flex-col p-4" :class="chosen ? 'ui-chosen-ring' : ''">
     <div class="-mt-1 mb-1 flex justify-end">
       <button
         type="button"

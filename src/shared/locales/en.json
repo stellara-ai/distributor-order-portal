@@ -1524,7 +1524,9 @@
         "fields": "Text fields",
         "fieldsHint": "Every field you type in.",
         "actions": "Action Center",
-        "actionsHint": "Its tint and glass."
+        "actionsHint": "Its tint and glass.",
+        "pictureCards": "Picture cards",
+        "pictureCardsHint": "Product and favorite cards, each with its own edge, lift and corners"
       },
       "states": {
         "label": "Show",
@@ -1561,7 +1563,17 @@
         "cards": "Cards"
       },
       "typeSampleTitle": "Today’s order",
-      "typeSampleText": "Delivered tomorrow before 10 a.m."
+      "typeSampleText": "Delivered tomorrow before 10 a.m.",
+      "pictureCards": {
+        "product": "Product cards",
+        "favorite": "Favorite cards",
+        "cornersLabel": "Corners",
+        "corners": {
+          "small": "Small",
+          "medium": "Medium",
+          "large": "Large"
+        }
+      }
     },
     "routes": {
       "add": "Add route",

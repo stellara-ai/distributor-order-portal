@@ -1524,7 +1524,9 @@
         "fields": "Campos de texto",
         "fieldsHint": "Todo campo donde se escribe.",
         "actions": "Centro de acciones",
-        "actionsHint": "Su tono y cristal."
+        "actionsHint": "Su tono y cristal.",
+        "pictureCards": "Tarjetas con fotos",
+        "pictureCardsHint": "Tarjetas de productos y de favoritos, cada una con su borde, relieve y esquinas"
       },
       "states": {
         "label": "Ver",
@@ -1561,7 +1563,17 @@
         "cards": "Tarjetas"
       },
       "typeSampleTitle": "Pedido de hoy",
-      "typeSampleText": "Entrega mañana antes de las 10 a. m."
+      "typeSampleText": "Entrega mañana antes de las 10 a. m.",
+      "pictureCards": {
+        "product": "Tarjetas de productos",
+        "favorite": "Tarjetas de favoritos",
+        "cornersLabel": "Esquinas",
+        "corners": {
+          "small": "Pequeñas",
+          "medium": "Medianas",
+          "large": "Grandes"
+        }
+      }
     },
     "routes": {
       "add": "Agregar ruta",

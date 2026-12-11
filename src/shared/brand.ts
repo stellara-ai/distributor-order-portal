@@ -35,6 +35,9 @@ export interface BusinessBrand {
   /** Its surfaces, as `@core/surfaces` reads them: glass on each floating panel, its cards, its text fields, its buttons' lift. */
   glass?: unknown
   card?: unknown
+  /** The product cards and the favorite cards, each its own look. */
+  productCard?: unknown
+  favoriteCard?: unknown
   fieldStyle?: string
   buttonDepth?: string
   topBarDepth?: string

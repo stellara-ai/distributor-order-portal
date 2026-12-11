@@ -16,6 +16,8 @@ const front = z.object({
       greyColor: z.string().optional(),
       glass: z.unknown().optional(),
       card: z.unknown().optional(),
+      productCard: z.unknown().optional(),
+      favoriteCard: z.unknown().optional(),
       fieldStyle: z.string().optional(),
       buttonDepth: z.string().optional(),
       topBarDepth: z.string().optional(),

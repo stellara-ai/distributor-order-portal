@@ -20,7 +20,7 @@ import { neutralTones } from './neutrals.ts'
 import { requiredPhone } from './phone.ts'
 import { arrivals, reasonList, usualSigning } from './signing.ts'
 import { actionReasonList, usualOtherRules } from './actionReasons.ts'
-import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from './surfaces.ts'
+import { actionTints, cardSetting, depths, fieldStyles, glassSetting, pictureCardSetting } from './surfaces.ts'
 import type { Channel } from './notifications.ts'
 import { isTerms, paymentDefaults, paymentMethods, statementAttachments, statementCopies, statementGroupings, statementIncludes, statementSendings, usualStatementCopies } from './payments.ts'
 
@@ -92,6 +92,9 @@ const specs = {
   /** The surfaces (`./surfaces.ts`): each glass panel's opacity and blur, the cards, the text fields, the buttons' lift. */
   'brand.glass': { section: 'brand', schema: glassSetting, default: appBrand.glass, levels: business, editors: office },
   'brand.card': { section: 'brand', schema: cardSetting, default: appBrand.card, levels: business, editors: office },
+  /** Picture cards, each its own look apart from the other cards (owner, 2026-12-12). */
+  'brand.productCard': { section: 'brand', schema: pictureCardSetting, default: {}, levels: business, editors: office },
+  'brand.favoriteCard': { section: 'brand', schema: pictureCardSetting, default: {}, levels: business, editors: office },
   'brand.fieldStyle': { section: 'brand', schema: z.enum(fieldStyles), default: appBrand.fieldStyle, levels: business, editors: office },
   'brand.buttonDepth': { section: 'brand', schema: z.enum(depths), default: appBrand.buttonDepth, levels: business, editors: office },
   /** The top bar's shadow on the screen under it. */

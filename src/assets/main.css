@@ -1100,15 +1100,37 @@ dialog[open].ui-menu-dropdown {
   }
 
   /*
-   * A picture card (a favorite; products next), with its own look (owner, 2026-12-12): not the
-   * business's card settings, so a business that sets cards flat and edgeless still gets cards that
-   * stand off the page. A hairline edge, a soft lifted shadow, and its own line across.
+   * A picture card (owner, 2026-12-12), with its own look: not the business's card settings but its own
+   * (`brand.productCard`, `brand.favoriteCard`, `@core/surfaces`), so a business that sets cards flat and
+   * edgeless still gets picture cards that stand off the page. Unset: a hairline edge, a soft lift,
+   * medium corners. `ui-product-card` or `ui-favorite-card` says whose settings it takes.
    */
   .ui-picture-card {
     --picture-card-line: color-mix(in oklab, var(--color-ink) 9%, transparent);
+    --picture-card-lift: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.22);
     background: var(--color-chosen);
-    border: 1px solid var(--picture-card-line);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 10px 28px -14px rgb(0 0 0 / 0.22);
+    border: var(--pc-edge-width, 1px) var(--pc-edge-style, solid) var(--picture-card-line);
+    box-shadow: var(--pc-shadow, var(--picture-card-lift));
+    border-radius: var(--pc-radius, 16px);
+  }
+  .ui-product-card {
+    --pc-edge-width: var(--business-product-card-edge-width, 1px);
+    --pc-edge-style: var(--business-product-card-edge-style, solid);
+    --pc-shadow: var(--business-product-card-shadow, var(--picture-card-lift));
+    --pc-radius: var(--business-product-card-radius, 16px);
+  }
+  .ui-favorite-card {
+    --pc-edge-width: var(--business-favorite-card-edge-width, 1px);
+    --pc-edge-style: var(--business-favorite-card-edge-style, solid);
+    --pc-shadow: var(--business-favorite-card-shadow, var(--picture-card-lift));
+    --pc-radius: var(--business-favorite-card-radius, 16px);
+  }
+  /* A shadow hardly shows on black: dark keeps the soft lift, but for a flat card. */
+  :root[data-theme="dark"] .ui-product-card {
+    --pc-shadow: var(--business-product-card-shadow-dark, var(--picture-card-lift));
+  }
+  :root[data-theme="dark"] .ui-favorite-card {
+    --pc-shadow: var(--business-favorite-card-shadow-dark, var(--picture-card-lift));
   }
   .ui-picture-card-divider {
     border-top: 1px solid var(--picture-card-line);

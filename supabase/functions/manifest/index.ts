@@ -10,7 +10,7 @@ import { createClient } from '@supabase/supabase-js'
 
 import { barFills, barStyles, bottomBars } from '../_shared/core/barColors.ts'
 import { fonts, shapes } from '../_shared/core/brandStyle.ts'
-import { actionTints, cardSetting, depths, fieldStyles, glassSetting } from '../_shared/core/surfaces.ts'
+import { actionTints, cardSetting, depths, fieldStyles, glassSetting, pictureCardSetting } from '../_shared/core/surfaces.ts'
 import { neutralTones } from '../_shared/core/neutrals.ts'
 import { appBrand, withAppBrand } from '../_shared/core/appBrand.ts'
 import { textChoices } from '../_shared/core/contrast.ts'
@@ -55,6 +55,8 @@ Deno.serve(async (request) => {
         ...((fonts as readonly unknown[]).includes(branding.font) ? { font: branding.font } : {}),
         ...(glassSetting.safeParse(branding.glass).success ? { glass: branding.glass } : {}),
         ...(cardSetting.safeParse(branding.card).success ? { card: branding.card } : {}),
+        ...(pictureCardSetting.safeParse(branding.productCard).success ? { productCard: branding.productCard } : {}),
+        ...(pictureCardSetting.safeParse(branding.favoriteCard).success ? { favoriteCard: branding.favoriteCard } : {}),
         ...((fieldStyles as readonly unknown[]).includes(branding.fieldStyle) ? { fieldStyle: branding.fieldStyle } : {}),
         ...((depths as readonly unknown[]).includes(branding.buttonDepth) ? { buttonDepth: branding.buttonDepth } : {}),
         ...((depths as readonly unknown[]).includes(branding.topBarDepth) ? { topBarDepth: branding.topBarDepth } : {}),

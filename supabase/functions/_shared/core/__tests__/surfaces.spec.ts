@@ -150,3 +150,31 @@ describe('the Action Center glass', () => {
     expect(style['--business-sheets-opacity']).toBeUndefined()
   })
 })
+
+describe('picture cards, each its own look', () => {
+  it('sets nothing until the business chooses, so the soft lift and medium corners stay', () => {
+    const set = surfaceVariables({})
+    expect(Object.keys(set).filter((name) => name.includes('-product-card-') || name.includes('-favorite-card-'))).toEqual([])
+  })
+  it('turns the favorite card flat, edgeless and square-ish without touching the product card or other cards', () => {
+    const set = surfaceVariables({ favoriteCard: { border: 'none', elevation: 0, corners: 'small' } })
+    expect(set['--business-favorite-card-edge-width']).toBe('0px')
+    expect(set['--business-favorite-card-shadow-dark']).toBe('none')
+    expect(set['--business-favorite-card-radius']).toBe('8px')
+    expect(Object.keys(set).some((name) => name.includes('-product-card-') || name.startsWith('--business-card-'))).toBe(false)
+  })
+  it('draws a dashed product card edge at its width, lifted', () => {
+    const set = surfaceVariables({ productCard: { border: 'dashed', width: 2, elevation: 60, corners: 'large' } })
+    expect(set['--business-product-card-edge-style']).toBe('dashed')
+    expect(set['--business-product-card-edge-width']).toBe('2px')
+    expect(set['--business-product-card-shadow']).toBe(cardShadow(60, 0))
+    expect(set['--business-product-card-radius']).toBe('24px')
+  })
+  it('ignores a value the schema refuses', () => {
+    expect(surfaceVariables({ productCard: { corners: 'huge' } })['--business-product-card-radius']).toBeUndefined()
+  })
+  it('lists every variable it may set', () => {
+    const set = surfaceVariables({ productCard: { border: 'dashed', width: 2, elevation: 0, corners: 'small' }, favoriteCard: { border: 'none', spread: 4 } })
+    for (const name of Object.keys(set)) expect(surfaceVariableNames).toContain(name)
+  })
+})

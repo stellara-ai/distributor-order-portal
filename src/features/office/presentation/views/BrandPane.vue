@@ -39,7 +39,7 @@ const { tryOn } = useSurfaceTrial((key) => props.get(key), () => props.errors)
 const resetting = useTemplateRef('resetting')
 const pageTop = useTemplateRef('pageTop')
 
-const fineParts = ['page', 'type', 'bars', 'depth', 'glass', 'fields', 'actions'] as const
+const fineParts = ['page', 'type', 'bars', 'depth', 'pictureCards', 'glass', 'fields', 'actions'] as const
 const parts = ['images', ...fineParts] as const
 type Part = (typeof parts)[number]
 const open = computed(() => parts.find((part) => part === route.query.part))
@@ -65,6 +65,7 @@ const words = (part: Part) =>
     type: { title: t('businessSettings.brand.parts.type'), hint: t('businessSettings.brand.parts.typeHint') },
     bars: { title: t('businessSettings.brand.parts.bars'), hint: t('businessSettings.brand.parts.barsHint') },
     depth: { title: t('businessSettings.brand.parts.depth'), hint: t('businessSettings.brand.parts.depthHint') },
+    pictureCards: { title: t('businessSettings.brand.parts.pictureCards'), hint: t('businessSettings.brand.parts.pictureCardsHint') },
     glass: { title: t('businessSettings.brand.parts.glass'), hint: t('businessSettings.brand.parts.glassHint') },
     fields: { title: t('businessSettings.brand.parts.fields'), hint: t('businessSettings.brand.parts.fieldsHint') },
     actions: { title: t('businessSettings.brand.parts.actions'), hint: t('businessSettings.brand.parts.actionsHint') },
@@ -76,6 +77,7 @@ const pageKeys: Record<Exclude<Part, 'images'>, SettingKey[]> = {
   type: ['brand.shape', 'brand.font'],
   bars: ['brand.barStyle', 'brand.barColor', 'brand.bottomBar'],
   depth: ['brand.topBarDepth', 'brand.topBarFlatAtRest', 'brand.buttonDepth', 'brand.card'],
+  pictureCards: ['brand.productCard', 'brand.favoriteCard'],
   glass: [],
   fields: ['brand.fieldStyle'],
   actions: ['brand.actionsTint'],
@@ -153,6 +155,12 @@ const row = 'pressable flex min-h-16 w-full items-center gap-3 px-4 py-3 text-le
         <BrandButtonRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
         <h4 class="quiet-label px-4 pt-4">{{ t('businessSettings.brand.depthParts.cards') }}</h4>
         <BrandCardRows :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
+      </template>
+      <template v-else-if="open === 'pictureCards'">
+        <h4 class="quiet-label px-4 pt-4">{{ t('businessSettings.brand.pictureCards.product') }}</h4>
+        <BrandCardRows setting="brand.productCard" :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
+        <h4 class="quiet-label px-4 pt-4">{{ t('businessSettings.brand.pictureCards.favorite') }}</h4>
+        <BrandCardRows setting="brand.favoriteCard" :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />
       </template>
       <BrandGlassRows v-else-if="open === 'glass'" :get="get" :saved="saved" :errors="errors" :surfaces="['top', 'bars', 'sheets', 'panels', 'modals']" @save="emit('save', $event)" @try="tryOn" />
       <BrandFieldRows v-else-if="open === 'fields'" :get="get" :saved="saved" :errors="errors" @save="emit('save', $event)" @try="tryOn" />

@@ -70,6 +70,21 @@ export const cardSetting = z
   .strict()
 export type CardSetting = z.infer<typeof cardSetting>
 
+/**
+ * Picture cards (owner, 2026-12-12): the product cards and the favorite cards, each with a look of its
+ * own, apart from `brand.card`: the same border, width, elevation and spread, and corners. Unset, a
+ * picture card has a hairline edge, a soft lift and medium corners, whatever the other cards are.
+ */
+export const pictureCards = ['product', 'favorite'] as const
+export type PictureCard = (typeof pictureCards)[number]
+export const pictureCorners = ['small', 'medium', 'large'] as const
+export type PictureCorners = (typeof pictureCorners)[number]
+export const PICTURE_CORNER_PX: Record<PictureCorners, number> = { small: 8, medium: 16, large: 24 }
+/** Where a picture card's own lift starts on the slider until the business moves it. */
+export const PICTURE_ELEVATION = 40
+export const pictureCardSetting = cardSetting.extend({ corners: z.enum(pictureCorners).optional() }).strict()
+export type PictureCardSetting = z.infer<typeof pictureCardSetting>
+
 const shadowDrop = (elevation: number) => ({ y: Math.round(elevation * 0.16), blur: Math.round(elevation * 0.4) })
 
 /** How far below its edge a card's shadow reaches: its drop, its blur and its spread. */
@@ -144,6 +159,9 @@ export interface Surfaces {
   topBarFlatAtRest?: unknown
   /** The Action Center's tint: `actionTints`. Set on the page as an attribute, not a variable. */
   actionsTint?: unknown
+  /** The product cards and the favorite cards: `pictureCardSetting`. */
+  productCard?: unknown
+  favoriteCard?: unknown
 }
 
 /** Every variable `surfaceVariables` may set, so a new set replaces all of an earlier one's. */
@@ -162,6 +180,7 @@ export const surfaceVariableNames = [
   '--business-top-bar-shadow',
   '--business-top-bar-shadow-dark',
   '--business-top-bar-rest-shadow',
+  ...pictureCards.flatMap((kind) => ['edge-width', 'edge-style', 'shadow', 'shadow-dark', 'radius'].map((part) => `--business-${kind}-card-${part}`)),
 ] as const
 
 /**
@@ -220,5 +239,22 @@ export function surfaceVariables(choices: Surfaces | undefined): Record<string, 
     if (topBar === 'flat') variables['--business-top-bar-shadow-dark'] = 'none'
   }
   if (choices?.topBarFlatAtRest === true) variables['--business-top-bar-rest-shadow'] = 'none'
+
+  for (const kind of pictureCards) {
+    const picture = pictureCardSetting.safeParse((kind === 'product' ? choices?.productCard : choices?.favoriteCard) ?? {})
+    if (!picture.success) continue
+    const { border, width, elevation, spread, corners } = picture.data
+    const name = (part: string) => `--business-${kind}-card-${part}`
+    if (border === 'none') variables[name('edge-width')] = '0px'
+    else {
+      if (border === 'dashed') variables[name('edge-style')] = 'dashed'
+      if (width !== undefined) variables[name('edge-width')] = `${width}px`
+    }
+    if (elevation !== undefined || (spread !== undefined && spread !== 0)) {
+      variables[name('shadow')] = cardShadow(elevation ?? PICTURE_ELEVATION, spread ?? 0)
+      if (elevation === 0) variables[name('shadow-dark')] = 'none'
+    }
+    if (corners) variables[name('radius')] = `${PICTURE_CORNER_PX[corners]}px`
+  }
   return variables
 }

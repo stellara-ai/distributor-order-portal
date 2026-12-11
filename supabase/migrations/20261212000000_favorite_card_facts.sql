@@ -1,7 +1,9 @@
 -- Favorite cards (owner, 2026-12-12): who kept each favorite, by name, and when an order was last
--- sent from it, for the card's "Created by" and "Last order". Both functions are changed from their
--- live definitions, by exact text, once: save_favorite keeps the maker's name; save_chef_order, on a
--- new order sent from a favorite of the same location, marks the favorite.
+-- sent from it, for the card's "Created by" and "Last order"; and picture cards' own look,
+-- brand.productCard and brand.favoriteCard, kept in branding with the other brand settings. The
+-- functions are changed from their live definitions, by exact text, once: save_favorite keeps the
+-- maker's name; save_chef_order, on a new order sent from a favorite of the same location, marks the
+-- favorite; save_business_settings learns the two settings.
 
 alter table public.favorite_orders
   add column made_by_name text check (char_length(made_by_name) <= 200),
@@ -41,5 +43,15 @@ select private.rewrite_function('public', 'save_chef_order',
       update public.favorite_orders set last_ordered_at = now()
       where id = (p_order ->> 'favorite_id')::uuid and location_id = place.id;
     end if;$new$);
+
+select private.rewrite_function('public', 'save_business_settings',
+  $old$'brand.actionsTint', 'brand.actionsShape',$old$,
+  $new$'brand.actionsTint', 'brand.actionsShape', 'brand.productCard', 'brand.favoriteCard',$new$);
+
+select private.rewrite_function('public', 'save_business_settings',
+  $old$|| case when p_values ? 'brand.actionsShape' then jsonb_build_object('actionsShape', p_values -> 'brand.actionsShape') else '{}' end)$old$,
+  $new$|| case when p_values ? 'brand.actionsShape' then jsonb_build_object('actionsShape', p_values -> 'brand.actionsShape') else '{}' end
+      || case when p_values ? 'brand.productCard' then jsonb_build_object('productCard', p_values -> 'brand.productCard') else '{}' end
+      || case when p_values ? 'brand.favoriteCard' then jsonb_build_object('favoriteCard', p_values -> 'brand.favoriteCard') else '{}' end)$new$);
 
 drop function private.rewrite_function(text, text, text, text);
