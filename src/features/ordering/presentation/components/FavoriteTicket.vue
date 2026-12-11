@@ -89,12 +89,12 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
     </p>
 
     <!-- Three columns, each a one-line label over its fact, the time under the next send (owner, 2026-12-12). -->
-    <dl class="ui-picture-card-divider grid grid-cols-3 items-start gap-x-2 pt-3.5 text-center [&_dd]:min-h-9">
-      <div class="flex min-w-0 flex-col items-center gap-1.5">
+    <dl class="ui-picture-card-divider grid grid-cols-3 items-start divide-x divide-line pt-3.5 text-center [&_dd]:min-h-9">
+      <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.last') }}</dt>
         <dd class="text-sm leading-tight whitespace-nowrap tabular" :class="last ? '' : 'text-muted'">{{ last ?? t('favorites.card.none') }}</dd>
       </div>
-      <div class="flex min-w-0 flex-col items-center gap-1.5">
+      <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.nextLabel') }}</dt>
         <dd class="text-sm leading-tight tabular" :class="next ? '' : 'text-muted'">
           <span class="block whitespace-nowrap">{{ next ?? t('favorites.card.none') }}</span>
@@ -102,7 +102,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
           <span v-if="skipped" class="mt-0.5 block text-xs font-medium text-waiting">{{ t('favorites.card.skippedShort', { skipped }) }}</span>
         </dd>
       </div>
-      <div class="flex min-w-0 flex-col items-center gap-1.5">
+      <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
         <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.schedule') }}</dt>
         <dd class="text-sm leading-tight text-balance" :class="schedule ? '' : 'text-muted'">
           {{ schedule ?? t('favorites.card.none') }}
