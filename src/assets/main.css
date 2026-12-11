@@ -1083,6 +1083,11 @@ dialog[open].ui-menu-dropdown {
     box-shadow: var(--shadow-card);
   }
 
+  /* A line across a card, as its edge is drawn (owner, 2026-12-12): dashed when the edge is, none when the card has none. */
+  .ui-card-divider {
+    border-top: min(var(--card-edge-width), 1px) var(--card-edge-style) var(--color-card-line);
+  }
+
   /*
    * A row of tabs (owner, 2026-12-06): a track tinted with the main color, 4px inside it, corners 4px
    * rounder than the chosen tab's so the two nest; the chosen tab solid in the main color (its pill).

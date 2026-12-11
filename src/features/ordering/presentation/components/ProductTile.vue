@@ -36,7 +36,7 @@ const { name, unit, description, price, priced, photoFailed, usual, canUseUsual,
       />
       <span v-else class="flex size-full items-center justify-center text-faint"><AppIcon name="box" :size="32" /></span>
     </div>
-    <div class="flex flex-1 flex-col p-3">
+    <div class="flex flex-1 flex-col p-3 sm:p-4">
       <p class="leading-snug font-semibold break-words">{{ name }}</p>
       <p class="mt-0.5 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
       <p v-if="description" class="mt-1 line-clamp-2 text-sm leading-snug text-muted" :title="description">{{ description }}</p>

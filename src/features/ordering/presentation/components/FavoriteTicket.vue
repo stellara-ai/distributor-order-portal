@@ -31,7 +31,7 @@ const count = computed(() => props.lines.length + props.more)
       </div>
     </div>
 
-    <div class="flex flex-1 flex-col gap-3 p-4">
+    <div class="flex flex-1 flex-col gap-3 p-3 sm:p-4">
       <div class="flex items-start gap-2">
         <div class="flex min-w-0 flex-1 flex-col gap-1">
           <h3 class="text-lg leading-snug font-semibold [overflow-wrap:anywhere]">{{ name }}</h3>
@@ -73,7 +73,7 @@ const count = computed(() => props.lines.length + props.more)
         <li v-if="more > 0" class="pl-12 text-sm text-muted">{{ t('favorites.moreProducts', more) }}</li>
       </ul>
 
-      <div class="mt-auto flex items-center gap-3 border-t border-line pt-3">
+      <div class="ui-card-divider mt-auto flex items-center gap-3 pt-3">
         <p class="flex min-w-0 flex-1 flex-col leading-tight">
           <span class="text-sm text-muted">{{ t('favorites.products', count) }}</span>
           <span v-if="total" class="tabular text-lg font-semibold">{{ total }}</span>
