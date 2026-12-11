@@ -23,7 +23,7 @@ const { t } = useI18n()
   <div class="flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting" role="status">
     <AppIcon name="alert" :size="20" class="mt-0.5" />
     <div class="min-w-0 flex-1">
-      <p class="font-semibold">
+      <p>
         {{ count === 1 ? t('order.sameDay.one', { reference, day }) : t('order.sameDay.many', { count, day }) }}
       </p>
       <p v-if="!changing">{{ t('order.sameDay.another') }}</p>

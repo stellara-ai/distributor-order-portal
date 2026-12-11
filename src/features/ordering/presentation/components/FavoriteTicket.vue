@@ -34,7 +34,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
 </script>
 
 <template>
-  <article class="ui-picture-card ui-favorite-card flex h-full flex-col px-4 pt-3 pb-5" :class="chosen ? 'ui-chosen-ring' : ''">
+  <article class="ui-picture-card ui-favorite-card ui-zoom-host flex h-full flex-col px-4 pt-3 pb-5" :class="chosen ? 'ui-chosen-ring' : ''">
     <!-- Its name at the top left, in the main color's ink, who kept it under it, and its ••• at the right (owner, 2026-12-12). -->
     <div class="mb-3 flex items-start gap-2">
       <div class="min-h-14 min-w-0 flex-1 pt-1.5">
@@ -55,7 +55,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
     </div>
 
     <button type="button" class="pressable relative block w-full overflow-hidden rounded-2xl text-left disabled:cursor-default" :aria-label="useLabel" :disabled="cannotUse" @click="emit('review')">
-      <div v-if="photos.length > 0" class="grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
+      <div v-if="photos.length > 0" class="ui-zoom grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
         <div v-for="(photo, index) in photos" :key="photo" class="relative bg-well" :class="index === 0 && tall ? 'row-span-2' : ''">
           <img v-if="!failed.has(photo)" :src="photo" alt="" loading="lazy" decoding="async" class="size-full object-cover" @error="failed = new Set(failed).add(photo)" />
           <span v-if="index === photos.length - 1 && more > 0" class="ui-photo-veil absolute inset-0 grid place-items-center text-2xl font-bold">
@@ -64,7 +64,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
         </div>
       </div>
       <!-- No photos: ghost tiles, flat grey, laid out as photos would be (owner, 2026-12-12). -->
-      <div v-else class="grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
+      <div v-else class="ui-zoom grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
         <div v-for="tile in tiles" :key="tile" class="bg-well" :class="tile === 1 && tall ? 'row-span-2' : ''" />
       </div>
       <span v-if="ready" class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-sm font-semibold text-on-brand shadow-sm">

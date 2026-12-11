@@ -4,8 +4,8 @@ import AppIcon, { type IconName } from './AppIcon.vue'
 /**
  * A notice (owner, 2026-12-12), in one of four tones that are the same for every business and apart
  * from its own colors: info (blue), success (green), warning (amber), error (red). A soft tint with
- * a faint edge of its tone, its icon in a filled circle of that tone, what it says (the first line
- * bold), and at its end only round icon actions (`BannerAction`). Two places, one look:
+ * a faint edge of its tone, its icon in a filled circle of that tone, what it says (never bold: the
+ * strip already stands out; owner, 2026-12-12), and at its end only round icon actions (`BannerAction`). Two places, one look:
  * - `screen` (the default): about this screen, at the top of its content, above what it concerns;
  *   edge to edge on a phone, rounded wider.
  * - `app`: about the whole app (view only, offline), full width under the top bar, pinned there.
@@ -40,7 +40,7 @@ const tones = {
     <span class="grid size-9 shrink-0 place-items-center rounded-full text-ground" :class="tones[tone].dot" aria-hidden="true">
       <AppIcon :name="icon" :size="18" />
     </span>
-    <div class="min-w-0 flex-1 py-1.5 leading-snug [overflow-wrap:anywhere] [&>:first-child]:font-semibold"><slot /></div>
+    <div class="min-w-0 flex-1 py-1.5 leading-snug [overflow-wrap:anywhere]"><slot /></div>
     <div class="flex shrink-0 items-center gap-1.5"><slot name="actions" /></div>
   </section>
 </template>

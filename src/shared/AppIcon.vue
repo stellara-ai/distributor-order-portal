@@ -84,7 +84,7 @@ const paths: Record<IconName, string[]> = {
   close: ['M6 6l12 12', 'M18 6L6 18'],
   // Cancel or void: a circle round the X, so it never reads as closing a screen.
   'circle-x': ['M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0', 'M15 9l-6 6', 'M9 9l6 6'],
-  bookmark: ['M19 21l-7-4.5L5 21V5.5A2.5 2.5 0 0 1 7.5 3h9A2.5 2.5 0 0 1 19 5.5z'],
+  bookmark: ['M19 21l-7-4.5L5 21V3h14z'],
   bolt: ['M13 3v7h6l-8 11v-7H5l8-11'],
   // Actions: the order's tools, as the tiles of the sheet it opens.
   // Lucide's Grid2X2: the Action Center.

@@ -75,7 +75,7 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
       <WentOutBanner v-if="order.wentOut && order.fromFavorite && !order.changing" class="mb-3" :tone="order.wentOut.tone" :text="order.wentOut.text" />
       <h2 v-if="order.fromFavorite && !order.changing" class="flex items-center gap-3 text-lg font-bold">
         <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">{{ order.fromFavorite }}</span>
-        <AppIcon name="bookmark" :size="26" filled class="ui-bookmark shrink-0" :title="t('favorites.heading')" />
+        <AppIcon name="bookmark" :size="22" filled class="ui-bookmark shrink-0" :title="t('favorites.heading')" />
       </h2>
       <h2 v-else class="text-lg font-bold">
         {{ order.changing ? t('order.change.bar', { reference: order.changing }) : t('order.summary.title') }}

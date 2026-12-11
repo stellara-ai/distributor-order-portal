@@ -23,15 +23,15 @@ const { name, unit, description, price, priced, photoFailed, usual, canUseUsual,
 </script>
 
 <template>
-  <li class="ui-card relative flex min-w-0 flex-col overflow-hidden rounded-lg" :class="editing ? 'ui-chosen-card' : ''">
-    <div class="aspect-[4/3] shrink-0 bg-well">
+  <li class="ui-card ui-zoom-host relative flex min-w-0 flex-col overflow-hidden rounded-lg" :class="editing ? 'ui-chosen-card' : ''">
+    <div class="aspect-[4/3] shrink-0 overflow-hidden bg-well">
       <img
         v-if="product.photo && !photoFailed"
         :src="product.photo"
         alt=""
         loading="lazy"
         decoding="async"
-        class="size-full object-cover"
+        class="ui-zoom size-full object-cover"
         @error="photoFailed = true"
       />
       <span v-else class="flex size-full items-center justify-center text-faint"><AppIcon name="box" :size="32" /></span>
