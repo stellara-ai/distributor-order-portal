@@ -33,10 +33,10 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
 
 <template>
   <article class="ui-picture-card flex h-full flex-col rounded-2xl p-4" :class="chosen ? 'ui-chosen-ring' : ''">
-    <div class="-mt-1 mb-1 flex">
+    <div class="-mt-1 mb-1 flex justify-end">
       <button
         type="button"
-        class="pressable -ml-1 grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-ink/6 active:bg-ink/10"
+        class="pressable -mr-1 grid size-11 place-items-center rounded-full text-muted transition-colors hover:bg-ink/6 active:bg-ink/10"
         :aria-label="t('favorites.card.details', { name })"
         :title="t('favorites.card.details', { name })"
         @click="emit('edit')"
