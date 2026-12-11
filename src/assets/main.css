@@ -1433,6 +1433,19 @@ dialog[open].ui-menu-dropdown {
     background: rgb(0 0 0 / 0.45);
     color: #fff;
   }
+  /* A picture card's ••• (owner, 2026-12-12): three round dots a tad darker than the edges; hovered or pressed, only the dots darken, never a filled circle. */
+  .ui-more-dot {
+    background: color-mix(in oklab, var(--color-line-strong), var(--color-muted) 30%);
+    transition: background-color 150ms ease;
+  }
+  :active > .ui-more-dot {
+    background: var(--color-muted);
+  }
+  @media (hover: hover) {
+    :hover > .ui-more-dot {
+      background: var(--color-muted);
+    }
+  }
   /* A chosen picture card (owner, 2026-12-12): no fill, no halo, its edge alone in a soft tone of the main color. */
   .ui-chosen-ring {
     outline: 2px solid color-mix(in oklab, var(--color-brand) 45%, var(--color-ground));

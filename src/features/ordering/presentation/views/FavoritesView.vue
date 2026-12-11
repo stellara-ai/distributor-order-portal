@@ -45,10 +45,10 @@ const railItems = computed(() =>
     })),
 )
 
-/** The favorite picked beside: its card scrolled into view and shown chosen; All goes back to the top. */
+/** The favorite picked beside: its card scrolled into view and shown chosen; All goes back to the top with nothing chosen, in the menu or the cards (owner, 2026-12-12), kept as "". */
 const chosen = ref<string>()
 async function choose(id: string | undefined) {
-  chosen.value = id
+  chosen.value = id ?? ''
   query.value = ''
   await nextTick()
   const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'

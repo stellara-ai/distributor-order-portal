@@ -23,7 +23,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 
   <nav :aria-label="t('favorites.heading')" class="sticky top-[calc(var(--top-bar-height,0px)+1rem)]">
     <ul v-list-keys="{ follow: true }" class="ui-card overflow-hidden rounded-lg py-1">
       <li>
-        <button type="button" :class="[row, chosen === undefined ? 'ui-chosen font-semibold' : '']" :aria-pressed="chosen === undefined" @click="emit('choose', undefined)">
+        <button type="button" :class="row" @click="emit('choose', undefined)">
           {{ t('order.filterAll') }}
         </button>
       </li>

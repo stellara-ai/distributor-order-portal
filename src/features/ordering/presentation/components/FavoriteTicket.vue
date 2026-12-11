@@ -36,16 +36,16 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
     <div class="-mt-1 mb-1 flex justify-end">
       <button
         type="button"
-        class="pressable -mr-1 flex size-11 items-center justify-center gap-1 rounded-full transition-colors hover:bg-ink/6 active:bg-ink/10"
+        class="pressable pressable-inside -mr-1 flex size-11 items-center justify-center gap-1 rounded-full"
         :aria-label="t('favorites.card.details', { name })"
         :title="t('favorites.card.details', { name })"
         @click="emit('edit')"
       >
-        <span v-for="dot in 3" :key="dot" class="size-[7px] rounded-full bg-line-strong" aria-hidden="true" />
+        <span v-for="dot in 3" :key="dot" class="ui-more-dot size-[7px] rounded-full" aria-hidden="true" />
       </button>
     </div>
 
-    <button type="button" class="pressable relative block w-full overflow-hidden rounded-[1.25rem] text-left disabled:cursor-default" :aria-label="useLabel" :disabled="cannotUse" @click="emit('review')">
+    <button type="button" class="pressable relative block w-full overflow-hidden rounded-2xl text-left disabled:cursor-default" :aria-label="useLabel" :disabled="cannotUse" @click="emit('review')">
       <div v-if="photos.length > 0" class="grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
         <div v-for="(photo, index) in photos" :key="photo" class="relative bg-well" :class="index === 0 && tall ? 'row-span-2' : ''">
           <img v-if="!failed.has(photo)" :src="photo" alt="" loading="lazy" decoding="async" class="size-full object-cover" @error="failed = new Set(failed).add(photo)" />
