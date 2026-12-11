@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 
+import AppIcon from '@/shared/AppIcon.vue'
 import SearchField from '@/shared/SearchField.vue'
 import FavoritesRail from '../components/FavoritesRail.vue'
 import ListStatus from '../components/ListStatus.vue'
@@ -115,7 +116,11 @@ watch(
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
       <FavoritesArea :query="query" :chosen="chosen" @choose="picked" />
-      <p v-if="none" class="px-4 pt-5 text-muted desk:px-0">{{ t('favorites.none') }}</p>
+      <!-- None yet: in the middle of the list's place, as the empty order panel beside it (owner, 2026-12-12). -->
+      <div v-if="none" class="flex flex-col items-center px-6 py-16 text-center">
+        <span class="grid size-12 place-items-center rounded-full bg-well text-muted" aria-hidden="true"><AppIcon name="bookmark" :size="22" /></span>
+        <p class="mt-3 max-w-sm text-muted">{{ t('favorites.none') }}</p>
+      </div>
     </template>
   </OrderLayout>
 </template>
