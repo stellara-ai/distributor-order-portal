@@ -258,7 +258,11 @@
       "explain": "La oficina lo revisa y pone el precio.",
       "ask": "Pedir a la oficina «{text}»",
       "heading": "Solicitudes a la oficina",
-      "notPriced": "La oficina pone el precio"
+      "notPriced": "La oficina pone el precio",
+      "banner": "¿Busca otro producto?",
+      "bannerAlone": "¿No encuentra lo que busca?",
+      "bannerAloneExplain": "Pídalo a la oficina: lo revisa y pone el precio.",
+      "product": "Solicitar producto"
     },
     "reviewEmpty": "Su pedido está vacío.",
     "note": "Nota",
@@ -395,7 +399,14 @@
     "catalogHeading": "Todo el catálogo",
     "categoriesHeading": "Categorías",
     "reviewOrder": "Revisar pedido",
-    "usualCount": "({count})"
+    "usualCount": "({count})",
+    "miss": {
+      "noExact": "Sin resultados exactos para «{query}»",
+      "none": "Sin resultados para «{query}»",
+      "clear": "Limpiar búsqueda",
+      "similar": "Productos similares",
+      "count": "({n})"
+    }
   },
   "deliveryTime": {
     "label": "Hora",

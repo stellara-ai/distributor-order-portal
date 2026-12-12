@@ -20,6 +20,7 @@ import NotListed from '../components/NotListed.vue'
 import OrderLayout from './OrderLayout.vue'
 import LookSwitch from '../components/LookSwitch.vue'
 import ProductGroups from './ProductGroups.vue'
+import SearchMiss from './SearchMiss.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import FavoritesArea from './FavoritesArea.vue'
 import RequestsSection from './RequestsSection.vue'
@@ -124,6 +125,12 @@ watch(showHint, (on) => {
   if (on) preferences.usualHintSeen = true
 })
 
+/** Back to the whole list, the cursor in search to type again. */
+function clearSearch() {
+  query.value = ''
+  input.value?.focus()
+}
+
 /** Something not in the catalog goes to the office as a note; it is never priced here. */
 function askOffice() {
   if (!order.draftKey.value || trimmed.value === '' || sendState.locked.value || order.changeClosed.value) return
@@ -200,15 +207,10 @@ onMounted(() => {
           {{ t('order.filterAll') }}
         </button>
       </p>
-      <NotListed
-        v-else-if="noMatches || meant.length > 0"
-        :query="trimmed"
-        :none="noMatches"
-        :suggestions="suggestions"
-        :disabled="sendState.locked.value || order.changeClosed.value"
-        @pick="pick"
-        @ask="askOffice"
-      />
+      <!-- On a desk, the list's own rows or cards and a request banner (owner, 2026-12-12); a phone's short lines stay above its keyboard. -->
+      <SearchMiss v-else-if="desk && (noMatches || meant.length > 0)" v-model:editing="editing" :query="trimmed" :none="noMatches" :similar="meant" :pictures="pictures"
+        :locked="sendState.held.value" :held-note="heldNote" :disabled="sendState.locked.value || order.changeClosed.value" @clear="clearSearch" @ask="askOffice" />
+      <NotListed v-else-if="noMatches || meant.length > 0" :query="trimmed" :none="noMatches" :suggestions="suggestions" :disabled="sendState.locked.value || order.changeClosed.value" @pick="pick" @ask="askOffice" />
       <div v-else-if="trimmed !== ''" class="px-4 py-5 desk:px-0">
         <button
           type="button"

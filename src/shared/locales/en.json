@@ -258,7 +258,11 @@
       "explain": "The office checks it and sets the price.",
       "ask": "Ask the office for “{text}”",
       "heading": "Requests to the office",
-      "notPriced": "The office sets the price"
+      "notPriced": "The office sets the price",
+      "banner": "Looking for another product?",
+      "bannerAlone": "Can’t find what you need?",
+      "bannerAloneExplain": "Ask the office for it: they check it and set the price.",
+      "product": "Request product"
     },
     "reviewEmpty": "Your order is empty.",
     "note": "Note",
@@ -395,7 +399,14 @@
     "catalogHeading": "All products",
     "categoriesHeading": "Categories",
     "reviewOrder": "Review order",
-    "usualCount": "({count})"
+    "usualCount": "({count})",
+    "miss": {
+      "noExact": "No exact matches for “{query}”",
+      "none": "No results for “{query}”",
+      "clear": "Clear search",
+      "similar": "Similar products",
+      "count": "({n})"
+    }
   },
   "deliveryTime": {
     "label": "Delivery time",
