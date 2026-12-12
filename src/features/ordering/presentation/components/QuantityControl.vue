@@ -38,7 +38,7 @@ function increase() {
 <template>
   <div
     class="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-1"
-    :class="pill ? ['desk:mx-auto desk:h-10 desk:w-[8.25rem] desk:grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] desk:gap-0 desk:rounded-full desk:transition-colors desk:duration-150 desk:ease-out motion-reduce:transition-none', quantity > 0 ? 'desk:bg-brand-tint' : 'desk:bg-well'] : ''"
+    :class="pill ? [editing ? 'desk:ring-2 desk:ring-brand-text' : '', 'desk:mx-auto desk:h-10 desk:w-[8.25rem] desk:grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] desk:gap-0 desk:rounded-full desk:transition-colors desk:duration-150 desk:ease-out motion-reduce:transition-none', quantity > 0 ? 'desk:bg-brand-tint' : 'desk:bg-well'] : ''"
   >
     <button
       type="button"
@@ -58,7 +58,7 @@ function increase() {
         quantity >= 1_000_000 ? 'text-[17px] tracking-tight' : 'text-xl',
         quantity > 0 ? 'font-strong text-brand-text' : 'font-medium text-faint',
         editing ? 'bg-chosen ring-2 ring-brand-text' : 'active:bg-well',
-        pill ? ['desk:h-10 desk:rounded-full desk:text-[0.9375rem] desk:tracking-normal', quantity > 0 ? 'desk:font-medium' : 'desk:font-normal desk:text-muted'] : '',
+        pill ? ['desk:h-10 desk:rounded-full desk:text-[0.9375rem] desk:tracking-normal desk:ring-0 desk:bg-transparent', quantity > 0 ? 'desk:font-medium' : 'desk:font-normal desk:text-muted'] : '',
       ]"
       :aria-label="t('order.typeQuantity', { product: label, quantity: format.quantity(quantity) })"
       :aria-expanded="editing"

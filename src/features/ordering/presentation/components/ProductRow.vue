@@ -57,6 +57,8 @@ const usualPill =
             @error="photoFailed = true"
           />
         </span>
+        <!-- A desk's list keeps the photo's column when a product has none: nothing shown, nothing fetched, the names in line (owner, 2026-12-12). -->
+        <span v-else-if="showPhoto" class="hidden size-11 shrink-0 desk:block" aria-hidden="true" />
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug desk:text-[0.9375rem] desk:font-medium hc:font-semibold">{{ name }}</p>
           <!-- What the business says about it: one line beside the controls from a tablet up, whole on hover; a phone keeps the list short. -->

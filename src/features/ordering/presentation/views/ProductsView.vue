@@ -158,10 +158,11 @@ onMounted(() => {
     @action="router.push({ name: 'order-review' })"
   >
     <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
-      <div class="flex flex-col gap-3 md:flex-row md:items-center">
+      <!-- On a desk one line while the list has room for the search at a usable width; narrower, the search takes the next line, whole (owner, 2026-12-12). -->
+      <div class="flex flex-col gap-3 md:flex-row md:items-center desk:grid desk:grid-cols-[auto_minmax(0,1fr)_auto]">
         <ViewSwitch v-if="tabs" current="products" :ready="favorites.ready.value.length" class="min-w-0 md:shrink-0" />
-        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" :compact="desk" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
-        <LookSwitch v-if="offered" v-model="look" />
+        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1 desk:col-start-2 desk:@max-[46rem]/olist:col-span-full desk:@max-[46rem]/olist:col-start-1 desk:@max-[46rem]/olist:row-start-2" :compact="desk" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
+        <LookSwitch v-if="offered" v-model="look" class="desk:col-start-3 desk:row-start-1" />
       </div>
       <p v-if="firstOrder" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
       <p v-if="showHint" class="mt-3 text-sm text-muted">{{ t('order.usualHint') }}</p>
