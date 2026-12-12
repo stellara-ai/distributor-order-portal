@@ -1397,6 +1397,41 @@ dialog[open].ui-menu-dropdown {
     background-color: var(--field-fill);
   }
 
+  /*
+   * The one outline (owner, 2026-12-12): the card's surface, a thin grey edge, the text color, a faint
+   * grey under a mouse. Search boxes and the tools beside them (Filters, Export) use it, and any
+   * plain secondary button. `ui-outline-brand` is the same in the main color, for a secondary
+   * action that leads somewhere (Repeat, Save as favorite, Confirm all).
+   */
+  .ui-outline,
+  .ui-outline-brand {
+    border: 1px solid var(--color-line-strong);
+    background-color: var(--color-chosen);
+    color: var(--color-ink);
+    transition:
+      background-color 140ms ease-out,
+      border-color 140ms ease-out,
+      color 140ms ease-out;
+  }
+  .ui-outline-brand {
+    border-color: var(--brand-edge);
+    color: var(--brand-text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-outline:hover:not(:disabled, :focus-within) {
+      background-color: var(--color-well);
+    }
+    .ui-outline-brand:hover:not(:disabled) {
+      background-color: var(--brand-tint);
+    }
+  }
+  .ui-outline:active:not(:disabled, input) {
+    background-color: var(--color-tap);
+  }
+  .ui-outline-brand:active:not(:disabled) {
+    background-color: var(--brand-tint);
+  }
+
   /* The page itself, under every screen: the page color, with the look's gradient or tiled image over it. */
   .ui-page {
     background-color: var(--color-ground);

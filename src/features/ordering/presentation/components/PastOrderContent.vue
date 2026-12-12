@@ -108,14 +108,14 @@ const summary = computed(() => summarizeSentOrder(props.order))
         <RouterLink
           v-if="order.maySign"
           :to="{ name: 'order-sign', params: { reference: order.reference } }"
-          class="raised pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 text-brand-text active:bg-brand-tint hc:font-semibold"
+          class="raised pressable flex min-h-12 w-full items-center justify-center ui-outline-brand rounded-lg px-4 hc:font-semibold"
         >
           {{ t('signing.sign') }}
         </RouterLink>
       </div>
       <AsyncButton
         v-if="cancelAsked(order)"
-        class="raised pressable flex min-h-12 w-full items-center justify-center rounded-lg border border-brand-edge bg-chosen px-4 font-normal text-brand-text active:bg-brand-tint hc:font-semibold disabled:opacity-60"
+        class="raised pressable flex min-h-12 w-full items-center justify-center ui-outline-brand rounded-lg px-4 font-normal hc:font-semibold disabled:opacity-60"
         :busy="withdrawing"
         :label="t('order.cancel.withdraw')"
         :busy-label="t('common.saving')"

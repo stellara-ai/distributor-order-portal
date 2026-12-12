@@ -147,7 +147,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         <AsyncButton
           v-if="changed"
           data-vaul-no-drag
-          class="raised pressable min-h-12 rounded-lg border border-brand-edge bg-chosen px-4 font-semibold text-brand-text active:bg-brand-tint disabled:opacity-60"
+          class="raised pressable min-h-12 ui-outline-brand rounded-lg px-4 font-semibold disabled:opacity-60"
           :busy="saving"
           :disabled="!valid"
           :label="t('favorites.save')"

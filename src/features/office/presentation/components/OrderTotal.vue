@@ -30,7 +30,7 @@ const shown = computed(() => (credited.value > 0 && props.order.payment ? props.
       <template v-if="totalIsPartial(order) && !canceled">{{ t('office.soFar') }}</template>
     </span>
     <!-- A canceled order's total is not money coming in. -->
-    <span class="tabular ml-auto text-2xl leading-tight wider:text-[1.75rem]" :class="canceled ? 'text-muted line-through' : 'font-strong'">{{ format.money(shown) }}</span>
+    <span class="tabular ml-auto text-2xl leading-tight tracking-[-0.015em]" :class="canceled ? 'text-muted line-through' : 'font-strong'">{{ format.money(shown) }}</span>
     <span v-if="credited > 0 && order.payment" class="tabular w-full text-right text-sm text-muted">
       {{ t('office.credit.netOf', { invoiced: format.money(order.payment.totalCents), credited: format.money(credited) }) }}
     </span>

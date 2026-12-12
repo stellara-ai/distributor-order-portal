@@ -45,7 +45,7 @@ function onKey(event: KeyboardEvent) {
   event.stopPropagation()
 }
 
-const icon = 'raised pressable relative flex size-11 shrink-0 items-center justify-center rounded-lg border border-key-edge bg-key active:bg-tap'
+const icon = 'ui-outline relative flex size-10 shrink-0 items-center justify-center rounded-lg pointer-coarse:size-12'
 </script>
 
 <template>
@@ -55,6 +55,7 @@ const icon = 'raised pressable relative flex size-11 shrink-0 items-center justi
         v-model="typed"
         :label="t('find.searchPlaceholder')"
         :placeholder="t('find.searchPlaceholder')"
+        compact
         :listbox="{ id: listId, expanded: open, ...(open ? { active: `${listId}-${active}` } : {}) }"
         @key="onKey"
       />
@@ -63,11 +64,11 @@ const icon = 'raised pressable relative flex size-11 shrink-0 items-center justi
       </div>
     </div>
     <button type="button" :class="icon" aria-haspopup="dialog" :aria-label="filters > 0 ? t('find.filtersOn', { n: filters }) : t('find.filters')" :title="t('find.filters')" @click="emit('filters')">
-      <AppIcon name="filter" :size="20" />
+      <AppIcon name="filter" :size="18" />
       <span v-if="filters > 0" class="tabular absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-brand px-1 text-xs leading-5 font-bold text-on-brand" aria-hidden="true">{{ filters }}</span>
     </button>
     <button type="button" :class="icon" aria-haspopup="dialog" :aria-label="t('find.export')" :title="t('find.export')" @click="emit('export')">
-      <AppIcon name="download" :size="20" />
+      <AppIcon name="download" :size="18" />
     </button>
   </div>
 </template>

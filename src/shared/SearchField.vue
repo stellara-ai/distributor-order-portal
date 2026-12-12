@@ -11,10 +11,12 @@ import AppIcon from './AppIcon.vue'
  * default, so no search ever says it looks for the wrong thing.
  */
 const query = defineModel<string>({ required: true })
-defineProps<{
+const props = defineProps<{
   opens?: boolean
   label: string
   placeholder: string
+  /** 40px tall, for a desk's toolbar beside other 40px tools; touch screens keep the full height. */
+  compact?: boolean
   /** A list of suggestions under the field (`listbox`), and the one the arrow keys are on (`active`). */
   listbox?: { id: string; expanded: boolean; active?: string }
 }>()
@@ -35,7 +37,7 @@ defineExpose({ focus: () => input.value?.focus() })
   <div class="relative">
     <label class="block">
       <span class="sr-only">{{ label }}</span>
-      <AppIcon name="search" :size="20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
+      <AppIcon name="search" :size="compact ? 18 : 20" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
       <input
         ref="input"
         v-model="query"
@@ -55,14 +57,15 @@ defineExpose({ focus: () => input.value?.focus() })
         @keydown="emit('key', $event)"
         @click="opens && emit('open')"
         @keydown.enter="opens && emit('open')"
-        class="h-12 w-full rounded-lg border border-key-edge bg-key pl-10 md:h-13 text-base placeholder:text-muted focus:outline-none focus-visible:ring-3 focus-visible:ring-brand-text [&::-webkit-search-cancel-button]:appearance-none"
-        :class="query ? 'pr-12' : 'pr-3'"
+        class="ui-outline w-full rounded-lg pl-10 placeholder:text-muted focus:outline-none focus-visible:border-brand-edge focus-visible:ring-3 focus-visible:ring-brand-text/25 [&::-webkit-search-cancel-button]:appearance-none"
+        :class="[query ? 'pr-12' : 'pr-3', props.compact ? 'h-10 text-[0.9375rem] pointer-coarse:h-12 pointer-coarse:text-base' : 'h-12 text-base md:h-13']"
       />
     </label>
     <button
       v-if="query && !opens"
       type="button"
-      class="pressable absolute top-1/2 right-0.5 flex size-11 -translate-y-1/2 items-center justify-center rounded-lg text-ink active:bg-well"
+      class="pressable absolute top-1/2 right-0.5 flex -translate-y-1/2 items-center justify-center rounded-lg text-ink active:bg-well"
+      :class="props.compact ? 'size-9 pointer-coarse:size-11' : 'size-11'"
       :aria-label="t('order.searchClear')"
       @click="clear"
     >

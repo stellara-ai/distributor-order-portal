@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+
 import DeliveryRecords from '@/shared/DeliveryRecords.vue'
 import type { HistoryRecord } from '@/shared/orderHistory'
 import OrderTimeline from '@/shared/OrderTimeline.vue'
@@ -13,6 +15,7 @@ import type { LookHandling } from './lookHandling'
  * its own later; the signature comes last, in a frame kept from the start, so nothing pushes the
  * page as it arrives.
  */
+const { t } = useI18n()
 const props = defineProps<{
   order: OfficeOrder
   records?: readonly HistoryRecord[]
@@ -31,7 +34,8 @@ const pulse = 'animate-pulse rounded-lg bg-well motion-reduce:animate-none'
 </script>
 
 <template>
-  <div class="mt-5 space-y-2 border-t border-line pt-3">
+  <div class="mt-6 space-y-2 border-t border-line pt-4">
+    <h3 class="text-base leading-tight font-strong" aria-hidden="true">{{ t('order.timeline.label') }}</h3>
     <div v-if="historyLoading" class="min-h-24" aria-hidden="true">
       <template v-if="waiting">
         <div v-for="row in 2" :key="row" class="flex items-center gap-3 py-2">

@@ -59,7 +59,7 @@ async function save(values: { days: Weekday[]; at: string }) {
       v-if="props.place === 'rail'"
       type="button"
       data-rail-reminder
-      class="raised pressable flex min-h-11 w-full items-center gap-2 rounded-lg border border-brand-edge bg-chosen py-2 pr-3 pl-4 text-left text-sm leading-snug text-brand-text hover:bg-brand-tint active:bg-brand-tint"
+      class="raised pressable flex min-h-11 w-full items-center gap-2 ui-outline-brand rounded-lg py-2 pr-3 pl-4 text-left text-sm leading-snug"
       @click="open"
     >
       <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">

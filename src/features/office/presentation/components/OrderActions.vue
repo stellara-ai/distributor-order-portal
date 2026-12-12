@@ -60,7 +60,7 @@ const unpriced = computed(() => needsALook(props.order))
 const nothing = computed(() => !hasSomethingToInvoice(props.order))
 
 const label = computed(() => (orderHasChanges(props.order) ? t('office.confirmWithChanges') : t('office.confirmShort')))
-const style = computed(() => (props.late ? 'border border-brand-edge bg-chosen text-brand-text active:bg-brand-tint' : 'bg-brand text-on-brand active:bg-brand-press'))
+const style = computed(() => (props.late ? 'ui-outline-brand' : 'bg-brand text-on-brand active:bg-brand-press'))
 const priceStyle = computed(() => (props.late ? 'border border-waiting-edge bg-chosen text-waiting active:bg-waiting-tint' : 'bg-waiting text-ground active:opacity-90'))
 </script>
 
@@ -123,7 +123,7 @@ const priceStyle = computed(() => (props.late ? 'border border-waiting-edge bg-c
       </div>
       <AsyncButton
         v-else
-        class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint"
+        class="raised pressable flex min-h-13 w-full items-center justify-center rounded-lg px-3 text-base font-normal hc:font-semibold whitespace-nowrap disabled:bg-well disabled:text-faint desk:min-h-12 desk:font-medium"
         :class="style"
         :busy="confirming"
         :disabled="disabled || nothing"

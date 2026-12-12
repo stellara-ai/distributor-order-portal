@@ -79,19 +79,20 @@ const icons: Record<Mark, IconName> = {
 </script>
 
 <template>
-  <span class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-    <span v-if="standing" class="text-xs text-muted">
-      <span class="font-semibold">{{ standing }}</span>
+  <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+    <!-- Where it stands is quiet: a small grey dot and its words. What needs the office stands out beside it. -->
+    <span v-if="standing" class="text-[0.8125rem] text-muted">
+      <span class="inline-flex items-center gap-1.5 whitespace-nowrap hc:font-semibold"><span class="size-1.5 shrink-0 rounded-full bg-current opacity-60" aria-hidden="true" />{{ standing }}</span>
       <slot />
     </span>
     <span
       v-for="flag in marks"
       :key="flag"
-      class="relative inline-flex items-center gap-1 rounded-lg py-0.5 text-xs font-semibold whitespace-nowrap"
-      :class="[styleOf(flag), noteIcon && flag === 'note' ? 'px-1' : 'px-2']"
+      class="relative inline-flex items-center gap-1 rounded-md py-0.5 text-xs font-medium whitespace-nowrap hc:font-semibold"
+      :class="[styleOf(flag), noteIcon && flag === 'note' ? 'px-1' : 'px-1.5']"
       :title="noteIcon && flag === 'note' ? label(flag) : undefined"
     >
-      <AppIcon :name="icons[flag]" :size="14" class="shrink-0" />
+      <AppIcon :name="icons[flag]" :size="13" class="shrink-0" />
       <!-- "Cancel" in a row is a request, not a button; a screen reader hears it in full. -->
       <span :class="noteIcon && flag === 'note' ? 'sr-only' : ''" :aria-hidden="flag === 'cancelAsked' ? true : undefined">{{ label(flag) }}</span>
       <span v-if="flag === 'cancelAsked'" class="sr-only">{{ t('office.flags.cancelAskedFull') }}</span>

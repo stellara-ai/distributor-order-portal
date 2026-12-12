@@ -23,7 +23,7 @@ const { t } = useI18n()
     <button
       type="button"
       class="pressable flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 font-semibold text-brand-text active:bg-brand-tint"
-      :class="raised ? 'raised min-h-12 border border-brand-edge bg-chosen' : ''"
+      :class="raised ? 'raised ui-outline-brand min-h-12' : ''"
       @click="emit('save')"
     >
       <AppIcon name="bookmark" :size="18" />

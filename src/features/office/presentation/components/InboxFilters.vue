@@ -47,10 +47,10 @@ const shown = computed(() => rowViews(props.bar.filter((key) => isBuiltInView(ke
 const offBar = computed(() => builtInViews.length + props.saved.length - props.bar.length)
 const lateOnViews = computed(() => (shown.value.includes('needsLook') ? 0 : lateCount()))
 
-const on = 'font-semibold text-on-brand'
+const on = 'font-medium text-on-brand'
 const off = 'font-medium text-muted hover:text-ink active:bg-tap'
 /** A count beside its name: a little smaller, in the tab's own color, white on the chosen one. */
-const count = 'tabular text-[0.8125rem] leading-5 hc:min-w-5 hc:rounded-lg hc:bg-tap hc:px-1.5 hc:text-ink'
+const count = 'tabular text-[0.8125rem] leading-5 font-normal opacity-75 hc:opacity-100 hc:min-w-5 hc:rounded-lg hc:bg-tap hc:px-1.5 hc:text-ink'
 
 const track = useTemplateRef<HTMLElement>('track')
 const pill = ref({ left: 0, width: 0 })
@@ -170,7 +170,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <button
           v-if="isBuiltInView(key)"
           type="button"
-          class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
+          class="pressable relative flex min-h-11 pointer-fine:min-h-8 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
           :class="filter === key && !savedChosen ? on : off"
           :aria-pressed="filter === key && !savedChosen"
           @click="choose(key, $event)"
@@ -184,7 +184,7 @@ onBeforeUnmount(() => observer?.disconnect())
         <button
           v-else
           type="button"
-          class="pressable relative flex min-h-11 max-w-[12rem] shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
+          class="pressable relative flex min-h-11 pointer-fine:min-h-8 max-w-[12rem] shrink-0 items-center justify-center rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
           :class="savedChosen === key ? on : off"
           :aria-pressed="savedChosen === key"
           :title="savedName(key)"
@@ -195,7 +195,7 @@ onBeforeUnmount(() => observer?.disconnect())
       </template>
       <button
         type="button"
-        class="pressable relative flex min-h-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
+        class="pressable relative flex min-h-11 pointer-fine:min-h-8 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-3 py-1 text-[0.9375rem] whitespace-nowrap transition-colors duration-200 motion-reduce:transition-none"
         :class="filter === 'all' && !savedChosen ? on : off"
         :aria-pressed="filter === 'all' && !savedChosen"
         @click="choose('all', $event)"
@@ -206,7 +206,7 @@ onBeforeUnmount(() => observer?.disconnect())
     </div>
     <button
       type="button"
-      class="ui-segmented-cap pressable relative flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-2.5 py-1 text-[0.9375rem] font-medium whitespace-nowrap"
+      class="ui-segmented-cap pressable relative flex min-h-11 min-w-11 pointer-fine:min-h-8 pointer-fine:min-w-8 shrink-0 items-center justify-center gap-x-1.5 rounded-lg px-2.5 py-1 text-[0.9375rem] font-medium whitespace-nowrap"
       :data-covering="covering"
       aria-haspopup="dialog"
       @click="emit('views')"

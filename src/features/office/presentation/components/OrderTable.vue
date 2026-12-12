@@ -82,11 +82,11 @@ function ariaSort(key: SortKey): 'ascending' | 'descending' | 'none' {
 const pinned = 'sticky right-0'
 // A dotted line under a heading says it sorts, as it says elsewhere that a word can be pressed; it takes no room of its own.
 const sortButton =
-  'pressable inline-flex min-h-11 items-center gap-1 rounded-lg text-left leading-tight quiet-label decoration-dotted decoration-edge underline-offset-4 hover:text-ink hover:underline hc:underline active:bg-well'
+  'pressable inline-flex min-h-11 items-center gap-1 rounded-lg text-left leading-tight whitespace-nowrap quiet-label font-medium decoration-dotted decoration-edge underline-offset-4 hover:text-ink hover:underline hc:underline active:bg-well'
 </script>
 
 <template>
-  <table class="w-full border-separate border-spacing-0 text-[0.9375rem]">
+  <table class="w-full border-separate border-spacing-0 text-sm">
     <thead class="sticky top-0 z-10 bg-chosen">
       <tr class="[&>th]:border-b [&>th]:border-line-strong">
         <th
@@ -107,7 +107,7 @@ const sortButton =
             <span>{{ column.label() }}</span>
             <AppIcon v-if="sort.key === column.key" :name="sort.direction === 'asc' ? 'arrow-up' : 'arrow-down'" :size="14" class="text-ink" />
           </button>
-          <span v-else class="quiet-label">{{ column.label() }}</span>
+          <span v-else class="quiet-label font-medium">{{ column.label() }}</span>
         </th>
         <th scope="col" :class="pinned" class="bg-chosen px-2 max-wide:px-1.5"><span class="sr-only">{{ t('office.columns.action') }}</span></th>
       </tr>
@@ -117,13 +117,13 @@ const sortButton =
       <tr
         v-for="order in orders"
         :key="order.reference"
-        class="group cursor-pointer [&>td]:border-b [&>td]:border-line"
+        class="group cursor-pointer transition-colors duration-150 ease-out motion-reduce:transition-none [&>td]:border-b [&>td]:border-line"
         :class="order.reference === selected ? 'ui-chosen-row [&>td]:border-transparent [&>td]:bg-brand-tint hc:row-edge' : 'hover:bg-well'"
         :aria-selected="order.reference === selected"
         @click="emit('select', order.reference)"
       >
         <!-- The width the other columns leave, so long names end in "…" instead of making the row taller. -->
-        <td class="w-full max-w-0 min-w-38 px-2 py-2 max-wide:px-1.5">
+        <td class="w-full max-w-0 min-w-38 px-2 py-1.5 max-wide:px-1.5">
           <button
             type="button"
             class="olist-row-open block min-h-11 w-full text-left focus-visible:outline-none"
@@ -132,44 +132,43 @@ const sortButton =
           >
             <!-- The location may take two lines, so names that differ only at the end stay apart; the client takes one. -->
             <span
-              class="line-clamp-2 leading-snug [overflow-wrap:anywhere]"
-              :class="order.status === 'sent' ? 'font-strong' : 'font-semibold'"
+              class="line-clamp-2 leading-snug font-medium [overflow-wrap:anywhere] hc:font-semibold"
               :title="order.location.name"
             >
               {{ order.location.name }}
             </span>
-            <span class="block truncate text-sm text-muted" :title="order.location.clientName">{{ order.location.clientName }}</span>
+            <span class="mt-0.5 block truncate text-xs text-muted" :title="order.location.clientName">{{ order.location.clientName }}</span>
           </button>
         </td>
-        <td class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">{{ order.reference }}</td>
+        <td class="tabular px-2 py-1.5 max-wide:px-1.5 whitespace-nowrap">{{ order.reference }}</td>
         <!-- An order not invoiced yet, or being corrected, has a dash, so the column reads as empty on purpose. -->
-        <td v-if="showInvoice" class="tabular px-2 py-2 max-wide:px-1.5 whitespace-nowrap">
+        <td v-if="showInvoice" class="tabular px-2 py-1.5 max-wide:px-1.5 whitespace-nowrap">
           <template v-if="order.invoiceNumber">{{ order.invoiceNumber }}<PaymentStatus v-if="order.payment" class="block text-sm" :payment="order.payment" short /></template>
           <span v-else class="text-muted" :aria-label="t('office.noInvoice')">{{ t('office.noInvoiceMark') }}</span>
         </td>
-        <td class="px-2 py-2 max-wide:px-1.5 whitespace-nowrap">
+        <td class="px-2 py-1.5 max-wide:px-1.5 whitespace-nowrap">
           <span class="block" :class="isLate(order, today) ? 'text-problem' : ''">{{ deliveryLabel(order.deliveryDate) }}</span>
-          <span v-if="order.deliveryTime" class="block text-sm text-muted">{{ shortText(order.deliveryTime) }}</span>
+          <span v-if="order.deliveryTime" class="block text-xs text-muted">{{ shortText(order.deliveryTime) }}</span>
         </td>
-        <td class="px-2 py-2 max-wide:px-1.5">
+        <td class="px-2 py-1.5 max-wide:px-1.5">
           <OrderFlags class="min-w-22 wide:min-w-42 widest:min-w-72" :flags="flagsOf(order)" :settled="isSettled(order)" note-icon>
             <span v-if="order.deliveredAt" class="tabular block text-xs text-muted wide:whitespace-nowrap">{{ format.dateTime(order.deliveredAt) }}</span>
           </OrderFlags>
         </td>
         <!-- A total that leaves out an unpriced product or request says it is partial. -->
-        <td class="tabular px-2 py-2 max-wide:px-1.5 text-right font-figure whitespace-nowrap">
+        <td class="tabular px-2 py-1.5 max-wide:px-1.5 text-right font-medium whitespace-nowrap hc:font-semibold">
           <!-- A canceled order's total is not money coming in. -->
           <span class="block" :class="order.status === 'canceled' ? 'font-normal text-muted line-through' : ''">{{ format.money(summarizeSentOrder(order).total) }}</span>
-          <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-sm font-normal text-muted">{{ t('office.partial') }}</span>
+          <span v-if="totalIsPartial(order) && order.status !== 'canceled'" class="block text-xs font-normal text-muted">{{ t('office.partial') }}</span>
         </td>
-        <!-- Invoice and Review are outlined, so they are not read as one more flag; View, which only opens the order, is words alone. -->
+        <!-- Invoice and Review are words in their color with an arrow, no edge, so a column of them stays quiet; the open order's Invoice is the strong one. View, which only opens the order, is grey. -->
         <td
           :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-chosen group-hover:bg-well']"
-          class="px-2 py-2 max-wide:px-1.5 text-right"
+          class="px-2 py-1.5 max-wide:px-1.5 text-right"
         >
           <AsyncButton
             v-if="mayInvoice && isReady(order, today)"
-            class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg border border-brand-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-brand-text active:bg-brand-tint disabled:opacity-60"
+            class="inline-flex min-h-11 items-center justify-end gap-1 rounded-md px-2 max-wide:px-1 text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none text-brand-text hover:bg-brand-tint active:bg-brand-tint hc:font-semibold disabled:opacity-60"
             :busy="confirming === order.reference"
             :disabled="batching || !online"
             :busy-label="t('office.confirming')"
@@ -177,27 +176,27 @@ const sortButton =
             @click.stop="emit('confirm', order.reference)"
           >
             {{ t('office.confirmShort') }}
-            <AppIcon name="chevron-right" :size="16" class="shrink-0 max-wide:hidden" />
+            <AppIcon name="chevron-right" :size="15" class="shrink-0 max-wide:hidden" />
           </AsyncButton>
           <button
             v-else-if="order.status === 'sent' || needsPrice(order)"
             type="button"
-            class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg border border-waiting-edge bg-chosen px-2 text-sm font-normal hc:font-semibold text-waiting active:bg-waiting-tint"
+            class="inline-flex min-h-11 items-center justify-end gap-1 rounded-md px-2 max-wide:px-1 text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none text-waiting hover:bg-waiting-tint active:bg-waiting-tint hc:font-semibold"
             :aria-label="`${t('office.review')}: ${order.location.name}`"
             @click.stop="emit('review', order.reference)"
           >
             {{ t('office.review') }}
-            <AppIcon name="chevron-right" :size="16" class="shrink-0 max-wide:hidden" />
+            <AppIcon name="chevron-right" :size="15" class="shrink-0 max-wide:hidden" />
           </button>
           <button
             v-else
             type="button"
-            class="pressable inline-flex min-h-11 min-w-24 max-wide:min-w-18 max-wide:px-1 items-center justify-center gap-0.5 rounded-lg px-2 text-sm font-normal text-muted hc:font-semibold"
+            class="inline-flex min-h-11 items-center justify-end gap-1 rounded-md px-2 max-wide:px-1 text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none text-muted hover:bg-well hover:text-ink active:bg-tap hc:font-semibold"
             :aria-label="`${t('office.view')}: ${order.location.name}`"
             @click.stop="emit('select', order.reference)"
           >
             {{ t('office.view') }}
-            <AppIcon name="chevron-right" :size="16" class="shrink-0 max-wide:hidden" />
+            <AppIcon name="chevron-right" :size="15" class="shrink-0 max-wide:hidden" />
           </button>
         </td>
       </tr>

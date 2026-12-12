@@ -173,7 +173,7 @@ function detailText(detail: ChangeDetail, action: TimelineEntry['action']): stri
           </span>
           <div class="min-w-0 pt-0.5">
             <p class="flex items-baseline justify-between gap-3">
-              <span class="font-semibold [overflow-wrap:anywhere]">{{ what(entry) }}</span>
+              <span class="font-medium [overflow-wrap:anywhere] hc:font-semibold">{{ what(entry) }}</span>
               <time :datetime="entry.at" class="tabular shrink-0 text-xs whitespace-nowrap text-muted">{{ entry.time }}</time>
             </p>
             <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ byWhom(entry) }}</p>

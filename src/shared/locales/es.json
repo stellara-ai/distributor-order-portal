@@ -454,6 +454,7 @@
     },
     "orderRef": "Pedido {reference}",
     "orderWord": "Pedido",
+    "moreActions": "Más acciones",
     "view": "Ver",
     "partial": "Parcial",
     "lines": {

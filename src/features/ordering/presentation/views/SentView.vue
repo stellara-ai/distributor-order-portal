@@ -74,7 +74,7 @@ function change() {
       <div v-if="order.canStartChange(sent)" class="mt-6">
         <button
           type="button"
-          class="raised pressable flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand-edge bg-chosen px-6 font-normal hc:font-semibold text-brand-text active:bg-brand-tint"
+          class="raised pressable flex min-h-12 w-full items-center justify-center gap-2 ui-outline-brand rounded-lg px-6 font-normal hc:font-semibold"
           @click="change"
         >
           <AppIcon name="edit" :size="20" />

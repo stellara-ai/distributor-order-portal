@@ -302,9 +302,9 @@ const credits = useLineCredits(selected, computed(() => office.may.value.pay))
     <!-- The open order takes about a third of the width, 20 to 30rem, so the table fits from where the desk layout starts. On a wide screen it all grows to 112.5rem (1800 points at standard text), and the table takes the extra. -->
     <div class="ui-card overflow-hidden rounded-lg mx-auto grid h-[calc(100%-2rem)] max-w-[112.5rem] grid-cols-[minmax(0,1fr)_clamp(20rem,34vw,30rem)] wide:grid-cols-[minmax(0,1fr)_clamp(22rem,36vw,30rem)] my-4">
       <section class="flex min-h-0 flex-col px-5 pt-5 max-wide:px-2.5 wider:px-6" :aria-label="t('office.title')">
-        <!-- One line, so the rows keep the height. Where it has no room, the title stays in the bar and the search goes. -->
-        <div class="flex items-center gap-x-6 gap-y-2 pb-3 max-wide:flex-wrap">
-          <h1 class="text-[1.75rem] leading-tight font-strong tracking-[-0.025em] max-wide:hidden">{{ t('office.title') }}</h1>
+        <!-- The title on its own line, then the views and the find tools on one. Where it has no room, the title stays in the bar. -->
+        <h1 class="pb-3 text-2xl leading-tight font-strong tracking-[-0.02em] max-wide:hidden">{{ t('office.title') }}</h1>
+        <div class="flex items-center gap-x-4 gap-y-2 pb-3 max-wide:flex-wrap">
           <InboxFilters class="min-w-0" :model-value="filter" :orders="office.all.value" :today="office.today.value" :bar="savedViews.bar.value" :saved="savedViews.views.value" :saved-chosen="savedViews.chosen.value?.id" @update:model-value="pick" @open-saved="savedViews.open" @leave-saved="finder.leave" @views="viewsMenu?.open()" />
           <div class="ml-auto flex min-w-64 flex-1 items-center justify-end gap-2">
             <DeskFindBar class="max-w-[40rem] min-w-0 flex-1" :suggest="finder.suggest" :filters="finder.filterCount.value" @pick="finder.pick" @filters="filterSheet?.open(finder.search.value)" @export="openExport" />
@@ -359,7 +359,7 @@ const credits = useLineCredits(selected, computed(() => office.may.value.pay))
             <BatchSummary id="confirm-all" :orders="ready" />
             <AsyncButton
               aria-describedby="confirm-all"
-              class="raised pressable min-h-11 rounded-lg border border-brand-edge bg-chosen px-4 text-sm font-normal hc:font-semibold text-brand-text hover:bg-brand-tint active:bg-brand-tint disabled:opacity-60"
+              class="raised pressable min-h-11 ui-outline-brand rounded-lg px-4 text-sm font-normal hc:font-semibold disabled:opacity-60"
               :busy="office.confirmingMany.value"
               :disabled="!office.online.value"
               :label="t('office.confirmAll', ready.length)"

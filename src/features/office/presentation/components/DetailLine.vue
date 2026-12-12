@@ -48,20 +48,20 @@ const format = useFormat()
     <s v-if="row.change" class="block text-sm text-muted">{{ format.quantity(row.change.originalQuantity) }}</s>
   </span>
   <span class="flex min-w-0 items-start gap-3">
-    <ProductThumb v-if="photo !== undefined" :src="photo || undefined" class="mt-0.5" />
+    <ProductThumb v-if="photo !== undefined" :src="photo || undefined" size="lg" />
     <span class="min-w-0 flex-1">
-    <span class="block font-figure [overflow-wrap:anywhere]" :class="row.quantity === 0 ? 'text-muted line-through' : ''">
+    <span class="block font-medium [overflow-wrap:anywhere] desk:text-[0.9375rem] hc:font-semibold" :class="row.quantity === 0 ? 'text-muted line-through' : ''">
       {{ row.name }}
     </span>
-    <span class="flex flex-wrap items-baseline justify-between gap-x-3">
-      <span class="text-sm text-muted">
+    <span class="mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3">
+      <span class="text-sm text-muted desk:text-[0.8125rem]">
         <!-- The dot stays with the price when it goes to a second line. -->
         {{ row.unit ?? t('office.notInCatalog') }}
         <span v-if="row.unitPrice !== null" class="whitespace-nowrap">{{ t('order.summary.separator').trim() }} {{ format.money(row.unitPrice) }}</span>
       </span>
       <span
         v-if="row.quantity > 0"
-        class="tabular ml-auto font-figure"
+        class="tabular ml-auto font-medium hc:font-semibold"
         :class="row.unitPrice === null ? 'text-waiting' : ''"
       >
         {{ row.unitPrice === null ? t('order.noPrice') : format.money(lineAmount(row.unitPrice, row.quantity)) }}

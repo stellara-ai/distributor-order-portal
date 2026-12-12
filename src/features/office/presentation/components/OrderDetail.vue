@@ -134,21 +134,21 @@ function rowKey(row: EditorLine): string {
       class="ui-detail-header desk:sticky desk:-top-5 desk:z-10 desk:-mx-6 desk:-mt-5 desk:border-b desk:border-line desk:px-6 desk:pt-5 desk:pb-3 wider:-top-6 wider:-mx-8 wider:-mt-6 wider:px-8 wider:pt-6 wider:pb-4"
     >
       <div>
-        <!-- The number first, above where it goes: the one thing to say on the phone. Never in the top bar, beside its icons. -->
-        <p class="tabular mb-0.5 leading-tight"><span class="text-sm text-faint">{{ t('office.orderWord') }}</span> <span class="font-strong text-ink">{{ order.reference }}</span></p>
+        <!-- Where it goes, then its number and client on one line, who sent it, and how it stands. -->
         <div class="flex items-start gap-3">
-          <h2 :id="`order-${order.reference}`" class="min-w-0 flex-1 text-2xl leading-tight font-strong [overflow-wrap:anywhere] wider:text-[1.75rem]">
+          <h2 :id="`order-${order.reference}`" class="min-w-0 flex-1 text-[1.375rem] leading-tight font-strong tracking-[-0.015em] [overflow-wrap:anywhere]">
             {{ order.location.name }}
           </h2>
-          <p v-if="place" class="tabular mt-1.5 shrink-0 text-sm font-semibold whitespace-nowrap text-muted">
+          <p v-if="place" class="tabular mt-1 shrink-0 text-sm whitespace-nowrap text-muted">
             <span class="sr-only">{{ t('office.queueSpoken', place) }}</span>
             <span aria-hidden="true">{{ t('office.queueCount', place) }}</span>
           </p>
+          <OrderEndActions v-if="!toolsInBar" class="-mt-1 -mr-2" :action="endAction" @void="emit('correct')" @cancel="emit('cancel')" />
         </div>
-        <p class="mb-0.5 text-muted wider:mt-0.5 wider:mb-1.5 [overflow-wrap:anywhere]">
-          {{ order.location.clientName }}
+        <p class="mt-0.5 text-sm text-muted [overflow-wrap:anywhere]">
+          <span class="tabular">{{ t('office.orderWord') }} {{ order.reference }}</span>{{ t('order.summary.separator') }}{{ order.location.clientName }}
         </p>
-        <SenderContact ref="contact" :order="order" />
+        <SenderContact ref="contact" class="mt-1" :order="order" />
         <OrderFlags class="mt-2" :flags="flags" :settled="isSettled(order)" />
       </div>
     </header>
@@ -172,7 +172,8 @@ function rowKey(row: EditorLine): string {
         <span>{{ t('office.lines.amount') }}</span>
       </span>
     </div>
-    <ul class="ui-line-list mt-2 max-sm:mt-1">
+    <!-- On a desk the lines sit in the panel itself, a thin line between them; a phone keeps them in their box. -->
+    <ul class="ui-line-list mt-2 max-sm:mt-1 desk:overflow-visible desk:rounded-none desk:border-x-0 desk:border-b-0 desk:bg-transparent">
       <!--
         The name gets the full width; unit, price and amount share the line below it.
         A changed quantity shows what the chef ordered under it, crossed out; a removed
@@ -187,16 +188,15 @@ function rowKey(row: EditorLine): string {
     <button
       v-if="editable"
       type="button"
-      class="raised pressable mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-key-edge bg-key px-3 font-normal hc:font-semibold active:bg-tap"
+      class="raised pressable ui-outline mt-3 flex min-h-11 w-full items-center justify-center gap-1.5 rounded-lg px-3 font-normal text-brand-text hc:font-semibold desk:min-h-10 desk:font-medium desk:shadow-none desk:text-[0.9375rem]"
       @click="editor?.choose()"
     >
-      <AppIcon name="plus" :size="20" />
+      <AppIcon name="plus" :size="18" />
       <span>{{ t('office.picker.add') }}</span>
     </button>
 
     <!-- Where its invoice stands with money, read by the screen around it. -->
     <slot name="payment" />
-    <OrderEndActions v-if="!toolsInBar" :action="endAction" @void="emit('correct')" @cancel="emit('cancel')" />
 
     <OrderFoot :order="order" :records="records" :history-loading="historyLoading" :signature="signature" :look="look" @handled="emit('handled')" />
 
