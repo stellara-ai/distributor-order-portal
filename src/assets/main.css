@@ -1500,6 +1500,16 @@ dialog[open].ui-menu-dropdown {
       transform: scale(1.04);
     }
   }
+  /* A product card's photo on a desk (owner, 2026-12-12): quieter than a favorite's, and only under the mouse on the photo
+     itself, so reaching for the quantity never moves it; clipped by its frame, the card still. */
+  .ui-zoom-soft > img {
+    transition: transform 200ms ease-out;
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .ui-zoom-soft:hover > img {
+      transform: scale(1.025);
+    }
+  }
   /* A favorite card's picture catches the light once under a mouse (owner, 2026-12-12): a slanted band of white sweeps
      across it, fainter than the sample it came from, beside the photo's small zoom. Favorite cards only (a few, the special
      ones), never the Products grid; never on touch, never under reduced motion. */

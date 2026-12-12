@@ -24,7 +24,7 @@ const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: [] 
 
 const { t } = useI18n()
 const { name, unit, description, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
-/** On a desk (owner, 2026-12-12): a quiet card, the photo inset at 3:2 and never growing under the mouse, the usual said in words. */
+/** On a desk (owner, 2026-12-12): a quiet card, the photo inset at 3:2, growing a touch only under the mouse on the photo itself, the usual said in words. */
 const desk = useDesk()
 </script>
 
@@ -33,7 +33,7 @@ const desk = useDesk()
     class="ui-card relative flex min-w-0 flex-col overflow-hidden rounded-lg desk:rounded-[0.9375rem] desk:border desk:border-line desk:p-2.5 desk:shadow-[0_2px_6px_rgb(0_0_0/0.03)] desk:transition-[border-color,box-shadow] desk:duration-150 desk:ease-out desk:hover:border-line-strong desk:hover:shadow-[0_3px_10px_rgb(0_0_0/0.05)] motion-reduce:transition-none"
     :class="[editing && !desk ? 'ui-chosen-card' : '', desk ? '' : 'ui-zoom-host']"
   >
-    <div class="aspect-[4/3] shrink-0 overflow-hidden bg-well desk:aspect-[3/2] desk:rounded-[0.6875rem]">
+    <div class="aspect-[4/3] shrink-0 overflow-hidden bg-well desk:aspect-[3/2] desk:rounded-[0.6875rem]" :class="desk ? 'ui-zoom-soft' : ''">
       <img
         v-if="product.photo && !photoFailed"
         :src="product.photo"
