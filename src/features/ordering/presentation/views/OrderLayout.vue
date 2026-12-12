@@ -149,11 +149,16 @@ const sendNotice = computed(() => ({
       <span>{{ t('order.notSaved') }}</span>
     </p>
     <div
-      class="mx-auto w-full max-w-[112.5rem] flex-1 pt-4 pb-(--shadow-room) max-sm:pt-0 desk:px-8"
+      class="group/frame mx-auto w-full max-w-[112.5rem] flex-1 pt-4 pb-(--shadow-room) max-sm:pt-0 desk:px-8"
       :class="frameColumns(!!((actionLabel && order.may.value.place) || $slots.aside), !!$slots.rail)"
     >
-      <!-- On a wide screen, a list's categories down the side, in place of its chips. -->
-      <div v-if="$slots.rail" class="hidden wide:block"><slot name="rail" /></div>
+      <!-- On a wide screen, a list's categories down the side, in place of its chips; the reminder to order a menu of its own above them (owner, 2026-12-12). -->
+      <div v-if="$slots.rail" class="hidden wide:block">
+        <div class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex flex-col gap-3">
+          <ReminderButton place="rail" />
+          <slot name="rail" />
+        </div>
+      </div>
       <main class="@container/olist min-w-0">
         <slot />
       </main>
@@ -188,7 +193,7 @@ const sendNotice = computed(() => ({
               <SendNotice v-bind="sendNotice" class="rounded-t-lg" @check="send.check" @dismiss="send.dismissNotSent" />
               <RemovedNotice v-if="inHand.removed" :text="inHand.removed" @undo="remover.undo" />
             </template>
-            <template #extra><ReminderButton /></template>
+            <template #extra><ReminderButton wide-hidden /></template>
           </OrderSummaryPanel>
         </div>
       </aside>

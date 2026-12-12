@@ -2421,6 +2421,7 @@
     "stopToday": "Cancelar este envío",
     "reminderBarOn": "Recordatorio: {when}",
     "reminderBarOff": "Recordatorio para pedir: apagado",
+    "setReminders": "Poner recordatorios",
     "remindMe": "Recordarme pedir",
     "noMatch": "Ningún favorito tiene «{query}».",
     "search": "Buscar en favoritos",

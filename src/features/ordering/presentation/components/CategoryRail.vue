@@ -15,7 +15,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center px-4 py-2 text-l
 </script>
 
 <template>
-  <nav :aria-label="t('order.filterLabel')" class="sticky top-[calc(var(--top-bar-height,0px)+1rem)]">
+  <nav :aria-label="t('order.filterLabel')">
     <ul class="ui-card divide-y divide-line overflow-hidden rounded-lg py-1">
       <li>
         <button type="button" :class="[row, chosen === undefined ? 'ui-chosen font-semibold' : '']" :aria-pressed="chosen === undefined" @click="emit('choose', undefined)">

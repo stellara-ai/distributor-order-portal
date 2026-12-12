@@ -20,7 +20,7 @@ const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 
 </script>
 
 <template>
-  <nav :aria-label="t('favorites.heading')" class="sticky top-[calc(var(--top-bar-height,0px)+1rem)]">
+  <nav :aria-label="t('favorites.heading')">
     <ul v-list-keys="{ follow: true }" class="ui-card divide-y divide-line overflow-hidden rounded-lg py-1">
       <li>
         <button type="button" :class="row" @click="emit('choose', undefined)">
