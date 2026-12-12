@@ -201,7 +201,9 @@
       "unit": "Unit",
       "price": "Price",
       "usual": "Usual",
-      "quantity": "Qty"
+      "quantity": "Qty",
+      "usualQty": "Usual qty",
+      "usualTip": "The quantity you order most often, over your last 10 order days"
     },
     "noPrice": "No price",
     "useUsual": "{product}: use the usual quantity, {quantity}",
@@ -390,7 +392,10 @@
     "noCategoryMatch": "Nothing in {category} matches “{query}”.",
     "productsTab": "Products",
     "usualHeading": "Your usual",
-    "catalogHeading": "All products"
+    "catalogHeading": "All products",
+    "categoriesHeading": "Categories",
+    "reviewOrder": "Review order",
+    "usualCount": "({count})"
   },
   "deliveryTime": {
     "label": "Delivery time",

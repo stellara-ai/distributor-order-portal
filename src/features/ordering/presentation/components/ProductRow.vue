@@ -40,12 +40,12 @@ const usualPill =
 
 <template>
   <li
-    class="ui-product-row border-b border-line px-4 py-2 max-sm:px-2.5 max-sm:py-1 last:border-b-0 sm:py-3 desk:px-4"
+    class="ui-product-row border-b border-line px-4 py-2 max-sm:px-2.5 max-sm:py-1 last:border-b-0 sm:py-3 desk:px-3 desk:py-2.5 desk:transition-colors desk:duration-150 desk:ease-out desk:hover:bg-well/60"
     :class="editing ? 'bg-brand-tint' : ''"
   >
     <div :class="rowGrid" class="min-h-11">
-      <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center">
-        <span v-if="showPhoto && product.photo && !photoFailed" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg">
+      <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center desk:py-0">
+        <span v-if="showPhoto && product.photo && !photoFailed" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg desk:mt-0 desk:size-11">
           <img
             :src="product.photo"
             alt=""
@@ -58,7 +58,7 @@ const usualPill =
           />
         </span>
         <div class="min-w-0 flex-1">
-          <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug">{{ name }}</p>
+          <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug desk:text-[0.9375rem] desk:font-medium hc:font-semibold">{{ name }}</p>
           <!-- What the business says about it: one line beside the controls from a tablet up, whole on hover; a phone keeps the list short. -->
           <p v-if="description" class="mt-0.5 line-clamp-1 text-sm leading-snug text-muted max-sm:hidden" :title="description">{{ description }}</p>
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
@@ -78,9 +78,9 @@ const usualPill =
           <span class="tabular text-[0.9375rem] whitespace-nowrap" :class="priced ? 'font-figure text-ink' : ''">{{ price }}</span>
         </p>
       </div>
-      <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ unit }}</p>
+      <p class="olist-unit-column text-sm leading-snug text-muted [overflow-wrap:anywhere] desk:text-[0.8125rem]">{{ unit }}</p>
       <p
-        class="olist-price-column tabular hidden text-right text-[0.9375rem] leading-snug sm:block"
+        class="olist-price-column tabular hidden text-right text-[0.9375rem] leading-snug sm:block desk:text-sm desk:font-medium"
         :class="priced ? 'font-figure text-ink' : 'text-muted'"
       >
         {{ price }}
@@ -95,7 +95,7 @@ const usualPill =
           @click="useUsual"
         >
           <!-- On a phone there is no column heading, so the pill says what it is. -->
-          <span :class="usualPill" class="h-11 w-full text-[0.9375rem] whitespace-nowrap sm:rounded-lg sm:px-0">
+          <span :class="usualPill" class="h-11 w-full text-[0.9375rem] whitespace-nowrap sm:rounded-lg sm:px-0 desk:text-sm">
             <!-- A small repeat mark beside the number, no word: the tab says Usual, and its first visit explains the number once. Its name is read aloud. -->
             <!-- A link while a tap would use it: the mark and the number dark, with one line under both (not the business's color, which means "in this order"); plain once used. -->
             <span class="inline-flex items-center gap-1 border-b-2 border-transparent pb-0.5 group-enabled:border-current group-enabled:font-semibold group-enabled:text-ink sm:hidden">
@@ -108,6 +108,7 @@ const usualPill =
       </div>
       <QuantityControl
         class="olist-quantity"
+        pill
         :quantity="quantity"
         :label="name"
         :editing="editing"

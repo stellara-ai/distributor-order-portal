@@ -201,7 +201,9 @@
       "unit": "Unidad",
       "price": "Precio",
       "usual": "Frecuente",
-      "quantity": "Cant."
+      "quantity": "Cant.",
+      "usualQty": "Habitual",
+      "usualTip": "La cantidad que pide más a menudo, en sus últimos 10 días de pedido"
     },
     "noPrice": "Sin precio",
     "useUsual": "{product}: usar la cantidad frecuente, {quantity}",
@@ -390,7 +392,10 @@
     "noCategoryMatch": "Nada en {category} coincide con «{query}».",
     "productsTab": "Productos",
     "usualHeading": "Frecuentes",
-    "catalogHeading": "Todo el catálogo"
+    "catalogHeading": "Todo el catálogo",
+    "categoriesHeading": "Categorías",
+    "reviewOrder": "Revisar pedido",
+    "usualCount": "({count})"
   },
   "deliveryTime": {
     "label": "Hora",

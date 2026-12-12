@@ -4,6 +4,8 @@ type View = 'products' | 'favorites'
 // Each tab is its own screen, so a tap rebuilds the switch. The one that was tapped
 // leaves its place here, and the one that replaces it slides from there.
 let leftFrom: View | undefined
+// On a desk: the chosen at 500, the other at 400, the switch 44 points high (owner, 2026-12-12).
+const deskSegment = 'desk:min-h-9 desk:text-sm'
 </script>
 
 <script setup lang="ts">
@@ -44,7 +46,7 @@ function leave(event: MouseEvent) {
     <PillTrack ref="track" :second="at === 'favorites'">
       <RouterLink
         :to="{ name: 'order-usual' }"
-        :class="[pillSegment, at === 'products' ? pillActive : pillIdle]"
+        :class="[pillSegment, at === 'products' ? [pillActive, 'desk:font-medium'] : [pillIdle, 'desk:font-normal'], deskSegment]"
         :aria-current="current === 'products' ? 'page' : undefined"
         replace
         @click="leave"
@@ -53,7 +55,7 @@ function leave(event: MouseEvent) {
       </RouterLink>
       <RouterLink
         :to="{ name: 'order-favorites' }"
-        :class="[pillSegment, at === 'favorites' ? pillActive : pillIdle]"
+        :class="[pillSegment, at === 'favorites' ? [pillActive, 'desk:font-medium'] : [pillIdle, 'desk:font-normal'], deskSegment]"
         :aria-current="current === 'favorites' ? 'page' : undefined"
         replace
         @click="leave"

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { lineAmount, type Thousandths } from '@core/money'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
@@ -25,7 +25,7 @@ import type { OrderInHand } from '../../model'
  * the pad opens under the line. A line stays at its last number while the typing reads 0, so it
  * never vanishes under the keys.
  */
-defineProps<{
+const props = defineProps<{
   order: OrderInHand
   location?: string
   actionLabel: string
@@ -44,6 +44,8 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
+/** The panel is a desk's, with room to say Review order (owner, 2026-12-12); the phone's bar keeps Review. */
+const label = computed(() => (props.actionLabel === t('order.review') ? t('order.reviewOrder') : props.actionLabel))
 const format = useFormat()
 
 /** The line being typed, and the number typed so far, in whole units. */
@@ -68,7 +70,7 @@ function keep() {
   if (line?.value === 0) emit('remove', line.id)
 }
 
-const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 text-right font-bold text-brand-text pr-2'
+const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 text-right font-medium hc:font-bold text-brand-text pr-2'
 </script>
 
 <template>
@@ -165,11 +167,11 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
         class="raised pressable mt-4 flex min-h-12 w-full flex-col items-center justify-center rounded-lg py-1.5 bg-brand px-6 text-[0.9375rem] font-medium hc:font-semibold text-on-brand active:bg-brand-press disabled:bg-well disabled:text-faint"
         :busy="busy"
         :disabled="disabled || !order.ready"
-        :busy-label="actionLabel"
+        :busy-label="label"
         @click="emit('action')"
       >
         <span class="flex max-w-full flex-col items-center">
-          <span>{{ actionLabel }}</span>
+          <span>{{ label }}</span>
           <span v-if="detail" class="block max-w-full text-sm leading-tight font-semibold text-balance [overflow-wrap:anywhere]">{{ detail }}</span>
         </span>
       </AsyncButton>

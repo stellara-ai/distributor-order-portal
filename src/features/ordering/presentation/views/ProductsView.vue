@@ -9,6 +9,7 @@ import { useFormat } from '@/shared/format'
 import { displayCase } from '@/shared/productName'
 import { closeMatches, matchesSearch, matchesWordStart } from '@/shared/productSearch'
 import SearchField from '@/shared/SearchField.vue'
+import { useDesk } from '@/shared/useDesk'
 import CategoryChips from '../components/CategoryChips.vue'
 import CategoryRail from '../components/CategoryRail.vue'
 import ColumnHeader from '../components/ColumnHeader.vue'
@@ -64,6 +65,9 @@ const shown = computed(() => (category.value ? groups.value.filter((group) => gr
  * Not searching and no category chosen: the location's usual products first, then the rest of the
  * catalog (owner, 2026-12-11). Searching, or in a category, it is one list of every product.
  */
+const desk = useDesk()
+/** How many products Your usual shows, for its heading on a desk. */
+const usualCount = computed(() => usualGroups.value.reduce((sum, group) => sum + group.products.length, 0))
 const split = computed(() => trimmed.value === '' && !category.value && hasUsual.value)
 const usualGroups = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => order.usualQuantities.value.has(product.id)) })).filter((group) => group.products.length > 0))
 const otherGroups = computed(() => groups.value.map((group) => ({ ...group, products: group.products.filter((product) => !order.usualQuantities.value.has(product.id)) })).filter((group) => group.products.length > 0))
@@ -156,7 +160,7 @@ onMounted(() => {
     <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
         <ViewSwitch v-if="tabs" current="products" :ready="favorites.ready.value.length" class="min-w-0 md:shrink-0" />
-        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
+        <SearchField ref="input" v-model="query" class="min-w-0 md:flex-1" :compact="desk" :label="t('order.searchLabel')" :placeholder="t('order.searchAll')" />
         <LookSwitch v-if="offered" v-model="look" />
       </div>
       <p v-if="firstOrder" class="mt-3 text-sm text-muted">{{ t('order.firstOrderHint') }}</p>
@@ -179,9 +183,13 @@ onMounted(() => {
     <template v-else>
       <RequestsSection v-if="trimmed === ''" v-model:editing="editing" :held-note="heldNote" />
       <template v-if="split">
-        <h2 class="px-4 pt-5 text-[1.0625rem] font-semibold desk:px-0">{{ t('order.usualHeading') }}</h2>
+        <h2 class="px-4 pt-5 text-[1.0625rem] font-semibold desk:flex desk:items-center desk:gap-2 desk:px-0 desk:text-base">
+          <AppIcon name="history" :size="18" class="hidden text-muted desk:block" />
+          {{ t('order.usualHeading') }}
+          <span class="tabular hidden font-normal text-muted desk:inline">{{ t('order.usualCount', { count: usualCount }) }}</span>
+        </h2>
         <ProductGroups v-model:editing="editing" :groups="usualGroups" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" />
-        <h2 v-if="otherGroups.length > 0" class="px-4 pt-8 text-[1.0625rem] font-semibold desk:px-0">{{ t('order.catalogHeading') }}</h2>
+        <h2 v-if="otherGroups.length > 0" class="px-4 pt-8 text-[1.0625rem] font-semibold desk:px-0 desk:text-base">{{ t('order.catalogHeading') }}</h2>
         <ProductGroups v-model:editing="editing" :groups="otherGroups" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" anchored />
       </template>
       <ProductGroups v-else v-model:editing="editing" :groups="shown" :pictures="pictures" :locked="sendState.held.value" :held-note="heldNote" anchored />

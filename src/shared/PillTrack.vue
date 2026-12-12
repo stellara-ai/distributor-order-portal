@@ -5,7 +5,7 @@ import { computed, useTemplateRef } from 'vue'
  * A switch of equal parts (two unless told more) with one pill, solid in the main color, that slides
  * to the chosen one. The parts are the caller's own, links or buttons, in the classes of `pillTrack.ts`.
  */
-const { slides = true, count = 2, at, second = false } = defineProps<{
+const { slides = true, count = 2, at, second = false, quiet = false } = defineProps<{
   /** Names the parts as a group; left out where what is round it already does. */
   label?: string
   /** Two parts: the second is the chosen one. */
@@ -16,6 +16,11 @@ const { slides = true, count = 2, at, second = false } = defineProps<{
   at?: number
   /** Off, the pill moves at once: for a key rather than a tap. */
   slides?: boolean
+  /**
+   * On a desk, a choice under the screen's main one (list or pictures): a grey track and a white pill with an
+   * edge, the chosen part in the main color (owner, 2026-12-12). A phone and a tablet keep the solid pill.
+   */
+  quiet?: boolean
 }>()
 
 const pill = useTemplateRef<HTMLElement>('pill')
@@ -32,12 +37,12 @@ const pillStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="ui-segmented relative grid gap-1 p-1" :style="{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }" :role="label ? 'group' : undefined" :aria-label="label">
+  <div class="ui-segmented relative grid gap-1 p-1" :class="quiet ? 'desk:rounded-[0.625rem] desk:bg-well desk:p-[3px]' : ''" :style="{ gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))` }" :role="label ? 'group' : undefined" :aria-label="label">
     <span
       ref="pill"
       aria-hidden="true"
       class="absolute inset-y-1 left-1 rounded-lg bg-brand"
-      :class="[slides ? '[transition:translate_320ms_ease-out,opacity_200ms_ease-out]' : '', none ? 'opacity-0' : '']"
+      :class="[quiet ? 'desk:inset-y-[3px] desk:left-[3px] desk:rounded-[0.4375rem] desk:bg-ground desk:shadow-[0_0_0_1px_var(--color-line-strong)]' : '', slides ? '[transition:translate_320ms_ease-out,opacity_200ms_ease-out]' : '', none ? 'opacity-0' : '']"
       :style="pillStyle"
     />
     <slot />

@@ -57,7 +57,7 @@ const sectionId = (id: string) => (props.anchored ? `category-${id}` : undefined
       v-for="group in groups"
       :id="sectionId(group.category.id)"
       :key="group.category.id"
-      class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))] sm:mx-0"
+      class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))] sm:mx-0 desk:mt-3 desk:overflow-visible desk:rounded-none desk:border-0 desk:bg-transparent desk:shadow-none"
     >
       <CategoryBand :name="group.category.name[locale as AppLocale]" />
       <ul>

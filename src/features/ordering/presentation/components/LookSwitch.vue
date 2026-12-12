@@ -15,18 +15,18 @@ const look = defineModel<ProductLook>({ required: true })
 const { t } = useI18n()
 const looks = computed(() => [
   { id: 'list' as const, icon: 'list' as const, word: t('order.look.list') },
-  { id: 'pictures' as const, icon: 'image' as const, word: t('order.look.pictures') },
+  { id: 'pictures' as const, icon: 'grid' as const, word: t('order.look.pictures') },
 ])
 </script>
 
 <template>
-  <PillTrack :label="t('order.look.label')" :second="look === 'pictures'" class="shrink-0">
+  <PillTrack :label="t('order.look.label')" :second="look === 'pictures'" quiet class="shrink-0">
     <button
       v-for="each in looks"
       :key="each.id"
       type="button"
-      :class="[pillSegment, look === each.id ? pillActive : pillIdle]"
-      class="min-w-11 gap-1.5"
+      :class="[pillSegment, look === each.id ? [pillActive, 'desk:text-brand-text'] : [pillIdle, 'desk:text-muted desk:hover:text-ink']]"
+      class="min-w-11 gap-1.5 desk:min-h-[2.125rem] desk:min-w-10 desk:[&>svg]:size-[1.125rem]"
       :aria-pressed="look === each.id"
       :title="each.word"
       @click="look = each.id"

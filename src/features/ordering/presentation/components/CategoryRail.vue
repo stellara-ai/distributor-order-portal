@@ -11,21 +11,23 @@ defineProps<{
 }>()
 const emit = defineEmits<{ choose: [id: string | undefined] }>()
 const { t } = useI18n()
-const row = 'ui-row pressable flex min-h-11 w-full items-center px-4 py-2 text-left text-sm leading-snug break-words active:bg-tap'
+const row = 'ui-row pressable flex min-h-10 w-full items-center rounded-md px-3 py-2 text-left text-sm leading-snug break-words transition-colors duration-150 ease-out hover:bg-well active:bg-tap motion-reduce:transition-none'
 </script>
 
 <template>
-  <nav :aria-label="t('order.filterLabel')">
-    <ul class="ui-card divide-y divide-line overflow-hidden rounded-lg py-1">
+  <!-- As Saved orders' side (owner, 2026-12-12): a heading, then the categories; only they scroll. -->
+  <nav class="flex min-h-0 flex-col" :aria-label="t('order.filterLabel')">
+    <h2 class="mb-3 shrink-0 px-3 text-[1.375rem] leading-tight font-strong tracking-[-0.015em]">{{ t('order.categoriesHeading') }}</h2>
+    <ul class="-mx-1 min-h-0 space-y-0.5 overflow-y-auto overscroll-contain px-1">
       <li>
-        <button type="button" :class="[row, chosen === undefined ? 'ui-chosen font-semibold' : '']" :aria-pressed="chosen === undefined" @click="emit('choose', undefined)">
+        <button type="button" :class="[row, chosen === undefined ? 'ui-chosen font-medium hc:font-semibold' : '']" :aria-pressed="chosen === undefined" @click="emit('choose', undefined)">
           {{ t('order.filterAll') }}
         </button>
       </li>
       <li v-for="category in categories" :key="category.id">
         <button
           type="button"
-          :class="[row, chosen === category.id ? 'ui-chosen font-semibold' : '']"
+          :class="[row, chosen === category.id ? 'ui-chosen font-medium hc:font-semibold' : '']"
           :aria-pressed="chosen === category.id"
           @click="emit('choose', chosen === category.id ? undefined : category.id)"
         >
