@@ -53,20 +53,21 @@ async function save(values: { days: Weekday[]; at: string }) {
 
 <template>
   <template v-if="shown">
-    <!-- An outline button, as a sheet's safe choice is (owner, 2026-12-12). -->
+    <!-- The app's outline button, in the main color (owner, 2026-12-12); its clock at the right end, as the marks of the
+         favorites below it are. -->
     <button
       v-if="props.place === 'rail'"
       type="button"
       data-rail-reminder
-      class="raised pressable flex min-h-11 w-full items-center gap-2 rounded-lg border border-key-edge bg-key px-3 py-2 text-left text-sm leading-snug active:bg-tap"
+      class="raised pressable flex min-h-11 w-full items-center gap-2 rounded-lg border border-brand-edge bg-chosen py-2 pr-3 pl-4 text-left text-sm leading-snug text-brand-text hover:bg-brand-tint active:bg-brand-tint"
       @click="open"
     >
-      <span class="grid size-7 shrink-0 place-items-center rounded-full" :class="reminder ? 'bg-ok-tint text-ok' : 'text-brand-text'">
-        <AppIcon :name="reminder ? 'alarmCheck' : 'alarm'" :size="18" />
-      </span>
       <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
         <span class="block">{{ t('favorites.setReminders') }}</span>
         <span v-if="reminder" class="block text-xs text-ok">{{ when }}</span>
+      </span>
+      <span class="grid size-7 shrink-0 place-items-center rounded-full" :class="reminder ? 'bg-ok-tint text-ok' : ''">
+        <AppIcon :name="reminder ? 'alarmCheck' : 'alarm'" :size="18" />
       </span>
     </button>
     <button

@@ -1486,27 +1486,32 @@ dialog[open].ui-menu-dropdown {
   }
   /* A mark over a picture card's photo (owner, 2026-12-12): in colors of its own, the same for every business, as the banners'
      tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
-  /* Frosted (owner, 2026-12-12): milky glass over the blurred photo, its word and icon in its own color, so it reads over
-     a pale photo as over a dark one. Without the blur, a near-solid white. */
+  /* Frosted and tinted (owner, 2026-12-12): its own red or blue as glass, the photo blurred behind it, white words, a light
+     edge along its top. Without the blur, the solid color. */
   .ui-photo-mark {
-    background: rgb(255 255 255 / 0.92);
+    color: #fff;
     box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.7),
-      0 0 0 1px rgb(255 255 255 / 0.35),
-      0 2px 8px rgb(0 0 0 / 0.14);
+      inset 0 1px 0 rgb(255 255 255 / 0.35),
+      0 0 0 1px rgb(255 255 255 / 0.18),
+      0 2px 8px rgb(0 0 0 / 0.18);
+  }
+  .ui-photo-mark[data-mark='auto'] {
+    background: #e01e5a;
+  }
+  .ui-photo-mark[data-mark='scheduled'] {
+    background: #1677a3;
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .ui-photo-mark {
-      background: rgb(255 255 255 / 0.8);
-      -webkit-backdrop-filter: blur(14px) saturate(1.8);
-      backdrop-filter: blur(14px) saturate(1.8);
+      -webkit-backdrop-filter: blur(14px) saturate(1.4);
+      backdrop-filter: blur(14px) saturate(1.4);
     }
-  }
-  .ui-photo-mark[data-mark='auto'] {
-    color: #c8174f;
-  }
-  .ui-photo-mark[data-mark='scheduled'] {
-    color: #12668c;
+    .ui-photo-mark[data-mark='auto'] {
+      background: rgb(224 30 90 / 0.74);
+    }
+    .ui-photo-mark[data-mark='scheduled'] {
+      background: rgb(22 119 163 / 0.74);
+    }
   }
   /* The same marks as icons alone, in the favorites menu (owner, 2026-12-12). */
   .ui-mark-auto {
