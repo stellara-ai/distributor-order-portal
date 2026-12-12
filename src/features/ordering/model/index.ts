@@ -126,8 +126,12 @@ export interface OrderInHand {
   fromFavorite?: string
   /** When that favorite last went out, said in a banner above its name (owner, 2026-12-12): today, a warning; earlier this week, information. */
   wentOut?: { tone: 'warning' | 'info'; text: string }
+  /** How that favorite goes, where it has days: Auto-order or Scheduled, when it next goes and on which days, in words. */
+  fromSchedule?: { kind: 'auto' | 'scheduled'; next?: string; repeat: string }
   /** The business offers favorites: the empty order says it can start from one. */
   favoritesOn?: boolean
+  /** The business shows product photos: each line has its own beside its name. */
+  showPhotos?: boolean
 }
 
 /**

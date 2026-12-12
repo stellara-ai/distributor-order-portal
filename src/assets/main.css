@@ -31,10 +31,12 @@
  * var(--brand-*) directly, so the values follow the appearance and the business.
  */
 :root {
-  /* The marks of a favorite (owner, 2026-12-12): their own tones, the same for every business and in both appearances, as the
-     banners' are: Auto a raspberry red, Scheduled a deep blue. And the ink on the white pill over a photo, always dark. */
-  --mark-auto: #e01e5a;
-  --mark-scheduled: #1677a3;
+  /* The marks of a saved order (owner, 2026-12-12): their own tones, the same for every business, as the banners' are:
+     Auto-order a restrained purple on lavender, Scheduled a deep blue on pale blue. And the ink on the white pill over a photo, always dark. */
+  --mark-auto: #6b2785;
+  --mark-auto-tint: #f3e8ff;
+  --mark-scheduled: #175d87;
+  --mark-scheduled-tint: #e5f3fd;
   /* As icons alone on the page: the same tones, lifted on a dark page (below). */
   --mark-auto-icon: var(--mark-auto);
   --mark-scheduled-icon: var(--mark-scheduled);
@@ -295,6 +297,8 @@
   /* The favorites' marks as icons, lifted toward white so they read on black (5:1 and more, not just past 3:1). */
   --mark-auto-icon: color-mix(in oklab, var(--mark-auto) 70%, white);
   --mark-scheduled-icon: color-mix(in oklab, var(--mark-scheduled) 70%, white);
+  --mark-auto-tint: color-mix(in oklab, var(--mark-auto) 45%, #141416);
+  --mark-scheduled-tint: color-mix(in oklab, var(--mark-scheduled) 45%, #141416);
   --action-fill: color-mix(in oklab, var(--brand-primary) 30%, var(--color-chosen));
   --action-fill-press: color-mix(in oklab, var(--brand-primary) 40%, var(--color-chosen));
   --segment-track: color-mix(in oklab, var(--brand-primary) 16%, var(--color-ground));
@@ -1576,35 +1580,20 @@ dialog[open].ui-menu-dropdown {
      edge along its top. Without the blur, the solid color. A dark film under the color keeps its words at AA (4.5:1) even
      over a white photo, where the color alone would not. Held at that floor: over white, Scheduled measures 4.54:1 and Auto
      4.93:1 (2026-12-12). Do not make the color more see-through or the film lighter without measuring again. */
-  .ui-photo-mark {
-    color: #fff;
-    text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.35),
-      0 0 0 1px rgb(255 255 255 / 0.18),
-      0 2px 8px rgb(0 0 0 / 0.18);
-  }
+  /* A saved order's mark over its photo (owner, 2026-12-12): a soft pill in its own tint, its ink the mark's tone; opaque, so it reads on any photo. */
   .ui-photo-mark[data-mark='auto'] {
-    background: var(--mark-auto);
+    background: var(--mark-auto-tint);
+    color: var(--mark-auto);
   }
   .ui-photo-mark[data-mark='scheduled'] {
-    background: var(--mark-scheduled);
+    background: var(--mark-scheduled-tint);
+    color: var(--mark-scheduled);
   }
-  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-    .ui-photo-mark {
-      -webkit-backdrop-filter: blur(8px) saturate(1.3);
-      backdrop-filter: blur(8px) saturate(1.3);
-    }
-    .ui-photo-mark[data-mark='auto'] {
-      background:
-        linear-gradient(color-mix(in oklab, var(--mark-auto) 58%, transparent), color-mix(in oklab, var(--mark-auto) 58%, transparent)),
-        rgb(0 0 0 / 0.48);
-    }
-    .ui-photo-mark[data-mark='scheduled'] {
-      background:
-        linear-gradient(color-mix(in oklab, var(--mark-scheduled) 58%, transparent), color-mix(in oklab, var(--mark-scheduled) 58%, transparent)),
-        rgb(0 0 0 / 0.48);
-    }
+  :root[data-theme="dark"] .ui-photo-mark[data-mark='auto'] {
+    color: var(--mark-auto-icon);
+  }
+  :root[data-theme="dark"] .ui-photo-mark[data-mark='scheduled'] {
+    color: var(--mark-scheduled-icon);
   }
   /* The same marks as icons alone, in the favorites menu (owner, 2026-12-12). */
   .ui-mark-auto {

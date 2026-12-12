@@ -2372,6 +2372,22 @@
     "saveTitle": "Guardar como favorito",
     "saveHint": "Sus productos y cantidades, para usarlos otra vez con un toque. Los precios son los del día en que lo envíe.",
     "saved": "Guardado como favorito",
+    "desk": {
+      "heading": "Pedidos guardados",
+      "tab": "Pedidos guardados",
+      "search": "Buscar pedidos guardados",
+      "reminders": "Recordatorios",
+      "kinds": {
+        "label": "Mostrar",
+        "all": "Todos",
+        "auto": "Automático",
+        "scheduled": "Programados",
+        "favorites": "Solo favoritos"
+      },
+      "every": "Cada {days}",
+      "next": "Próximo pedido",
+      "more": "Más para este pedido"
+    },
     "readyBanner": "«{name}» está listo para enviar.",
     "readyMore": "{n} favorito más está listo. | {n} favoritos más están listos.",
     "auto": {
@@ -2446,7 +2462,7 @@
       "more": "+{n}",
       "use": "Usar «{name}»",
       "yesterday": "ayer",
-      "auto": "Auto",
+      "auto": "Automático",
       "scheduled": "Programado",
       "last": "Último pedido",
       "nextLabel": "Próximo",
@@ -2455,7 +2471,8 @@
       "details": "Detalles de «{name}»",
       "skippedShort": "{skipped} saltado",
       "products": "{n} producto | {n} productos",
-      "madeBy": "Creado por {name}"
+      "madeBy": "Creado por {name}",
+      "never": "Nunca"
     }
   },
   "customerView": {

@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import SearchField from '@/shared/SearchField.vue'
-import FavoritesRail from '../components/FavoritesRail.vue'
+import FavoritesRail, { type SavedKind } from '../components/FavoritesRail.vue'
 import ListStatus from '../components/ListStatus.vue'
 import ViewSwitch from '../components/ViewSwitch.vue'
 import FavoritesArea from './FavoritesArea.vue'
@@ -14,6 +14,7 @@ import { useFavorites } from './useFavorites'
 import { useListFilter } from './useListFilter'
 import { useOrder } from './useOrder'
 import { useReload } from './useReload'
+import { useDesk } from '@/shared/useDesk'
 import { landedHere } from './pageLanding'
 
 /**
@@ -27,13 +28,22 @@ const router = useRouter()
 const order = useOrder()
 const favorites = useFavorites(order)
 const retry = useReload()
-const { query } = useListFilter()
+const { query, category } = useListFilter()
+const desk = useDesk()
+/** The kind of saved order shown, kept in the address as a list's category is; any other value shows them all. */
+const kinds: readonly string[] = ['auto', 'scheduled', 'favorites']
+const kind = computed<SavedKind | undefined>(() => (category.value && kinds.includes(category.value) ? (category.value as SavedKind) : undefined))
 
 /** Until the location's favorites have come once: the location may still be choosing, so nothing says "none" too early. */
 const loading = computed(() => favorites.query.data.value === undefined && !favorites.query.isError.value)
 const failed = computed(() => favorites.query.isError.value && favorites.favorites.value.length === 0)
 const none = computed(() => !loading.value && !failed.value && favorites.favorites.value.length === 0)
 
+/** One kind each, so none is counted twice: it sends on its own, it is scheduled, or it is only kept. */
+function kindOf(favorite: (typeof favorites.favorites.value)[number]): SavedKind {
+  if (favorite.days.length === 0 || !order.features.value.schedules) return 'favorites'
+  return favorites.sendsItself(favorite) ? 'auto' : 'scheduled'
+}
 const readyIds = computed(() => new Set(favorites.ready.value.map((favorite) => favorite.id)))
 /** The side menu: each favorite, those ready first, as their cards are ordered. */
 const railItems = computed(() =>
@@ -43,8 +53,7 @@ const railItems = computed(() =>
       id: favorite.id,
       name: favorite.name,
       ready: readyIds.value.has(favorite.id),
-      scheduled: favorite.days.length > 0 && order.features.value.schedules,
-      auto: favorite.days.length > 0 && order.features.value.schedules && favorites.sendsItself(favorite),
+      kind: kindOf(favorite),
     })),
 )
 
@@ -107,15 +116,15 @@ watch(
     <div class="px-4 py-3 max-sm:py-2 desk:px-0 desk:pt-0">
       <div class="flex flex-col gap-3 md:flex-row md:items-center">
         <ViewSwitch current="favorites" :ready="favorites.ready.value.length" class="min-w-0 md:shrink-0" />
-        <SearchField v-model="query" class="min-w-0 md:flex-1" :label="t('favorites.searchLabel')" :placeholder="t('favorites.search')" />
+        <SearchField v-model="query" class="min-w-0 md:flex-1" :compact="desk" :label="t('favorites.searchLabel')" :placeholder="desk ? t('favorites.desk.search') : t('favorites.search')" />
       </div>
     </div>
     <template v-if="railItems.length > 0" #rail>
-      <FavoritesRail :favorites="railItems" :chosen="chosen" @choose="choose" />
+      <FavoritesRail :favorites="railItems" :chosen="chosen" :kind="kind" @choose="choose" @kind="category = $event" />
     </template>
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <template v-else>
-      <FavoritesArea :query="query" :chosen="chosen" @choose="picked" />
+      <FavoritesArea :query="query" :kind="kind" :chosen="chosen" @choose="picked" />
       <!-- None yet: in the middle of the list's place, as the empty order panel beside it (owner, 2026-12-12). -->
       <div v-if="none" class="flex flex-col items-center px-6 py-16 text-center">
         <span class="grid size-12 place-items-center rounded-full bg-well text-muted" aria-hidden="true"><AppIcon name="bookmark" :size="22" /></span>

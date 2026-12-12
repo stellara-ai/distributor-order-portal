@@ -15,20 +15,20 @@ describe('a favorite as a picture card', () => {
     expect(card.find('ul').exists()).toBe(false)
     expect(card.text()).toContain('+7')
   })
-  it('shows three columns: last order, next order with its time under it, and its days', () => {
+  it('shows three rows: next order with its time, its days, and its last order', () => {
     const card = make({ auto: true, schedule: 'Mon–Fri', time: '9:00 AM', next: 'tomorrow', last: 'yesterday' })
-    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Last ordered', 'Next order', 'Schedule'])
-    expect(card.findAll('dd').map((value) => value.text())).toEqual(['yesterday', 'tomorrow9:00 AM', 'Mon–Fri'])
+    expect(card.findAll('dt').map((term) => term.text())).toEqual(['Next order', 'Schedule', 'Last ordered'])
+    expect(card.findAll('dd').map((value) => value.text())).toEqual(['tomorrow · 9:00 AM', 'Mon–Fri', 'yesterday'])
   })
   it('puts a green check beside its last order when that was today', () => {
     expect(make({ last: 'today', lastToday: true }).find('dd .text-ok').exists()).toBe(true)
     expect(make({ last: 'yesterday' }).find('dd .text-ok').exists()).toBe(false)
   })
-  it('with no schedule, shows Last ordered alone', () => {
-    expect(make({ last: 'yesterday' }).findAll('dt').map((term) => term.text())).toEqual(['Last ordered'])
+  it('with no schedule, keeps the three rows, a dash where they do not apply', () => {
+    expect(make({ last: 'yesterday' }).findAll('dd').map((value) => value.text())).toEqual(['—', '—', 'yesterday'])
   })
-  it('says a dash where there is nothing, and which day was passed over', () => {
-    expect(make().findAll('dd').map((value) => value.text())).toEqual(['—'])
+  it('says Never when it never went out, and which day was passed over', () => {
+    expect(make().findAll('dd').map((value) => value.text())).toEqual(['—', '—', 'Never'])
     expect(make({ auto: true, schedule: 'Mon–Fri', next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Mon, Dec 14 skipped')
   })
   it('for someone who may only look, is shown locked: no details, no use, no Add to cart', async () => {
@@ -65,7 +65,7 @@ describe('a favorite as a picture card', () => {
   it('marks one that sends on its own Auto over its picture, saying what that means; one only scheduled, Scheduled', () => {
     const auto = make({ schedule: 'Mon', time: '9:00 AM', auto: true })
     expect(auto.get('[role="img"]').attributes('aria-label')).toBe('Sends on its own')
-    expect(auto.get('[role="img"]').text()).toBe('Auto')
+    expect(auto.get('[role="img"]').text()).toBe('Auto-order')
     expect(make({ schedule: 'Mon', time: '9:00 AM' }).text()).toContain('Scheduled')
     expect(make().text()).not.toContain('Scheduled')
     expect(make().find('[role="img"]').exists()).toBe(false)

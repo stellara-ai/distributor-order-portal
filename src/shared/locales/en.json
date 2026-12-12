@@ -2372,6 +2372,22 @@
     "saveTitle": "Save as favorite",
     "saveHint": "Its products and quantities, to use again in one tap. Prices come from the day you send it.",
     "saved": "Saved as a favorite",
+    "desk": {
+      "heading": "Saved orders",
+      "tab": "Saved Orders",
+      "search": "Search saved orders",
+      "reminders": "Order reminders",
+      "kinds": {
+        "label": "Show",
+        "all": "All orders",
+        "auto": "Auto-order",
+        "scheduled": "Scheduled",
+        "favorites": "Favorites only"
+      },
+      "every": "Every {days}",
+      "next": "Next order",
+      "more": "More for this order"
+    },
     "readyBanner": "“{name}” is ready to send.",
     "readyMore": "{n} more favorite is ready. | {n} more favorites are ready.",
     "auto": {
@@ -2446,7 +2462,7 @@
       "more": "+{n}",
       "use": "Use “{name}”",
       "yesterday": "yesterday",
-      "auto": "Auto",
+      "auto": "Auto-order",
       "scheduled": "Scheduled",
       "last": "Last ordered",
       "nextLabel": "Next order",
@@ -2455,7 +2471,8 @@
       "details": "Details of “{name}”",
       "skippedShort": "{skipped} skipped",
       "products": "{n} product | {n} products",
-      "madeBy": "Created by {name}"
+      "madeBy": "Created by {name}",
+      "never": "Never"
     }
   },
   "customerView": {

@@ -60,7 +60,9 @@ function leave(event: MouseEvent) {
       >
         <span class="flex items-center justify-center gap-1.5">
           <AppIcon name="bookmark" :size="17" filled />
-          {{ t('favorites.heading') }}
+          <!-- On a desk, where favorites, scheduled and automatic orders share the screen, its name is Saved Orders; a phone keeps the short word. -->
+          <span class="desk:hidden">{{ t('favorites.heading') }}</span>
+          <span class="hidden desk:inline">{{ t('favorites.desk.tab') }}</span>
           <template v-if="ready > 0">
             <!-- On the pill it turns over, so it never sinks into it. -->
             <span aria-hidden="true" class="tabular min-w-5 rounded-full px-1.5 text-xs leading-5 font-semibold" :class="at === 'favorites' ? 'bg-on-brand text-brand-text' : 'bg-brand text-on-brand'">{{ ready }}</span>

@@ -1,9 +1,11 @@
-import { laterToday } from '@core/favorites'
+import { laterToday, nextSend } from '@core/favorites'
 import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import { useFavoritesQuery, useFavoritesWrite } from '../../data/favoriteQueries'
 import type { FavoriteChoice } from '../../model'
 import type SaveFavoriteSheet from '../components/SaveFavoriteSheet.vue'
+import { sayDays, sayTime } from '../components/scheduleWords'
 import type { useOrder } from './useOrder'
 import { useWentOut } from './useWentOut'
 
@@ -55,6 +57,25 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
     return gone ? undefined : favorite.at
   })
 
+  /**
+   * How the favorite in hand goes, for the order beside (owner, 2026-12-12): Auto-order when it sends on its own, else
+   * Scheduled; when it next goes ("Tue, Dec 15 · 9:00 AM") and on which days. None for one without days.
+   */
+  const { t, locale } = useI18n()
+  const schedule = computed(() => {
+    const favorite = from.value
+    const data = kept.data.value
+    const features = order.features.value
+    if (!favorite || !data || favorite.days.length === 0 || !features.schedules) return undefined
+    const next = nextSend(favorite, data.skips, data.timeZone, new Date())
+    const day = next && new Intl.DateTimeFormat(locale.value, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${next.day}T12:00:00Z`))
+    return {
+      kind: favorite.autoSend !== undefined && features.autoSend ? ('auto' as const) : ('scheduled' as const),
+      ...(day ? { next: `${day}${t('order.summary.separator')}${sayTime(favorite.at, locale.value)}` } : {}),
+      repeat: t('favorites.desk.every', { days: sayDays(favorite.days, locale.value) }),
+    }
+  })
+
   function ask() {
     if (from.value) return update()
     failed.value = false
@@ -102,5 +123,5 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
     return savedAs.value === linesKey.value ? 'saved' : 'can'
   })
 
-  return { sheet, write, failed, lines, ask, save, state, from, wentOut, sendsToday, stopToday }
+  return { sheet, write, failed, lines, ask, save, state, from, wentOut, sendsToday, stopToday, schedule }
 }

@@ -8,6 +8,7 @@ import { useRouter } from 'vue-router'
 import FavoriteSheet from '../components/FavoriteSheet.vue'
 import FavoriteOffer from '../components/FavoriteOffer.vue'
 import FavoriteTickets from '../components/FavoriteTickets.vue'
+import type { SavedKind } from '../components/FavoritesRail.vue'
 import ReadyBanner from '../components/ReadyBanner.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
 import SendBanner from '../components/SendBanner.vue'
@@ -27,7 +28,7 @@ import { useDesk } from '@/shared/useDesk'
  * used goes into the cart, asking first if the cart has products, then to the review to check and send.
  */
 /** `row`: the favorites themselves, as cards, with only a held send's question above (on Products: the prompts, no cards); `query` narrows them; `chosen` is the one picked beside. */
-const { row = true, query = '', chosen } = defineProps<{ row?: boolean; query?: string; chosen?: string }>()
+const { row = true, query = '', kind, chosen } = defineProps<{ row?: boolean; query?: string; kind?: SavedKind; chosen?: string }>()
 /** A card used on a desk is picked, as the menu beside would pick it. */
 const emit = defineEmits<{ choose: [id: string] }>()
 
@@ -56,7 +57,10 @@ const sayDay = (day: IsoDate, today: IsoDate) => {
   return new Intl.DateTimeFormat(locale.value, { month: 'short', day: 'numeric', timeZone: 'UTC' }).format(new Date(`${day}T12:00:00Z`))
 }
 const tickets = useFavoriteTickets(order, favorites, readyIds, say, sayDay, () => query)
-const shownItems = computed(() => (features.value.favorites ? tickets.items.value : []))
+/** Narrowed to the kind chosen beside, as the menu is: it sends on its own, it is scheduled, or it is only kept. */
+const shownItems = computed(() =>
+  features.value.favorites ? tickets.items.value.filter((ticket) => !kind || (ticket.auto ? 'auto' : ticket.schedule ? 'scheduled' : 'favorites') === kind) : [],
+)
 /** Shown to whoever may look, as the side menu is; someone who may not order sees them locked (owner, 2026-12-12). */
 const showRow = computed(() => shownItems.value.length > 0)
 const { sendPrompt, answering, answerFailed, answer } = useSendPrompt(order, favorites)

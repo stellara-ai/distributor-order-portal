@@ -1,47 +1,74 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import AppIcon from '@/shared/AppIcon.vue'
+import AppIcon, { type IconName } from '@/shared/AppIcon.vue'
 import { vListKeys } from '@/shared/listKeys'
 
+/** What a saved order is, one each: it sends on its own, it is scheduled (a reminder or a prompt), or it is only kept. */
+export type SavedKind = 'auto' | 'scheduled' | 'favorites'
+
 /**
- * The favorites down the side of a wide screen, where Products has its categories (owner,
- * 2026-12-11): All, then each favorite by name, at its end its mark in the colors of the cards' (owner,
- * 2026-12-12): a blue calendar with its days on one that is scheduled, a red bolt alone on one that sends on its own, and a bookmark in the main color on any other; and a dot on one ready to send. A tap brings its card into view, chosen, and on a desk fills the order beside;
- * up and down move through them the same way (owner, 2026-12-12).
+ * The saved orders down the side of a wide screen, where Products has its categories (owner, 2026-12-11,
+ * 2026-12-12): its heading; what to show (all, Auto-order, Scheduled, Favorites only, each with how many, one
+ * kind each so none is counted twice); then each saved order of that kind by name, at its end its mark in the
+ * cards' colors (a bolt when it sends on its own, a calendar when scheduled, else the bookmark), and a dot on one
+ * ready to send. A tap brings its card into view, chosen, and on a desk fills the order beside; up and down move
+ * through them the same way.
  */
-defineProps<{
-  favorites: { id: string; name: string; ready: boolean; scheduled: boolean; auto: boolean }[]
+const props = defineProps<{
+  favorites: { id: string; name: string; ready: boolean; kind: SavedKind }[]
   chosen?: string
+  /** The kind shown; none is all of them. */
+  kind?: SavedKind
 }>()
-const emit = defineEmits<{ choose: [id: string | undefined] }>()
+const emit = defineEmits<{ choose: [id: string | undefined]; kind: [kind: SavedKind | undefined] }>()
 const { t } = useI18n()
-const row = 'ui-row pressable flex min-h-11 w-full items-center gap-2 px-4 py-2 text-left text-sm leading-snug break-words active:bg-tap'
+
+const kinds = computed(() =>
+  (
+    [
+      { kind: undefined, icon: 'layers', label: t('favorites.desk.kinds.all') },
+      { kind: 'auto', icon: 'bolt', label: t('favorites.desk.kinds.auto'), mark: 'ui-mark-auto' },
+      { kind: 'scheduled', icon: 'calendar-days', label: t('favorites.desk.kinds.scheduled'), mark: 'ui-mark-scheduled' },
+      { kind: 'favorites', icon: 'bookmark', label: t('favorites.desk.kinds.favorites') },
+    ] as { kind?: SavedKind; icon: IconName; label: string; mark?: string }[]
+  ).map((one) => ({ ...one, count: props.favorites.filter((favorite) => !one.kind || favorite.kind === one.kind).length })),
+)
+const listed = computed(() => props.favorites.filter((favorite) => !props.kind || favorite.kind === props.kind))
+
+const row =
+  'ui-row flex min-h-10 w-full items-center gap-2.5 rounded-md px-3 py-1.5 text-left text-sm leading-snug break-words transition-colors duration-150 ease-out hover:bg-well active:bg-tap motion-reduce:transition-none'
 </script>
 
 <template>
-  <nav :aria-label="t('favorites.heading')">
-    <ul v-list-keys="{ follow: true }" class="ui-card divide-y divide-line overflow-hidden rounded-lg py-1">
-      <li>
-        <button type="button" :class="row" @click="emit('choose', undefined)">
-          {{ t('order.filterAll') }}
+  <nav :aria-label="t('favorites.desk.heading')">
+    <h2 class="mb-3 px-3 text-[1.375rem] leading-tight font-strong tracking-[-0.015em]">{{ t('favorites.desk.heading') }}</h2>
+    <ul class="space-y-0.5" :aria-label="t('favorites.desk.kinds.label')">
+      <li v-for="one in kinds" :key="one.kind ?? 'all'">
+        <button type="button" :class="[row, kind === one.kind ? 'ui-chosen font-medium hc:font-semibold' : '']" :aria-pressed="kind === one.kind" @click="emit('kind', one.kind)">
+          <AppIcon :name="one.icon" :size="17" class="shrink-0" :class="one.mark ?? 'text-muted'" />
+          <span class="min-w-0 flex-1">{{ one.label }}</span>
+          <span class="tabular text-[0.8125rem] text-muted">{{ one.count }}</span>
         </button>
       </li>
-      <li v-for="favorite in favorites" :key="favorite.id">
-        <button type="button" :class="[row, chosen === favorite.id ? 'ui-chosen font-semibold' : '']" :aria-pressed="chosen === favorite.id" @click="emit('choose', favorite.id)">
+    </ul>
+    <hr class="my-3 border-line" />
+    <ul v-list-keys="{ follow: true }" class="space-y-0.5">
+      <li v-for="favorite in listed" :key="favorite.id">
+        <button type="button" :class="[row, chosen === favorite.id ? 'ui-chosen font-medium hc:font-semibold' : '']" :aria-pressed="chosen === favorite.id" @click="emit('choose', favorite.id)">
           <span class="min-w-0 flex-1">{{ favorite.name }}</span>
-          <!-- Its mark by rank (owner, 2026-12-12): a bolt when it sends on its own, a calendar when it is scheduled, else
-               the bookmark every favorite is, in the main color as it is everywhere but the tab. -->
-          <span v-if="!favorite.scheduled" class="inline-flex shrink-0 items-center text-brand-text" aria-hidden="true">
-            <AppIcon name="bookmark" :size="16" />
-          </span>
-          <span
-            v-else
-            class="inline-flex shrink-0 items-center" role="img" :aria-label="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')" :title="favorite.auto ? t('favorites.auto.label') : t('favorites.card.scheduled')">
-            <AppIcon v-if="favorite.auto" name="bolt" :size="16" class="ui-mark-auto" />
-            <AppIcon v-else name="calendar-days" :size="16" class="ui-mark-scheduled" />
-          </span>
           <span v-if="favorite.ready" class="size-2 shrink-0 rounded-full bg-brand" :title="t('favorites.ready')" />
+          <span
+            class="inline-flex shrink-0 items-center"
+            role="img"
+            :aria-label="favorite.kind === 'auto' ? t('favorites.auto.label') : favorite.kind === 'scheduled' ? t('favorites.card.scheduled') : t('favorites.desk.kinds.favorites')"
+            :title="favorite.kind === 'auto' ? t('favorites.auto.label') : favorite.kind === 'scheduled' ? t('favorites.card.scheduled') : undefined"
+          >
+            <AppIcon v-if="favorite.kind === 'auto'" name="bolt" :size="16" class="ui-mark-auto" />
+            <AppIcon v-else-if="favorite.kind === 'scheduled'" name="calendar-days" :size="16" class="ui-mark-scheduled" />
+            <AppIcon v-else name="bookmark" :size="16" class="text-brand-text" />
+          </span>
         </button>
       </li>
     </ul>

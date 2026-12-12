@@ -53,21 +53,20 @@ async function save(values: { days: Weekday[]; at: string }) {
 
 <template>
   <template v-if="shown">
-    <!-- The app's outline button, in the main color (owner, 2026-12-12); its clock at the right end, as the marks of the
-         favorites below it are. -->
+    <!-- The app's outline button, in the main color, at the foot of the side (owner, 2026-12-12); its clock first, green with a check once set. -->
     <button
       v-if="props.place === 'rail'"
       type="button"
       data-rail-reminder
-      class="raised pressable flex min-h-11 w-full items-center gap-2 ui-outline-brand rounded-lg py-2 pr-3 pl-4 text-left text-sm leading-snug"
+      class="flex min-h-10 w-full shrink-0 items-center gap-2.5 ui-outline-brand rounded-lg py-1.5 pr-3 pl-3 text-left text-sm leading-snug font-medium hc:font-semibold"
       @click="open"
     >
-      <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
-        <span class="block">{{ t('favorites.setReminders') }}</span>
-        <span v-if="reminder" class="block text-xs text-ok">{{ when }}</span>
+      <span class="grid size-6 shrink-0 place-items-center rounded-full" :class="reminder ? 'bg-ok-tint text-ok' : ''">
+        <AppIcon :name="reminder ? 'alarmCheck' : 'alarm'" :size="17" />
       </span>
-      <span class="grid size-7 shrink-0 place-items-center rounded-full" :class="reminder ? 'bg-ok-tint text-ok' : ''">
-        <AppIcon :name="reminder ? 'alarmCheck' : 'alarm'" :size="18" />
+      <span class="min-w-0 flex-1 [overflow-wrap:anywhere]">
+        <span class="block">{{ t('favorites.desk.reminders') }}</span>
+        <span v-if="reminder" class="block text-xs font-normal text-ok">{{ when }}</span>
       </span>
     </button>
     <button

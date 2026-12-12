@@ -61,6 +61,7 @@ export type IconName =
   | 'filter'
   | 'star'
   | 'bookmark'
+  | 'layers'
   | 'cash'
   | 'receipt-refund'
   | 'list'
@@ -90,6 +91,8 @@ const paths: Record<IconName, string[]> = {
   // Cancel or void: a circle round the X, so it never reads as closing a screen.
   'circle-x': ['M21 12a9 9 0 1 1-18 0a9 9 0 0 1 18 0', 'M15 9l-6 6', 'M9 9l6 6'],
   bookmark: ['M19 21l-7-4.5L5 21V3h14z'],
+  /** Lucide's Layers: all saved orders. */
+  layers: ['M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z', 'M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12', 'M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17'],
   bolt: ['M13 3v7h6l-8 11v-7H5l8-11'],
   // Actions: the order's tools, as the tiles of the sheet it opens.
   // Lucide's Grid2X2: the Action Center.
