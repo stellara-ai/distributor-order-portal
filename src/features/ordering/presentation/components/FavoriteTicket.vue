@@ -71,8 +71,8 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
         <AppIcon name="check" :size="14" class="shrink-0" />
         {{ t('favorites.ready') }}
       </span>
-      <!-- Its mark over the picture (owner, 2026-12-12): a bolt and "Auto" when it sends on its own, else an alarm clock and "Scheduled";
-           solid, white words, Auto a raspberry red and Scheduled a deep blue, the same for every business. What Auto means is its tooltip and its spoken name. -->
+      <!-- Its mark over the picture (owner, 2026-12-12): a bolt and "Auto" when it sends on its own, else a calendar and "Scheduled";
+           frosted milky glass, its word and icon Auto a raspberry red and Scheduled a deep blue, the same for every business. What Auto means is its tooltip and its spoken name. -->
       <span
         v-else-if="auto || schedule"
         :data-mark="auto ? 'auto' : 'scheduled'"

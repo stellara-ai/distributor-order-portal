@@ -1484,17 +1484,29 @@ dialog[open].ui-menu-dropdown {
     from { left: -75%; opacity: 1; }
     to { left: 125%; opacity: 1; }
   }
-  /* A mark over a picture card's photo (owner, 2026-12-12): solid, white words, in colors of its own, the same for every
-     business, as the banners' tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
+  /* A mark over a picture card's photo (owner, 2026-12-12): in colors of its own, the same for every business, as the banners'
+     tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
+  /* Frosted (owner, 2026-12-12): milky glass over the blurred photo, its word and icon in its own color, so it reads over
+     a pale photo as over a dark one. Without the blur, a near-solid white. */
   .ui-photo-mark {
-    color: #fff;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+    background: rgb(255 255 255 / 0.92);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 0 0 1px rgb(255 255 255 / 0.35),
+      0 2px 8px rgb(0 0 0 / 0.14);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .ui-photo-mark {
+      background: rgb(255 255 255 / 0.8);
+      -webkit-backdrop-filter: blur(14px) saturate(1.8);
+      backdrop-filter: blur(14px) saturate(1.8);
+    }
   }
   .ui-photo-mark[data-mark='auto'] {
-    background: #e01e5a;
+    color: #c8174f;
   }
   .ui-photo-mark[data-mark='scheduled'] {
-    background: #1677a3;
+    color: #12668c;
   }
   /* The same marks as icons alone, in the favorites menu (owner, 2026-12-12). */
   .ui-mark-auto {
