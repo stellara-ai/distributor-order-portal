@@ -24,6 +24,8 @@ const props = defineProps<{
   editing?: boolean
   /** It cannot change: a send is being settled, the order is closed, or this line is the office's. */
   locked?: boolean
+  /** On a desk's picture card: across the card's width, the same pill otherwise (owner, 2026-12-12). */
+  fill?: boolean
 }>()
 
 const emit = defineEmits<{ change: [quantity: Thousandths]; type: [] }>()
@@ -67,8 +69,12 @@ function keepSelection(event: MouseEvent) {
 }
 function input(event: Event) {
   fresh = false
-  const digits = (event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, MAX_DIGITS)
-  typed.value = (event.target as HTMLInputElement).value
+  const target = event.target as HTMLInputElement
+  const all = target.value.replace(/\D/g, '')
+  const digits = all.slice(0, MAX_DIGITS)
+  // Past the most the pad takes, the field shows what counts, never more than is ordered.
+  if (all.length > MAX_DIGITS) target.value = digits
+  typed.value = target.value
   emit('change', (digits === '' ? 0 : Number(digits)) * step)
 }
 function end() {
@@ -80,8 +86,8 @@ function end() {
 
 <template>
   <div
-    class="grid h-[2.875rem] w-[9.25rem] grid-cols-[2.875rem_minmax(0,1fr)_2.875rem] items-center rounded-full transition-colors duration-150 ease-out motion-reduce:transition-none desk:mx-auto desk:h-10 desk:w-[8.25rem] desk:grid-cols-[2.25rem_minmax(0,1fr)_2.25rem]"
-    :class="inOrder ? 'bg-brand-tint' : 'bg-well'"
+    class="grid h-[2.875rem] w-[9.25rem] grid-cols-[2.875rem_minmax(0,1fr)_2.875rem] items-center rounded-full transition-colors duration-150 ease-out motion-reduce:transition-none desk:h-10 desk:grid-cols-[2.25rem_minmax(0,1fr)_2.25rem]"
+    :class="[inOrder ? 'bg-brand-tint' : 'bg-well', fill ? 'desk:w-full' : 'desk:mx-auto desk:w-[8.25rem]']"
   >
     <button
       type="button"

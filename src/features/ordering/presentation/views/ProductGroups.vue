@@ -33,9 +33,15 @@ const sectionId = (id: string) => (props.anchored ? `category-${id}` : undefined
 <template>
   <template v-if="pictures">
     <section v-for="group in groups" :id="sectionId(group.category.id)" :key="group.category.id" class="mt-5 scroll-mt-[calc(2.25rem+env(safe-area-inset-top,0px))] px-4 desk:px-0">
-      <h2 class="quiet-label mb-2">{{ group.category.name[locale as AppLocale] }}</h2>
-      <!-- Measured on the list, not the screen (owner, 2026-12-11): three on a small desktop, four on a full one. -->
-      <ul class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] items-stretch gap-3 @min-[34rem]/olist:grid-cols-3 @min-[46rem]/olist:grid-cols-4">
+      <h2 class="quiet-label mb-2 desk:mb-2.5 desk:text-[0.8125rem] desk:font-medium">{{ group.category.name[locale as AppLocale] }}</h2>
+      <!--
+        Measured on the list, not the screen (owner, 2026-12-11): three on a small tablet, four on a larger one. On a desk
+        (owner, 2026-12-12), as many as fit at about 184 px each, at most six, so five sit side by side from about 1,000 px
+        of list; fewer with larger text, never squeezed, and a lone card keeps its width.
+      -->
+      <ul
+        class="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] items-stretch gap-3 @min-[34rem]/olist:grid-cols-3 @min-[46rem]/olist:grid-cols-4 desk:grid-cols-[repeat(auto-fill,minmax(max(11.5rem,calc((100%-5*0.875rem)/6)),1fr))]! desk:gap-3.5"
+      >
         <ProductTile
           v-for="product in group.products"
           :key="product.id"
