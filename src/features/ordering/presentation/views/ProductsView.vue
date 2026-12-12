@@ -17,6 +17,7 @@ import { useRegion } from '@/shared/region'
 import RegionNotice from '@/shared/RegionNotice.vue'
 import ListStatus from '../components/ListStatus.vue'
 import NotListed from '../components/NotListed.vue'
+import RequestBanner from '../components/RequestBanner.vue'
 import OrderLayout from './OrderLayout.vue'
 import LookSwitch from '../components/LookSwitch.vue'
 import ProductGroups from './ProductGroups.vue'
@@ -180,7 +181,8 @@ onMounted(() => {
       </p>
     </div>
     <FavoritesArea v-if="!loading && !failed && trimmed === ''" :row="false" />
-    <template v-if="!loading && !failed && chips.length > 1" #rail>
+    <!-- On a desk the side stays while searching, whatever is found, so the list never jumps sideways under the typing. -->
+    <template v-if="!loading && !failed && (order.catalog.data.value?.categories.length ?? 0) > 1" #rail>
       <CategoryRail :categories="chips" :chosen="category" @choose="category = $event" />
     </template>
     <CategoryChips v-if="!loading && !failed && chips.length > 1" class="wide:hidden" :categories="chips" :chosen="category" @choose="category = $event" />
@@ -211,6 +213,7 @@ onMounted(() => {
       <SearchMiss v-else-if="desk && (noMatches || meant.length > 0)" v-model:editing="editing" :query="trimmed" :none="noMatches" :similar="meant" :pictures="pictures"
         :locked="sendState.held.value" :held-note="heldNote" :disabled="sendState.locked.value || order.changeClosed.value" @clear="clearSearch" @ask="askOffice" />
       <NotListed v-else-if="noMatches || meant.length > 0" :query="trimmed" :none="noMatches" :suggestions="suggestions" :disabled="sendState.locked.value || order.changeClosed.value" @pick="pick" @ask="askOffice" />
+      <RequestBanner v-else-if="desk && trimmed !== ''" :query="trimmed" :alone="false" :disabled="sendState.locked.value || order.changeClosed.value" @ask="askOffice" />
       <div v-else-if="trimmed !== ''" class="px-4 py-5 desk:px-0">
         <button
           type="button"
