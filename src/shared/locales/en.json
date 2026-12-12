@@ -203,7 +203,11 @@
       "usual": "Usual",
       "quantity": "Qty",
       "usualQty": "Usual qty",
-      "usualTip": "The quantity you order most often, over your last 10 order days"
+      "usualTip": "The quantity you order most often, over your last 10 order days",
+      "unitPrice": "Unit price",
+      "quantityFull": "Quantity",
+      "subtotal": "Subtotal",
+      "noSubtotal": "—"
     },
     "noPrice": "No price",
     "useUsual": "{product}: use the usual quantity, {quantity}",
@@ -223,7 +227,8 @@
       "many": "You already have {count} orders for {day}.",
       "another": "Sending this makes another order for that day.",
       "see": "See order {reference}",
-      "tile": "already has an order"
+      "tile": "already has an order",
+      "choose": "You can add these products to order {reference} or send a separate order."
     },
     "sending": "Sending…",
     "checking": "Checking…",
@@ -367,7 +372,8 @@
     "sentNext": "Next, the office checks it and invoices it.",
     "delivery": {
       "change": "Change",
-      "close": "Done"
+      "close": "Done",
+      "heading": "Delivery"
     },
     "remove": {
       "label": "Remove {product}",
@@ -406,7 +412,12 @@
       "clear": "Clear search",
       "similar": "Similar products",
       "count": "({n})"
-    }
+    },
+    "checkout": {
+      "title": "Order summary",
+      "products": "Products ({n})"
+    },
+    "sendSeparate": "Send separate order"
   },
   "deliveryTime": {
     "label": "Delivery time",
@@ -419,7 +430,8 @@
     "exact": "Exact time",
     "chosenExact": "{time} · Change",
     "gone": "The office no longer offers the time you chose. Choose again.",
-    "goneHint": "Choose a delivery time"
+    "goneHint": "Choose a delivery time",
+    "window": "Delivery window"
   },
   "office": {
     "title": "Orders",

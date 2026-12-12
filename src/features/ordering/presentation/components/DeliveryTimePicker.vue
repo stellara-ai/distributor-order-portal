@@ -8,6 +8,8 @@ import { useDeliveryTime } from '@/shared/deliveryTime'
 import { useFormat } from '@/shared/format'
 import { hoursText } from '@/shared/hours'
 import SheetDialog from '@/shared/SheetDialog.vue'
+import ChosenCheck from './ChosenCheck.vue'
+import { chosenTile, otherTile } from './tiles'
 
 /**
  * What the office lets a chef ask for, as tiles: any time, its times of day, and an
@@ -59,14 +61,14 @@ function chooseExact(at: ClockTime) {
 }
 
 const tile =
-  'pressable relative flex min-w-0 flex-col items-center justify-center rounded-lg border px-1.5 py-1.5 text-center leading-tight'
-const on = 'border-brand bg-brand text-on-brand'
-const off = 'border-key-edge bg-key text-ink active:bg-tap'
+  'pressable relative flex min-w-0 flex-col items-center justify-center rounded-lg border px-1.5 py-1.5 text-center leading-tight desk:min-h-16'
+const on = chosenTile
+const off = otherTile
 </script>
 
 <template>
   <fieldset :disabled="locked" class="disabled:opacity-60">
-    <legend class="quiet-label">{{ t('deliveryTime.label') }}</legend>
+    <legend class="quiet-label desk:text-sm desk:font-medium desk:text-ink"><span class="desk:hidden">{{ t('deliveryTime.label') }}</span><span class="hidden desk:inline">{{ t('deliveryTime.window') }}</span></legend>
     <!-- An odd number of tiles: Any time takes the first line, so the rest pair up. -->
     <div class="mt-2 grid grid-cols-2 gap-2 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
       <label
@@ -82,11 +84,13 @@ const off = 'border-key-edge bg-key text-ink active:bg-tap'
           :checked="isChosen(item.time)"
           @change="emit('choose', item.time)"
         />
-        <span class="text-[1rem] leading-tight font-bold">{{ item.label }}</span>
-        <span v-if="item.hours" class="tabular text-sm text-balance">{{ item.hours }}</span>
+        <span class="text-[1rem] leading-tight font-bold desk:text-[0.9375rem]" :class="isChosen(item.time) ? 'desk:font-medium' : 'desk:font-normal'">{{ item.label }}</span>
+        <span v-if="item.hours" class="tabular text-sm text-balance desk:text-[0.8125rem]">{{ item.hours }}</span>
+        <ChosenCheck v-if="isChosen(item.time)" />
       </label>
       <button v-if="exactTimes.length > 0" type="button" aria-haspopup="dialog" :class="[tile, 'min-h-14', exactAt ? on : off]" @click="openTimes">
-        <span class="text-[1rem] leading-tight font-bold">{{ t('deliveryTime.exact') }}</span>
+        <span class="text-[1rem] leading-tight font-bold desk:text-[0.9375rem]" :class="exactAt ? 'desk:font-medium' : 'desk:font-normal'">{{ t('deliveryTime.exact') }}</span>
+        <ChosenCheck v-if="exactAt" />
         <span v-if="exactAt" class="tabular text-sm">{{ t('deliveryTime.chosenExact', { time: format.time(exactAt) }) }}</span>
       </button>
     </div>

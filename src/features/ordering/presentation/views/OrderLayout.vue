@@ -52,6 +52,7 @@ const props = withDefaults(
     actionHint?: string
     /** A second line on the action button, such as the location an order goes to. */
     actionDetail?: string
+    /** Review on a desk: the screen's own checkout summary (its aside) takes the order panel's place. */ checkout?: boolean
   }>(),
   { back: undefined, backLabel: undefined, actionLabel: undefined, actionHint: undefined, actionDetail: undefined },
 )
@@ -166,17 +167,15 @@ const sendNotice = computed(() => ({
         <slot />
       </main>
       <aside v-if="(actionLabel && order.may.value.place) || $slots.aside" class="hidden desk:block">
-        <!--
-          A screen without a next step may put its own panel here, such as the past order it has open.
-          The column fits the window; the order's panel too (owner, 2026-12-12), its products taking the room left.
-        -->
+        <!-- A screen's own panel (a past order, Review's checkout); the column fits the window, the order's panel's products taking the room left (owner, 2026-12-12). -->
         <div
           class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex max-h-[calc(100dvh-var(--top-bar-height,0px)-var(--prototype-strip,0px)-var(--strips-height,0px)-2.25rem)] flex-col gap-4"
           :class="$slots.aside ? 'overflow-y-auto overscroll-contain' : ''"
         >
+          <template v-if="checkout"><SendNotice v-bind="sendNotice" class="rounded-lg" @check="send.check" @dismiss="send.dismissNotSent" /><RemovedNotice v-if="inHand.removed" class="rounded-lg" :text="inHand.removed" @undo="remover.undo" /></template>
           <slot name="aside" />
           <OrderSummaryPanel
-            v-if="actionLabel && order.may.value.place"
+            v-if="actionLabel && order.may.value.place && !checkout"
             :class="$slots.aside ? 'shrink-0' : 'min-h-0'"
             :order="inHand"
             :location="order.location.value?.name"

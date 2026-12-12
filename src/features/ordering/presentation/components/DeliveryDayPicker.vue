@@ -8,6 +8,8 @@ import type { IsoDate, Weekday } from '@core/ordering'
 import AppIcon from '@/shared/AppIcon.vue'
 import DateSheet from '@/shared/DateSheet.vue'
 import { useFormat } from '@/shared/format'
+import ChosenCheck from './ChosenCheck.vue'
+import { chosenTile as on, otherTile as off } from './tiles'
 
 /** The next delivery days as tiles, and any later one from a calendar. */
 const props = defineProps<{
@@ -38,16 +40,17 @@ const later = computed(() => !props.choices.includes(props.chosen))
           type="button"
           role="radio"
           :aria-checked="day === chosen"
-          class="pressable relative flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1.5 disabled:opacity-60"
-          :class="day === chosen ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key text-ink active:bg-tap'"
+          class="pressable relative flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1.5 disabled:opacity-60 desk:min-h-16"
+          :class="day === chosen ? [on, 'desk:font-medium'] : off"
           :disabled="locked"
           @click="emit('choose', day)"
         >
-          <span class="text-sm font-semibold">{{ format.weekday(day) }}</span>
-          <span class="tabular text-base font-bold">{{ format.dayOfMonth(day) }}</span>
+          <span class="text-sm font-semibold desk:text-[0.8125rem] desk:font-[inherit]">{{ format.weekday(day) }}</span>
+          <span class="tabular text-base font-bold desk:text-[0.9375rem] desk:font-[inherit]">{{ format.dayOfMonth(day) }}</span>
+          <ChosenCheck v-if="day === chosen" />
           <!-- A dot marks a day the office already has an order for; choosing it explains below. -->
           <template v-if="daysWithOrders.has(day)">
-            <span class="absolute top-1.5 right-1.5 size-2 rounded-full bg-current" aria-hidden="true" />
+            <span class="absolute top-1.5 right-1.5 size-2 rounded-full bg-current" :class="day === chosen ? 'desk:right-auto desk:left-1.5' : ''" aria-hidden="true" />
             <span class="sr-only">{{ t('order.sameDay.tile') }}</span>
           </template>
         </button>
@@ -56,15 +59,16 @@ const later = computed(() => !props.choices.includes(props.chosen))
       <button
         type="button"
         aria-haspopup="dialog"
-        class="pressable flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center disabled:opacity-60"
-        :class="later ? 'border-brand bg-brand text-on-brand' : 'border-key-edge bg-key text-ink active:bg-tap'"
+        class="pressable relative flex min-h-14 flex-col items-center justify-center rounded-lg border px-1 py-1.5 text-center disabled:opacity-60 desk:min-h-16"
+        :class="later ? [on, 'desk:font-medium'] : off"
         :aria-label="later ? t('order.otherDate.chosen', { day: format.day(chosen) }) : undefined"
         :disabled="locked"
         @click="sheet?.open()"
       >
         <AppIcon v-if="!later" name="calendar" :size="18" />
-        <span class="text-sm leading-tight font-semibold">{{ t('order.otherDate.choose') }}</span>
-        <span v-if="later" class="tabular text-base font-bold">{{ format.dayOfMonth(chosen) }}</span>
+        <span class="text-sm leading-tight font-semibold desk:font-[inherit]">{{ t('order.otherDate.choose') }}</span>
+        <span v-if="later" class="tabular text-base font-bold desk:text-[0.9375rem] desk:font-[inherit]">{{ format.dayOfMonth(chosen) }}</span>
+        <ChosenCheck v-if="later" />
       </button>
     </div>
     <!-- The days with a tile of their own are off in it: they are chosen there. -->

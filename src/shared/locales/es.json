@@ -203,7 +203,11 @@
       "usual": "Frecuente",
       "quantity": "Cant.",
       "usualQty": "Habitual",
-      "usualTip": "La cantidad que pide más a menudo, en sus últimos 10 días de pedido"
+      "usualTip": "La cantidad que pide más a menudo, en sus últimos 10 días de pedido",
+      "unitPrice": "Precio unitario",
+      "quantityFull": "Cantidad",
+      "subtotal": "Subtotal",
+      "noSubtotal": "—"
     },
     "noPrice": "Sin precio",
     "useUsual": "{product}: usar la cantidad frecuente, {quantity}",
@@ -223,7 +227,8 @@
       "many": "Ya tiene {count} pedidos para {day}.",
       "another": "Si envía este, habrá otro pedido para ese día.",
       "see": "Ver pedido {reference}",
-      "tile": "ya tiene un pedido"
+      "tile": "ya tiene un pedido",
+      "choose": "Puede agregar estos productos al pedido {reference} o enviar uno por separado."
     },
     "sending": "Enviando…",
     "checking": "Comprobando…",
@@ -367,7 +372,8 @@
     "sentNext": "Ahora la oficina lo revisa y lo factura.",
     "delivery": {
       "change": "Cambiar",
-      "close": "Listo"
+      "close": "Listo",
+      "heading": "Entrega"
     },
     "remove": {
       "label": "Quitar {product}",
@@ -406,7 +412,12 @@
       "clear": "Limpiar búsqueda",
       "similar": "Productos similares",
       "count": "({n})"
-    }
+    },
+    "checkout": {
+      "title": "Resumen del pedido",
+      "products": "Productos ({n})"
+    },
+    "sendSeparate": "Enviar pedido por separado"
   },
   "deliveryTime": {
     "label": "Hora",
@@ -419,7 +430,8 @@
     "exact": "Hora exacta",
     "chosenExact": "{time} · Cambiar",
     "gone": "La oficina ya no ofrece la hora que eligió. Elija otra vez.",
-    "goneHint": "Elija la hora"
+    "goneHint": "Elija la hora",
+    "window": "Horario de entrega"
   },
   "office": {
     "title": "Pedidos",

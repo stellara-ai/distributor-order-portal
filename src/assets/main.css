@@ -787,6 +787,30 @@ html:has(.office-desk) {
   }
 }
 
+/* Review on a desk (owner, 2026-12-12): product (its unit under the name), unit price, usual, quantity, the line's subtotal
+   and its bin, at every text size; the unit's own column gives way, as it does beside the panel. */
+.olist-subtotal,
+.olist-remove {
+  display: none;
+}
+@container app (width >= 62.5rem) {
+  .olist-grid.olist-checkout {
+    grid-template-columns: minmax(0, 1fr) 6.5rem 5.5rem 8.25rem 6.5rem 2.5rem !important;
+  }
+  .olist-checkout .olist-unit-column {
+    display: none !important;
+  }
+  .olist-checkout .olist-unit-inline {
+    display: flex !important;
+  }
+  .olist-checkout .olist-subtotal {
+    display: block;
+  }
+  .olist-checkout .olist-remove {
+    display: flex;
+  }
+}
+
 /* High contrast only: the bold labels, lines and boxes the calm appearances leave out. */
 @custom-variant hc (&:where(:root[data-theme="contrast"] *));
 @custom-variant dark (&:where(:root[data-theme="dark"] *));

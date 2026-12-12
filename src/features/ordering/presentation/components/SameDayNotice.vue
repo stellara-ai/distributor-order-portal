@@ -13,6 +13,8 @@ defineProps<{
   changing: boolean
   /** The office has not confirmed that order, so it can take these products instead. */
   canAdd: boolean
+  /** In a desk's checkout summary (owner, 2026-12-12): its choices are the buttons under it, so it only says what they are. */
+  panel?: boolean
 }>()
 const emit = defineEmits<{ add: [] }>()
 
@@ -20,16 +22,16 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting" role="status">
+  <div class="flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2.5 text-sm text-waiting" :class="panel ? 'border border-waiting-edge/60 px-3.5 py-3' : ''" role="status">
     <AppIcon name="alert" :size="20" class="mt-0.5" />
     <div class="min-w-0 flex-1">
-      <p>
+      <p :class="panel ? 'font-medium' : ''">
         {{ count === 1 ? t('order.sameDay.one', { reference, day }) : t('order.sameDay.many', { count, day }) }}
       </p>
-      <p v-if="!changing">{{ t('order.sameDay.another') }}</p>
+      <p v-if="!changing">{{ panel && canAdd ? t('order.sameDay.choose', { reference }) : t('order.sameDay.another') }}</p>
       <div class="flex flex-wrap items-center gap-x-4">
         <button
-          v-if="canAdd"
+          v-if="canAdd && !panel"
           type="button"
           class="raised pressable mt-1.5 min-h-11 rounded-lg border border-waiting-edge bg-chosen px-4 py-1.5 font-bold active:bg-waiting-tint"
           @click="emit('add')"

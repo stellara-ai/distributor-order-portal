@@ -12,6 +12,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useHistoryQuery, useSendOrder } from '../../data/queries'
 import ColumnHeader from '../components/ColumnHeader.vue'
 import CancelRequestDialog from '../components/CancelRequestDialog.vue'
+import CheckoutPanel from '../components/CheckoutPanel.vue'
 import ConfirmLocationDialog from '../components/ConfirmLocationDialog.vue'
 import DeliveryFold from '../components/DeliveryFold.vue'
 import DeliveryDayPicker from '../components/DeliveryDayPicker.vue'
@@ -210,6 +211,20 @@ function chooseDay(day: string) {
   if (order.draftKey.value) order.drafts.setDeliveryDate(order.draftKey.value, day)
 }
 
+/** The desk's checkout summary (owner, 2026-12-12): the day in words, the time, and its own button labels. */
+const longDay = computed(() => {
+  const day = order.deliveryDate.value ? format.spokenDay(order.deliveryDate.value) : ''
+  return day.charAt(0).toUpperCase() + day.slice(1)
+})
+const timeText = computed(() => (asksForTime.value ? (order.deliveryTime.value ? fullText(order.deliveryTime.value) : t('deliveryTime.any')) : undefined))
+const deskLabel = computed(() => (actionLabel.value === t('order.sendAnother') ? t('order.sendSeparate') : actionLabel.value))
+const sameDayShown = computed(() =>
+  latestSameDay.value && order.deliveryDate.value
+    ? { reference: latestSameDay.value.reference, count: sameDay.value.length, day: format.day(order.deliveryDate.value), canAdd: order.canAddTo(latestSameDay.value), changing: order.change.value !== undefined }
+    : undefined,
+)
+const offerAdd = computed(() => !!sameDayShown.value?.canAdd && !sameDayShown.value.changing && !sendState.locked.value && !held.value)
+
 function addToLatest() {
   if (latestSameDay.value && order.addTo(latestSameDay.value)) window.scrollTo({ top: 0 })
 }
@@ -228,8 +243,33 @@ function addToLatest() {
     :action-busy="busy"
     :action-hint="hint"
     :action-detail="order.location.value?.name"
+    :checkout="desk"
     @action="send"
   >
+    <template v-if="desk && order.may.value.place" #aside>
+      <CheckoutPanel
+        :location="order.location.value?.name"
+        :day="longDay"
+        :time="timeText"
+        :products="order.summary.value.productCount"
+        :total="order.summary.value.total"
+        :unpriced="order.summary.value.unpricedCount"
+        :ready="order.ready.value"
+        :label="deskLabel"
+        :disabled="cannotSend"
+        :busy="busy"
+        :hint="hint"
+        :same-day="sameDayShown"
+        :offer-add="offerAdd"
+        :favorite="layout?.favoriteState"
+        :clearable="order.clearable.value"
+        :went-out="layout?.favoriteFrom && layout.wentOut ? { tone: layout.wentOut.tone, text: layout.wentOut.banner } : undefined"
+        @send="send"
+        @add="addToLatest"
+        @favorite="layout?.askToSaveFavorite()"
+        @clear="layout?.askToClear()"
+      />
+    </template>
     <RegionNotice class="mx-3 mt-2 max-sm:mx-1.5 sm:mx-0" :region="region" @retry="retry" />
     <ListStatus v-if="loading || failed" :failed="failed" @retry="retry" />
     <div v-else-if="order.isEmpty.value && editing === undefined" class="px-4 py-12 text-center desk:px-0">
@@ -253,10 +293,14 @@ function addToLatest() {
         @stop="stopToday"
       />
       <section class="border-b border-line px-4 py-3 desk:px-0 desk:pt-0 desk:pb-4" aria-labelledby="delivery-heading">
-        <!-- Seen in the bar and on the button; said here for a screen reader. -->
-        <h2 id="delivery-heading" class="sr-only">{{ t('order.deliveryTo') }} {{ order.location.value?.name }}</h2>
+        <!-- On a phone seen in the bar and on the button, said here for a screen reader; a desk shows Delivery as the section's heading. -->
+        <h2 id="delivery-heading" class="sr-only desk:not-sr-only desk:mb-4 desk:flex desk:items-center desk:gap-2.5 desk:text-lg desk:font-semibold">
+          <AppIcon name="truck" :size="21" class="hidden shrink-0 text-brand-text desk:block" />
+          <span class="desk:hidden">{{ t('order.deliveryTo') }} {{ order.location.value?.name }}</span>
+          <span class="hidden desk:inline">{{ t('order.delivery.heading') }}</span>
+        </h2>
         <DeliveryFold :summary="deliverySummary" :needed="order.deliveryTimeLost.value" :desk="desk">
-          <p class="quiet-label">{{ t('order.deliveryDay') }}</p>
+          <p class="quiet-label desk:text-sm desk:font-medium desk:text-ink">{{ t('order.deliveryDay') }}</p>
           <DeliveryDayPicker
             v-if="order.session.data.value && order.deliveryDate.value"
             class="mt-2"
@@ -287,9 +331,10 @@ function addToLatest() {
             </p>
           </template>
         </DeliveryFold>
+        <!-- On a desk it sits in the summary, above what can be done about it. -->
         <SameDayNotice
           v-if="latestSameDay && order.deliveryDate.value"
-          class="mt-3"
+          class="mt-3 desk:hidden"
           :reference="latestSameDay.reference"
           :count="sameDay.length"
           :day="format.day(order.deliveryDate.value)"
@@ -299,7 +344,14 @@ function addToLatest() {
         />
       </section>
 
-      <ColumnHeader v-if="shownLines.length > 0" />
+      <!-- A desk names the products with their count, adding one beside (owner, 2026-12-12). -->
+      <div v-if="!held" class="hidden items-center justify-between gap-4 pt-7 pb-2 desk:flex">
+        <h2 class="text-lg font-semibold">{{ t('order.checkout.products', { n: order.summary.value.productCount }) }}</h2>
+        <RouterLink :to="{ name: backTo }" class="pressable flex min-h-10 items-center gap-2 rounded-lg border border-brand-text/50 px-4 text-sm font-medium text-brand-text hover:bg-brand-tint focus-visible:ring-3 focus-visible:ring-brand-text/25 focus-visible:outline-none">
+          <AppIcon name="plus" :size="17" />{{ t('order.addProduct') }}
+        </RouterLink>
+      </div>
+      <ColumnHeader v-if="shownLines.length > 0" checkout />
       <ul v-if="shownLines.length > 0" class="ui-card overflow-hidden rounded-lg mx-3 mt-4 max-sm:mx-1.5 max-sm:mt-1 sm:mx-0">
         <ProductRow
           v-for="line in shownLines"
@@ -312,6 +364,7 @@ function addToLatest() {
           :show-photo="order.showPhotos.value"
           :held-note="heldNote(line.product.id)"
           :removable="line.quantity > 0 && !held && !heldNote(line.product.id)"
+          checkout
           @remove="layout?.removeLine(line.product.id)"
           @change="order.setQuantity(line.product.id, $event)"
           @edit="editing = line.product.id"
@@ -342,14 +395,14 @@ function addToLatest() {
 
       <p
         v-if="order.summary.value.unpricedCount > 0"
-        class="mx-4 mt-4 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2 text-sm text-waiting desk:mx-0"
+        class="mx-4 mt-4 flex items-start gap-2 rounded-lg bg-waiting-tint px-3 py-2 text-sm text-waiting desk:hidden"
       >
         <AppIcon name="alert" :size="20" />
         <span>{{ t('order.summary.unpricedNote', order.summary.value.unpricedCount) }}</span>
       </p>
 
       <label class="mt-4 block px-4 desk:px-0">
-        <span class="quiet-label">{{ t('order.noteLabel') }}</span>
+        <span class="quiet-label desk:text-sm desk:font-medium desk:text-ink">{{ t('order.noteLabel') }}</span>
         <textarea
           v-model="note"
           rows="3"
@@ -361,7 +414,7 @@ function addToLatest() {
       </label>
 
       <!-- Back to the list of products; the order in hand waits there, with its own way back here. -->
-      <div v-if="!held" class="px-4 pt-4 desk:px-0">
+      <div v-if="!held" class="px-4 pt-4 desk:hidden">
         <RouterLink
           :to="{ name: backTo }"
           class="raised pressable flex min-h-12 items-center justify-center gap-2 rounded-lg border border-key-edge bg-key px-4 font-normal hc:font-semibold active:bg-tap"

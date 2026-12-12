@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { Thousandths } from '@core/money'
+import { lineAmount, type Thousandths } from '@core/money'
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import NumberPad from '@/shared/NumberPad.vue'
@@ -22,12 +24,17 @@ const props = defineProps<
     showPhoto?: boolean
     /** On Review: one tap takes it out of the order. */
     removable?: boolean
+    /** Review on a desk (owner, 2026-12-12): the unit under the name, then the line's subtotal and its bin at the end. */
+    checkout?: boolean
   }
 >()
 
 const emit = defineEmits<{ change: [quantity: Thousandths]; edit: []; close: []; remove: [] }>()
 
 const { name, unit, description, price, priced, photoFailed, usual, canUseUsual, useUsualLabel, useUsual, toggleEditing, format } = useProductLine(props, emit)
+const { t } = useI18n()
+/** Worked out as the order panel and the total do (lineAmount), never apart from them; a product the office has not priced has none. */
+const subtotal = computed(() => (props.product.unitPrice === null ? undefined : format.money(lineAmount(props.product.unitPrice, props.quantity))))
 
 /**
  * On a phone, quiet grey text with a repeat mark, no box, so it never competes with the
@@ -44,7 +51,7 @@ const usualPill =
     class="ui-product-row border-b border-line px-4 py-2 max-sm:px-2.5 max-sm:py-1 last:border-b-0 sm:py-3 desk:px-3 desk:py-2.5 desk:transition-colors desk:duration-150 desk:ease-out desk:hover:bg-well/60"
     :class="editing ? 'bg-brand-tint' : ''"
   >
-    <div :class="rowGrid" class="min-h-11">
+    <div :class="[rowGrid, checkout ? 'olist-checkout' : '']" class="min-h-11">
       <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center desk:py-0">
         <span v-if="showPhoto && product.photo && !photoFailed" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg desk:mt-0 desk:size-11">
           <img
@@ -63,7 +70,7 @@ const usualPill =
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug desk:text-[0.9375rem] desk:font-medium hc:font-semibold">{{ name }}</p>
           <!-- What the business says about it: one line beside the controls from a tablet up, whole on hover; a phone keeps the list short. -->
-          <p v-if="description" class="mt-0.5 line-clamp-1 text-sm leading-snug text-muted max-sm:hidden" :title="description">{{ description }}</p>
+          <p v-if="description" class="mt-0.5 line-clamp-1 text-sm leading-snug text-muted max-sm:hidden" :class="checkout ? 'desk:hidden' : ''" :title="description">{{ description }}</p>
           <!-- On a phone unit and price share a line, so more products fit; the price never breaks. -->
           <p class="olist-unit-inline mt-0.5 flex flex-wrap max-sm:hidden! items-baseline gap-x-2 max-sm:gap-x-1.5 max-sm:tracking-[-0.02em] text-[0.8125rem] leading-snug text-muted break-words sm:text-sm">
             <span class="min-w-0">{{ unit }}</span>
@@ -71,7 +78,7 @@ const usualPill =
           </p>
           <p v-if="heldNote" class="text-sm leading-snug font-semibold text-waiting">{{ heldNote }}</p>
         </div>
-        <RemoveButton v-if="removable" class="-my-1.5 -mr-1 self-center max-sm:hidden" :name="name" @remove="emit('remove')" />
+        <RemoveButton v-if="removable" class="-my-1.5 -mr-1 self-center max-sm:hidden" :class="checkout ? 'desk:hidden' : ''" :name="name" @remove="emit('remove')" />
       </div>
       <!-- On a phone the second line starts with taking it out (on Review), then the unit and price; the controls end it. -->
       <div class="olist-meta flex min-w-0 items-center gap-1.5 sm:hidden">
@@ -118,6 +125,11 @@ const usualPill =
         @change="emit('change', $event)"
         @type="toggleEditing"
       />
+      <p v-if="checkout" class="olist-subtotal tabular text-right text-sm font-medium" :class="subtotal ? 'text-ink' : 'text-muted'">
+        <template v-if="subtotal">{{ subtotal }}</template>
+        <template v-else><span aria-hidden="true">{{ t('order.columns.noSubtotal') }}</span><span class="sr-only">{{ t('order.noPrice') }}</span></template>
+      </p>
+      <div v-if="checkout" class="olist-remove"><RemoveButton v-if="removable" class="-mr-1.5 ml-auto size-10" :name="name" @remove="emit('remove')" /></div>
     </div>
     <NumberPad
       v-if="editing && !heldNote && !typesIn"
