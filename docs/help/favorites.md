@@ -53,6 +53,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 1. On **Favorites**, press ••• on the favorite.
 2. Change the name, the days or the time, and press **Save**; or press **Remove**, then **Undo** within a few seconds to keep it.
+3. On a computer it opens wide: the name at the top (the pencil renames it; Enter keeps the new name, Escape drops it), when it last went out, the schedule on the left, and its products and what it sent on its own on the right. **Auto-order** turns sending on its own on or off at once; the days and time say what they do (**Order days** and **Send time** when it sends on its own, **Ready to review on** and **Available from** when you check and send it). Once something changes, press **Save changes**, or **Cancel** to put it back; otherwise **Done**. **Remove saved order** asks first.
 
 **Set a reminder**
 
@@ -83,6 +84,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 
 1. En **Favoritos**, pulse ••• en el favorito.
 2. Cambie el nombre, los días o la hora y pulse **Guardar**; o pulse **Quitar**, y **Deshacer** en unos segundos para dejarlo.
+3. En una computadora se abre amplio: el nombre arriba (el lápiz lo cambia; Intro guarda el nombre nuevo, Escape lo descarta), cuándo salió por última vez, el horario a la izquierda, y sus productos y sus envíos automáticos a la derecha. **Automático** activa o desactiva el envío solo al instante; los días y la hora dicen lo que hacen (**Días de pedido** y **Hora de envío** cuando se envía solo, **Listo para revisar el** y **Disponible desde** cuando usted lo revisa y lo envía). Si cambia algo, pulse **Guardar cambios**, o **Cancelar** para dejarlo como estaba; si no, **Listo**. **Quitar pedido guardado** pregunta antes.
 
 **Poner un recordatorio**
 

@@ -2499,6 +2499,42 @@
       "save": "Sí, guardar los cambios",
       "keep": "Dejarlo como estaba",
       "saving": "Guardando…"
+    },
+    "dialog": {
+      "eyebrow": "Pedido guardado",
+      "rename": "Cambiar el nombre de {name}",
+      "nameLabel": "Nombre",
+      "lastDay": "Salió por última vez {day}",
+      "never": "Nunca enviado",
+      "schedule": "Horario",
+      "daysAuto": "Días de pedido",
+      "daysReview": "Listo para revisar el",
+      "timeAuto": "Hora de envío",
+      "timeReview": "Disponible desde",
+      "closes": "Los pedidos cierran a las {time}.",
+      "products": "Productos",
+      "count": "({n})",
+      "allProducts": "Ver todos los productos ({n})",
+      "fewer": "Ver menos",
+      "history": "Envíos automáticos",
+      "allHistory": "Ver todo el historial",
+      "remove": "Quitar pedido guardado",
+      "removeTitle": "¿Quitar este pedido guardado?",
+      "done": "Listo",
+      "cancel": "Cancelar",
+      "save": "Guardar cambios",
+      "event": {
+        "sent": "Enviado",
+        "order": "Pedido {reference}",
+        "answeredNo": "{by} dijo que no.",
+        "stopped": "{by} lo detuvo.",
+        "noAnswer": "Nadie respondió antes del cierre.",
+        "cutoffPassed": "Los pedidos ya habían cerrado.",
+        "notToday": "Apartado por hoy.",
+        "turnedOff": "El envío automático estaba desactivado.",
+        "noDeliveryDay": "Sin día de entrega."
+      },
+      "times": "× {n}"
     }
   },
   "customerView": {

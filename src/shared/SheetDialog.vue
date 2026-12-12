@@ -13,7 +13,8 @@ import AppIcon from '@/shared/AppIcon.vue'
  * that filters what is below it: on a touch screen it fills the screen, the field stays at the top
  * under the title, the keyboard covers only results, and only the handle drags. The field comes in
  * the `pinned` slot. A sheet with a heading of its own puts it in the `header` slot (given `close`), in place of
- * the title row; the title is then read to screen readers only.
+ * the title row; the title is then read to screen readers only. Its actions may come in the `footer` slot
+ * (given `close`): kept in sight at the foot while what is above them scrolls, on a line of their own.
  *
  * `vaul-vue` is used nowhere else, so it can be swapped here alone.
  */
@@ -24,9 +25,10 @@ const props = defineProps<{
   surface?: 'actions'
   /**
    * Wider than a phone, a dialog of a standard width (owner, 2026-12-12: never a narrow column on a desk);
-   * `compact` for a short question or a small pick (a confirm, a day, a call), which reads better narrow.
+   * `compact` for a short question or a small pick (a confirm, a day, a call), which reads better narrow;
+   * `wide` (up to 920 px, a gutter kept) for one that sets things beside what they hold, in columns (`DialogColumns`).
    */
-  width?: 'compact'
+  width?: 'compact' | 'wide'
 }>()
 const emit = defineEmits<{ close: [] }>()
 
@@ -102,6 +104,9 @@ defineExpose({
         <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain" :class="search ? 'min-h-[50dvh]' : undefined" @scroll.passive="onScroll">
           <slot />
         </div>
+        <div v-if="$slots.footer" class="shrink-0 border-t border-line pb-[env(safe-area-inset-bottom,0px)]">
+          <slot name="footer" :close="() => (isOpen = false)" />
+        </div>
       </DrawerContent>
     </DrawerPortal>
   </DrawerRoot>
@@ -110,7 +115,7 @@ defineExpose({
     ref="dialog"
     class="w-full overflow-y-auto overscroll-contain ui-dialog p-0 text-ink shadow-float backdrop:bg-scrim"
     :data-surface="surface"
-    :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : ['m-auto max-h-[90dvh] rounded-lg', width === 'compact' ? 'max-w-md' : 'max-w-xl']"
+    :class="fills ? 'm-0 h-dvh max-h-none max-w-none pt-[env(safe-area-inset-top,0px)]' : ['m-auto rounded-lg', width === 'wide' ? 'max-h-[88dvh] max-w-[min(57.5rem,calc(100%-3rem))]' : 'max-h-[90dvh]', { compact: 'max-w-md', wide: '', none: 'max-w-xl' }[width ?? 'none']]"
     :data-keyboard="search ? 'own' : undefined"
     :aria-labelledby="id"
     @click.self="dialog?.close()"
@@ -132,6 +137,10 @@ defineExpose({
     </div>
     <div :class="search ? 'min-h-[50dvh]' : undefined">
       <slot />
+    </div>
+    <!-- What scrolls passes under its actions, so they always have the heading's fill, from the business's glass. -->
+    <div v-if="$slots.footer" class="ui-dialog-header sticky bottom-0 z-10 border-t border-line" data-scrolled="true">
+      <slot name="footer" :close="() => dialog?.close()" />
     </div>
   </dialog>
 </template>

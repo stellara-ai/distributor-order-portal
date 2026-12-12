@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { DEFAULT_TIME, FAVORITE_NAME_MAX } from '@core/favorites'
+import { FAVORITE_NAME_MAX } from '@core/favorites'
 import type { Weekday } from '@core/ordering'
-import { computed, ref, useId, useTemplateRef, watch } from 'vue'
+import { useId, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import AsyncButton from '@/shared/AsyncButton.vue'
 import SheetDialog from '@/shared/SheetDialog.vue'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
+import { useDesk } from '@/shared/useDesk'
 import type { SendRecord } from '../../model'
 import DayChips from './DayChips.vue'
+import FavoriteDialog from './FavoriteDialog.vue'
+import { useFavoriteForm } from './favoriteForm'
 import SendRecords from './SendRecords.vue'
 import { sayTime } from './scheduleWords'
 
@@ -39,6 +42,8 @@ const props = defineProps<{
   favorite?: FavoriteShown
   /** When it last went out, in words: today, or earlier this week for one without days. */
   wentOut?: string
+  /** For the desk's heading: when it last went out, or that it never has. */
+  lastSent?: string
   saving: boolean
   failed: boolean
   /** Whether the business lets a favorite have days; off, its days are kept but not shown or changed. */
@@ -55,55 +60,34 @@ const emit = defineEmits<{ skip: []; remove: []; save: [values: { name: string; 
 const { t, locale } = useI18n()
 const ids = useId()
 const sheet = useTemplateRef('sheet')
-const name = ref('')
-const days = ref<Weekday[]>([])
-const at = ref(DEFAULT_TIME)
-const removing = ref(false)
-/** Sending on its own as the form has it: off, and not to be turned on, while no day is chosen. */
-const auto = ref(false)
+const dialog = useTemplateRef('dialog')
+/** A desk gets the wide dialog, schedule beside products and history; a phone and a tablet keep this sheet. */
+const desk = useDesk()
+const { name, days, at, auto, removing, changed, valid, reset, flipAuto, save: saveForm } = useFavoriteForm(props, emit)
 
-watch(
-  () => props.favorite?.id,
-  () => {
-    name.value = props.favorite?.name ?? ''
-    days.value = [...(props.favorite?.days ?? [])]
-    // A time kept from before the cutoff rule, or past a cutoff moved earlier, becomes the latest offered.
-    const kept = props.favorite?.at ?? DEFAULT_TIME
-    at.value = props.times.includes(kept) ? kept : (props.times.filter((time) => time < kept).at(-1) ?? props.times.at(-1) ?? DEFAULT_TIME)
-    removing.value = false
-    auto.value = props.favorite?.autoSend?.on ?? false
-  },
-  { immediate: true },
-)
-watch(
-  () => props.favorite?.autoSend?.on,
-  (on) => (auto.value = on ?? false),
-)
-watch(days, (chosen) => chosen.length === 0 && (auto.value = false))
-
-const scheduleChanged = computed(
-  () => !!props.favorite && (days.value.join() !== props.favorite.days.join() || (days.value.length > 0 && at.value !== props.favorite.at)),
-)
-const autoChanged = computed(() => !!props.favorite?.autoSend && auto.value !== props.favorite.autoSend.on)
-const changed = computed(() => !!props.favorite && (name.value.trim() !== props.favorite.name || scheduleChanged.value || autoChanged.value))
-/**
- * Flipped with the days as saved, it is saved at once, as before; with days chosen but not yet saved, it goes
- * with them on Save, so it is never turned on for a favorite the server still holds without days.
- */
-function flipAuto() {
-  auto.value = !auto.value
-  if (!scheduleChanged.value && props.favorite && props.favorite.days.length > 0) emit('autoSend', auto.value)
-}
-function saveForm() {
-  emit('save', { name: name.value.trim(), days: [...days.value], at: at.value, ...(autoChanged.value ? { autoSend: auto.value } : {}) })
-}
-const valid = computed(() => name.value.trim().length > 0 && (days.value.length === 0 || props.times.includes(at.value)))
-
-defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close() })
+defineExpose({
+  open: () => (desk.value ? dialog.value?.open() : (reset(), sheet.value?.open())),
+  close: () => (desk.value ? dialog.value?.close() : sheet.value?.close()),
+})
 </script>
 
 <template>
-  <SheetDialog ref="sheet" :title="favorite?.name ?? t('favorites.heading')">
+  <FavoriteDialog
+    v-if="desk"
+    ref="dialog"
+    :favorite="favorite"
+    :last-sent="lastSent"
+    :saving="saving"
+    :failed="failed"
+    :schedules="schedules"
+    :times="times"
+    :cutoff="cutoff"
+    @skip="emit('skip')"
+    @remove="emit('remove')"
+    @save="(values) => emit('save', values)"
+    @auto-send="(on) => emit('autoSend', on)"
+  />
+  <SheetDialog v-else ref="sheet" :title="favorite?.name ?? t('favorites.heading')">
     <div v-if="favorite" class="flex flex-col gap-4 px-4 pt-3 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] sm:px-5 sm:pb-5">
       <p v-if="favorite.ready && schedules && !editing" class="font-semibold text-brand-text">{{ t('favorites.ready') }}</p>
       <!-- No order from here (owner, 2026-12-12): a favorite is ordered from its card or the list beside, into the order;
@@ -124,7 +108,7 @@ defineExpose({ open: () => sheet.value?.open(), close: () => sheet.value?.close(
         <div v-if="schedules" class="flex flex-col gap-1">
           <span :id="`${ids}-days`" class="font-semibold">{{ t('favorites.days') }}</span>
           <DayChips v-model="days" :label="t('favorites.days')" />
-          <p class="text-sm text-muted">{{ t('favorites.daysHint') }}</p>
+          <p v-if="!auto" class="text-sm text-muted">{{ t('favorites.daysHint') }}</p>
         </div>
         <label v-if="schedules && days.length > 0" class="flex flex-col gap-1">
           <span class="font-semibold">{{ t('favorites.time') }}</span>

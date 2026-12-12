@@ -34,3 +34,38 @@ export function heldQuestion(t: Translate, send: SendRecord, values: { name: str
   if (send.reason === 'cannot_order') return t('favorites.auto.heldPerson', { ...values, by: send.setBy })
   return t('favorites.auto.heldOrdered', { ...values, reference: send.existing ?? '' })
 }
+
+/** One day's send as a step of a history: a title, the line under it, and its mark (icon and tone). */
+export interface SendEvent {
+  title: string
+  detail?: string
+  icon: 'check' | 'chat' | 'clock' | 'person' | 'calendar' | 'settings' | 'circle-x'
+  tone: 'ok' | 'new' | 'waiting' | 'by-office' | 'quiet' | 'problem'
+}
+
+/** What became of one day's send, split for a history: "Not sent" over "Ana said no.", with its mark. */
+export function sendEvent(t: Translate, send: SendRecord): SendEvent {
+  const by = send.answeredBy ?? ''
+  if (send.status === 'sent') return { title: t('favorites.dialog.event.sent'), ...(send.reference ? { detail: t('favorites.dialog.event.order', { reference: send.reference }) } : {}), icon: 'check', tone: 'ok' }
+  if (send.status === 'held') return { title: t('favorites.auto.held'), icon: 'chat', tone: 'new' }
+  if (send.status === 'heads_up') return { title: t('favorites.auto.headsUp'), icon: 'clock', tone: 'new' }
+  const title = t('favorites.auto.notSent')
+  switch (send.reason) {
+    case 'answered_no':
+      return { title, detail: t('favorites.dialog.event.answeredNo', { by }), icon: 'person', tone: 'by-office' }
+    case 'stopped':
+      return { title, detail: t('favorites.dialog.event.stopped', { by }), icon: 'person', tone: 'by-office' }
+    case 'no_answer':
+      return { title, detail: t('favorites.dialog.event.noAnswer'), icon: 'clock', tone: 'waiting' }
+    case 'cutoff_passed':
+      return { title, detail: t('favorites.dialog.event.cutoffPassed'), icon: 'clock', tone: 'waiting' }
+    case 'not_today':
+      return { title, detail: t('favorites.dialog.event.notToday'), icon: 'calendar', tone: 'quiet' }
+    case 'turned_off':
+      return { title, detail: t('favorites.dialog.event.turnedOff'), icon: 'settings', tone: 'quiet' }
+    case 'no_delivery_day':
+      return { title, detail: t('favorites.dialog.event.noDeliveryDay'), icon: 'calendar', tone: 'waiting' }
+    default:
+      return { title, icon: 'circle-x', tone: 'problem' }
+  }
+}

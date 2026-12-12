@@ -73,6 +73,12 @@ const openedWent = computed(() => {
   const kept = favorites.favorites.value.find((favorite) => favorite.id === openId.value)
   return kept ? sayWentOut(kept, favorites.sends.value, favorites.timeZone.value) : undefined
 })
+/** For the desk's heading: when it last went out, said as its card says it, or that it never has. */
+const openedLast = computed(() => {
+  if (openedWent.value) return openedWent.value.short
+  const last = tickets.items.value.find((ticket) => ticket.id === openId.value)?.last
+  return last ? t('favorites.dialog.lastDay', { day: last }) : t('favorites.dialog.never')
+})
 
 function open(id: string, edit = false) {
   openId.value = id
@@ -217,6 +223,7 @@ function remove() {
     :saving="favorites.write.isPending.value"
     :failed="failed"
     :went-out="openedWent?.short"
+    :last-sent="openedLast"
     :schedules="features.schedules"
     :times="favoriteTimes(order.session.data.value?.cutoff)"
     :cutoff="order.session.data.value?.cutoff ?? null"

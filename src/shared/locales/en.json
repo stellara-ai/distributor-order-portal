@@ -2499,6 +2499,42 @@
       "save": "Yes, save the changes",
       "keep": "Keep it as it was",
       "saving": "Saving…"
+    },
+    "dialog": {
+      "eyebrow": "Saved order",
+      "rename": "Rename {name}",
+      "nameLabel": "Name",
+      "lastDay": "Last went out {day}",
+      "never": "Never sent",
+      "schedule": "Schedule",
+      "daysAuto": "Order days",
+      "daysReview": "Ready to review on",
+      "timeAuto": "Send time",
+      "timeReview": "Available from",
+      "closes": "Ordering closes at {time}.",
+      "products": "Products",
+      "count": "({n})",
+      "allProducts": "View all products ({n})",
+      "fewer": "Show fewer",
+      "history": "Auto-order history",
+      "allHistory": "View all history",
+      "remove": "Remove saved order",
+      "removeTitle": "Remove this saved order?",
+      "done": "Done",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "event": {
+        "sent": "Sent",
+        "order": "Order {reference}",
+        "answeredNo": "{by} said no.",
+        "stopped": "{by} stopped it.",
+        "noAnswer": "No answer before ordering closed.",
+        "cutoffPassed": "Ordering had closed.",
+        "notToday": "Set aside for the day.",
+        "turnedOff": "Auto-order was off.",
+        "noDeliveryDay": "No delivery day open."
+      },
+      "times": "× {n}"
     }
   },
   "customerView": {

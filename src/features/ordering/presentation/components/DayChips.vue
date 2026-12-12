@@ -4,8 +4,11 @@ import type { Weekday } from '@core/ordering'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-/** The days of the week as chips, Monday first; any number may be on. */
-const props = defineProps<{ label: string }>()
+/**
+ * The days of the week as chips, Monday first; any number may be on. `soft` (a desk's wide dialog):
+ * a chosen day in a light tint of the main color with an edge and medium weight, the rest plain.
+ */
+const props = defineProps<{ label: string; soft?: boolean }>()
 const days = defineModel<Weekday[]>({ required: true })
 
 const { locale } = useI18n()
@@ -18,13 +21,21 @@ function toggle(day: Weekday) {
 </script>
 
 <template>
-  <div class="grid grid-cols-7 gap-1 @max-[21rem]/app:grid-cols-4" role="group" :aria-label="props.label">
+  <div class="grid grid-cols-7 @max-[21rem]/app:grid-cols-4" :class="soft ? 'gap-1.5' : 'gap-1'" role="group" :aria-label="props.label">
     <button
       v-for="{ day, name } in week"
       :key="day"
       type="button"
-      class="pressable min-h-11 min-w-0 rounded-lg px-1 font-semibold capitalize"
-      :class="days.includes(day) ? 'bg-brand text-on-brand' : 'raised border border-key-edge bg-key active:bg-tap'"
+      class="pressable min-h-11 min-w-0 rounded-lg px-1 capitalize"
+      :class="
+        soft
+          ? days.includes(day)
+            ? 'border border-brand-text/45 bg-brand-tint font-medium text-brand-text hc:font-bold'
+            : 'border border-line-strong bg-transparent font-normal text-ink hover:bg-well active:bg-tap'
+          : days.includes(day)
+            ? 'bg-brand font-semibold text-on-brand'
+            : 'raised border border-key-edge bg-key font-semibold active:bg-tap'
+      "
       :aria-pressed="days.includes(day)"
       data-vaul-no-drag
       @click="toggle(day)"
