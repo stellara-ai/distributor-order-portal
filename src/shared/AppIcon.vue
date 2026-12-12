@@ -69,11 +69,32 @@ export type IconName =
   | 'receipt-refund'
   | 'list'
   | 'image'
+  | 'crate'
+  | 'crate-empty'
 
 /** `filled`: the shape filled in, for something on (a starred order). */
 defineProps<{ name: IconName; size?: number; filled?: boolean }>()
 
+/**
+ * The order being prepared (owner, 2026-12-12): a produce crate, its two slats and the posts between them, the same
+ * with or without what is in it, so the icon never moves from one to the other. A croissant, an apple and a carrot
+ * fill it; the larger product placeholder (ProduceCrate) is its own drawing, made for its size.
+ */
+const crate = ['M4 11.5h16a1 1 0 0 1 1 1v1.25a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V12.5a1 1 0 0 1 1-1z', 'M4 17.75h16a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-1.25a1 1 0 0 1 1-1z', 'M6 14.75v3', 'M18 14.75v3']
+const groceries = [
+  'M3 11.5a2.5 5 0 0 1 5 0',
+  'M5.5 6.5v5',
+  'M12.75 7c-1-.8-2.6-.4-2.6 1.8 0 1 .4 1.9.9 2.7',
+  'M12.75 7c1-.8 2.6-.4 2.6 1.8 0 1-.4 1.9-.9 2.7',
+  'M12.75 7c0-1.3.6-2.3 1.8-2.8',
+  'M18 11.5l.8-4.6a1.2 1.2 0 0 1 2.3.5l-.3 4.1',
+  'M19.9 6V3',
+  'M19.5 5.8l-1.2-1.2',
+]
+
 const paths: Record<IconName, string[]> = {
+  crate: [...groceries, ...crate],
+  'crate-empty': crate,
   'chevron-down': ['M6 9l6 6 6-6'],
   lock: ['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4'],
   'chevron-left': ['M15 6l-6 6 6 6'],

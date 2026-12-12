@@ -14,7 +14,7 @@ const { t } = useI18n()
 <template>
   <div class="flex flex-col items-center px-6 py-8 text-center">
     <span class="grid size-12 place-items-center rounded-full bg-well text-muted" aria-hidden="true">
-      <AppIcon name="cart" :size="22" />
+      <AppIcon name="crate-empty" :size="26" class="-translate-y-1" />
     </span>
     <p class="mt-3 font-semibold text-ink">{{ t('order.summary.empty') }}</p>
     <p class="mt-1 text-sm text-muted">{{ favorites ? t('order.summary.emptyHint') : t('order.summary.emptyHintProducts') }}</p>
