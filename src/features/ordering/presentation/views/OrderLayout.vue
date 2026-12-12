@@ -155,11 +155,11 @@ const sendNotice = computed(() => ({
       class="group/frame mx-auto w-full max-w-[112.5rem] flex-1 pt-4 pb-(--shadow-room) max-sm:pt-0 desk:px-8"
       :class="frameColumns(!!((actionLabel && order.may.value.place) || $slots.aside), !!$slots.rail)"
     >
-      <!-- On a wide screen, a list's categories down the side, in place of its chips; the reminder at its foot, always in sight (owner, 2026-12-12). -->
+      <!-- On a wide screen, a list's categories down the side, in place of its chips; the reminder right under it, held in sight once the list is longer than the screen (owner, 2026-12-12). -->
       <div v-if="$slots.rail" class="hidden wide:block">
-        <div class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex h-[calc(100dvh-var(--top-bar-height,0px)-var(--prototype-strip,0px)-2rem)] flex-col gap-3">
-          <div class="-mx-1 min-h-0 flex-1 overflow-y-auto overscroll-contain px-1 pb-1"><slot name="rail" /></div>
-          <ReminderButton place="rail" />
+        <div class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex max-h-[calc(100dvh-var(--top-bar-height,0px)-var(--prototype-strip,0px)-2rem)] flex-col">
+          <div class="-mx-1 flex min-h-0 flex-initial flex-col overflow-y-auto overscroll-contain px-1 pb-1"><slot name="rail" /></div>
+          <div class="mt-4 shrink-0 border-t border-line pt-4 empty:hidden"><ReminderButton place="rail" /></div>
         </div>
       </div>
       <main class="@container/olist min-w-0">

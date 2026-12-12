@@ -42,9 +42,10 @@ const row =
 </script>
 
 <template>
-  <nav :aria-label="t('favorites.desk.heading')">
-    <h2 class="mb-3 px-3 text-[1.375rem] leading-tight font-strong tracking-[-0.015em]">{{ t('favorites.desk.heading') }}</h2>
-    <ul class="space-y-0.5" :aria-label="t('favorites.desk.kinds.label')">
+  <!-- Its heading and kinds stay; only the list of orders scrolls (owner, 2026-12-12). -->
+  <nav class="flex min-h-0 flex-col" :aria-label="t('favorites.desk.heading')">
+    <h2 class="mb-3 shrink-0 px-3 text-[1.375rem] leading-tight font-strong tracking-[-0.015em]">{{ t('favorites.desk.heading') }}</h2>
+    <ul class="shrink-0 space-y-0.5" :aria-label="t('favorites.desk.kinds.label')">
       <li v-for="one in kinds" :key="one.kind ?? 'all'">
         <button type="button" :class="[row, kind === one.kind ? 'ui-chosen font-medium hc:font-semibold' : '']" :aria-pressed="kind === one.kind" @click="emit('kind', one.kind)">
           <AppIcon :name="one.icon" :size="17" class="shrink-0" :class="one.mark ?? 'text-muted'" />
@@ -53,8 +54,8 @@ const row =
         </button>
       </li>
     </ul>
-    <hr class="my-3 border-line" />
-    <ul v-list-keys="{ follow: true }" class="space-y-0.5">
+    <hr class="my-3 shrink-0 border-line" />
+    <ul v-list-keys="{ follow: true }" class="-mx-1 min-h-0 space-y-0.5 overflow-y-auto overscroll-contain px-1">
       <li v-for="favorite in listed" :key="favorite.id">
         <button type="button" :class="[row, chosen === favorite.id ? 'ui-chosen font-medium hc:font-semibold' : '']" :aria-pressed="chosen === favorite.id" @click="emit('choose', favorite.id)">
           <span class="min-w-0 flex-1">{{ favorite.name }}</span>
