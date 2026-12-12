@@ -12,7 +12,8 @@ import type { TicketShown } from './FavoriteTickets.vue'
  * its fact, its last order, and with a schedule its next with the time under it and its days (without one, last order alone). Tapping the picture or the name uses it, as
  * the menu beside does. Chosen, only its edge takes a soft tone of the main color: no fill, no halo. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
  */
-const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean; desk?: boolean }>()
+/** `viewOnly`: someone who may only look (view only, or the office seeing as a customer) sees it, locked, with no •••. */
+const props = defineProps<TicketShown & { locked: boolean; chosen?: boolean; desk?: boolean; viewOnly?: boolean }>()
 const emit = defineEmits<{ review: []; edit: [] }>()
 
 const { t } = useI18n()
@@ -29,7 +30,7 @@ const layout = computed(() => {
   return { gridTemplateColumns: `repeat(${n <= 4 ? Math.min(n, 2) : 3}, minmax(0, 1fr))`, gridTemplateRows: `repeat(${n <= 2 ? 1 : 2}, minmax(0, 1fr))` }
 })
 const tall = computed(() => tiles.value === 3 || tiles.value === 5)
-const cannotUse = computed(() => props.locked || props.count === 0)
+const cannotUse = computed(() => props.locked || props.viewOnly || props.count === 0)
 const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.checkAndSend') : t('favorites.card.use', { name: props.name })))
 </script>
 
@@ -44,6 +45,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
         <p v-if="madeBy" class="truncate text-sm text-muted">{{ t('favorites.card.madeBy', { name: madeBy }) }}</p>
       </div>
       <button
+        v-if="!viewOnly"
         type="button"
         class="pressable pressable-inside -mr-2 flex size-11 shrink-0 items-center justify-center gap-1 rounded-full"
         :aria-label="t('favorites.card.details', { name })"

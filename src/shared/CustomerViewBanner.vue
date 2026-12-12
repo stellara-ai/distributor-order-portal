@@ -15,8 +15,8 @@ const view = customerView()
 
 <template>
   <TopBanner v-if="view" icon="store" place="app" :label="t('customerView.viewOnly')">
+    <!-- One line (owner, 2026-12-12): "View only" is the strip under it and the banner's spoken name. -->
     <p class="truncate">{{ t('customerView.banner', { location: view.locationName, client: view.clientName }) }}</p>
-    <p class="text-sm text-muted">{{ t('customerView.viewOnly') }}</p>
     <template #actions>
       <BannerAction kind="no" :label="t('customerView.exit')" @press="closeCustomerView" />
     </template>

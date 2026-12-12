@@ -57,7 +57,8 @@ const sayDay = (day: IsoDate, today: IsoDate) => {
 }
 const tickets = useFavoriteTickets(order, favorites, readyIds, say, sayDay, () => query)
 const shownItems = computed(() => (features.value.favorites ? tickets.items.value : []))
-const showRow = computed(() => order.may.value.place && shownItems.value.length > 0)
+/** Shown to whoever may look, as the side menu is; someone who may not order sees them locked (owner, 2026-12-12). */
+const showRow = computed(() => shownItems.value.length > 0)
 const { sendPrompt, answering, answerFailed, answer } = useSendPrompt(order, favorites)
 const { firstReady, suggestion, closeSuggestion } = useFavoritePrompts(order, favorites, sendPrompt)
 
@@ -94,7 +95,7 @@ function review(id: string) {
 function fill(id: string) {
   const favorite = favorites.favorites.value.find((kept) => kept.id === id)
   const key = order.draftKey.value
-  if (!favorite || sendState.locked.value || order.change.value || !key) return
+  if (!favorite || !order.may.value.place || sendState.locked.value || order.change.value || !key) return
   openId.value = id
   if (!order.isEmpty.value && !order.draft.value?.favorite) return use()
   order.drafts.replaceQuantities(key, favorites.quantitiesOf(favorite), favorite.id)
@@ -124,7 +125,7 @@ function apply() {
  */
 function use() {
   const favorite = favorites.favorites.value.find((kept) => kept.id === openId.value)
-  if (sendState.locked.value || order.change.value || !favorite) return
+  if (!order.may.value.place || sendState.locked.value || order.change.value || !favorite) return
   const same = JSON.stringify(Object.entries(favorites.quantitiesOf(favorite)).sort()) === JSON.stringify(Object.entries(order.draft.value?.quantities ?? {}).filter(([, quantity]) => quantity > 0).sort())
   if (order.isEmpty.value || same || order.draft.value?.favorite) apply()
   else replace.value?.open()
@@ -199,6 +200,7 @@ function remove() {
     :locked="sendState.locked.value || !!order.change.value"
     :chosen="chosen ?? order.draft.value?.favorite"
     :desk="desk"
+    :view-only="!order.may.value.place"
     @review="review"
     @edit="(id) => open(id)"
     @undo="tickets.later.undo"

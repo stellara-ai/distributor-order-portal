@@ -31,6 +31,14 @@ describe('a favorite as a picture card', () => {
     expect(make().findAll('dd').map((value) => value.text())).toEqual(['—'])
     expect(make({ auto: true, schedule: 'Mon–Fri', next: 'Tue, Dec 15', skipped: 'Mon, Dec 14' }).text()).toContain('Mon, Dec 14 skipped')
   })
+  it('for someone who may only look, is shown locked: no details, no use, no Add to cart', async () => {
+    const card = make({ viewOnly: true })
+    expect(card.find('[aria-label="Details of “Weekday order”"]').exists()).toBe(false)
+    expect(card.get('[aria-label="Use “Weekday order”"]').attributes('disabled')).toBeDefined()
+    expect(card.find('.ui-photo-cta').exists()).toBe(false)
+    await card.get('[aria-label="Use “Weekday order”"]').trigger('click')
+    expect(card.emitted('review')).toBeUndefined()
+  })
   it('says its total under its picture, where it has one, and how many products', () => {
     expect(make({ total: '$698.66', count: 5 }).text()).toContain('$698.66')
     expect(make({ count: 1 }).text()).toContain('1 product')

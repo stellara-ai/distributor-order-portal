@@ -39,6 +39,8 @@ defineProps<{
   chosen?: string
   /** On a desk its button fills the order beside instead of opening the review. */
   desk?: boolean
+  /** Someone who may only look: the tickets are shown, locked, with no details. */
+  viewOnly?: boolean
 }>()
 const emit = defineEmits<{ review: [id: string]; edit: [id: string]; undo: [] }>()
 
@@ -65,6 +67,7 @@ const { t } = useI18n()
           :locked="locked"
           :chosen="chosen === ticket.id"
           :desk="desk"
+          :view-only="viewOnly"
           @review="emit('review', ticket.id)"
           @edit="emit('edit', ticket.id)"
         />
