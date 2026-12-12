@@ -67,6 +67,13 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
       <div v-else class="ui-zoom grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
         <div v-for="tile in tiles" :key="tile" class="bg-well" :class="tile === 1 && tall ? 'row-span-2' : ''" />
       </div>
+      <!-- Under a mouse, the picture dims and says what a click does (owner, 2026-12-12); never on touch. -->
+      <span v-if="!cannotUse" class="ui-photo-cta pointer-events-none absolute inset-0 place-items-center" aria-hidden="true">
+        <span class="ui-photo-cta-pill inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
+          <AppIcon name="cart" :size="16" class="shrink-0" />
+          {{ t('favorites.card.addToCart') }}
+        </span>
+      </span>
       <span v-if="ready" class="absolute top-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-full bg-brand px-3 py-1 text-sm font-semibold text-on-brand shadow-sm">
         <AppIcon name="check" :size="14" class="shrink-0" />
         {{ t('favorites.ready') }}

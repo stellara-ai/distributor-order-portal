@@ -2435,6 +2435,7 @@
       "weekShort": "Last went out {day} at {time}"
     },
     "card": {
+      "addToCart": "Add to cart",
       "today": "today",
       "tomorrow": "tomorrow",
       "more": "+{n}",

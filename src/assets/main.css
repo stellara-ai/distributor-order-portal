@@ -1484,6 +1484,41 @@ dialog[open].ui-menu-dropdown {
     from { left: -75%; opacity: 1; }
     to { left: 125%; opacity: 1; }
   }
+  /* Under a mouse, a favorite card's picture dims and says what a click does (owner, 2026-12-12): a white pill, "Add to cart",
+     rises into the middle. Only with a mouse: on touch the tap does it as before, and nothing waits on a hover. */
+  .ui-photo-cta {
+    display: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ui-photo-cta {
+      display: grid;
+      background: rgb(0 0 0 / 0);
+      transition: background-color 200ms ease-out;
+    }
+    .ui-photo-cta > span {
+      opacity: 0;
+      transition: opacity 200ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ui-zoom-host:hover .ui-photo-cta {
+      background: rgb(0 0 0 / 0.32);
+    }
+    .ui-zoom-host:hover .ui-photo-cta > span {
+      opacity: 1;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .ui-photo-cta > span {
+      transform: translateY(6px);
+    }
+    .ui-zoom-host:hover .ui-photo-cta > span {
+      transform: none;
+    }
+  }
+  .ui-photo-cta-pill {
+    background: #fff;
+    color: #1d1b20;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.22);
+  }
   /* A mark over a picture card's photo (owner, 2026-12-12): in colors of its own, the same for every business, as the banners'
      tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
   /* Frosted and tinted (owner, 2026-12-12): its own red or blue as glass, the photo blurred behind it, white words, a light

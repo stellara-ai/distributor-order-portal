@@ -2435,6 +2435,7 @@
       "weekShort": "Salió el {day} a las {time}"
     },
     "card": {
+      "addToCart": "Agregar al carrito",
       "today": "hoy",
       "tomorrow": "mañana",
       "more": "+{n}",
