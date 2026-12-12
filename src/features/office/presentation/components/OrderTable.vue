@@ -166,9 +166,10 @@ const sortButton =
           :class="[pinned, order.reference === selected ? 'bg-brand-tint' : 'bg-chosen group-hover:bg-well']"
           class="px-2 py-1.5 max-wide:px-1.5 text-right"
         >
+          <!-- As wide as its widest words (Invoice or Invoicing…): the button can shrink to nothing inside, and the table would then draw it over the total. -->
           <AsyncButton
             v-if="mayInvoice && isReady(order, today)"
-            class="inline-flex min-h-11 items-center justify-end gap-1 rounded-md px-2 max-wide:px-1 text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none text-brand-text hover:bg-brand-tint active:bg-brand-tint hc:font-semibold disabled:opacity-60"
+            class="w-max inline-flex min-h-11 items-center justify-end gap-1 rounded-md px-2 max-wide:px-1 text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none text-brand-text hover:bg-brand-tint active:bg-brand-tint hc:font-semibold disabled:opacity-60"
             :busy="confirming === order.reference"
             :disabled="batching || !online"
             :busy-label="t('office.confirming')"
