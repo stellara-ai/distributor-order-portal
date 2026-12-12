@@ -1559,6 +1559,10 @@
       "reset": "Back to the look's own",
       "resetTitle": "Put this part back as the look has it?",
       "resetKeep": "Keep it",
+      "resetAll": "Put everything back",
+      "resetAllTitle": "Put every Fine-tune part back as the look has it?",
+      "resetAllKeeps": "Your colors, logo, icon and app name stay.",
+      "resetAllKeep": "Keep it",
       "actionsSample": "Order 1042",
       "depthParts": {
         "top": "Top bar",

@@ -1559,6 +1559,10 @@
       "reset": "Volver al estilo base",
       "resetTitle": "¿Dejar esta parte como el estilo base?",
       "resetKeep": "Dejarla así",
+      "resetAll": "Volver todo al estilo base",
+      "resetAllTitle": "¿Dejar todos los ajustes finos como el estilo base?",
+      "resetAllKeeps": "Sus colores, logo, ícono y nombre de la app se quedan.",
+      "resetAllKeep": "Dejarlo así",
       "actionsSample": "Pedido 1042",
       "depthParts": {
         "top": "Barra de arriba",

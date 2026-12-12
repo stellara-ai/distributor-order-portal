@@ -37,6 +37,7 @@ const route = useRoute()
 const router = useRouter()
 const { tryOn } = useSurfaceTrial((key) => props.get(key), () => props.errors)
 const resetting = useTemplateRef('resetting')
+const resettingAll = useTemplateRef('resettingAll')
 const pageTop = useTemplateRef('pageTop')
 
 const fineParts = ['page', 'type', 'bars', 'depth', 'pictureCards', 'glass', 'fields', 'actions'] as const
@@ -102,6 +103,16 @@ function reset() {
   const edits = resetEdits(part)
   if (edits.length > 0) emit('save', edits)
 }
+/** Every Fine-tune page at once (owner, 2026-12-12); the colors, logo, wordmark, icon, app name and photos stay. */
+function resetAll() {
+  const keys = [...new Set(fineParts.flatMap((part) => pageKeys[part])), 'brand.glass'] as SettingKey[]
+  const edits: SettingEdit[] = keys.flatMap((key) => {
+    const spec = settingSpecs[key]
+    if (spec.default !== undefined) return [{ key, value: spec.default }]
+    return spec.clearable ? [{ key, value: null }] : []
+  })
+  emit('save', edits)
+}
 const row = 'pressable flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left active:bg-tap'
 </script>
 
@@ -129,7 +140,11 @@ const row = 'pressable flex min-h-16 w-full items-center gap-3 px-4 py-3 text-le
           </button>
         </li>
       </ul>
+      <div class="border-t border-line p-4">
+        <button type="button" data-reset-all class="pressable min-h-11 rounded-lg px-3 font-semibold text-brand-text active:bg-tap" @click="resettingAll?.open()">{{ t('businessSettings.brand.resetAll') }}</button>
+      </div>
     </section>
+    <ConfirmSheet ref="resettingAll" :title="t('businessSettings.brand.resetAllTitle')" :about="t('businessSettings.brand.resetAllKeeps')" :action-label="t('businessSettings.brand.resetAll')" :safe-label="t('businessSettings.brand.resetAllKeep')" @confirm="resetAll" />
   </div>
 
   <!-- One part on its own page. -->
