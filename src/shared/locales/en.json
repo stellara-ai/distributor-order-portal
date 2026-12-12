@@ -1487,7 +1487,7 @@
         "sheets": "Sheets",
         "sheetsHint": "From the bottom: views, confirms, forms.",
         "panels": "Side panels",
-        "panelsHint": "From the right: profile, notices, cart, past order.",
+        "panelsHint": "From the right: profile, notices, basket, past order.",
         "modals": "Modals",
         "modalsHint": "Windows in the middle of a tablet or computer.",
         "opacity": "Opacity",
@@ -2484,7 +2484,7 @@
       "weekShort": "Last went out {day} at {time}"
     },
     "card": {
-      "addToCart": "Add to cart",
+      "addToCart": "Add to basket",
       "today": "today",
       "tomorrow": "tomorrow",
       "more": "+{n}",
@@ -2558,6 +2558,16 @@
         "noDeliveryDay": "No delivery day open."
       },
       "times": "× {n}"
+    },
+    "reminderDesk": {
+      "title": "Order reminders",
+      "hint": "We remind you only if no order is in for this location by then.",
+      "days": "Days of the week",
+      "time": "Reminder time",
+      "needsDay": "Choose at least one day.",
+      "turnOff": "Turn off reminders",
+      "saveChanges": "Save changes",
+      "enable": "Turn on reminders"
     }
   },
   "customerView": {

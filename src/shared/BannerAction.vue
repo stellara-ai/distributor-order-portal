@@ -16,7 +16,7 @@ const { kind, label, busy = false, disabled = false } = defineProps<{
 }>()
 const emit = defineEmits<{ press: [] }>()
 
-const icons: Record<typeof kind, IconName> = { use: 'cart', yes: 'check', no: 'close', edit: 'edit', remove: 'trash' }
+const icons: Record<typeof kind, IconName> = { use: 'crate', yes: 'check', no: 'close', edit: 'edit', remove: 'trash' }
 /** Tints are see-through, so they show on a card and on a tinted banner alike. */
 const looks: Record<typeof kind, string> = {
   use: 'raised bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-press',

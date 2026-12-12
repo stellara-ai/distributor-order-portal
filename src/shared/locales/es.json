@@ -1487,7 +1487,7 @@
         "sheets": "Hojas",
         "sheetsHint": "Desde abajo: vistas, confirmaciones, formularios.",
         "panels": "Paneles laterales",
-        "panelsHint": "Desde la derecha: perfil, avisos, carrito, pedido anterior.",
+        "panelsHint": "Desde la derecha: perfil, avisos, canasta, pedido anterior.",
         "modals": "Ventanas",
         "modalsHint": "En el centro de una tableta o computadora.",
         "opacity": "Opacidad",
@@ -2484,7 +2484,7 @@
       "weekShort": "Salió el {day} a las {time}"
     },
     "card": {
-      "addToCart": "Agregar al carrito",
+      "addToCart": "Agregar a la canasta",
       "today": "hoy",
       "tomorrow": "mañana",
       "more": "+{n}",
@@ -2558,6 +2558,16 @@
         "noDeliveryDay": "Sin día de entrega."
       },
       "times": "× {n}"
+    },
+    "reminderDesk": {
+      "title": "Recordatorios de pedido",
+      "hint": "Le avisamos solo si a esa hora aún no hay pedido para este local.",
+      "days": "Días de la semana",
+      "time": "Hora del recordatorio",
+      "needsDay": "Elija al menos un día.",
+      "turnOff": "Desactivar recordatorios",
+      "saveChanges": "Guardar cambios",
+      "enable": "Activar recordatorios"
     }
   },
   "customerView": {

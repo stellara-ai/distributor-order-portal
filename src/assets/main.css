@@ -1565,7 +1565,7 @@ dialog[open].ui-menu-dropdown {
     from { transform: translateX(-150%) skewX(-25deg); opacity: 1; }
     to { transform: translateX(250%) skewX(-25deg); opacity: 1; }
   }
-  /* Under a mouse, a favorite card's picture dims and says what a click does (owner, 2026-12-12): a white pill, "Add to cart",
+  /* Under a mouse, a favorite card's picture dims and says what a click does (owner, 2026-12-12): a white pill, "Add to basket",
      rises into the middle; the same when the keyboard reaches the picture. Only with a mouse: on touch the tap does it as
      before, and nothing waits on a hover. */
   .ui-photo-cta {

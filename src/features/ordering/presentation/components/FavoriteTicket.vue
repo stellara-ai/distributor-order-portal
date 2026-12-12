@@ -72,7 +72,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
       <!-- Under a mouse, the picture dims and says what a click does (owner, 2026-12-12); never on touch. -->
       <span v-if="!cannotUse" class="ui-photo-cta pointer-events-none absolute inset-0 place-items-center" aria-hidden="true">
         <span class="ui-photo-cta-pill inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
-          <AppIcon name="cart" :size="16" class="shrink-0" />
+          <AppIcon name="crate" :size="16" class="shrink-0" />
           {{ t('favorites.card.addToCart') }}
         </span>
       </span>
