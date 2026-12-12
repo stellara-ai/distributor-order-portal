@@ -54,7 +54,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
       </button>
     </div>
 
-    <button type="button" class="pressable relative block w-full overflow-hidden rounded-2xl text-left disabled:cursor-default" :aria-label="useLabel" :disabled="cannotUse" @click="emit('review')">
+    <button type="button" class="ui-shine pressable relative block w-full overflow-hidden rounded-2xl text-left disabled:cursor-default" :aria-label="useLabel" :disabled="cannotUse" @click="emit('review')">
       <div v-if="photos.length > 0" class="ui-zoom grid aspect-[5/4] gap-1" :style="layout" aria-hidden="true">
         <div v-for="(photo, index) in photos" :key="photo" class="relative bg-well" :class="index === 0 && tall ? 'row-span-2' : ''">
           <img v-if="!failed.has(photo)" :src="photo" alt="" loading="lazy" decoding="async" class="size-full object-cover" @error="failed = new Set(failed).add(photo)" />
