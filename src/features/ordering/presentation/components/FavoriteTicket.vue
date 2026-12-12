@@ -99,27 +99,31 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
       <span class="text-sm text-muted">{{ t('favorites.card.products', { n: count }, count) }}</span>
     </p>
 
-    <!-- Each a one-line label over its fact (owner, 2026-12-12): with a schedule, three columns, the time under the next send;
-         without one, Last ordered alone, in the middle, since next and schedule cannot apply until one is set. -->
-    <dl class="ui-picture-card-divider grid items-start divide-x divide-line pt-3.5 text-center [&_dd]:min-h-9" :class="schedule ? 'grid-cols-3' : 'grid-cols-1'">
-      <div class="flex min-w-0 flex-col items-center gap-1.5 px-1">
-        <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.last') }}</dt>
-        <dd class="inline-flex items-center gap-1 text-sm leading-tight whitespace-nowrap tabular" :class="last ? '' : 'text-muted'">
-          {{ last ?? t('favorites.card.none') }}
-          <!-- Went out today, by hand or on its own: a small green check (owner, 2026-12-12). -->
-          <AppIcon v-if="lastToday" name="check" :size="15" class="text-ok" />
+    <!-- Each a label over its fact (owner, 2026-12-12): with a schedule, three columns, the time under the next send;
+         without one, Last ordered alone, in the middle, since next and schedule cannot apply until one is set. A label is one
+         line where it fits and wraps where it does not (high contrast's capitals, large text on a phone); the columns share
+         their rows, so the facts stay level. -->
+    <dl class="ui-picture-card-divider grid grid-rows-[auto_auto] items-start divide-x divide-line pt-3.5 text-center [&_dd]:min-h-9" :class="schedule ? 'grid-cols-3' : 'grid-cols-1'">
+      <div class="row-span-2 grid min-w-0 grid-rows-subgrid justify-items-center gap-1.5 px-1">
+        <dt class="quiet-label self-end text-balance">{{ t('favorites.card.last') }}</dt>
+        <dd class="text-sm leading-tight whitespace-nowrap tabular" :class="last ? '' : 'text-muted'">
+          <!-- At the top of its row as the other facts are; went out today, by hand or on its own: a small green check (owner, 2026-12-12). -->
+          <span class="inline-flex items-center gap-1">
+            {{ last ?? t('favorites.card.none') }}
+            <AppIcon v-if="lastToday" name="check" :size="15" class="text-ok" />
+          </span>
         </dd>
       </div>
-      <div v-if="schedule" class="flex min-w-0 flex-col items-center gap-1.5 px-1">
-        <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.nextLabel') }}</dt>
+      <div v-if="schedule" class="row-span-2 grid min-w-0 grid-rows-subgrid justify-items-center gap-1.5 px-1">
+        <dt class="quiet-label self-end text-balance">{{ t('favorites.card.nextLabel') }}</dt>
         <dd class="text-sm leading-tight tabular" :class="next ? '' : 'text-muted'">
           <span class="block whitespace-nowrap">{{ next ?? t('favorites.card.none') }}</span>
           <span v-if="next && time" class="mt-0.5 block text-xs whitespace-nowrap text-muted">{{ time }}</span>
           <span v-if="skipped" class="mt-0.5 block text-xs font-medium text-waiting">{{ t('favorites.card.skippedShort', { skipped }) }}</span>
         </dd>
       </div>
-      <div v-if="schedule" class="flex min-w-0 flex-col items-center gap-1.5 px-1">
-        <dt class="quiet-label whitespace-nowrap">{{ t('favorites.card.schedule') }}</dt>
+      <div v-if="schedule" class="row-span-2 grid min-w-0 grid-rows-subgrid justify-items-center gap-1.5 px-1">
+        <dt class="quiet-label self-end text-balance">{{ t('favorites.card.schedule') }}</dt>
         <dd class="text-sm leading-tight text-balance">
           {{ schedule }}
           <span v-if="time && !next" class="mt-0.5 block text-xs whitespace-nowrap text-muted tabular">{{ time }}</span>
