@@ -31,6 +31,11 @@
  * var(--brand-*) directly, so the values follow the appearance and the business.
  */
 :root {
+  /* The marks of a favorite (owner, 2026-12-12): their own tones, the same for every business and in both appearances, as the
+     banners' are: Auto a raspberry red, Scheduled a deep blue. And the ink on the white pill over a photo, always dark. */
+  --mark-auto: #e01e5a;
+  --mark-scheduled: #1677a3;
+  --photo-ink: #1d1d1f;
   --brand-primary: var(--business-primary, var(--look-color-brand));
   --brand-contrast: var(--business-on-primary, #ffffff);
   /* The color of main buttons. */
@@ -1468,11 +1473,11 @@ dialog[open].ui-menu-dropdown {
     content: '';
     position: absolute;
     inset-block: 0;
-    left: -75%;
+    left: 0;
     width: 50%;
     pointer-events: none;
     background: linear-gradient(to right, rgb(255 255 255 / 0), rgb(255 255 255 / 0.22));
-    transform: skewX(-25deg);
+    transform: translateX(-150%) skewX(-25deg);
     opacity: 0;
   }
   @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -1480,12 +1485,14 @@ dialog[open].ui-menu-dropdown {
       animation: ui-shine 800ms cubic-bezier(0.22, 1, 0.36, 1) 1;
     }
   }
+  /* Moved by transform alone, so it never lays the card out again mid-sweep. */
   @keyframes ui-shine {
-    from { left: -75%; opacity: 1; }
-    to { left: 125%; opacity: 1; }
+    from { transform: translateX(-150%) skewX(-25deg); opacity: 1; }
+    to { transform: translateX(250%) skewX(-25deg); opacity: 1; }
   }
   /* Under a mouse, a favorite card's picture dims and says what a click does (owner, 2026-12-12): a white pill, "Add to cart",
-     rises into the middle. Only with a mouse: on touch the tap does it as before, and nothing waits on a hover. */
+     rises into the middle; the same when the keyboard reaches the picture. Only with a mouse: on touch the tap does it as
+     before, and nothing waits on a hover. */
   .ui-photo-cta {
     display: none;
   }
@@ -1499,10 +1506,12 @@ dialog[open].ui-menu-dropdown {
       opacity: 0;
       transition: opacity 200ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .ui-zoom-host:hover .ui-photo-cta {
+    .ui-zoom-host:hover .ui-photo-cta,
+    :focus-visible > .ui-photo-cta {
       background: rgb(0 0 0 / 0.32);
     }
-    .ui-zoom-host:hover .ui-photo-cta > span {
+    .ui-zoom-host:hover .ui-photo-cta > span,
+    :focus-visible > .ui-photo-cta > span {
       opacity: 1;
     }
   }
@@ -1510,31 +1519,34 @@ dialog[open].ui-menu-dropdown {
     .ui-photo-cta > span {
       transform: translateY(6px);
     }
-    .ui-zoom-host:hover .ui-photo-cta > span {
+    .ui-zoom-host:hover .ui-photo-cta > span,
+    :focus-visible > .ui-photo-cta > span {
       transform: none;
     }
   }
   .ui-photo-cta-pill {
     background: #fff;
-    color: #1d1b20;
+    color: var(--photo-ink);
     box-shadow: 0 4px 14px rgb(0 0 0 / 0.22);
   }
   /* A mark over a picture card's photo (owner, 2026-12-12): in colors of its own, the same for every business, as the banners'
      tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
   /* Frosted and tinted (owner, 2026-12-12): its own red or blue as glass, the photo blurred behind it, white words, a light
-     edge along its top. Without the blur, the solid color. */
+     edge along its top. Without the blur, the solid color. A dark film under the color keeps its words at AA (4.5:1) even
+     over a white photo, where the color alone would not. */
   .ui-photo-mark {
     color: #fff;
+    text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
     box-shadow:
       inset 0 1px 0 rgb(255 255 255 / 0.35),
       0 0 0 1px rgb(255 255 255 / 0.18),
       0 2px 8px rgb(0 0 0 / 0.18);
   }
   .ui-photo-mark[data-mark='auto'] {
-    background: #e01e5a;
+    background: var(--mark-auto);
   }
   .ui-photo-mark[data-mark='scheduled'] {
-    background: #1677a3;
+    background: var(--mark-scheduled);
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .ui-photo-mark {
@@ -1542,18 +1554,22 @@ dialog[open].ui-menu-dropdown {
       backdrop-filter: blur(8px) saturate(1.3);
     }
     .ui-photo-mark[data-mark='auto'] {
-      background: rgb(224 30 90 / 0.58);
+      background:
+        linear-gradient(color-mix(in oklab, var(--mark-auto) 58%, transparent), color-mix(in oklab, var(--mark-auto) 58%, transparent)),
+        rgb(0 0 0 / 0.48);
     }
     .ui-photo-mark[data-mark='scheduled'] {
-      background: rgb(22 119 163 / 0.58);
+      background:
+        linear-gradient(color-mix(in oklab, var(--mark-scheduled) 58%, transparent), color-mix(in oklab, var(--mark-scheduled) 58%, transparent)),
+        rgb(0 0 0 / 0.48);
     }
   }
   /* The same marks as icons alone, in the favorites menu (owner, 2026-12-12). */
   .ui-mark-auto {
-    color: #e01e5a;
+    color: var(--mark-auto);
   }
   .ui-mark-scheduled {
-    color: #1677a3;
+    color: var(--mark-scheduled);
   }
   /* A picture card's ••• (owner, 2026-12-12): three round dots a tad darker than the edges; hovered or pressed, only the dots darken, never a filled circle. */
   .ui-more-dot {
