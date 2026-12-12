@@ -95,7 +95,7 @@ const dialog = ref<InstanceType<typeof LocationDialog>>()
         :title="t('order.historyTitle')"
       >
         <!-- An icon only, as the bell and the profile beside it; its name is read aloud. -->
-        <AppIcon name="timeline" :size="22" />
+        <AppIcon name="scroll-text" :size="22" />
         <span v-if="isExactActive" class="absolute inset-x-2.5 bottom-0.5 h-[3px] rounded-lg bg-on-bar" aria-hidden="true" />
       </RouterLink>
       <!-- Tools of the screen's own, such as the reminder's clock. -->
