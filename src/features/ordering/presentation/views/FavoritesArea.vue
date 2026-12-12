@@ -118,12 +118,15 @@ function apply() {
   favoriteSheet.value?.close()
   router.push({ name: 'order-review' })
 }
-/** Asks before replacing an order in hand, unless it already holds just these products and quantities. */
+/**
+ * Asks before replacing an order put together on Products; an order a favorite filled is replaced at once, on a phone as on a
+ * desk (owner, 2026-12-12): moving from favorite to favorite is just choosing. Nor asks when it already holds just these products.
+ */
 function use() {
   const favorite = favorites.favorites.value.find((kept) => kept.id === openId.value)
   if (sendState.locked.value || order.change.value || !favorite) return
   const same = JSON.stringify(Object.entries(favorites.quantitiesOf(favorite)).sort()) === JSON.stringify(Object.entries(order.draft.value?.quantities ?? {}).filter(([, quantity]) => quantity > 0).sort())
-  if (order.isEmpty.value || same) apply()
+  if (order.isEmpty.value || same || order.draft.value?.favorite) apply()
   else replace.value?.open()
 }
 
