@@ -41,6 +41,19 @@ export interface OrderingSession {
   features: CustomerFeatures
   /** List or pictures, kept with the person so it follows them to another device. */
   productLook: ProductLook
+  /**
+   * What of the office's work each location's people see, by location (owner, 2026-12-12): its product changes (the
+   * marks on lines and the list's "changed" note), its day changes, and its answer to a cancel request. A location missing
+   * here sees them all (the demo).
+   */
+  officeShown?: Record<string, OfficeShown>
+}
+
+/** Whether a location's people see the office's product changes, day changes and kept orders. */
+export interface OfficeShown {
+  products: boolean
+  day: boolean
+  kept: boolean
 }
 
 /** A product this location orders, with the quantity it orders most often. */

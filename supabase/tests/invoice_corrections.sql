@@ -169,7 +169,15 @@ select pg_temp.expect('the office sees every invoice step',
 reset role;
 select set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-4000-a000-000000000002', 'role', 'authenticated')::text, true);
 set local role authenticated;
-select pg_temp.expect('the customer sees the revision, not its opening',
+-- Invoice corrections start hidden from customers (owner, 2026-12-12); shown, the revision but never its opening.
+select pg_temp.expect('the customer sees the invoice, not its correction',
+  (select string_agg(h.action, ',' order by h.at) from public.order_history('00000000-0000-4000-d000-0000000000a1', '1002') h where h.invoice is not null),
+  'issue_invoice');
+reset role;
+insert into public.event_settings (business_id, side, event, setting, value)
+  select l.business_id, 'customers', 'invoice_corrected', 'page', true from public.locations l where l.id = '00000000-0000-4000-d000-0000000000a1';
+set local role authenticated;
+select pg_temp.expect('shown when the business says: the revision, not its opening',
   (select string_agg(h.action, ',' order by h.at) from public.order_history('00000000-0000-4000-d000-0000000000a1', '1002') h where h.invoice is not null),
   'issue_invoice,revise_invoice');
 reset role;

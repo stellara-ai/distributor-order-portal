@@ -15,7 +15,7 @@ import { exportForCustomer } from './customerExport'
 import { createSupabaseFavorites } from './supabaseFavorites'
 import { maySign, signatureAhead } from '@core/signing'
 import { dayIn } from '@/shared/dates'
-import type { LocationMay, PastOrder } from '../model'
+import type { LocationMay, OfficeShown, PastOrder } from '../model'
 import type { OrderingSource } from './source'
 
 const locationMoney = z
@@ -68,6 +68,21 @@ async function mayAt(clientId: string | null, locationIds: string[]): Promise<Re
  * seeing a location as a customer (`customerView`) reads it through the office's own rights: that
  * location alone, nothing to place, change or sign there.
  */
+const officeShownRow = z.object({ products_changed: z.boolean(), day_changed: z.boolean(), kept: z.boolean() })
+
+/** What of the office's work each location's people see: the same switches as its history (`customer_events`). */
+async function officeShownAt(locationIds: readonly string[]): Promise<Record<string, OfficeShown>> {
+  const read = await Promise.all(
+    locationIds.map(async (id) => {
+      const { data, error } = await api().rpc('customer_events', { p_location: id })
+      if (error) throw new Error(`Reading what the office's changes show failed: ${error.code}`)
+      const row = officeShownRow.parse(data)
+      return [id, { products: row.products_changed, day: row.day_changed, kept: row.kept }] as const
+    }),
+  )
+  return Object.fromEntries(read)
+}
+
 export function createSupabaseOrdering(): OrderingSource {
   const readCatalog = createCatalogReader()
   const viewing = customerView()
@@ -115,6 +130,7 @@ export function createSupabaseOrdering(): OrderingSource {
       const [first] = locations
       const allowed = first ? await api().rpc('location_features', { p_location: first.id }) : { data: null, error: null }
       if (allowed.error) throw new Error(`Reading what the business lets you use failed: ${allowed.error.code}`)
+      const shown = await officeShownAt(locations.map((one) => one.id))
       return {
         brand: business.brand,
         person,
@@ -126,6 +142,7 @@ export function createSupabaseOrdering(): OrderingSource {
         cutoff: business.cutoff,
         productLook,
         features: featuresInForce(keptFeatures(allowed.data)),
+        officeShown: shown,
       }
     },
     getCatalog: readCatalog,

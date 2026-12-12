@@ -20,6 +20,7 @@ import PastOrderContent from '../components/PastOrderContent.vue'
 import LocationBalance from '../components/LocationBalance.vue'
 import PastOrderDrawer from '../components/PastOrderDrawer.vue'
 import ReplaceOrderDialog from '../components/ReplaceOrderDialog.vue'
+import { asShown } from '../../model/officeShown'
 import { useSendState } from './sendState'
 import { useAskedOrder, useStillShown } from './useAskedOrder'
 import { useCancelRequest } from './useCancelRequest'
@@ -117,9 +118,11 @@ const money = useLocationMoneyQuery(order.locationId)
 const invoiceLink = useInvoiceLinkQuery(computed(() => (typeof opened.value?.invoice === 'object' ? opened.value.invoice.path : undefined)))
 
 /** What the chef may do with an order, wherever it is open. */
+/** The order as this location's people are shown it: the office's marks follow the business's switches. */
+const seen = (past: PastOrder) => asShown(past, order.session.data.value?.officeShown?.[past.locationId])
 function offers(past: PastOrder) {
   return {
-    order: past,
+    order: seen(past),
     photos: photos.value,
     changing: order.change.value?.reference === past.reference,
     canChange: order.canStartChange(past),
@@ -172,7 +175,7 @@ const { pending, orderAgain, apply } = useOrderAgain(order, sendState.locked, ba
           <HistoryRow
             v-for="past in group.orders"
             :key="past.reference"
-            :order="past"
+            :order="seen(past)"
             :show-day="view === 'past' || finding.asking.value"
             :desk="desk"
             :selected="(desk ? selected?.reference : marked) === past.reference"
