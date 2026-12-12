@@ -1503,14 +1503,14 @@ dialog[open].ui-menu-dropdown {
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .ui-photo-mark {
-      -webkit-backdrop-filter: blur(14px) saturate(1.4);
-      backdrop-filter: blur(14px) saturate(1.4);
+      -webkit-backdrop-filter: blur(8px) saturate(1.3);
+      backdrop-filter: blur(8px) saturate(1.3);
     }
     .ui-photo-mark[data-mark='auto'] {
-      background: rgb(224 30 90 / 0.74);
+      background: rgb(224 30 90 / 0.58);
     }
     .ui-photo-mark[data-mark='scheduled'] {
-      background: rgb(22 119 163 / 0.74);
+      background: rgb(22 119 163 / 0.58);
     }
   }
   /* The same marks as icons alone, in the favorites menu (owner, 2026-12-12). */
