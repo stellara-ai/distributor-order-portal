@@ -21,11 +21,13 @@ import SendNotice from '../components/SendNotice.vue'
 import type { OrderInHand } from '../../model'
 import { useResolveSends, useSendState } from './sendState'
 import OrderTopBar from './OrderTopBar.vue'
-import CustomerViewBanner from '@/shared/CustomerViewBanner.vue'
+import CustomerViewPill from '@/shared/CustomerViewPill.vue'
+import { customerView } from '@/shared/customerView'
 import { useKeepChangeCurrent, useOrder } from './useOrder'
 import { frameColumns } from './layoutFrame'
 import { markShown } from './pageLanding'
 import ReminderButton from './ReminderButton.vue'
+import { useMeasuredHeight } from './useMeasuredHeight'
 
 /**
  * The frame of every ordering screen: the brand bar, the connection notice, the list, and the order's next step (a bar
@@ -60,6 +62,8 @@ const router = useRouter()
 onMounted(markShown)
 const online = useConnection()
 const order = useOrder()
+/** The strips between the top bar and the screen (a change, a notice, offline): the open order's panel leaves them room, so its total stays in view. */
+const stripsHeight = useMeasuredHeight('strips')
 provideBusinessName(() => order.session.data.value?.brand?.name)
 usePageTitle(() => props.title)
 
@@ -119,10 +123,12 @@ const sendNotice = computed(() => ({
 
 <template>
   <!-- A number pad opened in the list stops short of the bar, which is taller while the notice is open. -->
-  <div class="ui-page flex min-h-dvh flex-col text-ink" :style="send.notSent.value ? { '--order-bar-room': '14rem' } : undefined">
+  <div class="ui-page flex min-h-dvh flex-col text-ink" :style="{ '--strips-height': `${stripsHeight}px`, ...(send.notSent.value ? { '--order-bar-room': '14rem' } : {}) }">
     <OrderTopBar :title="title" :title-hidden="titleHidden" :back="back" :back-label="backLabel" :one-order="oneOrder" :cart="cart" />
-    <CustomerViewBanner />
+    <CustomerViewPill />
 
+    <!-- The strips, measured so the open order's panel leaves them room. -->
+    <div ref="strips">
     <ChangeStrip
       v-if="order.change.value"
       :reference="order.change.value.reference"
@@ -136,18 +142,15 @@ const sendNotice = computed(() => ({
     <!-- Without a button to sit beside, under the strip, which already says it when the office has confirmed the order. -->
     <SendNotice v-if="!actionLabel && !order.changeClosed.value" v-bind="sendNotice" @check="send.check" @dismiss="send.dismissNotSent" />
     <!-- Where the person may only view: their role there; nothing below can be added or sent. -->
-    <p v-if="!order.may.value.place" class="bg-well px-4 py-2.5 text-sm font-semibold desk:px-8" role="status"><span class="mx-auto flex max-w-[112.5rem] items-center gap-2"><AppIcon name="lock" :size="18" />{{ t('order.viewOnly') }}</span></p>
+    <!-- Not while the office sees as a customer: its pill already says view only. -->
+    <p v-if="!order.may.value.place && !customerView()" class="bg-well px-4 py-2.5 text-sm font-semibold desk:px-8" role="status"><span class="mx-auto flex max-w-[112.5rem] items-center gap-2"><AppIcon name="lock" :size="18" />{{ t('order.viewOnly') }}</span></p>
     <p v-else-if="!online && !send.locked.value" class="flex items-center gap-2 bg-waiting-tint px-4 py-2.5 text-sm font-semibold text-waiting" role="status">
       <AppIcon name="offline" :size="20" /><span>{{ t('order.offline') }}</span>
     </p>
-    <p
-      v-else-if="!order.drafts.saved"
-      class="flex items-center gap-2 bg-problem-tint px-4 py-2.5 text-sm font-semibold text-problem"
-      role="alert"
-    >
-      <AppIcon name="alert" :size="20" />
-      <span>{{ t('order.notSaved') }}</span>
+    <p v-else-if="!order.drafts.saved" class="flex items-center gap-2 bg-problem-tint px-4 py-2.5 text-sm font-semibold text-problem" role="alert">
+      <AppIcon name="alert" :size="20" /><span>{{ t('order.notSaved') }}</span>
     </p>
+    </div>
     <div
       class="group/frame mx-auto w-full max-w-[112.5rem] flex-1 pt-4 pb-(--shadow-room) max-sm:pt-0 desk:px-8"
       :class="frameColumns(!!((actionLabel && order.may.value.place) || $slots.aside), !!$slots.rail)"
@@ -169,7 +172,7 @@ const sendNotice = computed(() => ({
         -->
         <div
           class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex flex-col gap-4"
-          :class="$slots.aside ? 'max-h-[calc(100dvh-var(--prototype-strip,0px)-8.5rem)] overflow-y-auto overscroll-contain' : ''"
+          :class="$slots.aside ? 'max-h-[calc(100dvh-var(--prototype-strip,0px)-var(--strips-height,0px)-8.5rem)] overflow-y-auto overscroll-contain' : ''"
         >
           <slot name="aside" />
           <OrderSummaryPanel
