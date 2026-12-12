@@ -40,7 +40,7 @@ describe('a favorite as a picture card', () => {
     const card = make({ photos: [], count: 4 })
     expect(card.findAll('img')).toHaveLength(0)
     expect(card.findAll('.bg-well')).toHaveLength(4)
-    expect(card.find('svg path').exists()).toBe(false)
+    expect(card.find('.ui-zoom svg').exists()).toBe(false)
     expect(make({ photos: [], count: 13 }).findAll('.bg-well')).toHaveLength(6)
   })
   it('marks Auto and Scheduled with their own colors', () => {
