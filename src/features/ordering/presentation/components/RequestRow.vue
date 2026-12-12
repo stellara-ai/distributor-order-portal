@@ -5,6 +5,7 @@ import type { Thousandths } from '@core/money'
 
 import type { OfficeRequest } from '../../model'
 import NumberPad from '@/shared/NumberPad.vue'
+import { typesIn } from '@/shared/pointer'
 import QuantityControl from './QuantityControl.vue'
 import RemoveButton from './RemoveButton.vue'
 
@@ -50,7 +51,7 @@ function toggleEditing() {
       />
     </div>
     <NumberPad
-      v-if="editing && !heldNote"
+      v-if="editing && !heldNote && !typesIn"
       :value="Math.round(request.quantity / 1000)"
       @change="emit('change', $event * 1000)"
       class="mt-2 scroll-mt-16 scroll-mb-[var(--order-bar-room,9rem)] pointer-fine:hidden sm:ml-auto sm:max-w-80 desk:scroll-mb-6"

@@ -168,16 +168,16 @@ const sendNotice = computed(() => ({
       <aside v-if="(actionLabel && order.may.value.place) || $slots.aside" class="hidden desk:block">
         <!--
           A screen without a next step may put its own panel here, such as the past order it has open.
-          The column then fits the window: that panel scrolls inside, and only a very short window scrolls the column.
+          The column fits the window; the order's panel too (owner, 2026-12-12), its products taking the room left.
         -->
         <div
-          class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex flex-col gap-4"
-          :class="$slots.aside ? 'max-h-[calc(100dvh-var(--prototype-strip,0px)-var(--strips-height,0px)-8.5rem)] overflow-y-auto overscroll-contain' : ''"
+          class="sticky top-[calc(var(--top-bar-height,0px)+1rem)] flex max-h-[calc(100dvh-var(--top-bar-height,0px)-var(--prototype-strip,0px)-var(--strips-height,0px)-2.25rem)] flex-col gap-4"
+          :class="$slots.aside ? 'overflow-y-auto overscroll-contain' : ''"
         >
           <slot name="aside" />
           <OrderSummaryPanel
             v-if="actionLabel && order.may.value.place"
-            class="shrink-0"
+            :class="$slots.aside ? 'shrink-0' : 'min-h-0'"
             :order="inHand"
             :location="order.location.value?.name"
             :action-label="actionLabel"

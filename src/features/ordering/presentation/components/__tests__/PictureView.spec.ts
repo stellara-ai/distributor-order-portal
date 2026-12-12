@@ -1,12 +1,15 @@
 // @vitest-environment happy-dom
 import { enableAutoUnmount, mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { i18n } from '@/shared/i18n'
 import type { Product } from '../../../model'
 import CategoryRail from '../CategoryRail.vue'
 import LookSwitch from '../LookSwitch.vue'
 import ProductTile from '../ProductTile.vue'
+
+// A touch screen: the number pad types the quantity.
+vi.mock('@/shared/pointer', () => ({ typesIn: false }))
 
 enableAutoUnmount(afterEach)
 

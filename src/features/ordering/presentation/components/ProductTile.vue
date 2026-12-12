@@ -5,6 +5,7 @@ import type { Thousandths } from '@core/money'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import NumberPad from '@/shared/NumberPad.vue'
+import { typesIn } from '@/shared/pointer'
 import QuantityControl from './QuantityControl.vue'
 import { type ProductLineProps, useProductLine } from './productLine'
 
@@ -60,7 +61,7 @@ const { name, unit, description, price, priced, photoFailed, usual, canUseUsual,
       <QuantityControl class="mt-1" :quantity="quantity" :label="name" :editing="editing" :locked="locked || !!heldNote" @change="emit('change', $event)" @type="toggleEditing" />
     </div>
     <!-- Over the photo, so the cards beside it keep their size; the quantity stays in sight under it. -->
-    <div v-if="editing && !heldNote" class="absolute inset-x-1.5 top-1.5 z-10 rounded-lg bg-ground p-1 shadow-lg pointer-fine:hidden">
+    <div v-if="editing && !heldNote && !typesIn" class="absolute inset-x-1.5 top-1.5 z-10 rounded-lg bg-ground p-1 shadow-lg pointer-fine:hidden">
       <NumberPad :value="Math.round(quantity / 1000)" @change="emit('change', $event * 1000)" @done="emit('close')" @cancel="emit('close')" />
     </div>
   </li>

@@ -3,6 +3,7 @@ import type { Thousandths } from '@core/money'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import NumberPad from '@/shared/NumberPad.vue'
+import { typesIn } from '@/shared/pointer'
 import QuantityControl from './QuantityControl.vue'
 import RemoveButton from './RemoveButton.vue'
 import { type ProductLineProps, useProductLine } from './productLine'
@@ -110,7 +111,6 @@ const usualPill =
       </div>
       <QuantityControl
         class="olist-quantity"
-        pill
         :quantity="quantity"
         :label="name"
         :editing="editing"
@@ -120,7 +120,7 @@ const usualPill =
       />
     </div>
     <NumberPad
-      v-if="editing && !heldNote"
+      v-if="editing && !heldNote && !typesIn"
       :value="Math.round(quantity / 1000)"
       @change="emit('change', $event * 1000)"
       class="mt-2 scroll-mt-16 scroll-mb-[var(--order-bar-room,9rem)] pointer-fine:hidden sm:ml-auto sm:max-w-80 desk:scroll-mb-6"

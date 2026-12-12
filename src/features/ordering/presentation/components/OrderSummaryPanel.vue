@@ -74,10 +74,10 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
 </script>
 
 <template>
-  <section class="ui-card overflow-hidden rounded-lg" :aria-label="t('order.summary.title')">
+  <section class="ui-card flex flex-col overflow-hidden rounded-lg" :aria-label="t('order.summary.title')">
     <slot name="notice" />
     <!-- Its name (the saved order's, or Your order), where it goes, and how it goes; Clear order under ⋯ (owner, 2026-12-12). -->
-    <div class="border-b border-line px-5 py-4">
+    <div class="shrink-0 border-b border-line px-5 py-4">
       <div class="flex items-start gap-2">
         <h2 class="min-w-0 flex-1 text-[1.375rem] leading-tight font-strong tracking-[-0.015em] [overflow-wrap:anywhere]">
           {{ order.fromFavorite && !order.changing ? order.fromFavorite : order.changing ? t('order.change.bar', { reference: order.changing }) : t('order.summary.title') }}
@@ -109,7 +109,7 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
       <span class="block h-4 w-40 animate-pulse rounded-lg bg-well motion-reduce:animate-none" />
     </div>
     <EmptyOrder v-else-if="order.empty" :favorites="order.favoritesOn" />
-    <ul v-else class="max-h-[50dvh] overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
+    <ul v-else class="min-h-24 flex-initial overflow-y-auto overscroll-contain py-3 pr-[calc(1.25rem-var(--scroll-lane))] pl-5 [scrollbar-gutter:stable]">
       <li v-for="line in order.lines" :key="line.product.id" class="flex flex-wrap items-start gap-x-3 border-b border-line py-2.5 text-sm last:border-b-0">
         <button
           v-if="order.removable.includes(line.product.id)"
@@ -154,7 +154,7 @@ const quantityClass = 'pressable tabular -my-1 w-12 shrink-0 rounded-lg py-1 tex
         <NumberPad v-if="typing?.id === request.id" class="mt-2 basis-full pointer-fine:hidden" :value="typing.value" @change="typed" @done="keep" @cancel="typing = undefined" />
       </li>
     </ul>
-    <div class="border-t border-line px-5 pt-4 pb-5" aria-live="polite">
+    <div class="shrink-0 border-t border-line px-5 pt-4 pb-5" aria-live="polite">
       <div class="flex items-baseline justify-between">
         <span class="text-sm text-muted">{{ t('order.summary.products', order.summary.productCount) }}</span>
         <span class="tabular text-2xl font-strong">{{ format.money(order.summary.total) }}</span>
