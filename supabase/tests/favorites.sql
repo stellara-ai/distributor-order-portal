@@ -111,8 +111,11 @@ select pg_temp.expect('a chef reads the favorites of their own location only', p
 select pg_temp.expect('a head chef reads every location''s favorites of their client', pg_temp.as_person('3', 'select string_agg(name, ''|'' order by name) from public.favorite_orders'), 'Cafeteria|Mon and Thu');
 select pg_temp.expect('someone who may only look reads them too', pg_temp.as_person('5', 'select count(*)::text from public.favorite_orders'), '2');
 select pg_temp.expect('another client reads none', pg_temp.as_person('4', 'select count(*)::text from public.favorite_orders'), '0');
+select pg_temp.expect('the business''s office reads its customers'' favorites, for viewing as one', pg_temp.as_person('1', 'select count(*)::text from public.favorite_orders'), '2');
 select pg_temp.expect('the location''s people read what is set aside', pg_temp.as_person('3', 'select count(*)::text from public.favorite_skips'), '1');
 select pg_temp.expect('another client reads nothing set aside', pg_temp.as_person('4', 'select count(*)::text from public.favorite_skips'), '0');
+select pg_temp.expect('the office reads what is set aside', pg_temp.as_person('1', 'select count(*)::text from public.favorite_skips'), '1');
+select pg_temp.expect('the office reads no one''s reminder', pg_temp.as_person('1', 'select count(*)::text from public.order_reminders'), '0');
 select pg_temp.expect('each person reads their own reminder only', pg_temp.as_person('3', 'select string_agg(days::text, ''|'') from public.order_reminders'), '{2}');
 
 -- Turning off, and removing.
