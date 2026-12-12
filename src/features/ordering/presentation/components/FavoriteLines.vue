@@ -9,7 +9,7 @@ import type { FavoriteShown } from './FavoriteSheet.vue'
 /**
  * A saved order's products in a wide dialog: photo, name, pack under it, and how many at the end. The
  * first six, the rest one tap away, so a long list never buries the history under it. A product
- * without a photo keeps the photo's room, empty, so names line up; none has photos, no room is kept.
+ * without a photo shows the placeholder drawing, so names line up; none has photos, no room is kept.
  */
 const props = defineProps<{ lines: FavoriteShown['lines']; missing: number; headingId: string }>()
 
@@ -29,8 +29,7 @@ const photos = computed(() => props.lines.some((line) => line.photo))
     </h3>
     <ul class="mt-3 flex flex-col gap-3">
       <li v-for="line in shown" :key="line.id" class="flex items-center gap-3">
-        <ProductThumb v-if="line.photo" :src="line.photo" size="lg" />
-        <span v-else-if="photos" class="size-11 shrink-0" aria-hidden="true" />
+        <ProductThumb v-if="photos" :src="line.photo" size="lg" />
         <span class="min-w-0 flex-1">
           <span class="block text-sm font-medium [overflow-wrap:anywhere] hc:font-semibold">{{ line.name }}</span>
           <span v-if="line.unit" class="block text-[0.8125rem] text-muted [overflow-wrap:anywhere]">{{ line.unit }}</span>

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
 import NumberPad from '@/shared/NumberPad.vue'
+import ProductPlaceholder from '@/shared/ProductPlaceholder.vue'
 import { typesIn } from '@/shared/pointer'
 import QuantityControl from './QuantityControl.vue'
 import RemoveButton from './RemoveButton.vue'
@@ -20,7 +21,7 @@ import { rowGrid } from './rowGrid'
  */
 const props = defineProps<
   ProductLineProps & {
-    /** True once the business shows photos. A product without one shows no tile (decided 2026-12-01). Small on a phone, larger from a tablet. */
+    /** True once the business shows photos. A product without one shows the placeholder drawing (owner, 2026-12-12). Small on a phone, larger from a tablet. */
     showPhoto?: boolean
     /** On Review: one tap takes it out of the order. */
     removable?: boolean
@@ -53,8 +54,10 @@ const usualPill =
   >
     <div :class="[rowGrid, checkout ? 'olist-checkout' : '']" class="min-h-11">
       <div class="olist-name flex min-w-0 items-start gap-3 py-0.5 sm:py-1 md:items-center desk:py-0">
-        <span v-if="showPhoto && product.photo && !photoFailed" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg desk:mt-0 desk:size-11">
+        <!-- Where the business shows photos, every row has its tile: the photo, or the placeholder drawing (owner, 2026-12-12; it replaced the empty space). -->
+        <span v-if="showPhoto" class="mt-0.5 block size-9 shrink-0 overflow-hidden rounded-md bg-well ring-1 ring-line sm:size-12 sm:rounded-lg desk:mt-0 desk:size-11">
           <img
+            v-if="product.photo?.trim() && !photoFailed"
             :src="product.photo"
             alt=""
             width="48"
@@ -64,9 +67,8 @@ const usualPill =
             class="size-full object-cover"
             @error="photoFailed = true"
           />
+          <ProductPlaceholder v-else scale="thumb" />
         </span>
-        <!-- A desk's list keeps the photo's column when a product has none: nothing shown, nothing fetched, the names in line (owner, 2026-12-12). -->
-        <span v-else-if="showPhoto" class="hidden size-11 shrink-0 desk:block" aria-hidden="true" />
         <div class="min-w-0 flex-1">
           <p class="text-base leading-snug font-semibold break-words max-sm:text-[1rem] max-sm:leading-snug desk:text-[0.9375rem] desk:font-medium hc:font-semibold">{{ name }}</p>
           <!-- What the business says about it: one line beside the controls from a tablet up, whole on hover; a phone keeps the list short. -->

@@ -811,6 +811,13 @@ html:has(.office-desk) {
   }
 }
 
+/* A product without a photo (owner, 2026-12-12): a near-neutral ground with about 4% of the business's color, and the
+   drawing a soft mid-grey from the same family; each theme's own greys, so dark stays dark. */
+.ui-placeholder {
+  background: color-mix(in oklab, var(--color-well) 96%, var(--brand-primary));
+  color: color-mix(in oklab, var(--color-muted) 62%, var(--color-well));
+}
+
 /* High contrast only: the bold labels, lines and boxes the calm appearances leave out. */
 @custom-variant hc (&:where(:root[data-theme="contrast"] *));
 @custom-variant dark (&:where(:root[data-theme="dark"] *));

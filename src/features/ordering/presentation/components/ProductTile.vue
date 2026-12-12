@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import type { Thousandths } from '@core/money'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import ProductPlaceholder from '@/shared/ProductPlaceholder.vue'
 import NumberPad from '@/shared/NumberPad.vue'
 import { typesIn } from '@/shared/pointer'
 import { useDesk } from '@/shared/useDesk'
@@ -13,7 +14,7 @@ import { type ProductLineProps, useProductLine } from './productLine'
 /**
  * One product as a picture card, for the Pictures view on a tablet or computer: the photo large, then the
  * name, the unit, the price with the usual quantity beside it, and the quantity's controls across the card.
- * A product without a photo, or whose photo fails, shows a quiet box in its place so the cards line up.
+ * A product without a photo, or whose photo fails, shows the placeholder drawing in its place, still under the mouse.
  * Typing a quantity opens the number pad over the card's photo on a touch screen; with a mouse and keyboard
  * the number is typed straight into its field (owner, 2026-12-12). On a desk the card is quieter: the photo inset at
  * 3:2, the name in medium weight with room for two lines, the price beside "Usual 14", and the list's quantity
@@ -35,7 +36,7 @@ const desk = useDesk()
   >
     <div class="aspect-[4/3] shrink-0 overflow-hidden bg-well desk:aspect-[3/2] desk:rounded-[0.6875rem]" :class="desk ? 'ui-zoom-soft' : ''">
       <img
-        v-if="product.photo && !photoFailed"
+        v-if="product.photo?.trim() && !photoFailed"
         :src="product.photo"
         alt=""
         loading="lazy"
@@ -44,7 +45,7 @@ const desk = useDesk()
         :class="desk ? '' : 'ui-zoom'"
         @error="photoFailed = true"
       />
-      <span v-else class="flex size-full items-center justify-center text-faint"><AppIcon name="box" :size="32" /></span>
+      <ProductPlaceholder v-else />
     </div>
     <div class="flex flex-1 flex-col p-3 sm:p-4 desk:px-1 desk:pt-2.5 desk:pb-0">
       <p class="leading-snug font-semibold break-words desk:min-h-[2.75em] desk:text-[0.9375rem] desk:font-medium hc:font-semibold">{{ name }}</p>

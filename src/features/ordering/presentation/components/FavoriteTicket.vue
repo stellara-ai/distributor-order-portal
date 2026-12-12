@@ -3,11 +3,12 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/shared/AppIcon.vue'
+import ProductPlaceholder from '@/shared/ProductPlaceholder.vue'
 import type { TicketShown } from './FavoriteTickets.vue'
 
 /**
  * One favorite as a picture card (owner, 2026-12-12): a ••• above its picture opens its details (use,
- * name and days, remove); its name at the top left, who kept it under it; its products' photos, rounded, up to six (flat grey ghost tiles where it has none), the last saying how many more,
+ * name and days, remove); its name at the top left, who kept it under it; its products' photos, rounded, up to six (one placeholder drawing where it has none), the last saying how many more,
  * with "ready", "⚡ Auto-order" (sends on its own) or "Scheduled" over them, then its total and how many products; and three rows,
  * each a label and its value: its next order and time, its days, and its last order (a dash where none applies). Tapping the picture or the name uses it, as
  * the menu beside does. Chosen, only its edge takes a soft tone of the main color: no fill, no halo. Its look is its own (`ui-favorite-card`, from `brand.favoriteCard`), not the other cards'.
@@ -66,10 +67,8 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
           </span>
         </div>
       </div>
-      <!-- No photos: ghost tiles, flat grey, laid out as photos would be (owner, 2026-12-12). -->
-      <div v-else class="ui-zoom grid aspect-[5/4] gap-0.5 desk:aspect-[2/1]" :style="layout" aria-hidden="true">
-        <div v-for="tile in tiles" :key="tile" class="bg-well" :class="tile === 1 && tall ? 'row-span-2' : ''" />
-      </div>
+      <!-- No photos: one placeholder drawing across the whole picture, never a row of the same one (owner, 2026-12-12); it stays still under the mouse. -->
+      <div v-else class="aspect-[5/4] desk:aspect-[2/1]" aria-hidden="true"><ProductPlaceholder /></div>
       <!-- Under a mouse, the picture dims and says what a click does (owner, 2026-12-12); never on touch. -->
       <span v-if="!cannotUse" class="ui-photo-cta pointer-events-none absolute inset-0 place-items-center" aria-hidden="true">
         <span class="ui-photo-cta-pill inline-flex h-10 items-center gap-1.5 rounded-full px-4 text-sm font-semibold">
