@@ -44,7 +44,7 @@ const row =
 <template>
   <!-- Its heading and kinds stay; only the list of orders scrolls (owner, 2026-12-12). -->
   <nav class="flex min-h-0 flex-col" :aria-label="t('favorites.desk.heading')">
-    <h2 class="mb-3 shrink-0 px-3 text-[1.375rem] leading-tight font-strong tracking-[-0.015em]">{{ t('favorites.desk.heading') }}</h2>
+    <h2 class="mb-3 shrink-0 px-3 text-[1.125rem] leading-tight font-strong tracking-[-0.015em]">{{ t('favorites.desk.heading') }}</h2>
     <ul class="shrink-0 space-y-0.5" :aria-label="t('favorites.desk.kinds.label')">
       <li v-for="one in kinds" :key="one.kind ?? 'all'">
         <button type="button" :class="[row, kind === one.kind ? 'ui-chosen font-medium hc:font-semibold' : '']" :aria-pressed="kind === one.kind" @click="emit('kind', one.kind)">

@@ -15,9 +15,9 @@ const row = 'ui-row pressable flex min-h-10 w-full items-center rounded-md px-3 
 </script>
 
 <template>
-  <!-- As Saved orders' side (owner, 2026-12-12): a heading, then the categories; only they scroll. -->
+  <!-- As Saved orders' side (owner, 2026-12-12): a heading, then the categories; only they scroll. The heading at 18 px so "Pedidos guardados" fits on one line in the side (owner, 2026-12-12). -->
   <nav class="flex min-h-0 flex-col" :aria-label="t('order.filterLabel')">
-    <h2 class="mb-3 shrink-0 px-3 text-[1.375rem] leading-tight font-strong tracking-[-0.015em]">{{ t('order.categoriesHeading') }}</h2>
+    <h2 class="mb-3 shrink-0 px-3 text-[1.125rem] leading-tight font-strong tracking-[-0.015em]">{{ t('order.categoriesHeading') }}</h2>
     <ul class="-mx-1 min-h-0 space-y-0.5 overflow-y-auto overscroll-contain px-1">
       <li>
         <button type="button" :class="[row, chosen === undefined ? 'ui-chosen font-medium hc:font-semibold' : '']" :aria-pressed="chosen === undefined" @click="emit('choose', undefined)">
