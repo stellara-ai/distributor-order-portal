@@ -43,6 +43,13 @@ describe('the events', () => {
     expect(appStart('ordered', 'customers', 'in_app')).toBe(false)
     expect(appStart('invoiced', 'customers', 'email')).toBe(true)
     expect(appStart('credit', 'customers', 'email')).toBe(false)
+    // The safe steps only (owner, 2026-12-12): what the customer does not see, it is not told of either.
+    for (const event of ['products_changed', 'invoice_voided', 'invoice_corrected', 'credit', 'credit_voided'] as const) {
+      expect(appStart(event, 'customers', 'page')).toBe(false)
+      expect(appStart(event, 'customers', 'email')).toBe(false)
+      expect(appStart(event, 'customers', 'in_app')).toBe(false)
+    }
+    expect(appStart('day_changed', 'customers', 'page')).toBe(true)
     expect(appStart('payment', 'customers', 'page')).toBe(false)
     expect(appStart('ordered', 'customers', 'who')).toBe(false)
   })

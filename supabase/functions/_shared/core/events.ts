@@ -94,12 +94,12 @@ const quiet: readonly EventChannel[] = []
 /**
  * The events, in the order every screen lists them. What customers see on an order's page starts with
  * the safe steps only (owner, 2026-12-12): the office's product changes, invoice corrections and credit
- * memos start off, as `private.event_start` has it.
+ * memos start off, as `private.event_start` has it, and so do the customers' notices of them.
  */
 export const eventDefinitions: readonly EventDefinition[] = [
   { key: 'ordered', steps: ['submit_order'], team: { page, office: true, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
   { key: 'changed', steps: ['change_order'], team: { page, office: true, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
-  { key: 'products_changed', steps: ['edit_line', 'add_line'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page: false, who: false, channels: notify } },
+  { key: 'products_changed', steps: ['edit_line', 'add_line'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page: false, who: false, channels: quiet } },
   { key: 'day_changed', steps: ['move_delivery'], team: { page, office: false, drivers: true, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: notify } },
   { key: 'cancel_asked', steps: ['ask_to_cancel'], team: { page, office: true, drivers: false, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
   { key: 'cancel_withdrawn', steps: ['withdraw_cancel'], team: { page, office: true, drivers: false, channels: ['in_app', 'push'] }, customers: { page, who: false, channels: quiet } },
@@ -109,12 +109,12 @@ export const eventDefinitions: readonly EventDefinition[] = [
   { key: 'invoiced', steps: ['confirm_order', 'issue_invoice'], team: { page, office: true, drivers: false, channels: ['in_app'] }, customers: { page, who: false, channels: notify } },
   { key: 'invoice_undone', steps: ['undo_confirm'], team: { page, office: false, drivers: false, channels: quiet }, customers: { page: false, who: false, channels: quiet } },
   // Told only when no reissue or cancel follows within a sitting (core/notifications.ts, readyEvents).
-  { key: 'invoice_voided', steps: ['void_invoice'], team: { page, office: true, drivers: false, channels: ['in_app'] }, customers: { page: false, who: false, channels: notify } },
+  { key: 'invoice_voided', steps: ['void_invoice'], team: { page, office: true, drivers: false, channels: ['in_app'] }, customers: { page: false, who: false, channels: quiet } },
   {
     key: 'invoice_corrected',
     steps: ['open_revision', 'reissue_invoice', 'revise_invoice'],
     team: { page, office: true, drivers: false, channels: ['in_app'] },
-    customers: { page: false, who: false, channels: notify },
+    customers: { page: false, who: false, channels: quiet },
   },
   { key: 'delivered', steps: ['record_delivery'], team: { page, office: true, drivers: false, channels: ['in_app'] }, customers: { page, who: false, channels: ['in_app', 'email'] } },
   // The clock's: an order not delivered once its day is over; the customers' copy off at first (owner, 2026-12-08).

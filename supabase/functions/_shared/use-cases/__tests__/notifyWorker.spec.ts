@@ -172,6 +172,8 @@ describe('the notification worker', () => {
       { id: 2, businessId: 'b', event: 'order_changed_by_office', orderId: 'o', createdAt: minutesAgo(6), actorMembershipId: 'office', details: {} },
       { id: 3, businessId: 'b', event: 'order_changed_by_office', orderId: 'p', createdAt: minutesAgo(2), actorMembershipId: 'office', details: {} },
     ]
+    // Customers are told of the office's product changes only where the business says (owner, 2026-12-12).
+    store.contextOf = async () => context({ chain: [{ level: 'business', values: [{ side: 'customers', event: 'products_changed', setting: 'email', value: true }] }] })
     await run()
     expect(expanded).toEqual([1, 2])
     expect(new Set(added.map((row) => row.dedupeKey.split(':')[1]))).toEqual(new Set(['2']))

@@ -86,7 +86,7 @@ select pg_temp.refused('a driver who may not invoice', 'not_allowed', '3', pg_te
 select pg_temp.refused('another business', 'not_allowed', '5', pg_temp.correct('1001', 'Wrong price'));
 select pg_temp.run('1', pg_temp.correct('1001', 'Wrong price'));
 select pg_temp.run('1', pg_temp.correct('1001', 'Asked again'));
-select pg_temp.expect('56 is void, with why', (select status || ' ' || void_reason from public.invoices where number = '56' and business_id = '00000000-0000-4000-b000-00000000000a'), 'void Wrong price');
+select pg_temp.expect('56 is void, with why', (select i.status || ' ' || r.reason || ' ' || coalesce(i.void_reason, 'moved') from public.invoices i join public.invoice_void_reasons r on r.invoice_id = i.id where i.number = '56' and i.business_id = '00000000-0000-4000-b000-00000000000a'), 'void Wrong price moved');
 select pg_temp.expect('it keeps its lines', (select count(*) from public.invoice_items i join public.invoices v on v.id = i.invoice_id where v.number = '56' and v.business_id = '00000000-0000-4000-b000-00000000000a'), 1::bigint);
 select pg_temp.expect('it counts as nothing', (select count(*) from public.billable_invoices where number = '56' and business_id = '00000000-0000-4000-b000-00000000000a'), 0::bigint);
 select pg_temp.expect('the order is back to be invoiced, tagged', (select status || ' ' || invoice_voided || ' ' || (confirmed_at is null) || ' ' || (correcting ->> 'method') from public.orders where reference = '1001' and business_id = '00000000-0000-4000-b000-00000000000a'), 'sent true true void_and_replace');
@@ -156,7 +156,7 @@ select pg_temp.refused('adding to a delivered order', 'closed', '1', format('sel
 select pg_temp.invoice('1004');
 select pg_temp.refused('canceling with a revision', 'invalid', '1', format('select public.correct_invoice($who, ''test'', ''00000000-0000-4000-b000-00000000000a'', ''1004'', %s, ''Duplicate order'', ''revise'', true)', pg_temp.revision('1004')));
 select pg_temp.run('1', format('select public.correct_invoice($who, ''test'', ''00000000-0000-4000-b000-00000000000a'', ''1004'', %s, ''Duplicate order'', ''void_and_replace'', true)', pg_temp.revision('1004')));
-select pg_temp.expect('1004 is canceled, its invoice void, with why', (select o.status || ' ' || o.cancel_reason || ' ' || i.status || ' ' || o.invoice_voided from public.orders o join public.invoices i on i.order_id = o.id where o.reference = '1004' and o.business_id = '00000000-0000-4000-b000-00000000000a'), 'canceled Duplicate order void true');
+select pg_temp.expect('1004 is canceled, its invoice void, with why', (select o.status || ' ' || r.cancel_reason || ' ' || i.status || ' ' || o.invoice_voided || ' ' || coalesce(o.cancel_reason, 'moved') from public.orders o join public.invoices i on i.order_id = o.id join public.order_office_reasons r on r.order_id = o.id where o.reference = '1004' and o.business_id = '00000000-0000-4000-b000-00000000000a'), 'canceled Duplicate order void true moved');
 select pg_temp.expect('logged as a void, then the business''s cancel', (select string_agg(a.action, ',' order by a.at, a.action desc) from public.audit_log a where a.business_id = '00000000-0000-4000-b000-00000000000a' and a.details ->> 'reference' = '1004' and a.action in ('void_invoice', 'office_cancel')), 'void_invoice,office_cancel');
 
 -- The history: each invoice step names its invoice; the customer sees all but a revision being opened
@@ -180,6 +180,11 @@ set local role authenticated;
 select pg_temp.expect('shown when the business says: the revision, not its opening',
   (select string_agg(h.action, ',' order by h.at) from public.order_history('00000000-0000-4000-d000-0000000000a1', '1002') h where h.invoice is not null),
   'issue_invoice,revise_invoice');
+-- The office's reasons are its own: the customer reads none, wherever it looks.
+select pg_temp.expect('the customer reads no reason of the office''s',
+  (select (select count(*) from public.order_office_reasons) + (select count(*) from public.invoice_void_reasons)
+    + (select count(*) from public.orders where cancel_reason is not null or correcting ? 'reason')
+    + (select count(*) from public.invoices where void_reason is not null))::text, '0');
 reset role;
 
 do $$ declare who text; name text; begin

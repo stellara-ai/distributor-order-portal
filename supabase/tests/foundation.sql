@@ -46,7 +46,7 @@ insert into public.memberships (id, business_id, user_id, role_id, client_id, al
 insert into public.membership_locations (membership_id, location_id, client_id, business_id) values
   ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-d000-0000000000a1', '00000000-0000-4000-c000-0000000000a1', '00000000-0000-4000-b000-00000000000a');
 insert into public.audit_log (business_id, via, action, entity)
-  select id, 'test', 'test', 'test' from public.businesses where id::text like '00000000-0000-4000-b000-%';
+  select id, 'test', 'add_member', 'membership' from public.businesses where id::text like '00000000-0000-4000-b000-%';
 
 -- How many rows of each table a user reads.
 create function pg_temp.seen(person text) returns jsonb language plpgsql as $$
