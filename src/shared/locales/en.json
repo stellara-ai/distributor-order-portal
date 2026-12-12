@@ -2473,6 +2473,27 @@
       "products": "{n} product | {n} products",
       "madeBy": "Created by {name}",
       "never": "Never"
+    },
+    "confirmUpdate": {
+      "title": {
+        "auto": "Change an order that sends on its own?",
+        "scheduled": "Change a scheduled order?",
+        "favorite": "Update this favorite?"
+      },
+      "body": {
+        "autoNext": "It sends on its own, next on {next}. That order and every one after it will go out with these changes:",
+        "auto": "It sends on its own. Every order it sends from now on will go out with these changes:",
+        "scheduledNext": "It is scheduled, next on {next}. That order and every one after it will have these changes:",
+        "scheduled": "It is scheduled. Every order from now on will have these changes:",
+        "favorite": "The next time it is used, it will have these changes:"
+      },
+      "added": "1 product added | {n} products added",
+      "removed": "1 product taken out | {n} products taken out",
+      "changed": "1 quantity changed | {n} quantities changed",
+      "add": "Yes, add 1 product | Yes, add {n} products",
+      "save": "Yes, save the changes",
+      "keep": "Keep it as it was",
+      "saving": "Saving…"
     }
   },
   "customerView": {

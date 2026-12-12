@@ -2473,6 +2473,27 @@
       "products": "{n} producto | {n} productos",
       "madeBy": "Creado por {name}",
       "never": "Nunca"
+    },
+    "confirmUpdate": {
+      "title": {
+        "auto": "¿Cambiar un pedido que se envía solo?",
+        "scheduled": "¿Cambiar un pedido programado?",
+        "favorite": "¿Actualizar este favorito?"
+      },
+      "body": {
+        "autoNext": "Se envía solo; el próximo sale el {next}. Ese pedido y todos los siguientes saldrán con estos cambios:",
+        "auto": "Se envía solo. Todos los pedidos que envíe desde ahora saldrán con estos cambios:",
+        "scheduledNext": "Está programado; el próximo es el {next}. Ese pedido y todos los siguientes tendrán estos cambios:",
+        "scheduled": "Está programado. Todos los pedidos desde ahora tendrán estos cambios:",
+        "favorite": "La próxima vez que lo use, tendrá estos cambios:"
+      },
+      "added": "1 producto agregado | {n} productos agregados",
+      "removed": "1 producto quitado | {n} productos quitados",
+      "changed": "1 cantidad cambiada | {n} cantidades cambiadas",
+      "add": "Sí, agregar 1 producto | Sí, agregar {n} productos",
+      "save": "Sí, guardar los cambios",
+      "keep": "Dejarlo como estaba",
+      "saving": "Guardando…"
     }
   },
   "customerView": {

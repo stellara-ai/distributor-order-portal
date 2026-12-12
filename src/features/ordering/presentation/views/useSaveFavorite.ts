@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { useFavoritesQuery, useFavoritesWrite } from '../../data/favoriteQueries'
 import type { FavoriteChoice } from '../../model'
 import type SaveFavoriteSheet from '../components/SaveFavoriteSheet.vue'
+import type UpdateFavoriteSheet from '../components/UpdateFavoriteSheet.vue'
 import { sayDays, sayTime } from '../components/scheduleWords'
 import type { useOrder } from './useOrder'
 import { useWentOut } from './useWentOut'
@@ -22,6 +23,7 @@ const sameLines = (a: readonly { productId: string; quantity: number }[], b: rea
  */
 export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
   const sheet = ref<InstanceType<typeof SaveFavoriteSheet>>()
+  const confirmUpdate = ref<InstanceType<typeof UpdateFavoriteSheet>>()
   const write = useFavoritesWrite()
   const kept = useFavoritesQuery(order.locationId)
   const failed = ref(false)
@@ -76,8 +78,24 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
     }
   })
 
+  /** What updating the favorite would change, counted for the question asked first. */
+  const changes = computed(() => {
+    const before = new Map(fromLines.value.map((line) => [line.productId, line.quantity]))
+    const after = new Map(lines.value.map((line) => [line.productId, line.quantity]))
+    return {
+      added: [...after.keys()].filter((id) => !before.has(id)).length,
+      removed: [...before.keys()].filter((id) => !after.has(id)).length,
+      changed: [...after].filter(([id, quantity]) => before.has(id) && before.get(id) !== quantity).length,
+    }
+  })
+
+  /** A favorite it came from is changed only once the person says yes (owner, 2026-12-12). */
   function ask() {
-    if (from.value) return update()
+    if (from.value) {
+      updateFailed.value = false
+      confirmUpdate.value?.open()
+      return
+    }
     failed.value = false
     sheet.value?.open()
   }
@@ -105,6 +123,7 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
     try {
       await write.mutateAsync({ kind: 'lines', id: favorite.id, lines: lines.value, locationId: favorite.locationId })
       updatedAs.value = key
+      confirmUpdate.value?.close()
     } catch {
       updateFailed.value = true
     }
@@ -123,5 +142,5 @@ export function useSaveFavorite(order: ReturnType<typeof useOrder>) {
     return savedAs.value === linesKey.value ? 'saved' : 'can'
   })
 
-  return { sheet, write, failed, lines, ask, save, state, from, wentOut, sendsToday, stopToday, schedule }
+  return { sheet, confirmUpdate, changes, updateFailed, update, write, failed, lines, ask, save, state, from, wentOut, sendsToday, stopToday, schedule }
 }

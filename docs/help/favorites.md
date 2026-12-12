@@ -15,7 +15,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 - A location keeps at most 20 favorites. A name is 1 to 40 characters; a favorite holds 1 to 300 products, each once, each with a quantity above zero.
 - Prices are never kept. A favorite used is priced at the day's prices, as any order.
 - Products the business no longer lists are left out when a favorite is kept or updated, and left out of the cart when it is used. One with none of its products listed is refused.
-- **Update favorite** replaces its products and quantities with the order in hand, whole. Its name, days, time and sending on its own stay as they are. Requests to the office are not kept in a favorite.
+- **Update favorite** replaces its products and quantities with the order in hand, whole, only after a question saying what changes and, for one on a schedule, when it next goes. Its name, days, time and sending on its own stay as they are. Requests to the office are not kept in a favorite.
 - A favorite's days and time: on those days, from that time, it waits at the top of Products, ready to check and send, unless the location has already ordered that day. The time is before the ordering cutoff; later times are not offered.
 - **Not today** sets it aside for the business's today, not the device's. On a favorite that sends on its own, it stops today's send (**Stop today's send** in the review).
 - Removing a favorite always works, even where favorites are turned off, and stops a send of today already told of. On the Favorites tab it leaves with Undo for a few seconds first.
@@ -47,7 +47,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 **Update a favorite from the review**
 
 1. In the review of an order filled from a favorite ("From your favorite …"), change the products or quantities.
-2. Press **Update favorite**. It says **Favorite updated**.
+2. Press **Update favorite**. It asks first: what will change, counted, and, for one that sends on its own or is scheduled, when it next goes. Press **Yes** to keep the changes, or **Keep it as it was**. It says **Favorite updated**.
 
 **Name, days and time; remove**
 
@@ -77,7 +77,7 @@ A favorite keeps an order's products and quantities under a name, so a location 
 **Actualizar un favorito desde la revisión**
 
 1. En la revisión de un pedido hecho desde un favorito ("De su favorito …"), cambie los productos o las cantidades.
-2. Pulse **Actualizar favorito**. Dice **Favorito actualizado**.
+2. Pulse **Actualizar favorito**. Primero pregunta: qué cambiará, contado, y, si se envía solo o está programado, cuándo sale el próximo. Pulse **Sí** para guardar los cambios, o **Dejarlo como estaba**. Dice **Favorito actualizado**.
 
 **Nombre, días y hora; quitar**
 

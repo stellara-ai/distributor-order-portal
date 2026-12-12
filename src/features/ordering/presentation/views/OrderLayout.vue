@@ -8,7 +8,7 @@ import AppIcon from '@/shared/AppIcon.vue'
 import { useConnection } from '@/shared/connection'
 import { usePageTitle } from '@/shared/pageTitle'
 import ClearOrderDialog from '../components/ClearOrderDialog.vue'
-import SaveFavoriteSheet from '../components/SaveFavoriteSheet.vue'
+import FavoriteSheets from './FavoriteSheets.vue'
 import { useSaveFavorite } from './useSaveFavorite'
 import { useTopBarCart } from './useTopBarCart'
 import ChangeStrip from '../components/ChangeStrip.vue'
@@ -82,8 +82,8 @@ const askToClear = () => clearDialog.value?.open()
 const remover = useRemoveLine(order)
 const heldNote = useHeldNote(order)
 
-const { sheet: favoriteSheet, write: favoriteWrite, failed: favoriteFailed, lines: favoriteLines, ask: askToSaveFavorite, save: saveFavorite, state: favoriteState, ...favorite } = useSaveFavorite(order)
-defineExpose({ askToClear, askToSaveFavorite, removeLine: remover.remove, favoriteState, favoriteFrom: favorite.from, wentOut: favorite.wentOut, sendsToday: favorite.sendsToday, stopToday: favorite.stopToday })
+const favorite = useSaveFavorite(order)
+defineExpose({ askToClear, askToSaveFavorite: favorite.ask, removeLine: remover.remove, favoriteState: favorite.state, favoriteFrom: favorite.from, wentOut: favorite.wentOut, sendsToday: favorite.sendsToday, stopToday: favorite.stopToday })
 
 const inHand = computed<OrderInHand>(() => ({
   ready: order.ready.value,
@@ -95,7 +95,7 @@ const inHand = computed<OrderInHand>(() => ({
   changing: order.change.value?.reference,
   removable: send.held.value ? [] : [...order.lines.value.map(({ product }) => product.id), ...order.orderedRequests.value.map(({ id }) => id)].filter((id) => !heldNote(id)),
   ...(remover.notice.value ? { removed: remover.notice.value } : {}),
-  ...(favoriteState.value ? { favorite: favoriteState.value } : {}),
+  ...(favorite.state.value ? { favorite: favorite.state.value } : {}),
   ...(favorite.from.value ? { fromFavorite: favorite.from.value.name, ...(favorite.schedule.value ? { fromSchedule: favorite.schedule.value } : {}) } : {}),
   favoritesOn: !!order.session.data.value?.features.favorites, showPhotos: order.showPhotos.value,
   ...(favorite.wentOut.value ? { wentOut: { tone: favorite.wentOut.value.tone, text: favorite.wentOut.value.banner } } : {}),
@@ -187,7 +187,7 @@ const sendNotice = computed(() => ({
             :detail="actionDetail"
             @action="emit('action')"
             @clear="askToClear"
-            @favorite="askToSaveFavorite"
+            @favorite="favorite.ask"
             @remove="remover.remove"
             @quantity="order.setQuantity"
             @request-quantity="(id, quantity) => order.setRequestQuantity(id, quantity, false)"
@@ -212,7 +212,7 @@ const sendNotice = computed(() => ({
       :detail="actionDetail"
       @action="emit('action')"
       @clear="askToClear"
-      @favorite="askToSaveFavorite"
+      @favorite="favorite.ask"
       @remove="remover.remove"
       @undo="remover.undo"
     >
@@ -222,7 +222,7 @@ const sendNotice = computed(() => ({
       </template>
       <template #extra><ReminderButton /></template>
     </OrderBar>
-    <SaveFavoriteSheet ref="favoriteSheet" :product-count="favoriteLines.length" :saving="favoriteWrite.isPending.value" :failed="favoriteFailed" @save="saveFavorite" />
+    <FavoriteSheets :favorites="favorite" />
     <ClearOrderDialog ref="clearDialog" :item-count="order.summary.value.productCount + order.orderedRequests.value.length" @clear="order.clear" />
   </div>
 </template>
