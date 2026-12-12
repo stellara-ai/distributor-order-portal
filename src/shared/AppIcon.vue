@@ -72,10 +72,14 @@ export type IconName =
   | 'image'
   | 'crate'
   | 'crate-empty'
+  | 'groceries'
+  | 'orders'
 
 /** `filled`: the shape filled in, for something on (a starred order). */
 defineProps<{ name: IconName; size?: number; filled?: boolean }>()
 
+// Our own icons (owner, 2026-12-12): Lucide for what every app does, these for what defines this one. Drawn on
+// Lucide's grid and rules, overlaps left open (never covered by a fill), so they sit with the rest in any theme.
 /**
  * The order being prepared (owner, 2026-12-12): a produce crate, its two slats and the posts between them, the same
  * with or without what is in it, so the icon never moves from one to the other. A croissant, an apple and a carrot
@@ -96,6 +100,18 @@ const groceries = [
 const paths: Record<IconName, string[]> = {
   crate: [...groceries, ...crate],
   'crate-empty': crate,
+  /** The products, loose (owner, 2026-12-12): an apple behind a croissant, its outline stopping short of it. */
+  groceries: [
+    'M8.5 6.2C7 5.2 3 5.4 3 10c0 2.5 1.3 4.5 3 5.5',
+    'M8.5 6.2c1.5-1 5.4-.9 5.6 3.2',
+    'M8.5 6.2c0-1.6.7-2.8 2.1-3.4',
+    'M8.2 5.2C7.4 3.3 5.6 2.4 3.8 2.8c.3 1.8 2 2.9 4.4 2.4',
+    'M7.2 20.3C6.6 15.3 10 11 14.3 11c4 0 7.4 3 7.2 6.8-.1.8-.9 1.1-1.6.6-1.6-1.2-3.5-1.8-5.6-1.8-2.6 0-4.7 1.2-6 3.3-.3.5-.8.6-.9.4z',
+    'M10.5 13l1.2 4.1',
+    'M17.8 11.7l-.5 4.3',
+  ],
+  /** Your orders, past and to come (owner, 2026-12-12): Lucide's ClipboardClock with two lines written on it. */
+  orders: ['M16 4h2a2 2 0 0 1 2 2v4.5', 'M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4.5', 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', 'M8 10h7', 'M8 14h3', 'M17 12a5 5 0 1 0 0 10 5 5 0 0 0 0-10z', 'M17 14.5V17l1.8 1.1'],
   'chevron-down': ['M6 9l6 6 6-6'],
   lock: ['M5 11h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z', 'M7 11V7a5 5 0 0 1 10 0v4'],
   'chevron-left': ['M15 6l-6 6 6 6'],
