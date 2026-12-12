@@ -4,9 +4,11 @@ import type { Weekday } from '@core/ordering'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppIcon from '@/shared/AppIcon.vue'
+
 /**
- * The days of the week as chips, Monday first; any number may be on. `soft` (a desk's wide dialog):
- * a chosen day in a light tint of the main color with an edge and medium weight, the rest plain.
+ * The days of the week as chips, Monday first; any number may be on. `soft` (a desk's dialog): a chosen day in a
+ * light tint of the main color with an edge, medium weight and a small check, so it shows without the color; the rest plain.
  */
 const props = defineProps<{ label: string; soft?: boolean }>()
 const days = defineModel<Weekday[]>({ required: true })
@@ -40,7 +42,10 @@ function toggle(day: Weekday) {
       data-vaul-no-drag
       @click="toggle(day)"
     >
-      {{ name }}
+      <span class="inline-flex max-w-full items-center justify-center gap-1">
+        <AppIcon v-if="soft && days.includes(day)" name="check" :size="14" class="stroke-2" />
+        <span class="truncate">{{ name }}</span>
+      </span>
     </button>
   </div>
 </template>

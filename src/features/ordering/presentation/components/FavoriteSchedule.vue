@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import AppIcon from '@/shared/AppIcon.vue'
 import ToggleSwitch from '@/shared/ToggleSwitch.vue'
 import DayChips from './DayChips.vue'
+import TimeSelect from './TimeSelect.vue'
 import { sayTime } from './scheduleWords'
 
 /**
@@ -54,12 +55,7 @@ const ids = useId()
     </div>
     <label v-if="days.length > 0" class="flex flex-col gap-2">
       <span class="text-sm font-medium">{{ auto ? t('favorites.dialog.timeAuto') : t('favorites.dialog.timeReview') }}</span>
-      <span class="relative w-full max-w-64">
-        <AppIcon name="clock" :size="18" class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-        <select v-model="at" class="h-11 w-full ui-field pr-3 pl-10 text-[0.9375rem]">
-          <option v-for="time in times" :key="time" :value="time">{{ sayTime(time, locale) }}</option>
-        </select>
-      </span>
+      <TimeSelect v-model="at" :times="times" class="max-w-64" />
       <span v-if="cutoff" class="text-[0.8125rem] text-muted">{{ t('favorites.dialog.closes', { time: sayTime(cutoff, locale) }) }}</span>
     </label>
   </section>
