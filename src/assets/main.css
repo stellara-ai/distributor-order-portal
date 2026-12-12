@@ -35,6 +35,9 @@
      banners' are: Auto a raspberry red, Scheduled a deep blue. And the ink on the white pill over a photo, always dark. */
   --mark-auto: #e01e5a;
   --mark-scheduled: #1677a3;
+  /* As icons alone on the page: the same tones, lifted on a dark page (below). */
+  --mark-auto-icon: var(--mark-auto);
+  --mark-scheduled-icon: var(--mark-scheduled);
   --photo-ink: #1d1d1f;
   --brand-primary: var(--business-primary, var(--look-color-brand));
   --brand-contrast: var(--business-on-primary, #ffffff);
@@ -289,6 +292,9 @@
  * brand colors darkened to at least 7:1 against white.
  */
 :root[data-theme="dark"] {
+  /* The favorites' marks as icons, lifted toward white so they read on black (5:1 and more, not just past 3:1). */
+  --mark-auto-icon: color-mix(in oklab, var(--mark-auto) 70%, white);
+  --mark-scheduled-icon: color-mix(in oklab, var(--mark-scheduled) 70%, white);
   --action-fill: color-mix(in oklab, var(--brand-primary) 30%, var(--color-chosen));
   --action-fill-press: color-mix(in oklab, var(--brand-primary) 40%, var(--color-chosen));
   --segment-track: color-mix(in oklab, var(--brand-primary) 16%, var(--color-ground));
@@ -1533,7 +1539,8 @@ dialog[open].ui-menu-dropdown {
      tones are: Auto a raspberry red, Scheduled a deep blue (Slack's palette). */
   /* Frosted and tinted (owner, 2026-12-12): its own red or blue as glass, the photo blurred behind it, white words, a light
      edge along its top. Without the blur, the solid color. A dark film under the color keeps its words at AA (4.5:1) even
-     over a white photo, where the color alone would not. */
+     over a white photo, where the color alone would not. Held at that floor: over white, Scheduled measures 4.54:1 and Auto
+     4.93:1 (2026-12-12). Do not make the color more see-through or the film lighter without measuring again. */
   .ui-photo-mark {
     color: #fff;
     text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
@@ -1566,10 +1573,10 @@ dialog[open].ui-menu-dropdown {
   }
   /* The same marks as icons alone, in the favorites menu (owner, 2026-12-12). */
   .ui-mark-auto {
-    color: var(--mark-auto);
+    color: var(--mark-auto-icon);
   }
   .ui-mark-scheduled {
-    color: var(--mark-scheduled);
+    color: var(--mark-scheduled-icon);
   }
   /* A picture card's ••• (owner, 2026-12-12): three round dots a tad darker than the edges; hovered or pressed, only the dots darken, never a filled circle. */
   .ui-more-dot {
