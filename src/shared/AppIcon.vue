@@ -33,7 +33,7 @@ export type IconName =
   | 'copy'
   | 'lock'
   | 'calendar'
-  | 'calendar-check'
+  | 'calendar-days'
   | 'clock'
   | 'alarm'
   | 'alarmCheck'
@@ -106,7 +106,8 @@ const paths: Record<IconName, string[]> = {
   mail: ['M4 6h16v12H4z', 'M4 7l8 6 8-6'],
   copy: ['M9 9h10v10H9z', 'M5 15V5h10'],
   calendar: ['M5 6h14v14H5z', 'M5 10.5h14', 'M9 3.5V7', 'M15 3.5V7'],
-  'calendar-check': ['M5 6h14v14H5z', 'M5 10.5h14', 'M9 3.5V7', 'M15 3.5V7', 'M9.25 15.25l1.9 1.85 3.6-3.6'],
+  // Lucide calendar-days (owner, 2026-12-12).
+  'calendar-days': ['M8 2v4', 'M16 2v4', 'M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z', 'M3 10h18', 'M8 14h.01', 'M12 14h.01', 'M16 14h.01', 'M8 18h.01', 'M12 18h.01', 'M16 18h.01'],
   clock: ['M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', 'M12 8v4.5l3 1.8'],
   alarm: ['M12 5.5a7.5 7.5 0 1 0 0 15 7.5 7.5 0 0 0 0-15z', 'M12 9.5v3.5l2.2 1.5', 'M3.5 6l3-2.5', 'M20.5 6l-3-2.5', 'M6.5 18.5 5 20.5', 'M17.5 18.5l1.5 2'],
   'alarm-check': ['M12 6a7.25 7.25 0 1 0 0 14.5A7.25 7.25 0 0 0 12 6z', 'M4.5 6.5 7 4', 'M19.5 6.5 17 4', 'M9.25 13.4l1.9 1.85 3.6-3.6'],

@@ -81,7 +81,7 @@ const useLabel = computed(() => (props.ready && !props.desk ? t('favorites.check
         :aria-label="auto ? t('favorites.auto.label') : undefined"
         :title="auto ? t('favorites.auto.label') : undefined"
       >
-        <AppIcon :name="auto ? 'bolt' : 'calendar-check'" :size="15" />
+        <AppIcon :name="auto ? 'bolt' : 'calendar-days'" :size="15" />
         {{ auto ? t('favorites.card.auto') : t('favorites.card.scheduled') }}
       </span>
     </button>
